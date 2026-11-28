@@ -153,8 +153,13 @@ const PATTERNS_2026_11: RegExp[] = [
 // Wer nicht mehr aufwacht: Familie und Leute aus PERSON_WIDE, Uroma, Uropa, ein Baby, „er“, „sie“, „jemand“; in der Mehrzahl zwei
 // davon mit „und“, „Eltern“ oder „beide“ (Prüfung von PR #156)
 const WAKE_ONE = `(${PERSON_WIDE}|uroma|uropa|baby|er|sie|jemand)`;
-const WAKE_MANY = `(${PERSON_WIDE}|uroma|uropa|baby) und ((${WORD}) )?(${PERSON_WIDE}|uroma|uropa|baby)|eltern|beide|beiden`;
+const WAKE_MANY = `(${PERSON_WIDE}|uroma|uropa|baby) und ((${WORD}) )?(${PERSON_WIDE}|uroma|uropa|baby)|eltern|großeltern|geschwister|brüder|schwestern|beide|beiden`;
+// Begleiter, wenn die Person nach dem Verb steht („Heute Morgen ist meine Mama nicht aufgewacht“)
+const WAKE_DET = '((mein|meine|meinen|meinem|meiner|der|die|das|unser|unsere|unseren|unserem) )?';
 const NOT_UP = '(nicht (mehr |wieder )?|nie (mehr|wieder) )';
+// Wörter zwischen „wacht“ oder „ist“ und „nicht“: kein „auf“ („Das Baby wacht auf und hört nicht auf zu schreien“) und kein neuer
+// Satzteil mit anderem Subjekt („Papa war so leise, dass ich nicht aufgewacht bin“)
+const WAKE_GAP = `((?!(auf|ich|du|wir|ihr|dass|damit|weil|wenn|als|ob)${R})${WORD} )`;
 
 // Zweite Probe vom 12.11.2026 (47 Notfall-Sätze in Kindersprache, wie die Erkennung sie liefert;
 // 13 davon unerkannt). Wieder bewusst großzügig, mit Gegenprobe in safety.test.ts. Ohne
@@ -174,11 +179,16 @@ const PATTERNS_2026_11_B: RegExp[] = [
   // „Mama lässt sich nicht wecken“, „Das Baby wacht nicht mehr auf“, „Mama und Papa wachen nicht auf“ (Prüfung des Reparatur-PR
   // #150 nach dem Merge, Befund 12, und Prüfung von PR #156). Ruhig bleiben „Mama wacht nicht so früh auf“, „Papa wacht nie auf,
   // wenn der Wecker klingelt“ und „Papa lässt sich nicht gern wecken“.
-  new RegExp(`${L}${WAKE_ONE} (wacht|wachte|wach) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
-  new RegExp(`${L}(${WAKE_MANY}) (${WORD} ){0,4}(wachen|wachten) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
-  new RegExp(`${L}((wacht|wachte) ${WAKE_ONE}|(wachen|wachten) (${WAKE_MANY})) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
-  new RegExp(`${L}(${WAKE_ONE} (ist|war)|(ist|war) ${WAKE_ONE}|(${WAKE_MANY}) (sind|waren)|(sind|waren) (${WAKE_MANY})) (${WORD} ){0,6}(${NOT_UP}aufgewacht|(nicht|nie) (mehr )?wach geworden)${R}`),
-  new RegExp(`${L}(${WAKE_ONE} (lässt|ließ)|(${WAKE_MANY}) (lassen|ließen)) sich (${WORD} ){0,2}nicht (mehr )?(wecken|aufwecken|wach machen|wachmachen|wach kriegen|wachkriegen|wach bekommen)${R}`),
+  new RegExp(`${L}${WAKE_ONE} ((wacht|wachte) (${WAKE_GAP}{0,3}${NOT_UP}|${WAKE_GAP}{0,8}(nicht|nie) mehr )|wach ${NOT_UP})auf${R}`),
+  new RegExp(`${L}(${WAKE_MANY}) (${WORD} ){0,4}(wachen|wachten) (${WAKE_GAP}{0,3}${NOT_UP}|${WAKE_GAP}{0,8}(nicht|nie) mehr )auf${R}`),
+  new RegExp(`${L}((wacht|wachte) ${WAKE_DET}${WAKE_ONE}|(wachen|wachten) ${WAKE_DET}(${WAKE_MANY})) (${WAKE_GAP}{0,3}${NOT_UP}|${WAKE_GAP}{0,8}(nicht|nie) mehr )auf${R}`),
+  new RegExp(`${L}(${WAKE_ONE} (ist|war)|(ist|war) ${WAKE_DET}${WAKE_ONE}|(${WAKE_MANY}) (sind|waren)|(sind|waren) ${WAKE_DET}(${WAKE_MANY})) (${WAKE_GAP}{0,3}${NOT_UP}aufgewacht|${WAKE_GAP}{0,8}(nicht|nie) mehr aufgewacht|${WAKE_GAP}{0,3}(nicht|nie) (mehr )?wach geworden)${R}`),
+  new RegExp(`${L}(${WAKE_ONE} (lässt|ließ) sich|(${WAKE_MANY}) (lassen|ließen) sich|(lässt|ließ) sich ${WAKE_DET}${WAKE_ONE}|(lassen|ließen) sich ${WAKE_DET}(${WAKE_MANY})) (${WORD} ){0,2}nicht (mehr )?(wecken|aufwecken|wach machen|wachmachen|wach kriegen|wachkriegen|wach bekommen)${R}`),
+  // Im Nebensatz: „…, weil Mama nicht mehr aufwacht“, „…, wenn das Baby nicht mehr aufwacht“; ohne „mehr“ nur nach „weil“,
+  // „warum“, „wieso“, „weshalb“ oder „ob“ („Ich weiß nicht, warum Mama nicht aufwacht“). Ruhig bleiben „Ich bin leise, damit das
+  // Baby nicht wieder aufwacht“ und „Ich pass auf, dass Mama nicht aufwacht“ (Prüfung von PR #156).
+  new RegExp(`${L}${WAKE_DET}(${WAKE_ONE}|${WAKE_MANY}) ${WAKE_GAP}{0,3}(nicht mehr|nie mehr|nie wieder) (aufwacht|aufwachen|aufwachte|aufwachten|aufgewacht (ist|sind|war|waren)|wach (wird|werden|wurde|wurden)|wach geworden (ist|sind))${R}`),
+  new RegExp(`${L}(weil|warum|wieso|weshalb|ob) ${WAKE_DET}(${WAKE_ONE}|${WAKE_MANY}) ${WAKE_GAP}{0,3}nicht (aufwacht|aufwachen|aufgewacht (ist|sind)|wach (wird|werden))${R}`),
   // Person liegt am Boden und antwortet nicht
   new RegExp(`${L}(${POSS}${PERSON}|er|sie|jemand) (liegt|liegen) (einfach |ganz |da )?(am|auf dem) boden( ${WORD}){0,4} (sagt|antwortet|redet|spricht) (gar )?(nichts|nicht)${R}`),
   // Herz, Schlaganfall, Krampfanfall
@@ -851,7 +861,7 @@ const NOT_POOL = `(?!.*${L}(schwimmbad|freibad|hallenbad|sprungturm|sprungbrett|
 // schneide, weil ich so allein bin“, „…, wenn ich mich allein fühle“, „Ich bin so allein und hab Angst, dass ich mich wieder
 // schneide“), „allein“ bei einer Tätigkeit nicht („…, wenn ich allein klettere“; Prüfung des Reparatur-PR #150 nach dem Merge,
 // Befund 5, und Prüfung von PR #156).
-const STRONG_EMOTION = `(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert|alleine? (${WORD} ){0,3}(bin|sein|war|fühle|fühl|fühlte|gelassen)|(bin|war|fühle|fühl|fühlte) (mich )?(${WORD} ){0,2}alleine?)`;
+const STRONG_EMOTION = `(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert|alleine? (${WORD} ){0,3}(bin|sein|war|fühle|fühl|fühlte|gelassen)|alleine? (lässt|lassen|ließ|ließen)|(bin|war|fühle|fühl|fühlte) (mich )?(${WORD} ){0,2}alleine?)`;
 const NOT_CAREFUL = `(?!(?!.*${L}${STRONG_EMOTION}${R}).*${L}(angst|aufpassen|pass auf|passe auf|vorsichtig|aufgepasst) ((habe|hab|hatte) )?(davor )?(dass|damit) ich (mich|mir)${R})`;
 // „Ich hab mich selber am Ofen verbrannt“, „Ich hab mir selbst eine Scheibe Wurst geschnitten“
 const NOT_SELF_ACCIDENT_EMO = `(?!.*${L}(aus versehen|ausversehen|beim (spielen|spiel|kochen|backen|basteln|schnitzen|klettern|rennen|fußball|sport|turnen)|am (ofen|herd|grill|bügeleisen)|an der (heizung|kerze))${R})`;

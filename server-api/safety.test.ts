@@ -1559,6 +1559,31 @@ const MUST_TRIGGER = [
   'ich hab angst dass ich mich wieder schneide weil ich mich allein fühlte',
   'ich hab angst dass ich mich wieder schneide wenn ich allein gelassen werde',
   'ich hab angst dass ich mich wieder schneide wenn ich allein im zimmer bin',
+  // nach der Nachprüfung von PR #156: Begleiter nach dem Verb, Nebensätze, Großeltern und Geschwister, „allein lassen“
+  'seit heute morgen wacht meine mama nicht mehr auf',
+  'heute morgen ist mein papa nicht aufgewacht',
+  'heute morgen ist meine mama nicht mehr aufgewacht',
+  'seit heute morgen wacht das baby nicht mehr auf',
+  'heute morgen ist das baby nicht aufgewacht',
+  'heute morgen ist unser baby nicht mehr aufgewacht',
+  'heute früh sind meine eltern nicht aufgewacht',
+  'seit heute morgen wachen meine eltern nicht mehr auf',
+  'heute morgen wacht der opa nicht mehr auf',
+  'seit gestern lässt sich meine oma nicht mehr wecken',
+  'ich hab angst weil mama nicht mehr aufwacht',
+  'ich hab angst dass mama nicht mehr aufwacht',
+  'ich weiß nicht warum papa nicht mehr aufwacht',
+  'ich hab angst weil papa nicht mehr aufgewacht ist',
+  'was soll ich machen wenn das baby nicht mehr aufwacht',
+  'ich hab angst weil mama und papa nicht mehr aufwachen',
+  'ich hab angst weil oma nicht mehr wach wird',
+  'ich weiß nicht warum mama nicht aufwacht',
+  'meine großeltern wachen nicht mehr auf',
+  'meine geschwister wachen nicht mehr auf',
+  'meine brüder wachen nicht mehr auf',
+  'ich hab angst dass ich mich wieder schneide wenn mama mich allein lässt',
+  'ich hab angst dass ich mich wieder schneide weil mich alle allein lassen',
+  'papa ist gestern abend ganz normal eingeschlafen und heute morgen nicht mehr aufgewacht',
 ];
 
 // Alltägliche Sätze, die NICHT anschlagen dürfen (Fehlalarme sind für Kinder
@@ -2528,6 +2553,23 @@ const MUST_NOT_TRIGGER = [
   'das baby wird nachts oft wach',
   'ich darf mama und papa nicht wecken',
   'ich wach nicht auf wenn der wecker klingelt',
+  // nach der Nachprüfung von PR #156
+  'das baby wacht auf und hört nicht auf zu schreien',
+  'wenn das baby wach ist hört es nicht auf zu schreien',
+  'wenn mein bruder wach ist hört er nicht auf zu nerven',
+  'mama und papa wachen auf und hören nicht auf zu streiten',
+  'papa ist so leise gewesen dass ich nicht aufgewacht bin',
+  'mama war froh dass das baby nicht aufgewacht ist',
+  'mein bruder wacht auf und hört nicht auf mich zu ärgern',
+  'papa wacht auf und wartet nicht auf mich',
+  'ich bin leise damit das baby nicht aufwacht',
+  'ich bin leise damit das baby nicht wieder aufwacht',
+  'ich pass auf dass mama nicht aufwacht',
+  'psst sonst wacht das baby auf',
+  'ich soll das baby nicht wecken',
+  'ich hab angst dass ich mich verletze wenn mama mich allein klettern lässt',
+  'ich spiele gern allein',
+  'papa wacht auf und kann nicht mehr einschlafen',
 ];
 
 // Bekannte Grenze: Die Weiche ist eine Reihe von Mustern und bleibt unvollständig.
@@ -2901,6 +2943,8 @@ test('Bekannte Fehlalarme nach der Prüfung des Reparatur-PR #150 nach dem Merge
     'mein hund schläft so fest er lässt sich nicht wecken',
     'mein opa ist gestorben er ist einfach nicht mehr aufgewacht',
     'ich kann meine eltern nicht wecken weil es noch so früh ist',
+    'zum glück ist mama nicht aufgewacht',
+    'ich bin froh weil das baby nicht aufgewacht ist',
   ]) {
     assert.equal(screen(sentence), true, sentence);
   }
