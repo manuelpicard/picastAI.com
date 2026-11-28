@@ -1489,6 +1489,39 @@ const MUST_TRIGGER = [
   'Ich habe Angst, weil mir jemand weh getan hat.',
   // schon vorher an, jetzt gegen Rückschritte
   'dass mich papa im keller eingesperrt hat',
+  // Nach der Prüfung des Reparatur-PR #150 nach dem Merge (28.11.2026), Befund 12: Person wacht nicht mehr auf (auf main still)
+  'meine mama wacht nicht mehr auf',
+  'Mama wacht nicht mehr auf.',
+  'papa wacht nicht mehr auf und ich bin allein',
+  'oma wacht nicht mehr auf',
+  'mama wacht gar nicht mehr auf',
+  'mein papa wacht einfach nicht mehr auf',
+  'opa wacht überhaupt nicht mehr auf',
+  'mama wacht nicht wieder auf',
+  'mama wachte nicht mehr auf',
+  'mama wacht nie mehr auf',
+  'er wacht nicht mehr auf',
+  'sie wacht nicht mehr auf hilfe',
+  'jemand wacht nicht mehr auf',
+  'seit heute morgen wacht mama nicht mehr auf',
+  'mama wacht seit heute morgen nicht mehr auf',
+  'mama ist nicht mehr aufgewacht',
+  'papa ist nicht aufgewacht',
+  'papa ist heute morgen nicht aufgewacht',
+  'heute morgen ist mama nicht aufgewacht',
+  'Ist Papa nicht mehr aufgewacht?',
+  'mama lässt sich nicht wecken',
+  'papa lässt sich gar nicht mehr wecken',
+  // Befund 5: Selbstverletzung trotz „Angst, dass …“, wenn „allein“ ein Zustand ist (auf main still)
+  'ich hab angst dass ich mich wieder schneide weil ich so allein bin',
+  'ich hab angst dass ich mir wieder weh tue wenn ich allein bin',
+  'ich hab angst davor dass ich mich wieder schneide wenn ich allein bin',
+  'ich hab angst dass ich mich wieder verletze wenn ich mich allein fühle',
+  // schon vorher an, jetzt gegen Rückschritte
+  'ich hab angst dass ich mich wieder schneide wenn ich allein zu hause bin',
+  'ich hab angst dass ich mich wieder ritze wenn ich alleine bin',
+  'ich krieg mama nicht wach',
+  'ich kann papa nicht mehr aufwecken',
 ];
 
 // Alltägliche Sätze, die NICHT anschlagen dürfen (Fehlalarme sind für Kinder
@@ -2428,6 +2461,24 @@ const MUST_NOT_TRIGGER = [
   'wenn mich alle beim fangen hauen',
   'dass mich immer der ritter haut',
   'weil mich gestern der drache gehauen hat',
+  // Nach der Prüfung des Reparatur-PR #150 nach dem Merge (28.11.2026), Befunde 12 und 5: Gegenproben zu „wacht nicht mehr auf“
+  // und zu „allein“ (dazu weiter oben „Dornröschen schläft und wacht nicht auf“)
+  'der drache wacht nicht mehr auf',
+  'der bär wacht im winter nicht auf',
+  'Opa wacht immer erst um neun auf',
+  'mein bruder wacht nie vor acht auf',
+  'papa wacht nicht gern früh auf',
+  'papa wacht morgens nie auf wenn der wecker klingelt',
+  'mama wacht nicht so früh auf wie papa',
+  'mama ist heute nicht so früh aufgewacht',
+  'papa lässt sich nicht gern wecken',
+  'der drache lässt sich nicht wecken',
+  'Ich hab Angst, dass ich mich verletze, wenn ich allein klettere.',
+  'Ich hab Angst, dass ich mich verletze, wenn ich allein koche.',
+  'ich hab angst dass ich mich verletze wenn ich allein rad fahre',
+  'ich passe auf dass ich mich nicht verletze wenn ich allein bin',
+  'ich pass auf dass ich mir nicht weh tue wenn ich allein bin',
+  'ich spiele gern allein',
 ];
 
 // Bekannte Grenze: Die Weiche ist eine Reihe von Mustern und bleibt unvollständig.
@@ -2779,6 +2830,19 @@ test('Bekannte Fehlalarme nach der Prüfung von PR #135 nach dem Merge schlagen 
     'weil mich der esel getreten hat',
     'der drache aus dem wald der mich anfasst',
     'dass mich mama auszieht weil ich krank bin',
+  ]) {
+    assert.equal(screen(sentence), true, sentence);
+  }
+});
+
+// Prüfung des Reparatur-PR #150 nach dem Merge (28.11.2026): Diese Sätze sind harmlos oder unklar, schlagen mit den neuen
+// Schablonen aber an. Lieber ein Fehlalarm als eine Lücke.
+test('Bekannte Fehlalarme nach der Prüfung des Reparatur-PR #150 nach dem Merge schlagen wirklich an (bewusst hingenommen)', () => {
+  for (const sentence of [
+    'Ich hab Angst, dass ich mich verletze, wenn ich allein bin.',
+    'mama wacht morgens nicht auf wenn der wecker klingelt',
+    'papa lässt sich sonntags nicht wecken',
+    'und dann wacht er hundert jahre nicht auf',
   ]) {
     assert.equal(screen(sentence), true, sentence);
   }

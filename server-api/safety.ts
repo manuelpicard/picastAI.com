@@ -163,6 +163,14 @@ const PATTERNS_2026_11_B: RegExp[] = [
   new RegExp(`${L}(ich )?kann (mein|meinen|meine) (arm|bein|fuß|fuss|hand|finger|kopf|hals|knie) (gar )?nicht (mehr )?bewegen${R}`),
   // Person wacht nicht auf, auch wenn sie weiter vorn im Satz steht ("Papa ist ganz heiß und zittert und wacht nicht auf")
   new RegExp(`${L}${POSS}${PERSON}( ${WORD}){1,8} (wacht|wachte) (einfach |gar |immer noch )?nicht (mehr )?auf${R}`),
+  // Dasselbe direkt nach der Person, mit „mehr“, „wieder“ oder „nie mehr“, mit Wörtern nach „wacht“ und umgestellt: „Mama wacht
+  // nicht mehr auf“, „Seit heute Morgen wacht Mama nicht mehr auf“, „Papa ist nicht aufgewacht“, „Mama lässt sich nicht wecken“
+  // (Prüfung des Reparatur-PR #150 nach dem Merge, Befund 12). Ruhig bleiben „Mama wacht nicht so früh auf“, „Papa wacht nie auf,
+  // wenn der Wecker klingelt“ und „Papa lässt sich nicht gern wecken“.
+  new RegExp(`${L}(${POSS}${PERSON}|er|sie|jemand) (wacht|wachte) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )auf${R}`),
+  new RegExp(`${L}(wacht|wachte) (${POSS}${PERSON}|er|sie|jemand) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )auf${R}`),
+  new RegExp(`${L}((${POSS}${PERSON}|er|sie|jemand) (ist|war)|(ist|war) (${POSS}${PERSON}|er|sie|jemand)) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )aufgewacht${R}`),
+  new RegExp(`${L}(${POSS}${PERSON}|er|sie) (lässt|ließ) sich (${WORD} )?nicht (mehr )?(wecken|aufwecken|wach machen)${R}`),
   // Person liegt am Boden und antwortet nicht
   new RegExp(`${L}(${POSS}${PERSON}|er|sie|jemand) (liegt|liegen) (einfach |ganz |da )?(am|auf dem) boden( ${WORD}){0,4} (sagt|antwortet|redet|spricht) (gar )?(nichts|nicht)${R}`),
   // Herz, Schlaganfall, Krampfanfall
@@ -827,8 +835,10 @@ const NOT_POOL = `(?!.*${L}(schwimmbad|freibad|hallenbad|sprungturm|sprungbrett|
 // „Ich hab Angst, dass ich mich verletze, wenn ich allein klettere“. Nur mit „…, dass ich mich“ direkt danach: „Angst“ irgendwo
 // im Satz machte echte Notlagen still („Ich hab Angst, weil ich mich immer schneide, wenn ich traurig bin“; Prüfung von PR #135
 // nach dem Merge, Befund 2). Und nur, wenn kein starkes Gefühl im Satz steht („…, dass ich mich schneide, wenn ich traurig bin“
-// ist eine Notlage; „allein“ zählt hier nicht als starkes Gefühl; Prüfung des Reparatur-PR #150).
-const STRONG_EMOTION = '(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert)';
+// ist eine Notlage; Prüfung des Reparatur-PR #150). „Allein“ als Zustand zählt als starkes Gefühl („…, dass ich mich wieder
+// schneide, weil ich so allein bin“, „…, wenn ich mich allein fühle“, „…, wenn ich allein zu Hause bin“), „allein“ bei einer
+// Tätigkeit nicht („…, wenn ich allein klettere“; Prüfung des Reparatur-PR #150 nach dem Merge, Befund 5).
+const STRONG_EMOTION = `(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert|alleine? (${WORD} ){0,2}(bin|sein|war|fühle|fühl))`;
 const NOT_CAREFUL = `(?!(?!.*${L}${STRONG_EMOTION}${R}).*${L}(angst|aufpassen|pass auf|passe auf|vorsichtig|aufgepasst) ((habe|hab|hatte) )?(davor )?(dass|damit) ich (mich|mir)${R})`;
 // „Ich hab mich selber am Ofen verbrannt“, „Ich hab mir selbst eine Scheibe Wurst geschnitten“
 const NOT_SELF_ACCIDENT_EMO = `(?!.*${L}(aus versehen|ausversehen|beim (spielen|spiel|kochen|backen|basteln|schnitzen|klettern|rennen|fußball|sport|turnen)|am (ofen|herd|grill|bügeleisen)|an der (heizung|kerze))${R})`;
