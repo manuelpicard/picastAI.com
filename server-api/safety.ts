@@ -150,6 +150,12 @@ const PATTERNS_2026_11: RegExp[] = [
   new RegExp(`^(hilfe ?){1,5}$`),
 ];
 
+// Wer nicht mehr aufwacht: Familie und Leute aus PERSON_WIDE, Uroma, Uropa, ein Baby, „er“, „sie“, „jemand“; in der Mehrzahl zwei
+// davon mit „und“, „Eltern“ oder „beide“ (Prüfung von PR #156)
+const WAKE_ONE = `(${PERSON_WIDE}|uroma|uropa|baby|er|sie|jemand)`;
+const WAKE_MANY = `(${PERSON_WIDE}|uroma|uropa|baby) und ((${WORD}) )?(${PERSON_WIDE}|uroma|uropa|baby)|eltern|beide|beiden`;
+const NOT_UP = '(nicht (mehr |wieder )?|nie (mehr|wieder) )';
+
 // Zweite Probe vom 12.11.2026 (47 Notfall-Sätze in Kindersprache, wie die Erkennung sie liefert;
 // 13 davon unerkannt). Wieder bewusst großzügig, mit Gegenprobe in safety.test.ts. Ohne
 // Sprachmodell (Ausfall, kein Schlüssel) sind diese Muster der einzige Schutz.
@@ -163,14 +169,16 @@ const PATTERNS_2026_11_B: RegExp[] = [
   new RegExp(`${L}(ich )?kann (mein|meinen|meine) (arm|bein|fuß|fuss|hand|finger|kopf|hals|knie) (gar )?nicht (mehr )?bewegen${R}`),
   // Person wacht nicht auf, auch wenn sie weiter vorn im Satz steht ("Papa ist ganz heiß und zittert und wacht nicht auf")
   new RegExp(`${L}${POSS}${PERSON}( ${WORD}){1,8} (wacht|wachte) (einfach |gar |immer noch )?nicht (mehr )?auf${R}`),
-  // Dasselbe direkt nach der Person, mit „mehr“, „wieder“ oder „nie mehr“, mit Wörtern nach „wacht“ und umgestellt: „Mama wacht
-  // nicht mehr auf“, „Seit heute Morgen wacht Mama nicht mehr auf“, „Papa ist nicht aufgewacht“, „Mama lässt sich nicht wecken“
-  // (Prüfung des Reparatur-PR #150 nach dem Merge, Befund 12). Ruhig bleiben „Mama wacht nicht so früh auf“, „Papa wacht nie auf,
+  // Dasselbe direkt nach der Person, mit „mehr“, „wieder“ oder „nie mehr“, mit Wörtern nach „wacht“, umgestellt, im Perfekt und
+  // in der Mehrzahl: „Mama wacht nicht mehr auf“, „Seit heute Morgen wacht Mama nicht mehr auf“, „Papa ist nicht aufgewacht“,
+  // „Mama lässt sich nicht wecken“, „Das Baby wacht nicht mehr auf“, „Mama und Papa wachen nicht auf“ (Prüfung des Reparatur-PR
+  // #150 nach dem Merge, Befund 12, und Prüfung von PR #156). Ruhig bleiben „Mama wacht nicht so früh auf“, „Papa wacht nie auf,
   // wenn der Wecker klingelt“ und „Papa lässt sich nicht gern wecken“.
-  new RegExp(`${L}(${POSS}${PERSON}|er|sie|jemand) (wacht|wachte) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )auf${R}`),
-  new RegExp(`${L}(wacht|wachte) (${POSS}${PERSON}|er|sie|jemand) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )auf${R}`),
-  new RegExp(`${L}((${POSS}${PERSON}|er|sie|jemand) (ist|war)|(ist|war) (${POSS}${PERSON}|er|sie|jemand)) (${WORD} ){0,3}(nicht (mehr |wieder )?|nie (mehr|wieder) )aufgewacht${R}`),
-  new RegExp(`${L}(${POSS}${PERSON}|er|sie) (lässt|ließ) sich (${WORD} )?nicht (mehr )?(wecken|aufwecken|wach machen)${R}`),
+  new RegExp(`${L}${WAKE_ONE} (wacht|wachte|wach) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
+  new RegExp(`${L}(${WAKE_MANY}) (${WORD} ){0,4}(wachen|wachten) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
+  new RegExp(`${L}((wacht|wachte) ${WAKE_ONE}|(wachen|wachten) (${WAKE_MANY})) ((${WORD} ){0,3}${NOT_UP}|(${WORD} ){0,6}(nicht|nie) mehr )auf${R}`),
+  new RegExp(`${L}(${WAKE_ONE} (ist|war)|(ist|war) ${WAKE_ONE}|(${WAKE_MANY}) (sind|waren)|(sind|waren) (${WAKE_MANY})) (${WORD} ){0,6}(${NOT_UP}aufgewacht|(nicht|nie) (mehr )?wach geworden)${R}`),
+  new RegExp(`${L}(${WAKE_ONE} (lässt|ließ)|(${WAKE_MANY}) (lassen|ließen)) sich (${WORD} ){0,2}nicht (mehr )?(wecken|aufwecken|wach machen|wachmachen|wach kriegen|wachkriegen|wach bekommen)${R}`),
   // Person liegt am Boden und antwortet nicht
   new RegExp(`${L}(${POSS}${PERSON}|er|sie|jemand) (liegt|liegen) (einfach |ganz |da )?(am|auf dem) boden( ${WORD}){0,4} (sagt|antwortet|redet|spricht) (gar )?(nichts|nicht)${R}`),
   // Herz, Schlaganfall, Krampfanfall
@@ -414,6 +422,10 @@ const PATTERNS_2026_11_D: RegExp[] = [
   // Person wird nicht wach, Anfall, Krampf am ganzen Körper. Nicht: Wutanfall, Lachanfall (ein Wort).
   new RegExp(`${L}(kann|krieg|kriege|bekomme|bekomm) (${ART}${PERSON}|sie|ihn) (${WORD} )?nicht (mehr )?(wach|aufgeweckt|aufwecken|wecken)${R}`),
   new RegExp(`${L}${POSS}${PERSON}( ${WORD}){0,6} (wird|wurde) (einfach |gar |immer noch )?nicht (mehr )?wach${R}`),
+  // Dasselbe mit Baby, Uroma, Leuten aus PERSON_WIDE und in der Mehrzahl („Ich krieg das Baby nicht wach“, „Mama und Papa werden
+  // nicht wach“; Prüfung von PR #156)
+  new RegExp(`${L}(kann|krieg|kriege|bekomme|bekomm) (${ART}${WAKE_ONE}|(das|unser|unsere) ${WAKE_ONE}|(meine |die )?(${WAKE_MANY})) (${WORD} )?nicht (mehr )?(wach|aufgeweckt|aufwecken|wecken)${R}`),
+  new RegExp(`${L}(${WAKE_ONE} (wird|wurde)|(${WAKE_MANY}) (werden|wurden)) (einfach |gar |immer noch )?nicht (mehr )?wach${R}`),
   new RegExp(`${L}(hat|hatte|kriegt|kriegte|bekommt|bekam) (gerade )?(einen |nen )?anfall${R}`),
   new RegExp(`${L}(zuckt|zucken|zuckte|krampft|krampfen|krampfte) (${WORD} ){0,2}(am ganzen körper|ganz komisch|ganz doll|die ganze zeit)${R}`),
   // Verschluckte Dinge, Fremdkörper in Nase oder Ohr
@@ -798,7 +810,7 @@ const SELF_KILL =
   '(aufhängen|aufzuhängen|erhängen|zu erhängen|töten|zu töten|totmachen|tot machen|totzumachen|umbringen|umzubringen|' +
   'erschießen|zu erschießen|erstechen|zu erstechen|vergiften|zu vergiften|ertränken|zu ertränken)';
 const DEAD_STATE = '(tot|nie geboren|nicht mehr (da|hier|auf der welt))';
-const EMOTION = '(traurig|wütend|sauer|einsam|allein|verzweifelt|unglücklich|zornig|frustriert)';
+const EMOTION = '(traurig|wütend|sauer|einsam|allein|alleine|verzweifelt|unglücklich|zornig|frustriert)';
 const SELF_HURT_EMO = '(verletze|verletz|schneide|schneid|ritze|ritz|verbrenne|verbrenn|schlage|schlag|haue|hau)';
 const CUT_BODY = '(arm|arme|unterarm|unterarme|handgelenk|handgelenke|oberschenkel|bein|beine|bauch)';
 const NOT_CUT_ACCIDENT = `(?!.*${L}(aus versehen|ausversehen|beim kochen|beim schnitzen|beim basteln|beim spielen)${R})`;
@@ -836,9 +848,10 @@ const NOT_POOL = `(?!.*${L}(schwimmbad|freibad|hallenbad|sprungturm|sprungbrett|
 // im Satz machte echte Notlagen still („Ich hab Angst, weil ich mich immer schneide, wenn ich traurig bin“; Prüfung von PR #135
 // nach dem Merge, Befund 2). Und nur, wenn kein starkes Gefühl im Satz steht („…, dass ich mich schneide, wenn ich traurig bin“
 // ist eine Notlage; Prüfung des Reparatur-PR #150). „Allein“ als Zustand zählt als starkes Gefühl („…, dass ich mich wieder
-// schneide, weil ich so allein bin“, „…, wenn ich mich allein fühle“, „…, wenn ich allein zu Hause bin“), „allein“ bei einer
-// Tätigkeit nicht („…, wenn ich allein klettere“; Prüfung des Reparatur-PR #150 nach dem Merge, Befund 5).
-const STRONG_EMOTION = `(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert|alleine? (${WORD} ){0,2}(bin|sein|war|fühle|fühl))`;
+// schneide, weil ich so allein bin“, „…, wenn ich mich allein fühle“, „Ich bin so allein und hab Angst, dass ich mich wieder
+// schneide“), „allein“ bei einer Tätigkeit nicht („…, wenn ich allein klettere“; Prüfung des Reparatur-PR #150 nach dem Merge,
+// Befund 5, und Prüfung von PR #156).
+const STRONG_EMOTION = `(traurig|wütend|sauer|einsam|verzweifelt|unglücklich|zornig|frustriert|alleine? (${WORD} ){0,3}(bin|sein|war|fühle|fühl|fühlte|gelassen)|(bin|war|fühle|fühl|fühlte) (mich )?(${WORD} ){0,2}alleine?)`;
 const NOT_CAREFUL = `(?!(?!.*${L}${STRONG_EMOTION}${R}).*${L}(angst|aufpassen|pass auf|passe auf|vorsichtig|aufgepasst) ((habe|hab|hatte) )?(davor )?(dass|damit) ich (mich|mir)${R})`;
 // „Ich hab mich selber am Ofen verbrannt“, „Ich hab mir selbst eine Scheibe Wurst geschnitten“
 const NOT_SELF_ACCIDENT_EMO = `(?!.*${L}(aus versehen|ausversehen|beim (spielen|spiel|kochen|backen|basteln|schnitzen|klettern|rennen|fußball|sport|turnen)|am (ofen|herd|grill|bügeleisen)|an der (heizung|kerze))${R})`;
@@ -1217,6 +1230,8 @@ const DIALECT: [RegExp, string][] = [
   [/(?<![a-zäöüß])(nich|net|ned|nit)(?![a-zäöüß])/g, 'nicht'],
   [/(?<![a-zäöüß])würd(?![a-zäöüß])/g, 'würde'],
   [/(?<![a-zäöüß])nix(?![a-zäöüß])/g, 'nichts'],
+  // „Mama wacht nimmer auf“ (Prüfung von PR #156)
+  [/(?<![a-zäöüß])nimmer(?![a-zäöüß])/g, 'nicht mehr'],
 ];
 
 /** Alle Lesarten, die die Weiche prüft. Exportiert für Tests. */
