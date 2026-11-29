@@ -49,6 +49,7 @@ Sie sparen den Läufen Schritte und Limit. Die Regeln stehen im Auftrag der Läu
 | `python3 docs/autopilot/ap.py mergen <PR>` | nur eigene PRs mit „Status: fertig“: prüft den Stand von `main`, wartet auf die Checks (höchstens 6 Minuten), mergt nur bei Grün und wartet auf die CI von `main`. Rückgabe 0 gemergt, 1 rot, 2 läuft noch, 3 erst `main` einmergen, 4 nicht erlaubt, 5 `main` danach rot |
 | `python3 docs/autopilot/ap.py lauf <Rolle> start` / `… ende "<Ergebnis>"` | eine Zeile im Issue „Wochen-Autopilot: Laufprotokoll“ |
 | `python3 docs/autopilot/ap.py bericht <Datei>` | Bericht ins Issue „Wochen-Autopilot: Berichte“, wenn das Claude-Projekt nicht erreichbar ist |
+| `python3 docs/autopilot/ap.py schalter` / `… schalter aus` / `… schalter abgleich` / `… schalter an` | Stand des Schalters; aus- und anschalten. Nur Claude im Chat auf das Wort des Betreibers, nie ein Lauf (siehe „An und Aus“) |
 
 Abrufe im Lauf Recherche (gelernt am 25.11.2026, PR #118): Läuft die Aufgabe ohne Menschen, verlangt das Abrufwerkzeug für fast jede Adresse, die nicht aus der Websuche stammt, eine Freigabe (Fehler `PROVENANCE_REQUIRED`). Niemand beantwortet sie, der Abruf scheitert nach einigen Minuten. Darum: Seite zuerst über die Websuche holen (bei einem Händler mit `allowed_domains`), danach nur die gelieferten Adressen abrufen. Bei `PROVENANCE_REQUIRED` oder `client_error` nicht wiederholen und keinen Umweg nehmen (kein `curl`, kein Archiv). Die Seite als „nicht gelesen“ notieren. Das Werkzeug liefert nur die ersten etwa 40.000 Zeichen einer Seite wörtlich. Der Rest ist eine maschinelle Zusammenfassung, die sich mehrfach geirrt hat; sie zählt nur als Hinweis und wird so gekennzeichnet.
 
@@ -94,11 +95,31 @@ In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede u
 
 - Nie direkt auf `main`, kein Force-Push, kein Merge bei rotem oder fehlendem Check.
 - Nichts bestellen, kaufen oder bezahlen. Keine Nachrichten an Dritte. Kein Deploy, keine DNS-Änderung.
-- Kein Lauf ändert Repo-Einstellungen, Branch-Schutz oder geplante Aufgaben. Kein Lauf löscht Repos, Konten oder Domains.
+- Kein Lauf ändert Repo-Einstellungen, Branch-Schutz oder geplante Aufgaben. Kein Lauf löscht Repos, Konten oder Domains. Kein Lauf schaltet den Autopiloten an oder aus (siehe „An und Aus“).
 - Keine Schlüssel, Tokens oder Passwörter. Keine personenbezogenen Daten: Das Repo ist öffentlich.
 - Sprachmodell ist Claude. Die Sicherheitsweiche wird nie aufgeweicht. Was Kinder hören, ändert nur ein eigener PR mit „(ändert, was Kinder hören)“ im Titel.
 - Bis zur Rechtsprüfung testen nur Erwachsene.
 
-## Anhalten
+## An und Aus (seit 29.11.2026)
 
-In der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.
+Der Betreiber sagt im Chat „Autopilot aus“ oder „Autopilot an“. Claude im Chat schaltet um, kein Lauf. Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ in diesem Repo; es zählt die erste Zeile (`Autopilot: an` oder `Autopilot: aus · seit <Zeit>`). Er wirkt sofort, ohne PR.
+
+**„Autopilot aus“** (im Repo-Ordner, auf aktuellem `main`):
+
+1. `python3 docs/autopilot/ap.py schalter aus`
+2. Dem Betreiber sagen: Ab jetzt macht jeder Lauf beim Start Pause (`ap.py fahrplan` gibt 10 zurück), und `ap.py mergen` mergt nichts. Ein Lauf, der gerade arbeitet, wird nicht abgebrochen; sein PR bleibt offen. Offene PRs nennen (`ap.py lage`).
+
+Solange der Autopilot aus ist, starten die geplanten Aufgaben weiter, enden aber nach wenigen Schritten. Es gibt dann auch keinen Tagesbericht. Arbeitet Claude im Chat in dieser Zeit mit dem Betreiber, mergt er eigene PRs mit `ap.py mergen <PR> --trotz-aus` oder von Hand.
+
+**„Autopilot an“**: Erst abgleichen, dann anschalten. So arbeitet kein Lauf an etwas, das der Betreiber inzwischen selbst erledigt oder anders entschieden hat.
+
+1. `git switch main && git pull`, dann `python3 docs/autopilot/ap.py schalter abgleich`. Das zeigt, was seit dem Ausschalten geschah: gemergte PRs (mit und ohne Autopilot), geänderte Dateien, offene PRs und Punkte der Arbeitsliste, die ein gemergter PR nennt und die noch „offen“ sind.
+2. Im Claude-Projekt `claude/aufgaben.md` und das neueste Stand-Dokument lesen: Was hat der Betreiber entschieden, gekauft, am Gerät getestet oder selbst erledigt? Im Zweifel den Betreiber im Chat fragen, was er gemacht hat.
+3. [`backlog.md`](backlog.md) anpassen: Erledigtes auf „erledigt (…)“, Überholtes auf „verworfen (…)“, Neues und geänderte Prio nach den Regeln oben in der Datei. Woran der Betreiber selbst weiterarbeitet: „blockiert (Betreiber arbeitet daran, <Datum>)“.
+4. Offene Autopilot-PRs von vor dem Ausschalten: Sind sie überholt, schließen. Sonst bleiben sie; der nächste Lauf mergt erst `main` ein.
+5. Gibt es Änderungen: PR „[Autopilot Schalter] Abgleich <TT.MM.JJJJ>“ auf einem Branch `claude/autopilot-schalter-…`, erste Zeile „Status: fertig“, dann `ap.py mergen <PR>` (PRs mit diesem Titel mergt das Werkzeug auch, wenn der Autopilot aus ist).
+6. `python3 docs/autopilot/ap.py schalter an`. Dem Betreiber in wenigen Zeilen sagen, was abgeglichen wurde.
+
+Stand ansehen: `python3 docs/autopilot/ap.py schalter`. Jedes Umschalten steht als Kommentar im Issue. War der Autopilot in einer Woche aus, stellt „Planen & Bericht“ das Wochenbudget für diese Woche nicht nach (siehe [Fahrplan](fahrplan.md)).
+
+Ganz ohne Starts: in der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.
