@@ -287,7 +287,7 @@ class FahrplanMitBudgetTest(unittest.TestCase):
     def tearDown(self):
         self.ordner.cleanup()
 
-    def rufe(self, rolle, zeit, verbrauch=0.0, fehler=None):
+    def rufe(self, rolle, zeit, verbrauch=0.0, fehler=None, schalter=None):
         def verbrauch_der_woche(zeitpunkt):
             if fehler:
                 raise fehler
@@ -296,6 +296,7 @@ class FahrplanMitBudgetTest(unittest.TestCase):
 
         with mock.patch.object(ap, "FAHRPLAN", self.datei), mock.patch.object(ap, "jetzt", return_value=zeit), \
                 mock.patch.object(ap, "verbrauch_der_woche", side_effect=verbrauch_der_woche), \
+                mock.patch.object(ap, "schalter_stand", return_value=schalter or ap.Schalter()), \
                 contextlib.redirect_stdout(io.StringIO()):
             return ap.befehl_fahrplan(rolle)
 
@@ -310,6 +311,12 @@ class FahrplanMitBudgetTest(unittest.TestCase):
 
     def test_fehler_heisst_arbeiten(self):
         self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), fehler=ap.GhFehler("kein Netz")), 0)
+
+    def test_aus_heisst_pause_fuer_alle_rollen(self):
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        for rolle, zeit in (("Bauen", b(2026, 11, 30, 6, 40)), ("Prüfen", b(2026, 11, 30, 23, 25)),
+                            ("Planen & Bericht", b(2026, 11, 30, 18, 10)), ("Bauen", b(2026, 12, 4, 0, 40))):
+            self.assertEqual(self.rufe(rolle, zeit, schalter=aus), 10, rolle)   # auch im Endspurt
 
 
 class PrueflisteTest(unittest.TestCase):
@@ -410,6 +417,128 @@ class ListenHinweisTest(unittest.TestCase):
     def test_ziel(self):
         self.assertIn("im Ziel", ap.listen_hinweis(ap.LISTE_ZIEL))
         self.assertIn("neue Punkte nur für Prio 1 und 2", ap.listen_hinweis(ap.LISTE_ZIEL + 1))
+
+
+class SchalterTest(unittest.TestCase):
+    def issue(self, body, nummer=160, titel=ap.ISSUE_SCHALTER):
+        return {"number": nummer, "title": titel, "body": body}
+
+    def test_zeile_lesen(self):
+        self.assertEqual(ap.lies_schalter(None), (True, None))
+        self.assertEqual(ap.lies_schalter("irgendein Text"), (True, None))
+        an, seit = ap.lies_schalter("Autopilot: aus · seit 2026-11-29T10:15:00+01:00\n\nErklärung")
+        self.assertFalse(an)
+        self.assertEqual(seit, b(2026, 11, 29, 10, 15))
+        self.assertEqual(ap.lies_schalter("Autopilot: AN · seit 2026-11-30T09:00:00+01:00")[0], True)
+        self.assertEqual(ap.lies_schalter("Autopilot: aus · seit irgendwann"), (False, None))
+        self.assertEqual(ap.lies_schalter(ap.schalter_text(False, b(2026, 11, 29, 10, 15))),
+                         (False, b(2026, 11, 29, 10, 15)))
+
+    def test_stand_ohne_issue_und_aeltestes_gilt(self):
+        with mock.patch.object(ap, "gh", return_value=[]):
+            self.assertTrue(ap.schalter_stand().an)
+        def gh(pfad, **kw):   # die Liste darf veraltet sein; es zählt das einzelne Issue
+            return liste if "issues?" in pfad else self.issue("Autopilot: aus · seit 2026-11-29T10:15:00+01:00")
+
+        veraltet = [self.issue("Autopilot: an", nummer=170), self.issue("Autopilot: an"),
+                    self.issue("Autopilot: aus", nummer=150, titel="anders"),
+                    {**self.issue("Autopilot: an", nummer=140), "pull_request": {}}]
+        liste = veraltet
+        with mock.patch.object(ap, "gh", side_effect=gh):
+            stand = ap.schalter_stand()
+        self.assertEqual((stand.an, stand.nummer, stand.seit), (False, 160, b(2026, 11, 29, 10, 15)))
+
+    def test_nicht_lesbar_heisst_an(self):
+        with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("kein Netz")), contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(ap.schalter_sicher().an)
+
+    def mergen(self, titel, stand, **mehr):
+        offen = {**pr(titel=titel), "state": "open"}
+        aufrufe = []
+
+        def gh(pfad, **kw):
+            aufrufe.append((kw.get("methode", "GET"), pfad))
+            if pfad.endswith("/pulls/7"):
+                return offen
+            if "/compare/" in pfad:
+                return {"behind_by": 1}        # danach endet mergen mit 3, ohne zu mergen
+            raise AssertionError(pfad)
+
+        with mock.patch.object(ap, "gh", side_effect=gh), mock.patch.object(ap, "schalter_stand", return_value=stand), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return ap.befehl_mergen(7, 0, 0, **mehr), aufrufe
+
+    def test_mergen_verweigert_wenn_aus(self):
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        ergebnis, aufrufe = self.mergen("[Autopilot B2] Stopp", aus)
+        self.assertEqual(ergebnis, 4)
+        self.assertFalse(any(m == "PUT" for m, _ in aufrufe))
+        self.assertEqual(self.mergen("[Autopilot B2] Stopp", ap.Schalter())[0], 3)              # an: weiter wie bisher
+        self.assertEqual(self.mergen("[Autopilot Schalter] Abgleich 30.11.2026", aus)[0], 3)   # Abgleich darf
+        self.assertEqual(self.mergen("[Autopilot B2] Stopp", aus, trotz_aus=True)[0], 3)       # Chat mit dem Betreiber
+
+    def schalten(self, wert, stand):
+        aufrufe = []
+
+        def gh(pfad, **kw):
+            aufrufe.append((kw.get("methode", "GET"), pfad, kw.get("daten")))
+            return {"number": 160}
+
+        with mock.patch.object(ap, "gh", side_effect=gh), mock.patch.object(ap, "schalter_stand", return_value=stand), \
+                mock.patch.object(ap, "jetzt", return_value=b(2026, 11, 30, 9, 0)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return ap.befehl_schalter(wert, "Wort des Betreibers"), aufrufe
+
+    def test_aus_legt_issue_an_und_an_aendert_es(self):
+        ergebnis, aufrufe = self.schalten("aus", ap.Schalter())
+        self.assertEqual(ergebnis, 0)
+        self.assertEqual(aufrufe[0][:2], ("POST", f"repos/{ap.REPO}/issues"))
+        self.assertEqual(ap.lies_schalter(aufrufe[0][2]["body"]), (False, b(2026, 11, 30, 9, 0)))
+        self.assertTrue(aufrufe[1][2]["body"].startswith("Schalter · aus · "))
+
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        ergebnis, aufrufe = self.schalten("an", aus)
+        self.assertEqual(aufrufe[0][:2], ("PATCH", f"repos/{ap.REPO}/issues/160"))
+        self.assertTrue(ap.lies_schalter(aufrufe[0][2]["body"])[0])
+        self.assertIn("war aus seit", aufrufe[1][2]["body"])
+
+    def test_gleicher_stand_aendert_nichts(self):
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        self.assertEqual(self.schalten("aus", aus)[1], [])
+        self.assertEqual(self.schalten("an", ap.Schalter())[1], [])
+
+    def test_abgleich_nennt_prs_und_offene_punkte(self):
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        gemergt = [{**pr(titel="[Autopilot B2] Stopp"), "number": 161, "merged_at": "2026-11-29T12:00:00Z"},
+                   {**pr(titel="Pi-Client: Lautstärke", ref="manuel/lautstaerke"), "number": 162,
+                    "merged_at": "2026-11-29T15:00:00Z"},
+                   {**pr(titel="[Autopilot A1] alt"), "number": 150, "merged_at": "2026-11-28T15:00:00Z"}]
+
+        def gh(pfad, **kw):
+            if "/commits?" in pfad:
+                return [{"sha": "abc"}]
+            if "/compare/" in pfad:
+                return {"total_commits": 5, "files": [{"filename": "pi-client/kunibert.py"},
+                                                      {"filename": "docs/autopilot/backlog.md"}]}
+            if "/pulls?state=open" in pfad:
+                return [{**pr(titel="[Autopilot C1] Firmware", body="Status: in Arbeit (29.11. 09:50)"),
+                         "number": 159, "created_at": "2026-11-29T08:40:00Z"}]
+            raise AssertionError(pfad)
+
+        with tempfile.TemporaryDirectory() as ordner:
+            liste = Path(ordner) / "backlog.md"
+            liste.write_text("### B2 · Stopp\n- Rolle: Bauen · Prio: 2 · Status: offen\n"
+                             "### C1 · Firmware\n- Rolle: Bauen · Prio: 3 · Status: offen\n", encoding="utf-8")
+            with mock.patch.object(ap, "gh", side_effect=gh), mock.patch.object(ap, "gemergte_prs_seit", return_value=gemergt), \
+                    mock.patch.object(ap, "ARBEITSLISTE", liste):
+                text = "\n".join(ap.abgleich(aus, b(2026, 11, 30, 9, 0)))
+        self.assertIn("Gemergte PRs: 2", text)
+        self.assertIn("#162 · ohne Autopilot", text)
+        self.assertNotIn("#150", text)
+        self.assertIn("(erledigt?): B2", text)
+        self.assertIn("pi-client/kunibert.py", text)
+        self.assertIn("#159 · Autopilot · vor dem Ausschalten angelegt", text)
+        self.assertIn("schalter an", text)
 
 
 class IssueTest(unittest.TestCase):
