@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+// Baut den Inhalt der Speicherkarte für das Grundgerät (Richtung C, Stufe 1): die Folgen als eine kleine
+// Datei, die die Firmware ohne JSON liest (firmware/esp32-s3/main/kb_abenteuer.c), und die Tondateien dazu.
+// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--nur-daten] [--luecken-erlaubt]
+//   --mit-entwuerfen   auch Folgen mit "freigabe": "entwurf" (nur für Tests durch Erwachsene)
+//   --nur-daten        nur STAFFEL.KB und inhalt.json, keine Tondateien
+//   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
+// Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
+// Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
+// und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner).
+// Das Format der Datei steht in firmware/esp32-s3/README.md, Abschnitt „Stufe 1“.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
+
+export const FORMAT = 1;
+export const KEIN = 0xffff;
+export const WORT_LAENGE = 24;
+export const ID_LAENGE = 48;
+export const MAX_WOERTER = 256;
+export const MAX_FOLGEN = 32;
+export const ART = { weiter: 0, wahl: 1, weiche: 2, ende: 3 };
+const BED = { wort: 1, nicht: 2, alle: 3, eins: 4, anzahl: 5 };
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const KARTE_ORDNER = join(HIER, "karte");
+
+const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
+const u8 = (v) => Buffer.from([v]);
+const u16 = (v) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };
+const u32 = (v) => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; };
+const fest = (text, laenge, was) => {
+  const b = Buffer.alloc(laenge);
+  if (!/^[\x21-\x7e]+$/.test(text) || text.length >= laenge) throw new Error(`${was} „${text}“: nur ASCII ohne Leerzeichen, höchstens ${laenge - 1} Zeichen`);
+  b.write(text, "latin1");
+  return b;
+};
+const klein = (n, was) => { if (n > 255) throw new Error(`${was}: mehr als 255`); return n; };
+
+/** Welche Folgen auf die Karte kommen: mit Entwürfen alle, sonst die freigegebenen vom ersten Tag an ohne Lücke. */
+export function fuerKarte(staffel, folgen, { mitEntwuerfen = false } = {}) {
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const reihe = staffel.folgen.map((id) => nachId.get(id));
+  if (mitEntwuerfen) return reihe;
+  const ende = reihe.findIndex((f) => f.freigabe !== "freigegeben");
+  return ende < 0 ? reihe : reihe.slice(0, ende);
+}
+
+/**
+ * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten }.
+ * stuecke[n] = { stimme, text } ist das Tonstück Nummer n, klaenge[n] der Name des Klangs Nummer n,
+ * woerter[n] das Wort Nummer n, knoten[folgeId] die Namen der Knoten in der Reihenfolge ihrer Nummern.
+ */
+export function packe(staffel, folgen) {
+  if (folgen.length === 0 || folgen.length > MAX_FOLGEN) throw new Error(`Eine Karte braucht 1 bis ${MAX_FOLGEN} Folgen`);
+  const woerter = Object.keys(staffel.wissen ?? {});
+  if (woerter.length > MAX_WOERTER) throw new Error(`Mehr als ${MAX_WOERTER} Wörter in staffel.wissen`);
+  const wortNr = (w) => { const i = woerter.indexOf(w); if (i < 0) throw new Error(`Wort „${w}“ fehlt in staffel.wissen`); return i; };
+  const klaenge = Object.keys(staffel.klaenge ?? {});
+  const klangNr = (k) => { if (k === undefined) return KEIN; const i = klaenge.indexOf(k); if (i < 0) throw new Error(`Klang „${k}“ fehlt in staffel.klaenge`); return i; };
+  const stuecke = [];
+  const stueckIndex = new Map();
+  const stueckNr = (stimme, text) => {
+    const schluessel = `${stimme}\n${text}`;
+    if (!stueckIndex.has(schluessel)) { stueckIndex.set(schluessel, stuecke.length); stuecke.push({ stimme, text }); }
+    return stueckIndex.get(schluessel);
+  };
+
+  const bedingung = (bed) => {
+    if (typeof bed === "string") return Buffer.concat([u8(BED.wort), u16(wortNr(bed))]);
+    if (bed?.nicht !== undefined) return Buffer.concat([u8(BED.nicht), bedingung(bed.nicht)]);
+    const viele = (code, teileDerBedingung, davor = []) => Buffer.concat([u8(code), ...davor, u8(klein(teileDerBedingung.length, "Teile einer Bedingung")), ...teileDerBedingung.map(bedingung)]);
+    if (Array.isArray(bed?.alle)) return viele(BED.alle, bed.alle);
+    if (Array.isArray(bed?.eins)) return viele(BED.eins, bed.eins);
+    if (Array.isArray(bed?.von) && Number.isInteger(bed.anzahl)) return viele(BED.anzahl, bed.von, [u8(klein(bed.anzahl, "anzahl"))]);
+    throw new Error("Bedingung hat eine unbekannte Form");
+  };
+  const mitLaenge = (bed) => { const b = bed === undefined ? Buffer.alloc(0) : bedingung(bed); return Buffer.concat([u8(klein(b.length, "Länge einer Bedingung")), b]); };
+  const merkt = (m) => liste(m).map((w) => u16(wortNr(w)));
+
+  const knotenNamen = {};
+  const folgenTeile = folgen.map((folge) => {
+    const namen = Object.keys(folge.knoten);
+    knotenNamen[folge.id] = namen;
+    const nr = (name) => { const i = namen.indexOf(name); if (i < 0) throw new Error(`${folge.id}: Knoten „${name}“ fehlt`); return i; };
+    const knoten = namen.map((name) => {
+      const k = folge.knoten[name];
+      const art = k.ende === true ? ART.ende : k.weiter !== undefined ? ART.weiter : k.wahl !== undefined ? ART.wahl : ART.weiche;
+      const absaetze = k.text.map((a) => {
+        const nummern = teile(a).map((t) => u16(stueckNr(t.stimme, t.text)));
+        return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn), u16(klangNr(typeof a === "string" ? undefined : a.klang)), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
+      });
+      let schluss = [];
+      let wege = 0;
+      if (art === ART.weiter) { schluss = [u16(nr(k.weiter))]; wege = 1; }
+      if (art === ART.weiche) { schluss = k.weiche.flatMap((w) => [mitLaenge(w.wenn), u16(nr(w.ziel))]); wege = klein(k.weiche.length, "Wege einer Weiche"); }
+      if (art === ART.wahl) {
+        const maske = TASTEN.reduce((m, t, i) => (k.wahl[t] ? m | (1 << i) : m), 0);
+        // Erst die Frage, dann die Ansagen in der Reihenfolge der Tasten: So bleiben die Nummern der Stücke stabil.
+        schluss = [u16(stueckNr(ERZAEHLER, k.frage)), u8(TASTEN.indexOf(k.ohne_wahl)), u8(maske)];
+        for (const t of TASTEN) {
+          const w = k.wahl[t];
+          const gemerkt = w ? merkt(w.merkt) : [];
+          schluss.push(u16(w ? stueckNr(ERZAEHLER, w.sagt) : KEIN), u16(w ? nr(w.ziel) : KEIN), u8(klein(gemerkt.length, "Wörter einer Taste")), ...gemerkt);
+        }
+        wege = TASTEN.length;
+      }
+      const gemerkt = merkt(k.merkt);
+      return Buffer.concat([u8(art), u8(klein(absaetze.length, "Absätze eines Knotens")), u8(klein(gemerkt.length, "Wörter eines Knotens")), u8(wege), ...gemerkt, ...absaetze, ...schluss]);
+    });
+    return { folge, namen, knoten };
+  });
+
+  // Die festen Sätze des Abspielers kommen nach allen Folgen: Ihre Nummern stehen im Kopf der Datei.
+  const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET)];
+  if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
+
+  const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length;
+  let ort = kopfLaenge;
+  const folgenOrte = [];
+  const koerper = [];
+  for (const { folge, namen, knoten } of folgenTeile) {
+    folgenOrte.push(ort);
+    const tabelle = ort + ID_LAENGE + 8;
+    let knotenOrt = tabelle + 4 * knoten.length;
+    const orte = knoten.map((b) => { const o = knotenOrt; knotenOrt += b.length; return o; });
+    koerper.push(fest(folge.id, ID_LAENGE, "Folge"), u16(knoten.length), u16(namen.indexOf(folge.start)), u8(folge.freigabe === "freigegeben" ? 1 : 0), u8(0), u16(0), ...orte.map(u32), ...knoten);
+    ort = knotenOrt;
+  }
+  const daten = Buffer.concat([
+    Buffer.from("KBA1", "latin1"), u16(FORMAT), u16(folgen.length), u16(woerter.length), u16(stuecke.length), u16(klaenge.length), u16(feste.length),
+    ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), ...koerper,
+  ]);
+  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen };
+}
+
+export const dateiName = (nummer) => `${String(nummer).padStart(5, "0")}.WAV`;
+
+/** Ist das eine WAV-Datei, wie die Firmware sie spielt: PCM, mono, 16 Bit, 24 000 Hz, einfacher Kopf mit 44 Byte? */
+export function passtZumGeraet(wav) {
+  return wav.length > 44 && wav.toString("latin1", 0, 4) === "RIFF" && wav.toString("latin1", 8, 16) === "WAVEfmt " && wav.readUInt32LE(16) === 16
+    && wav.readUInt16LE(20) === 1 && wav.readUInt16LE(22) === 1 && wav.readUInt32LE(24) === ZIEL_RATE && wav.readUInt16LE(34) === 16 && wav.toString("latin1", 36, 40) === "data";
+}
+
+/**
+ * Schreibt die Karte nach "ziel". "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
+ * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat }.
+ */
+export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false }) {
+  const karte = packe(staffel, folgen);
+  const wurzel = join(ziel, "KUNIBERT");
+  rmSync(wurzel, { recursive: true, force: true }); // keine Stücke einer älteren Fassung unter einer neuen Nummer
+  mkdirSync(join(wurzel, "T"), { recursive: true });
+  mkdirSync(join(wurzel, "K"), { recursive: true });
+  writeFileSync(join(wurzel, "STAFFEL.KB"), karte.daten);
+  const ergebnis = { stuecke: karte.stuecke.length, mitTon: 0, fehlen: 0, klaenge: karte.klaenge.length, mitKlang: 0, falschesFormat: 0 };
+  const kopiere = (quelle, nach) => {
+    if (!existsSync(quelle)) return false;
+    if (!passtZumGeraet(readFileSync(quelle))) { ergebnis.falschesFormat++; return false; }
+    copyFileSync(quelle, nach);
+    return true;
+  };
+  const inhalt = karte.stuecke.map(({ stimme, text }, nummer) => {
+    const kennung = kennungen[stimme] ?? kennungen[ERZAEHLER];
+    const da = !nurDaten && kennung !== undefined && kopiere(join(tonOrdner, tonName(text, kennung)), join(wurzel, "T", dateiName(nummer)));
+    if (da) ergebnis.mitTon++; else ergebnis.fehlen++;
+    return { nummer, datei: `T/${dateiName(nummer)}`, stimme, text, ton: da };
+  });
+  const klangInhalt = karte.klaenge.map((name, nummer) => {
+    const da = !nurDaten && /^[a-z0-9_]+$/.test(name) && kopiere(join(klangOrdner, `${name}.wav`), join(wurzel, "K", dateiName(nummer)));
+    if (da) ergebnis.mitKlang++;
+    return { nummer, datei: `K/${dateiName(nummer)}`, name, ton: da };
+  });
+  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt }, null, 1)}\n`);
+  return ergebnis;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2);
+  const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const staffel = ladeStaffel();
+  const alle = alleFolgen().map(ladeFolge);
+  const fehler = pruefeStaffel(staffel, alle);
+  if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+  const mitEntwuerfen = args.includes("--mit-entwuerfen");
+  const folgen = fuerKarte(staffel, alle, { mitEntwuerfen });
+  if (!folgen.length) {
+    console.error("Keine Folge ist freigegeben. Freigeben kann nur der Betreiber. Für Tests durch Erwachsene: --mit-entwuerfen");
+    process.exit(1);
+  }
+  const nurDaten = args.includes("--nur-daten");
+  const stimmenDatei = join(TON_ORDNER, "stimmen.json");
+  const kennungen = existsSync(stimmenDatei) ? JSON.parse(readFileSync(stimmenDatei, "utf8")) : {};
+  const ziel = wert("--ziel") ?? KARTE_ORDNER;
+  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten });
+  const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
+  console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  if (nurDaten) process.exit(0);
+  if (e.fehlen && !existsSync(stimmenDatei)) console.log("Noch keine Tondateien. Erst: npm run abenteuer:vertonen");
+  console.log("Den Ordner KUNIBERT auf eine microSD-Karte kopieren (FAT32), oberste Ebene.");
+  process.exit(e.fehlen && !args.includes("--luecken-erlaubt") ? 1 : 0);
+}

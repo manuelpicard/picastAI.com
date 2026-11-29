@@ -37,6 +37,30 @@
 - Variante B braucht Löten (Stiftleisten, Lautsprecher, Taster) und einen Schaltplan. Sie lohnt sich erst, wenn Variante A zeigt, dass das Gerät so gewollt ist.
 - Die Taster-LEDs sind für 12 V gedacht; ob sie am Gerät mit 5 V hell genug leuchten, ist offen.
 
+## Variante A in der Ritterfigur (Nachtrag 29.11.2026, 15:15 und 18:30)
+
+Wort des Betreibers (29.11.2026, 14:56): Ein Freund druckt die Ritterfigur mit dem 3D-Drucker, die Hardware kommt hinein. Darum hat Variante A jetzt richtige Tasten (Claude, vorläufig). Die ganze Liste mit Mengen, Läden, Steckplan und Maßen für die Figur steht im Projektdokument `claude/stand-2026-11-29-hardware-prototyp-figur.md` (claude.ai, Projekt „Ritter Kunibert“); hier das Wichtigste.
+
+| Teil | Wofür |
+| --- | --- |
+| M5Stack AtomS3 Lite (C124), zwei Stück | der Rechner; der zweite ist Ersatz |
+| M5Stack Atomic SPK Base (A098) | Verstärker, Steckplatz für die Speicherkarte, kleiner Lautsprecher liegt bei |
+| Adafruit 5296 (LED Arcade Button 1x4, STEMMA QT) | Platine für vier Leuchttasten, spricht über zwei Leitungen (I2C) |
+| vier Arcade-Tasten 30 mm mit LED (Adafruit 3491, 3489, 3490, 3488) | Erzähltaste weiß, Schwert rot, Schild blau, Laterne gelb |
+| Adafruit 5880 (Drehgeber, STEMMA QT) | Lautstärke |
+| Kabel Adafruit 4528, 4210 und 1152 | Grove auf STEMMA QT, STEMMA QT, Tastenkabel |
+| microSD-Karte, höchstens 32 GB | die Folgen als Tondateien |
+
+Summe rund 80 € aus zwei Läden (Schätzung aus dem Projektdokument). Kein Akku in der ersten Figur: Strom über USB-C.
+
+Am 29.11.2026 gegen 15:20 in dieser Runde selbst geöffnet:
+
+- **Pins:** Die Atomic SPK Base belegt mit dem AtomS3 alle sechs unteren Anschlüsse: Ton über G5 (Takt), G38 (Daten) und G39 (Wortwahl), Speicherkarte über G7 (Takt), G8 (MISO) und G6 (MOSI), ohne eigene Auswahlleitung ([M5Stack, Atomic SPK Base](https://docs.m5stack.com/en/atom/Atomic_SPK_Base); die [Anleitung](https://docs.m5stack.com/en/arduino/projects/atomic/atomic_spk_base) zeigt es mit dem AtomS3R). Frei bleibt nur der seitliche Anschluss (G1, G2). Tasten mit Licht gehen darum nur über I2C.
+- **Lieferbarkeit bei BerryBase:** AtomS3 Lite 11,90 €, „Sofort verfügbar · 100+ Stück“ ([Seite](https://www.berrybase.de/m5stack-atoms3-lite-esp32s3-dev-kit)); Atomic SPK Base 9,90 €, „Sofort verfügbar · 57 Stück“, Lautsprecher 1 W liegt bei ([Seite](https://www.berrybase.de/m5stack-atomic-spk-base-ns4168-i2s-audio-microsd-3-5mm-anschluss-kompatibel-mit-atom-lite-s3)). Das Abrufwerkzeug liefert Shop-Seiten als Zusammenfassung; Bestände sind Hinweise.
+- **Verworfen:** drei M5Stack Unit Key (4,90 €) an einem M5Stack PbHUB (9,50 €), beides bei BerryBase lieferbar. Es wäre ein Laden weniger, aber die Tasten sind klein und klicken laut, und ob der PbHUB das Licht der Unit Key schaltet, steht in keiner Quelle. Für eine Figur sind die großen Leuchttasten besser.
+
+Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/esp32-s3/README.md), Abschnitt „Stufe 1“ (Teil 1 von 3 fertig).
+
 ## Einschätzung
 
 - Erst Variante A. Sie ist billig, kommt in wenigen Tagen und braucht kein Werkzeug. Die Firmware bekommt dafür eine eigene kleine Anpassung (Punkt N1129-1150-e); der Entwurf im Repo ist für Variante B geschrieben.

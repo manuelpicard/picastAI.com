@@ -1,12 +1,13 @@
 name: Firmware
 
-# Baut die ESP32-S3-Firmware, wenn sich etwas im Ordner firmware/ ändert.
+# Baut die ESP32-S3-Firmware, wenn sich etwas im Ordner firmware/ ändert, und prüft die Abenteuer-Logik,
+# wenn sich die Folgen oder ihr Format ändern (abenteuer/).
 on:
   push:
     branches: [main]
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["firmware/**", "abenteuer/**", ".github/workflows/firmware.yml"]
   pull_request:
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["firmware/**", "abenteuer/**", ".github/workflows/firmware.yml"]
 
 permissions:
   contents: read
@@ -25,6 +26,12 @@ jobs:
         run: >
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic
           test/test_logic.c main/kb_state.c main/kb_wav.c main/kb_url.c main/kb_settings_rules.c && /tmp/kb_logic
+      - name: Abenteuer-Folgen von der Karte, auch von einer beschädigten (Rechner-Test)
+        run: >
+          node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte &&
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_abt
+          firmware/esp32-s3/test/test_abenteuer.c firmware/esp32-s3/main/kb_abenteuer.c &&
+          /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
 
   build:
     runs-on: ubuntu-latest
