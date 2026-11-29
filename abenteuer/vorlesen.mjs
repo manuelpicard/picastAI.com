@@ -3,16 +3,22 @@
 // Ohne Eingabe und ohne Stand-Datei: Was Kunibert schon weiß, kommt mit --weiss.
 // Aufruf: node abenteuer/vorlesen.mjs --tag 2 --wege [--weiss gang,gezaehlt]              Übersicht aller Wege
 //         node abenteuer/vorlesen.mjs --tag 2 --tasten schwert,laterne [--weiss …]        ein Weg im Wortlaut
-//         node abenteuer/vorlesen.mjs --tag 2 --tasten schild,- --nur-gehoert             ohne die Ansagen der anderen Tasten
+//         node abenteuer/vorlesen.mjs --tag 2 --tasten schild,- --nur-gehoert             nur, was ein Hörer hört (für die Hörprobe)
+// --nur-gehoert lässt alles weg, was ein Hörer nicht hört: die Ansagen der anderen Tasten, „(entwurf)“, das Vorwissen
+// als Kennwörter, die Taste, die ohne Druck gilt, und die Schlusszeile mit dem, was Kunibert gemerkt hat. Sonst stünde
+// in der Ausgabe schon die Antwort auf die Frage der Hörprobe: „Was weiß Kunibert jetzt?“
 // Je Wahl eine Taste. "-" oder eine fehlende Taste heißt: Niemand drückt, es gilt ohne_wahl.
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, absaetze, beginne, schritt, wissen, wege, TASTEN } from "./folge.mjs";
+import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 
 /**
  * Der Weg mit diesen Tasten als Zeilen. nurGehoert: nur, was ein Hörer auf diesem Weg hört
- * (die Frage, die Ansage der gedrückten Taste), ohne die Ansagen der anderen Tasten.
+ * (die Frage, die Ansage der gedrückten Taste), ohne die Ansagen der anderen Tasten. Drückt niemand, hört er die Frage
+ * noch einmal und dann den festen Satz des Erzählers, aber nicht, welche Taste gilt (so macht es spielen.mjs).
+ * Es ist der Weg für einen Hörer allein: Bei mehreren Spielern sagt spielen.mjs vor jeder Frage noch, wer entscheidet.
  * Rückgabe: { zeilen, tasten, woerter, heute }.
  */
 export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false } = {}) {
@@ -31,11 +37,26 @@ export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false } 
     const taste = still ? k.ohne_wahl : wunsch;
     zeilen.push(`FRAGE: ${k.frage}`);
     for (const t of TASTEN.filter((x) => k.wahl[x] && (!nurGehoert || (x === taste && !still)))) zeilen.push(`  ${GROSS(t)}: ${k.wahl[t].sagt}`);
-    zeilen.push(still ? `→ Niemand drückt. Kunibert entscheidet selbst (${GROSS(taste)}).` : `→ gedrückt: ${GROSS(taste)}`);
+    if (!still) zeilen.push(`→ gedrückt: ${GROSS(taste)}`);
+    else if (nurGehoert) zeilen.push(`→ Niemand drückt. Der Erzähler fragt noch einmal: ${k.frage}`, `→ Wieder drückt niemand. Der Erzähler sagt: ${KUNIBERT_ENTSCHEIDET}`);
+    else zeilen.push(`→ Niemand drückt. Kunibert entscheidet selbst (${GROSS(taste)}).`);
     schritt(lauf, still ? undefined : taste, { ohneWahl: still });
   }
   return { zeilen, tasten: lauf.tasten, woerter, heute: [...lauf.heute].sort() };
 }
+
+/**
+ * Der ganze Text, den der Aufruf für einen Weg ausgibt: Kopfzeile, Weg, Schlusszeile. Mit nurGehoert steht in der
+ * Kopfzeile nur der Titel, und die Schlusszeile fehlt: Was Kunibert gemerkt hat, soll der Hörer selbst sagen.
+ */
+export function ausgabe(tag, folge, tasten = [], vorher = [], { nurGehoert = false } = {}) {
+  const weg = vorlese(folge, tasten, vorher, { nurGehoert });
+  const kopf = nurGehoert ? `Tag ${tag}: ${folge.titel}` : kopfzeile(tag, folge, vorher);
+  const schluss = `(${weg.woerter} Wörter erzählt · Tasten: ${weg.tasten.join(", ") || "keine"} · am Abend neu gemerkt: ${weg.heute.join(", ") || "nichts"})`;
+  return [kopf, "", weg.zeilen.join("\n\n"), ...(nurGehoert ? [] : ["", schluss])].join("\n");
+}
+
+const kopfzeile = (tag, folge, vorher) => `Tag ${tag}: ${folge.titel} (${folge.freigabe})${vorher.length ? ` · Kunibert weiß schon: ${vorher.join(", ")}` : " · ohne Vorwissen"}`;
 
 function haupt(args) {
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -48,15 +69,13 @@ function haupt(args) {
   const vorher = teile("--weiss");
   const fremd = vorher.filter((w) => !(w in staffel.wissen));
   if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/staffel-1.json).`); return 1; }
-  console.log(`Tag ${tag}: ${folge.titel} (${folge.freigabe})${vorher.length ? ` · Kunibert weiß schon: ${vorher.join(", ")}` : " · ohne Vorwissen"}\n`);
   if (args.includes("--wege")) {
+    console.log(`${kopfzeile(tag, folge, vorher)}\n`);
     for (const w of wege(folge, vorher)) console.log(`${w.tasten.join(",") || "(keine Wahl)"} · ${w.woerter} Wörter · merkt: ${w.heute.join(", ") || "nichts"}`);
     return 0;
   }
   try {
-    const weg = vorlese(folge, teile("--tasten"), vorher, { nurGehoert: args.includes("--nur-gehoert") });
-    console.log(weg.zeilen.join("\n\n"));
-    console.log(`\n(${weg.woerter} Wörter erzählt · Tasten: ${weg.tasten.join(", ") || "keine"} · am Abend neu gemerkt: ${weg.heute.join(", ") || "nichts"})`);
+    console.log(ausgabe(tag, folge, teile("--tasten"), vorher, { nurGehoert: args.includes("--nur-gehoert") }));
     return 0;
   } catch (fehler) {
     console.error(fehler.message);

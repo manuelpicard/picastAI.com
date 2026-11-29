@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { alleFolgen, ladeFolge, ladeStaffel, wege } from "./folge.mjs";
-import { vorlese } from "./vorlesen.mjs";
+import { vorlese, ausgabe } from "./vorlesen.mjs";
+import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const staffel = ladeStaffel();
 const folgen = alleFolgen().map(ladeFolge);
@@ -38,4 +39,27 @@ test("vorlesen: --nur-gehoert zeigt nur die Ansage der gedrückten Taste", () =>
   const gehoert = vorlese(folge, tasten, [], { nurGehoert: true }).zeilen.filter((z) => /^ {2}(Schwert|Schild|Laterne): /.test(z)).length;
   assert.equal(gehoert, tasten.length);
   assert.ok(alle > gehoert);
+});
+
+test("vorlesen: --nur-gehoert verrät nichts, was ein Hörer nicht hört", () => {
+  // Die Hörprobe fragt: Was weiß Kunibert jetzt? Stünde das in der Ausgabe, wäre die Probe wertlos.
+  const kennwoerter = Object.keys(staffel.wissen);
+  folgen.forEach((folge, i) => {
+    for (const vorher of [[], kennwoerter.slice(0, 3)]) {
+      for (const tasten of [[], wege(folge, vorher)[0].tasten]) {
+        const text = ausgabe(i + 1, folge, tasten, vorher, { nurGehoert: true });
+        const zeilen = text.split("\n");
+        assert.equal(zeilen[0], `Tag ${i + 1}: ${folge.titel}`, "Kopfzeile: nur der Titel");
+        // Nur nach den Angaben des Werkzeugs suchen, nicht nach Wörtern, die auch in einer Geschichte stehen können.
+        assert.ok(!text.includes("am Abend neu gemerkt") && !text.includes("Wörter erzählt"), "keine Schlusszeile");
+        assert.ok(!zeilen.at(-1).startsWith("("), "der Text endet mit dem letzten Absatz der Geschichte");
+        assert.ok(!zeilen.some((z) => z.startsWith("→") && /\((Schwert|Schild|Laterne)\)/.test(z)), "welche Taste ohne Druck gilt, hört niemand");
+        if (!tasten.length) assert.ok(text.includes(KUNIBERT_ENTSCHEIDET), "drückt niemand, sagt der Erzähler seinen festen Satz");
+        // Ohne den Schalter bleibt alles wie bisher: Lektorat und Übersicht brauchen diese Angaben.
+        const voll = ausgabe(i + 1, folge, tasten, vorher);
+        assert.match(voll, /am Abend neu gemerkt: /);
+        assert.match(voll.split("\n")[0], new RegExp(`\\(${folge.freigabe}\\)`));
+      }
+    }
+  });
 });
