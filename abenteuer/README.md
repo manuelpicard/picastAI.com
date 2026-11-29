@@ -13,7 +13,7 @@ node abenteuer/spielen.mjs --gute-nacht    # niemand drückt: Kunibert entscheid
 node abenteuer/spielen.mjs --neu           # von vorn
 ```
 
-Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Ton gibt es noch nicht (Punkt N1129-1150-a der Arbeitsliste).
+Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Ton gibt es noch nicht (Punkt N1129-1150-a der Arbeitsliste).
 
 ## Die drei Tasten
 
@@ -22,6 +22,8 @@ Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dan
 | Schwert | mutig vorangehen. Nie: zuschlagen oder kämpfen |
 | Schild | behutsam sein, jemanden schützen, abwarten |
 | Laterne | genau hinsehen, nachfragen |
+
+**Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44):** Der Erzähler stellt nur die Frage. Der erste Druck auf eine Taste sagt an, was sie hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet. So kann ein Kind alle drei Wege anhören, bevor es wählt, und ein Versehen entscheidet nichts. In `folge.mjs` ist das die Funktion `druecke`.
 
 Keine Taste ist verboten, und der Erzähler tadelt nie. Aber jede Wahl hat Folgen: Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026). Wie, steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md).
 

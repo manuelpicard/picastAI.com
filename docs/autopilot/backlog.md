@@ -1358,6 +1358,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: `abenteuer/vertonen.mjs` erzeugt mit Pocket TTS (läuft auf dem Rechner des Betreibers; den Aufruf zeigt `server-api/pocket-speech.ts`) je Knoten und je bedingtem Absatz eine WAV-Datei, dazu die festen Sätze (Frage, was jede Taste hier bedeutet, „Jetzt entscheidet, wer … trägt“). `abenteuer/spielen.mjs --ton` spielt sie in der richtigen Reihenfolge und wartet an einer Wahl auf 1, 2 oder 3. Ohne Tondateien bleibt es beim Text.
 - Fertig, wenn: gemergt; Test mit einer Attrappe statt Pocket TTS (Dateinamen, Reihenfolge, bedingte Absätze); Anleitung in `abenteuer/README.md` für PowerShell in zwei Zeilen; Tondateien stehen in `.gitignore` und nie im Repo; im Bericht steht, dass der Ton auf keinem Rechner des Betreibers gelaufen ist.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig): Prio 1, weil der Betreiber die Folge hören will, bevor mehr entsteht.
+- Dazu (29.11.2026, 12:50, Chat): Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44, `druecke` in `abenteuer/folge.mjs`): Der Erzähler spricht nur die Frage. Je Taste eine eigene Tondatei mit ihrer Bedeutung, die beim ersten Druck spielt; der zweite Druck auf dieselbe Taste entscheidet, mit einem kurzen Klang zur Bestätigung. In der ersten Folge erklärt der Erzähler das einmal.
 - Dazu (29.11.2026, 12:20, Chat): Der Abspieler mit Ton wartet an einer Wahl eine feste Zeit (Vorschlag 20 Sekunden), fragt einmal nach und nimmt dann `ohne_wahl`. Jede Taste bekommt einen eigenen kurzen Klang. Der Stand über Tage (`abenteuer/stand.json`) gilt auch mit Ton.
 
 ### N1129-1150-b · Folgen 002 bis 004 als Entwurf (Kinder)
@@ -1383,6 +1384,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1129-1150-e · Firmware Stufe 1: Folge von der Speicherkarte spielen, drei Wahltasten, Stand merken
 - Rolle: Bauen · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; B5 (hier zusammengelegt) · Nach N1129-1150-a, N1129-1150-d
 - Ziel: Die Firmware (`firmware/esp32-s3/`) bekommt eine Betriebsart ohne WLAN und ohne Mikrofon: Folge und Tondateien von der Speicherkarte lesen, an einer Wahl auf eine der drei Tasten warten, den Stand merken. Die Ablauf-Logik als reines C mit Tests auf dem Rechner (wie `test/test_logic.c`). Ein Skript macht aus der JSON-Folge eine Datei, die die Firmware leicht liest.
+- Dazu (29.11.2026, 12:50, Chat): Zweimal drücken wie in `druecke` (`abenteuer/folge.mjs`): erster Druck Ansage, zweiter Druck auf dieselbe Taste entscheidet. Die vorgemerkte Taste leuchtet anders als die übrigen.
 - Dazu (29.11.2026, 12:20, Chat): Die Tasten leuchten nur, wenn eine Wahl ansteht. Die C-Logik kennt auch `weiche`, `ohne_wahl`, Bedingungen und den Stand über Tage.
 - Fertig, wenn: Rechner-Tests und CI-Build grün; dieselbe Folge führt in `abenteuer/folge.mjs` und in der C-Logik bei gleichen Tasten zu denselben Knoten (Test); `firmware/esp32-s3/README.md` angepasst. Auf keinem Gerät gelaufen: so im Bericht nennen.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).

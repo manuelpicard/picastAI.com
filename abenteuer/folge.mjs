@@ -185,7 +185,7 @@ export function pruefeStaffel(staffel, folgen) {
  * lauf.name ist der Knoten, lauf.heute, was er heute gemerkt hat, lauf.tasten der Weg.
  */
 export function beginne(folge, vorher = []) {
-  const lauf = { folge, name: folge.start, vorher: new Set(vorher), heute: new Set(), tasten: [] };
+  const lauf = { folge, name: folge.start, vorher: new Set(vorher), heute: new Set(), tasten: [], vorgemerkt: null };
   for (const m of liste(folge.knoten[folge.start].merkt)) lauf.heute.add(m);
   return lauf;
 }
@@ -213,8 +213,25 @@ export function schritt(lauf, taste, { ohneWahl = false } = {}) {
     ziel = w.ziel;
   }
   lauf.name = ziel;
+  lauf.vorgemerkt = null;
   for (const m of liste(lauf.folge.knoten[ziel].merkt)) lauf.heute.add(m);
   return ziel;
+}
+
+/**
+ * Ein Tastendruck am Gerät (Idee des Betreibers, 29.11.2026, 12:44): Der erste Druck sagt nur an,
+ * was die Taste hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet.
+ * Eine andere Taste sagt stattdessen ihre Bedeutung an. Rückgabe:
+ * { art: "ansage", taste, sagt } · { art: "entschieden", taste, ziel } · { art: "nichts" }
+ */
+export function druecke(lauf, taste) {
+  const wahl = lauf.folge.knoten[lauf.name].wahl;
+  if (!wahl || !wahl[taste]) return { art: "nichts" };
+  if (lauf.vorgemerkt !== taste) {
+    lauf.vorgemerkt = taste;
+    return { art: "ansage", taste, sagt: wahl[taste].sagt };
+  }
+  return { art: "entschieden", taste, ziel: schritt(lauf, taste) };
 }
 
 /** Alle Wege durch eine geprüfte Folge: je Weg die Tasten, die Wörter und was Kunibert am Abend neu weiß. */
