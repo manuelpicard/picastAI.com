@@ -33,7 +33,7 @@
           "merkt": "mut"
         },
         "schild": {
-          "sagt": "Erst dem Pferd helfen und es hinter dem Schild an der Schuppe vorbeiführen.",
+          "sagt": "Das Pferd hinter dem Schild an der Schuppe vorbeiführen.",
           "ziel": "bruecke_schild",
           "merkt": "pferd"
         },
@@ -47,7 +47,7 @@
     "bruecke_schwert": {
       "text": [
         "Kunibert holte tief Luft. Seine Knie waren ein bisschen weich. Er ging trotzdem los, Schritt für Schritt, bis zur Mitte der Brücke.",
-        "Die Schuppe war warm. Wärmer, als er gedacht hatte. Er wickelte sie schnell in seinen Umhang und hob sie hoch. Sie war schwer wie ein Pflasterstein.",
+        "Die Schuppe war heiß. Heißer, als er gedacht hatte. Er wickelte sie schnell in seinen Umhang und hob sie hoch. Sie war schwer wie ein Pflasterstein.",
         { "text": "„Na also“, sagte der Kutscher und pfiff durch die Zähne. „Das hätte ich mich nicht getraut.“ „Ich mich auch fast nicht“, sagte Kunibert.", "stimmen": ["kutscher", "kutscher", "kunibert"] },
         "Kaum war die Schuppe fort, trabte das Pferd über die Brücke, als wäre nie etwas gewesen. Nur Kuniberts Umhang roch jetzt ein wenig angebrannt."
       ],
@@ -124,7 +124,7 @@
         { "text": "Kunibert sah das Fläschchen gar nicht an. „Was meinst du damit?“, fragte er. „Wo verliert er sie denn, seine Schuppen?“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "Die alte Frau rührte dreimal um, bevor sie antwortete. „Ein großer Drache und ein enges Loch“, sagte sie. „Mehr sage ich nicht. Augen hast du selber.“", "stimmen": ["alte_frau", "alte_frau"] },
         { "wenn": "kratzer", "text": "Ein enges Loch. Kunibert dachte an die langen Kratzer auf der Schuppe, und auf einmal passte das zusammen." },
-        "Das Fläschchen stand jetzt auf dem Fensterbrett. Die alte Frau tat so, als hätte sie es nie angeboten. Kunibert bedankte sich trotzdem und ging weiter. Am Berg kannte er nur den großen Eingang der Höhle, und durch den passte der Drache bequem. Ein enges Loch musste woanders sein."
+        "Die alte Frau stellte das Fläschchen aufs Fensterbrett und tat so, als hätte sie es nie angeboten. Kunibert bedankte sich trotzdem und ging weiter. Am Berg kannte er nur den großen Eingang der Höhle, und durch den passte der Drache bequem. Ein enges Loch musste woanders sein."
       ],
       "weiter": "berg"
     },
@@ -133,7 +133,7 @@
         "Hinter dem Wald wurde der Boden steinig. Kunibert stieg den Pfad hinauf, den er schon dreimal gegangen war. Hoch über ihm gähnte der große Eingang der Höhle, schwarz und weit offen.",
         "Da sah er etwas im Geröll liegen, zwischen den losen Steinen neben dem Pfad. Noch eine Schuppe. Und dahinter noch eine. Sie führten nicht hinauf zur Höhle. Sie führten seitwärts um den Berg herum.",
         { "wenn": "loch", "text": "Kunibert nickte. Ein großer Drache und ein enges Loch. Er ahnte schon, wohin die Schuppen ihn führen würden." },
-        "Er folgte ihnen, über Geröll und an dornigen Büschen vorbei, bis er vor einem Spalt im Fels stand. Für einen Ritter war er breit wie ein Scheunentor. Für einen Drachen war er eng. Die Ränder waren glatt und blank gerieben, und warme Luft kam heraus.",
+        "Er folgte ihnen, über Geröll und an dornigen Büschen vorbei, bis er vor einem Spalt im Fels stand. Für einen Ritter war er breit wie ein Scheunentor. Für einen Drachen war er eng. Die Ränder waren glatt und blank gerieben. Warme Luft kam heraus, und ein dünner Faden Rauch.",
         "Ein zweiter Eingang. Den kannte im Dorf niemand.",
         {
           "wenn": {
@@ -163,7 +163,7 @@
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
-          "sagt": "Bis ganz an den Spalt gehen und ihn mit Kreide markieren.",
+          "sagt": "Bis ganz an den Spalt gehen und mit Kreide ein Kreuz an den Fels malen.",
           "ziel": "berg_schwert",
           "merkt": "kreide"
         },
@@ -181,10 +181,11 @@
     },
     "berg_schwert": {
       "text": [
-        "Kunibert duckte sich und schlich los. Drei Schritte. Fünf. Mit jedem wurde die Luft wärmer. Am Spalt zog er seine Kreide aus der Tasche und malte ein Kreuz an den Fels, so groß wie seine Hand. Die Schuppen konnte der Wind wegwehen. Aber das Kreuz, das blieb.",
+        "Kunibert duckte sich und schlich los. Drei Schritte. Fünf. Mit jedem wurde die Luft wärmer. Am Spalt zog er ein Stück Kreide aus der Tasche. Das hatte er immer dabei, für Wegzeichen. Er malte ein Kreuz an den Fels, so groß wie seine Hand. Die Schuppen lagen morgen vielleicht nicht mehr da. Aber das Kreuz, das blieb.",
         "Dann schaute er vorsichtig hinein. Ein Gang, schwarz wie ein Schornstein von innen, und er führte geradewegs in den Berg.",
         { "text": "Da fuhr ein heißer Windstoß heraus und riss ihm fast den Helm vom Kopf. Kunibert machte kehrt und lief, so schnell es mit einer Rüstung eben geht.", "klang": "wind" },
-        "Hinter dem großen Felsen blieb er stehen und schnaufte. Die Kreide hielt er immer noch in der Faust."
+        "Hinter dem großen Felsen blieb er stehen und schnaufte. Die Kreide hielt er immer noch in der Faust.",
+        "Einfach hineinspazieren, das ging also nicht. Nicht, solange der Berg so heiß atmete."
       ],
       "weiter": "abend"
     },
@@ -198,7 +199,7 @@
     },
     "berg_laterne": {
       "text": [
-        "Kunibert legte sich flach auf den Felsen und sah zu. Aus dem Spalt kam dünner Rauch. Aber er stieg nicht nach oben, wie Rauch das sonst macht. Er zog seitwärts, am Hang entlang, und verschwand zwischen zwei krummen Bäumen. Es waren Kiefern, vom Wind ganz schief gedrückt.",
+        "Kunibert legte sich flach auf den Felsen und sah dem Rauch zu. Er stieg nicht nach oben, wie Rauch das sonst macht. Er zog seitwärts, am Hang entlang, und verschwand zwischen zwei krummen Bäumen. Es waren Kiefern, vom Wind ganz schief gedrückt.",
         "Wo Rauch hinzieht, da zieht Luft. Und wo Luft zieht, da ist ein Loch. Bei den zwei Kiefern musste der Berg also noch ein Loch haben.",
         "Er merkte sich die zwei krummen Kiefern ganz genau. Dann rutschte er leise vom Felsen."
       ],
