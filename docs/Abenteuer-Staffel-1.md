@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 29.11.2026. **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 29.11.2026, 14:05 (Folgen 001 und 002 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -22,21 +22,44 @@ Dafür braucht Kunibert vier Dinge. Für jedes gibt es mehrere Wege.
 
 | Was | Wissen (Wort im Stand) | Woher bisher |
 | --- | --- | --- |
-| **Wann** hinein | `gezaehlt` (zwölf brüllen, dreißig still) | Tag 1 am Berg (Schild); Tag 2 am Spalt nach dem Scheitern |
-| **Wo** hinein | `gang` (zehn Schritte, dann links); dazu `kreide`, `rauch` | Tag 1 am Berg; Tag 2 im Berg |
-| **Was** holen | `glutstein`, und warum: `waerme` | Tag 2 im Berg, durch den Riss beim Köhler, beim Schmied |
-| **Womit** tragen | `handschuhe`, `schuppenschild`, `flasche` mit `trank` | Tag 1 bei der alten Frau; Tag 2 beim Köhler oder beim Schmied |
+| **Wann** hinein | `gezaehlt` (zwölf laut, dreißig leise); `ausflug` (in der Dämmerung fliegt er eine kurze Runde); `taub` (solange er brüllt, hört er nichts) | Tag 1 am Berg (Schild); Tag 2 am Spalt nach dem Scheitern; Tag 2 auf dem Felsvorsprung (Laterne) |
+| **Wo** hinein und hinunter | `gang` (zehn Schritte, dann links); `abstieg` (Rampe aus Geröll); `seitengang` und `rauch` (ein zweites Loch); `kreide` (Rückweg auch ohne Licht) | Tag 1 am Berg; Tag 2 im Berg |
+| **Was** holen und warum | `glutstein`; `waerme` (Stein und Drache halten einander warm); `sproede` (kalt zerbröselt eine Schuppe); `feuer` und `luft` (jedes Feuer will gehütet werden und braucht Luft) | Tag 2 im Berg, durch den Riss beim Köhler, beim Schmied |
+| **Womit** tragen und schützen | `handschuhe`, `kasten` (Glutkasten), `schuppenschild`, `flasche` mit `trank` oder `zuheiss` | Tag 1 bei der alten Frau; Tag 2 beim Köhler oder beim Schmied |
 
-Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang). Was noch nichts bewirkt, aber später zählen soll: `pferd`, `mut`, `kratzer`, `feuer`, `wasser`.
+Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang), `schuld` (der Meiler des Köhlers ist eingefallen).
+
+### Was jedes Wort später bewirken soll (Plan, vorläufig)
+
+Jedes Wort, das eine Wahl bringt, soll an einem späteren Tag etwas ändern. Sonst hat die Wahl nichts bedeutet. `node abenteuer/pruefen.mjs` nennt die Wörter, nach denen noch keine Folge fragt.
+
+| Wort | Wirkt schon | Soll später |
+| --- | --- | --- |
+| `mut` | Tag 1 Abend; Tag 2 beim Schmied (der Kutscher hat es erzählt) | Tag 4: Der Kutscher traut Kunibert etwas zu und kommt selbst mit bis zum Berg |
+| `pferd` | Tag 1 Abend; Tag 2 auf dem Weg zum Köhler | Tag 4 und 6: Der Braune trägt etwas Heißes schnell vom Berg weg |
+| `kratzer`, `loch` | Tag 1 am Spalt; Tag 2 auf der Flucht und am Abend (der kürzeste Weg zum Stein) | Tag 6: Durch den Spalt folgt der Drache nur langsam |
+| `flasche` | Tag 2 beim Schmied (`trank`) | Tag 3: Die alte Frau nennt den Preis |
+| `zuheiss` | Tag 2 beim Schmied (Kunibert weiß, wo er fragen muss) | Tag 3: Er kann das Fläschchen holen und weiß schon, wofür |
+| `kreide` | Tag 2 im Gang und auf der Flucht | Tag 6: Rückweg im Rauch |
+| `gezaehlt` | Tag 2: nur damit kommt er in den Berg | Tag 5 und 6 |
+| `rauch` | Tag 2 am Spalt und beim Seitengang | Tag 3: zweiter Weg, wenn der Spalt versperrt ist |
+| `gang`, `glutstein`, `waerme`, `taub`, `sproede`, `feuer`, `ausflug`, `handschuhe`, `schuppenschild`, `kasten`, `gesehen`, `schuld` | Tag 2 Abend | Tage 3 bis 6 (Zeile oben und Tabelle der Tage) |
+| `luft` | Tag 2 Abend | Tag 5 und 6: Im geschlossenen Glutkasten glüht der Stein schwächer, und der Drache sieht sein Licht nicht mehr |
+| `abstieg`, `seitengang`, `wasser`, `trank` | noch nirgends | `abstieg`: Tag 6, ohne ihn braucht Kunibert ein Seil (Helfer). `seitengang`: Tag 3 und 6, Ausweg. `wasser`: Tag 6, der Bach unter der steinernen Brücke. `trank`: Tag 3 und 6 |
+
+Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
+
+- **Der Satz der alten Frau** („Wo er es verliert, da tut es ihm weh“) hat zwei Bedeutungen. Die erste findet Kunibert an Tag 1: der enge Spalt. Die zweite kommt später: Der Drache verliert Schuppen dort, wo er kalt wird.
+- **Warum nicht einfach hineingehen, wenn er ausfliegt?** Tag 1 beginnt damit, dass der Drache früh am Morgen über das Dorf geflogen ist. Wer an Tag 2 bis zur Dämmerung wartet, sieht: Er fliegt nur eine kurze Runde und hat es eilig zurück. Das ist ein zweiter Weg für das Wann, mit eigener Gefahr.
 
 ## Die Tage
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang | Entwurf (PR #161) |
-| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied | Entwurf (PR #162) |
-| 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht den Riss bei den Dohlen | offen |
-| 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was | offen |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | Entwurf (PR #170) |
+| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #170) |
+| 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht das Loch bei den zwei Kiefern (`rauch`, `seitengang`). Der Riss bei den Dohlen ist nur zum Hineinsehen, eine Hand passt kaum hinein | offen |
+| 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was. Wer beim Köhler in der `schuld` steht, muss sie erst wiedergutmachen | offen |
 | 5 | Die Probe: Kunibert übt den Weg mit einem heißen Stein aus dem Meiler. Was er noch nicht kann, merkt er hier | offen |
 | 6 | Der Tag, an dem der Berg kalt wird: der Versuch. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg | offen |
 
@@ -44,9 +67,24 @@ Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben
 
 **Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
 
-**Werkstatt:** ruht (seit 29.11.2026, 13:50: Die Folgen 001 und 002 sind in einem Chat neu gefasst worden, und diese Neufassung ist noch nicht im Repo. Bis sie gemergt ist, ändert kein Lauf eine Folge.)
+**Werkstatt:** offen (seit 29.11.2026, 14:20: Die Neufassung der Folgen 001 und 002 aus dem Chat ist mit PR #170 im Repo. Von 13:50 bis dahin ruhte die Werkstatt.)
 
-In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat. Nach dem Merge der Neufassung: diese Zeile auf `offen`, den Punkt N1129-1150-b in der Arbeitsliste wieder auf `offen (Teil 2 von 12 erledigt, …)`, und in der Tabelle den PR der Neufassung bei Tag 1 und Tag 2 eintragen (`Entwurf (PR #n)`), damit die Hörprobe auf der neuen Fassung läuft.
+In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
+
+## Neufassung vom 29.11.2026 (Claude im Chat, vorläufig)
+
+Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Sie bleiben „Entwurf“: Die Hörprobe durch einen anderen Lauf steht aus. Ein Lektorat vor dem Merge hat es gegeben (ein zweiter Claude ohne Kenntnis der Absichten, alle Wege von Tag 2 und alle Zweige von Tag 1 im Wortlaut); seine neun Befunde und was daraus wurde, stehen in PR #170. Was sich geändert hat und warum:
+
+- **Der Anfang erklärt, worum es geht.** Tag 1 sagt jetzt, wer Kunibert ist, wo der Drache wohnt und dass es mit dem Schwert voran dreimal nicht geklappt hat. Darum heißt das Schwert in diesem Spiel „mutig voran“ und nie „zuschlagen“.
+- **Die Tasten werden einmal erklärt**, direkt vor der ersten Wahl.
+- **Jede Taste bringt etwas Eigenes.** Vorher brachte der Schild im Wald nichts, und die Kreide am Berg war ohne Nutzen. Jetzt: Wer das Fläschchen höflich ablehnt, erfährt, wofür es ist, hat es aber nicht. Wer es nimmt, hat es, weiß aber nicht, was es kann, und es ist nicht geschenkt.
+- **Kunibert rät nicht mehr von allein.** Vorher ging er an Tag 1 ohne Grund außen um den Berg. Jetzt folgt er einer Spur aus Schuppen, und wer vorher genau hingesehen oder nachgefragt hat, versteht früher, wohin sie führt.
+- **Gefahr ist angekündigt.** Vor der Wahl am Felsvorsprung steht, dass der Rand mürbe ist. Wer trotzdem hinkriecht, sieht den Weg hinunter zum Stein, wird aber gesehen.
+- **Wer scheitert, hat danach eine Wahl.** Ohne Zählen endete Tag 2 am Spalt nach einer einzigen Entscheidung. Jetzt gibt es danach drei Wege: im Dunkeln noch einmal hinein, zum Schmied, oder bis zur Dämmerung warten.
+- **Keine Taste ist einfach die bessere.** Ein Test prüft für Tag 2, dass kein Weg ein anderer Weg mit Zugabe ist.
+- **Das Brüllen hat einen Grund.** Zwölf lang bläst der Drache Feuer auf den Stein, dreißig lang ruht er. Wer zusieht, versteht das.
+- **Ansagen ohne „mutig“.** Die Ansage nennt nur die Tat.
+- **Aus dem Lektorat:** Der Drache fliegt an Tag 1 früh am Morgen, und die Schuppe ist auf der Brücke heiß und rot wie Kupfer, am Abend nur noch handwarm, am nächsten Morgen grau (vorher war sie nach einer Nacht auf der Brücke heiß und nach einer Nacht auf dem Fensterbrett kalt). Beim Köhler gelten alle drei Tasten; neu ist der Weg der Laterne (wo zieht der Meiler Luft, Wort `luft`), und den Köhler vom Meiler wegzuholen ist jetzt das Schwert. Beim Schmied baut der Schild den Schild und das Schwert den Glutkasten. Die Erklärung der Tasten sagt auch, was geschieht, wenn niemand drückt. Wer gesehen wurde, nimmt die Angst nicht mit an den Abendtisch.
 
 ## Vorrang
 
@@ -65,8 +103,10 @@ In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betrei
 
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob sechs Tage die richtige Länge sind.
+- Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat jetzt rund 1000 Wörter je Weg (geschätzt sieben bis acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
+- Laut gelesen hat die neu gefassten Folgen noch kein Mensch. Die Hörprobe steht aus. Das Lektorat war Claude, kein Mensch und kein Kind.
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 2 durchspielen und sagen, ob die Schwierigkeit stimmt.
-- **Claude:** erst die Tage 1 und 2 nach der Hörprobe überarbeiten, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
+- **Betreiber:** Tag 1 und Tag 2 in der neuen Fassung durchspielen (Probe-Seite) und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt.
+- **Claude:** erst die Hörprobe der Tage 1 und 2 durch einen anderen Lauf, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
