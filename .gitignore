@@ -35,3 +35,5 @@ abenteuer/stand.json
 # Probe-Seite (node abenteuer/probe.mjs) und Tondateien (npm run abenteuer:vertonen)
 abenteuer/probe.html
 abenteuer/ton/
+# Inhalt der Speicherkarte für das Grundgerät (npm run abenteuer:karte)
+abenteuer/karte/

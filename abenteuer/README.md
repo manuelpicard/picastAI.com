@@ -34,6 +34,32 @@ Eine Stimme, die sich verstellt (Wort des Betreibers, 29.11.2026, 14:44): Alle F
 
 Noch nicht gebaut: die feste Wartezeit an einer Wahl (bisher wartet der Abspieler auf die Eingabetaste), ein eigener Klang je Taste und der Klang zur Bestätigung.
 
+## Speicherkarte für das Gerät
+
+Das Grundgerät liest die Folgen von einer microSD-Karte. `npm run abenteuer:karte` baut ihren Inhalt aus den Folgen und aus den Tondateien in `abenteuer/ton/` (vorher: `npm run abenteuer:vertonen`). In PowerShell im Repo-Ordner:
+
+```powershell
+npm run abenteuer:karte -- --mit-entwuerfen
+```
+
+Das Ergebnis liegt in `abenteuer/karte/` (nie im Repo). Den Ordner `KUNIBERT` daraus auf die oberste Ebene einer microSD-Karte kopieren (FAT32, höchstens 32 GB).
+
+| Auf der Karte | Inhalt |
+| --- | --- |
+| `KUNIBERT/STAFFEL.KB` | alle Folgen in einer kleinen Datei, die die Firmware ohne JSON liest: Knoten, Wahlen, Weichen, Bedingungen. Kein Text, nur Nummern von Tonstücken |
+| `KUNIBERT/T/00000.WAV` … | je gesprochenem Stück eine Tondatei (mono, 16 Bit, 24 000 Hz), auch Fragen, Ansagen der Tasten und die festen Sätze |
+| `KUNIBERT/K/00000.WAV` … | die Klänge aus `staffel.klaenge`, in ihrer Reihenfolge; fehlt eine Datei, bleibt die Stelle still |
+| `KUNIBERT/STAND.TXT` | schreibt das Gerät selbst: je gespieltem Tag eine Zeile `<Folge>: wort wort`. Nur die Geschichte, nichts über das Kind |
+
+`abenteuer/karte/inhalt.json` bleibt am Rechner: welche Nummer welcher Satz ist und wozu noch Ton fehlt.
+
+- **Freigabe:** Ohne `--mit-entwuerfen` kommen nur Folgen mit `"freigabe": "freigegeben"` auf die Karte, vom ersten Tag an ohne Lücke. Eine Karte mit Entwürfen ist nur für Tests durch Erwachsene.
+- `--nur-daten` schreibt keine Tondateien. `--luecken-erlaubt` meldet keinen Fehler, wenn Tonstücke fehlen (das Gerät überspringt sie dann).
+- Die Logik auf dem Gerät (`firmware/esp32-s3/main/kb_abenteuer.c`) ist dieselbe wie in `folge.mjs`. Der Test `abenteuer/karte.test.mjs` spielt jeden Weg durch jede Folge und dazu zufällige Tasten auf beiden Wegen und vergleicht, was zu hören wäre und was Kunibert danach weiß. Wer `folge.mjs` ändert, ändert auch `kb_abenteuer.c`; sonst schlägt dieser Test fehl.
+- Ändert sich das Format der Datei, steigt `FORMAT` in `karte.mjs` und `KB_ABT_FORMAT` in `kb_abenteuer.h`. Eine Firmware lehnt eine Karte mit fremder Formatnummer ab.
+
+Stand 29.11.2026: Die Karte lässt sich bauen und am Rechner mit der Logik der Firmware durchspielen. Auf einem Gerät ist nichts gelaufen; die Teile der Firmware für Karte, Ton und Tasten gibt es noch nicht (`firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“).
+
 ## Die drei Tasten
 
 | Taste | Bedeutung in jeder Folge |

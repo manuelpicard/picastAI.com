@@ -77,7 +77,56 @@ Diese Teile brauchen kein ESP-IDF und sind auf dem Rechner getestet. Die Firmwar
 
 Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch statt zwei, und keiner nach 140 s.
 
+## Stufe 1 (Richtung C): Abenteuer von der Speicherkarte
+
+Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
+
+> **Stand (29.11.2026): Teil 1 von 3. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet ist die Logik: `main/kb_abenteuer.c`. Die Teile für Speicherkarte, Ton und Tasten fehlen noch.
+
+| Teil | Inhalt | Stand |
+| --- | --- | --- |
+| 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet |
+| 2 | Speicherkarte einbinden (SPI), Tondateien mit 24 000 Hz über I2S spielen, Lautstärke, Stand als `STAND.TXT` schreiben | offen |
+| 3 | Vier Leuchttasten und Drehknopf über I2C, Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
+
+So benutzt die Firmware die Logik (alles in `main/kb_abenteuer.h`):
+
+1. `STAFFEL.KB` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
+2. `STAND.TXT` mit `kb_abt_stand_lies` lesen, die Folge mit `kb_abt_naechste_folge` wählen, mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
+3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`.
+4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026).
+5. Am Ende `kb_abt_tag_beenden` und den Stand mit `kb_abt_stand_schreibe` zurück auf die Karte.
+
+Format von `STAFFEL.KB` (Format 1; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
+
+| Stück | Aufbau |
+| --- | --- |
+| Kopf | `"KBA1"`, dann je 2 Byte: Format, Zahl der Folgen, der Wörter, der Tonstücke, der Klänge, der festen Sätze (4). Dann die Nummern der festen Sätze („Jetzt entscheidet, wer … trägt“ für Schwert, Schild, Laterne; „Kunibert … entschied selbst“), je Folge 4 Byte Ort, je Wort 24 Byte Name |
+| Folge | 48 Byte Kennung, 2 Byte Zahl der Knoten, 2 Byte Startknoten, 1 Byte freigegeben (1) oder Entwurf (0), 3 Byte frei, je Knoten 4 Byte Ort |
+| Knoten | je 1 Byte: Art (0 weiter, 1 Wahl, 2 Weiche, 3 Ende), Zahl der Absätze, Zahl der gemerkten Wörter, Zahl der Wege. Dann die Wörter (je 2 Byte), die Absätze, der Schluss |
+| Absatz | Bedingung mit 1 Byte Länge davor (0 = immer), 2 Byte Klang (`0xFFFF` = keiner), 1 Byte Zahl der Tonstücke, je Stück 2 Byte Nummer |
+| Schluss „weiter“ | 2 Byte Ziel |
+| Schluss „Wahl“ | 2 Byte Frage, 1 Byte Taste für „niemand drückt“, 1 Byte Maske der Tasten; je Taste: 2 Byte Ansage, 2 Byte Ziel, 1 Byte Zahl der Wörter, die Wörter |
+| Schluss „Weiche“ | je Weg: Bedingung mit Länge davor, 2 Byte Ziel. Der letzte Weg hat keine Bedingung |
+| Bedingung | 1 = Wort (2 Byte Nummer) · 2 = nicht (eine Bedingung) · 3 = alle, 4 = eins (1 Byte Zahl, dann die Bedingungen) · 5 = Anzahl (1 Byte „mindestens“, 1 Byte Zahl, dann die Bedingungen) |
+
+Am Rechner ausprobieren, was das Gerät täte (im Repo-Ordner; `112233` heißt: Schwert, Schwert, Schild, Schild, Laterne, Laterne):
+
+```bash
+node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/karte
+cc -std=c11 -I firmware/esp32-s3/main -o /tmp/kb_spur firmware/esp32-s3/test/abenteuer_spur.c firmware/esp32-s3/main/kb_abenteuer.c
+/tmp/kb_spur /tmp/karte/KUNIBERT/STAFFEL.KB 0 1 0 - 112233
+```
+
 ## Test auf dem Rechner
+
+```bash
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte
+cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_abt \
+  test/test_abenteuer.c main/kb_abenteuer.c && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+```
+
+Dieser Test spielt die echten Folgen durch und beschädigt die Karte dann absichtlich (jede Kürzung, verfälschte Bytes): Sie wird abgelehnt oder lässt sich gefahrlos spielen. Der Vergleich mit `abenteuer/folge.mjs` läuft mit `npm test` (`abenteuer/karte.test.mjs`).
 
 ```bash
 cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic \
