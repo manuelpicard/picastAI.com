@@ -44,6 +44,10 @@ Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben
 
 **Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
 
+**Werkstatt:** ruht (seit 29.11.2026, 13:50: Die Folgen 001 und 002 sind in einem Chat neu gefasst worden, und diese Neufassung ist noch nicht im Repo. Bis sie gemergt ist, ändert kein Lauf eine Folge.)
+
+In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat. Nach dem Merge der Neufassung: diese Zeile auf `offen`, den Punkt N1129-1150-b in der Arbeitsliste wieder auf `offen (Teil 2 von 12 erledigt, …)`, und in der Tabelle den PR der Neufassung bei Tag 1 und Tag 2 eintragen (`Entwurf (PR #n)`), damit die Hörprobe auf der neuen Fassung läuft.
+
 ## Vorrang
 
 **Wort des Betreibers (29.11.2026, 13:01):** Das Wichtigste ist die Qualität der Abenteuer. Lieber wenige Folgen, die wirklich gut sind, als viele. Jede Folge wird nach dem Schreiben noch einmal laut gelesen und überarbeitet, bevor die nächste entsteht.
