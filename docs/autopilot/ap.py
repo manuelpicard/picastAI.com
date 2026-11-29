@@ -49,6 +49,8 @@ FAHRPLAN_TOLERANZ_MIN = 120
 # main() liest die Zeile „Neustart des Wochenlimits: So 17:30“ aus fahrplan.md.
 NEUSTART = (4, 8, 0)
 ENDSPURT_DAUER = timedelta(hours=25)
+# Ziel für die Arbeitsliste: Darüber entstehen neue Punkte nur noch für Prio 1 und 2 (Regeln in backlog.md).
+LISTE_ZIEL = 80
 ISSUE_BERICHTE = "Wochen-Autopilot: Berichte"
 ISSUE_LAEUFE = "Wochen-Autopilot: Laufprotokoll"
 ORDNER = Path(__file__).resolve().parent
@@ -90,7 +92,7 @@ def phase(zeit: datetime) -> tuple[str, str]:
     if b >= endspurt:
         ende = beginn + timedelta(days=7) - timedelta(minutes=1)
         return "Endspurt", f"weiter, bis das Limit greift (bis {zeitpunkt_text(ende)})"
-    return "Wochenmodus", f"ein Punkt je Lauf (Endspurt ab {zeitpunkt_text(endspurt)})"
+    return "Wochenmodus", f"ein Punkt oder ein Bündel je Lauf (Endspurt ab {zeitpunkt_text(endspurt)})"
 
 
 # ---------------------------------------------------------------- Status-Zeile
@@ -293,6 +295,14 @@ def lies_arbeitsliste(text: str) -> list[Punkt]:
             elif teil.startswith("Nach "):
                 aktuell.nach = ID_RE.findall(teil[5:])
     return punkte
+
+
+def listen_hinweis(offen: int) -> str:
+    """Hinweis zur Größe der Arbeitsliste für `lage`."""
+    if offen > LISTE_ZIEL:
+        return (f"über dem Ziel von {LISTE_ZIEL}: neue Punkte nur für Prio 1 und 2, Kleines in den PR-Bericht, "
+                "Verwandtes an einen offenen Punkt anhängen")
+    return f"im Ziel (höchstens {LISTE_ZIEL})"
 
 
 def freie_punkte(punkte: list[Punkt], belegt: set[str]) -> list[Punkt]:
@@ -673,11 +683,13 @@ def befehl_lage() -> int:
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
         frei = freie_punkte(punkte, belegt)
         offen = [p for p in punkte if p.offen]
-        print(f"Arbeitsliste: {len(offen)} offen, {len(frei)} frei. Freie Punkte (Bedingungen im Punkt lesen):")
+        print(f"Arbeitsliste: {len(offen)} offen, {len(frei)} frei ({listen_hinweis(len(offen))}). "
+              "Freie Punkte (Bedingungen im Punkt lesen):")
         for rolle in ("Bauen", "Prüfen", "Recherche"):
-            auswahl = [p for p in frei if p.rolle == rolle][:4]
-            zeile = " · ".join(f"{p.id} (P{p.prio}) {kurz(p.titel, 48)}" for p in auswahl) or "keine"
-            print(f"  {rolle}: {zeile}")
+            der_rolle = [p for p in frei if p.rolle == rolle]
+            wichtig = sum(1 for p in der_rolle if p.prio <= 2)
+            zeile = " · ".join(f"{p.id} (P{p.prio}) {kurz(p.titel, 48)}" for p in der_rolle[:4]) or "keine"
+            print(f"  {rolle} ({len(der_rolle)} frei, davon {wichtig} mit Prio 1 oder 2): {zeile}")
 
     nummern = finde_issues(ISSUE_LAEUFE)
     nummer = nummern[0] if nummern else None

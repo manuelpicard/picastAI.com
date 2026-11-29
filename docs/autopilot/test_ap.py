@@ -406,6 +406,12 @@ class PrueflisteTest(unittest.TestCase):
         self.assertIn("mehr als 200 Kommentare", ausgabe.getvalue())
 
 
+class ListenHinweisTest(unittest.TestCase):
+    def test_ziel(self):
+        self.assertIn("im Ziel", ap.listen_hinweis(ap.LISTE_ZIEL))
+        self.assertIn("neue Punkte nur für Prio 1 und 2", ap.listen_hinweis(ap.LISTE_ZIEL + 1))
+
+
 class IssueTest(unittest.TestCase):
     def test_aeltestes_gilt(self):
         liste = [{"number": 88, "title": ap.ISSUE_LAEUFE}, {"number": 86, "title": ap.ISSUE_LAEUFE},
