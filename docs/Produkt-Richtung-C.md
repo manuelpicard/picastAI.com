@@ -1,6 +1,6 @@
 # Ritter Kunibert: Produkt nach Richtung C
 
-**Stand:** 29.11.2026. **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
+**Stand:** 29.11.2026, ergänzt um 12:20. **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
 
 ## Wofür
 
@@ -23,9 +23,14 @@ Stufe 1 muss für sich allein ein vollständiges, gutes Produkt sein. Stufe 2 is
 
 - **Gerät:** Ritterfigur mit Lautsprecher, Erzähltaste (Start und Pause), drei großen Wahltasten (Schwert, Schild, Laterne), Lautstärke, Speicherkarte, Akku. Endgerät bleibt der ESP32-S3.
 - **Folgen:** Eine Folge ist ein Tag, vom Erwachen im Dachzimmer bis zum Einschlafen. Der Drache bleibt das ferne Ziel. Nach dem Ende ist Schluss; das Gerät spielt nicht von selbst weiter.
-- **Mitentscheiden:** An festen Stellen fragt der Erzähler „Was soll Kunibert tun?“. Schwert heißt mutig vorangehen, Schild heißt behutsam sein und schützen, Laterne heißt genau hinsehen. Keine Taste ist falsch. Format und erste Folge: [`abenteuer/`](../abenteuer/README.md).
+- **Mitentscheiden:** An festen Stellen fragt der Erzähler „Was soll Kunibert tun?“. Schwert heißt mutig vorangehen, Schild heißt behutsam sein und schützen, Laterne heißt genau hinsehen. Keine Taste ist verboten, und der Erzähler tadelt nie. Aber jede Wahl hat Folgen. Format und Folgen: [`abenteuer/`](../abenteuer/README.md).
+- **Eine echte Herausforderung (Wort des Betreibers, 29.11.2026, 12:04):** Den Drachen zu besiegen ist schwer. Das Kind muss zuhören, sich etwas merken und nachdenken; Pläne dürfen scheitern. Plan der ersten Staffel: [`Abenteuer-Staffel-1.md`](Abenteuer-Staffel-1.md).
+- **Gedächtnis:** Was Kunibert an einem Tag herausfindet, weiß er an den nächsten Tagen noch. Das Gerät merkt sich nur die Geschichte, nie etwas über das Kind.
+- **Gute Nacht:** Drückt niemand, fragt der Erzähler einmal nach. Dann entscheidet Kunibert selbst, auf dem ruhigsten Weg, und die Folge läuft zu Ende.
 - **Mehrere Kinder:** Jedes Kind trägt eine Rolle (Schwert, Schild oder Laterne). Der Erzähler ruft reihum eine Rolle auf. Alle spielen zusammen, niemand gegen den anderen.
 - **Welt zum Anfassen:** Karte als Poster, Rollenkarten, kleine Aufgaben für den Tag. Das Gerät soll eigenes Spielen anstoßen.
+- **Vorgemerkt (29.11.2026, vom Betreiber gutgeheißen, noch nicht gebaut):** menschlicher Sprecher und sparsame Geräusche; eine neue Folge pro Tag, alte Folgen jederzeit; Stellen, an denen zwei Kinder ihre Tasten zugleich drücken; Tasten, die nur bei einer Wahl leuchten, jede mit eigenem Klang.
+- **Bewusst nicht:** Punkte, Belohnungen fürs tägliche Einschalten, Sammelfiguren mit Kaufzwang.
 - **Haltung:** Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert, kein Freund und kein Elternteil ([`Kunibert-Kanon.md`](Kunibert-Kanon.md)). Es sagt nie „ich hab dich lieb“ und verspricht keine Geheimnisse.
 - **Neue Folgen:** per Speicherkarte oder durch einen Erwachsenen per Update.
 - **Wissensfragen:** in Stufe 1 keine.

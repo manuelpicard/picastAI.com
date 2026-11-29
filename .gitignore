@@ -29,3 +29,5 @@ NOTIZEN.md
 
 # LLM-Vergleichsergebnisse (npm run eval:llm)
 eval-out/
+
+abenteuer/stand.json

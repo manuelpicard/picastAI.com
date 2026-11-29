@@ -1,6 +1,7 @@
 // Abenteuer-Folgen (Richtung C, Stufe 1): laden, prüfen, durchlaufen.
-// Eine Folge ist ein Baum ohne Kreise aus Knoten. Jeder Knoten erzählt ein Stück und endet
-// mit genau einem von: "weiter" (nächster Knoten), "wahl" (Tasten) oder "ende".
+// Eine Folge ist ein Baum ohne Kreise aus Knoten. Jeder Knoten erzählt ein Stück und endet mit
+// genau einem von: "weiter" (nächster Knoten), "wahl" (Tasten), "weiche" (je nach Wissen) oder "ende".
+// Was Kunibert an einem Tag merkt, weiß er an den nächsten Tagen noch (Stand).
 // Läuft ohne Netz und ohne Sprachmodell. Format und Regeln: abenteuer/README.md.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -8,7 +9,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TASTEN = ["schwert", "schild", "laterne"];
-export const FOLGEN_ORDNER = join(dirname(fileURLToPath(import.meta.url)), "folgen");
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const FOLGEN_ORDNER = join(HIER, "folgen");
+export const STAFFEL_DATEI = join(HIER, "staffel-1.json");
 
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
 const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
@@ -22,19 +25,67 @@ export function alleFolgen(ordner = FOLGEN_ORDNER) {
   return readdirSync(ordner).filter((n) => n.endsWith(".json")).sort().map((n) => join(ordner, n));
 }
 
-function absatzText(absatz) {
-  return typeof absatz === "string" ? absatz : absatz?.text;
+export function ladeStaffel(datei = STAFFEL_DATEI) {
+  return JSON.parse(readFileSync(datei, "utf8"));
 }
 
-/** Die Absätze eines Knotens für einen Stand (Menge gemerkter Dinge). */
-export function absaetze(knoten, gemerkt = new Set()) {
-  return knoten.text
-    .filter((a) => typeof a === "string" || gemerkt.has(a.wenn))
-    .map(absatzText);
+const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
+const absatzText = (a) => (typeof a === "string" ? a : a?.text);
+
+/**
+ * Gilt eine Bedingung für das, was Kunibert weiß?
+ * "wort" · { alle: [...] } · { eins: [...] } · { anzahl: 2, von: [...] } · { nicht: Bedingung }
+ */
+export function gilt(bed, wissen) {
+  if (typeof bed === "string") return wissen.has(bed);
+  if (bed?.nicht !== undefined) return !gilt(bed.nicht, wissen);
+  if (Array.isArray(bed?.alle)) return bed.alle.every((b) => gilt(b, wissen));
+  if (Array.isArray(bed?.eins)) return bed.eins.some((b) => gilt(b, wissen));
+  if (Array.isArray(bed?.von) && Number.isInteger(bed.anzahl)) return bed.von.filter((b) => gilt(b, wissen)).length >= bed.anzahl;
+  return false;
 }
 
-/** Prüft eine Folge. Gibt eine Liste von Fehlern zurück (leer = in Ordnung). */
-export function pruefeFolge(folge) {
+/** Alle Wörter, die eine Bedingung nennt (für die Prüfung). Unbekannte Form: null. */
+function woerterIn(bed) {
+  if (typeof bed === "string") return [bed];
+  if (bed && typeof bed === "object") {
+    if (bed.nicht !== undefined) return woerterIn(bed.nicht);
+    const teile = bed.alle ?? bed.eins ?? (Number.isInteger(bed.anzahl) ? bed.von : undefined);
+    if (Array.isArray(teile)) {
+      const alle = teile.map(woerterIn);
+      return alle.includes(null) ? null : alle.flat();
+    }
+  }
+  return null;
+}
+
+/** Die Absätze eines Knotens für das, was Kunibert weiß. */
+export function absaetze(knoten, wissen = new Set()) {
+  return knoten.text.filter((a) => typeof a === "string" || gilt(a.wenn, wissen)).map(absatzText);
+}
+
+/** Alles, was eine Folge merken kann. */
+export function merkbar(folge) {
+  const w = new Set();
+  for (const k of Object.values(folge?.knoten ?? {})) {
+    for (const m of liste(k.merkt)) w.add(m);
+    for (const o of Object.values(k.wahl ?? {})) for (const m of liste(o.merkt)) w.add(m);
+  }
+  return w;
+}
+
+function nachfolger(k) {
+  if (k.weiter !== undefined) return [k.weiter];
+  if (k.wahl !== undefined) return Object.values(k.wahl).map((w) => w.ziel);
+  if (k.weiche !== undefined) return k.weiche.map((w) => w.ziel);
+  return [];
+}
+
+/**
+ * Prüft eine Folge. "bekannt" sind Wörter aus früheren Tagen.
+ * Gibt eine Liste von Fehlern zurück (leer = in Ordnung).
+ */
+export function pruefeFolge(folge, bekannt = new Set()) {
   const fehler = [];
   const knoten = folge?.knoten ?? {};
   const namen = Object.keys(knoten);
@@ -43,8 +94,12 @@ export function pruefeFolge(folge) {
   if (!["entwurf", "freigegeben"].includes(folge?.freigabe)) fehler.push('freigabe muss "entwurf" oder "freigegeben" sein');
   if (!knoten[folge?.start]) fehler.push("start zeigt auf keinen Knoten");
 
-  const gesetzt = new Set();
-  for (const k of Object.values(knoten)) for (const w of Object.values(k.wahl ?? {})) if (w.merkt) gesetzt.add(w.merkt);
+  const kennt = new Set([...bekannt, ...merkbar(folge)]);
+  const pruefeBedingung = (bed, wo) => {
+    const w = woerterIn(bed);
+    if (w === null || w.length === 0) { fehler.push(`${wo}: Bedingung hat eine unbekannte Form`); return; }
+    for (const wort of w) if (!kennt.has(wort)) fehler.push(`${wo}: "${wort}" wird nirgends gemerkt`);
+  };
 
   for (const name of namen) {
     const k = knoten[name];
@@ -53,19 +108,20 @@ export function pruefeFolge(folge) {
     for (const a of k.text) {
       const t = absatzText(a);
       if (typeof t !== "string" || !t.trim()) { fehler.push(`${wo}: leerer Absatz`); continue; }
-      if (typeof a !== "string" && !gesetzt.has(a.wenn)) fehler.push(`${wo}: "wenn": "${a.wenn}" wird nirgends gemerkt`);
+      if (typeof a !== "string") pruefeBedingung(a.wenn, wo);
       if (t.length > MAX_ABSATZ) fehler.push(`${wo}: Absatz länger als ${MAX_ABSATZ} Zeichen`);
       if (/[0-9]/.test(t)) fehler.push(`${wo}: Ziffern im Text (Zahlen ausschreiben, es wird vorgelesen)`);
       const treffer = VERBOTEN.exec(t);
       if (treffer) fehler.push(`${wo}: Wort "${treffer[0]}" passt nicht zum Kanon`);
     }
-    const arten = [k.weiter !== undefined, k.wahl !== undefined, k.ende === true].filter(Boolean).length;
-    if (arten !== 1) fehler.push(`${wo}: braucht genau eins von weiter, wahl, ende`);
+    const arten = [k.weiter !== undefined, k.wahl !== undefined, k.weiche !== undefined, k.ende === true].filter(Boolean).length;
+    if (arten !== 1) fehler.push(`${wo}: braucht genau eins von weiter, wahl, weiche, ende`);
     if (k.weiter !== undefined && !knoten[k.weiter]) fehler.push(`${wo}: weiter zeigt auf keinen Knoten`);
     if (k.wahl !== undefined) {
       const tasten = Object.keys(k.wahl);
       if (typeof k.frage !== "string" || !k.frage.trim()) fehler.push(`${wo}: frage fehlt`);
       if (tasten.length < 2) fehler.push(`${wo}: eine Wahl braucht mindestens zwei Tasten`);
+      if (!tasten.includes(k.ohne_wahl)) fehler.push(`${wo}: ohne_wahl fehlt oder nennt keine Taste dieser Wahl (was geschieht, wenn niemand drückt)`);
       for (const t of tasten) {
         if (!TASTEN.includes(t)) fehler.push(`${wo}: unbekannte Taste ${t}`);
         const w = k.wahl[t];
@@ -73,15 +129,25 @@ export function pruefeFolge(folge) {
         if (!knoten[w?.ziel]) fehler.push(`${wo}, Taste ${t}: ziel zeigt auf keinen Knoten`);
       }
     }
+    if (k.weiche !== undefined) {
+      if (!Array.isArray(k.weiche) || k.weiche.length < 2) { fehler.push(`${wo}: eine Weiche braucht mindestens zwei Wege`); continue; }
+      k.weiche.forEach((w, i) => {
+        if (!knoten[w?.ziel]) fehler.push(`${wo}, Weiche ${i + 1}: ziel zeigt auf keinen Knoten`);
+        const letzter = i === k.weiche.length - 1;
+        if (letzter && w?.wenn !== undefined) fehler.push(`${wo}: der letzte Weg der Weiche hat keine Bedingung (er gilt sonst)`);
+        if (!letzter && w?.wenn === undefined) fehler.push(`${wo}, Weiche ${i + 1}: Bedingung fehlt`);
+        if (w?.wenn !== undefined) pruefeBedingung(w.wenn, `${wo}, Weiche ${i + 1}`);
+      });
+    }
     if (k.ende === true) {
-      const letzter = absatzText(k.text[k.text.length - 1]) ?? "";
-      if (typeof k.text[k.text.length - 1] !== "string") fehler.push(`${wo}: der letzte Absatz darf keine Bedingung haben`);
-      if (/\?\s*[“"”]?\s*$/.test(letzter)) fehler.push(`${wo}: das Ende fragt nicht nach (Regel vom 14.11.2026)`);
+      const letzter = k.text[k.text.length - 1];
+      if (typeof letzter !== "string") fehler.push(`${wo}: der letzte Absatz darf keine Bedingung haben`);
+      if (/\?\s*[“"”]?\s*$/.test(absatzText(letzter) ?? "")) fehler.push(`${wo}: das Ende fragt nicht nach (Regel vom 14.11.2026)`);
     }
   }
   if (fehler.length) return fehler;
 
-  // Kein Kreis, alles erreichbar: Dann endet jeder Weg in einem Ende.
+  // Kein Kreis, alles erreichbar: Dann endet jeder Weg in einem Ende, egal was Kunibert weiß.
   const zustand = new Map(); // 1 = in Arbeit, 2 = fertig
   const besuche = (name, weg) => {
     if (zustand.get(name) === 2) return;
@@ -95,39 +161,103 @@ export function pruefeFolge(folge) {
   return fehler;
 }
 
-function nachfolger(k) {
-  if (k.weiter !== undefined) return [k.weiter];
-  if (k.wahl !== undefined) return Object.values(k.wahl).map((w) => w.ziel);
-  return [];
+/** Prüft die Staffel: Reihenfolge, jede Folge mit dem Wissen der Tage davor, ein Satz je gemerktem Wort. */
+export function pruefeStaffel(staffel, folgen) {
+  const fehler = [];
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const bekannt = new Set();
+  for (const id of staffel?.folgen ?? []) {
+    const f = nachId.get(id);
+    if (!f) { fehler.push(`Staffel nennt ${id}, die Datei fehlt`); continue; }
+    for (const e of pruefeFolge(f, bekannt)) fehler.push(`${id}: ${e}`);
+    for (const w of merkbar(f)) {
+      bekannt.add(w);
+      if (typeof staffel.wissen?.[w] !== "string" || !staffel.wissen[w].trim()) fehler.push(`${id}: für "${w}" fehlt der Satz in staffel.wissen`);
+    }
+  }
+  for (const f of folgen) if (!(staffel?.folgen ?? []).includes(f.id)) fehler.push(`${f.id} steht nicht in der Staffel`);
+  if ([...(staffel?.folgen ?? [])].sort().join() !== (staffel?.folgen ?? []).join()) fehler.push("Die Folgen der Staffel stehen nicht in der Reihenfolge der Tage");
+  return fehler;
 }
 
-/** Ein Schritt: vom Knoten mit einer Taste (oder ohne, bei "weiter") zum nächsten Knoten. */
-export function schritt(folge, name, taste, gemerkt = new Set()) {
-  const k = folge.knoten[name];
+/**
+ * Ein Tag im Lauf. "vorher" ist, was Kunibert aus früheren Tagen weiß.
+ * lauf.name ist der Knoten, lauf.heute, was er heute gemerkt hat, lauf.tasten der Weg.
+ */
+export function beginne(folge, vorher = []) {
+  const lauf = { folge, name: folge.start, vorher: new Set(vorher), heute: new Set(), tasten: [] };
+  for (const m of liste(folge.knoten[folge.start].merkt)) lauf.heute.add(m);
+  return lauf;
+}
+
+export function wissen(lauf) {
+  return new Set([...lauf.vorher, ...lauf.heute]);
+}
+
+/**
+ * Ein Schritt. Rückgabe: der neue Knoten, null am Ende, undefined, wenn die Taste hier nicht gilt.
+ * Bei einer Wahl ohne Taste (niemand drückt) entscheidet "ohne_wahl", wenn ohneWahl gesetzt ist.
+ */
+export function schritt(lauf, taste, { ohneWahl = false } = {}) {
+  const k = lauf.folge.knoten[lauf.name];
+  let ziel;
   if (k.ende) return null;
-  if (k.weiter !== undefined) return k.weiter;
-  const w = k.wahl[taste];
-  if (!w) return undefined; // Taste gilt hier nicht: noch einmal fragen
-  if (w.merkt) gemerkt.add(w.merkt);
-  return w.ziel;
+  if (k.weiter !== undefined) ziel = k.weiter;
+  else if (k.weiche !== undefined) ziel = k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen(lauf))).ziel;
+  else {
+    const gedrueckt = taste === undefined && ohneWahl ? k.ohne_wahl : taste;
+    const w = k.wahl[gedrueckt];
+    if (!w) return undefined;
+    for (const m of liste(w.merkt)) lauf.heute.add(m);
+    lauf.tasten.push(gedrueckt);
+    ziel = w.ziel;
+  }
+  lauf.name = ziel;
+  for (const m of liste(lauf.folge.knoten[ziel].merkt)) lauf.heute.add(m);
+  return ziel;
 }
 
-/** Alle Wege durch eine geprüfte Folge: je Weg die Tasten und die Zahl der Wörter. */
-export function wege(folge) {
+/** Alle Wege durch eine geprüfte Folge: je Weg die Tasten, die Wörter und was Kunibert am Abend neu weiß. */
+export function wege(folge, vorher = []) {
   const ergebnis = [];
-  const lauf = (name, tasten, gemerkt, woerter) => {
-    const k = folge.knoten[name];
-    const hier = woerter + absaetze(k, gemerkt).join(" ").split(/\s+/).length;
-    if (k.ende) { ergebnis.push({ tasten, woerter: hier }); return; }
-    if (k.weiter !== undefined) { lauf(k.weiter, tasten, gemerkt, hier); return; }
-    for (const [t, w] of Object.entries(k.wahl)) {
-      const neu = new Set(gemerkt);
-      if (w.merkt) neu.add(w.merkt);
-      lauf(w.ziel, [...tasten, t], neu, hier);
+  const lauf = (alt, woerter) => {
+    const k = folge.knoten[alt.name];
+    const hier = woerter + absaetze(k, wissen(alt)).join(" ").split(/\s+/).length;
+    if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort() }); return; }
+    for (const t of k.wahl ? Object.keys(k.wahl) : [undefined]) {
+      const neu = { ...alt, heute: new Set(alt.heute), tasten: [...alt.tasten] };
+      schritt(neu, t);
+      lauf(neu, hier);
     }
   };
-  lauf(folge.start, [], new Set(), 0);
+  lauf(beginne(folge, vorher), 0);
   return ergebnis;
+}
+
+// --- Stand: was das Gerät sich über Tage merkt. Nur die Geschichte, nie etwas über das Kind. ---
+
+export function leererStand() {
+  return { tage: {} };
+}
+
+/** Was Kunibert am Morgen einer Folge weiß: alles aus den Tagen davor. */
+export function wissenVor(stand, folgeId) {
+  const w = new Set();
+  for (const [id, woerter] of Object.entries(stand?.tage ?? {})) if (id < folgeId) for (const x of woerter) w.add(x);
+  return w;
+}
+
+/** Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. */
+export function tagBeenden(stand, lauf) {
+  const tage = {};
+  for (const [id, woerter] of Object.entries(stand?.tage ?? {})) if (id < lauf.folge.id) tage[id] = woerter;
+  tage[lauf.folge.id] = [...lauf.heute].sort();
+  return { tage };
+}
+
+/** Die nächste Folge, die noch nicht gespielt ist (oder null, wenn alle gespielt sind). */
+export function naechsteFolge(staffel, stand) {
+  return staffel.folgen.find((id) => !(id in (stand?.tage ?? {}))) ?? null;
 }
 
 /** Bei mehreren Kindern entscheidet reihum, wer das Schwert, das Schild oder die Laterne trägt. */

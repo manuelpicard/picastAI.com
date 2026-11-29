@@ -1,6 +1,6 @@
 # Ritter Kunibert (picastAI.com) – Hinweise für KI-Sitzungen
 
-Erzähl-Spielzeug für Kinder von 6 bis 10 Jahren. **Seit 29.11.2026 gilt Richtung C (Wort des Betreibers):** Stufe 1 ist das Grundgerät ohne Netz und ohne Mikrofon; es spielt fertige Abenteuer-Folgen, und das Kind entscheidet mit drei Tasten mit (`abenteuer/`). Stufe 2 ist der Live-Modus zum Zuschalten: Sprechtaste und Erzähltaste, das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server. Gearbeitet wird an Stufe 1; der Live-Modus ruht. Beschreibung: `docs/Produkt-Richtung-C.md`.
+Erzähl-Spielzeug für Kinder von 6 bis 10 Jahren. **Seit 29.11.2026 gilt Richtung C (Wort des Betreibers):** Stufe 1 ist das Grundgerät ohne Netz und ohne Mikrofon; es spielt fertige Abenteuer-Folgen, und das Kind entscheidet mit drei Tasten mit (`abenteuer/`). Stufe 2 ist der Live-Modus zum Zuschalten: Sprechtaste und Erzähltaste, das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server. Gearbeitet wird an Stufe 1; der Live-Modus ruht. Beschreibung: `docs/Produkt-Richtung-C.md`. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026, 12:04): `docs/Abenteuer-Staffel-1.md`.
 
 ## Wo der aktuelle Stand steht
 

@@ -1,41 +1,139 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alleFolgen, ladeFolge, pruefeFolge, wege, schritt, absaetze, werIstDran, TASTEN } from "./folge.mjs";
+import {
+  alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, wissen, absaetze, gilt,
+  merkbar, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN,
+} from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
-const erste = () => ladeFolge(alleFolgen()[0]);
+const folgen = () => alleFolgen().map(ladeFolge);
+const tag1 = () => folgen()[0];
+const tag2 = () => folgen()[1];
+const TAG1_ALLES = ["mut", "pferd", "kratzer", "flasche", "kreide", "gezaehlt", "rauch"];
 
-test("jede Folge im Ordner besteht die Prüfung", () => {
-  const dateien = alleFolgen();
-  assert.ok(dateien.length >= 1);
-  for (const d of dateien) assert.deepEqual(pruefeFolge(ladeFolge(d)), [], d);
+function spiele(folge, tasten, vorher = []) {
+  const lauf = beginne(folge, vorher);
+  const rest = [...tasten];
+  while (!folge.knoten[lauf.name].ende) schritt(lauf, folge.knoten[lauf.name].wahl ? rest.shift() : undefined);
+  return lauf;
+}
+
+test("die Staffel und jede Folge bestehen die Prüfung", () => {
+  assert.deepEqual(pruefeStaffel(ladeStaffel(), folgen()), []);
+  assert.ok(folgen().length >= 2);
 });
 
-test("jeder Weg endet, und jede Wahl bietet alle drei Tasten", () => {
-  const folge = erste();
-  const alle = wege(folge);
+test("Tag 1: 27 Wege, jede Wahl bietet alle drei Tasten", () => {
+  const alle = wege(tag1());
   assert.equal(alle.length, 27);
   for (const w of alle) assert.equal(w.tasten.length, 3);
-  for (const k of Object.values(folge.knoten)) if (k.wahl) assert.deepEqual(Object.keys(k.wahl).sort(), [...TASTEN].sort());
+  for (const k of Object.values(tag1().knoten)) if (k.wahl) assert.deepEqual(Object.keys(k.wahl).sort(), [...TASTEN].sort());
 });
 
-test("gemerkte Dinge ändern den Abend, sonst nichts", () => {
-  const folge = erste();
-  const gemerkt = new Set();
-  let name = folge.start;
-  for (const taste of [undefined, "schild", undefined, "schwert", undefined, "laterne", undefined]) name = schritt(folge, name, taste, gemerkt);
-  assert.equal(name, "abend");
-  assert.deepEqual([...gemerkt].sort(), ["flasche", "pferd", "rauch"]);
-  const abend = absaetze(folge.knoten.abend, gemerkt).join(" ");
+test("Tag 1: was Kunibert merkt, ändert den Abend", () => {
+  const lauf = spiele(tag1(), ["schild", "schwert", "laterne"]);
+  assert.equal(lauf.name, "abend");
+  assert.deepEqual([...lauf.heute].sort(), ["flasche", "pferd", "rauch"]);
+  const abend = absaetze(tag1().knoten.abend, wissen(lauf)).join(" ");
   assert.match(abend, /wieherte/);
   assert.match(abend, /Fläschchen/);
   assert.doesNotMatch(abend, /Kreidekreuz/);
   assert.match(abend, /schlief Ritter Kunibert ein\.$/);
-  assert.equal(schritt(folge, "abend", "schwert", gemerkt), null);
+  assert.equal(schritt(lauf, "schwert"), null);
 });
 
-test("eine Taste, die hier nicht gilt, führt nirgends hin", () => {
-  assert.equal(schritt(erste(), "bruecke", "hupe"), undefined);
+test("eine Taste, die hier nicht gilt, führt nirgends hin und merkt nichts", () => {
+  const lauf = beginne(tag1());
+  schritt(lauf);
+  assert.equal(schritt(lauf, "hupe"), undefined);
+  assert.equal(schritt(lauf, undefined), undefined);
+  assert.equal(lauf.name, "bruecke");
+  assert.equal(lauf.heute.size, 0);
+});
+
+test("niemand drückt: Kunibert entscheidet selbst, und jeder Tag geht ohne eine Taste zu Ende", () => {
+  for (const folge of folgen()) {
+    const lauf = beginne(folge);
+    while (!folge.knoten[lauf.name].ende) assert.ok(schritt(lauf, undefined, { ohneWahl: true }));
+    assert.ok(folge.knoten[lauf.name].ende, folge.id);
+  }
+});
+
+test("Tag 2: die erste Wahl führt an drei verschiedene Orte", () => {
+  const orte = Object.values(tag2().knoten.morgen.wahl).map((w) => w.ziel).sort();
+  assert.deepEqual(orte, ["koehler", "schmiede", "spalt"]);
+});
+
+test("Tag 2: wer am Vortag gezählt hat, kommt in den Berg; wer nicht, scheitert und lernt das Zählen", () => {
+  const blind = spiele(tag2(), ["schwert"], ["kreide"]);
+  assert.deepEqual([...blind.heute], ["gezaehlt"]);
+  assert.match(absaetze(tag2().knoten.spalt, wissen(beginne(tag2(), ["kreide"]))).join(" "), /Kreidekreuz/);
+  const klug = spiele(tag2(), ["schwert", "laterne"], ["gezaehlt"]);
+  assert.deepEqual([...klug.heute].sort(), ["gang", "glutstein", "waerme"]);
+  const forsch = spiele(tag2(), ["schwert", "schwert"], ["gezaehlt"]);
+  assert.ok(forsch.heute.has("gesehen"));
+  assert.match(absaetze(tag2().knoten.abend, wissen(forsch)).join(" "), /Helmbusch/);
+});
+
+test("Tag 2: das Fläschchen von Tag 1 zeigt beim Schmied, was es kann", () => {
+  assert.ok(spiele(tag2(), ["laterne", "laterne"], ["flasche"]).heute.has("trank"));
+  const ohne = spiele(tag2(), ["laterne", "laterne"], []);
+  assert.ok(!ohne.heute.has("trank"));
+  assert.ok(ohne.heute.has("wasser"));
+});
+
+test("Tag 2: kein Weg bringt alles, jeder Weg bringt etwas", () => {
+  for (const vorher of [[], TAG1_ALLES]) {
+    const alle = wege(tag2(), vorher);
+    for (const w of alle) {
+      assert.ok(w.heute.length >= 1, w.tasten.join());
+      assert.ok(w.heute.length < merkbar(tag2()).size);
+    }
+    const schutz = alle.filter((w) => w.heute.includes("handschuhe") || w.heute.includes("schuppenschild"));
+    for (const w of schutz) assert.ok(!w.heute.includes("glutstein"), "Schutz und Stein am selben Tag wäre zu leicht");
+  }
+  assert.equal(wege(tag2(), []).length, 5);
+  assert.equal(wege(tag2(), TAG1_ALLES).length, 7);
+});
+
+test("der Abend von Tag 2 legt die Schuppe aufs Fensterbrett oder lehnt den Schild an die Wand, nie beides", () => {
+  for (const w of wege(tag2(), TAG1_ALLES)) {
+    const abend = absaetze(tag2().knoten.abend, new Set([...TAG1_ALLES, ...w.heute])).join(" ");
+    assert.equal(/Fensterbrett/.test(abend) !== /lehnte er den Schild/.test(abend), true, w.tasten.join());
+  }
+});
+
+test("Bedingungen: Wort, alle, eins, anzahl von, nicht", () => {
+  const w = new Set(["a", "b"]);
+  assert.equal(gilt("a", w), true);
+  assert.equal(gilt("c", w), false);
+  assert.equal(gilt({ alle: ["a", "b"] }, w), true);
+  assert.equal(gilt({ alle: ["a", "c"] }, w), false);
+  assert.equal(gilt({ eins: ["c", "b"] }, w), true);
+  assert.equal(gilt({ anzahl: 2, von: ["a", "b", "c"] }, w), true);
+  assert.equal(gilt({ anzahl: 3, von: ["a", "b", "c"] }, w), false);
+  assert.equal(gilt({ nicht: "c" }, w), true);
+  assert.equal(gilt({ nicht: { eins: ["a"] } }, w), false);
+  assert.equal(gilt({ quatsch: 1 }, w), false);
+});
+
+test("Stand: ein Tag ersetzt sein altes Wissen, spätere Tage verfallen", () => {
+  let stand = leererStand();
+  const staffel = ladeStaffel();
+  assert.equal(naechsteFolge(staffel, stand), tag1().id);
+  stand = tagBeenden(stand, spiele(tag1(), ["laterne", "schwert", "schild"]));
+  assert.equal(naechsteFolge(staffel, stand), tag2().id);
+  assert.deepEqual([...wissenVor(stand, tag2().id)].sort(), ["flasche", "gezaehlt", "kratzer"]);
+  assert.equal(wissenVor(stand, tag1().id).size, 0);
+  stand = tagBeenden(stand, spiele(tag2(), ["schwert", "schild"], wissenVor(stand, tag2().id)));
+  assert.equal(naechsteFolge(staffel, stand), null);
+  assert.deepEqual(stand.tage[tag2().id], ["gang", "glutstein"]);
+  // Tag 1 noch einmal erleben, anders: Sein Wissen wird ersetzt, Tag 2 ist danach wieder offen.
+  stand = tagBeenden(stand, spiele(tag1(), ["schwert", "schild", "laterne"]));
+  assert.deepEqual(stand.tage[tag1().id], ["mut", "rauch"]);
+  assert.equal(tag2().id in stand.tage, false);
+  assert.equal(naechsteFolge(staffel, stand), tag2().id);
+  assert.deepEqual(Object.keys(stand), ["tage"]);
 });
 
 test("die Prüfung findet kaputte Folgen", () => {
@@ -46,20 +144,36 @@ test("die Prüfung findet kaputte Folgen", () => {
     ["Ende mit Frage", (f) => { f.knoten.abend.text.push("Und was passiert wohl morgen?"); }, /fragt nicht nach/],
     ["Wort gegen den Kanon", (f) => { f.knoten.berg.text.push("Überall war Blut."); }, /passt nicht zum Kanon/],
     ["Ziffern", (f) => { f.knoten.berg.text.push("Er zählte bis 12."); }, /Ziffern/],
-    ["Bedingung ohne Quelle", (f) => { f.knoten.abend.text.unshift({ wenn: "krone", text: "Die Krone glänzte." }); }, /wird nirgends gemerkt/],
-    ["nur eine Taste", (f) => { delete f.knoten.wald.wahl.schild; delete f.knoten.wald.wahl.laterne; }, /mindestens zwei Tasten/],
+    ["Bedingung ohne Quelle", (f) => { f.knoten.abend.text.unshift({ wenn: "krone", text: "Die Krone glänzte." }); }, /"krone" wird nirgends gemerkt/],
+    ["Bedingung mit unbekannter Form", (f) => { f.knoten.abend.text.unshift({ wenn: { vielleicht: "mut" }, text: "Hm." }); }, /unbekannte Form/],
+    ["nur eine Taste", (f) => { delete f.knoten.wald.wahl.schwert; delete f.knoten.wald.wahl.laterne; }, /mindestens zwei Tasten/],
     ["weiter und ende", (f) => { f.knoten.abend.weiter = "morgen"; }, /genau eins von/],
     ["Freigabe", (f) => { f.freigabe = "fertig"; }, /freigabe/],
+    ["ohne_wahl fehlt", (f) => { delete f.knoten.berg.ohne_wahl; }, /ohne_wahl/],
+    ["ohne_wahl nennt fremde Taste", (f) => { delete f.knoten.berg.wahl.schild; }, /ohne_wahl/],
   ];
   for (const [name, kaputt, muster] of faelle) {
-    const f = kopie(erste());
+    const f = kopie(tag1());
     kaputt(f);
     assert.match(pruefeFolge(f).join("\n"), muster, name);
   }
+  const weiche = kopie(tag2());
+  weiche.knoten.spalt.weiche[1].wenn = "kreide";
+  assert.match(pruefeFolge(weiche, merkbar(tag1())).join("\n"), /letzte Weg der Weiche/);
+});
+
+test("die Staffel-Prüfung findet Wissen aus der Zukunft und fehlende Sätze", () => {
+  const staffel = ladeStaffel();
+  assert.match(pruefeStaffel({ ...staffel, folgen: [...staffel.folgen].reverse() }, folgen()).join("\n"), /wird nirgends gemerkt|Reihenfolge/);
+  const ohneSatz = kopie(staffel);
+  delete ohneSatz.wissen.glutstein;
+  assert.match(pruefeStaffel(ohneSatz, folgen()).join("\n"), /"glutstein" fehlt der Satz/);
+  assert.match(pruefeStaffel({ ...staffel, folgen: [staffel.folgen[0]] }, folgen()).join("\n"), /steht nicht in der Staffel/);
+  assert.match(pruefeFolge(tag2()).join("\n"), /"kreide" wird nirgends gemerkt/, "Tag 2 allein kennt das Wissen von Tag 1 nicht");
 });
 
 test("harmlose Wörter mit 'tot' in der Mitte schlagen nicht an", () => {
-  const f = kopie(erste());
+  const f = kopie(tag1());
   f.knoten.berg.text.push("Der Kutscher aß ein Brot mit Butter und sprach von seinem Motto.");
   assert.deepEqual(pruefeFolge(f), []);
 });
