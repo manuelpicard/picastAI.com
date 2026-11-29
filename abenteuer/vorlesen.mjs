@@ -18,6 +18,7 @@ const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
  * Der Weg mit diesen Tasten als Zeilen. nurGehoert: nur, was ein Hörer auf diesem Weg hört
  * (die Frage, die Ansage der gedrückten Taste), ohne die Ansagen der anderen Tasten. Drückt niemand, hört er die Frage
  * noch einmal und dann den festen Satz des Erzählers, aber nicht, welche Taste gilt (so macht es spielen.mjs).
+ * Es ist der Weg für einen Hörer allein: Bei mehreren Spielern sagt spielen.mjs vor jeder Frage noch, wer entscheidet.
  * Rückgabe: { zeilen, tasten, woerter, heute }.
  */
 export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false } = {}) {

@@ -50,7 +50,9 @@ test("vorlesen: --nur-gehoert verrät nichts, was ein Hörer nicht hört", () =>
         const text = ausgabe(i + 1, folge, tasten, vorher, { nurGehoert: true });
         const zeilen = text.split("\n");
         assert.equal(zeilen[0], `Tag ${i + 1}: ${folge.titel}`, "Kopfzeile: nur der Titel");
-        assert.doesNotMatch(text, /gemerkt|Wörter erzählt|entwurf|freigegeben|weiß schon|ohne Vorwissen/);
+        // Nur nach den Angaben des Werkzeugs suchen, nicht nach Wörtern, die auch in einer Geschichte stehen können.
+        assert.ok(!text.includes("am Abend neu gemerkt") && !text.includes("Wörter erzählt"), "keine Schlusszeile");
+        assert.ok(!zeilen.at(-1).startsWith("("), "der Text endet mit dem letzten Absatz der Geschichte");
         assert.ok(!zeilen.some((z) => z.startsWith("→") && /\((Schwert|Schild|Laterne)\)/.test(z)), "welche Taste ohne Druck gilt, hört niemand");
         if (!tasten.length) assert.ok(text.includes(KUNIBERT_ENTSCHEIDET), "drückt niemand, sagt der Erzähler seinen festen Satz");
         // Ohne den Schalter bleibt alles wie bisher: Lektorat und Übersicht brauchen diese Angaben.
