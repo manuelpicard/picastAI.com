@@ -2,8 +2,11 @@
 
 Ein bildschirmloses Zuhör- und Erzählgerät: Ein Kind drückt die **Sprechtaste** und stellt eine Frage, oder es drückt die **Erzähltaste** und hört eine neue Geschichte von Ritter Kunibert, im Geist der Geschichten, die ein Vater sich einmal ausgedacht hat.
 
+**Seit 29.11.2026 gilt Richtung C:** erst ein Grundgerät ohne Netz und ohne Mikrofon mit Abenteuer-Folgen zum Mitentscheiden (`abenteuer/`), später ein Live-Modus zum Zuschalten. Beschreibung: [`docs/Produkt-Richtung-C.md`](docs/Produkt-Richtung-C.md). Die Sprechtaste und der Server unten gehören zum Live-Modus und ruhen.
+
 | Ordner | Inhalt | Stand |
 | --- | --- | --- |
+| `abenteuer/` | Folgen zum Mitentscheiden mit drei Tasten, Prüfer und Abspieler am Rechner | erste Folge als Entwurf, nur Text |
 | `docs/` | Ursprungsgeschichte, Gerätekonzept, Hardware-Liste, Softwarearchitektur, **Kunibert-Kanon v0.1** und picastAI-Geräte-API | Pi-Vertikalschnitt in Arbeit |
 | `docs/ai-context/` | Gesprächsarchiv und historische Produktbeschreibung als Kontext für künftige KI-Sitzungen; verweist teils auf Pfade, die es nicht (mehr) gibt, z. B. `firmware/arduino-giga/` | Kontextarchiv 2026-10-02 bis 2026-10-14 |
 | `pi-client/` | Raspberry-Pi-Client: GPIO-Tasten, begrenzte Aufnahme, Antwort holen und abspielen | erweitert: Zustandsautomat, LED-Signale, Mikrofon-Aus, ALSA-Diagnose, Hardware-Mocks; Tests |

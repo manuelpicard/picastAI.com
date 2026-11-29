@@ -1,6 +1,6 @@
 # Ritter Kunibert (picastAI.com) – Hinweise für KI-Sitzungen
 
-Vernetztes Sprach-Spielzeug für Kinder von 6 bis 10 Jahren: Sprechtaste (Frage) und Erzähltaste (Kunibert-Geschichte). Das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server.
+Erzähl-Spielzeug für Kinder von 6 bis 10 Jahren. **Seit 29.11.2026 gilt Richtung C (Wort des Betreibers):** Stufe 1 ist das Grundgerät ohne Netz und ohne Mikrofon; es spielt fertige Abenteuer-Folgen, und das Kind entscheidet mit drei Tasten mit (`abenteuer/`). Stufe 2 ist der Live-Modus zum Zuschalten: Sprechtaste und Erzähltaste, das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server. Gearbeitet wird an Stufe 1; der Live-Modus ruht. Beschreibung: `docs/Produkt-Richtung-C.md`.
 
 ## Wo der aktuelle Stand steht
 
@@ -15,6 +15,7 @@ Vernetztes Sprach-Spielzeug für Kinder von 6 bis 10 Jahren: Sprechtaste (Frage)
 
 | Ordner | Inhalt |
 | --- | --- |
+| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON), Prüfer, Abspieler am Rechner, Tests. Läuft ohne Netz und ohne Sprachmodell |
 | `server.ts`, `server-api/` | Node-Server (Express, TypeScript über tsx): Routen, Sicherheitsweiche (`safety.ts`), Erzähler (`brain.ts`, `prompts.ts`), Claude-Anbindung (`llm.ts`), Sprachdienste (`voice.ts`), Geräteliste (`devices.ts`), Eltern-Steuerung (`eltern.ts`) und Seite für Eltern (`eltern-seite.html`), Zeitbudget (`timing.ts`) |
 | `pi-client/` | Python-Client für den Pi 5 und Installationsskript |
 | `firmware/esp32-s3/` | ESP-IDF-Firmware (Entwurf, auf keinem Gerät gelaufen) |
@@ -28,7 +29,8 @@ Kurz: `bash docs/autopilot/pruefen.sh` führt alle Prüfungen unten aus und zeig
 
 ```bash
 npm ci
-npm test                 # Server-Tests (node:test)
+npm test                 # Server-Tests und Abenteuer-Folgen (node:test)
+node abenteuer/pruefen.mjs   # jede Folge: kein Kreis, jeder Weg endet, Regeln des Kanons
 npm run lint             # tsc --noEmit
 npm run build
 npm run test:e2e         # echter Pi-Client gegen echten Server, Dienste als Attrappen; Eltern-Seite im Browser (nur mit Playwright, sonst übersprungen)
@@ -49,6 +51,7 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 
 ## Feste Regeln
 
+- Folgen in `abenteuer/folgen/` mit `"freigabe": "entwurf"` gibt nur der Betreiber frei. Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil.
 - Sprachmodell ist Claude. Kein OpenAI, kein Gemini, auch nicht als Abhängigkeit oder Beispiel.
 - Kinderstimmen gehen nur an den eigenen Sprachserver. Protokolle enthalten nie Äußerungen, Antworttexte, Geräte-IDs oder Tokens (dafür gibt es Tests; bei neuen Logzeilen mitprüfen). Fehlerantworten fremder Dienste nur als Status und Fehlercode weitergeben (`server-api/provider-errors.ts`), nie mit Fließtext.
 - Attrappen für Bibliotheken (zum Beispiel `sounddevice`) mit `spec` bauen und, wo es geht, zusätzlich gegen die echte Bibliothek testen: Die Wiedergabe am Pi war bis zum 12.11.2026 kaputt, und nur die Attrappe merkte es nicht.
