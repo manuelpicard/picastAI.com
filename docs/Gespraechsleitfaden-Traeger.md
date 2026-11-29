@@ -8,6 +8,8 @@ Kunibert soll besonders Kindern helfen, denen niemand Geschichten erzählt. Dies
 
 ## Mit wem
 
+Kunibert ist für Jungen gedacht (Wort des Betreibers, 29.11.2026, 12:49); eine Alternative für Mädchen kommt später. Das im Gespräch offen sagen und fragen, was es für eine gemischte Gruppe heißt.
+
 - Erzieherin oder Erzieher im Hort oder in der Ganztagsbetreuung
 - Kinder- und Jugendbücherei
 - Wohngruppe der Jugendhilfe
