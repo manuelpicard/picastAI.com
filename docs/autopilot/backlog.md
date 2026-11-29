@@ -1405,6 +1405,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1129-1150-h · Träger: wer solche Geräte einsetzen könnte und was sie verlangen
 - Rolle: Recherche · Prio: 2 · Status: offen · Bezug: Richtung C (Kinder, denen niemand Geschichten erzählt)
 - Ziel: Aus öffentlichen Quellen: Welche Einrichtungen in Deutschland setzen Hörmedien für Kinder ein oder fördern sie (Büchereien, Horte, Wohngruppen, Kinderkliniken, Leseförderung, Stiftungen), und welche Anforderungen nennen sie (Datenschutz, Robustheit, Hygiene, Preis). Keine Nachrichten an Dritte.
+- Dazu (29.11.2026, 12:55, Chat): Wort des Betreibers (29.11.2026, 12:47 und 12:48): Die Gespräche finden erst mit einem konkreten Prototyp statt; zuerst wird das Produkt so gut gemacht, wie es geht. Dieser Punkt bleibt Recherche aus öffentlichen Quellen und hat keine Eile.
 - Dazu (29.11.2026, 12:45, Chat): Für Gespräche des Betreibers gibt es `docs/Gespraechsleitfaden-Traeger.md`. Was er aus Gesprächen berichtet, kommt ohne Namen in `docs/recherche/traeger.md`.
 - Fertig, wenn: `docs/recherche/traeger.md` mit Quellen und Abrufdatum und einer Einschätzung, was daraus für das Gerät folgt.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
