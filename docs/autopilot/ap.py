@@ -567,8 +567,11 @@ def schalter_stand() -> Schalter:
                     key=lambda e: e["number"])
     if not eigene:
         return Schalter()
-    an, seit = lies_schalter(eigene[0].get("body"))
-    return Schalter(an, seit, eigene[0]["number"])
+    # Die Liste kann einige Sekunden hinter einer Änderung liegen; das einzelne Issue nicht.
+    nummer = eigene[0]["number"]
+    issue = gh(f"repos/{REPO}/issues/{nummer}") or {}
+    an, seit = lies_schalter(issue.get("body"))
+    return Schalter(an, seit, nummer)
 
 
 def schalter_sicher() -> Schalter:

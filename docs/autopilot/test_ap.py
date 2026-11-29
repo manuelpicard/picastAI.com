@@ -437,12 +437,16 @@ class SchalterTest(unittest.TestCase):
     def test_stand_ohne_issue_und_aeltestes_gilt(self):
         with mock.patch.object(ap, "gh", return_value=[]):
             self.assertTrue(ap.schalter_stand().an)
-        liste = [self.issue("Autopilot: an", nummer=170), self.issue("Autopilot: aus · seit 2026-11-29T10:15:00+01:00"),
-                 self.issue("Autopilot: aus", nummer=150, titel="anders"),
-                 {**self.issue("Autopilot: an", nummer=140), "pull_request": {}}]
-        with mock.patch.object(ap, "gh", return_value=liste):
+        def gh(pfad, **kw):   # die Liste darf veraltet sein; es zählt das einzelne Issue
+            return liste if "issues?" in pfad else self.issue("Autopilot: aus · seit 2026-11-29T10:15:00+01:00")
+
+        veraltet = [self.issue("Autopilot: an", nummer=170), self.issue("Autopilot: an"),
+                    self.issue("Autopilot: aus", nummer=150, titel="anders"),
+                    {**self.issue("Autopilot: an", nummer=140), "pull_request": {}}]
+        liste = veraltet
+        with mock.patch.object(ap, "gh", side_effect=gh):
             stand = ap.schalter_stand()
-        self.assertEqual((stand.an, stand.nummer), (False, 160))
+        self.assertEqual((stand.an, stand.nummer, stand.seit), (False, 160, b(2026, 11, 29, 10, 15)))
 
     def test_nicht_lesbar_heisst_an(self):
         with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("kein Netz")), contextlib.redirect_stdout(io.StringIO()):

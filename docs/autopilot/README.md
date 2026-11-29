@@ -120,6 +120,6 @@ Solange der Autopilot aus ist, starten die geplanten Aufgaben weiter, enden aber
 5. Gibt es Änderungen: PR „[Autopilot Schalter] Abgleich <TT.MM.JJJJ>“ auf einem Branch `claude/autopilot-schalter-…`, erste Zeile „Status: fertig“, dann `ap.py mergen <PR>` (PRs mit diesem Titel mergt das Werkzeug auch, wenn der Autopilot aus ist).
 6. `python3 docs/autopilot/ap.py schalter an`. Dem Betreiber in wenigen Zeilen sagen, was abgeglichen wurde.
 
-Stand ansehen: `python3 docs/autopilot/ap.py schalter`. Jedes Umschalten steht als Kommentar im Issue. War der Autopilot in einer Woche aus, stellt „Planen & Bericht“ das Wochenbudget für diese Woche nicht nach (siehe [Fahrplan](fahrplan.md)).
+Stand ansehen: `python3 docs/autopilot/ap.py schalter`. Jedes Umschalten steht als Kommentar im Issue. War der Autopilot in einer Woche zusammen länger als sechs Stunden aus, stellt „Planen & Bericht“ das Wochenbudget für diese Woche nicht nach (siehe [Fahrplan](fahrplan.md)).
 
 Ganz ohne Starts: in der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.

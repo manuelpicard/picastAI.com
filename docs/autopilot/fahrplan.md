@@ -40,7 +40,7 @@ Ziel: Das Limit greift erst im Endspurt. So bleibt unter der Woche Limit für di
 2. Griff es vor dem Endspurt: Wochenbudget um ein Viertel kleiner (auf 10 Minuten gerundet, nicht unter 60 Minuten).
 3. Griff es bis zum Neustart gar nicht: Wochenbudget um ein Viertel größer (auf 10 Minuten gerundet, höchstens 1800 Minuten). Steht es schon bei 1800 Minuten, nichts ändern und im Wochenbericht melden: Dann sollte Claude im Chat mehr Termine oder mehrere Punkte je Lauf einrichten.
 4. Griff es im Endspurt: nichts ändern. Das ist das Ziel.
-5. War der Autopilot in der Woche zeitweise aus (Kommentare „Schalter · aus“ im Issue „Wochen-Autopilot: Schalter“): nichts ändern, gleich wann das Limit griff. Die Woche sagt dann nichts über das Budget. Im Verlauf vermerken.
+5. War der Autopilot in der Woche zusammen länger als sechs Stunden aus (Kommentare „Schalter · aus“ und „Schalter · an“ im Issue „Wochen-Autopilot: Schalter“): nichts ändern, gleich wann das Limit griff. Die Woche sagt dann nichts über das Budget. Im Verlauf vermerken.
 5. Höchstens ein Schritt je Woche. Ändere nur die Zahl in der Zeile „Wochenbudget im Wochenmodus: … Minuten“. Trag den Schritt unten im Verlauf ein: Datum, wann das Limit griff, alter und neuer Wert. Die Änderung geht mit dem Planungs-PR.
 
 ## Verlauf
