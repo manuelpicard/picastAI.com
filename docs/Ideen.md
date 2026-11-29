@@ -1,6 +1,6 @@
 # Ideen für mehr Freude
 
-**Stand:** 29.11.2026, 14:55. **Wort des Betreibers (29.11.2026, 14:25):** „Generell so Ideen von mir wie das mit dem Knopf zweimal drücken oder andere Ideen: Ich will, dass du so gute Ideen selbst hast und vorschlägst beziehungsweise direkt umsetzt. Alles, was das Produkt so Freude gebend wie möglich macht.“
+**Stand:** 29.11.2026, 14:35. **Wort des Betreibers (29.11.2026, 14:25):** „Generell so Ideen von mir wie das mit dem Knopf zweimal drücken oder andere Ideen: Ich will, dass du so gute Ideen selbst hast und vorschlägst beziehungsweise direkt umsetzt. Alles, was das Produkt so Freude gebend wie möglich macht.“
 
 So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene Ideen ein, ohne gefragt zu werden. Was klein ist und sich zurücknehmen lässt, wird gleich umgesetzt und hier eingetragen. Was größer ist, das Format der Folgen ändert oder Geld kostet, steht hier als Vorschlag und in der Arbeitsliste. Jede Idee wird am [Versprechen](Kunibert-Versprechen.md) gemessen: kein Mikrofon, kein Kaufdruck, keine Belohnung fürs Einschalten, das Gerät spielt nie den Freund, kein Schreck am Ende. Freude heißt hier: staunen, mitfiebern, selbst draufkommen, zusammen lachen, ruhig einschlafen.
 
