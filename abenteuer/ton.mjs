@@ -54,14 +54,22 @@ export function alleTeile(folgen) {
   return [...gesehen.values()];
 }
 
-/** Das Programm, das auf diesem Rechner eine WAV-Datei abspielt und wartet, bis sie zu Ende ist. */
+/** Unter diesem Namen bekommt PowerShell den Pfad der Tondatei, über die Umgebung des Abspielprogramms. */
+const TON_VARIABLE = "KUNIBERT_TON_DATEI";
+
+/**
+ * Das Programm, das auf diesem Rechner eine WAV-Datei abspielt und wartet, bis sie zu Ende ist:
+ * [Programm, Argumente, zusätzliche Umgebung].
+ */
 export function spielBefehl(datei, plattform = process.platform) {
   if (plattform === "win32") {
-    // Der Pfad kommt als eigenes Argument an, nicht als Teil des Befehlstexts.
-    return ["powershell", ["-NoProfile", "-Command", "(New-Object Media.SoundPlayer $args[0]).PlaySync()", datei]];
+    // PowerShell hängt alles, was nach -Command steht, an den Befehlstext an und füllt $args nicht: Ein Pfad dahinter
+    // wäre ein Syntaxfehler, und es käme nie Ton. Darum steht der Pfad weder im Befehlstext noch dahinter. Er kommt über
+    // die Umgebung; so kann ein Pfad auch nie als Befehl gelesen werden.
+    return ["powershell", ["-NoProfile", "-Command", `(New-Object Media.SoundPlayer $env:${TON_VARIABLE}).PlaySync()`], { [TON_VARIABLE]: datei }];
   }
-  if (plattform === "darwin") return ["afplay", [datei]];
-  return ["aplay", ["-q", datei]];
+  if (plattform === "darwin") return ["afplay", [datei], {}];
+  return ["aplay", ["-q", datei], {}];
 }
 
 /**
@@ -72,8 +80,8 @@ export function abspieler({ gibt = existsSync, starte = spawnSync, plattform = p
   let kaputt = false;
   return (datei) => {
     if (kaputt || !gibt(datei)) return false;
-    const [programm, args] = spielBefehl(datei, plattform);
-    const lauf = starte(programm, args, { stdio: "ignore" });
+    const [programm, args, umgebung] = spielBefehl(datei, plattform);
+    const lauf = starte(programm, args, { stdio: "ignore", env: { ...process.env, ...umgebung } });
     if (lauf.error) { kaputt = true; return false; } // Abspielprogramm fehlt: nicht bei jedem Absatz neu versuchen
     return lauf.status === 0;
   };

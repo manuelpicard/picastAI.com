@@ -147,13 +147,33 @@ test("sprecher und geraeusch: spielen nur, was es als Datei gibt, mit der Stimme
   assert.equal(versuche, 1, "fehlt das Abspielprogramm, wird es nicht bei jedem Absatz neu versucht");
 });
 
-test("spielBefehl: unter Windows steht der Pfad nie im Befehlstext", () => {
+test("spielBefehl: unter Windows steht der Pfad weder im Befehlstext noch dahinter", () => {
   const boese = "C:\\ton\\a'); Remove-Item x; ('.wav";
-  const [programm, args] = spielBefehl(boese, "win32");
+  const [programm, args, umgebung] = spielBefehl(boese, "win32");
   assert.equal(programm, "powershell");
-  assert.equal(args.at(-1), boese);
-  assert.ok(!args[args.indexOf("-Command") + 1].includes("Remove-Item"));
-  assert.deepEqual(spielBefehl("/tmp/a.wav", "darwin"), ["afplay", ["/tmp/a.wav"]]);
+  // PowerShell hängt alles nach -Command an den Befehlstext an und füllt $args nicht (Prüfung von PR #172).
+  assert.equal(args.indexOf("-Command"), args.length - 2, "nach dem Befehlstext kommt kein weiteres Argument");
+  assert.ok(!args.some((a) => a.includes(boese) || a.includes("Remove-Item") || a.includes("$args")), "der Pfad steht in keinem Argument");
+  const namen = Object.keys(umgebung);
+  assert.equal(namen.length, 1);
+  assert.equal(umgebung[namen[0]], boese);
+  assert.ok(args.at(-1).includes(`$env:${namen[0]})`), "der Befehlstext liest den Pfad aus der Umgebung");
+  assert.deepEqual(spielBefehl("/tmp/a.wav", "darwin"), ["afplay", ["/tmp/a.wav"], {}]);
+  assert.deepEqual(spielBefehl("/tmp/a.wav", "linux"), ["aplay", ["-q", "/tmp/a.wav"], {}]);
+});
+
+test("abspieler: unter Windows bekommt das Abspielprogramm den Pfad über die Umgebung", () => {
+  const aufrufe = [];
+  const spiele = abspieler({ plattform: "win32", gibt: () => true, starte: (programm, args, optionen) => { aufrufe.push({ programm, args, optionen }); return { status: 0 }; } });
+  assert.equal(spiele("C:\\ton\\ein weg.wav"), true);
+  const [{ programm, args, optionen }] = aufrufe;
+  assert.equal(programm, "powershell");
+  assert.ok(!args.some((a) => a.includes("ein weg.wav")));
+  assert.ok(Object.values(optionen.env).includes("C:\\ton\\ein weg.wav"));
+  assert.equal(optionen.env.PATH, process.env.PATH, "die übrige Umgebung bleibt, sonst findet Windows das Programm nicht");
+  // Meldet PowerShell einen Fehler (Status ungleich 0), gilt die Datei als nicht gespielt: Es bleibt beim Text.
+  const kaputt = abspieler({ plattform: "win32", gibt: () => true, starte: () => ({ status: 1 }) });
+  assert.equal(kaputt("C:\\ton\\a.wav"), false);
 });
 
 test("eine Stimme, die sich verstellt: stimmen.json nennt je Figur Höhe und Tempo in engen Grenzen", () => {
