@@ -33,14 +33,16 @@ Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang). Was noc
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang | Entwurf im Repo |
-| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied | Entwurf im Repo |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang | Entwurf (PR #161) |
+| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied | Entwurf (PR #162) |
 | 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht den Riss bei den Dohlen | offen |
 | 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was | offen |
 | 5 | Die Probe: Kunibert übt den Weg mit einem heißen Stein aus dem Meiler. Was er noch nicht kann, merkt er hier | offen |
 | 6 | Der Tag, an dem der Berg kalt wird: der Versuch. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg | offen |
 
 Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben ändern.
+
+**Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
 
 ## Vorrang
 
@@ -63,4 +65,4 @@ Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben
 ## Nächste Schritte
 
 - **Betreiber:** Tag 2 durchspielen und sagen, ob die Schwierigkeit stimmt.
-- **Claude:** Tage 3 bis 6 schreiben (Punkt N1129-1150-b der Arbeitsliste).
+- **Claude:** erst die Tage 1 und 2 nach der Hörprobe überarbeiten, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).

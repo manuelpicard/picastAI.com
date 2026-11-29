@@ -5,11 +5,12 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 ## Wo der aktuelle Stand steht
 
 - Aufgaben, Entscheidungen und Geparktes: im Claude-Projekt „Ritter Kunibert“, Datei `claude/aufgaben.md`, dazu das Stand-Dokument mit dem neuesten Datum in der Überschrift. Diese Dateien liegen **nicht** im Repo.
-- Seit 17.11.2026 arbeitet der Wochen-Autopilot (geplante Aufgaben) die Arbeitsliste `docs/autopilot/backlog.md` ab; Ablauf und Grenzen in `docs/autopilot/README.md`. PRs des Autopiloten haben `[Autopilot <ID>]` im Titel. Doppelarbeit vermeiden: Ein offener PR mit `[Autopilot <ID>]` im Titel belegt seinen Punkt; vor neuer Arbeit die offenen PRs ansehen.
+- Seit 17.11.2026 arbeitet der Wochen-Autopilot (geplante Aufgaben) die Arbeitsliste `docs/autopilot/backlog.md` ab; Ablauf und Grenzen in `docs/autopilot/README.md`. Seit 29.11.2026 (Fassung 6) beruht er auf Richtung C: Er arbeitet an Stufe 1, zuerst an der Qualität der Abenteuer. Sein Auftrag steht in `docs/autopilot/auftrag.md`, die festen Regeln der Läufe in `docs/autopilot/kopf.md`. Beide Dateien ändert nur Claude im Chat auf das Wort des Betreibers (`ap.py mergen <PR> --chat`), nie ein Lauf.
+- Folgen entstehen eine nach der anderen in der Folgen-Werkstatt (`docs/autopilot/auftrag.md`, Abschnitt 6): Entwurf mit Lektorat, dann Hörprobe und Überarbeitung durch einen anderen Lauf. Maß ist `docs/Abenteuer-Messlatte.md`, der Stand steht in `docs/Abenteuer-Staffel-1.md` (Tabelle „Die Tage“). Sagt der Betreiber im Chat etwas zu einer Folge: als Punkt „Rückmeldung des Betreibers: …“ mit Prio 1 in die Arbeitsliste. PRs des Autopiloten haben `[Autopilot <ID>]` im Titel. Doppelarbeit vermeiden: Ein offener PR mit `[Autopilot <ID>]` im Titel belegt seinen Punkt; vor neuer Arbeit die offenen PRs ansehen.
 - Sagt der Betreiber im Chat „Autopilot aus“ oder „Autopilot an“: Ablauf in `docs/autopilot/README.md`, Abschnitt „An und Aus“ (`python3 docs/autopilot/ap.py schalter aus`; vor dem Anschalten erst `… schalter abgleich`, Arbeitsliste anpassen, dann `… schalter an`). Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ und wirkt sofort. Nur auf das Wort des Betreibers; kein Lauf schaltet um.
-- Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen. Die Restlimit-Aufgaben hat der Betreiber am 22.11.2026 gelöscht; neue `restlimit/…`-PRs kommen nicht mehr. Der Auftrag der Restlimit-Läufe vom 13.11. (Story-Stand mit Ablauf, Eltern-Server-Teil, Doku) ist Punkt A1 der Arbeitsliste; offene `[Autopilot A1]`-PRs zeigen, was davon schon in Arbeit ist. Entwurfs-PRs auf `restlimit/…` werden nicht gemergt; Punkt A2 übernimmt Brauchbares, aber nur aus Branches dieses Repos vom Konto des Eigentümers.
+- Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen.
 - `docs/ai-context/` ist ein Archiv (Oktober bis 1.11.2026) und nicht der aktuelle Stand.
-- Geräte: Prototyp auf Raspberry Pi 5 (`pi-client/`), Endgerät ESP32-S3 (`firmware/esp32-s3/`). Beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
+- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; die Firmware dafür ist noch nicht gebaut). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt. Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
 
 ## Aufbau
 
@@ -25,7 +26,7 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 
 ## Prüfen vor jedem Commit
 
-Kurz: `bash docs/autopilot/pruefen.sh` führt alle Prüfungen unten aus und zeigt je Prüfung eine Zeile (bei Fehlern die letzten 40 Zeilen).
+Kurz: `bash docs/autopilot/pruefen.sh` führt alle Prüfungen unten aus und zeigt je Prüfung eine Zeile (bei Fehlern die letzten 40 Zeilen). Ändert ein PR nur Folgen (`abenteuer/folgen/`, `abenteuer/staffel-1.json`) und Doku, reicht `bash docs/autopilot/pruefen.sh --folgen`; den Rest prüft die CI. Einen Weg einer Folge im Wortlaut zeigt `node abenteuer/vorlesen.mjs --tag <n> --tasten schwert,laterne` (alle Wege: `--wege`).
 
 ```bash
 npm ci
@@ -51,7 +52,7 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 
 ## Feste Regeln
 
-- Neue Bausteine und Folgen gegen `docs/Kunibert-Versprechen.md` prüfen (kein Mikrofon im Grundgerät, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server). Das Gerät misst nichts über das Kind.
+- Neue Folgen an `docs/Abenteuer-Messlatte.md` messen. Neue Bausteine und Folgen gegen `docs/Kunibert-Versprechen.md` prüfen (kein Mikrofon im Grundgerät, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server). Das Gerät misst nichts über das Kind.
 - Folgen in `abenteuer/folgen/` mit `"freigabe": "entwurf"` gibt nur der Betreiber frei. Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil.
 - Sprachmodell ist Claude. Kein OpenAI, kein Gemini, auch nicht als Abhängigkeit oder Beispiel.
 - Kinderstimmen gehen nur an den eigenen Sprachserver. Protokolle enthalten nie Äußerungen, Antworttexte, Geräte-IDs oder Tokens (dafür gibt es Tests; bei neuen Logzeilen mitprüfen). Fehlerantworten fremder Dienste nur als Status und Fehlercode weitergeben (`server-api/provider-errors.ts`), nie mit Fließtext.
