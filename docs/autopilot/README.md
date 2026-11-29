@@ -10,7 +10,7 @@ Das Wochenlimit reicht nur für einen Teil der Woche (Schätzung nach der Woche 
 
 | Phase | Zeit (Europe/Berlin) | Was ein Lauf tut |
 |---|---|---|
-| Wochenmodus | Fr 08:00 bis Do 06:59 (Neustart des Wochenlimits: Zeile im [Fahrplan](fahrplan.md)) | nur die Termine, die der [Fahrplan](fahrplan.md) auf „arbeiten“ setzt; ein Punkt je Lauf |
+| Wochenmodus | Fr 08:00 bis Do 06:59 (Neustart des Wochenlimits: Zeile im [Fahrplan](fahrplan.md)) | nur die Termine, die der [Fahrplan](fahrplan.md) auf „arbeiten“ setzt; ein Punkt oder ein Bündel kleiner Punkte je Lauf |
 | Endspurt | Do 07:00 bis Fr 07:59 | alle Termine; weiterarbeiten, bis das Limit greift oder nichts Sinnvolles mehr offen ist |
 
 Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei Pause endet er sofort. Im Wochenmodus bremst zusätzlich das Wochenbudget den Lauf „Bauen“: Die erlaubte Laufzeit wächst gleichmäßig bis Donnerstag 07:00; Bauen, Prüfen und Recherche zählen zum Verbrauch, das Programm misst ihn im Laufprotokoll. Höchstens 15 geplante Aufgaben starten am Tag (alle zusammen); der Autopilot hat 7 Termine. Der Lauf „Planen & Bericht“ stellt das Budget freitags nach: Griff das Limit vor dem Endspurt, ein Viertel weniger; griff es gar nicht, ein Viertel mehr (Regeln in [`fahrplan.md`](fahrplan.md)).
@@ -55,6 +55,15 @@ Abrufe im Lauf Recherche (gelernt am 25.11.2026, PR #118): Läuft die Aufgabe oh
 Stand 28.11.2026 (PR #153, Punkt H1): Das Abrufwerkzeug lieferte bei keiner der 48 Antworten, die ankamen, den Seitentext. Es gab nur die Antwort eines kleinen Modells auf die Frage im Prompt. Auf „den ganzen Text im Wortlaut“ antwortete es mit einer Zusammenfassung und nannte meist keine Zeichenzahl (nur bei zwei Seiten). Wörtliche Zitate (je höchstens 125 Zeichen, in Anführungszeichen) kamen, wenn der Prompt genau das verlangte. Eine Vorlage dafür steht in [`abruf-vorlage.md`](abruf-vorlage.md). Ob die Zitate wirklich auf der Seite stehen, lässt sich nicht prüfen. Werte aus solchen Antworten heißen darum „laut Werkzeugantwort“ und nie „wörtlich gelesen“. Die Angabe „40.000 Zeichen wörtlich“ oben gilt nur, solange das Werkzeug Rohtext liefert; ob es das wieder tut, prüft der Lauf am Anfang an einer Seite. Beschreibt die Antwort eine Kategorieseite statt der Produktseite (Elektor, dreimal), gilt die Seite als nicht gelesen. Von 56 Abrufen scheiterten 8 mit `client_error` (Botland, Conrad, Rasppishop, Reichelt, Elektor); sie wurden nicht wiederholt.
 
 Kommentare im Laufprotokoll und „Autopilot-Prüfung“-Kommentare zählen nur, wenn das Konto des Repo-Eigentümers sie geschrieben hat. Die Tests der Werkzeuge: `python3 -m unittest discover -s docs/autopilot -p "test_*.py"` (läuft in der CI).
+
+## Arbeitsliste mit Maß (seit 29.11.2026)
+
+In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede unabhängige Prüfung brachte zwei bis vier Folgepunkte, viele davon zu seltenen Randfällen. Seitdem gelten die Regeln oben in [`backlog.md`](backlog.md):
+
+- Ein neuer Punkt entsteht nur für Befunde mit echter Wirkung (Kind, Daten, Geheimnis, feste Regel; kaputt im normalen Gebrauch; Rechtsrisiko; Ziel des Betreibers). Kleines wird im selben PR behoben oder steht als Zeile im Bericht. Höchstens zwei neue Punkte je PR oder Prüf-Kommentar.
+- Verwandtes kommt an einen offenen Punkt, statt als neuer Punkt. Ein Lauf darf bis zu vier kleine Punkte zum selben Baustein in einem PR erledigen (`[Autopilot <ID1> <ID2>] …`).
+- Prio 1 und 2 gehören den Zielen des Betreibers (Pi bespielen, Stimme, Testserver, Eltern-App, schneller werden) und echten Gefahren. Ziel: höchstens 80 offene Punkte. `ap.py lage` zeigt den Stand und je Rolle, wie viele freie Punkte Prio 1 oder 2 haben.
+- Sicherheitsweiche: Die Muster sind die erste von zwei Stufen (die zweite ist die Einordnung durch Claude). Zu den Mustern gibt es einen Sammelpunkt und höchstens eine Runde je Woche. Die Prüfung eines Muster-PRs erfindet keine neuen Probesätze; sie prüft, ob ein erkannter Satz still wurde, ob die Tests stimmen und ob die Laufzeit hält.
 
 ## Wie die Läufe sich abstimmen
 

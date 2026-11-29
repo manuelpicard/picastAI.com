@@ -56,6 +56,9 @@ jobs:
           python-version: "3.12"
       - name: PortAudio und sounddevice
         run: |
+          # Die Paketquelle von Microsoft auf dem Runner braucht dieser Job nicht. Antwortet sie nicht (403),
+          # scheitert sonst „apt-get update“, obwohl Ubuntu erreichbar ist (26./27.11.2026, Punkt N1127-1808-e).
+          for quelle in $(grep -lsr 'packages.microsoft.com' /etc/apt/sources.list.d/ || true); do sudo rm -f "$quelle"; done
           sudo apt-get update -qq
           sudo apt-get install -y -qq libportaudio2
           python -m pip install --quiet sounddevice
@@ -90,6 +93,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Caddy aus Ubuntu
         run: |
+          # Die Paketquelle von Microsoft auf dem Runner braucht dieser Job nicht. Antwortet sie nicht (403),
+          # scheitert sonst „apt-get update“, obwohl Ubuntu erreichbar ist (26./27.11.2026, Punkt N1127-1808-e).
+          for quelle in $(grep -lsr 'packages.microsoft.com' /etc/apt/sources.list.d/ || true); do sudo rm -f "$quelle"; done
           sudo apt-get update -qq
           sudo apt-get install -y -qq caddy
           sudo systemctl stop caddy || true
