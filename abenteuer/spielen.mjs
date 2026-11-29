@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Die Staffel am Rechner durchspielen (Text, noch ohne Ton).
 // Aufruf: node abenteuer/spielen.mjs [--tag 2] [--spieler 1..3] [--gute-nacht] [--neu] [--stand <Datei>]
-// Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Leere Eingabe = niemand drückt:
+// Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
+// der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
 // Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Mit --gute-nacht entscheidet er sofort.
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
 import { createInterface } from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetze, beginne, schritt, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetze, beginne, schritt, druecke, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -28,6 +29,7 @@ if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag 
 const folge = folgen.find((f) => f.id === id);
 
 const NAMEN = { schwert: "das Schwert", schild: "das Schild", laterne: "die Laterne" };
+const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const rl = createInterface({ input: process.stdin });
 const zeilen = rl[Symbol.asyncIterator](); // puffert auch Zeilen, die schon da sind (Eingabe aus einer Datei)
 const frage = async () => {
@@ -46,7 +48,7 @@ for (;;) {
   if (!k.wahl) { schritt(lauf); continue; }
   if (spieler > 1) console.log(`Jetzt entscheidet, wer ${NAMEN[werIstDran(lauf.tasten.length)]} trägt.`);
   console.log(k.frage);
-  for (const t of TASTEN) if (k.wahl[t]) console.log(`  ${TASTEN.indexOf(t) + 1} ${t[0].toUpperCase()}${t.slice(1)}: ${k.wahl[t].sagt}`);
+  console.log(`  Tasten: ${TASTEN.filter((t) => k.wahl[t]).map((t) => `${TASTEN.indexOf(t) + 1} ${GROSS(t)}`).join(", ")}. Einmal drücken: hören, was die Taste hier bedeutet. Noch einmal: entscheiden.`);
   let ziel;
   let still = guteNacht ? 1 : 0;
   while (ziel === undefined) {
@@ -55,7 +57,11 @@ for (;;) {
       if (still === 0) { still = 1; console.log(`${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert entscheidet selbst.)`); continue; }
       console.log("Kunibert überlegte einen Moment. Dann entschied er selbst.");
       ziel = schritt(lauf, undefined, { ohneWahl: true });
-    } else ziel = schritt(lauf, TASTEN[Number(eingabe) - 1]);
+    } else {
+      const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
+      if (druck.art === "ansage") console.log(`  ${GROSS(druck.taste)}: ${druck.sagt}`);
+      if (druck.art === "entschieden") ziel = druck.ziel;
+    }
   }
   console.log("");
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, wissen, absaetze, gilt,
+  alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
   merkbar, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN,
 } from "./folge.mjs";
 
@@ -180,4 +180,33 @@ test("harmlose Wörter mit 'tot' in der Mitte schlagen nicht an", () => {
 
 test("bei mehreren Kindern geht die Wahl reihum", () => {
   assert.deepEqual([0, 1, 2, 3].map(werIstDran), ["schwert", "schild", "laterne", "schwert"]);
+});
+
+test("erster Druck sagt an, zweiter Druck auf dieselbe Taste entscheidet", () => {
+  const lauf = beginne(tag1());
+  assert.deepEqual(druecke(lauf, "schwert"), { art: "nichts" }, "ohne Wahl bewirkt eine Taste nichts");
+  schritt(lauf);
+  const erste = druecke(lauf, "schwert");
+  assert.equal(erste.art, "ansage");
+  assert.equal(erste.sagt, tag1().knoten.bruecke.wahl.schwert.sagt);
+  assert.equal(lauf.name, "bruecke");
+  assert.equal(lauf.heute.size, 0, "die Ansage merkt noch nichts");
+  // Eine andere Taste: wieder nur eine Ansage, und sie ist jetzt vorgemerkt.
+  assert.equal(druecke(lauf, "laterne").art, "ansage");
+  assert.equal(druecke(lauf, "schwert").art, "ansage", "nach dem Wechsel zählt der alte erste Druck nicht mehr");
+  assert.deepEqual(druecke(lauf, "schwert"), { art: "entschieden", taste: "schwert", ziel: "bruecke_schwert" });
+  assert.deepEqual([...lauf.heute], ["mut"]);
+  assert.equal(lauf.vorgemerkt, null);
+  assert.deepEqual(druecke(lauf, "hupe"), { art: "nichts" });
+});
+
+test("vorgemerkt gilt nicht für die nächste Wahl, und niemand drückt geht weiter wie bisher", () => {
+  const lauf = beginne(tag1());
+  schritt(lauf);
+  druecke(lauf, "schild");
+  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), "bruecke_schild");
+  assert.equal(lauf.vorgemerkt, null);
+  schritt(lauf);
+  assert.equal(lauf.name, "wald");
+  assert.equal(druecke(lauf, "schild").art, "ansage", "an der neuen Wahl ist der erste Druck wieder nur eine Ansage");
 });
