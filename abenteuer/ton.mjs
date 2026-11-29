@@ -12,7 +12,10 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 export const TON_ORDNER = join(HIER, "ton");
 /** Geräusche als WAV-Dateien, eine je Klang aus staffel.klaenge (zum Beispiel klang/bruellen.wav). Noch leer. */
 export const KLANG_ORDNER = join(HIER, "klang");
-/** Welche Pocket-Stimme welche Figur spricht. Leer heißt: die Standardstimme. */
+/**
+ * Eine Stimme, die sich verstellt (Wort des Betreibers, 29.11.2026, 14:44): Alle Figuren spricht dieselbe Stimme.
+ * Je Figur stehen hier "hoehe" (1 = unverändert, darunter tiefer, darüber höher) und "tempo" (1 = wie der Erzähler).
+ */
 export const STIMMEN_DATEI = join(HIER, "stimmen.json");
 export const ladeStimmen = (datei = STIMMEN_DATEI) => (existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : {});
 
@@ -92,5 +95,41 @@ export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler() } = {}) 
   return (klang) => (/^[a-z0-9_]+$/.test(klang ?? "") ? spiele(join(ordner, `${klang}.wav`)) : false);
 }
 
-/** Kennung der Stimme für die Dateinamen: Stimme, Tempo und Pause. */
-export const stimmeKennung = ({ voice, tempo, pauseMs }) => `${voice}-${tempo}-${pauseMs}`;
+/** Kennung der Stimme für die Dateinamen: Stimme, Tempo und Pause; für eine verstellte Stimme dazu Höhe und Tempo der Figur. */
+export const stimmeKennung = ({ voice, tempo, pauseMs }, figur = {}) => {
+  const { hoehe = 1, tempo: eigenes = 1 } = figur;
+  return `${voice}-${tempo}-${pauseMs}${hoehe === 1 && eigenes === 1 ? "" : `-h${hoehe}-t${eigenes}`}`;
+};
+
+export const HOEHE = [0.8, 1.25];
+export const TEMPO = [0.8, 1.2];
+const zahlIn = (x, [von, bis]) => typeof x === "number" && x >= von && x <= bis;
+/** Fehler in stimmen.json (leer = in Ordnung): jede Figur mit hoehe und tempo in engen Grenzen, damit es nach derselben Stimme klingt. */
+export function pruefeStimmen(stimmen, figuren) {
+  const fehler = [];
+  for (const f of figuren) {
+    const s = stimmen[f];
+    if (!s || !zahlIn(s.hoehe, HOEHE) || !zahlIn(s.tempo, TEMPO)) fehler.push(`stimmen.json: „${f}“ braucht hoehe (${HOEHE.join(" bis ")}) und tempo (${TEMPO.join(" bis ")})`);
+  }
+  for (const f of Object.keys(stimmen)) if (!figuren.includes(f)) fehler.push(`stimmen.json: „${f}“ ist keine Figur der Staffel`);
+  return fehler;
+}
+
+/**
+ * Wie eine Figur aus der einen Stimme entsteht. Pocket TTS kennt keine Tonhöhe. Darum wird langsamer oder
+ * schneller erzeugt (das Tempo ändert die Höhe nicht) und in einer anderen Abtastrate; danach bekommt die Datei
+ * die Rate 24 000 Hz eingetragen. Abgespielt klingt sie dann höher oder tiefer, im gewünschten Tempo.
+ * Rückgabe: { tempo, rate } für die Sprachausgabe.
+ */
+export function verstellung({ tempo }, { hoehe = 1, tempo: eigenes = 1 } = {}) {
+  return { tempo: Math.min(1.6, Math.max(0.55, (tempo * eigenes) / hoehe)), rate: Math.round(ZIEL_RATE / hoehe) };
+}
+export const ZIEL_RATE = 24000;
+/** Trägt in den Kopf einer WAV-Datei (44 Byte, Mono, 16 Bit) die Zielrate ein. Die Töne selbst bleiben. */
+export function alsZielRate(wav) {
+  if (wav.length < 44 || wav.toString("latin1", 0, 4) !== "RIFF" || wav.toString("latin1", 36, 40) !== "data") throw new Error("WAV-Kopf hat nicht die erwartete Form");
+  const aus = Buffer.from(wav);
+  aus.writeUInt32LE(ZIEL_RATE, 24);
+  aus.writeUInt32LE(ZIEL_RATE * 2, 28);
+  return aus;
+}

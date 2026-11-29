@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
-import { alleTeile, ladeStimmen, stimmeKennung, tonName, TON_ORDNER } from "./ton.mjs";
+import { alleTeile, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, stimmeKennung, tonName, TON_ORDNER } from "./ton.mjs";
 import { ERZAEHLER } from "./folge.mjs";
 
 /**
@@ -67,23 +67,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error("PICASTAI_POCKET_TTS_URL fehlt oder ist ungültig (zum Beispiel http://127.0.0.1:8001). Nichts erzeugt.");
     process.exit(1);
   }
-  // Je Figur eine Stimme aus abenteuer/stimmen.json; leer heißt die Standardstimme. 24 000 Hz ist die Abtastrate
-  // von Pocket: Am Rechner muss nichts für ein Gerät umgerechnet werden.
-  const { isValidPocketVoice } = await import("../server-api/pocket-speech.ts");
+  // Eine Stimme, die sich verstellt: Jede Figur spricht dieselbe Pocket-Stimme, nur höher oder tiefer und etwas
+  // schneller oder langsamer (abenteuer/stimmen.json; wie das geht, steht bei verstellung in ton.mjs).
   const wunsch = ladeStimmen();
   const figuren = [ERZAEHLER, ...Object.keys(staffel.figuren ?? {})];
+  const falsch = pruefeStimmen(wunsch, figuren);
+  if (falsch.length) { console.error(`${falsch.join("\n")}\nNichts erzeugt.`); process.exit(1); }
   const dienste = {};
   const kennungen = {};
   for (const figur of figuren) {
-    const voice = wunsch[figur] || pocket.voice;
-    if (!isValidPocketVoice(voice)) { console.error(`abenteuer/stimmen.json: Die Stimme für „${figur}“ ist ungültig. Nichts erzeugt.`); process.exit(1); }
-    kennungen[figur] = stimmeKennung({ ...pocket, voice });
-    dienste[figur] = new PocketTextToSpeech({ ...pocket, voice }, 120_000, 24_000);
+    const { tempo, rate } = verstellung(pocket, wunsch[figur]);
+    kennungen[figur] = stimmeKennung(pocket, wunsch[figur]);
+    dienste[figur] = new PocketTextToSpeech({ ...pocket, tempo }, 120_000, rate);
   }
   const stuecke = alleTeile(folgen);
   const nurZaehlen = args.includes("--liste");
   const start = Date.now();
-  const e = await vertone({ stuecke, kennungen, synthesize: (t, figur) => dienste[figur].synthesize(t), nurZaehlen, melde: (z) => process.stdout.write(`\r${z}   `) });
+  const e = await vertone({ stuecke, kennungen, synthesize: async (t, figur) => alsZielRate(await dienste[figur].synthesize(t)), nurZaehlen, melde: (z) => process.stdout.write(`\r${z}   `) });
   // spielen.mjs --ton liest hier, zu welcher Stimme die Dateinamen jeder Figur gehören.
   if (!nurZaehlen) writeFileSync(join(TON_ORDNER, "stimmen.json"), `${JSON.stringify(kennungen, null, 2)}\n`);
   const fehlt = e.gesamt - e.vorhanden - e.erzeugt;
