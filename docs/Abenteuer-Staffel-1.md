@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 29.11.2026, 14:05 (Folgen 001 und 002 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 30.11.2026, 00:01 (Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -56,7 +56,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | Entwurf (PR #170) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | überarbeitet (PR #179) |
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #170) |
 | 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht das Loch bei den zwei Kiefern (`rauch`, `seitengang`). Der Riss bei den Dohlen ist nur zum Hineinsehen, eine Hand passt kaum hinein | offen |
 | 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was. Wer beim Köhler in der `schuld` steht, muss sie erst wiedergutmachen | offen |
@@ -86,6 +86,18 @@ Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen a
 - **Ansagen ohne „mutig“.** Die Ansage nennt nur die Tat.
 - **Aus dem Lektorat:** Der Drache fliegt an Tag 1 früh am Morgen, und die Schuppe ist auf der Brücke heiß und rot wie Kupfer, am Abend nur noch handwarm, am nächsten Morgen grau (vorher war sie nach einer Nacht auf der Brücke heiß und nach einer Nacht auf dem Fensterbrett kalt). Beim Köhler gelten alle drei Tasten; neu ist der Weg der Laterne (wo zieht der Meiler Luft, Wort `luft`), und den Köhler vom Meiler wegzuholen ist jetzt das Schwert. Beim Schmied baut der Schild den Schild und das Schwert den Glutkasten. Die Erklärung der Tasten sagt auch, was geschieht, wenn niemand drückt. Wer gesehen wurde, nimmt die Angst nicht mit an den Abendtisch.
 
+## Hörprobe von Tag 1 (Lauf „Prüfen“, 29./30.11.2026, vorläufig)
+
+Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: niemand drückt; Laterne, Schwert, Schwert; Schild, Laterne, Laterne; Schwert, Schild, Schwert. Sie bekamen nur den erzählten Text. Danach hat ein unabhängiger Leser die überarbeitete Fassung lektoriert. Einzelheiten stehen in PR #179.
+
+- **Was trug:** Jeder Hörer hätte an mindestens einer Wahl gern anders gedrückt, am häufigsten beim Fläschchen. Kreide, Zählen, Rauch, Kratzer, das Fläschchen und die Hinweise der alten Frau hat jeder Hörer auf seinem Weg von selbst genannt. Das Brüllen fand niemand zu gruselig.
+- **Was fehlte:** Das Vertrauen des Pferdes (Schild an der Brücke) nannte keiner der zwei Hörer dieses Wegs. Jetzt sagt der Kutscher: „Das macht er sonst bei keinem. Der vergisst dich nicht mehr.“
+- **Was unklar war:** Drei von vier Hörern fragten, wo der Kutscher am Abend herkommt. Jetzt sagt er am Waldrand zu, am Abend wiederzukommen, und wartet dort.
+- **Wörter:** Alle vier nannten dieselben schweren Wörter. Sie sind jetzt im Satz erklärt oder ersetzt („einen warmen Kanten“ wird abgeschnitten, „im Geröll, zwischen den losen Steinen“, „flimmerte vor Hitze“). „Geröll“, „Kiefern“ und „der Braune“ bleiben, weil Tag 2 sie braucht.
+- **Sätze:** Was mehreren Hörern geschrieben klang, ist einfacher gesagt (die Münzen für den Kutscher; „Bei der alten Frau ging das fast jedem so“).
+- **Aus dem Lektorat:** Die Schuppe auf der Brücke ist heiß, nicht warm. Vom Rauch am Spalt hört man schon vor der Wahl. Nach dem heißen Windstoß weiß Kunibert: Einfach hineinspazieren geht nicht, solange der Berg so heiß atmet. Die Ansagen heißen jetzt „Das Pferd hinter dem Schild an der Schuppe vorbeiführen“ und „Bis ganz an den Spalt gehen und mit Kreide ein Kreuz an den Fels malen“.
+- **Bewusst gelassen:** Der Satz der alten Frau bleibt dunkel und kommt auf manchen Wegen dreimal vor; er ist ein Faden der Staffel, und die Hörer behielten ihn. Am Spalt erklärt der Erzähler weiter, woher die Kratzer kommen: Dort findet Kunibert die erste Bedeutung des Satzes.
+
 ## Vorrang
 
 **Wort des Betreibers (29.11.2026, 13:01):** Das Wichtigste ist die Qualität der Abenteuer. Lieber wenige Folgen, die wirklich gut sind, als viele. Jede Folge wird nach dem Schreiben noch einmal laut gelesen und überarbeitet, bevor die nächste entsteht.
@@ -103,10 +115,10 @@ Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen a
 
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob sechs Tage die richtige Länge sind.
-- Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat jetzt rund 1000 Wörter je Weg (geschätzt sieben bis acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
-- Laut gelesen hat die neu gefassten Folgen noch kein Mensch. Die Hörprobe steht aus. Das Lektorat war Claude, kein Mensch und kein Kind.
+- Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat seit der Überarbeitung rund 1080 bis 1180 Wörter je Weg (geschätzt rund acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
+- Laut gelesen hat die Folgen noch kein Mensch. Die Hörprobe von Tag 1 ist gemacht, die von Tag 2 steht aus. Hörer und Lektorat waren Claude, kein Mensch und kein Kind.
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 1 und Tag 2 in der neuen Fassung durchspielen (Probe-Seite) und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt.
-- **Claude:** erst die Hörprobe der Tage 1 und 2 durch einen anderen Lauf, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
+- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 noch in der Fassung von PR #170, bis sie neu gebaut ist.
+- **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
