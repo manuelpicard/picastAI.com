@@ -63,7 +63,40 @@ function woerterIn(bed) {
 
 /** Die Absätze eines Knotens für das, was Kunibert weiß. */
 export function absaetze(knoten, wissen = new Set()) {
-  return knoten.text.filter((a) => typeof a === "string" || gilt(a.wenn, wissen)).map(absatzText);
+  return knoten.text.filter((a) => erzaehlt(a, wissen)).map(absatzText);
+}
+
+/** Wird dieser Absatz erzählt? Ein Absatz ohne "wenn" immer, sonst nur, wenn die Bedingung gilt. */
+const erzaehlt = (a, wissen) => typeof a === "string" || a.wenn === undefined || gilt(a.wenn, wissen);
+
+export const ERZAEHLER = "erzaehler";
+const REDE = /„[^“]*“/g;
+/** Die wörtlichen Reden („…“) eines Textes, in der Reihenfolge des Textes. */
+export const reden = (text) => text.match(REDE) ?? [];
+
+/**
+ * Ein Absatz in Teilen, für Sprecher und Tondateien: was der Erzähler sagt und was eine Figur sagt.
+ * Jede wörtliche Rede gehört der Figur, die "stimmen" an dieser Stelle nennt; alles andere dem Erzähler.
+ */
+export function teile(absatz) {
+  const text = absatzText(absatz);
+  const stimmen = typeof absatz === "string" ? [] : liste(absatz.stimmen);
+  const aus = [];
+  const erzaehler = (stueck) => { const t = stueck.replace(/^[\s,;]+/, "").trim(); if (t) aus.push({ stimme: ERZAEHLER, text: t }); };
+  let pos = 0;
+  let i = 0;
+  for (const m of text.matchAll(REDE)) {
+    erzaehler(text.slice(pos, m.index));
+    aus.push({ stimme: stimmen[i++] ?? ERZAEHLER, text: m[0] });
+    pos = m.index + m[0].length;
+  }
+  erzaehler(text.slice(pos));
+  return aus;
+}
+
+/** Wie absaetze, aber mit Klang und Teilen: [{ text, klang, teile }]. */
+export function absaetzeMitTon(knoten, wissen = new Set()) {
+  return knoten.text.filter((a) => erzaehlt(a, wissen)).map((a) => ({ text: absatzText(a), klang: typeof a === "string" ? undefined : a.klang, teile: teile(a) }));
 }
 
 /** Alles, was eine Folge merken kann. */
@@ -115,7 +148,7 @@ export function ohneWirkung(staffel, folgen) {
  * Prüft eine Folge. "bekannt" sind Wörter aus früheren Tagen.
  * Gibt eine Liste von Fehlern zurück (leer = in Ordnung).
  */
-export function pruefeFolge(folge, bekannt = new Set()) {
+export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {}) {
   const fehler = [];
   const knoten = folge?.knoten ?? {};
   const namen = Object.keys(knoten);
@@ -138,7 +171,12 @@ export function pruefeFolge(folge, bekannt = new Set()) {
     for (const a of k.text) {
       const t = absatzText(a);
       if (typeof t !== "string" || !t.trim()) { fehler.push(`${wo}: leerer Absatz`); continue; }
-      if (typeof a !== "string") pruefeBedingung(a.wenn, wo);
+      if (typeof a !== "string" && a.wenn !== undefined) pruefeBedingung(a.wenn, wo);
+      // Jede wörtliche Rede braucht eine Figur, damit ein Sprecher oder eine Stimme sie sprechen kann.
+      const stimmen = typeof a === "string" ? [] : liste(a.stimmen);
+      if (reden(t).length !== stimmen.length) fehler.push(`${wo}: ${reden(t).length} wörtliche Reden, aber ${stimmen.length} Stimmen (je Rede eine Figur in "stimmen")`);
+      for (const f of stimmen) if (f === ERZAEHLER || (figuren && !figuren.includes(f))) fehler.push(`${wo}: Figur "${f}" steht nicht in staffel.figuren`);
+      if (typeof a !== "string" && a.klang !== undefined && (typeof a.klang !== "string" || (klaenge && !klaenge.includes(a.klang)))) fehler.push(`${wo}: Klang "${a.klang}" steht nicht in staffel.klaenge`);
       if (t.length > MAX_ABSATZ) fehler.push(`${wo}: Absatz länger als ${MAX_ABSATZ} Zeichen`);
       if (/[0-9]/.test(t)) fehler.push(`${wo}: Ziffern im Text (Zahlen ausschreiben, es wird vorgelesen)`);
       const treffer = VERBOTEN.exec(t);
@@ -176,7 +214,7 @@ export function pruefeFolge(folge, bekannt = new Set()) {
     }
     if (k.ende === true) {
       const letzter = k.text[k.text.length - 1];
-      if (typeof letzter !== "string") fehler.push(`${wo}: der letzte Absatz darf keine Bedingung haben`);
+      if (typeof letzter !== "string" && letzter.wenn !== undefined) fehler.push(`${wo}: der letzte Absatz darf keine Bedingung haben`);
       if (/\?\s*[“"”]?\s*$/.test(absatzText(letzter) ?? "")) fehler.push(`${wo}: das Ende fragt nicht nach (Regel vom 14.11.2026)`);
     }
   }
@@ -204,7 +242,8 @@ export function pruefeStaffel(staffel, folgen) {
   for (const id of staffel?.folgen ?? []) {
     const f = nachId.get(id);
     if (!f) { fehler.push(`Staffel nennt ${id}, die Datei fehlt`); continue; }
-    for (const e of pruefeFolge(f, bekannt)) fehler.push(`${id}: ${e}`);
+    const namen = { figuren: Object.keys(staffel.figuren ?? {}), klaenge: Object.keys(staffel.klaenge ?? {}) };
+    for (const e of pruefeFolge(f, bekannt, namen)) fehler.push(`${id}: ${e}`);
     for (const w of merkbar(f)) {
       bekannt.add(w);
       if (typeof staffel.wissen?.[w] !== "string" || !staffel.wissen[w].trim()) fehler.push(`${id}: für "${w}" fehlt der Satz in staffel.wissen`);

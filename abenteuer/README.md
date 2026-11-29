@@ -15,7 +15,7 @@ node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wör
 node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
 ```
 
-Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder.
+Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser.
 
 Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
 
@@ -29,6 +29,8 @@ node abenteuer/spielen.mjs --ton --neu
 ```
 
 Die erste Zeile erzeugt zu jedem Absatz, jeder Frage und jeder Ansage eine WAV-Datei in `abenteuer/ton/` (nie im Repo). Das dauert beim ersten Mal lange; was schon da ist, wird nicht neu erzeugt, und nach einer geänderten Folge entstehen nur die geänderten Sätze neu. `-- --tag 1` beschränkt es auf einen Tag, `-- --liste` zeigt nur, wie viel fehlt. Die zweite Zeile spielt wie bisher, nur mit Ton: 1, 2 oder 3 einmal tippen, um die Ansage zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Fehlt eine Tondatei, bleibt es bei diesem Absatz beim Text.
+
+Eigene Stimme je Figur: In `abenteuer/stimmen.json` steht je Figur der Name einer Pocket-Stimme; leer heißt die Standardstimme. Nach einer Änderung erzeugt `npm run abenteuer:vertonen` nur die Sätze dieser Figur neu. Welche Stimmen zu welcher Figur passen, ist offen (Hörtest des Betreibers). Geräusche: Liegt in `abenteuer/klang/` eine Datei `<klang>.wav` (zum Beispiel `bruellen.wav`), spielt `spielen.mjs --ton` sie vor dem Absatz; sonst zeigt es nur die Zeile „(Klang: …)“. Geräusche mit klarer Lizenz gibt es noch nicht (Punkt N1129-1220-a).
 
 Noch nicht gebaut: die feste Wartezeit an einer Wahl (bisher wartet der Abspieler auf die Eingabetaste), ein eigener Klang je Taste und der Klang zur Bestätigung.
 
@@ -56,6 +58,8 @@ Eine Folge ist eine JSON-Datei in `folgen/`: `id`, `titel`, `freigabe`, `start` 
 - `"frage"`, `"wahl"` und `"ohne_wahl"`: je Taste `sagt` (was die Taste hier bedeutet), `ziel` (nächster Knoten) und wahlweise `merkt`. `ohne_wahl` nennt die Taste, die gilt, wenn niemand drückt: den ruhigsten Weg.
 - `"weiche": [{ "wenn": <Bedingung>, "ziel": "<Knoten>" }, …, { "ziel": "<Knoten>" }]`: Es geht ohne Taste weiter, je nachdem, was Kunibert weiß. Der letzte Weg hat keine Bedingung.
 - `"ende": true`: Der Tag ist aus.
+
+**Stimmen und Klänge (seit 29.11.2026).** Ein Absatz kann statt eines Textes ein Objekt sein: `{ "text": "…", "stimmen": ["kutscher", "kunibert"], "klang": "kutsche", "wenn": … }`. `stimmen` nennt für jede wörtliche Rede („…“) im Absatz die Figur, in der Reihenfolge des Textes; alles andere spricht der Erzähler. `klang` ist ein Geräusch, das vor dem Absatz zu hören ist. Figuren und Klänge stehen mit einer kurzen Beschreibung in `staffel-1.json` (`figuren`, `klaenge`). Die Prüfung verlangt für jede Rede eine Figur. Der Drache spricht nie.
 
 `merkt` (an einem Knoten oder an einer Taste) ist ein Wort oder eine Liste von Wörtern. Kunibert weiß es ab dann, auch an den nächsten Tagen. Ein Absatz kann `{ "wenn": <Bedingung>, "text": "…" }` sein; er wird nur erzählt, wenn die Bedingung gilt.
 

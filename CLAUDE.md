@@ -16,7 +16,7 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 
 | Ordner | Inhalt |
 | --- | --- |
-| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON), Prüfer, Abspieler am Rechner, Tests. Läuft ohne Netz und ohne Sprachmodell |
+| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON, mit Figur je Rede und Klängen), Prüfer, Abspieler am Rechner (auch mit Ton), Probe-Seite, Tests. Läuft ohne Netz und ohne Sprachmodell |
 | `server.ts`, `server-api/` | Node-Server (Express, TypeScript über tsx): Routen, Sicherheitsweiche (`safety.ts`), Erzähler (`brain.ts`, `prompts.ts`), Claude-Anbindung (`llm.ts`), Sprachdienste (`voice.ts`), Geräteliste (`devices.ts`), Eltern-Steuerung (`eltern.ts`) und Seite für Eltern (`eltern-seite.html`), Zeitbudget (`timing.ts`) |
 | `pi-client/` | Python-Client für den Pi 5 und Installationsskript |
 | `firmware/esp32-s3/` | ESP-IDF-Firmware (Entwurf, auf keinem Gerät gelaufen) |
@@ -52,6 +52,7 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 
 ## Feste Regeln
 
+- Eigene Ideen sind erwünscht (Wort des Betreibers, 29.11.2026, 14:25): Was das Produkt mehr Freude machen lässt, schlägt Claude selbst vor und setzt Kleines gleich um. Liste und Grenzen: `docs/Ideen.md`.
 - Neue Folgen an `docs/Abenteuer-Messlatte.md` messen. Neue Bausteine und Folgen gegen `docs/Kunibert-Versprechen.md` prüfen (kein Mikrofon im Grundgerät, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server). Das Gerät misst nichts über das Kind.
 - Folgen in `abenteuer/folgen/` mit `"freigabe": "entwurf"` gibt nur der Betreiber frei. Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil.
 - Sprachmodell ist Claude. Kein OpenAI, kein Gemini, auch nicht als Abhängigkeit oder Beispiel.
