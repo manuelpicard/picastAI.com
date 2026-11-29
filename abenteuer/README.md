@@ -25,11 +25,13 @@ Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal d
 | Schild | behutsam sein, jemanden schützen, abwarten |
 | Laterne | genau hinsehen, nachfragen |
 
-**Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44):** Der Erzähler stellt nur die Frage. Der erste Druck auf eine Taste sagt an, was sie hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet. So kann ein Kind alle drei Wege anhören, bevor es wählt, und ein Versehen entscheidet nichts. In `folge.mjs` ist das die Funktion `druecke`.
+**Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44):** Der Erzähler stellt nur die Frage. Der erste Druck auf eine Taste sagt an, was sie hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet. So kann ein Kind alle drei Wege anhören, bevor es wählt, und ein Versehen entscheidet nichts. In `folge.mjs` ist das die Funktion `druecke`. Die erste Folge erklärt das einmal, direkt vor der ersten Wahl (zwei Absätze im Knoten `bruecke`).
+
+**Eine Ansage nennt die Tat, nicht die Taste.** „Hingehen und die Schuppe aufheben“, nicht „Mutig hingehen …“: Was das Schwert heißt, weiß das Kind schon. Eine Ansage ist ein kurzer Satz (höchstens 110 Zeichen).
 
 Keine Taste ist verboten, und der Erzähler tadelt nie. Aber jede Wahl hat Folgen: Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026). Wie, steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md).
 
-Spielen mehrere Kinder, bekommt jedes eine Rolle (wer das Schwert, das Schild oder die Laterne trägt). Der Erzähler ruft reihum eine Rolle auf; dieses Kind entscheidet und darf jede Taste drücken.
+Spielen mehrere Kinder, bekommt jedes eine Rolle (wer das Schwert, den Schild oder die Laterne trägt). Der Erzähler ruft reihum eine Rolle auf; dieses Kind entscheidet und darf jede Taste drücken.
 
 ## Format einer Folge
 
@@ -53,7 +55,10 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - Jeder Weg endet (kein Kreis), jeder Knoten ist erreichbar, jede Wahl hat mindestens zwei Tasten und ein `ohne_wahl`.
 - Eine Folge nutzt nur Wissen, das am selben oder an einem früheren Tag gemerkt werden kann, und sie geht auch ohne jedes Vorwissen zu Ende.
 - Eine Folge ist ein Tag. Das Ende fragt nicht nach ([`docs/Kunibert-Kanon.md`](../docs/Kunibert-Kanon.md), festgelegt am 14.11.2026).
-- Kein Blut, kein Tod, keine Ziffern im Text (Zahlen ausschreiben, es wird vorgelesen).
+- Kein Blut, kein Tod, keine Ziffern im Text, in der Frage und in den Ansagen (Zahlen ausschreiben, es wird vorgelesen).
+- Jede Wahl bedeutet etwas: Jede Taste bringt etwas Eigenes (ein Ding, ein Wissen, einen Helfer) oder kostet etwas, und kein Weg ist ein anderer Weg mit Zugabe. Sonst wäre eine Taste einfach die bessere.
+- Hinweise sind fair: Was eine Wahl gefährlich macht, steht vorher in der Geschichte (zum Beispiel der mürbe Fels am Rand).
+- `pruefen.mjs` nennt am Ende die Wörter, die gemerkt werden und nach denen noch keine Folge fragt („noch ohne Wirkung“). Das ist kein Fehler, aber jedes dieser Wörter braucht einen späteren Tag, der es aufgreift (Plan: [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md)).
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
 
 ## Wie Folgen entstehen

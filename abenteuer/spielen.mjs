@@ -28,7 +28,7 @@ const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
 if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
 const folge = folgen.find((f) => f.id === id);
 
-const NAMEN = { schwert: "das Schwert", schild: "das Schild", laterne: "die Laterne" };
+const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const rl = createInterface({ input: process.stdin });
 const zeilen = rl[Symbol.asyncIterator](); // puffert auch Zeilen, die schon da sind (Eingabe aus einer Datei)

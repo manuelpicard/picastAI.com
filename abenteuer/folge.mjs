@@ -16,6 +16,8 @@ export const STAFFEL_DATEI = join(HIER, "staffel-1.json");
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
 const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
 const MAX_ABSATZ = 600;
+// Eine Ansage (was eine Taste hier bedeutet) ist ein kurzer Satz: Ein Kind hört bis zu drei davon, bevor es wählt.
+const MAX_ANSAGE = 110;
 
 export function ladeFolge(datei) {
   return JSON.parse(readFileSync(datei, "utf8"));
@@ -81,6 +83,34 @@ function nachfolger(k) {
   return [];
 }
 
+/** Frage und Ansagen werden vorgelesen wie der Text: keine Ziffern, kein Wort gegen den Kanon. */
+function pruefeGesprochenes(t, wo, fehler) {
+  if (/[0-9]/.test(t)) fehler.push(`${wo}: Ziffern im Text (Zahlen ausschreiben, es wird vorgelesen)`);
+  const treffer = VERBOTEN.exec(t);
+  if (treffer) fehler.push(`${wo}: Wort "${treffer[0]}" passt nicht zum Kanon`);
+}
+
+/** Alle Wörter, nach denen eine Folge irgendwo fragt (bedingte Absätze und Weichen). */
+export function gefragt(folge) {
+  const w = new Set();
+  for (const k of Object.values(folge?.knoten ?? {})) {
+    for (const a of k.text ?? []) if (typeof a !== "string") for (const x of woerterIn(a.wenn) ?? []) w.add(x);
+    for (const z of k.weiche ?? []) if (z.wenn !== undefined) for (const x of woerterIn(z.wenn) ?? []) w.add(x);
+  }
+  return w;
+}
+
+/**
+ * Wörter, die eine Folge der Staffel merkt, nach denen aber noch keine Folge fragt.
+ * Kein Fehler: Spätere Tage dürfen sie aufgreifen. Die Liste zeigt, welche Wahl noch nichts bewirkt.
+ */
+export function ohneWirkung(staffel, folgen) {
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const reihe = (staffel?.folgen ?? []).map((id) => nachId.get(id)).filter(Boolean);
+  const fragt = new Set(reihe.flatMap((f) => [...gefragt(f)]));
+  return [...new Set(reihe.flatMap((f) => [...merkbar(f)]))].filter((w) => !fragt.has(w));
+}
+
 /**
  * Prüft eine Folge. "bekannt" sind Wörter aus früheren Tagen.
  * Gibt eine Liste von Fehlern zurück (leer = in Ordnung).
@@ -120,12 +150,17 @@ export function pruefeFolge(folge, bekannt = new Set()) {
     if (k.wahl !== undefined) {
       const tasten = Object.keys(k.wahl);
       if (typeof k.frage !== "string" || !k.frage.trim()) fehler.push(`${wo}: frage fehlt`);
+      else pruefeGesprochenes(k.frage, `${wo}, frage`, fehler);
       if (tasten.length < 2) fehler.push(`${wo}: eine Wahl braucht mindestens zwei Tasten`);
       if (!tasten.includes(k.ohne_wahl)) fehler.push(`${wo}: ohne_wahl fehlt oder nennt keine Taste dieser Wahl (was geschieht, wenn niemand drückt)`);
       for (const t of tasten) {
         if (!TASTEN.includes(t)) fehler.push(`${wo}: unbekannte Taste ${t}`);
         const w = k.wahl[t];
         if (typeof w?.sagt !== "string" || !w.sagt.trim()) fehler.push(`${wo}, Taste ${t}: sagt fehlt`);
+        else {
+          pruefeGesprochenes(w.sagt, `${wo}, Taste ${t}`, fehler);
+          if (w.sagt.length > MAX_ANSAGE) fehler.push(`${wo}, Taste ${t}: Ansage länger als ${MAX_ANSAGE} Zeichen`);
+        }
         if (!knoten[w?.ziel]) fehler.push(`${wo}, Taste ${t}: ziel zeigt auf keinen Knoten`);
       }
     }
@@ -277,7 +312,7 @@ export function naechsteFolge(staffel, stand) {
   return staffel.folgen.find((id) => !(id in (stand?.tage ?? {}))) ?? null;
 }
 
-/** Bei mehreren Kindern entscheidet reihum, wer das Schwert, das Schild oder die Laterne trägt. */
+/** Bei mehreren Kindern entscheidet reihum, wer das Schwert, den Schild oder die Laterne trägt. */
 export function werIstDran(nummerDerWahl) {
   return TASTEN[nummerDerWahl % TASTEN.length];
 }
