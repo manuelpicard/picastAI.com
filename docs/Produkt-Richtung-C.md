@@ -2,6 +2,8 @@
 
 **Stand:** 29.11.2026, ergänzt um 12:20. **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
 
+Woran jede Entscheidung gemessen wird: [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md).
+
 ## Wofür
 
 Ein gutes, hilfreiches Spielzeug für Kinder von etwa sechs bis zehn Jahren. Besonders für Kinder, denen niemand Geschichten erzählt. Es ersetzt keinen Menschen und verspricht das auch nicht.
@@ -60,6 +62,8 @@ Die festen Regeln gelten für Stufe 2 unverändert: Kinderstimmen nur an den eig
 | Gehäuse (Ritterfigur) | Spielzeug | offen |
 
 Der ESP32-S3 hat WLAN im Chip. In Stufe 1 bleibt es aus, außer ein Erwachsener startet ein Update.
+
+Erste Sichtung mit Preisen (29.11.2026): [`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md). Für das erste Gerät reicht ein Aufbau zum Zusammenstecken; der Raspberry Pi 5 wird für Stufe 1 nicht gebraucht.
 
 ## Was ruht und was bleibt
 

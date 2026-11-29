@@ -51,6 +51,7 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 
 ## Feste Regeln
 
+- Neue Bausteine und Folgen gegen `docs/Kunibert-Versprechen.md` prüfen (kein Mikrofon im Grundgerät, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server). Das Gerät misst nichts über das Kind.
 - Folgen in `abenteuer/folgen/` mit `"freigabe": "entwurf"` gibt nur der Betreiber frei. Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil.
 - Sprachmodell ist Claude. Kein OpenAI, kein Gemini, auch nicht als Abhängigkeit oder Beispiel.
 - Kinderstimmen gehen nur an den eigenen Sprachserver. Protokolle enthalten nie Äußerungen, Antworttexte, Geräte-IDs oder Tokens (dafür gibt es Tests; bei neuen Logzeilen mitprüfen). Fehlerantworten fremder Dienste nur als Status und Fehlercode weitergeben (`server-api/provider-errors.ts`), nie mit Fließtext.

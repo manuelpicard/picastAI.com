@@ -1374,8 +1374,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
 ### N1129-1150-d · Zielboard und Stückliste für Stufe 1 (ohne Mikrofon)
-- Rolle: Recherche · Prio: 1 · Status: offen · Bezug: Richtung C, Stufe 1; H1, N1122-1941-b, N1126-1153-a (hier zusammengelegt)
+- Rolle: Recherche · Prio: 1 · Status: offen (Teil 1 von 2 erledigt, PR #163) · Bezug: Richtung C, Stufe 1; H1, N1122-1941-b, N1126-1153-a (hier zusammengelegt)
 - Ziel: Welche Bauteile braucht das Grundgerät: ESP32-S3-Board (fertig mit Kartenleser und Verstärker oder aus Einzelteilen), Lautsprecher, vier große Taster, Akku mit Ladeschaltung, Speicherkarte. Datenblätter der Hersteller lesen. Preise und Lieferbarkeit bei Händlern in Deutschland oder der EU nach den Regeln von H1 (`docs/recherche/lieferbarkeit.md`, `docs/autopilot/abruf-vorlage.md`).
+- Dazu (29.11.2026, 12:45, Chat): Teil 1 steht in `docs/recherche/stueckliste-stufe-1.md` (Händlerseiten von BerryBase, Variante A zum Zusammenstecken mit M5Stack AtomS3 Lite und Atomic SPK Base, Variante B aus Einzelteilen). Teil 2: Datenblätter und Anschlussbelegung lesen; klären, wie drei Wahltasten ohne Löten angeschlossen werden (zum Beispiel I2C-Verteiler und Tasten-Einheiten mit Licht); microSD-Karte; zweiter Händler; Versand. Der Betreiber kauft erst, wenn Claude im Chat „jetzt“ sagt (sein Wort, 29.11.2026, 12:30).
 - Fertig, wenn: `docs/recherche/stueckliste-stufe-1.md` mit Quellen und Abrufdatum, zwei Varianten (fertiges Board, Einzelteile), Summe je Variante, Einschätzung; die Tabelle in `docs/Produkt-Richtung-C.md` verweist darauf. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
@@ -1402,6 +1403,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1129-1150-h · Träger: wer solche Geräte einsetzen könnte und was sie verlangen
 - Rolle: Recherche · Prio: 2 · Status: offen · Bezug: Richtung C (Kinder, denen niemand Geschichten erzählt)
 - Ziel: Aus öffentlichen Quellen: Welche Einrichtungen in Deutschland setzen Hörmedien für Kinder ein oder fördern sie (Büchereien, Horte, Wohngruppen, Kinderkliniken, Leseförderung, Stiftungen), und welche Anforderungen nennen sie (Datenschutz, Robustheit, Hygiene, Preis). Keine Nachrichten an Dritte.
+- Dazu (29.11.2026, 12:45, Chat): Für Gespräche des Betreibers gibt es `docs/Gespraechsleitfaden-Traeger.md`. Was er aus Gesprächen berichtet, kommt ohne Namen in `docs/recherche/traeger.md`.
 - Fertig, wenn: `docs/recherche/traeger.md` mit Quellen und Abrufdatum und einer Einschätzung, was daraus für das Gerät folgt.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
