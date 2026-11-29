@@ -42,6 +42,10 @@ Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang). Was noc
 
 Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben ändern.
 
+## Vorrang
+
+**Wort des Betreibers (29.11.2026, 13:01):** Das Wichtigste ist die Qualität der Abenteuer. Lieber wenige Folgen, die wirklich gut sind, als viele. Jede Folge wird nach dem Schreiben noch einmal laut gelesen und überarbeitet, bevor die nächste entsteht.
+
 ## Regeln für neue Folgen dieser Staffel
 
 - Jede Folge stimmt auch für ein Kind, das an den Tagen davor wenig herausgefunden hat. Wissen öffnet Wege (Weiche), es ist nie Voraussetzung dafür, dass der Tag zu Ende geht.
