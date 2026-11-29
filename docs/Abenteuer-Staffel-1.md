@@ -49,11 +49,11 @@ Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben
 - Mindestens ein Weg je Folge enthält einen Rückschlag, aus dem Kunibert etwas lernt.
 - Jede Wahl hat `ohne_wahl`: den ruhigsten Weg, wenn niemand drückt.
 - Jedes neue Wort bekommt einen Satz in `abenteuer/staffel-1.json`.
-- Kunibert ist für Jungen von sechs bis zehn gedacht (Wort des Betreibers, 29.11.2026, 12:49). Die Folgen sprechen den Hörer nie mit seinem Geschlecht an und setzen niemanden herab.
+- Kunibert ist für Jungen gedacht, ohne Altersgrenze (Wort des Betreibers, 29.11.2026, 12:49 und 13:00). Jede Folge bleibt so, dass ein Junge von etwa sechs Jahren sie allein hören kann, und so klug, dass Ältere nicht unterfordert sind. Die Folgen sprechen den Hörer nie mit seinem Geschlecht an und setzen niemanden herab.
 
 ## Nicht geprüft
 
-- Ob Kinder von sechs bis zehn die Hinweise finden und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
+- Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob sechs Tage die richtige Länge sind.
 
 ## Nächste Schritte

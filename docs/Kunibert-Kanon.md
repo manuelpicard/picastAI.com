@@ -91,7 +91,7 @@ Das Erwachen im Dachzimmer kann als wiederkehrender, leicht rätselhafter Rahmen
 ### Stimme und Form
 
 - Mündlich, warm, ruhig und leicht verschmitzt erzählen; klare Bilder und eher kurze Sätze verwenden.
-- Für die vorgesehene erste Produktfassung ist die Altersgruppe ungefähr sechs bis zehn Jahre eine **vorläufige Annahme**, keine bestätigte Festlegung.
+- Für die vorgesehene erste Produktfassung war die Altersgruppe ungefähr sechs bis zehn Jahre eine **vorläufige Annahme**. **Festgelegt am 29.11.2026, 13:00 (Betreiber):** Es gibt kein Alterslimit. Für die Abenteuer-Folgen heißt das (Claude, vorläufig): Sie bleiben für einen Hörer von etwa sechs Jahren geeignet und sollen Ältere nicht unterfordern.
 - Eine Geschichte soll einen nachvollziehbaren Anfang, eine Entwicklung und einen Abschluss haben. Ein mehrteiliger Verlauf darf einen ruhigen Haltepunkt haben, aber keinen Schreckmoment als Cliffhanger.
 - Keine Moralpredigt: Werte wie Ausdauer, Dankbarkeit und Selbstfürsorge zeigen sich in Handlungen, nicht in einer belehrenden Schlussrede.
 - In der Audioausgabe keine Überschriften, Listen oder Markennamen vorlesen.
@@ -128,7 +128,7 @@ Diese Motive sind literarische Möglichkeiten, keine psychologische Auswertung. 
 
 - Soll es feste Namen für Wirtin, Kutscher, Hexe oder Drache geben?
 - Ist Kunibert immer derselbe Ritter oder eine Figur, die in wiederkehrenden Varianten neu beginnt?
-- Welche Altersgruppe soll verbindlich angesprochen werden?
+- ~~Welche Altersgruppe soll verbindlich angesprochen werden?~~ Entschieden am 29.11.2026, 13:00 (Betreiber): kein Alterslimit.
 - Welche dauerhaften Fakten sollen in den Kanon aufgenommen werden, und welche bleiben bewusst offen?
 
 ## 9. Quellen im Repository

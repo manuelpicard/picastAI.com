@@ -6,9 +6,11 @@ Woran jede Entscheidung gemessen wird: [`Kunibert-Versprechen.md`](Kunibert-Vers
 
 ## Wofür
 
-Ein gutes, hilfreiches Spielzeug für Jungen von etwa sechs bis zehn Jahren. Besonders für Jungen, denen niemand Geschichten erzählt. Es ersetzt keinen Menschen und verspricht das auch nicht.
+Ein gutes, hilfreiches Spielzeug für Jungen, ohne Altersgrenze. Besonders für Jungen, denen niemand Geschichten erzählt. Es ersetzt keinen Menschen und verspricht das auch nicht.
 
 **Zielgruppe (Wort des Betreibers, 29.11.2026, 12:49):** Ritter Kunibert ist nur für Jungen gedacht. Eine Alternative für Mädchen kommt später; sie ist ein eigenes Produkt und noch nicht geplant. Auslegung (Claude, vorläufig): Gestaltung, Ton und Themen richten sich an Jungen. Die Folgen sprechen niemanden mit seinem Geschlecht an und setzen niemanden herab; die Wirtin und die alte Frau bleiben starke Figuren. Wo in den Dokumenten „Kind“ steht, ist für Kunibert ein Junge gemeint.
+
+**Kein Alterslimit (Wort des Betreibers, 29.11.2026, 13:00):** Kunibert hat keine Altersgrenze, weder nach oben noch nach unten. Auslegung (Claude, vorläufig): In Beschreibung und Werbung steht keine Altersspanne. Die Folgen sind so geschrieben, dass ein Junge von etwa sechs Jahren sie allein hören kann (keine ausgemalte Gewalt, kein Schreck am Ende, wie im Kanon), und so klug, dass Ältere nicht unterfordert sind. Warnhinweise, die das Recht für Spielzeug verlangt (zum Beispiel für Kinder unter drei Jahren), bleiben davon unberührt; ob und welche nötig sind, ist offen (Punkt N1129-1150-f, keine Rechtsberatung).
 
 **Zuerst die Qualität (Wort des Betreibers, 29.11.2026, 12:48):** Das Produkt wird so gut gemacht, wie es geht. Gespräche mit Trägern kommen danach, mit einem Prototyp in der Hand.
 
