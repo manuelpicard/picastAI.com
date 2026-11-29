@@ -65,8 +65,8 @@ export function spielBefehl(datei, plattform = process.platform) {
   if (plattform === "win32") {
     // PowerShell hängt alles, was nach -Command steht, an den Befehlstext an und füllt $args nicht: Ein Pfad dahinter
     // wäre ein Syntaxfehler, und es käme nie Ton. Darum steht der Pfad weder im Befehlstext noch dahinter. Er kommt über
-    // die Umgebung; so kann ein Pfad auch nie als Befehl gelesen werden.
-    return ["powershell", ["-NoProfile", "-Command", `(New-Object Media.SoundPlayer $env:${TON_VARIABLE}).PlaySync()`], { [TON_VARIABLE]: datei }];
+    // die Umgebung; so kann ein Pfad auch nie als Befehl gelesen werden. -NonInteractive: PowerShell wartet nie auf eine Eingabe.
+    return ["powershell", ["-NoProfile", "-NonInteractive", "-Command", `(New-Object Media.SoundPlayer $env:${TON_VARIABLE}).PlaySync()`], { [TON_VARIABLE]: datei }];
   }
   if (plattform === "darwin") return ["afplay", [datei], {}];
   return ["aplay", ["-q", datei], {}];

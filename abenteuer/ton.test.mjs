@@ -153,6 +153,7 @@ test("spielBefehl: unter Windows steht der Pfad weder im Befehlstext noch dahint
   assert.equal(programm, "powershell");
   // PowerShell hängt alles nach -Command an den Befehlstext an und füllt $args nicht (Prüfung von PR #172).
   assert.equal(args.indexOf("-Command"), args.length - 2, "nach dem Befehlstext kommt kein weiteres Argument");
+  assert.ok(args.includes("-NonInteractive"), "PowerShell wartet nie auf eine Eingabe");
   assert.ok(!args.some((a) => a.includes(boese) || a.includes("Remove-Item") || a.includes("$args")), "der Pfad steht in keinem Argument");
   const namen = Object.keys(umgebung);
   assert.equal(namen.length, 1);
@@ -170,7 +171,9 @@ test("abspieler: unter Windows bekommt das Abspielprogramm den Pfad über die Um
   assert.equal(programm, "powershell");
   assert.ok(!args.some((a) => a.includes("ein weg.wav")));
   assert.ok(Object.values(optionen.env).includes("C:\\ton\\ein weg.wav"));
-  assert.equal(optionen.env.PATH, process.env.PATH, "die übrige Umgebung bleibt, sonst findet Windows das Programm nicht");
+  // Die übrige Umgebung bleibt, sonst findet Windows das Programm nicht. Schlüssel so vergleichen, wie sie heißen:
+  // Unter Windows heißt PATH in einer kopierten Umgebung meist „Path“.
+  for (const [name, wert] of Object.entries(process.env)) assert.equal(optionen.env[name], wert, name);
   // Meldet PowerShell einen Fehler (Status ungleich 0), gilt die Datei als nicht gespielt: Es bleibt beim Text.
   const kaputt = abspieler({ plattform: "win32", gibt: () => true, starte: () => ({ status: 1 }) });
   assert.equal(kaputt("C:\\ton\\a.wav"), false);
