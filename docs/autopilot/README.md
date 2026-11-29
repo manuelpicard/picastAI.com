@@ -63,7 +63,7 @@ In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede u
 
 - Ein neuer Punkt entsteht nur für Befunde mit echter Wirkung (Kind, Daten, Geheimnis, feste Regel; kaputt im normalen Gebrauch; Rechtsrisiko; Ziel des Betreibers). Kleines wird im selben PR behoben oder steht als Zeile im Bericht. Höchstens zwei neue Punkte je PR oder Prüf-Kommentar.
 - Verwandtes kommt an einen offenen Punkt, statt als neuer Punkt. Ein Lauf darf bis zu vier kleine Punkte zum selben Baustein in einem PR erledigen (`[Autopilot <ID1> <ID2>] …`).
-- Prio 1 und 2 gehören den Zielen des Betreibers (Pi bespielen, Stimme, Testserver, Eltern-App, schneller werden) und echten Gefahren. Ziel: höchstens 80 offene Punkte. `ap.py lage` zeigt den Stand und je Rolle, wie viele freie Punkte Prio 1 oder 2 haben.
+- Prio 1 und 2 gehören den Zielen des Betreibers (seit 29.11.2026: Stufe 1 von Richtung C, siehe `docs/Produkt-Richtung-C.md`; Punkte nur für den Live-Modus ruhen) und echten Gefahren. Ziel: höchstens 80 offene Punkte. `ap.py lage` zeigt den Stand und je Rolle, wie viele freie Punkte Prio 1 oder 2 haben.
 - Sicherheitsweiche: Die Muster sind die erste von zwei Stufen (die zweite ist die Einordnung durch Claude). Zu den Mustern gibt es einen Sammelpunkt und höchstens eine Runde je Woche. Die Prüfung eines Muster-PRs erfindet keine neuen Probesätze; sie prüft, ob ein erkannter Satz still wurde, ob die Tests stimmen und ob die Laufzeit hält.
 
 ## Wie die Läufe sich abstimmen

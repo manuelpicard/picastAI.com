@@ -1,0 +1,74 @@
+# Ritter Kunibert: Produkt nach Richtung C
+
+**Stand:** 29.11.2026. **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
+
+## Wofür
+
+Ein gutes, hilfreiches Spielzeug für Kinder von etwa sechs bis zehn Jahren. Besonders für Kinder, denen niemand Geschichten erzählt. Es ersetzt keinen Menschen und verspricht das auch nicht.
+
+## Zwei Stufen
+
+| | Stufe 1: Grundgerät (jetzt) | Stufe 2: Live-Modus (später, zum Zuschalten) |
+| --- | --- | --- |
+| Was es tut | erzählt fertige Abenteuer-Folgen; das Kind entscheidet mit drei Tasten mit | erzählt neue Geschichten nach Wunsch und geht auf Ideen des Kindes ein |
+| Netz | keins im Alltag | WLAN und der eigene Server |
+| Mikrofon | keins im Gerät | als Steckmodul |
+| Sprachmodell | nur in der Werkstatt: Claude entwirft, ein Mensch gibt frei | Claude, live, hinter Sicherheitsweiche und Ausgabe-Check |
+| Wer schaltet es ein | jedes Kind, ohne Hilfe | nur ein Erwachsener, mit Einwilligung |
+| Laufende Kosten | keine | Claude und Server |
+
+Stufe 1 muss für sich allein ein vollständiges, gutes Produkt sein. Stufe 2 ist ein Zusatz, kein Ziel, auf das Stufe 1 wartet.
+
+## Stufe 1: das Grundgerät
+
+- **Gerät:** Ritterfigur mit Lautsprecher, Erzähltaste (Start und Pause), drei großen Wahltasten (Schwert, Schild, Laterne), Lautstärke, Speicherkarte, Akku. Endgerät bleibt der ESP32-S3.
+- **Folgen:** Eine Folge ist ein Tag, vom Erwachen im Dachzimmer bis zum Einschlafen. Der Drache bleibt das ferne Ziel. Nach dem Ende ist Schluss; das Gerät spielt nicht von selbst weiter.
+- **Mitentscheiden:** An festen Stellen fragt der Erzähler „Was soll Kunibert tun?“. Schwert heißt mutig vorangehen, Schild heißt behutsam sein und schützen, Laterne heißt genau hinsehen. Keine Taste ist falsch. Format und erste Folge: [`abenteuer/`](../abenteuer/README.md).
+- **Mehrere Kinder:** Jedes Kind trägt eine Rolle (Schwert, Schild oder Laterne). Der Erzähler ruft reihum eine Rolle auf. Alle spielen zusammen, niemand gegen den anderen.
+- **Welt zum Anfassen:** Karte als Poster, Rollenkarten, kleine Aufgaben für den Tag. Das Gerät soll eigenes Spielen anstoßen.
+- **Haltung:** Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert, kein Freund und kein Elternteil ([`Kunibert-Kanon.md`](Kunibert-Kanon.md)). Es sagt nie „ich hab dich lieb“ und verspricht keine Geheimnisse.
+- **Neue Folgen:** per Speicherkarte oder durch einen Erwachsenen per Update.
+- **Wissensfragen:** in Stufe 1 keine.
+
+## Stufe 2: der Live-Modus
+
+Was bisher gebaut wurde (Server, Erzähler-Engine, Ton-Strom, Sicherheitsweiche, Einwilligung, Eltern-Seite), ist die Grundlage für Stufe 2. Es bleibt im Repo und ruht.
+
+Stufe 2 beginnt erst, wenn alle vier Punkte erfüllt sind (vorläufig):
+
+1. Stufe 1 läuft mit freigegebenen Folgen auf einem Gerät.
+2. Die Sicherheitsweiche ist fachlich geprüft.
+3. Die Rechtslage für Spielzeug mit Chatbot ist für den Zielmarkt geklärt.
+4. Die „Freigabe-Checkliste vor dem ersten Kind“ ist mit dem Betreiber durchgegangen.
+
+Die festen Regeln gelten für Stufe 2 unverändert: Kinderstimmen nur an den eigenen Sprachserver, nichts davon in Protokollen, bis zur Rechtsprüfung testen nur Erwachsene.
+
+## Bauteile für Stufe 1 (Entwurf, Preise und Lieferbarkeit offen)
+
+| Teil | Wofür | Stand |
+| --- | --- | --- |
+| ESP32-S3-Board | spielt Ton, liest Tasten, merkt sich den Stand | Board offen (Punkt N1129-1150-d) |
+| Verstärker (I2S) und Lautsprecher | Ton | offen |
+| Kartenleser und Speicherkarte | Folgen als Tondateien | offen |
+| Vier große Taster | Erzähltaste und drei Wahltasten | offen |
+| Akku mit Ladeschaltung | ohne Kabel spielen | offen; Batterieverordnung prüfen (N1123-1153-c) |
+| Gehäuse (Ritterfigur) | Spielzeug | offen |
+
+Der ESP32-S3 hat WLAN im Chip. In Stufe 1 bleibt es aus, außer ein Erwachsener startet ein Update.
+
+## Was ruht und was bleibt
+
+- **Bleibt und wird gebraucht:** Kanon, Regeln für Folgen, Erzähler-Engine (als Werkstatt für Entwürfe), Recherchen zu Stimme, Hardware und Recht, Firmware-Grundlagen.
+- **Ruht bis Stufe 2:** Server-Betrieb, Ton-Strom, Sicherheitsweiche, Einwilligung, Eltern-Seite, Pi mit Mikrofon. In der Arbeitsliste stehen diese Punkte auf „blockiert (ruht bis Stufe 2 …)“.
+
+## Nicht geprüft
+
+- Ob Verbote für Chatbot-Spielzeug (New York, Kalifornien) ein Gerät mit zuschaltbarem Live-Modus treffen; Stand in der EU (Punkt N1129-1150-f).
+- Welche Vorgaben für ein Offline-Spielzeug mit Funkchip gelten.
+- Preise, Lieferbarkeit und ob ein fertiges Board alle Teile mitbringt.
+- Ob Kinder die drei Tasten so verstehen wie gedacht. Bis zur Rechtsprüfung testen nur Erwachsene.
+
+## Nächste Schritte
+
+- **Betreiber:** erste Folge lesen oder durchspielen und sagen, was nicht nach Kunibert klingt.
+- **Claude:** Punkte N1129-1150-a bis -i der Arbeitsliste ([`autopilot/backlog.md`](autopilot/backlog.md)).
