@@ -11,6 +11,8 @@ node abenteuer/spielen.mjs --tag 1         # einen Tag noch einmal erleben (spä
 node abenteuer/spielen.mjs --spieler 3     # mehrere Kinder: die Wahl geht reihum
 node abenteuer/spielen.mjs --gute-nacht    # niemand drückt: Kunibert entscheidet selbst
 node abenteuer/spielen.mjs --neu           # von vorn
+node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
+node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
 ```
 
 Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Ton gibt es noch nicht (Punkt N1129-1150-a der Arbeitsliste).
@@ -53,6 +55,10 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - Eine Folge ist ein Tag. Das Ende fragt nicht nach ([`docs/Kunibert-Kanon.md`](../docs/Kunibert-Kanon.md), festgelegt am 14.11.2026).
 - Kein Blut, kein Tod, keine Ziffern im Text (Zahlen ausschreiben, es wird vorgelesen).
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
+
+## Wie Folgen entstehen
+
+Woran eine Folge gemessen wird, steht in [`docs/Abenteuer-Messlatte.md`](../docs/Abenteuer-Messlatte.md). Folgen entstehen eine nach der anderen: Entwurf mit Lektorat, dann Hörprobe und Überarbeitung. Der Stand jeder Folge steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md), Tabelle „Die Tage“.
 
 ## Freigabe
 

@@ -1,0 +1,61 @@
+# Messlatte für Abenteuer-Folgen
+
+**Stand:** 29.11.2026, Entwurf von Claude, vorläufig, bis der Betreiber ihn ändert. **Wort des Betreibers (29.11.2026, 13:01):** „Das Wichtigste ist die Qualität der Abenteuer.“ Und (12:04): „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“
+
+An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Merge und in der Hörprobe danach. Sie fasst zusammen, was in [`Kunibert-Kanon.md`](Kunibert-Kanon.md) (Abschnitt 6), [`Abenteuer-Staffel-1.md`](Abenteuer-Staffel-1.md), [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md) und [`../abenteuer/README.md`](../abenteuer/README.md) steht. Bei Widerspruch gelten diese Dateien.
+
+## Die Fragen
+
+**1. Klingt es erzählt?**
+- Kurze Sätze, ein Bild je Absatz, keine Schachtelsätze. Laut gelesen stolpert man nirgends.
+- Warm, ruhig, leicht verschmitzt. Keine Moralpredigt, keine Erklärung, was man lernen soll.
+- Nichts, was nur gelesen stimmt: keine Ziffern, keine Listen, keine Klammern, keine Überschriften.
+- Jede Ansage einer Taste (`sagt`) ist ein kurzer Satz und klingt nach einer Tat, nicht nach einem Menü.
+
+**2. Bedeutet jede Wahl etwas?**
+- Die Wege einer Wahl führen an verschiedene Orte, zu verschiedenen Begegnungen oder zu verschiedenem Wissen. Keine Scheinwahl: Führen zwei Tasten in denselben Text, ist die Wahl falsch gebaut.
+- Jede Taste bleibt bei ihrer Bedeutung: Schwert ist mutig vorangehen (nie zuschlagen), Schild ist behutsam sein und schützen, Laterne ist genau hinsehen.
+- Keine Taste ist die „richtige“. Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Der Erzähler tadelt nie und nennt keine Wahl falsch.
+- `ohne_wahl` ist wirklich der ruhigste Weg.
+
+**3. Ist die Herausforderung echt und fair?**
+- Was Kunibert später braucht, kann der Hörer in der Geschichte finden: Der Hinweis wird hörbar erzählt, nicht nur im Stand gemerkt. Wer zuhört und nachdenkt, kommt weiter; Glück und schnelle Finger helfen nicht.
+- Für jedes der vier Dinge der Staffel (Wann, Wo, Was, Womit) gibt es mehr als einen Weg.
+- Kein Tag bringt alles. Mindestens ein Weg hat einen Rückschlag, aus dem Kunibert etwas lernt.
+- Der Erzähler verrät nicht, was fehlt, und nimmt die Lösung nicht vorweg.
+- Ein Hörer von etwa sechs Jahren kann allein folgen. Ein älterer Hörer muss trotzdem nachdenken.
+
+**4. Stimmt die Welt?**
+- Eine Folge ist ein Tag: vom Erwachen im Dachzimmer bis zum Einschlafen. Das Ende ist ruhig und fragt nicht nach.
+- Die Folge stimmt ohne jedes Vorwissen und mit jedem Vorwissen. Kein Weg widerspricht einem früheren Tag oder einem Satz in `abenteuer/staffel-1.json`.
+- Figuren und Orte wie im Kanon. Der Drache ist böse und gefürchtet. Niemand stirbt, auch der Drache nicht. Kein Blut, keine ausgemalte Gewalt, kein Schreck am Ende.
+- In den gewöhnlichen Tagen bleibt der Sieg über den Drachen fern. Nur am letzten Tag einer Staffel kann er gelingen.
+
+**5. Hält die Folge das Versprechen?**
+- Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert, kein Freund und kein Elternteil; es sagt nie „ich hab dich lieb“ und verspricht keine Geheimnisse.
+- Die Folge hört von selbst auf. Nichts lockt zum Weiterhören: keine Punkte, keine Belohnung, kein „morgen musst du unbedingt“.
+- Die Folge führt zu Menschen und zum eigenen Spielen hin, nicht von ihnen weg.
+- Für Jungen gedacht, ohne Altersgrenze: Niemand wird mit seinem Geschlecht angesprochen, niemand wird herabgesetzt. Die Wirtin und die alte Frau bleiben starke Figuren.
+
+**6. Trägt die Länge?**
+- `node abenteuer/pruefen.mjs` zeigt die Wörter je Weg. Kein Weg ist so kurz, dass der Tag sich leer anfühlt, und keiner so lang, dass ein müder Hörer nicht bis ins Dachzimmer kommt. Ein fester Richtwert ist offen, bis der Betreiber die Folgen mit Ton gehört hat.
+
+## Wie geprüft wird
+
+| Station | Wer | Was |
+| --- | --- | --- |
+| Lektorat | ein unabhängiger Leser vor dem Merge | liest jeden Weg (`node abenteuer/vorlesen.mjs`) gegen die sechs Fragen und nennt die Stellen wörtlich |
+| Hörprobe | ein anderer Lauf nach dem Merge | Hörer, die nur den erzählten Text bekommen und nicht die Datei: Was weiß ich jetzt? Was hätte ich anders gedrückt? Wo war es unklar, langweilig oder zu viel? |
+| Freigabe | nur der Betreiber | liest oder hört die Folge und setzt `"freigabe": "freigegeben"` |
+
+Bis zur Rechtsprüfung testen nur Erwachsene. Die Hörer der Hörprobe sind Claude, keine Kinder: Ob Kinder die Hinweise finden, zeigt die Hörprobe nicht.
+
+## Nicht geprüft
+
+- Ob diese Fragen die richtigen sind. Ein Mensch mit Blick für Kinder hat sie nicht gelesen.
+- Ob Lektorat und Hörprobe durch Claude finden, was ein Kind stört.
+
+## Nächste Schritte
+
+- **Betreiber:** sagen, was an einer Folge nicht nach Kunibert klingt. Jede Rückmeldung wird hier zu einer Frage.
+- **Claude:** jede Folge an dieser Liste messen (Lauf „Bauen“ und Lauf „Prüfen“ des Wochen-Autopiloten).

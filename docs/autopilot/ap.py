@@ -58,6 +58,10 @@ ISSUE_SCHALTER = "Wochen-Autopilot: Schalter"
 SCHALTER_TITEL = "[Autopilot Schalter"   # PRs mit diesem Titelanfang darf `mergen` auch mergen, wenn der Autopilot aus ist
 ORDNER = Path(__file__).resolve().parent
 ARBEITSLISTE = ORDNER / "backlog.md"
+STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
+# Auftrag und Kopf der Läufe ändert nur Claude im Chat auf das Wort des Betreibers. `mergen` mergt einen PR,
+# der eine dieser Dateien ändert, nur mit --chat. So schreibt sich kein Lauf seinen Auftrag selbst um.
+NUR_IM_CHAT = ("docs/autopilot/auftrag.md", "docs/autopilot/kopf.md")
 FAHRPLAN = ORDNER / "fahrplan.md"
 
 
@@ -322,6 +326,33 @@ def freie_punkte(punkte: list[Punkt], belegt: set[str]) -> list[Punkt]:
 
 
 # ---------------------------------------------------------------- Fahrplan
+
+TAG_ZEILE_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", re.MULTILINE)
+
+
+def lies_tage(text: str) -> list[tuple[int, str, str]]:
+    """Die Tabelle „Die Tage“ im Plan der Staffel: (Tag, Folge, Stand)."""
+    return [(int(m.group(1)), m.group(2), m.group(3)) for m in TAG_ZEILE_RE.finditer(text)]
+
+
+def naechste_station(tage: list[tuple[int, str, str]]) -> str:
+    """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben."""
+    for tag, _, stand in tage:
+        if stand.lower().startswith("entwurf"):
+            return f"Tag {tag}: Hörprobe und Überarbeitung (Station 2, zuerst der Lauf Prüfen)"
+    for tag, _, stand in tage:
+        if stand.lower().startswith("offen"):
+            return f"Tag {tag}: Entwurf (Station 1, Lauf Bauen)"
+    return "keine: alle Tage sind überarbeitet (Durchlauf über die ganze Staffel als Punkt anlegen)"
+
+
+def folgen_zeile(text: str) -> str:
+    tage = lies_tage(text)
+    if not tage:
+        return "Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-1.md lesen)."
+    stand = " · ".join(f"Tag {tag} {kurz(s, 28)}" for tag, _, s in tage)
+    return f"Folgen (Staffel 1): {stand}. Nächste Station: {naechste_station(tage)}."
+
 
 ZEILE_FAHRPLAN_RE = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(\d{1,2}):(\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
 
@@ -749,6 +780,9 @@ def befehl_lage() -> int:
         punkte_ueberfaellig.append("Prüfung von " + ", ".join(ueberfaellig) + f" (gemergt vor mehr als {stunden} h)")
     print("Überfällig: " + ("; ".join(punkte_ueberfaellig) or "nichts"))
 
+    if STAFFEL_PLAN.exists():
+        print(folgen_zeile(STAFFEL_PLAN.read_text(encoding="utf-8")))
+
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
         frei = freie_punkte(punkte, belegt)
@@ -813,6 +847,20 @@ def befehl_status(nummer: int, wert: str) -> int:
     return 0
 
 
+def geaenderte_dateien(nummer: int, seiten: int = 10) -> list[str]:
+    """Die Dateien, die ein PR ändert (auch der alte Name einer umbenannten Datei)."""
+    namen: list[str] = []
+    for seite in range(1, seiten + 1):
+        teil = gh(f"repos/{REPO}/pulls/{nummer}/files?per_page=100&page={seite}") or []
+        for datei in teil:
+            namen.append(datei.get("filename") or "")
+            if datei.get("previous_filename"):
+                namen.append(datei["previous_filename"])
+        if len(teil) < 100:
+            break
+    return namen
+
+
 def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = False) -> int:
     pr = gh(f"repos/{REPO}/pulls/{nummer}")
     if pr.get("state") != "open":
@@ -821,6 +869,12 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = 
     if not ist_eigen(pr):
         print(f"#{nummer} ist kein eigener Autopilot-PR: nicht mergen.")
         return 4
+    if not trotz_aus:
+        geschuetzt = [d for d in geaenderte_dateien(nummer) if d in NUR_IM_CHAT]
+        if geschuetzt:
+            print(f"#{nummer} ändert {', '.join(geschuetzt)}: Auftrag und Kopf ändert nur Claude im Chat "
+                  "auf das Wort des Betreibers (dort: `ap.py mergen <PR> --chat`). Nicht mergen, auch nicht von Hand.")
+            return 4
     if not trotz_aus and not (pr.get("title") or "").startswith(SCHALTER_TITEL):
         stand = schalter_sicher()
         if not stand.an:
@@ -1020,8 +1074,9 @@ def main(argumente: list[str] | None = None) -> int:
     p.add_argument("pr", type=int)
     p.add_argument("--warten", type=int, default=360)
     p.add_argument("--warten-main", type=int, default=180)
-    p.add_argument("--trotz-aus", action="store_true",
-                   help="auch mergen, wenn der Autopilot aus ist (nur im Chat mit dem Betreiber)")
+    p.add_argument("--trotz-aus", "--chat", dest="trotz_aus", action="store_true",
+                   help="nur im Chat mit dem Betreiber: auch mergen, wenn der Autopilot aus ist "
+                        "oder der PR Auftrag oder Kopf der Läufe ändert")
     p = befehle.add_parser("lauf")
     p.add_argument("rolle")
     p.add_argument("art", choices=["start", "ende"])

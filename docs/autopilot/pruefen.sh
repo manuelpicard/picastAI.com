@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Alle Prüfungen aus CLAUDE.md mit kurzer Ausgabe (Wochen-Autopilot, siehe README.md).
 #
-# Aufruf im Repo-Ordner:  bash docs/autopilot/pruefen.sh [--schnell]
-#   --schnell       nur npm test und npm run lint (zum Zwischenprüfen)
+# Aufruf im Repo-Ordner:  bash docs/autopilot/pruefen.sh [--schnell | --folgen]
+#   --schnell       nur npm test, die Folgen und npm run lint (zum Zwischenprüfen)
+#   --folgen        nur die Prüfungen für Abenteuer-Folgen: für PRs, die nur abenteuer/folgen/,
+#                   abenteuer/staffel-1.json und Doku ändern. Alles andere prüft bei ihnen die CI.
 #   AP_PR=<Nummer>  setzt vorher und nachher das Lebenszeichen in der Status-Zeile des PRs
 #
 # Je Prüfung eine Zeile „OK“ oder „FEHLER“; bei FEHLER die letzten 40 Zeilen.
@@ -54,10 +56,18 @@ pi_installer() {
     bash /src/pi-client/install_raspberry_pi.test.sh
 }
 
+modus="${1:-}"
 lebenszeichen
-pruefe npm-test npm test
-pruefe lint npm run lint
-if [ "${1:-}" != "--schnell" ]; then
+# Jede Folge: kein Kreis, jeder Weg endet, Regeln des Kanons, Wörter je Weg (abenteuer/README.md).
+pruefe folgen node abenteuer/pruefen.mjs
+if [ "$modus" = "--folgen" ]; then
+  pruefe folgen-tests node --test abenteuer/folge.test.mjs abenteuer/vorlesen.test.mjs
+  [ "$fehler" -eq 0 ] && sed -n 's/^OK /    /p' "$protokolle/folgen.log"
+else
+  pruefe npm-test npm test
+  pruefe lint npm run lint
+fi
+if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
   pruefe build npm run build
   pruefe e2e npm run test:e2e
   pruefe pi-client python3 -m unittest discover -s pi-client -p "test_*.py"
@@ -86,6 +96,9 @@ if [ "${1:-}" != "--schnell" ]; then
   else
     echo "OFFEN   firmware-logik   (kein C-Compiler; die CI prüft die Firmware)"
   fi
+  lebenszeichen
+fi
+if [ "$modus" = "--folgen" ]; then
   lebenszeichen
 fi
 if [ "$fehler" -eq 0 ]; then

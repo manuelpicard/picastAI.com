@@ -413,6 +413,38 @@ class PrueflisteTest(unittest.TestCase):
         self.assertIn("mehr als 200 Kommentare", ausgabe.getvalue())
 
 
+class FolgenTest(unittest.TestCase):
+    PLAN = """## Die Tage
+
+| Tag | Folge | Stand |
+| --- | --- | --- |
+| 1 | Die Schuppe auf der Brücke | überarbeitet (PR #170) |
+| 2 | Was im Berg glüht | Entwurf (PR #162) |
+| 3 | Bei der alten Frau | offen |
+"""
+
+    def test_tabelle_und_naechste_station(self):
+        tage = ap.lies_tage(self.PLAN)
+        self.assertEqual([t[0] for t in tage], [1, 2, 3])
+        self.assertEqual(tage[1][2], "Entwurf (PR #162)")
+        self.assertIn("Tag 2: Hörprobe", ap.naechste_station(tage))                # erst überarbeiten …
+        fertig = [(1, "a", "überarbeitet (PR #170)"), (2, "b", "überarbeitet (PR #171)"), (3, "c", "offen")]
+        self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig))              # … dann der nächste Tag
+        self.assertIn("keine", ap.naechste_station([(1, "a", "überarbeitet (PR #170)")]))
+
+    def test_zeile_fuer_die_lage(self):
+        zeile = ap.folgen_zeile(self.PLAN)
+        self.assertIn("Tag 1 überarbeitet (PR #170)", zeile)
+        self.assertIn("Nächste Station: Tag 2", zeile)
+        self.assertIn("nicht gefunden", ap.folgen_zeile("kein Plan"))
+
+    def test_plan_im_repo_ist_lesbar(self):
+        tage = ap.lies_tage(ap.STAFFEL_PLAN.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(tage), 2)
+        for _, _, stand in tage:
+            self.assertRegex(stand.lower(), r"^(offen|entwurf|überarbeitet)")
+
+
 class ListenHinweisTest(unittest.TestCase):
     def test_ziel(self):
         self.assertIn("im Ziel", ap.listen_hinweis(ap.LISTE_ZIEL))
@@ -452,7 +484,7 @@ class SchalterTest(unittest.TestCase):
         with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("kein Netz")), contextlib.redirect_stdout(io.StringIO()):
             self.assertTrue(ap.schalter_sicher().an)
 
-    def mergen(self, titel, stand, **mehr):
+    def mergen(self, titel, stand, dateien=(), **mehr):
         offen = {**pr(titel=titel), "state": "open"}
         aufrufe = []
 
@@ -460,6 +492,8 @@ class SchalterTest(unittest.TestCase):
             aufrufe.append((kw.get("methode", "GET"), pfad))
             if pfad.endswith("/pulls/7"):
                 return offen
+            if "/pulls/7/files" in pfad:
+                return [{"filename": d} for d in dateien]
             if "/compare/" in pfad:
                 return {"behind_by": 1}        # danach endet mergen mit 3, ohne zu mergen
             raise AssertionError(pfad)
@@ -467,6 +501,24 @@ class SchalterTest(unittest.TestCase):
         with mock.patch.object(ap, "gh", side_effect=gh), mock.patch.object(ap, "schalter_stand", return_value=stand), \
                 contextlib.redirect_stdout(io.StringIO()):
             return ap.befehl_mergen(7, 0, 0, **mehr), aufrufe
+
+    def test_mergen_verweigert_auftrag_und_kopf_ausser_im_chat(self):
+        for datei in ap.NUR_IM_CHAT:
+            ergebnis, aufrufe = self.mergen("[Autopilot N1] Auftrag", ap.Schalter(), dateien=("README.md", datei))
+            self.assertEqual(ergebnis, 4, datei)
+            self.assertFalse(any(m == "PUT" for m, _ in aufrufe))
+            # Auch ein Abgleich-PR darf den Auftrag nicht ändern.
+            self.assertEqual(self.mergen("[Autopilot Schalter] Abgleich", ap.Schalter(), dateien=(datei,))[0], 4)
+            self.assertEqual(self.mergen("[Autopilot N1] Auftrag", ap.Schalter(), dateien=(datei,), trotz_aus=True)[0], 3)
+        self.assertEqual(self.mergen("[Autopilot N1] Doku", ap.Schalter(), dateien=("docs/autopilot/README.md",))[0], 3)
+
+    def test_geaenderte_dateien_blaettert_und_nennt_alte_namen(self):
+        seiten = {1: [{"filename": f"a{i}"} for i in range(100)],
+                  2: [{"filename": "neu.md", "previous_filename": "docs/autopilot/auftrag.md"}]}
+        with mock.patch.object(ap, "gh", side_effect=lambda pfad, **kw: seiten[int(pfad.rsplit("page=", 1)[1])]):
+            namen = ap.geaenderte_dateien(7)
+        self.assertEqual(len(namen), 102)
+        self.assertIn("docs/autopilot/auftrag.md", namen)
 
     def test_mergen_verweigert_wenn_aus(self):
         aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
