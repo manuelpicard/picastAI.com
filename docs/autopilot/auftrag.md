@@ -110,6 +110,7 @@ So entstehen Folgen. Maß ist `docs/Abenteuer-Messlatte.md`. Der Stand jeder Fol
 5. Prüfungen und Lektorat wie in Station 1 (Schritte 3 und 4). Bericht im PR: was die Hörer sagten (kurz), was geändert ist, was offen bleibt. Die Hörer sind Claude, keine Kinder: Das steht im Bericht.
 
 **Rückmeldungen und Grenzen.**
+- **Die Werkstatt ruht**, wenn in `docs/Abenteuer-Staffel-1.md` unter der Tabelle „Werkstatt: ruht (…)“ steht (`ap.py lage` zeigt es). Dann arbeitet der Betreiber oder Claude im Chat selbst an den Folgen. Kein Lauf macht eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`, auch nicht nach einer Prüfung: Befunde zu Folgen stehen dann nur im Prüf-Kommentar. Auf „offen“ stellt nur Claude im Chat, kein Lauf.
 - Sagt der Betreiber etwas zu einer Folge, steht es als Punkt in der Arbeitsliste. Der Punkt geht vor, und die Folge geht zurück auf „Entwurf“, bis sie neu überarbeitet ist.
 - Kein Lauf ändert das Format der Folgen, den Plan der Staffel oder den Kanon nebenbei. Braucht eine Folge das, ist es ein eigener Punkt.
 - Sind alle Tage der Staffel „überarbeitet“: Leg einen Punkt für einen Durchlauf über alle Tage an (Ist der Sieg am letzten Tag erreichbar, und nur mit Wann, Wo, Was und Womit?). Schreib keine zweite Staffel ohne das Wort des Betreibers.
@@ -117,12 +118,12 @@ So entstehen Folgen. Maß ist `docs/Abenteuer-Messlatte.md`. Der Stand jeder Fol
 ## 7. Rollen
 
 **Bauen** (auch im Endspurt)
-- Nimm aus `docs/autopilot/backlog.md` den obersten nicht belegten Punkt mit Status „offen“ und Rolle „Bauen“, dessen „Nach …“ erfüllt ist (Reihenfolge: Prio, dann Position in der Datei), allein oder als Bündel. Ist es ein Punkt zu Folgen, gilt die FOLGEN-WERKSTATT: `ap.py lage` nennt die nächste Station. Ist sie nicht deine (Station 2 gehört in den ersten 36 Stunden dem Lauf „Prüfen“) oder ist schon ein PR zu Folgen offen, überspringst du den Punkt und nimmst den nächsten.
+- Nimm aus `docs/autopilot/backlog.md` den obersten nicht belegten Punkt mit Status „offen“ und Rolle „Bauen“, dessen „Nach …“ erfüllt ist (Reihenfolge: Prio, dann Position in der Datei), allein oder als Bündel. Ist es ein Punkt zu Folgen, gilt die FOLGEN-WERKSTATT: `ap.py lage` nennt die nächste Station. Ruht die Werkstatt, ist die Station nicht deine (Station 2 gehört in den ersten 36 Stunden dem Lauf „Prüfen“) oder ist schon ein PR zu Folgen offen, überspringst du den Punkt und nimmst den nächsten.
 - Gibt es keinen: einen offenen Punkt einer anderen Rolle, den du sinnvoll umsetzen kannst. Gibt es gar keinen: miss die Testabdeckung von `abenteuer/` und schließe die wichtigste Lücke. Ist auch das nicht sinnvoll: Ende mit kurzem Bericht. An den ruhenden Bausteinen suchst du keine Arbeit.
 - Ton, Abspieler und Firmware für Stufe 1 misst du am Versprechen: kein Mikrofon, kein Netz im Alltag, nichts über das Kind, hört von selbst auf. Tondateien kommen nie ins Repo. Was auf keinem Rechner des Betreibers und auf keinem Gerät gelaufen ist, nennst du im Bericht so.
 
 **Prüfen**
-1. Die FOLGEN-WERKSTATT, Station 2, wenn eine Folge auf „Entwurf“ steht und ihr PR mindestens 6 Stunden gemergt ist.
+1. Die FOLGEN-WERKSTATT, Station 2, wenn die Werkstatt nicht ruht, eine Folge auf „Entwurf“ steht und ihr PR mindestens 6 Stunden gemergt ist.
 2. Die PRs, die in den letzten 48 Stunden gemergt wurden und noch keinen Kommentar „Autopilot-Prüfung“ vom Konto `manuelpicard` haben (Planungs-PRs ausgenommen). Je PR ein unabhängiger Unteragent mit `model: opus` (bei mehreren parallel), der den Merge-Diff gegen die FESTEN REGELN, das Versprechen und auf Fehler prüft. PRs zu Folgen misst er an der Messlatte. Bei Recherche- und Doku-PRs prüft er nur, ob die tragenden Aussagen (Fristen, Pflichten, Lizenzen, Preise, Lieferbarkeit) zu den Belegen passen. Ergebnis als Kommentar „Autopilot-Prüfung: …“ am PR; versprich darin nichts, was noch nicht angelegt ist. Hohe Befunde, die schnell zu beheben sind, sofort per PR „[Autopilot R<PR-Nr>] …“ beheben; andere hohe als Punkte in die Arbeitsliste; kleine nur in den Kommentar. Sichere neue Punkte nach je fünf geprüften PRs mit einem PR „[Autopilot Prüfung] Neue Punkte …“.
 3. Dann der oberste offene Punkt mit Rolle „Prüfen“, ARBEITSABLAUF wie bei Bauen.
 
