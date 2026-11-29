@@ -1,6 +1,6 @@
 # Stückliste für Stufe 1 (Grundgerät ohne Mikrofon): erste Sichtung
 
-**Stand:** 29.11.2026, 19:30, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:30).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
+**Stand:** 29.11.2026, 19:25, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:25).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
 
 ## Ergebnis
 
@@ -62,7 +62,7 @@ Am 29.11.2026 gegen 15:20 in dieser Runde selbst geöffnet:
 
 Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/esp32-s3/README.md), Abschnitt „Stufe 1“ (Teil 1 von 3 fertig).
 
-## Einkaufsliste für die Ritterfigur (Nachtrag 29.11.2026, 19:30)
+## Einkaufsliste für die Ritterfigur (Nachtrag 29.11.2026, 19:25)
 
 **Woher die Zahlen kommen:** Claude hat sie am 29.11.2026 zwischen 18:55 und 19:06 im Browser des Betreibers auf digikey.de gelesen (Warenkorb und Artikelseiten) und im Projektdokument `claude/stand-2026-11-29-hardware-prototyp-figur.md`, Nachtrag 19:05, festgehalten. In der Sitzung, die diesen Abschnitt schreibt, sind die Seiten **nicht** neu geöffnet worden. Vor einem Kauf wird alles neu geprüft.
 
@@ -91,7 +91,7 @@ Mit 19 % Mehrwertsteuer sind das rund 108 € (gerechnet, nicht von der Seite).
 
 Nicht in der Bestellung: je Satz eine microSD-Karte mit höchstens 32 GB und ein USB-C-Kabel mit Datenleitung. Beides ist oft vorhanden. Bei BerryBase kostete eine SanDisk Ultra microSDHC 32 GB am 29.11.2026 gegen 19:07 17,90 € und der Versand 4,95 € (im Browser des Betreibers gelesen, hier nicht neu geöffnet).
 
-Verworfen (29.11.2026, 19:30, Claude im Chat, vorläufig): ein Satz mit Ersatz nur für die wichtigsten Teile (77,26 €) und dazu die blaue Taste von BerryBase. Das spart rund 14 € ohne Mehrwertsteuer, braucht für die blaue Taste aber einen zweiten Laden, und BerryBase nennt für sie ein anderes Einbaumaß (28 mm, Adafruit rund 30 mm). Zwei gleiche Sätze sind einfacher.
+Verworfen (29.11.2026, 19:25, Claude im Chat, vorläufig): ein Satz mit Ersatz nur für die wichtigsten Teile (77,26 €) und dazu die blaue Taste von BerryBase. Das spart rund 14 € ohne Mehrwertsteuer, braucht für die blaue Taste aber einen zweiten Laden, und BerryBase nennt für sie ein anderes Einbaumaß (28 mm, Adafruit rund 30 mm). Zwei gleiche Sätze sind einfacher.
 
 Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Anschluss auf 5 Volt, der ESP32-S3 arbeitet mit 3,3 Volt. Adafruit nennt den Betrieb von STEMMA-QT-Teilen an Grove-Anschlüssen mit 5 Volt selbst als Zweck des Kabels 4528 ([Adafruit 4528](https://www.adafruit.com/product/4528)). Einschätzung: geringes Risiko für den Prototyp; für ein Seriengerät wird es anders gelöst. Auch darum gibt es zwei AtomS3 Lite.
 
@@ -113,7 +113,7 @@ Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Ans
 ## Nicht geprüft
 
 - Ob der Aufbau läuft: Kein Teil lag vor. Gelesen sind die Herstellerseiten zur Anschlussbelegung (siehe oben), nicht die ganzen Datenblätter.
-- Die Einkaufsliste von 19:30 in dieser Sitzung: Preise und Bestände stammen aus dem Projektdokument. Versand und Mehrwertsteuer an der Kasse von DigiKey. Ob die 75 € mit oder ohne Mehrwertsteuer zählen (90,98 € liegen in beiden Fällen darüber).
+- Die Einkaufsliste von 19:25 in dieser Sitzung: Preise und Bestände stammen aus dem Projektdokument. Versand und Mehrwertsteuer an der Kasse von DigiKey. Ob die 75 € mit oder ohne Mehrwertsteuer zählen (90,98 € liegen in beiden Fällen darüber).
 - Lochmaß und Einbautiefe der Tasten, Maße des kleinen Lautsprechers. Das Protokoll der Tasten-Platine (5296) und des Drehgebers (5880) am Gerät.
 - Andere Händler, Versandkosten, Lieferung an die Adresse des Betreibers.
 - Lautstärke und Klang des kleinen Lautsprechers (1 W); ob er für eine Gruppe reicht.
