@@ -1,10 +1,10 @@
 # Leitfaden: Gespräche mit Menschen, die Kinder betreuen
 
-**Stand:** 29.11.2026, Entwurf von Claude, vorläufig. Für den Betreiber. Claude schickt keine Nachrichten an Dritte ohne sein Okay im Chat.
+**Stand:** 29.11.2026, Entwurf von Claude, vorläufig. **Wort des Betreibers (29.11.2026, 12:47):** Die Gespräche finden mit einem konkreten Prototyp statt, nicht vorher. Und (12:48): Zuerst wird das Produkt so gut gemacht, wie es geht. Für den Betreiber. Claude schickt keine Nachrichten an Dritte ohne sein Okay im Chat.
 
 ## Wozu
 
-Kunibert soll besonders Kindern helfen, denen niemand Geschichten erzählt. Diese Kinder erreicht man über Menschen, die sie betreuen. Bevor Hardware entsteht, sollen drei bis fünf Gespräche zeigen, ob so ein Gerät dort gebraucht wird und was es können muss.
+Kunibert soll besonders Kindern helfen, denen niemand Geschichten erzählt. Diese Kinder erreicht man über Menschen, die sie betreuen. Sobald es einen Prototyp zum Anfassen gibt (Gerät mit Ton und drei Tasten, mindestens zwei Folgen), sollen drei bis fünf Gespräche zeigen, ob so ein Gerät dort gebraucht wird und was es noch können muss.
 
 ## Mit wem
 
@@ -19,8 +19,8 @@ Drei bis fünf Gespräche reichen für den Anfang. Je verschiedener die Orte, de
 ## Der Rahmen
 
 - Etwa 30 Minuten, am Telefon oder vor Ort.
-- Zu Beginn sagen: Es gibt noch kein Gerät. Es geht um Rat, nicht um einen Verkauf. Es werden keine Daten von Kindern erhoben, und kein Kind testet etwas.
-- Zum Zeigen: die Probe-Seite am Handy (erste Folge, drei Tasten). Sie ist ein Entwurf.
+- Zu Beginn sagen: Das ist ein Prototyp, kein fertiges Produkt. Es geht um Rat, nicht um einen Verkauf. Es werden keine Daten von Kindern erhoben, und kein Kind testet etwas.
+- Zum Zeigen: der Prototyp. Die Person drückt selbst die Tasten und hört eine Folge an. Die Probe-Seite am Handy ist nur der Ersatz, falls das Gerät streikt.
 - Notizen ohne Namen von Kindern. Der Name der Einrichtung nur, wenn die Person zustimmt.
 
 ## Die Fragen
@@ -61,4 +61,5 @@ Drei bis fünf Gespräche reichen für den Anfang. Je verschiedener die Orte, de
 
 ## Nächste Schritte
 
-- **Betreiber:** überlegen, wen er anspricht. Soll Claude eine Anfrage entwerfen, sagt er es im Chat; verschickt wird nur mit seinem Okay.
+- **Claude:** erst den Prototyp fertig machen (Ton, Gerät zum Zusammenstecken, mehr Folgen).
+- **Betreiber:** wenn der Prototyp steht, überlegen, wen er anspricht. Soll Claude eine Anfrage entwerfen, sagt er es im Chat; verschickt wird nur mit seinem Okay.
