@@ -10,21 +10,30 @@ import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
-import { alleTexte, stimmeKennung, tonName, TON_ORDNER } from "./ton.mjs";
+import { alleTeile, ladeStimmen, stimmeKennung, tonName, TON_ORDNER } from "./ton.mjs";
+import { ERZAEHLER } from "./folge.mjs";
 
 /**
- * Erzeugt fehlende Tondateien. synthesize(text) liefert eine WAV-Datei als Buffer.
- * Rückgabe: { gesamt, vorhanden, erzeugt, fehler }. Ein Fehler bei einem Satz hält die anderen nicht auf.
+ * Erzeugt fehlende Tondateien. "stuecke" sind { stimme, text } aus alleTeile; "kennungen" nennt je Figur die
+ * Kennung ihrer Stimme (eine Figur ohne Eintrag spricht wie der Erzähler). synthesize(text, stimme) liefert eine
+ * WAV-Datei als Buffer. Rückgabe: { gesamt, vorhanden, erzeugt, fehler }. Ein Fehler hält die anderen nicht auf.
  */
-export async function vertone({ texte, stimme, synthesize, ordner = TON_ORDNER, nurZaehlen = false, melde = () => undefined }) {
+export async function vertone({ stuecke, kennungen, synthesize, ordner = TON_ORDNER, nurZaehlen = false, melde = () => undefined }) {
   mkdirSync(ordner, { recursive: true });
-  const ergebnis = { gesamt: texte.length, vorhanden: 0, erzeugt: 0, fehler: 0 };
-  for (const [i, text] of texte.entries()) {
-    const datei = join(ordner, tonName(text, stimme));
+  // Sprechen zwei Figuren mit derselben Stimme denselben Text, ist es dieselbe Datei.
+  const dateien = new Map();
+  for (const { stimme, text } of stuecke) {
+    const figur = kennungen[stimme] ? stimme : ERZAEHLER;
+    dateien.set(join(ordner, tonName(text, kennungen[figur])), { figur, text });
+  }
+  const ergebnis = { gesamt: dateien.size, vorhanden: 0, erzeugt: 0, fehler: 0 };
+  let i = 0;
+  for (const [datei, { figur, text }] of dateien) {
+    i++;
     if (existsSync(datei)) { ergebnis.vorhanden++; continue; }
     if (nurZaehlen) continue;
     try {
-      const wav = await synthesize(text);
+      const wav = await synthesize(text, figur);
       // Erst unter anderem Namen schreiben: Ein abgebrochener Lauf hinterlässt keine halbe Datei, die als fertig gilt.
       writeFileSync(`${datei}.teil`, wav);
       renameSync(`${datei}.teil`, datei);
@@ -32,7 +41,7 @@ export async function vertone({ texte, stimme, synthesize, ordner = TON_ORDNER, 
     } catch {
       ergebnis.fehler++; // kein Text und keine Meldung des Dienstes in die Konsole
     }
-    melde(`${i + 1} von ${texte.length}`);
+    melde(`${i} von ${dateien.size}`);
   }
   return ergebnis;
 }
@@ -58,17 +67,27 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error("PICASTAI_POCKET_TTS_URL fehlt oder ist ungültig (zum Beispiel http://127.0.0.1:8001). Nichts erzeugt.");
     process.exit(1);
   }
-  // 24 000 Hz: die Abtastrate von Pocket. Am Rechner muss nichts für ein Gerät umgerechnet werden.
-  const tts = new PocketTextToSpeech(pocket, 120_000, 24_000);
-  const texte = alleTexte(folgen);
-  const stimme = stimmeKennung(pocket);
+  // Je Figur eine Stimme aus abenteuer/stimmen.json; leer heißt die Standardstimme. 24 000 Hz ist die Abtastrate
+  // von Pocket: Am Rechner muss nichts für ein Gerät umgerechnet werden.
+  const { isValidPocketVoice } = await import("../server-api/pocket-speech.ts");
+  const wunsch = ladeStimmen();
+  const figuren = [ERZAEHLER, ...Object.keys(staffel.figuren ?? {})];
+  const dienste = {};
+  const kennungen = {};
+  for (const figur of figuren) {
+    const voice = wunsch[figur] || pocket.voice;
+    if (!isValidPocketVoice(voice)) { console.error(`abenteuer/stimmen.json: Die Stimme für „${figur}“ ist ungültig. Nichts erzeugt.`); process.exit(1); }
+    kennungen[figur] = stimmeKennung({ ...pocket, voice });
+    dienste[figur] = new PocketTextToSpeech({ ...pocket, voice }, 120_000, 24_000);
+  }
+  const stuecke = alleTeile(folgen);
   const nurZaehlen = args.includes("--liste");
   const start = Date.now();
-  const e = await vertone({ texte, stimme, synthesize: (t) => tts.synthesize(t), nurZaehlen, melde: (z) => process.stdout.write(`\r${z}   `) });
-  // spielen.mjs --ton liest hier, zu welcher Stimme die Dateinamen gehören.
-  if (!nurZaehlen) writeFileSync(join(TON_ORDNER, "stimme.txt"), `${stimme}\n`);
+  const e = await vertone({ stuecke, kennungen, synthesize: (t, figur) => dienste[figur].synthesize(t), nurZaehlen, melde: (z) => process.stdout.write(`\r${z}   `) });
+  // spielen.mjs --ton liest hier, zu welcher Stimme die Dateinamen jeder Figur gehören.
+  if (!nurZaehlen) writeFileSync(join(TON_ORDNER, "stimmen.json"), `${JSON.stringify(kennungen, null, 2)}\n`);
   const fehlt = e.gesamt - e.vorhanden - e.erzeugt;
-  console.log(`\rSätze: ${e.gesamt} · schon da: ${e.vorhanden} · neu erzeugt: ${e.erzeugt} · fehlen: ${fehlt}${e.fehler ? ` (${e.fehler} mit Fehler; läuft Pocket TTS?)` : ""} · ${Math.round((Date.now() - start) / 1000)} s`);
-  console.log(`Stimme für die Dateinamen: ${stimme}. Anhören: node abenteuer/spielen.mjs --ton${tag ? ` --tag ${tag}` : ""}`);
+  console.log(`\rStücke: ${e.gesamt} · schon da: ${e.vorhanden} · neu erzeugt: ${e.erzeugt} · fehlen: ${fehlt}${e.fehler ? ` (${e.fehler} mit Fehler; läuft Pocket TTS?)` : ""} · ${Math.round((Date.now() - start) / 1000)} s`);
+  console.log(`Stimmen: ${[...new Set(Object.values(kennungen))].join(", ")}. Anhören: node abenteuer/spielen.mjs --ton${tag ? ` --tag ${tag}` : ""}`);
   process.exit(e.fehler ? 1 : 0);
 }

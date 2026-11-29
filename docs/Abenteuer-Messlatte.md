@@ -11,6 +11,7 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Warm, ruhig, leicht verschmitzt. Keine Moralpredigt, keine Erklärung, was man lernen soll.
 - Nichts, was nur gelesen stimmt: keine Ziffern, keine Listen, keine Klammern, keine Überschriften.
 - Jede Ansage einer Taste (`sagt`) ist ein kurzer Satz und klingt nach einer Tat, nicht nach einem Menü.
+- Jede wörtliche Rede hat ihre Figur (`stimmen`). Klänge (`klang`) sind sparsam, höchstens sieben auf einem Weg, sie schwellen an und erschrecken nie. Der Drache spricht nicht.
 
 **2. Bedeutet jede Wahl etwas?**
 - Die Wege einer Wahl führen an verschiedene Orte, zu verschiedenen Begegnungen oder zu verschiedenem Wissen. Keine Scheinwahl: Führen zwei Tasten in denselben Text, ist die Wahl falsch gebaut.

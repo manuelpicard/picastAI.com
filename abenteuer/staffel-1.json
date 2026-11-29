@@ -2,6 +2,27 @@
   "id": "staffel-1",
   "titel": "Der Drache am Berg",
   "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht"],
+  "figuren": {
+    "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
+    "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
+    "kutscher": "Der Kutscher: gutmütig, laut, lacht gern",
+    "alte_frau": "Die alte Frau im Wald: trocken und rätselhaft; man weiß nie, ob sie es freundlich meint",
+    "koehler": "Der Köhler: alt, wortkarg, brummig",
+    "schmied": "Der Schmied: kräftig, tiefe Stimme, geradeheraus"
+  },
+  "klaenge": {
+    "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
+    "kutsche": "Hufe und Räder holpern über Pflastersteine.",
+    "topf": "Etwas blubbert in einem Topf über dem Feuer.",
+    "bruellen": "Der Drache brüllt, tief im Berg und weit weg. Schwillt langsam an, nie plötzlich laut.",
+    "wind": "Ein heißer Windstoß fährt aus dem Fels.",
+    "steinchen": "Ein Steinchen hüpft eine Felswand hinunter: klick, klick, klick.",
+    "fluegel": "Große Flügel schlagen dreimal, dann wird es still.",
+    "knistern": "Es knackt und knistert.",
+    "zischen": "Wasser zischt auf etwas Heißem.",
+    "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
+    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf."
+  },
   "wissen": {
     "mut": "Kunibert hat die Schuppe selbst von der Brücke geholt. Der Kutscher erzählt es jedem.",
     "pferd": "Das Pferd des Kutschers vertraut Kunibert.",

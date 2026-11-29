@@ -1,0 +1,35 @@
+# Ideen für mehr Freude
+
+**Stand:** 29.11.2026, 14:35. **Wort des Betreibers (29.11.2026, 14:25):** „Generell so Ideen von mir wie das mit dem Knopf zweimal drücken oder andere Ideen: Ich will, dass du so gute Ideen selbst hast und vorschlägst beziehungsweise direkt umsetzt. Alles, was das Produkt so Freude gebend wie möglich macht.“
+
+So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene Ideen ein, ohne gefragt zu werden. Was klein ist und sich zurücknehmen lässt, wird gleich umgesetzt und hier eingetragen. Was größer ist, das Format der Folgen ändert oder Geld kostet, steht hier als Vorschlag und in der Arbeitsliste. Jede Idee wird am [Versprechen](Kunibert-Versprechen.md) gemessen: kein Mikrofon, kein Kaufdruck, keine Belohnung fürs Einschalten, das Gerät spielt nie den Freund, kein Schreck am Ende. Freude heißt hier: staunen, mitfiebern, selbst draufkommen, zusammen lachen, ruhig einschlafen.
+
+| Idee | Von | Stand |
+| --- | --- | --- |
+| Zweimal drücken: Der erste Druck sagt an, der zweite entscheidet | Betreiber, 29.11.2026, 12:44 | umgesetzt (PR #164) |
+| Klänge für mehr Tiefe und eigene Stimmen je Figur | Betreiber, 29.11.2026, 14:24 | Grundlage umgesetzt: jede Rede hat ihre Figur, elf Klänge sitzen an ihren Stellen ([`abenteuer/README.md`](../abenteuer/README.md)). Echte Geräusche und passende Stimmen fehlen noch (N1129-1220-a) |
+| Jede Figur hat ihren Klang: Hufe für den Kutscher, der blubbernde Topf für die alte Frau, der Hammer für den Schmied, das Knistern für den Köhler. Wie in „Peter und der Wolf“ weiß der Hörer schon am Klang, wer kommt | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
+| Abendlied: Jeder Tag hört mit denselben leisen Tönen auf. Das Gerät muss nie sagen, dass Schluss ist | Claude, 29.11.2026 | umgesetzt als Klang `abendlied`; die Töne selbst sind ein Platzhalter |
+| Der schiefe Balken: An manchen Morgen stößt sich Kunibert den Kopf, an manchen denkt er daran | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
+| Denkpause: An einer Rätselstelle wartet der Erzähler drei Atemzüge, bevor er auflöst („Woran kratzt sich ein Drache, der fliegen kann?“). Wer mag, rät laut; mehrere Kinder reden miteinander. Ohne Mikrofon, ohne Taste | Claude, 29.11.2026 | Vorschlag; zuerst in Tag 3 ausprobieren (N1129-1455-a) |
+| Mitzählen: Wo Kunibert das Brüllen zählt, brüllt der Drache wirklich, und der Hörer kann selbst mitzählen, bevor Kunibert die Zahl nennt | Claude, 29.11.2026 | Vorschlag; braucht echte Geräusche und eine Entscheidung zur Länge (zwölf und dreißig sind zusammen über eine halbe Minute) |
+| Laternenlicht: Die Laterne der Figur leuchtet wirklich, warm und schwach, solange erzählt wird, und geht nach dem Abendlied langsam aus. Bei einer Wahl leuchten die drei Tasten | Claude, 29.11.2026 | Vorschlag für die Stückliste (eine Leuchtdiode; N1129-1150-d) |
+| Kuniberts Karte zum Weitermalen: Das Poster hat leere Stellen. Nach jedem Tag kann das Kind eintragen, was Kunibert gefunden hat (die zwei Kiefern, das Kreidekreuz) | Claude, 29.11.2026 | Vorschlag; gehört zu N1129-1150-g |
+
+## Einschätzung zu den Stimmen (Claude, 29.11.2026)
+
+- Mit einem menschlichen Sprecher ist ein Erzähler, der die Figuren mit verstellter Stimme spricht, wahrscheinlich das Wärmste und Günstigste: Es klingt nach Vorlesen. Ein ganzes Ensemble klingt nach Hörspiel und kostet ein Vielfaches. Zahlen dazu fehlen (N1129-1220-a).
+- Mit künstlichen Stimmen können verschiedene Stimmen in einem Absatz zusammengestückelt klingen. Das entscheidet nur ein Hörtest des Betreibers.
+- Der Drache spricht nie. Er hat nur Klänge. Das hält ihn fremd und groß.
+- Das Format lässt beides zu: Jede Rede kennt ihre Figur.
+
+## Nicht geprüft
+
+- Ob die Klänge an den richtigen Stellen sitzen und ob elf zu viele sind. Niemand hat sie mit echten Geräuschen gehört.
+- Ob ein Klang einen Sechsjährigen erschreckt. Bis zur Rechtsprüfung testen nur Erwachsene.
+- Lizenzen für Geräusche und Stimmen (keine Rechtsberatung).
+
+## Nächste Schritte
+
+- **Betreiber:** auf der Probe-Seite „Vorlesen“ einschalten und sagen, wo ein Klang fehlt oder stört und welche Figur anders klingen soll.
+- **Claude:** neue Ideen hier eintragen, kleine gleich umsetzen. Echte Geräusche und Stimmen: N1129-1220-a.

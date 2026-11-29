@@ -1434,7 +1434,14 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Rolle: Recherche · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/stimme-lizenz.md`
 - Ziel: Was kostet es, die fertigen Folgen von einem Menschen sprechen zu lassen (Sprecher aus Deutschland, Rechte für ein verkauftes Spielzeug, je Minute oder je Wort), und woher kommen wenige, gute Geräusche mit klarer Lizenz (Pferd, Wald, Schmiede, Suppenlöffel). Vergleich mit der künstlichen Stimme (Pocket TTS): Kosten, Lizenzlage, Kennzeichnung. Nur aus den Seiten der Anbieter und Verbände; keine Nachrichten an Dritte.
 - Fertig, wenn: `docs/recherche/sprecher-und-geraeusche.md` mit Quellen und Abrufdatum, eine Schätzung für sechs Folgen von je rund acht Minuten, Einschätzung.
+- Dazu (29.11.2026, 14:35, Chat): Wort des Betreibers (29.11.2026, 14:24): verschiedene Töne für möglichst viel Tiefe und eigene Stimmen je Figur. Die Folgen nennen jetzt je Rede die Figur und an elf Stellen einen Klang (`abenteuer/staffel-1.json`: `figuren`, `klaenge`). Die Recherche soll darum auch klären: (a) für jeden der elf Klänge eine Quelle mit klarer Lizenz für ein verkauftes Spielzeug (am liebsten CC0), mit Link und Abrufdatum; (b) welche Stimmen aus dem Katalog von Pocket TTS für welche Figur in Frage kommen und unter welcher Lizenz; (c) was ein Sprecher kostet, der alle Figuren selbst spricht, gegenüber mehreren Sprechern. Dateien nicht ins Repo legen; nur Quellen nennen.
 - Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
+
+### N1129-1455-a · Denkpause: an einer Rätselstelle wartet der Erzähler, bevor er auflöst (Kinder)
+- Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/Ideen.md` · Nach N1129-1150-b
+- Ziel: Ein Absatz kann `"pause": true` tragen: Nach ihm wartet der Abspieler rund drei Atemzüge, bevor es weitergeht. Für Stellen, an denen der Hörer selbst raten kann. Höchstens eine je Folge. Format, Prüfung, Abspieler am Rechner und Probe-Seite, Tests; zuerst an einer Stelle in Tag 3.
+- Fertig, wenn: gemergt; `abenteuer/README.md` und `docs/Ideen.md` angepasst.
+- Angelegt (29.11.2026, 14:35, Chat, vorläufig): Idee von Claude, auf das Wort des Betreibers (29.11.2026, 14:25: eigene Ideen vorschlagen und umsetzen).
 
 ### N1129-1220-b · Eine neue Folge pro Tag: wie das Gerät ohne Netz den Tag erkennt
 - Rolle: Recherche · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-d

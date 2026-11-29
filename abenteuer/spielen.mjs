@@ -11,8 +11,8 @@ import { createInterface } from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sprecher, werEntscheidet, KUNIBERT_ENTSCHEIDET, TON_ORDNER } from "./ton.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetze, beginne, schritt, druecke, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
+import { sprecher, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, TON_ORDNER } from "./ton.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -31,12 +31,19 @@ const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
 if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
 const folge = folgen.find((f) => f.id === id);
 
-// Mit --ton: Die Kennung der Stimme hat vertonen.mjs neben die Tondateien geschrieben.
-const stimmeDatei = join(TON_ORDNER, "stimme.txt");
+// Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
+const stimmenDatei = join(TON_ORDNER, "stimmen.json");
 const mitTon = args.includes("--ton");
-const sprich = mitTon && existsSync(stimmeDatei) ? sprecher(readFileSync(stimmeDatei, "utf8").trim()) : () => false;
-if (mitTon && !existsSync(stimmeDatei)) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
-const sag = (text, zeile = text) => { console.log(zeile); sprich(text); };
+const sprich = mitTon && existsSync(stimmenDatei) ? sprecher(JSON.parse(readFileSync(stimmenDatei, "utf8"))) : () => false;
+const kling = mitTon ? geraeusch() : () => false;
+if (mitTon && !existsSync(stimmenDatei)) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
+const sag = (text, zeile = text) => { console.log(zeile); sprich(ERZAEHLER, text); };
+// Ein Absatz: erst das Geräusch, dann der Text, dann Stück für Stück mit der Stimme der Figur.
+const erzaehle = (absatz, klaenge) => {
+  if (absatz.klang) { console.log(`  (Klang: ${klaenge[absatz.klang] ?? absatz.klang})`); kling(absatz.klang); }
+  console.log(`${absatz.text}\n`);
+  for (const t of absatz.teile) sprich(t.stimme, t.text);
+};
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const rl = createInterface({ input: process.stdin });
 const zeilen = rl[Symbol.asyncIterator](); // puffert auch Zeilen, die schon da sind (Eingabe aus einer Datei)
@@ -51,7 +58,7 @@ const lauf = beginne(folge, wissenVor(stand, folge.id));
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
 for (;;) {
   const k = folge.knoten[lauf.name];
-  for (const a of absaetze(k, wissen(lauf))) sag(a, `${a}\n`);
+  for (const a of absaetzeMitTon(k, wissen(lauf))) erzaehle(a, staffel.klaenge ?? {});
   if (k.ende) break;
   if (!k.wahl) { schritt(lauf); continue; }
   if (spieler > 1) sag(werEntscheidet(werIstDran(lauf.tasten.length)));
