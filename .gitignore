@@ -31,3 +31,6 @@ NOTIZEN.md
 eval-out/
 
 abenteuer/stand.json
+
+# Probe-Seite (node abenteuer/probe.mjs)
+abenteuer/probe.html

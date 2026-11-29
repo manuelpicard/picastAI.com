@@ -15,6 +15,8 @@ node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wör
 node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
 ```
 
+Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder.
+
 Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Ton gibt es noch nicht (Punkt N1129-1150-a der Arbeitsliste).
 
 ## Die drei Tasten

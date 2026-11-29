@@ -299,3 +299,16 @@ test("vorgemerkt gilt nicht für die nächste Wahl, und niemand drückt geht wei
   assert.equal(lauf.name, "wald");
   assert.equal(druecke(lauf, "schild").art, "ansage", "an der neuen Wahl ist der erste Druck wieder nur eine Ansage");
 });
+
+test("die Probe-Seite enthält Staffel und Folgen und keine offene Marke", async () => {
+  const { baueProbe, fuerScript } = await import("./probe.mjs");
+  const { readFileSync } = await import("node:fs");
+  const vorlage = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
+  const seite = baueProbe({ vorlage, staffel: ladeStaffel(), folgen: folgen(), fassung: "Test" });
+  assert.doesNotMatch(seite, /__(FASSUNG|STAFFEL|FOLGEN)__/);
+  assert.match(seite, /const FASSUNG = "Test";/);
+  assert.ok(seite.includes(fuerScript(tag2().knoten.abend.text[0])));
+  assert.equal(fuerScript("</script>"), '"\\u003c/script>"');
+  assert.throws(() => baueProbe({ vorlage: "ohne Marken", staffel: ladeStaffel(), folgen: folgen(), fassung: "x" }), /genau einmal/);
+  assert.throws(() => baueProbe({ vorlage, staffel: { ...ladeStaffel(), folgen: ["999-fehlt"] }, folgen: folgen(), fassung: "x" }), /Prüfung/);
+});
