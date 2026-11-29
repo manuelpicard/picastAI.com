@@ -1,0 +1,138 @@
+#pragma once
+
+// Speicherkarte des Grundgeräts (Richtung C, Stufe 1): die Dateien im Ordner KUNIBERT lesen, Tondateien
+// Block für Block weitergeben, einen Tag durchspielen und den Stand sicher schreiben.
+// Nur C und die Dateifunktionen der C-Bibliothek (fopen, rename, remove). Auf dem Gerät gehen sie über die
+// FAT-Einbindung von ESP-IDF auf die Karte, auf dem Rechner auf einen Ordner. Darum ist alles hier auf dem
+// Rechner getestet (test/test_karte.c). Kein Netz, kein Mikrofon; die Karte trägt nur die Geschichte.
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "kb_abenteuer.h"
+
+/** So lang darf die Wurzel der Karte höchstens sein (auf dem Gerät "/sd"). */
+#define KB_KARTE_WURZEL_MAX  96
+/** Größer wird STAFFEL.KB nicht gelesen (eine Staffel hat wenige Kilobyte). */
+#define KB_KARTE_STAFFEL_MAX (256u * 1024u)
+/** Größer wird der Stand nicht gelesen und nicht geschrieben. */
+#define KB_KARTE_STAND_MAX   (64u * 1024u)
+/** Letzte Zeile von STAND.NEU und STAND.TXT: Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
+#define KB_KARTE_STAND_ENDE  "#ENDE\n"
+
+typedef enum {
+    KB_KARTE_OK = 0,
+    KB_KARTE_FEHLT,     /**< die Datei gibt es nicht (keine Karte von Kunibert) */
+    KB_KARTE_GROESSE,   /**< leer oder größer als erlaubt */
+    KB_KARTE_SPEICHER,  /**< kein Arbeitsspeicher */
+    KB_KARTE_LESEN,     /**< die Karte ließ sich nicht lesen */
+    KB_KARTE_SCHREIBEN, /**< die Karte ließ sich nicht schreiben (voll, gesperrt, herausgezogen) */
+    KB_KARTE_PFAD       /**< die Wurzel ist zu lang */
+} kb_karte_fehler_t;
+
+/**
+ * Liest <wurzel>/KUNIBERT/STAFFEL.KB ganz in den Speicher. Nach KB_KARTE_OK gehört *daten dem Aufrufer
+ * (free). Geprüft wird die Datei danach mit kb_abt_oeffne.
+ */
+kb_karte_fehler_t kb_karte_lies_staffel(const char *wurzel, uint8_t **daten, size_t *len);
+
+// --- Stand: wo die Geschichte steht. Nichts über das Kind. ---
+
+/**
+ * Liest den Stand. Gibt es keine Datei, ist der Stand leer (erster Tag) und das Ergebnis KB_KARTE_OK.
+ *
+ * Wurde das Gerät beim letzten Schreiben ausgeschaltet, räumt diese Funktion auf: Ein vollständiges
+ * STAND.NEU (letzte Zeile KB_KARTE_STAND_ENDE) ist der neuere Stand und wird zu STAND.TXT. Ein halbes
+ * STAND.NEU wird gelöscht, und es gilt der alte Stand in STAND.TXT.
+ *
+ * Bei KB_KARTE_LESEN oder KB_KARTE_GROESSE ist der Stand unbekannt: Dann darf nicht gespielt werden,
+ * sonst überschriebe der nächste Tag einen Stand, der vielleicht noch zu retten ist.
+ */
+kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *k, kb_abt_stand_t *s);
+
+/**
+ * Schreibt den Stand: erst ganz nach STAND.NEU, dann STAND.TXT löschen, dann umbenennen. Geht dabei etwas
+ * schief oder fällt der Strom aus, bleibt immer ein vollständiger Stand auf der Karte (der alte oder der neue).
+ */
+kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s);
+
+/** Ergebnis von kb_karte_naechste_folge, wenn nichts gespielt wird. */
+enum { KB_KARTE_ALLE_GESPIELT = -1, KB_KARTE_NUR_ENTWURF = -2 };
+
+/**
+ * Die Folge, die als Nächstes gespielt wird: die erste noch nicht gespielte. Ist sie ein Entwurf und
+ * entwuerfe_erlaubt false, wird nichts gespielt (KB_KARTE_NUR_ENTWURF): Entwürfe hören nur Erwachsene,
+ * mit einer Firmware, die dafür gebaut ist. Tage werden nie übersprungen.
+ */
+int kb_karte_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k, bool entwuerfe_erlaubt);
+
+// --- Ton ---
+
+#define KB_TON_KOPF        44  /**< Länge des einfachen WAV-Kopfs */
+#define KB_TON_BLOCK       512 /**< Abtastwerte je Block: rund 21 ms bei 24 000 Hz */
+#define KB_TON_LAUT_STUFEN 11  /**< Lautstärke 0 (stumm) bis 10 (unverändert) */
+
+typedef enum {
+    KB_TON_OK = 0,
+    KB_TON_ZU_KURZ,  /**< weniger als 44 Byte */
+    KB_TON_KEIN_WAV, /**< kein RIFF/WAVE mit fmt- und data-Block an der üblichen Stelle */
+    KB_TON_FORMAT,   /**< nicht PCM, mono, 16 Bit, 24 000 Hz */
+    KB_TON_LEER      /**< keine Audiodaten */
+} kb_ton_kopf_t;
+
+/**
+ * Prüft den Kopf einer Tondatei der Karte, bevor Ton an den Lautsprecher geht: PCM, mono, 16 Bit,
+ * KB_ABT_TON_RATE, einfacher Kopf mit 44 Byte (dieselbe Regel wie passtZumGeraet in abenteuer/karte.mjs).
+ */
+kb_ton_kopf_t kb_ton_pruefe_kopf(const uint8_t *kopf, size_t len, uint32_t *daten_bytes);
+
+/** Faktor einer Lautstärke-Stufe, 32768 = unverändert. Je Stufe 3 dB leiser; Stufe 0 ist stumm. */
+uint32_t kb_ton_laut_faktor(uint8_t stufe);
+
+/** Macht n Abtastwerte so leise, wie die Stufe sagt. Nie lauter als das Original, also nie übersteuert. */
+void kb_ton_stelle_leiser(int16_t *werte, size_t n, uint8_t stufe);
+
+/**
+ * Nimmt einen Block Ton entgegen (auf dem Gerät: an den Verstärker geben; das wartet, bis Platz ist).
+ * false bricht das Abspielen ab.
+ */
+typedef bool (*kb_ton_senke_t)(void *arg, const int16_t *werte, size_t n);
+
+typedef enum {
+    KB_SPIEL_FERTIG = 0,
+    KB_SPIEL_FEHLT,   /**< die Datei gibt es nicht: Das Gerät überspringt, was fehlt */
+    KB_SPIEL_FORMAT,  /**< keine Tondatei, wie das Gerät sie spielt: wird übersprungen */
+    KB_SPIEL_ABBRUCH, /**< die Senke hat abgebrochen */
+    KB_SPIEL_LESEN    /**< die Karte ließ sich nicht lesen (oder die Wurzel ist zu lang) */
+} kb_spiel_t;
+
+/**
+ * Spielt ein Tonstück (<wurzel>/KUNIBERT/T/<nummer>.WAV) oder, mit klang = true, einen Klang (…/K/…),
+ * in der Lautstärke "stufe". Es wird nie mehr gespielt, als der Kopf ansagt, und nie mehr, als da ist.
+ */
+kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
+                           void *arg);
+
+// --- Ein Tag ohne Wahltasten (Teil 2 der Firmware; die Tasten kommen mit Teil 3) ---
+
+typedef struct {
+    uint16_t gespielt; /**< Tonstücke und Klänge, die zu hören waren */
+    uint16_t fehlten;  /**< Dateien, die fehlten oder das falsche Format hatten (übersprungen) */
+    bool lesefehler;   /**< die Karte ließ sich nicht lesen */
+    bool abgebrochen;  /**< die Senke hat abgebrochen, oder der Tag fand kein Ende */
+} kb_karte_tag_t;
+
+/**
+ * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende. Steht eine Wahl an, drückt niemand: Der Erzähler
+ * fragt einmal nach, dann entscheidet Kunibert selbst (bei "Gute Nacht" gleich). Hört bei einem Lesefehler
+ * oder Abbruch sofort auf.
+ */
+void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb_ton_senke_t senke, void *arg,
+                         kb_karte_tag_t *aus);
+
+/**
+ * Zählt der Tag als gespielt? Nur wenn er zu Ende lief, etwas zu hören war und die Karte lesbar blieb.
+ * Eine Karte ohne Tondateien verbraucht so keine Tage.
+ */
+bool kb_karte_tag_zaehlt(const kb_karte_tag_t *t, const kb_abt_lauf_t *l);
