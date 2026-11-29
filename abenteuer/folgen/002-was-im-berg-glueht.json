@@ -8,7 +8,7 @@
       "text": [
         "Ritter Kunibert wachte auf, setzte sich hin und stieß sich den Kopf am schiefen Balken. Rums. Heute hatte er nicht daran gedacht.",
         "Er rieb sich die Stirn und griff zum Fensterbrett. Die Schuppe lag noch da. Aber sie schimmerte nicht mehr. Über Nacht war sie grau geworden und kalt wie ein Kieselstein.",
-        "„Seltsam“, murmelte Kunibert und drehte sie im Morgenlicht hin und her. Gestern war sie warm gewesen und rot wie Kupfer.",
+        "„Seltsam“, murmelte Kunibert und drehte sie im Morgenlicht hin und her. Gestern früh war sie noch heiß gewesen und rot wie Kupfer.",
         "Unten in der Gaststube schob ihm die Wirtin die Butter hin. „Der Köhler vom Hang war gestern Abend hier“, sagte sie. „Er hat in der Nacht ein Licht im Berg gesehen. Rot, sagt er. Wie Glut.“",
         "Kunibert kaute langsam. Ein rotes Licht im Berg. Eine Schuppe, die über Nacht grau wird. Und ein Eingang, den im Dorf niemand kennt. Drei Rätsel, und der Tag reichte nur für eins."
       ],
@@ -64,9 +64,9 @@
       "text": [
         "Ohne Licht ging Kunibert kein zweites Mal in diesen Berg. Er stieg hinunter ins Dorf, die kaputte Laterne unter dem Arm.",
         "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Der Schmied besah sich das Glas, brummte und setzte ein neues ein. Dann fiel sein Blick auf das graue Ding, das aus Kuniberts Tasche ragte. „Und was ist das da?“",
-        "Kunibert legte die Schuppe auf den Amboss. Der Schmied klopfte mit dem Hammer darauf, und ein Stückchen sprang vom Rand ab. „Spröde wie alter Schiefer“, sagte er. Dann hielt er sie mit der Zange in die Glut, bis sie rot schimmerte wie Kupfer, und schlug noch einmal zu. Der Hammer sprang zurück, und die Schuppe hatte nicht einmal einen Kratzer.",
+        "Kunibert legte die Schuppe auf den Amboss. Der Schmied klopfte mit dem Hammer darauf, und ein Stückchen sprang vom Rand ab. „Spröde wie eine Eierschale“, sagte er. Dann hielt er sie mit der Zange in die Glut, bis sie rot schimmerte wie Kupfer, und schlug noch einmal zu. Der Hammer sprang zurück, und die Schuppe hatte nicht einmal einen Kratzer.",
         "„Warm ist sie nicht kaputtzukriegen. Kalt zerbröselt sie“, sagte der Schmied. „Komm wieder, Ritter, wenn du mehr Zeit hast. Mit so etwas ließe sich einiges anfangen.“",
-        "Aber draußen wurde es schon dunkel. Auf dem Heimweg wurde die Schuppe in Kuniberts Tasche langsam wieder grau."
+        "Aber draußen wurde es schon dunkel. Der Schmied wickelte die heiße Schuppe in einen alten Lappen, und Kunibert steckte sie ein. Auf dem Heimweg wurde sie langsam wieder grau."
       ],
       "weiter": "abend"
     },
@@ -132,7 +132,7 @@
         "Der Drache schlief nicht. Er hob den Kopf, holte Luft und blies Feuer auf den Stein. Dazu brüllte er, dass die Höhle dröhnte. Zwölf lang. Der Stein glühte auf, fast weiß, und die Schuppen des Drachen glänzten rot wie Kupfer.",
         "Nur am Schwanz, der am weitesten vom Stein weg lag, waren sie grau und stumpf. Genau wie die Schuppe auf dem Fensterbrett.",
         "Dann legte der Drache den Kopf wieder ab. Dreißig lang. Kunibert hielt den Atem an. Deshalb also das Brüllen. Der Drache fütterte den Stein mit Feuer. Und der Stein hielt den Drachen warm.",
-        "Beim nächsten Brüllen brach über Kunibert ein Brocken von der Decke und polterte die Wand hinunter. Er blieb keine drei Schritte neben dem Drachen liegen. Der Drache sah nicht einmal hin. Solange er brüllt, dachte Kunibert, hört er nichts als sich selbst.",
+        "Beim nächsten Brüllen löste sich weit oben ein Brocken von der Decke. Der Brocken polterte die Wand hinunter und blieb gleich neben dem Drachen liegen. Der Drache sah nicht einmal hin. Solange er brüllt, dachte Kunibert, hört er nichts als sich selbst.",
         "Als es wieder still wurde, schlich er hinaus. Jetzt setzte er jeden Fuß so leise auf wie eine Katze."
       ],
       "weiter": "abend"
@@ -150,8 +150,9 @@
       "frage": "Was soll Kunibert tun?",
       "ohne_wahl": "schild",
       "wahl": {
-        "schild": { "sagt": "Dableiben und dem Köhler helfen, den Meiler zu retten.", "ziel": "koehler_helfen" },
-        "laterne": { "sagt": "Den Köhler bitten, ihm trotzdem schnell den Riss im Fels zu zeigen.", "ziel": "koehler_riss" }
+        "schwert": { "sagt": "Den Köhler bitten, ihm trotzdem schnell den Riss im Fels zu zeigen.", "ziel": "koehler_riss" },
+        "schild": { "sagt": "Dableiben und mit dem Köhler schaufeln, bis der Meiler gerettet ist.", "ziel": "koehler_helfen" },
+        "laterne": { "sagt": "Erst um den Meiler herumgehen und nachsehen, wo er Luft zieht.", "ziel": "koehler_luft" }
       }
     },
     "koehler_helfen": {
@@ -161,6 +162,17 @@
         "Als die Sonne schon schräg stand, war der Rauch wieder dünn und weiß. Der Köhler nickte. Das war bei ihm so viel wie ein langes Dankeschön.",
         "Dann holte er aus seiner Hütte ein Paar Handschuhe, dick und steif und schwarz vom Ruß. „Köhlerhandschuhe“, sagte er. „Damit hole ich glühende Scheite aus dem Meiler. Nimm sie. Wer zum Drachen will, fasst früher oder später etwas Heißes an.“",
         "Den Riss im Fels hatte Kunibert heute nicht gesehen. Aber er wusste, wo er war: oben bei den Dohlen. Und er hatte Handschuhe, die Glut aushalten."
+      ],
+      "weiter": "abend"
+    },
+    "koehler_luft": {
+      "merkt": "luft",
+      "text": [
+        "Kunibert griff nicht gleich zur Schaufel. Er ging einmal um den Meiler herum, ganz langsam, und der Köhler rief schon ungeduldig nach ihm.",
+        "Auf der Rückseite, dicht am Boden, war ein Loch in der Erde, nicht größer als eine Faust. Ein Dachs musste dort gegraben haben. Der Rauch davor zog nicht heraus. Er zog hinein.",
+        "„Hier!“, rief Kunibert. Der Köhler kam gelaufen, stopfte das Loch mit nasser Erde zu und trat sie fest. Es dauerte nicht lange, da wurde der Rauch wieder dünn und weiß.",
+        "Der Köhler wischte sich die Stirn. „Augen hast du, Ritter. Zu viel Luft, und der Meiler brennt mir durch. Gar keine Luft, und er geht aus. Das ist bei jedem Feuer so.“ Er sah zum Berg hinauf. „Bei jedem.“",
+        "Den Rest des Tages ließ der Köhler seinen Meiler nicht mehr aus den Augen, und Kunibert blieb bei ihm sitzen und ließ sich erzählen, wie man ein Feuer hütet. Den Riss im Fels sah er heute nicht. Aber den Satz mit der Luft nahm er mit nach Hause."
       ],
       "weiter": "abend"
     },
@@ -180,15 +192,15 @@
         "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Der Schmied stand am Amboss und schlug auf ein Hufeisen ein, dass die Funken flogen.",
         "Kunibert legte die graue Schuppe daneben. Der Schmied ließ den Hammer sinken und pfiff leise. „Eine Drachenschuppe. So eine hatte ich noch nie in der Zange.“",
         { "wenn": "mut", "text": "Er sah Kunibert an. „Dann stimmt es also, was der Kutscher überall erzählt. Dass du sie einfach aufgehoben hast.“" },
-        "Er klopfte mit dem Hammer auf die Schuppe. Ein Stückchen sprang vom Rand ab. „Spröde wie alter Schiefer“, sagte er enttäuscht.",
+        "Er klopfte mit dem Hammer auf die Schuppe. Ein Stückchen sprang vom Rand ab. „Spröde wie eine Eierschale“, sagte er enttäuscht.",
         "Dann schob er sie in die Glut. Erst geschah nichts. Dann begann die Schuppe zu schimmern, rot wie Kupfer. Er holte sie heraus und schlug wieder zu. Diesmal gab es nicht einmal einen Kratzer. Der Hammer sprang zurück, als hätte er auf ein Kissen aus Eisen geschlagen.",
         "„Warm ist sie nicht kaputtzukriegen“, sagte der Schmied. „Kalt zerbröselt sie. Wenn dein Drache am ganzen Leib so ist, dann möchte ich nicht in seiner Haut stecken, wenn ihm das Feuer ausgeht.“"
       ],
       "frage": "Was soll Kunibert tun?",
       "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Den Schmied bitten, die warme Schuppe auf den Schild zu nieten.", "ziel": "schmiede_schild" },
-        "schild": { "sagt": "Den Schmied bitten, etwas zu bauen, in dem die Schuppe warm bleibt.", "ziel": "schmiede_kasten" },
+        "schwert": { "sagt": "Den Schmied bitten, etwas zu bauen, in dem er die heiße Schuppe mitnehmen kann.", "ziel": "schmiede_kasten" },
+        "schild": { "sagt": "Den Schmied bitten, die warme Schuppe auf den Schild zu nieten.", "ziel": "schmiede_schild" },
         "laterne": { "sagt": "Mit dem Schmied ausprobieren, wie man die Schuppe wieder kalt bekommt.", "ziel": "schmiede_kalt" }
       }
     },
@@ -196,17 +208,17 @@
       "merkt": "schuppenschild",
       "text": [
         "Der Schmied arbeitete den ganzen Nachmittag. Er hielt die Schuppe in der Glut, bog sie, solange sie weich war, und nietete sie mitten auf Kuniberts Schild. Es stank nach verbranntem Horn, und Kunibert musste den Blasebalg treten, bis ihm die Beine brannten.",
-        "„So“, sagte der Schmied und hielt den Schild in die Esse. Die Flammen leckten daran und rutschten ab wie Wasser von einer Ente. „Dahinter kannst du dich ducken, wenn es heiß wird. Aber merk dir eins: Das gilt nur, solange die Schuppe selber warm ist. Kalt taugt sie nichts.“",
-        "Kunibert bezahlte und winkte ab, als der Schmied ihm Münzen zurückgeben wollte. Eine Schuppe fürs Fensterbrett hatte er nun nicht mehr. Dafür trug er sie jetzt am Arm."
+        "„So“, sagte der Schmied und hielt den Schild ins Feuer. Die Flammen leckten daran und rutschten ab wie Wasser von einer Ente. „Dahinter kannst du dich ducken, wenn es heiß wird. Aber merk dir eins: Das gilt nur, solange die Schuppe selber warm ist. Kalt taugt sie nichts.“",
+        "Kunibert legte ein paar Münzen mehr auf den Amboss, als der Schmied verlangt hatte. Eine Schuppe fürs Fensterbrett hatte er nun nicht mehr. Dafür trug er sie jetzt am Arm."
       ],
       "weiter": "abend"
     },
     "schmiede_kasten": {
       "merkt": "kasten",
       "text": [
-        "„Kann man sie warm halten?“, fragte Kunibert. „Auch über Nacht?“ Der Schmied rieb sich das Kinn. Dann suchte er Blech zusammen, und den ganzen Nachmittag wurde gehämmert und genietet. Kunibert trat den Blasebalg, bis ihm die Beine brannten.",
+        "„Kann man sie so heiß mitnehmen?“, fragte Kunibert. „Und über Nacht warm halten?“ Der Schmied rieb sich das Kinn. Dann suchte er Blech zusammen, und den ganzen Nachmittag wurde gehämmert und genietet. Kunibert trat den Blasebalg, bis ihm die Beine brannten.",
         "Am Ende stand ein eiserner Kasten auf dem Amboss, mit Deckel und Henkel, innen dick mit Lehm ausgestrichen. Der Schmied schaufelte Glut hinein, legte die Schuppe darauf und klappte den Deckel zu. „Ein Glutkasten“, sagte er. „Leg jeden Abend ein paar Kohlen nach, dann bleibt sie warm. Und am Henkel verbrennst du dir nicht die Finger.“",
-        "Kunibert bezahlte und winkte ab, als der Schmied ihm Münzen zurückgeben wollte. Der Kasten war schwer, und viel passte nicht hinein. Gerade so viel wie ein Laib Brot. Aber was drin war, das blieb heiß."
+        "Kunibert legte ein paar Münzen mehr auf den Amboss, als der Schmied verlangt hatte. Der Kasten war schwer, und viel passte nicht hinein. Gerade so viel wie ein Laib Brot. Aber was drin war, das blieb heiß."
       ],
       "weiter": "abend"
     },
@@ -226,7 +238,7 @@
       "text": [
         "Da fiel Kunibert das Fläschchen der alten Frau ein. Er holte es aus der Tasche. Es war eiskalt, so wie gestern. Er zog den Korken heraus, und es roch nach Pfefferminze und nach nassem Hund. Vorsichtig ließ er einen einzigen Tropfen auf die Schuppe fallen.",
         "Es knisterte. Von dem Tropfen aus lief etwas Weißes über die Schuppe, wie Eisblumen über ein Fenster. Einen Atemzug später war sie grau und kalt.",
-        "Der Schmied trat einen Schritt zurück. „Woher hast du das?“ „Von jemandem, der mir nicht gesagt hat, wofür es ist“, sagte Kunibert und drückte den Korken sehr fest wieder hinein. Viel war nicht in dem Fläschchen. Und geschenkt war es auch nicht."
+        "Der Schmied trat einen Schritt zurück. „Woher hast du das?“ „Von jemandem, der mir nicht gesagt hat, wofür es ist“, sagte Kunibert und drückte den Korken sehr fest wieder hinein. Viel war nicht in dem Fläschchen. Und geschenkt war es auch nicht. Die kalte Schuppe steckte er ein."
       ],
       "weiter": "abend"
     },
@@ -235,26 +247,28 @@
         "„Zäh“, sagte der Schmied. „Die gibt ihre Wärme nicht gern her. Um so etwas schnell kalt zu kriegen, bräuchtest du mehr als einen Trog voll Wasser. Einen ganzen Bach vielleicht. Oder etwas, das ich nicht kenne.“",
         { "wenn": "zuheiss", "text": "Etwas, das der Schmied nicht kennt. Kunibert dachte an das grüne Fläschchen auf dem Fensterbrett der alten Frau. Für etwas, das zu heiß ist, hatte sie gesagt." },
         { "wenn": { "nicht": "zuheiss" }, "text": "Etwas, das der Schmied nicht kennt. Kunibert dachte an die alte Frau im Wald und an ihren Topf. Wenn jemand so etwas kannte, dann sie." },
-        "Er steckte die Schuppe ein. Auf dem Heimweg wurde sie in seiner Tasche langsam wieder grau."
+        "Der Schmied wickelte die heiße Schuppe in einen alten Lappen, und Kunibert steckte sie ein. Auf dem Heimweg wurde sie langsam wieder grau."
       ],
       "weiter": "abend"
     },
     "abend": {
       "text": [
         "Am Abend saß Kunibert in der Gaststube, müde bis in die Zehen. Die Wirtin stellte ihm die Suppe hin, sah ihn einmal von oben bis unten an und fragte nichts.",
-        { "wenn": "gesehen", "text": "Sein Helmbusch roch immer noch angesengt. Der Drache hatte ihn gesehen. Daran musste er bei jedem Löffel denken." },
+        { "wenn": "gesehen", "text": "Sein Helmbusch roch immer noch angesengt. Der Drache hatte ihn gesehen. Aber hier in der Gaststube war die Suppe warm, die Wirtin summte leise vor sich hin, und bis zum Berg war es weit." },
         { "wenn": "handschuhe", "text": "Die Köhlerhandschuhe lagen neben dem Teller und machten einen schwarzen Fleck auf den Tisch." },
         { "wenn": "schuld", "text": "Die Suppe schmeckte ihm heute nicht recht. Er dachte an den eingefallenen Meiler und an den Köhler, der nichts gesagt hatte." },
         "Der Drache saß noch immer in seinem Berg. Aber Kunibert verstand ihn heute ein Stück besser als gestern.",
         { "wenn": "glutstein", "text": "Ein Stein, dachte er. Nicht größer als ein Laib Brot." },
         { "wenn": { "alle": ["gang", { "nicht": "glutstein" }] }, "text": "Zehn Schritte, dann links, dachte er. Und dahinter glüht etwas." },
-        { "wenn": "waerme", "text": "Er füttert den Stein mit Feuer, und der Stein hält ihn warm. Die zwei gehören zusammen." },
+        { "wenn": "waerme", "text": "Er füttert den Stein mit Feuer, und der Stein hält ihn warm, dachte Kunibert." },
         { "wenn": "taub", "text": "Und solange er brüllt, hört er nichts als sich selbst. Auch das würde Kunibert nicht vergessen." },
         { "wenn": { "alle": ["waerme", { "eins": ["kratzer", "loch"] }] }, "text": "Und jetzt verstand er auch, warum sich der Drache durch den engen Spalt zwängt, obwohl es ihm die Schuppen abschabt. Es ist sein kürzester Weg zurück zum Stein." },
-        { "wenn": "sproede", "text": "Warm nicht kaputtzukriegen, kalt wie alter Schiefer, dachte er. Das vergesse ich nicht." },
+        { "wenn": "sproede", "text": "Warm nicht kaputtzukriegen, kalt wie eine Eierschale, dachte er. Das vergesse ich nicht." },
         { "wenn": "feuer", "text": "Jedes Feuer will gefüttert und gehütet werden, hatte der Köhler gesagt. Seins auch." },
+        { "wenn": "luft", "text": "Und gar keine Luft, und es geht aus. Bei jedem Feuer." },
         { "wenn": "ausflug", "text": "Eine Runde über das Tal, und schon hat er es eilig, dachte er. Was einen Drachen so schnell nach Hause treibt, das wollte er noch herausfinden." },
-        { "wenn": { "nicht": { "eins": ["schuppenschild", "kasten"] } }, "text": "Oben im Dachzimmer sah er hinüber zum Fensterbrett. Da lag die Schuppe, grau und kalt." },
+        { "wenn": { "nicht": { "eins": ["sproede", "schuppenschild", "kasten"] } }, "text": "Oben im Dachzimmer sah er hinüber zum Fensterbrett. Da lag die Schuppe, grau und kalt." },
+        { "wenn": { "alle": ["sproede", { "nicht": { "eins": ["schuppenschild", "kasten"] } }] }, "text": "Oben im Dachzimmer legte er die Schuppe zurück aufs Fensterbrett. Sie war grau und kalt." },
         { "wenn": "schuppenschild", "text": "Oben im Dachzimmer lehnte er den Schild an die Wand. Die Schuppe darauf war kalt geworden, aber sie saß fest." },
         { "wenn": "kasten", "text": "Oben im Dachzimmer stellte er den Glutkasten aufs Fensterbrett und legte drei Kohlen nach. Durch den Spalt am Deckel schimmerte es rot." },
         "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein."

@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 29.11.2026, 13:40 (Folgen 001 und 002 im Chat neu gefasst). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 29.11.2026, 14:05 (Folgen 001 und 002 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -24,7 +24,7 @@ Dafür braucht Kunibert vier Dinge. Für jedes gibt es mehrere Wege.
 | --- | --- | --- |
 | **Wann** hinein | `gezaehlt` (zwölf laut, dreißig leise); `ausflug` (in der Dämmerung fliegt er eine kurze Runde); `taub` (solange er brüllt, hört er nichts) | Tag 1 am Berg (Schild); Tag 2 am Spalt nach dem Scheitern; Tag 2 auf dem Felsvorsprung (Laterne) |
 | **Wo** hinein und hinunter | `gang` (zehn Schritte, dann links); `abstieg` (Rampe aus Geröll); `seitengang` und `rauch` (ein zweites Loch); `kreide` (Rückweg auch ohne Licht) | Tag 1 am Berg; Tag 2 im Berg |
-| **Was** holen und warum | `glutstein`; `waerme` (Stein und Drache halten einander warm); `sproede` (kalt zerbröselt eine Schuppe); `feuer` | Tag 2 im Berg, durch den Riss beim Köhler, beim Schmied |
+| **Was** holen und warum | `glutstein`; `waerme` (Stein und Drache halten einander warm); `sproede` (kalt zerbröselt eine Schuppe); `feuer` und `luft` (jedes Feuer will gehütet werden und braucht Luft) | Tag 2 im Berg, durch den Riss beim Köhler, beim Schmied |
 | **Womit** tragen und schützen | `handschuhe`, `kasten` (Glutkasten), `schuppenschild`, `flasche` mit `trank` oder `zuheiss` | Tag 1 bei der alten Frau; Tag 2 beim Köhler oder beim Schmied |
 
 Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang), `schuld` (der Meiler des Köhlers ist eingefallen).
@@ -44,19 +44,20 @@ Jedes Wort, das eine Wahl bringt, soll an einem späteren Tag etwas ändern. Son
 | `gezaehlt` | Tag 2: nur damit kommt er in den Berg | Tag 5 und 6 |
 | `rauch` | Tag 2 am Spalt und beim Seitengang | Tag 3: zweiter Weg, wenn der Spalt versperrt ist |
 | `gang`, `glutstein`, `waerme`, `taub`, `sproede`, `feuer`, `ausflug`, `handschuhe`, `schuppenschild`, `kasten`, `gesehen`, `schuld` | Tag 2 Abend | Tage 3 bis 6 (Zeile oben und Tabelle der Tage) |
+| `luft` | Tag 2 Abend | Tag 5 und 6: Im geschlossenen Glutkasten glüht der Stein schwächer, und der Drache sieht sein Licht nicht mehr |
 | `abstieg`, `seitengang`, `wasser`, `trank` | noch nirgends | `abstieg`: Tag 6, ohne ihn braucht Kunibert ein Seil (Helfer). `seitengang`: Tag 3 und 6, Ausweg. `wasser`: Tag 6, der Bach unter der steinernen Brücke. `trank`: Tag 3 und 6 |
 
 Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 - **Der Satz der alten Frau** („Wo er es verliert, da tut es ihm weh“) hat zwei Bedeutungen. Die erste findet Kunibert an Tag 1: der enge Spalt. Die zweite kommt später: Der Drache verliert Schuppen dort, wo er kalt wird.
-- **Warum nicht einfach hineingehen, wenn er ausfliegt?** Tag 1 beginnt damit, dass der Drache nachts über das Dorf geflogen ist. Wer an Tag 2 bis zur Dämmerung wartet, sieht: Er fliegt nur eine kurze Runde und hat es eilig zurück. Das ist ein zweiter Weg für das Wann, mit eigener Gefahr.
+- **Warum nicht einfach hineingehen, wenn er ausfliegt?** Tag 1 beginnt damit, dass der Drache früh am Morgen über das Dorf geflogen ist. Wer an Tag 2 bis zur Dämmerung wartet, sieht: Er fliegt nur eine kurze Runde und hat es eilig zurück. Das ist ein zweiter Weg für das Wann, mit eigener Gefahr.
 
 ## Die Tage
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | Entwurf (PR #161, im Chat neu gefasst) |
-| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #162, im Chat neu gefasst) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | Entwurf (PR #170) |
+| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #170) |
 | 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht das Loch bei den zwei Kiefern (`rauch`, `seitengang`). Der Riss bei den Dohlen ist nur zum Hineinsehen, eine Hand passt kaum hinein | offen |
 | 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was. Wer beim Köhler in der `schuld` steht, muss sie erst wiedergutmachen | offen |
 | 5 | Die Probe: Kunibert übt den Weg mit einem heißen Stein aus dem Meiler. Was er noch nicht kann, merkt er hier | offen |
@@ -68,7 +69,7 @@ Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben
 
 ## Neufassung vom 29.11.2026 (Claude im Chat, vorläufig)
 
-Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Sie bleiben „Entwurf“: Ein unabhängiger Leser hat sie nicht gelesen, die Hörprobe steht aus. Was sich geändert hat und warum:
+Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Sie bleiben „Entwurf“: Die Hörprobe durch einen anderen Lauf steht aus. Ein Lektorat vor dem Merge hat es gegeben (ein zweiter Claude ohne Kenntnis der Absichten, alle Wege von Tag 2 und alle Zweige von Tag 1 im Wortlaut); seine neun Befunde und was daraus wurde, stehen in PR #170. Was sich geändert hat und warum:
 
 - **Der Anfang erklärt, worum es geht.** Tag 1 sagt jetzt, wer Kunibert ist, wo der Drache wohnt und dass es mit dem Schwert voran dreimal nicht geklappt hat. Darum heißt das Schwert in diesem Spiel „mutig voran“ und nie „zuschlagen“.
 - **Die Tasten werden einmal erklärt**, direkt vor der ersten Wahl.
@@ -79,6 +80,7 @@ Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen a
 - **Keine Taste ist einfach die bessere.** Ein Test prüft für Tag 2, dass kein Weg ein anderer Weg mit Zugabe ist.
 - **Das Brüllen hat einen Grund.** Zwölf lang bläst der Drache Feuer auf den Stein, dreißig lang ruht er. Wer zusieht, versteht das.
 - **Ansagen ohne „mutig“.** Die Ansage nennt nur die Tat.
+- **Aus dem Lektorat:** Der Drache fliegt an Tag 1 früh am Morgen, und die Schuppe ist auf der Brücke heiß und rot wie Kupfer, am Abend nur noch handwarm, am nächsten Morgen grau (vorher war sie nach einer Nacht auf der Brücke heiß und nach einer Nacht auf dem Fensterbrett kalt). Beim Köhler gelten alle drei Tasten; neu ist der Weg der Laterne (wo zieht der Meiler Luft, Wort `luft`), und den Köhler vom Meiler wegzuholen ist jetzt das Schwert. Beim Schmied baut der Schild den Schild und das Schwert den Glutkasten. Die Erklärung der Tasten sagt auch, was geschieht, wenn niemand drückt. Wer gesehen wurde, nimmt die Angst nicht mit an den Abendtisch.
 
 ## Vorrang
 
@@ -98,7 +100,7 @@ Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen a
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob sechs Tage die richtige Länge sind.
 - Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat jetzt rund 1000 Wörter je Weg (geschätzt sieben bis acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
-- Laut gelesen hat die neu gefassten Folgen noch kein Mensch, und kein unabhängiger Leser hat sie geprüft (Lektorat und Hörprobe stehen aus).
+- Laut gelesen hat die neu gefassten Folgen noch kein Mensch. Die Hörprobe steht aus. Das Lektorat war Claude, kein Mensch und kein Kind.
 
 ## Nächste Schritte
 

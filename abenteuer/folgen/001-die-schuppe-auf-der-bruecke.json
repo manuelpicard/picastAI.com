@@ -9,8 +9,8 @@
         "Ritter Kunibert wachte auf, weil es still war. Viel zu still. Kein Hahn krähte. Kein Eimer klapperte am Brunnen.",
         "Er lag im Dachzimmer des Gasthauses, unter dem schiefen Balken, an dem er sich fast jeden Morgen den Kopf stieß. Heute dachte er daran und duckte sich. Durch das kleine Fenster sah er die Dächer des Dorfes. Und weit dahinter den Berg.",
         "Oben am Berg war ein dunkler Fleck. Das war die Höhle. Und in der Höhle wohnte der Drache.",
-        "Dreimal war Kunibert schon hinaufgestiegen, mit dem Schwert voran. Dreimal war er mit angesengter Rüstung wieder heruntergekommen. Mit dem Schwert war diesem Drachen nicht beizukommen, so viel wusste er jetzt. Nur wie sonst, das wusste er noch nicht.",
-        "Unten in der Gaststube roch es nach Brot. Die Wirtin stellte ihm einen warmen Kanten hin. „Er ist heute Nacht über das Dorf geflogen“, sagte sie leise. „So tief wie noch nie. Alle haben sich versteckt. Und der Kutscher steht seit dem Morgen an der Brücke und kommt nicht hinüber.“",
+        "Dreimal war Kunibert schon hinaufgestiegen, mit dem Schwert voran. Dreimal war er mit angesengter Rüstung wieder heruntergekommen. Mit dem Schwert kam man gegen diesen Drachen nicht an, so viel wusste er jetzt. Nur wie sonst, das wusste er noch nicht.",
+        "Unten in der Gaststube roch es nach Brot. Die Wirtin stellte ihm einen warmen Kanten hin. „Er ist heute früh über das Dorf geflogen, kurz bevor es hell wurde“, sagte sie leise. „So tief wie noch nie. Alle haben sich versteckt. Und der Kutscher steht seit dem Morgen an der Brücke und kommt nicht hinüber.“",
         "Kunibert aß sein Brot auf, bezahlte und bedankte sich. Dann setzte er den Helm auf. „Ich sehe mal nach“, sagte er."
       ],
       "weiter": "bruecke"
@@ -18,11 +18,11 @@
     "bruecke": {
       "text": [
         "An der steinernen Brücke stand die Kutsche. Das Pferd hatte die Ohren angelegt und ging keinen Schritt weiter. Der Kutscher kratzte sich am Kopf.",
-        "„Da vorn liegt was“, sagte er. „Seit heute Nacht. Mein Brauner mag es nicht.“",
-        "Mitten auf der Brücke lag etwas Dunkles, so groß wie ein Teller. Es glänzte wie nasser Stein. Die Pflastersteine ringsum waren schwarz angesengt, und die Luft darüber flimmerte.",
+        "„Da vorn liegt was“, sagte er. „Seit dem Morgengrauen. Mein Brauner mag es nicht.“",
+        "Mitten auf der Brücke lag etwas, so groß wie ein Teller. Es schimmerte rot wie Kupfer. Die Pflastersteine ringsum waren schwarz angesengt, und die Luft darüber flimmerte.",
         "Kunibert schluckte. Das war eine Schuppe. Eine Schuppe vom Drachen.",
         "Jetzt darfst du mitentscheiden. Es gibt drei Tasten. Das Schwert heißt: mutig voran. Der Schild heißt: behutsam sein. Die Laterne heißt: genau hinsehen.",
-        "Drück eine Taste, dann hörst du, was Kunibert damit tun würde. Drück dieselbe Taste noch einmal, dann tut er es. Falsch ist keine. Aber jede führt woandershin."
+        "Drück eine Taste, dann hörst du, was Kunibert vorhat. Drück dieselbe Taste noch einmal, dann tut er es. Drückst du gar nichts, entscheidet Kunibert selbst. Falsch ist keine. Aber jede führt woandershin."
       ],
       "frage": "Was soll Kunibert tun?",
       "ohne_wahl": "schild",
@@ -57,7 +57,7 @@
       "text": [
         "„Erst das Pferd“, sagte Kunibert. Er nahm den Schild vom Rücken und hielt ihn so, dass der Braune die Schuppe nicht mehr sehen konnte.",
         "„Ganz ruhig“, murmelte er. „Ich sehe das Ding auch nicht gern.“ Das Pferd schnaubte. Dann setzte es einen Huf vor den anderen, dicht neben Kunibert, bis sie drüben waren.",
-        "Der Kutscher lachte vor Erleichterung. Kunibert ging noch einmal zurück, schob die Schuppe mit dem Schildrand in seinen Umhang und knotete ihn zu. Zum Ansehen war keine Zeit gewesen. Aber als er wiederkam, stupste ihn das Pferd mit der Nase an die Schulter."
+        "Der Kutscher lachte vor Erleichterung. Kunibert ging noch einmal zurück, schob die Schuppe mit dem Schildrand in seinen Umhang und knotete ihn zu. Zum Ansehen blieb keine Zeit. Dafür stupste ihn das Pferd mit der Nase an die Schulter."
       ],
       "weiter": "wald"
     },
@@ -73,7 +73,7 @@
     "wald": {
       "text": [
         "„Wohin, Ritter?“, fragte der Kutscher. „Zum Berg“, sagte Kunibert. „Wo eine Schuppe liegt, da liegen vielleicht noch mehr.“",
-        "Der Kutscher nahm ihn ein Stück mit. Die Kutsche holperte über das Pflaster, und Kuniberts Helm klapperte bei jedem Stein. Am Waldrand stieg er ab und legte dem Kutscher zwei Münzen auf den Bock, obwohl der abwinkte.",
+        "Der Kutscher nahm ihn ein Stück mit. Die Kutsche holperte über das Pflaster, und Kuniberts Helm klapperte bei jedem Stein. Am Waldrand stieg er ab und legte dem Kutscher zwei Münzen neben ihn auf den Sitz, obwohl der abwinkte.",
         "Der Weg zum Berg führte durch den Wald. Dort war es schattig und kühl. Zwischen den Bäumen stand das Haus der alten Frau. Sie saß davor, rührte in ihrem Topf und sah nicht einmal auf.",
         "„Du trägst etwas Warmes im Umhang“, sagte sie. „Was der Drache verliert, das vermisst er nicht. Aber wo er es verliert, da tut es ihm weh.“",
         "Kunibert verstand kein Wort. Das ging den meisten so, die mit der alten Frau redeten.",
@@ -140,7 +140,7 @@
         "Er folgte ihnen, über Geröll und an dornigen Büschen vorbei, bis er vor einem Spalt im Fels stand. Für einen Ritter war er breit wie ein Scheunentor. Für einen Drachen war er eng. Die Ränder waren blank gescheuert, und warme Luft kam heraus.",
         "Ein zweiter Eingang. Den kannte im Dorf niemand.",
         {
-          "wenn": "kratzer",
+          "wenn": { "alle": ["kratzer", { "nicht": "loch" }] },
           "text": "Jetzt wusste Kunibert auch, woher die Kratzer kamen. Hier zwängte sich der Drache hindurch, und der Fels schabte ihm die Schuppen vom Leib."
         },
         {
@@ -205,8 +205,8 @@
           "wenn": "mut",
           "text": "„Na, Ritter, noch mehr Schuppen gesammelt?“, rief der Kutscher und lachte. Die Geschichte von der Brücke würde er heute noch dreimal erzählen."
         },
-        "Der Kutscher nahm ihn mit zurück ins Dorf. In der Gaststube roch es nach Suppe. Die Wirtin stellte ihm einen vollen Teller hin und fragte nichts.",
-        "Oben im Dachzimmer legte Kunibert die Schuppe aufs Fensterbrett. Im letzten Licht schimmerte sie rot wie Kupfer, und warm war sie auch noch.",
+        "Der Kutscher hatte auf ihn gewartet und nahm ihn mit zurück ins Dorf. In der Gaststube roch es nach Suppe. Die Wirtin stellte ihm einen vollen Teller hin und fragte nichts.",
+        "Oben im Dachzimmer legte Kunibert die Schuppe aufs Fensterbrett. Im letzten Licht schimmerte sie nur noch matt, und sie war kaum mehr als handwarm.",
         {
           "wenn": "flasche",
           "text": "Das Fläschchen ließ er in der Tasche. Es war immer noch eiskalt."

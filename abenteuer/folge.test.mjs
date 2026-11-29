@@ -140,7 +140,10 @@ test("Tag 2: das Fläschchen von Tag 1 zeigt beim Schmied, was es kann", () => {
 test("Tag 2: beim Köhler kostet der schnelle Blick den Meiler", () => {
   const helfen = spiele(tag2(), ["schild", "schild"], []);
   assert.deepEqual([...helfen.heute].sort(), ["feuer", "handschuhe"]);
-  const riss = spiele(tag2(), ["schild", "laterne"], []);
+  const luft = spiele(tag2(), ["schild", "laterne"], []);
+  assert.deepEqual([...luft.heute].sort(), ["feuer", "luft"]);
+  assert.deepEqual(Object.keys(tag2().knoten.koehler.wahl).sort(), [...TASTEN].sort(), "beim Köhler gelten alle drei Tasten");
+  const riss = spiele(tag2(), ["schild", "schwert"], []);
   assert.deepEqual([...riss.heute].sort(), ["feuer", "glutstein", "schuld"]);
   assert.match(absaetze(tag2().knoten.abend, wissen(riss)).join(" "), /eingefallenen Meiler/);
 });
@@ -160,14 +163,14 @@ test("Tag 2: kein Weg bringt alles, jeder Weg bringt etwas", () => {
       if (a !== b) assert.ok(!a.heute.every((x) => b.heute.includes(x)), `${a.tasten.join()} steckt ganz in ${b.tasten.join()}`);
     }
   }
-  assert.equal(wege(tag2(), []).length, 8);
-  assert.equal(wege(tag2(), TAG1_ALLES).length, 8);
+  assert.equal(wege(tag2(), []).length, 9);
+  assert.equal(wege(tag2(), TAG1_ALLES).length, 9);
 });
 
 test("der Abend von Tag 2 hat genau einen Platz für die Schuppe: Fensterbrett, Schild oder Glutkasten", () => {
   for (const vorher of [[], TAG1_ALLES]) for (const w of wege(tag2(), vorher)) {
     const abend = absaetze(tag2().knoten.abend, new Set([...vorher, ...w.heute])).join(" ");
-    const plaetze = [/Da lag die Schuppe, grau und kalt/, /lehnte er den Schild/, /stellte er den Glutkasten/].filter((m) => m.test(abend));
+    const plaetze = [/Da lag die Schuppe, grau und kalt/, /legte er die Schuppe zurück aufs Fensterbrett/, /lehnte er den Schild/, /stellte er den Glutkasten/].filter((m) => m.test(abend));
     assert.equal(plaetze.length, 1, w.tasten.join());
   }
 });
@@ -311,4 +314,14 @@ test("die Probe-Seite enthält Staffel und Folgen und keine offene Marke", async
   assert.equal(fuerScript("</script>"), '"\\u003c/script>"');
   assert.throws(() => baueProbe({ vorlage: "ohne Marken", staffel: ladeStaffel(), folgen: folgen(), fassung: "x" }), /genau einmal/);
   assert.throws(() => baueProbe({ vorlage, staffel: { ...ladeStaffel(), folgen: ["999-fehlt"] }, folgen: folgen(), fassung: "x" }), /Prüfung/);
+});
+
+test("Lektorat vom 29.11.2026: die Schuppe ist nie zugleich in der Tasche und auf dem Fensterbrett", () => {
+  for (const vorher of [[], TAG1_ALLES]) for (const w of wege(tag2(), vorher)) {
+    const abend = absaetze(tag2().knoten.abend, new Set([...vorher, ...w.heute])).join(" ");
+    const beimSchmied = w.heute.includes("sproede") && !w.heute.includes("schuppenschild") && !w.heute.includes("kasten");
+    assert.equal(/legte er die Schuppe zurück/.test(abend), beimSchmied, w.tasten.join());
+  }
+  assert.ok(Object.values(tag2().knoten.schmiede.wahl).every((o) => typeof o.sagt === "string"));
+  assert.equal(tag2().knoten.schmiede.wahl.schild.ziel, "schmiede_schild", "der Schild baut den Schild");
 });
