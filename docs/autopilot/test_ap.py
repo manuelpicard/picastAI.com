@@ -438,6 +438,17 @@ class FolgenTest(unittest.TestCase):
         self.assertIn("Nächste Station: Tag 2", zeile)
         self.assertIn("nicht gefunden", ap.folgen_zeile("kein Plan"))
 
+    def test_werkstatt_ruht(self):
+        self.assertEqual(ap.lies_werkstatt(self.PLAN), (False, ""))
+        self.assertEqual(ap.lies_werkstatt(self.PLAN + "\n**Werkstatt:** offen\n"), (False, ""))
+        ruht = self.PLAN + "\n**Werkstatt:** ruht (seit 29.11.2026: Neufassung noch nicht im Repo.)\n"
+        self.assertEqual(ap.lies_werkstatt(ruht), (True, "seit 29.11.2026: Neufassung noch nicht im Repo."))
+        self.assertEqual(ap.lies_werkstatt("Werkstatt: ruht"), (True, ""))
+        zeile = ap.folgen_zeile(ruht)
+        self.assertIn("WERKSTATT RUHT (seit 29.11.2026", zeile)
+        self.assertNotIn("Nächste Station", zeile)
+        self.assertIn("Nächste Station", ap.folgen_zeile(self.PLAN))
+
     def test_plan_im_repo_ist_lesbar(self):
         tage = ap.lies_tage(ap.STAFFEL_PLAN.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(tage), 2)

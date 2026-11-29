@@ -335,6 +335,17 @@ def lies_tage(text: str) -> list[tuple[int, str, str]]:
     return [(int(m.group(1)), m.group(2), m.group(3)) for m in TAG_ZEILE_RE.finditer(text)]
 
 
+WERKSTATT_RE = re.compile(r"^[ \t>*_-]*Werkstatt:[ \t*_]*(offen|ruht)\b[ \t]*(?:\((.*)\))?", re.IGNORECASE | re.MULTILINE)
+
+
+def lies_werkstatt(text: str) -> tuple[bool, str]:
+    """(ruht, Grund). Ruht die Werkstatt, arbeitet der Betreiber oder Claude im Chat selbst an den Folgen."""
+    treffer = WERKSTATT_RE.search(text)
+    if not treffer or treffer.group(1).lower() != "ruht":
+        return False, ""
+    return True, (treffer.group(2) or "").strip()
+
+
 def naechste_station(tage: list[tuple[int, str, str]]) -> str:
     """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben."""
     for tag, _, stand in tage:
@@ -351,6 +362,10 @@ def folgen_zeile(text: str) -> str:
     if not tage:
         return "Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-1.md lesen)."
     stand = " · ".join(f"Tag {tag} {kurz(s, 28)}" for tag, _, s in tage)
+    ruht, grund = lies_werkstatt(text)
+    if ruht:
+        return (f"Folgen (Staffel 1): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine Station, "
+                "kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
     return f"Folgen (Staffel 1): {stand}. Nächste Station: {naechste_station(tage)}."
 
 

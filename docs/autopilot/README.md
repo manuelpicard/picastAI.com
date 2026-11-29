@@ -31,6 +31,8 @@ Wort des Betreibers (29.11.2026, 13:01): „Das Wichtigste ist die Qualität der
 
 Der Stand jeder Folge steht in [`../Abenteuer-Staffel-1.md`](../Abenteuer-Staffel-1.md), Tabelle „Die Tage“. Der nächste Tag beginnt erst, wenn alle Tage davor überarbeitet sind. Freigeben kann nur der Betreiber; kein Lauf setzt `"freigabe": "freigegeben"`. Sagt der Betreiber im Chat etwas zu einer Folge, legt Claude im Chat einen Punkt „Rückmeldung des Betreibers: …“ an; er geht allem vor. Die Hörer der Hörprobe sind Claude, keine Kinder.
 
+Arbeitet der Betreiber oder Claude im Chat selbst an den Folgen, steht im Plan der Staffel „Werkstatt: ruht (Grund)“. Dann macht kein Lauf eine Station und kein Lauf ändert eine Folge; `ap.py lage` zeigt es. Auf „offen“ stellt nur Claude im Chat (zum Beispiel beim Abgleich vor „Autopilot an“).
+
 ## Wie eine Woche läuft
 
 Das Wochenlimit reicht nur für einen Teil der Woche (Schätzung nach der Woche ab 20.11.2026, vor dem Wechsel zum Max-Tarif am 22.11.2026: rund 6 bis 7 Stunden Arbeit mit Opus; für den Max-Tarif gibt es noch keine Messung, das Nachstellen im [Fahrplan](fahrplan.md) gleicht es aus). Ohne Bremse war es nach 1,6 Tagen aufgebraucht; danach brach jeder Lauf ab, auch die anderen geplanten Aufgaben des Betreibers. Deshalb gibt es zwei Phasen:
