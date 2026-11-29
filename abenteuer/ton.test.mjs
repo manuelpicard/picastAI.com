@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetze, absaetzeMitTon, teile, reden, beginne, schritt, wissen, wege, ERZAEHLER } from "./folge.mjs";
-import { alleTeile, tonName, abspieler, sprecher, geraeusch, spielBefehl, stimmeKennung, ladeStimmen, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
+import { alleTeile, tonName, abspieler, sprecher, geraeusch, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 import { vertone } from "./vertonen.mjs";
 
 const staffel = ladeStaffel();
@@ -156,9 +156,42 @@ test("spielBefehl: unter Windows steht der Pfad nie im Befehlstext", () => {
   assert.deepEqual(spielBefehl("/tmp/a.wav", "darwin"), ["afplay", ["/tmp/a.wav"]]);
 });
 
-test("stimmen.json nennt jede Figur der Staffel und den Erzähler", () => {
-  assert.deepEqual(Object.keys(ladeStimmen()).sort(), [ERZAEHLER, ...Object.keys(staffel.figuren)].sort());
+test("eine Stimme, die sich verstellt: stimmen.json nennt je Figur Höhe und Tempo in engen Grenzen", () => {
+  const figuren = [ERZAEHLER, ...Object.keys(staffel.figuren)];
+  const stimmen = ladeStimmen();
+  assert.deepEqual(pruefeStimmen(stimmen, figuren), []);
+  assert.deepEqual(stimmen[ERZAEHLER], { hoehe: 1, tempo: 1 }, "der Erzähler spricht unverstellt");
+  assert.equal(new Set(figuren.map((f) => `${stimmen[f].hoehe}/${stimmen[f].tempo}`)).size, figuren.length, "jede Figur klingt anders");
+  assert.match(pruefeStimmen({ ...stimmen, schmied: { hoehe: 0.5, tempo: 1 } }, figuren).join(), /„schmied“ braucht hoehe/);
+  assert.match(pruefeStimmen({ ...stimmen, riese: { hoehe: 1, tempo: 1 } }, figuren).join(), /„riese“ ist keine Figur/);
+  assert.match(pruefeStimmen({}, [ERZAEHLER]).join(), /„erzaehler“ braucht/);
   assert.equal(reden("„A“ und „B“").length, 2);
+});
+
+test("verstellung: tiefer heißt langsamer erzeugen und in höherer Rate, am Ende stimmt das Tempo wieder", () => {
+  const pocket = { voice: "stuart_bell", tempo: 0.92, pauseMs: 450 };
+  assert.deepEqual(verstellung(pocket, { hoehe: 1, tempo: 1 }), { tempo: 0.92, rate: 24000 });
+  const tief = verstellung(pocket, { hoehe: 0.8, tempo: 1 });
+  assert.equal(tief.rate, 30000);
+  // Abgespielt mit 24 000 Hz läuft die Datei um 24000/30000 langsamer: Erzeugt wird darum entsprechend schneller.
+  assert.ok(Math.abs(tief.tempo * (ZIEL_RATE / tief.rate) - 0.92) < 1e-9);
+  const hoch = verstellung(pocket, { hoehe: 1.25, tempo: 0.9 });
+  assert.ok(Math.abs(hoch.tempo * (ZIEL_RATE / hoch.rate) - 0.92 * 0.9) < 1e-3);
+  assert.equal(stimmeKennung(pocket), "stuart_bell-0.92-450");
+  assert.equal(stimmeKennung(pocket, { hoehe: 1, tempo: 1 }), "stuart_bell-0.92-450");
+  assert.equal(stimmeKennung(pocket, { hoehe: 0.84, tempo: 0.98 }), "stuart_bell-0.92-450-h0.84-t0.98");
+});
+
+test("alsZielRate trägt 24 000 Hz in den Kopf ein und lässt die Töne unverändert", () => {
+  const wav = Buffer.alloc(44 + 8);
+  wav.write("RIFF", 0); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(30000, 24); wav.writeUInt32LE(60000, 28); wav.write("data", 36); wav.writeUInt32LE(8, 40);
+  wav.writeInt16LE(1234, 44);
+  const aus = alsZielRate(wav);
+  assert.equal(aus.readUInt32LE(24), 24000);
+  assert.equal(aus.readUInt32LE(28), 48000);
+  assert.equal(aus.readInt16LE(44), 1234);
+  assert.equal(wav.readUInt32LE(24), 30000, "die Eingabe bleibt, wie sie war");
+  assert.throws(() => alsZielRate(Buffer.from("kein wav")), /WAV-Kopf/);
 });
 
 test("spielen.mjs --ton ohne Tondateien bleibt beim Text, zeigt die Klänge und geht bis zum Abend", () => {
