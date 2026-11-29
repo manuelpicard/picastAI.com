@@ -12,7 +12,7 @@ Ein gutes, hilfreiches Spielzeug für Jungen, ohne Altersgrenze. Besonders für 
 
 **Kein Alterslimit (Wort des Betreibers, 29.11.2026, 13:00):** Kunibert hat keine Altersgrenze, weder nach oben noch nach unten. Auslegung (Claude, vorläufig): In Beschreibung und Werbung steht keine Altersspanne. Die Folgen sind so geschrieben, dass ein Junge von etwa sechs Jahren sie allein hören kann (keine ausgemalte Gewalt, kein Schreck am Ende, wie im Kanon), und so klug, dass Ältere nicht unterfordert sind. Warnhinweise, die das Recht für Spielzeug verlangt (zum Beispiel für Kinder unter drei Jahren), bleiben davon unberührt; ob und welche nötig sind, ist offen (Punkt N1129-1150-f, keine Rechtsberatung).
 
-**Zuerst die Qualität (Wort des Betreibers, 29.11.2026, 12:48):** Das Produkt wird so gut gemacht, wie es geht. Gespräche mit Trägern kommen danach, mit einem Prototyp in der Hand.
+**Zuerst die Qualität (Wort des Betreibers, 29.11.2026, 12:48 und 13:01):** Das Produkt wird so gut gemacht, wie es geht. Das Wichtigste ist die Qualität der Abenteuer: Die Folgen und ihr Feinschliff gehen vor Technik und Hardware. Gespräche mit Trägern kommen danach, mit einem Prototyp in der Hand.
 
 ## Zwei Stufen
 
