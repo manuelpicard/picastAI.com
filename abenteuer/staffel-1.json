@@ -1,0 +1,23 @@
+{
+  "id": "staffel-1",
+  "titel": "Der Drache am Berg",
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht"],
+  "wissen": {
+    "mut": "Kunibert hat die Schuppe selbst von der Brücke geholt.",
+    "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
+    "kratzer": "Die Schuppe hat lange Kratzer, wie von etwas Engem.",
+    "flasche": "Kunibert hat das grüne Fläschchen der alten Frau.",
+    "kreide": "Der zweite Eingang ist mit einem Kreidekreuz markiert.",
+    "gezaehlt": "Der Drache brüllt bis zwölf und ist dann still bis dreißig.",
+    "rauch": "Zwischen zwei krummen Kiefern zieht Luft aus dem Berg.",
+    "gang": "Zehn Schritte geradeaus, dann links: So kommt man zum Felsvorsprung über der Höhle.",
+    "glutstein": "Im Berg glüht ein Stein, so groß wie ein Laib Brot. Der Drache hütet ihn.",
+    "waerme": "Warm ist eine Drachenschuppe nicht kaputtzukriegen. Kalt ist sie grau und spröde.",
+    "gesehen": "Der Drache weiß, dass jemand den zweiten Eingang kennt.",
+    "feuer": "Der Köhler sagt: Jedes Feuer will gehütet werden.",
+    "handschuhe": "Kunibert hat Köhlerhandschuhe, die Glut aushalten.",
+    "schuppenschild": "Auf Kuniberts Schild sitzt eine Drachenschuppe. Warm hält sie Feuer ab.",
+    "wasser": "Wasser allein kühlt eine warme Schuppe nicht schnell.",
+    "trank": "Ein Tropfen aus dem grünen Fläschchen macht eine Schuppe sofort kalt."
+  }
+}

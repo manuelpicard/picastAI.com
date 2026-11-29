@@ -21,10 +21,23 @@
         "Kunibert schluckte. Das war eine Schuppe. Eine Schuppe vom Drachen."
       ],
       "frage": "Was soll Kunibert tun?",
+      "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Mutig hingehen und die Schuppe aufheben.", "ziel": "bruecke_schwert", "merkt": "mut" },
-        "schild": { "sagt": "Erst das Pferd beruhigen und hinter dem Schild vorbeiführen.", "ziel": "bruecke_schild", "merkt": "pferd" },
-        "laterne": { "sagt": "Sich hinknien und die Schuppe ganz genau ansehen.", "ziel": "bruecke_laterne", "merkt": "kratzer" }
+        "schwert": {
+          "sagt": "Mutig hingehen und die Schuppe aufheben.",
+          "ziel": "bruecke_schwert",
+          "merkt": "mut"
+        },
+        "schild": {
+          "sagt": "Erst das Pferd beruhigen und hinter dem Schild vorbeiführen.",
+          "ziel": "bruecke_schild",
+          "merkt": "pferd"
+        },
+        "laterne": {
+          "sagt": "Sich hinknien und die Schuppe ganz genau ansehen.",
+          "ziel": "bruecke_laterne",
+          "merkt": "kratzer"
+        }
       }
     },
     "bruecke_schwert": {
@@ -59,10 +72,21 @@
         "Dann hielt sie ihm ein kleines Fläschchen hin. Darin schwappte etwas Grünes."
       ],
       "frage": "Was soll Kunibert tun?",
+      "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Das Fläschchen mutig annehmen und einstecken.", "ziel": "wald_schwert", "merkt": "flasche" },
-        "schild": { "sagt": "Höflich danken und das Fläschchen stehen lassen.", "ziel": "wald_schild" },
-        "laterne": { "sagt": "Nachfragen, was sie mit ihrem Satz meint.", "ziel": "wald_laterne" }
+        "schwert": {
+          "sagt": "Das Fläschchen mutig annehmen und einstecken.",
+          "ziel": "wald_schwert",
+          "merkt": "flasche"
+        },
+        "schild": {
+          "sagt": "Höflich danken und das Fläschchen stehen lassen.",
+          "ziel": "wald_schild"
+        },
+        "laterne": {
+          "sagt": "Nachfragen, was sie mit ihrem Satz meint.",
+          "ziel": "wald_laterne"
+        }
       }
     },
     "wald_schwert": {
@@ -97,10 +121,23 @@
         "Tief im Berg brüllte der Drache. Der Boden zitterte, und kleine Steine rollten den Hang hinunter. Kuniberts Herz klopfte bis in den Helm."
       ],
       "frage": "Was soll Kunibert tun?",
+      "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Mutig ein paar Schritte näher schleichen und den Spalt mit Kreide markieren.", "ziel": "berg_schwert", "merkt": "kreide" },
-        "schild": { "sagt": "Hinter dem großen Felsen bleiben und zählen, wie lange der Drache brüllt.", "ziel": "berg_schild", "merkt": "gezaehlt" },
-        "laterne": { "sagt": "Beobachten, wohin der Rauch aus dem Spalt zieht.", "ziel": "berg_laterne", "merkt": "rauch" }
+        "schwert": {
+          "sagt": "Mutig ein paar Schritte näher schleichen und den Spalt mit Kreide markieren.",
+          "ziel": "berg_schwert",
+          "merkt": "kreide"
+        },
+        "schild": {
+          "sagt": "Hinter dem großen Felsen bleiben und zählen, wie lange der Drache brüllt.",
+          "ziel": "berg_schild",
+          "merkt": "gezaehlt"
+        },
+        "laterne": {
+          "sagt": "Beobachten, wohin der Rauch aus dem Spalt zieht.",
+          "ziel": "berg_laterne",
+          "merkt": "rauch"
+        }
       }
     },
     "berg_schwert": {
@@ -130,15 +167,36 @@
     "abend": {
       "text": [
         "Als die Sonne tief stand, war Kunibert wieder unten an der steinernen Brücke. Der Drache war noch immer in seinem Berg. Aber Kunibert wusste jetzt etwas, das gestern noch niemand gewusst hatte: Die Höhle hat einen zweiten Eingang.",
-        { "wenn": "kratzer", "text": "Jetzt verstand er auch die Kratzer auf der Schuppe. Der Drache passte dort kaum hindurch." },
-        { "wenn": "pferd", "text": "Der Braune vom Kutscher erkannte ihn schon von Weitem und wieherte." },
-        { "wenn": "mut", "text": "„Na, mutiger Ritter“, rief der Kutscher und lachte. Kunibert wurde ein bisschen rot unter dem Helm." },
+        {
+          "wenn": "kratzer",
+          "text": "Jetzt verstand er auch die Kratzer auf der Schuppe. Der Drache passte dort kaum hindurch."
+        },
+        {
+          "wenn": "pferd",
+          "text": "Der Braune vom Kutscher erkannte ihn schon von Weitem und wieherte."
+        },
+        {
+          "wenn": "mut",
+          "text": "„Na, mutiger Ritter“, rief der Kutscher und lachte. Kunibert wurde ein bisschen rot unter dem Helm."
+        },
         "Der Kutscher nahm ihn mit zurück ins Dorf. In der Gaststube roch es nach Suppe. Die Wirtin stellte ihm einen vollen Teller hin und fragte nichts.",
         "Oben im Dachzimmer legte Kunibert die Schuppe aufs Fensterbrett. Im letzten Licht schimmerte sie ein wenig.",
-        { "wenn": "flasche", "text": "Das Fläschchen stellte er daneben. Es roch immer noch nach nassem Hund." },
-        { "wenn": "kreide", "text": "Morgen würde er das Kreidekreuz wiederfinden." },
-        { "wenn": "gezaehlt", "text": "Zwölf und dreißig, dachte er. Zwölf und dreißig." },
-        { "wenn": "rauch", "text": "Zwei krumme Kiefern, dachte er. Die vergesse ich nicht." },
+        {
+          "wenn": "flasche",
+          "text": "Das Fläschchen stellte er daneben. Es roch immer noch nach nassem Hund."
+        },
+        {
+          "wenn": "kreide",
+          "text": "Morgen würde er das Kreidekreuz wiederfinden."
+        },
+        {
+          "wenn": "gezaehlt",
+          "text": "Zwölf und dreißig, dachte er. Zwölf und dreißig."
+        },
+        {
+          "wenn": "rauch",
+          "text": "Zwei krumme Kiefern, dachte er. Die vergesse ich nicht."
+        },
         "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein."
       ],
       "ende": true

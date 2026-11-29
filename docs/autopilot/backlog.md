@@ -1358,15 +1358,17 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: `abenteuer/vertonen.mjs` erzeugt mit Pocket TTS (läuft auf dem Rechner des Betreibers; den Aufruf zeigt `server-api/pocket-speech.ts`) je Knoten und je bedingtem Absatz eine WAV-Datei, dazu die festen Sätze (Frage, was jede Taste hier bedeutet, „Jetzt entscheidet, wer … trägt“). `abenteuer/spielen.mjs --ton` spielt sie in der richtigen Reihenfolge und wartet an einer Wahl auf 1, 2 oder 3. Ohne Tondateien bleibt es beim Text.
 - Fertig, wenn: gemergt; Test mit einer Attrappe statt Pocket TTS (Dateinamen, Reihenfolge, bedingte Absätze); Anleitung in `abenteuer/README.md` für PowerShell in zwei Zeilen; Tondateien stehen in `.gitignore` und nie im Repo; im Bericht steht, dass der Ton auf keinem Rechner des Betreibers gelaufen ist.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig): Prio 1, weil der Betreiber die Folge hören will, bevor mehr entsteht.
+- Dazu (29.11.2026, 12:20, Chat): Der Abspieler mit Ton wartet an einer Wahl eine feste Zeit (Vorschlag 20 Sekunden), fragt einmal nach und nimmt dann `ohne_wahl`. Jede Taste bekommt einen eigenen kurzen Klang. Der Stand über Tage (`abenteuer/stand.json`) gilt auch mit Ton.
 
 ### N1129-1150-b · Folgen 002 bis 004 als Entwurf (Kinder)
-- Rolle: Bauen · Prio: 1 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/Kunibert-Kanon.md`
+- Rolle: Bauen · Prio: 1 · Status: offen (Teil 1 von 5 erledigt, PR #162) · Bezug: Richtung C, Stufe 1; `docs/Kunibert-Kanon.md`
 - Ziel: Drei weitere Folgen im Format von `abenteuer/folgen/001-die-schuppe-auf-der-bruecke.json`. Jede Folge ist ein Tag und knüpft lose an den Tag davor an (zweiter Eingang der Höhle; je nach Weg Kreidekreuz, Pausen des Drachen oder die zwei Kiefern, aber so, dass die Folge auch ohne dieses Wissen stimmt). Drei Stellen zum Mitentscheiden, jede mit allen drei Tasten, keine Taste ist falsch. Schwert heißt mutig vorangehen, nie zuschlagen. Der Drache wird nicht besiegt und nicht freundlich.
 - Fertig, wenn: je Folge ein eigener PR mit „(ändert, was Kinder hören)“; `node abenteuer/pruefen.mjs` und die Tests grün; `"freigabe": "entwurf"`; im Bericht je Folge zwei Sätze zum Inhalt, damit der Betreiber sie einordnen kann.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
+- Dazu (29.11.2026, 12:20, Chat): Folge 002 ist mit PR #162 da. Wort des Betreibers (29.11.2026, 12:04): Den Drachen zu besiegen soll eine echte Herausforderung sein. Es fehlen die Tage 3 bis 6 nach `docs/Abenteuer-Staffel-1.md` (dort auch die Regeln für neue Folgen: verschiedene Orte, ein Rückschlag, `ohne_wahl`, ein Satz je neuem Wort). Der letzte Tag ist der Versuch am Berg; er kann scheitern.
 
 ### N1129-1150-c · Was das Gerät sich über Folgen hinweg merkt
-- Rolle: Bauen · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
+- Rolle: Bauen · Prio: 2 · Status: erledigt (PR #162, 29.11.2026) · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
 - Ziel: Heute gilt `merkt` nur bis zum Ende einer Folge. Festlegen und bauen: welche Wörter über Folgen hinweg bleiben (zum Beispiel gefundene Dinge), die Reihenfolge der Folgen, eine kleine Stand-Datei und „von vorn anfangen“. Der Stand enthält nie etwas über das Kind, nur über die Geschichte.
 - Fertig, wenn: gemergt; Format in `abenteuer/README.md`; Tests in `abenteuer/folge.test.mjs`; jede Folge stimmt auch mit leerem Stand.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
@@ -1380,6 +1382,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1129-1150-e · Firmware Stufe 1: Folge von der Speicherkarte spielen, drei Wahltasten, Stand merken
 - Rolle: Bauen · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; B5 (hier zusammengelegt) · Nach N1129-1150-a, N1129-1150-d
 - Ziel: Die Firmware (`firmware/esp32-s3/`) bekommt eine Betriebsart ohne WLAN und ohne Mikrofon: Folge und Tondateien von der Speicherkarte lesen, an einer Wahl auf eine der drei Tasten warten, den Stand merken. Die Ablauf-Logik als reines C mit Tests auf dem Rechner (wie `test/test_logic.c`). Ein Skript macht aus der JSON-Folge eine Datei, die die Firmware leicht liest.
+- Dazu (29.11.2026, 12:20, Chat): Die Tasten leuchten nur, wenn eine Wahl ansteht. Die C-Logik kennt auch `weiche`, `ohne_wahl`, Bedingungen und den Stand über Tage.
 - Fertig, wenn: Rechner-Tests und CI-Build grün; dieselbe Folge führt in `abenteuer/folge.mjs` und in der C-Logik bei gleichen Tasten zu denselben Knoten (Test); `firmware/esp32-s3/README.md` angepasst. Auf keinem Gerät gelaufen: so im Bericht nennen.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
@@ -1392,6 +1395,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1129-1150-g · Karte der Welt und Rollenkarten als Druckvorlage
 - Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/Kunibert-Kanon.md`, Abschnitt 4
 - Ziel: Eine Karte (SVG, druckbar auf A3 und A4) mit den Orten aus dem Kanon (Dorf mit Gasthaus, steinerne Brücke, Wald mit dem Haus der alten Frau, Berg mit Höhle) und drei Rollenkarten (Schwert, Schild, Laterne) mit je einem Satz. Nichts festlegen, was der Kanon offen lässt (Namen, Entfernungen).
+- Dazu (29.11.2026, 12:20, Chat): Das Kind markiert nach jeder Folge den Ort auf der Karte. Dazu ein Blatt „Was Kunibert weiß“ zum Ankreuzen oder Malen, ohne die Lösung zu verraten.
 - Fertig, wenn: gemergt; Dateien in `abenteuer/druck/`; im Bericht ein Bild der Karte.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
@@ -1406,3 +1410,21 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Ein Befehl (neben `npm run probe:folge`), mit dem Claude einen Entwurf im Format von `abenteuer/` schreibt. Der Entwurf muss `pruefeFolge` bestehen, sonst gibt es einen zweiten Versuch. Er bleibt `"entwurf"`; ein Mensch liest, kürzt und gibt frei.
 - Fertig, wenn: gemergt; Tests mit Claude als Attrappe; Doku in `docs/Erzaehler-Engine.md`.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
+
+### N1129-1220-a · Sprecher und Geräusche: Wege und Kosten
+- Rolle: Recherche · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/stimme-lizenz.md`
+- Ziel: Was kostet es, die fertigen Folgen von einem Menschen sprechen zu lassen (Sprecher aus Deutschland, Rechte für ein verkauftes Spielzeug, je Minute oder je Wort), und woher kommen wenige, gute Geräusche mit klarer Lizenz (Pferd, Wald, Schmiede, Suppenlöffel). Vergleich mit der künstlichen Stimme (Pocket TTS): Kosten, Lizenzlage, Kennzeichnung. Nur aus den Seiten der Anbieter und Verbände; keine Nachrichten an Dritte.
+- Fertig, wenn: `docs/recherche/sprecher-und-geraeusche.md` mit Quellen und Abrufdatum, eine Schätzung für sechs Folgen von je rund acht Minuten, Einschätzung.
+- Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
+
+### N1129-1220-b · Eine neue Folge pro Tag: wie das Gerät ohne Netz den Tag erkennt
+- Rolle: Recherche · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-d
+- Ziel: Nach dem Einschlafen „schläft“ Kunibert; alte Folgen kann man jederzeit hören, die neue erst am nächsten Tag. Klären, wie das ohne Netz geht (Uhr mit Stützbatterie, Zeit seit dem letzten Ende, Laden über Nacht) und was geschieht, wenn der Akku leer war. Vorschlag mit Vor- und Nachteilen; ein Erwachsener kann die Sperre abschalten.
+- Fertig, wenn: Abschnitt in `docs/Produkt-Richtung-C.md` mit einer vorläufigen Wahl und, wenn nötig, einem Folgepunkt für die Firmware.
+- Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
+
+### N1129-1220-c · Zwei Tasten zugleich: Stellen zum Zusammenspielen (Kinder)
+- Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
+- Ziel: An manchen Stellen schafft Kunibert etwas nur, wenn zwei Tasten zugleich gedrückt werden (zum Beispiel Schwert und Schild). Format (`"wahl"` mit `"schwert+schild"`), Prüfung, Abspieler, Tests. Für ein Kind allein muss es mit zwei Händen gehen; `ohne_wahl` bleibt der ruhige Weg.
+- Fertig, wenn: gemergt; mindestens eine Stelle in einer Folge; `abenteuer/README.md` angepasst.
+- Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
