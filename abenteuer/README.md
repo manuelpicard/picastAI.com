@@ -17,7 +17,20 @@ node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wort
 
 Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder.
 
-Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Ton gibt es noch nicht (Punkt N1129-1150-a der Arbeitsliste).
+Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
+
+## Anhören (Ton am Rechner)
+
+Zum Probehören für Erwachsene. Die Stimme kommt von Pocket TTS auf dem eigenen Rechner; sie ist künstlich, und so muss Kunibert später nicht klingen. In PowerShell im Repo-Ordner, während Pocket TTS läuft (Adresse wie beim Probelauf, im Beispiel Port 8001):
+
+```powershell
+$env:PICASTAI_POCKET_TTS_URL = "http://127.0.0.1:8001"; npm run abenteuer:vertonen
+node abenteuer/spielen.mjs --ton --neu
+```
+
+Die erste Zeile erzeugt zu jedem Absatz, jeder Frage und jeder Ansage eine WAV-Datei in `abenteuer/ton/` (nie im Repo). Das dauert beim ersten Mal lange; was schon da ist, wird nicht neu erzeugt, und nach einer geänderten Folge entstehen nur die geänderten Sätze neu. `-- --tag 1` beschränkt es auf einen Tag, `-- --liste` zeigt nur, wie viel fehlt. Die zweite Zeile spielt wie bisher, nur mit Ton: 1, 2 oder 3 einmal tippen, um die Ansage zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Fehlt eine Tondatei, bleibt es bei diesem Absatz beim Text.
+
+Noch nicht gebaut: die feste Wartezeit an einer Wahl (bisher wartet der Abspieler auf die Eingabetaste), ein eigener Klang je Taste und der Klang zur Bestätigung.
 
 ## Die drei Tasten
 
