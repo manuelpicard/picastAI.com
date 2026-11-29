@@ -32,5 +32,6 @@ eval-out/
 
 abenteuer/stand.json
 
-# Probe-Seite (node abenteuer/probe.mjs)
+# Probe-Seite (node abenteuer/probe.mjs) und Tondateien (npm run abenteuer:vertonen)
 abenteuer/probe.html
+abenteuer/ton/
