@@ -10,13 +10,13 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 - Sagt der Betreiber im Chat „Autopilot aus“ oder „Autopilot an“: Ablauf in `docs/autopilot/README.md`, Abschnitt „An und Aus“ (`python3 docs/autopilot/ap.py schalter aus`; vor dem Anschalten erst `… schalter abgleich`, Arbeitsliste anpassen, dann `… schalter an`). Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ und wirkt sofort. Nur auf das Wort des Betreibers; kein Lauf schaltet um.
 - Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen.
 - `docs/ai-context/` ist ein Archiv (Oktober bis 1.11.2026) und nicht der aktuelle Stand.
-- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; die Firmware dafür ist noch nicht gebaut). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt. Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
+- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; von der Firmware dafür ist Teil 1 von 3 gebaut, die Abenteuer-Logik `main/kb_abenteuer.c`: `firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“; auf keinem Gerät gelaufen). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt; für den Aufbau in der Ritterfigur hat Claude das am 29.11.2026, 15:15 gesagt (Liste im Claude-Projekt, `claude/stand-2026-11-29-hardware-prototyp-figur.md`). Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
 
 ## Aufbau
 
 | Ordner | Inhalt |
 | --- | --- |
-| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON, mit Figur je Rede und Klängen), Prüfer, Abspieler am Rechner (auch mit Ton), Probe-Seite, Tests. Läuft ohne Netz und ohne Sprachmodell |
+| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON, mit Figur je Rede und Klängen), Prüfer, Abspieler am Rechner (auch mit Ton), Probe-Seite, Speicherkarte für das Gerät (`karte.mjs`), Tests. Läuft ohne Netz und ohne Sprachmodell |
 | `server.ts`, `server-api/` | Node-Server (Express, TypeScript über tsx): Routen, Sicherheitsweiche (`safety.ts`), Erzähler (`brain.ts`, `prompts.ts`), Claude-Anbindung (`llm.ts`), Sprachdienste (`voice.ts`), Geräteliste (`devices.ts`), Eltern-Steuerung (`eltern.ts`) und Seite für Eltern (`eltern-seite.html`), Zeitbudget (`timing.ts`) |
 | `pi-client/` | Python-Client für den Pi 5 und Installationsskript |
 | `firmware/esp32-s3/` | ESP-IDF-Firmware (Entwurf, auf keinem Gerät gelaufen) |
@@ -48,6 +48,9 @@ docker run --rm -e KUNIBERT_INSTALLER_TEST=1 -v "$PWD":/src:ro debian:trixie bas
 # Firmware-Logik auf dem Rechner (der ESP-IDF-Build läuft nur in der CI):
 cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
   -o /tmp/kb_logic test/test_logic.c main/kb_state.c main/kb_wav.c main/kb_url.c main/kb_settings_rules.c && /tmp/kb_logic
+# Abenteuer-Logik der Firmware mit einer echten und einer absichtlich beschädigten Karte (der Vergleich mit abenteuer/folge.mjs läuft in npm test):
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
+  -o /tmp/kb_abt test/test_abenteuer.c main/kb_abenteuer.c && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
 ```
 
 ## Feste Regeln
@@ -60,6 +63,7 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 - Attrappen für Bibliotheken (zum Beispiel `sounddevice`) mit `spec` bauen und, wo es geht, zusätzlich gegen die echte Bibliothek testen: Die Wiedergabe am Pi war bis zum 12.11.2026 kaputt, und nur die Attrappe merkte es nicht.
 - Kunibert spricht nie nach, was das Kind gesagt hat, ohne Ausgabe-Check (`screenOutput`).
 - Änderungen an `safety.ts` immer mit Sätzen in beiden Listen von `safety.test.ts` (muss anschlagen, darf nicht anschlagen). Lieber ein Fehlalarm als eine Lücke.
+- `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c` sind dieselbe Logik: Wer das eine ändert, ändert das andere (`abenteuer/karte.test.mjs` vergleicht beide). Ändert sich das Format der Karte, steigt die Formatnummer in `abenteuer/karte.mjs` und `kb_abenteuer.h`.
 - Server, Pi-Client und Firmware müssen zur Schnittstellen-Doku passen; Zeitkette Server 120 s, Caddy 130 s, Gerät 140 s.
 - Was auf Pi oder Server läuft oder dort gelesen wird (Skripte, Python, systemd, Umgebungsvorlagen, HTML), hat LF. Neue Dateiarten in `.gitattributes` eintragen; `server-api/zeilenenden.test.ts` prüft es.
 - Keine Schlüssel, Tokens oder Passwörter in Code, Tests, Doku oder Commits. Nie danach fragen.
