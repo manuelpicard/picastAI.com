@@ -20,7 +20,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beginne, schritt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER } from "./folge.mjs";
+import { beginne, schritt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, TAKT } from "./folge.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const GERUEST_ORDNER = join(HIER, "geruest");
@@ -66,6 +66,16 @@ export function tagWege(folge, vorher) {
   const geh = (lauf, knoten, p, still) => {
     const k = folge.knoten[lauf.name];
     if (k.ende) { aus.push({ tasten: lauf.tasten, heute: new Set(lauf.heute), knoten, p, still }); return; }
+    if (k.takt) {
+      // Im Takt drücken: zu früh, im Takt, abgewartet. Wer zufällig drückt, trifft jeden Zeitpunkt gleich oft
+      // (Annahme: wie eine Wahl mit drei Tasten). Wer nie drückt, wartet ab.
+      for (const t of [TAKT.frueh, TAKT.ziel, TAKT.weiter]) {
+        const neu = kopie(lauf);
+        schritt(neu, t);
+        geh(neu, [...knoten, neu.name], p / 3, still && t === TAKT.weiter);
+      }
+      return;
+    }
     if (!k.wahl) { const neu = kopie(lauf); schritt(neu); geh(neu, [...knoten, neu.name], p, still); return; }
     const tasten = Object.keys(k.wahl);
     for (const t of tasten) {
@@ -219,7 +229,7 @@ export function rechne(tage) {
     const wege = wegeVon(versuch, vereint(s.stand));
     if (!wege.some((w) => w.heute.has(SIEG))) continue;
     eineTasteGewicht += s.wege;
-    for (const t of Object.keys(eineTaste)) if (wege.some((w) => w.heute.has(SIEG) && w.tasten.every((x) => x === t))) eineTaste[t] += s.wege;
+    for (const t of Object.keys(eineTaste)) if (wege.some((w) => w.heute.has(SIEG) && w.tasten.every((x) => x === t || x === TAKT.frueh))) eineTaste[t] += s.wege;
   }
   for (const t of Object.keys(eineTaste)) eineTaste[t] = eineTasteGewicht ? eineTaste[t] / eineTasteGewicht : 0;
 

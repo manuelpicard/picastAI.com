@@ -5,7 +5,8 @@
 // Teil 3 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Lautstärke, Stand. Die vier Leuchttasten
 // und der Drehknopf kommen mit Teil 4. Bis dahin startet die eingebaute Taste einen Tag, und an jeder Wahl
 // entscheidet Kunibert selbst ("Gute Nacht"). Mit Teil 4 kommt auch die Erzähltaste an einer Wahl: kurz kb_abt_nochmal,
-// lang kb_abt_dabei (README, Abschnitt „Stufe 1“). Auf keinem Gerät gelaufen.
+// lang kb_abt_dabei, und Tastendrücke während Stücken mit takt != 0 (Im Takt drücken; README, Abschnitt „Stufe 1“).
+// Auf keinem Gerät gelaufen.
 //
 // Die Logik steckt in kb_abenteuer.c (Ablauf einer Folge) und kb_karte.c (Dateien, Ton, Stand); beide sind
 // auf dem Rechner getestet. Hier steht nur, was das Gerät selbst braucht.

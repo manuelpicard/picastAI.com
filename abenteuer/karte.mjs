@@ -18,13 +18,13 @@ import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
 
-export const FORMAT = 2;
+export const FORMAT = 3;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
 export const MAX_WOERTER = 256;
 export const MAX_FOLGEN = 32;
-export const ART = { weiter: 0, wahl: 1, weiche: 2, ende: 3 };
+export const ART = { weiter: 0, wahl: 1, weiche: 2, ende: 3, takt: 4 };
 const BED = { wort: 1, nicht: 2, alle: 3, eins: 4, anzahl: 5 };
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const KARTE_ORDNER = join(HIER, "karte");
@@ -89,14 +89,17 @@ export function packe(staffel, folgen) {
     const nr = (name) => { const i = namen.indexOf(name); if (i < 0) throw new Error(`${folge.id}: Knoten „${name}“ fehlt`); return i; };
     const knoten = namen.map((name) => {
       const k = folge.knoten[name];
-      const art = k.ende === true ? ART.ende : k.weiter !== undefined ? ART.weiter : k.wahl !== undefined ? ART.wahl : ART.weiche;
-      const absaetze = k.text.map((a) => {
+      const art = k.ende === true ? ART.ende : k.takt !== undefined ? ART.takt : k.weiter !== undefined ? ART.weiter : k.wahl !== undefined ? ART.wahl : ART.weiche;
+      const absatz = (a) => {
         const nummern = teile(a).map((t) => u16(stueckNr(t.stimme, t.text)));
         return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn), u16(klangNr(typeof a === "string" ? undefined : a.klang)), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
-      });
+      };
+      const absaetze = k.text.map(absatz);
       let schluss = [];
       let wege = 0;
       if (art === ART.weiter) { schluss = [u16(nr(k.weiter))]; wege = 1; }
+      // Takt: Frage, Absatz „vorher“, Absatz „fenster“ (beide ohne Bedingung), dann zu früh, im Takt, abgewartet.
+      if (art === ART.takt) { schluss = [u16(stueckNr(ERZAEHLER, k.takt.frage)), absatz(k.takt.vorher), absatz(k.takt.fenster), u16(nr(k.takt.frueh)), u16(nr(k.takt.ziel)), u16(nr(k.weiter))]; wege = 3; }
       if (art === ART.weiche) { schluss = k.weiche.flatMap((w) => [mitLaenge(w.wenn), u16(nr(w.ziel))]); wege = klein(k.weiche.length, "Wege einer Weiche"); }
       if (art === ART.wahl) {
         const maske = TASTEN.reduce((m, t, i) => (k.wahl[t] ? m | (1 << i) : m), 0);

@@ -68,7 +68,9 @@ button:focus-visible { outline: 3px solid var(--laterne); outline-offset: 2px; }
 .taste.schwert { background: var(--schwert); } .taste.schild { background: var(--schild); } .taste.laterne { background: var(--laterne); }
 .taste.vorgemerkt { outline: 4px solid var(--tinte); outline-offset: 3px; }
 .taste:active { transform: translateY(1px); }
-#wahl-hinweis { margin: 0; color: var(--leise); font-size: 0.95rem; }
+#wahl-hinweis, #takt-hinweis { margin: 0; color: var(--leise); font-size: 0.95rem; }
+#takt { display: flex; flex-direction: column; gap: 8px; }
+#takt[hidden] { display: none; }
 .still { align-self: flex-start; }
 #ende { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 #ende p { margin: 0; }
@@ -128,6 +130,12 @@ footer { color: var(--leise); font-size: 0.92rem; }
       <b>Laterne</b><span></span>
     </button>
     <button class="klein still" id="niemand">Niemand drückt</button>
+    <div id="takt" hidden>
+      <p id="takt-hinweis">Im Takt drücken: Am Gerät zählt, wann eine Taste gedrückt wird. Hier wählt man den Zeitpunkt.</p>
+      <button class="klein" id="takt-frueh">Zu früh drücken (während Frage oder „vorher“)</button>
+      <button class="klein" id="takt-ziel">Im Takt drücken (während des Fensters)</button>
+      <button class="klein" id="takt-weiter">Nicht drücken (abwarten)</button>
+    </div>
   </section>
 
   <section id="ende" hidden>
@@ -160,7 +168,7 @@ const STAFFEL = __STAFFEL__;
 const FOLGEN = __FOLGEN__;
 const TASTEN = ["schwert", "schild", "laterne"];
 const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
-const GROSS = { schwert: "Schwert", schild: "Schild", laterne: "Laterne" };
+const GROSS = { schwert: "Schwert", schild: "Schild", laterne: "Laterne", zu_frueh: "zu früh", im_takt: "im Takt", abgewartet: "abgewartet" };
 const MERKER = "kunibert-probe-stand";
 const el = (id) => document.getElementById(id);
 const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
@@ -316,6 +324,7 @@ function erzaehle(vorweg) {
     }
     if (k.ende) { zeigeEnde(); break; }
     if (k.wahl) { zeigeWahl(k, neu); break; }
+    if (k.takt) { zeigeTakt(k, neu); break; }
     name = k.weiter !== undefined ? k.weiter : k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen())).ziel;
     merke(folge.knoten[name].merkt);
   }
@@ -323,8 +332,33 @@ function erzaehle(vorweg) {
   zeigeWissen();
   sag(neu);
 }
+// Im Takt drücken (wie TAKT in abenteuer/folge.mjs): Frage, „vorher“, „Fenster“; drei Ausgänge.
+function zeigeTakt(k, neu) {
+  el("ende").hidden = true; el("wahl").hidden = false; el("takt").hidden = false;
+  el("dran").hidden = true; el("wahl-hinweis").hidden = true; el("niemand").hidden = true;
+  for (const t of TASTEN) el("t-" + t).hidden = true;
+  el("frage").textContent = k.takt.frage;
+  neu.push(erzaehler(k.takt.frage));
+  for (const [a, art] of [[k.takt.vorher, "vorher"], [k.takt.fenster, "Fenster"]]) {
+    const klang = typeof a === "string" ? undefined : a.klang;
+    if (klang) { absatz("♪ " + (STAFFEL.klaenge && STAFFEL.klaenge[klang] || klang) + " (" + art + ")", "klang neu"); neu.push({ klang }); }
+    absatz((typeof a === "string" ? a : a.text) + " (" + art + ")", "neu");
+    neu.push(...teile(a));
+  }
+}
+function taktGewaehlt(ausgang) {
+  const k = folge.knoten[name];
+  if (!k || !k.takt) return;
+  el("takt").hidden = true; el("wahl-hinweis").hidden = false; el("niemand").hidden = false;
+  weg.push(ausgang);
+  absatz(GROSS[ausgang], "gewaehlt");
+  name = ausgang === "zu_frueh" ? k.takt.frueh : ausgang === "im_takt" ? k.takt.ziel : k.weiter;
+  merke(folge.knoten[name].merkt);
+  erzaehle();
+}
 function zeigeWahl(k, neu) {
   el("ende").hidden = true; el("wahl").hidden = false; still = 0;
+  el("takt").hidden = true;
   el("frage").textContent = k.frage;
   const satz = "Jetzt entscheidet, wer " + NAMEN[TASTEN[weg.length % 3]] + " trägt.";
   el("dran").hidden = spieler === 1; el("dran").textContent = satz;
@@ -415,6 +449,9 @@ function beginne(i, nachOben) {
 }
 
 for (const t of TASTEN) el("t-" + t).addEventListener("click", () => druecke(t));
+el("takt-frueh").addEventListener("click", () => taktGewaehlt("zu_frueh"));
+el("takt-ziel").addEventListener("click", () => taktGewaehlt("im_takt"));
+el("takt-weiter").addEventListener("click", () => taktGewaehlt("abgewartet"));
 el("niemand").addEventListener("click", () => {
   const k = folge.knoten[name];
   if (still === 0) { still = 1; el("frage").textContent = k.frage + " (Noch einmal: Dann entscheidet Kunibert selbst.)"; sag([erzaehler(k.frage)]); return; }

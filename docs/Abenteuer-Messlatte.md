@@ -20,7 +20,7 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - `ohne_wahl` ist wirklich der ruhigste Weg.
 
 **3. Ist die Herausforderung echt und fair?**
-- Was Kunibert später braucht, kann der Hörer in der Geschichte finden: Der Hinweis wird hörbar erzählt, nicht nur im Stand gemerkt. Wer zuhört und nachdenkt, kommt weiter; Glück und schnelle Finger helfen nicht.
+- Was Kunibert später braucht, kann der Hörer in der Geschichte finden: Der Hinweis wird hörbar erzählt, nicht nur im Stand gemerkt. Wer zuhört und nachdenkt, kommt weiter; Glück und schnelle Finger helfen nicht. Auch beim Im-Takt-Drücken (höchstens eine Stelle je Staffel) ist das Fenster so lang wie das Geräusch, auf das es ankommt: Wer hinhört, trifft es.
 - Für jedes der vier Dinge der Staffel (Wann, Wo, Was, Womit) gibt es mehr als einen Weg.
 - Kein Tag bringt alles. Mindestens ein Weg hat einen Rückschlag, aus dem Kunibert etwas lernt.
 - Der Erzähler verrät nicht, was fehlt, und nimmt die Lösung nicht vorweg.

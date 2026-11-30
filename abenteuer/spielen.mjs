@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sprecher, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -61,6 +61,20 @@ for (;;) {
   const k = folge.knoten[lauf.name];
   for (const a of absaetzeMitTon(k, wissen(lauf))) erzaehle(a, staffel.klaenge ?? {});
   if (k.ende) break;
+  if (k.takt) {
+    // Im Takt drücken: Am Gerät zählt, wann gedrückt wird. Hier: nach jedem Teil Enter = weiterhören, t = jetzt drücken.
+    let ausgang = TAKT.weiter;
+    sag(k.takt.frage);
+    for (const [a, stufe] of [[absatzMitTon(k.takt.vorher), TAKT.frueh], [absatzMitTon(k.takt.fenster), TAKT.ziel]]) {
+      erzaehle(a, staffel.klaenge ?? {});
+      if (guteNacht) continue;
+      console.log("  (t = jetzt drücken, Enter = weiterhören)");
+      if ((await frage()) === "t") { ausgang = stufe; break; }
+    }
+    console.log(`  → ${ausgang === TAKT.frueh ? "zu früh" : ausgang === TAKT.ziel ? "im Takt" : "abgewartet"}\n`);
+    schritt(lauf, ausgang);
+    continue;
+  }
   if (!k.wahl) { schritt(lauf); continue; }
   const stelleFrage = () => {
     if (spieler > 1) sag(werEntscheidet(werIstDran(lauf.tasten.length)));

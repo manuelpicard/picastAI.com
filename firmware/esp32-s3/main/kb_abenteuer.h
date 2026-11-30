@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      2
+#define KB_ABT_FORMAT      3
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -77,7 +77,15 @@ typedef struct {
     uint16_t nummer;   /**< bei TON und KLANG */
     uint8_t tasten;    /**< bei WARTE: Bit 0 Schwert, Bit 1 Schild, Bit 2 Laterne */
     int8_t vorgemerkt; /**< bei WARTE: die Taste, die schon einmal gedrückt ist, sonst -1 */
+    /**
+     * Bei TON und KLANG: Zählt ein Tastendruck, während dieses Stück spielt (Im Takt drücken)? 0 nein,
+     * KB_ABT_TAKT_FRUEH (wer jetzt drückt, ist zu früh), KB_ABT_TAKT_FENSTER (wer jetzt drückt, ist im Takt).
+     * Dann leuchten die Tasten, und ein Druck bricht das Stück ab (kb_abt_taste).
+     */
+    uint8_t takt;
 } kb_abt_schritt_t;
+
+enum { KB_ABT_TAKT_FRUEH = 1, KB_ABT_TAKT_FENSTER = 2 };
 
 typedef enum {
     KB_ABT_NICHTS,     /**< die Taste gilt hier nicht, oder es steht gerade keine Wahl an */
@@ -109,6 +117,8 @@ typedef struct {
     uint16_t schlange[KB_ABT_SCHLANGE];
     uint32_t pos;
     uint32_t letzter;   /**< Ort des letzten erzählten Absatzes dieses Knotens (für „Noch einmal“), 0 = keiner */
+    uint8_t takt_teil;  /**< wie weit ein Takt ist: Frage, vorher, Fenster, abgewartet */
+    uint8_t takt_stand; /**< was ein Druck gerade bedeutet: 0, KB_ABT_TAKT_FRUEH oder KB_ABT_TAKT_FENSTER */
     uint32_t stueck_pos;
 } kb_abt_lauf_t;
 
@@ -122,6 +132,7 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l);
 /**
  * Eine Wahltaste wurde gedrückt. Gilt, während das Gerät wartet, und auch schon, während Frage oder Ansage
  * noch laufen (dann bricht die Firmware das Tonstück ab). Danach wieder kb_abt_naechstes.
+ * Bei einem Takt (Stück mit takt != 0) zählt jede Wahltaste: zu früh oder im Takt, je nach Stück (KB_ABT_ENTSCHIEDEN).
  */
 kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
 

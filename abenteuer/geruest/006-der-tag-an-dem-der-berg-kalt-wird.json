@@ -565,24 +565,28 @@
   },
   "raus": {
    "text": [
-    "Draußen, hinter einem Felsen. Da scharrt es im Spalt: Der Drache zwängt sich heraus, schnuppert den Hang ab und brüllt. Zwölf laut, dreißig leise. Bis zum Wald ist es weit."
+    "Draußen, hinter einem Felsen. Da scharrt es im Spalt: Der Drache zwängt sich heraus und schnuppert den Hang ab. Bis zum Wald ist es weit."
    ],
-   "frage": "Wann rennt Kunibert los?",
-   "ohne_wahl": "schild",
-   "wahl": {
-    "schwert": {
-     "sagt": "Sofort, so schnell er kann.",
-     "ziel": "dm_sofort"
+   "weiter": "dm_zoegert",
+   "takt": {
+    "frage": "Wann rennt Kunibert los? Drück eine Taste, wenn es so weit ist.",
+    "vorher": {
+     "text": "Gerüst: Der Drache schnuppert, dreht den Kopf hin und her, holt tief Luft. Lang genug, dass ein ungeduldiges Kind drückt.",
+     "klang": "wind"
     },
-    "schild": {
-     "sagt": "Liegen bleiben, bis der Drache brüllt, und dann los.",
-     "ziel": "draussen"
+    "fenster": {
+     "text": "Gerüst: Er brüllt, zwölf laut. Solange er brüllt, hört er nichts.",
+     "klang": "bruellen"
     },
-    "laterne": {
-     "sagt": "In der langen Stille los, da hat er mehr Zeit.",
-     "ziel": "dm_gehoert"
-    }
+    "frueh": "dm_sofort",
+    "ziel": "draussen"
    }
+  },
+  "dm_zoegert": {
+   "text": [
+    "Gerüst: Kunibert wartet zu lange. Das Brüllen ist vorbei, jetzt ist es ganz still. Er rennt doch los."
+   ],
+   "weiter": "dm_gehoert"
   },
   "dm_sofort": {
    "text": [
