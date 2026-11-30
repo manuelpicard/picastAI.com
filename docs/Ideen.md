@@ -7,7 +7,7 @@ So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene
 | Idee | Von | Stand |
 | --- | --- | --- |
 | Zweimal drücken: Der erste Druck sagt an, der zweite entscheidet | Betreiber, 29.11.2026, 12:44 | umgesetzt (PR #164) |
-| Klänge für mehr Tiefe und eigene Stimmen je Figur | Betreiber, 29.11.2026, 14:24 | Grundlage umgesetzt: jede Rede hat ihre Figur, elf Klänge sitzen an ihren Stellen ([`abenteuer/README.md`](../abenteuer/README.md)). Entschieden (Betreiber, 29.11.2026, 14:44): eine Stimme, die sich verstellt. Echte Geräusche fehlen noch (N1129-1220-a) |
+| Klänge für mehr Tiefe und eigene Stimmen je Figur | Betreiber, 29.11.2026, 14:24 | Grundlage umgesetzt: jede Rede hat ihre Figur, elf Klänge sitzen an ihren Stellen ([`abenteuer/README.md`](../abenteuer/README.md)). Entschieden (Betreiber, 29.11.2026, 14:44): eine Stimme, die sich verstellt. Echte Geräusche fehlen noch; Quellen mit Lizenz: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md), einbauen: N1130-1220-a |
 | Jede Figur hat ihren Klang: Hufe für den Kutscher, der blubbernde Topf für die alte Frau, der Hammer für den Schmied, das Knistern für den Köhler. Wie in „Peter und der Wolf“ weiß der Hörer schon am Klang, wer kommt | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
 | Abendlied: Jeder Tag hört mit denselben leisen Tönen auf. Das Gerät muss nie sagen, dass Schluss ist | Claude, 29.11.2026 | umgesetzt als Klang `abendlied`; die Töne selbst sind ein Platzhalter |
 | Der schiefe Balken: An manchen Morgen stößt sich Kunibert den Kopf, an manchen denkt er daran | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
@@ -22,7 +22,7 @@ Eine Stimme, die sich verstellt. Für den Ton am Rechner heißt das: dieselbe k�
 
 Die Einschätzung von Claude davor:
 
-- Mit einem menschlichen Sprecher ist ein Erzähler, der die Figuren mit verstellter Stimme spricht, wahrscheinlich das Wärmste und Günstigste: Es klingt nach Vorlesen. Ein ganzes Ensemble klingt nach Hörspiel und kostet ein Vielfaches. Zahlen dazu fehlen (N1129-1220-a).
+- Mit einem menschlichen Sprecher ist ein Erzähler, der die Figuren mit verstellter Stimme spricht, wahrscheinlich das Wärmste und Günstigste: Es klingt nach Vorlesen. Ein ganzes Ensemble klingt nach Hörspiel und kostet ein Vielfaches. Zahlen: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Einschätzung: rund 5.000 € für die Staffel mit einer Stimme).
 - Mit künstlichen Stimmen können verschiedene Stimmen in einem Absatz zusammengestückelt klingen. Das entscheidet nur ein Hörtest des Betreibers.
 - Der Drache spricht nie. Er hat nur Klänge. Das hält ihn fremd und groß.
 - Das Format lässt beides zu: Jede Rede kennt ihre Figur.
@@ -36,4 +36,4 @@ Die Einschätzung von Claude davor:
 ## Nächste Schritte
 
 - **Betreiber:** auf der Probe-Seite „Vorlesen“ einschalten und sagen, wo ein Klang fehlt oder stört und welche Figur anders klingen soll.
-- **Claude:** bessere Ideen suchen, vor allem beim Schreiben von Tag 3; kleine gleich umsetzen. Echte Geräusche: N1129-1220-a.
+- **Claude:** bessere Ideen suchen, vor allem beim Schreiben von Tag 3; kleine gleich umsetzen. Echte Geräusche: N1130-1220-a.
