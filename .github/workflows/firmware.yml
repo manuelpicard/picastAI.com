@@ -32,6 +32,12 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_abt
           firmware/esp32-s3/test/test_abenteuer.c firmware/esp32-s3/main/kb_abenteuer.c &&
           /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+      - name: Speicherkarte, Ton und Stand, ein Tag ohne Tasten (Rechner-Test)
+        run: >
+          node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 &&
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_kartentest
+          firmware/esp32-s3/test/test_karte.c firmware/esp32-s3/main/kb_karte.c firmware/esp32-s3/main/kb_abenteuer.c &&
+          /tmp/kb_kartentest /tmp/kb_karte2
 
   build:
     runs-on: ubuntu-latest

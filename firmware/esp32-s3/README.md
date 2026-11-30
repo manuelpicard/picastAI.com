@@ -81,21 +81,24 @@ Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch s
 
 Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
 
-> **Stand (29.11.2026): Teil 1 von 3. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet ist die Logik: `main/kb_abenteuer.c`. Die Teile für Speicherkarte, Ton und Tasten fehlen noch.
+> **Stand (30.11.2026): Teil 1 und 2 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Es fehlen die Anbindung an Speicherkarte und Verstärker am Gerät und die Tasten.
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |
-| 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet |
-| 2 | Speicherkarte einbinden (SPI), Tondateien mit 24 000 Hz über I2S spielen, Lautstärke, Stand als `STAND.TXT` schreiben | offen |
-| 3 | Vier Leuchttasten und Drehknopf über I2C, Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
+| 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet (PR #176) |
+| 2 | `main/kb_karte.c`, nur C und die Dateifunktionen der C-Bibliothek: `STAFFEL.KB` lesen, Stand sicher schreiben und nach einem Stromausfall richtig lesen (`STAND.NEU`, dann `STAND.TXT`), nächste Folge mit Entwurfs-Sperre, WAV-Kopf prüfen, Lautstärke in 11 Stufen, ein Tonstück Block für Block an eine Senke geben, einen Tag ohne Tasten durchspielen, „zählt der Tag“ | fertig, auf dem Rechner getestet |
+| 3 | Am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, Schalter `KB_STUFE_1` in `Kconfig.projbuild`, zweiter Build in der CI | offen |
+| 4 | Vier Leuchttasten und Drehknopf über I2C, Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
 
-So benutzt die Firmware die Logik (alles in `main/kb_abenteuer.h`):
+So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`):
 
-1. `STAFFEL.KB` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
-2. `STAND.TXT` mit `kb_abt_stand_lies` lesen, die Folge mit `kb_abt_naechste_folge` wählen, mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
-3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`.
+1. `STAFFEL.KB` mit `kb_karte_lies_staffel` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
+2. Den Stand mit `kb_karte_lies_stand` lesen. Ist er unbekannt (`KB_KARTE_LESEN`, `KB_KARTE_GROESSE`), wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
+3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` mit `kb_karte_spiele` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`. Ohne Tasten macht das `kb_karte_spiele_tag`, mit einer festen Obergrenze an Schritten (`KB_KARTE_TAG_SCHRITTE_MAX`), damit auch eine beschädigte Karte von selbst aufhört.
 4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026).
-5. Am Ende `kb_abt_tag_beenden` und den Stand mit `kb_abt_stand_schreibe` zurück auf die Karte.
+5. Am Ende fragen, ob der Tag zählt (`kb_karte_tag_zaehlt`: zu Ende gelaufen, etwas war zu hören, die Karte blieb lesbar). Nur dann `kb_abt_tag_beenden` und `kb_karte_schreibe_stand`. Eine Karte ohne Tondateien verbraucht so keine Tage.
+
+Dateien auf der Karte (Großschreibung genau so): `KUNIBERT/STAFFEL.KB`, `KUNIBERT/T/00000.WAV` …, `KUNIBERT/K/00000.WAV` …, `KUNIBERT/STAND.TXT` und, nur kurz beim Schreiben, `KUNIBERT/STAND.NEU`. Der Stand enthält je gespieltem Tag eine Zeile `<Folge>: wort wort` und als letzte Zeile `#ENDE`. Er sagt nur, wo die Geschichte steht: keine Uhrzeit, kein Zähler, nichts über das Kind. Tondateien: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte, mindestens ein Abtastwert (dieselbe Regel wie `passtZumGeraet` in `abenteuer/karte.mjs`). Lautstärke: Stufe 10 lässt den Ton unverändert, jede Stufe darunter ist 3 dB leiser, Stufe 0 ist stumm; gerechnet wird mit ganzen Zahlen, nie lauter als das Original.
 
 Format von `STAFFEL.KB` (Format 1; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
 
@@ -127,6 +130,14 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main
 ```
 
 Dieser Test spielt die echten Folgen durch und beschädigt die Karte dann absichtlich (jede Kürzung, verfälschte Bytes): Sie wird abgelehnt oder lässt sich gefahrlos spielen. Der Vergleich mit `abenteuer/folge.mjs` läuft mit `npm test` (`abenteuer/karte.test.mjs`).
+
+```bash
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2
+cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_kartentest \
+  test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
+```
+
+Dieser Test (Teil 2) bekommt den Ordner der Karte und schreibt kleine, selbst erzeugte Tondateien und Stand-Dateien hinein; darum ein eigener Ordner. Er prüft: Staffel lesen; Stand schreiben und lesen, auch jede Lage nach einem Stromausfall (nur `STAND.TXT`; dazu ein vollständiges oder halbes `STAND.NEU`; nur `STAND.NEU`), zu große Dateien, Lese- und Schreibfehler (auch eine volle Karte über `/dev/full`, wo es das gibt); die Entwurfs-Sperre; jede Ablehnung des WAV-Kopfs; die Lautstärke; das Abspielen Block für Block (genau die erwarteten Werte); einen ganzen Tag mit, ohne und mit einzelnen fehlenden Tondateien; Abbruch, Lesefehler und eine Karte mit Kreis (Obergrenze der Schritte). Er misst über alle Tastenfolgen, wie viele Schritte die echten Folgen höchstens brauchen, und nennt die Zahl.
 
 ```bash
 cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic \
