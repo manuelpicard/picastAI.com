@@ -22,6 +22,8 @@ menu "Ritter Kunibert"
                 Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still.
                 An: nur für ein Gerät, mit dem Erwachsene Entwürfe probehören.
                 Eine solche Firmware gehört nie auf ein Gerät für Kinder.
+                Nur zusammen mit sdkconfig.probehoeren im Aufruf und in einem eigenen
+                Build-Ordner (README.md, Abschnitt "Stufe 1"). Sonst bricht das Bauen ab.
 
         config KB_S1_LAUT_START
             int "Lautstärke nach dem Einschalten (0 = stumm bis 10 = unverändert, je Stufe 3 dB)"

@@ -100,15 +100,22 @@ idf.py -B build-stufe1 -D SDKCONFIG=build-stufe1/sdkconfig -D SDKCONFIG_DEFAULTS
 idf.py -B build-stufe1 -p <Port> flash monitor
 ```
 
-- **Ohne WLAN, ohne Bluetooth, ohne Mikrofon.** Mit dem Schalter wird der Quelltext für WLAN, Server und Aufnahme gar nicht übersetzt (`main/CMakeLists.txt`), und der Verstärker bekommt keinen Eingang. Die CI sieht in der fertigen Firmware nach, dass keine Funktion dafür darin steckt (`.github/workflows/firmware.yml`, Job `build-stufe1`). Die Firmware ist damit rund 350 KB groß statt gut 1 MB (am 29.11.2026 mit ESP-IDF v5.5 gebaut).
-- **Entwürfe spielt das Gerät nicht.** Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still. Zum Probehören durch Erwachsene gibt es eine dritte Datei: `-D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1;sdkconfig.probehoeren"`. Ein Gerät mit dieser Firmware gehört nie in Kinderhand; sie sagt das beim Start im Log.
+- **Ohne WLAN, ohne Bluetooth, ohne Mikrofon.** Mit dem Schalter wird der Quelltext für WLAN, Server und Aufnahme gar nicht übersetzt (`main/CMakeLists.txt`), und der Verstärker bekommt keinen Eingang. Die CI sieht in der fertigen Firmware nach, dass keine Funktion dafür darin steckt (`.github/workflows/firmware.yml`, Job `build-stufe1`). Die Firmware ist damit rund 350 KB groß; der Job gibt die Größe bei jedem Lauf aus.
+- **Entwürfe spielt das Gerät nicht.** Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still. Zum Probehören durch Erwachsene gibt es eine dritte Datei, `sdkconfig.probehoeren`, mit einem eigenen Ordner und einer eigenen `sdkconfig`:
+
+  ```bash
+  idf.py -B build-probehoeren -D SDKCONFIG=build-probehoeren/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1;sdkconfig.probehoeren" build
+  idf.py -B build-probehoeren -p <Port> flash monitor
+  ```
+
+  Ein Gerät mit dieser Firmware gehört nie in Kinderhand. Die Firmware sagt das beim Start im Log. Nie im selben Ordner zwischen beiden Arten wechseln: Eine vorhandene `sdkconfig` behält ihre Werte, auch wenn `sdkconfig.probehoeren` im Aufruf fehlt. Dafür gibt es eine Sperre: Erlauben die Einstellungen Entwürfe, ohne dass die Datei im Aufruf steht, bricht das Bauen ab (`main/CMakeLists.txt`; die CI stellt den Fall nach). Am Gerät selbst sieht und hört man den Unterschied noch nicht; das kommt mit den Leuchttasten (Teil 4).
 - Die Anschlüsse stehen im Menü „Ritter Kunibert“ → „Grundgerät (Stufe 1)“. Die Vorgaben sind die der Atomic SPK Base am AtomS3 Lite ([`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md)): Speicherkarte G7 (Takt), G8 (MISO), G6 (MOSI), keine Auswahlleitung; Verstärker G5 (Takt), G39 (Wortwahl), G38 (Daten); eingebaute Taste G41.
 
 ### Was das Grundgerät mit Teil 3 tut
 
 - **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
-- **Ein Druck auf die eingebaute Taste startet den nächsten Tag.** Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Solange die Wahltasten fehlen (Teil 4), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“.
-- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Der Drehknopf kommt mit Teil 4.
+- **Ein Druck auf die eingebaute Taste startet den nächsten Tag.** Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Solange die Wahltasten fehlen (Teil 4), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. Ein neuer Druck startet gleich den nächsten Tag. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`laut_begrenzt` in `main/kb_stufe1.c`). Der Drehknopf kommt mit Teil 4.
 - **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
 - Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
 

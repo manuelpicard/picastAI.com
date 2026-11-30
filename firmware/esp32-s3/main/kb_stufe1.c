@@ -50,6 +50,12 @@ static kb_abt_lauf_t s_lauf;
 /** Lautstärke. Sie steht nur im Arbeitsspeicher: Nach dem Einschalten gilt wieder der Anfangswert. */
 static uint8_t s_laut = CONFIG_KB_S1_LAUT_START;
 
+/** Gespielt wird nie lauter als die Obergrenze, gleich, was später der Drehknopf in s_laut schreibt. */
+static uint8_t laut_begrenzt(void)
+{
+    return s_laut > CONFIG_KB_S1_LAUT_MAX ? (uint8_t)CONFIG_KB_S1_LAUT_MAX : s_laut;
+}
+
 // --- Taste ---
 
 static esp_err_t taste_init(void)
@@ -112,6 +118,9 @@ static esp_err_t ton_init(void)
             .din = I2S_GPIO_UNUSED, // kein Eingang: Das Grundgerät hat kein Mikrofon
         },
     };
+    // Mono geht auf beide Kanäle, gleich, auf welchen der Verstärker hört
+    // (beim ESP32-S3 ist das auch die Vorgabe von ESP-IDF v5.5).
+    std.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;
     return i2s_channel_init_std_mode(s_ton, &std);
 }
 
@@ -209,6 +218,9 @@ static bool spiele_tag(uint16_t folge)
     kb_abt_wissen_vor(&s_stand, folge, &vorher);
     // Ohne Wahltasten (Teil 4) drückt niemand: Kunibert entscheidet an jeder Wahl selbst.
     if (!kb_abt_beginne(&s_lauf, &s_karte, folge, &vorher, 1, true)) {
+        // Das liefert kb_abt_beginne nur, wenn es die Folge auf der Karte nicht gibt (oder keine Karte offen ist).
+        ESP_LOGW(TAG, "Tag %u lässt sich nicht beginnen: Folge %u fehlt, die Karte hat %u Folgen.",
+                 (unsigned)folge + 1u, (unsigned)folge, (unsigned)s_karte.n_folgen);
         return true;
     }
     ESP_LOGI(TAG, "Tag %u beginnt: %s%s", (unsigned)folge + 1u, kb_abt_folge_id(&s_karte, folge),
@@ -217,7 +229,7 @@ static bool spiele_tag(uint16_t folge)
         ESP_LOGE(TAG, "Der Verstärker lässt sich nicht einschalten.");
         return true;
     }
-    kb_karte_spiele_tag(KB_WURZEL, &s_lauf, s_laut, ton_senke, NULL, &tag);
+    kb_karte_spiele_tag(KB_WURZEL, &s_lauf, laut_begrenzt(), ton_senke, NULL, &tag);
     // So viel Stille nachschieben, wie der Treiber vorhält: Erst dann ist der letzte Satz ganz ausgespielt.
     // Danach schweigt der Verstärker.
     static const int16_t stille[KB_TON_BLOCK] = { 0 };

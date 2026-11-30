@@ -8,6 +8,30 @@ else()
              "kb_settings.c" "kb_settings_rules.c" "kb_console.c" "kb_abenteuer.c" "kb_karte.c")
 endif()
 
+# Sperre gegen Entwürfe auf einem Gerät für Kinder. Eine vorhandene sdkconfig behält ihre Werte, auch wenn
+# sdkconfig.probehoeren im Aufruf fehlt. Wer im selben Ordner erst zum Probehören und dann für ein Kind baut,
+# bekäme sonst eine Firmware, die Entwürfe spielt. Darum bricht das Bauen dann ab.
+# In dem frühen Durchlauf, in dem ESP-IDF nur die Liste der Bausteine liest, sind die CONFIG_-Werte leer.
+# Dort greift die Sperre nicht, und das ist richtig so.
+if(CONFIG_KB_STUFE_1 AND CONFIG_KB_S1_ENTWUERFE)
+    idf_build_get_property(kb_vorgaben SDKCONFIG_DEFAULTS)
+    set(kb_probehoeren_genannt FALSE)
+    foreach(kb_datei IN LISTS kb_vorgaben)
+        if(kb_datei MATCHES "sdkconfig\\.probehoeren")
+            set(kb_probehoeren_genannt TRUE)
+        endif()
+    endforeach()
+    if(NOT kb_probehoeren_genannt)
+        message(FATAL_ERROR
+            "[KB-SPERRE-ENTWURF] Die Einstellungen (sdkconfig) erlauben Entwürfe, "
+            "aber sdkconfig.probehoeren steht nicht im Aufruf. So entsteht keine Firmware. "
+            "Für ein Gerät für Kinder: den Build-Ordner mit seiner sdkconfig löschen und neu bauen. "
+            "Zum Probehören durch Erwachsene: den eigenen Ordner nehmen, siehe README.md, Abschnitt Stufe 1.")
+    endif()
+    message(WARNING
+        "Diese Firmware spielt auch Entwürfe. Sie ist nur für Tests durch Erwachsene, nie für ein Gerät für Kinder.")
+endif()
+
 # Die Liste der Bausteine muss für beide Betriebsarten dieselbe sein: ESP-IDF liest sie, bevor es die
 # Einstellungen kennt. Was das Grundgerät davon nicht aufruft, kommt nicht in seine Firmware
 # (die CI prüft das: .github/workflows/firmware.yml, Job build-stufe1).
