@@ -1,0 +1,307 @@
+{
+ "id": "005-die-probe",
+ "titel": "Gerüst Tag 5: Die Probe",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "In der Nacht ist der Drache tief und unruhig über das Dorf geflogen und hat am Hang Funken gestreut. Er spürt, dass jemand etwas vorhat.",
+    "Am Morgen legt Kunibert aufs Bett, was er hat: je Ding ein Satz (Handschuhe, Kasten, Fläschchen, Seil, Schild). Morgen ist der große Tag. Heute probt er, im Ernst."
+   ],
+   "weiche": [
+    {
+     "wenn": "glutstein",
+     "ziel": "probe"
+    },
+    {
+     "ziel": "morgen_stein"
+    }
+   ]
+  },
+  "morgen_stein": {
+   "text": [
+    "Die Wirtin: Der Köhler hat durch den Riss bei den Dohlen geschaut. Im Berg glüht ein Stein, so groß wie ein Laib Brot, und der Drache liegt darum."
+   ],
+   "merkt": "glutstein",
+   "weiter": "probe"
+  },
+  "probe": {
+   "text": [
+    "Der Köhler hat den Drachen in der Nacht gesehen: Draußen, weit weg vom Berg, waren seine Flügel stumpf und grau. Nur dieser eine Stein hält ihn warm, seit dem Winter, in dem der Berg warm wurde.",
+    "Er geht im Kopf durch, was er morgen braucht. Was fehlt, zeigt sich bei der Probe."
+   ],
+   "merkt": "waerme",
+   "frage": "Was probt Kunibert heute?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Weg: so nah an den Berg, wie es heute geht.",
+     "ziel": "p_weg"
+    },
+    "schild": {
+     "sagt": "Das Tragen: mit einem heißen Stein aus dem Meiler.",
+     "ziel": "p_tragen"
+    },
+    "laterne": {
+     "sagt": "Die Zeit: den ganzen Tag den Drachen beobachten.",
+     "ziel": "p_zeit"
+    }
+   }
+  },
+  "p_weg": {
+   "text": [
+    "Am Berg."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "versperrt",
+       {
+        "nicht": {
+         "eins": [
+          "frei",
+          "seitengang"
+         ]
+        }
+       }
+      ]
+     },
+     "ziel": "pw_kiefern"
+    },
+    {
+     "wenn": {
+      "alle": [
+       {
+        "nicht": "gezaehlt"
+       },
+       {
+        "nicht": {
+         "eins": [
+          "rauch",
+          "seitengang"
+         ]
+        }
+       }
+      ]
+     },
+     "ziel": "pw_zaehlen"
+    },
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "abstieg",
+        "seil"
+       ]
+      }
+     },
+     "ziel": "pw_dohlen"
+    },
+    {
+     "wenn": {
+      "nicht": "gang"
+     },
+     "ziel": "pw_gang"
+    },
+    {
+     "wenn": {
+      "nicht": "kreide"
+     },
+     "ziel": "pw_kreide"
+    },
+    {
+     "ziel": "pw_fertig"
+    }
+   ]
+  },
+  "pw_kiefern": {
+   "text": [
+    "Die Felsen vor dem Spalt rühren sich nicht (Rückschlag). Aber der Rauch zieht zu den Kiefern, und dort ist ein Loch, durch das man in den Gang kommt."
+   ],
+   "merkt": [
+    "rauch",
+    "seitengang"
+   ],
+   "weiter": "abend"
+  },
+  "pw_dohlen": {
+   "text": [
+    "Vom Riss bei den Dohlen aus sieht er, was ihm fehlt: Vom Vorsprung führt links eine Rampe aus Geröll hinunter."
+   ],
+   "merkt": "abstieg",
+   "weiter": "abend"
+  },
+  "pw_zaehlen": {
+   "text": [
+    "Hinter dem Felsen zählt er: zwölf laut, dreißig leise."
+   ],
+   "merkt": "gezaehlt",
+   "weiter": "abend"
+  },
+  "pw_kreide": {
+   "text": [
+    "Er malt Kreidekreuze an jede Ecke im Gang, damit er auch im Dunkeln und im Rauch hinausfindet."
+   ],
+   "merkt": "kreide",
+   "weiter": "abend"
+  },
+  "pw_fertig": {
+   "text": [
+    "Er geht den ganzen Weg in Gedanken und mit den Füßen durch, bis er ihn im Schlaf kann. Keine Überraschung, aber Mut für morgen."
+   ],
+   "weiter": "abend"
+  },
+  "pw_gang": {
+   "text": [
+    "In der Stille geht er bis zur Ecke und zählt die Schritte: zehn, dann links. Er kennt den Weg jetzt mit geschlossenen Augen."
+   ],
+   "merkt": "gang",
+   "weiter": "abend"
+  },
+  "p_tragen": {
+   "text": [
+    "Der Köhler holt einen glühenden Stein aus dem Meiler. Zuerst der Umhang: Er fängt an zu qualmen (Rückschlag)."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "handschuhe",
+        "kasten",
+        "flasche"
+       ]
+      }
+     },
+     "ziel": "pt_handschuhe"
+    },
+    {
+     "wenn": {
+      "alle": [
+       "kasten",
+       {
+        "nicht": {
+         "eins": [
+          "luft",
+          "dicht"
+         ]
+        }
+       }
+      ]
+     },
+     "ziel": "pt_dicht"
+    },
+    {
+     "wenn": {
+      "nicht": "bach"
+     },
+     "ziel": "pt_bach"
+    },
+    {
+     "ziel": "pt_fertig"
+    }
+   ]
+  },
+  "pt_handschuhe": {
+   "text": [
+    "Mit bloßen Händen geht es nicht. Der Köhler (oder, wenn der noch böse ist, der Schmied) leiht ihm Handschuhe. Am Ende wirft der Köhler den Probestein in den Bach, der unter den zwei Kiefern aus dem Berg kommt: Es zischt, und er ist schwarz."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
+   "weiter": "abend"
+  },
+  "pt_dicht": {
+   "text": [
+    "Im Kasten glüht der Stein weiter, und durch die Ritzen am Deckel sieht man das Rot von Weitem. Kunibert schmiert Lehm in die Ritzen. Nach einer Weile ist der Kasten kalt."
+   ],
+   "merkt": "luft",
+   "weiter": "abend"
+  },
+  "pt_bach": {
+   "text": [
+    "Er trägt den Stein, aber er leuchtet in der Dämmerung über den ganzen Hang. Der Köhler zeigt ihm den Bach am Fuß des Berges, gleich unter den Kiefern, und wirft den Stein hinein: Es zischt, und er ist schwarz."
+   ],
+   "merkt": "bach",
+   "weiter": "abend"
+  },
+  "pt_fertig": {
+   "text": [
+    "Es klappt. Kunibert trägt den heißen Stein bis zum Bach und zurück, ohne sich zu verbrennen."
+   ],
+   "weiter": "abend"
+  },
+  "p_zeit": {
+   "text": [
+    "Den ganzen Tag hinter dem großen Felsen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "ausflug",
+        "lockfeuer",
+        "wiedergut"
+       ]
+      }
+     },
+     "ziel": "pz_ausflug"
+    },
+    {
+     "wenn": {
+      "nicht": "taub"
+     },
+     "ziel": "pz_taub"
+    },
+    {
+     "wenn": {
+      "nicht": "gezaehlt"
+     },
+     "ziel": "pz_zaehlen"
+    },
+    {
+     "ziel": "pz_fertig"
+    }
+   ]
+  },
+  "pz_ausflug": {
+   "text": [
+    "In der Dämmerung fliegt der Drache aus, eine Runde, und ist schnell zurück."
+   ],
+   "merkt": "ausflug",
+   "weiter": "abend"
+  },
+  "pz_taub": {
+   "text": [
+    "Beim Brüllen fällt ein Stein vom Hang in den Spalt. Der Drache merkt nichts. Solange er brüllt, hört er nichts."
+   ],
+   "merkt": "taub",
+   "weiter": "abend"
+  },
+  "pz_zaehlen": {
+   "text": [
+    "Zwölf laut, dreißig leise. Immer gleich."
+   ],
+   "merkt": "gezaehlt",
+   "weiter": "abend"
+  },
+  "pz_fertig": {
+   "text": [
+    "Alles, wie er es kennt. Er weiß, wann der Drache fort ist und wann er nichts hört."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Gerüst: Abend in der Gaststube, Suppe, Dachzimmer. Je Wort ein Satz, was Kunibert heute gelernt hat.",
+    "Dann schlief Ritter Kunibert ein."
+   ],
+   "ende": true
+  }
+ }
+}

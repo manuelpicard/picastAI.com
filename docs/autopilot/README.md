@@ -6,7 +6,7 @@ Der Wochen-Autopilot sind geplante Aufgaben in der Cloud (Claude Code). Sie arbe
 
 ## Wofür er arbeitet (seit 29.11.2026: Richtung C)
 
-Am 29.11.2026 hat der Betreiber das Produkt neu ausgerichtet ([`../Produkt-Richtung-C.md`](../Produkt-Richtung-C.md)) und den Autopiloten darauf umstellen lassen („Überarbeite den gesamten Autopiloten, sodass er auf dem neuen Produktdesign beruht“, 13:19). Seitdem gilt Fassung 6:
+Am 29.11.2026 hat der Betreiber das Produkt neu ausgerichtet ([`../Produkt-Richtung-C.md`](../Produkt-Richtung-C.md)) und den Autopiloten darauf umstellen lassen („Überarbeite den gesamten Autopiloten, sodass er auf dem neuen Produktdesign beruht“, 13:19). Seitdem gilt Fassung 6, seit 30.11.2026 Fassung 7 (Wort des Betreibers, 11:42: Die Folgen-Werkstatt folgt dem Gerüst der Staffel, `docs/Abenteuer-Staffel-1-Geruest.md`; der Autopilot arbeitet nur an Folgen und Ton, alles andere ruht). Fassung 6 im Kern:
 
 - Gearbeitet wird an **Stufe 1**: dem Grundgerät ohne Netz und ohne Mikrofon mit fertigen Abenteuer-Folgen. Der Live-Modus (Stufe 2) ruht; kein Lauf arbeitet an Server, Sicherheitsweiche, Eltern-Seite oder Pi-Client, außer `main` ist rot oder es geht um ein Geheimnis oder ein Leck von Daten.
 - **Reihenfolge des Betreibers:** 1. Qualität der Abenteuer, 2. Hören können (Ton am Rechner, Sprecher), 3. das Gerät für Stufe 1 (bis zum Kaufsignal, dann Firmware), 4. Recht für Stufe 1, 5. Welt zum Anfassen und Träger.

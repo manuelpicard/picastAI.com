@@ -30,7 +30,7 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Eine Folge ist ein Tag: vom Erwachen im Dachzimmer bis zum Einschlafen. Das Ende ist ruhig und fragt nicht nach.
 - Die Folge stimmt ohne jedes Vorwissen und mit jedem Vorwissen. Kein Weg widerspricht einem früheren Tag oder einem Satz in `abenteuer/staffel-1.json`.
 - Figuren und Orte wie im Kanon. Der Drache ist böse und gefürchtet. Niemand stirbt, auch der Drache nicht. Kein Blut, keine ausgemalte Gewalt, kein Schreck am Ende.
-- In den gewöhnlichen Tagen bleibt der Sieg über den Drachen fern. Nur am letzten Tag einer Staffel kann er gelingen.
+- In den gewöhnlichen Tagen bleibt der Sieg über den Drachen fern. Nur an den letzten Tagen einer Staffel kann er gelingen (Staffel 1: Tag 6, nach einer Umkehr Tag 7; [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)).
 
 **5. Hält die Folge das Versprechen?**
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert, kein Freund und kein Elternteil; es sagt nie „ich hab dich lieb“ und verspricht keine Geheimnisse.

@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 30.11.2026, 00:01 (Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 30.11.2026, nachmittags (Gerüst für alle sechs Tage: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), durchgerechnet mit `node abenteuer/geruest.mjs`; Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -8,11 +8,11 @@
 2. **Kein Tag bringt alles.** Ein Tag reicht für einen Ort. Wer zum Köhler geht, sieht den Berg heute nicht von innen.
 3. **Entscheidungen haben Folgen, auch unbequeme.** Wer zu nah an den Rand kriecht, wird gesehen. Wer den Köhler vom Meiler wegholt, sieht den Stein, aber der Meiler fällt ein. Der Erzähler tadelt nie und nennt keine Taste falsch.
 4. **Scheitern gehört dazu.** Ein Plan geht schief, Kunibert ruht sich aus und lernt etwas daraus. Es gibt kein „verloren“: Jeder Tag endet im Dachzimmer.
-5. **Der Drache ist zu besiegen, aber schwer.** Am letzten Tag der Staffel kann Kunibert es versuchen. Fehlt ihm etwas oder entscheidet er unklug, muss er umkehren, und der Drache ist am Abend noch da. Dann kann das Kind es an einem neuen Tag wieder versuchen oder einen früheren Tag noch einmal anders erleben.
+5. **Der Drache ist zu besiegen, aber schwer.** An Tag 6 versucht Kunibert es. Fehlt ihm etwas oder entscheidet er unklug, muss er umkehren, und der Drache ist am Abend noch da. Am Abend und am nächsten Morgen helfen ihm andere mit dem, was gefehlt hat, und an Tag 7 versucht er es noch einmal (seit 30.11.2026, Gerüst: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)).
 6. **Der Erzähler verrät nicht, was fehlt.** Hinweise stecken in der Geschichte (die graue Schuppe, der Satz der alten Frau, der Köhler).
 7. **Besiegen heißt überlisten und vertreiben.** Niemand stirbt, auch der Drache nicht ([`Kunibert-Kanon.md`](Kunibert-Kanon.md)).
 
-Das ändert die Regel vom 14.11.2026 („in keiner Folge gelingt der endgültige Sieg“) für die Abenteuer-Folgen: In den gewöhnlichen Tagen bleibt der Sieg fern. Am letzten Tag einer Staffel ist er möglich. Für den Live-Modus (ruht) gilt die alte Regel weiter.
+Das ändert die Regel vom 14.11.2026 („in keiner Folge gelingt der endgültige Sieg“) für die Abenteuer-Folgen: In den gewöhnlichen Tagen bleibt der Sieg fern. An den letzten Tagen einer Staffel ist er möglich (Staffel 1: Tag 6, nach einer Umkehr Tag 7). Für den Live-Modus (ruht) gilt die alte Regel weiter.
 
 ## Das Rätsel der Staffel
 
@@ -29,23 +29,9 @@ Dafür braucht Kunibert vier Dinge. Für jedes gibt es mehrere Wege.
 
 Was es schwerer macht: `gesehen` (der Drache weiß vom zweiten Eingang), `schuld` (der Meiler des Köhlers ist eingefallen).
 
-### Was jedes Wort später bewirken soll (Plan, vorläufig)
+### Was jedes Wort später bewirken soll
 
-Jedes Wort, das eine Wahl bringt, soll an einem späteren Tag etwas ändern. Sonst hat die Wahl nichts bedeutet. `node abenteuer/pruefen.mjs` nennt die Wörter, nach denen noch keine Folge fragt.
-
-| Wort | Wirkt schon | Soll später |
-| --- | --- | --- |
-| `mut` | Tag 1 Abend; Tag 2 beim Schmied (der Kutscher hat es erzählt) | Tag 4: Der Kutscher traut Kunibert etwas zu und kommt selbst mit bis zum Berg |
-| `pferd` | Tag 1 Abend; Tag 2 auf dem Weg zum Köhler | Tag 4 und 6: Der Braune trägt etwas Heißes schnell vom Berg weg |
-| `kratzer`, `loch` | Tag 1 am Spalt; Tag 2 auf der Flucht und am Abend (der kürzeste Weg zum Stein) | Tag 6: Durch den Spalt folgt der Drache nur langsam |
-| `flasche` | Tag 2 beim Schmied (`trank`) | Tag 3: Die alte Frau nennt den Preis |
-| `zuheiss` | Tag 2 beim Schmied (Kunibert weiß, wo er fragen muss) | Tag 3: Er kann das Fläschchen holen und weiß schon, wofür |
-| `kreide` | Tag 2 im Gang und auf der Flucht | Tag 6: Rückweg im Rauch |
-| `gezaehlt` | Tag 2: nur damit kommt er in den Berg | Tag 5 und 6 |
-| `rauch` | Tag 2 am Spalt und beim Seitengang | Tag 3: zweiter Weg, wenn der Spalt versperrt ist |
-| `gang`, `glutstein`, `waerme`, `taub`, `sproede`, `feuer`, `ausflug`, `handschuhe`, `schuppenschild`, `kasten`, `gesehen`, `schuld` | Tag 2 Abend | Tage 3 bis 6 (Zeile oben und Tabelle der Tage) |
-| `luft` | Tag 2 Abend | Tag 5 und 6: Im geschlossenen Glutkasten glüht der Stein schwächer, und der Drache sieht sein Licht nicht mehr |
-| `abstieg`, `seitengang`, `wasser`, `trank` | noch nirgends | `abstieg`: Tag 6, ohne ihn braucht Kunibert ein Seil (Helfer). `seitengang`: Tag 3 und 6, Ausweg. `wasser`: Tag 6, der Bach unter der steinernen Brücke. `trank`: Tag 3 und 6 |
+Steht seit 30.11.2026 im Gerüst: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), Abschnitt „Das Rätsel“ und „Die Tage“. Ob jedes Wort an einem späteren Tag wirkt, rechnet `node abenteuer/geruest.mjs` nach. Die Tabelle, die hier bis zum 30.11.2026 stand, ist durch das Gerüst ersetzt; wo sie abweicht, gilt das Gerüst (zum Beispiel wartet der Kutscher an Tag 6 am Waldrand, statt an Tag 4 mitzukommen).
 
 Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
@@ -58,16 +44,17 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 | --- | --- | --- |
 | 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | überarbeitet (PR #179) |
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #170) |
-| 3 | Bei der alten Frau: Was kann der Trank, und was will sie dafür. Wer `gesehen` wurde, findet den Spalt mit Felsen versperrt und braucht das Loch bei den zwei Kiefern (`rauch`, `seitengang`). Der Riss bei den Dohlen ist nur zum Hineinsehen, eine Hand passt kaum hinein | offen |
-| 4 | Helfer: Kutscher und Pferd, Köhler, Schmied. Wen bittet Kunibert, und um was. Wer beim Köhler in der `schuld` steht, muss sie erst wiedergutmachen | offen |
-| 5 | Die Probe: Kunibert übt den Weg mit einem heißen Stein aus dem Meiler. Was er noch nicht kann, merkt er hier | offen |
-| 6 | Der Tag, an dem der Berg kalt wird: der Versuch. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg | offen |
+| 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | offen |
+| 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | offen |
+| 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | offen |
+| 6 | Der Tag, an dem der Berg kalt wird: der erste Versuch, drei bis fünf Fragen. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg. Gerüst: `abenteuer/geruest/006-der-tag-an-dem-der-berg-kalt-wird.json` | offen |
+| 7 | Noch einmal zum Berg, oder: Der Morgen danach. Nach einer Umkehr der zweite Versuch, mit Hilfe aus dem Dorf; nach einem Sieg der Morgen mit dem Hahn und dem Preis der alten Frau. Gerüst: `abenteuer/geruest/007-noch-einmal-zum-berg.json` | offen |
 
-Die Tage 3 bis 6 sind ein Entwurf. Anzahl und Inhalt können sich beim Schreiben ändern.
+Für die Tage 3 bis 6 gilt das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)). Wer beim Schreiben davon abweichen will, ändert zuerst das Gerüst und zeigt mit `node abenteuer/geruest.mjs`, dass die Zahlen halten.
 
 **Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
 
-**Werkstatt:** offen (seit 29.11.2026, 14:13: Die Neufassung der Folgen 001 und 002 aus dem Chat ist mit PR #170 im Repo. Von 13:50 bis dahin ruhte die Werkstatt.)
+**Werkstatt:** offen (seit 30.11.2026, 11:45: Der Betreiber hat Gerüst und Auftrag Fassung 7 gutgeheißen. Davor ruhte sie am 30.11.2026, während Claude im Chat das Gerüst baute.)
 
 In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
 
@@ -114,7 +101,7 @@ Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: ni
 ## Nicht geprüft
 
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
-- Ob sechs Tage die richtige Länge sind.
+- Ob sieben Tage die richtige Länge sind (seit 30.11.2026 vorläufig sieben, Gerüst).
 - Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat seit der Überarbeitung rund 1080 bis 1180 Wörter je Weg (geschätzt rund acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
 - Laut gelesen hat die Folgen noch kein Mensch. Die Hörprobe von Tag 1 ist gemacht, die von Tag 2 steht aus. Hörer und Lektorat waren Claude, kein Mensch und kein Kind.
 

@@ -19,7 +19,7 @@
       "text": [
         { "text": "An der steinernen Brücke stand die Kutsche. Das Pferd hatte die Ohren angelegt und ging keinen Schritt weiter. Der Kutscher kratzte sich am Kopf.", "klang": "pferd" },
         { "text": "„Da vorn liegt was“, sagte er. „Schon seit heute früh. Mein Pferd mag es nicht. Nicht wahr, Brauner?“", "stimmen": ["kutscher", "kutscher"] },
-        "Mitten auf der Brücke lag etwas, so groß wie ein Teller. Es schimmerte rot wie Kupfer. Die Pflastersteine ringsum waren schwarz angesengt, und die Luft darüber flimmerte vor Hitze.",
+        "Mitten auf der Brücke lag etwas, so groß wie ein Teller. Es schimmerte rot wie Kupfer. Die Pflastersteine ringsum waren schwarz angesengt, und die Luft darüber flimmerte vor Hitze. Unter der Brücke rauschte der Bach vorbei, eiskalt, so wie er vom Berg herunterkommt.",
         "Kunibert schluckte. Das war eine Schuppe. Eine Schuppe vom Drachen.",
         "Jetzt darfst du mitentscheiden. Es gibt drei Tasten. Das Schwert heißt: mutig voran. Der Schild heißt: behutsam sein. Die Laterne heißt: genau hinsehen.",
         "Drück eine Taste, dann hörst du, was Kunibert vorhat. Drück dieselbe Taste noch einmal, dann tut er es. Drückst du gar nichts, entscheidet Kunibert selbst. Falsch ist keine. Aber jede führt woandershin."
@@ -130,7 +130,7 @@
     },
     "berg": {
       "text": [
-        "Hinter dem Wald wurde der Boden steinig. Kunibert stieg den Pfad hinauf, den er schon dreimal gegangen war. Hoch über ihm gähnte der große Eingang der Höhle, schwarz und weit offen.",
+        "Hinter dem Wald wurde der Boden steinig. Kunibert stieg den Pfad hinauf, den er schon dreimal gegangen war. Hoch über ihm gähnte der große Eingang der Höhle, schwarz und weit offen. Dahinter lag nur eine leere Halle voller Ruß. Dort hatte er dreimal gegen den Drachen gestanden. Wo der Drache schlief, wusste niemand.",
         "Da sah er etwas im Geröll liegen, zwischen den losen Steinen neben dem Pfad. Noch eine Schuppe. Und dahinter noch eine. Sie führten nicht hinauf zur Höhle. Sie führten seitwärts um den Berg herum.",
         { "wenn": "loch", "text": "Kunibert nickte. Ein großer Drache und ein enges Loch. Er ahnte schon, wohin die Schuppen ihn führen würden." },
         "Er folgte ihnen, über Geröll und an dornigen Büschen vorbei, bis er vor einem Spalt im Fels stand. Für einen Ritter war er breit wie ein Scheunentor. Für einen Drachen war er eng. Die Ränder waren glatt und blank gerieben. Warme Luft kam heraus, und ein dünner Faden Rauch.",
