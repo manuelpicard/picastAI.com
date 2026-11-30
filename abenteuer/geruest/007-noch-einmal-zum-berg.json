@@ -155,7 +155,16 @@
      "sagt": "In den Wald zur alten Frau.",
      "ziel": "n_alte_frau"
     }
+   },
+   "warten": {
+    "ziel": "n_abwarten"
    }
+  },
+  "n_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt am Fenster sitzen und sieht zum Berg. Der dunkle Fleck ist fort. Heute muss niemand etwas tun. Am Nachmittag kommen alle von selbst ins Gasthaus: der Kutscher, der Köhler, sogar der Schmied."
+   ],
+   "weiter": "n_abend"
   },
   "n_kutscher": {
    "text": [
@@ -283,7 +292,37 @@
      "sagt": "Einen anderen Weg hinein suchen.",
      "ziel": "c1_anders"
     }
+   },
+   "warten": {
+    "ziel": "c1_abwarten"
    }
+  },
+  "c1_abwarten": {
+   "text": [
+    "Abwarten: Kunibert kann sich nicht entschließen. Er bleibt hinter dem Felsen sitzen, sieht mal zum Spalt, mal in den Himmel, und der Nachmittag vergeht."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "ausflug",
+       "lockfeuer",
+       "wiedergut"
+      ]
+     },
+     "ziel": "c1_zoegert"
+    },
+    {
+     "ziel": "u_zu_langsam"
+    }
+   ]
+  },
+  "c1_zoegert": {
+   "text": [
+    "Als der Drache ausfliegt (oder zum Feuer des Köhlers), weiß Kunibert: jetzt. Aber er hat gedöst, statt bereit zu sein. Er muss erst den Helm suchen und über das Geröll. Hinein kommt er, doch ein gutes Stück der kurzen Zeit ist schon fort."
+   ],
+   "merkt": "spaet2",
+   "weiter": "hinein"
   },
   "c1_jetzt": {
    "text": [
@@ -397,7 +436,8 @@
   },
   "hinunter": {
    "text": [
-    "Auf dem Vorsprung. Unten glüht der Stein, die Höhle ist leer."
+    "Auf dem Vorsprung. Unten glüht der Stein, die Höhle ist leer.",
+    "Für alle hörbar, einmal: Hier drinnen ist keine Zeit zum Zögern. Wer im Berg stehen bleibt, den findet der Drache."
    ],
    "weiche": [
     {
@@ -443,7 +483,16 @@
      "sagt": "Den Stein erst abkühlen.",
      "ziel": "c2_kuehlen"
     }
+   },
+   "warten": {
+    "ziel": "c2_abwarten"
    }
+  },
+  "c2_abwarten": {
+   "text": [
+    "Abwarten: Kunibert steht vor dem Stein und wartet ab, ob er von allein kühler wird."
+   ],
+   "weiter": "u_abgewartet"
   },
   "c2_packen": {
    "text": [
@@ -577,7 +626,41 @@
      "sagt": "Einen anderen Weg hinaus suchen.",
      "ziel": "c3_anders"
     }
+   },
+   "warten": {
+    "ziel": "c3_abwarten",
+    "gut": true
    }
+  },
+  "c3_abwarten": {
+   "text": [
+    "Abwarten: Kunibert rennt nicht und versteckt sich nicht. Er bleibt stehen, wo er ist, den Stein im Arm, und rührt sich nicht. Der Drache landet bei der leeren Mulde."
+   ],
+   "weiche": [
+    {
+     "wenn": "stein_heiss2",
+     "ziel": "u_gefunden"
+    },
+    {
+     "wenn": "taub",
+     "ziel": "c3_gebruell"
+    },
+    {
+     "ziel": "c3_still_los"
+    }
+   ]
+  },
+  "c3_gebruell": {
+   "text": [
+    "Ohne das Glühen des Steins ist die Höhle stockdunkel. Der Drache findet seinen Stein nicht und brüllt vor Wut, zwölf lang. Darauf hat Kunibert gewartet: Solange er brüllt, hört er nichts als sich selbst. Kunibert steigt die Rampe hinauf und läuft den Gang hinaus, und der Drache dreht nicht einmal den Kopf. Als der Drache später hinausstürmt, um draußen zu suchen, ist Kunibert längst fort vom Spalt. (Die Erinnerung kommt als Klang: das Brüllen. Der Erzähler sagt nicht, dass Abwarten klug war; die Geschichte zeigt es.)"
+   ],
+   "weiter": "draussen"
+  },
+  "c3_still_los": {
+   "text": [
+    "Ohne das Glühen des Steins ist die Höhle stockdunkel. Der Drache findet seinen Stein nicht und brüllt vor Wut, zwölf lang. So laut, dass Kunibert sich nicht zu rühren wagt. Erst in der Stille danach schleicht er los."
+   ],
+   "weiter": "u_drache"
   },
   "c3_rennen": {
    "text": [
@@ -687,7 +770,16 @@
      "sagt": "Die Laterne abdecken und ganz still stehen.",
      "ziel": "c3_gang_still"
     }
+   },
+   "warten": {
+    "ziel": "c3_gang_abwarten"
    }
+  },
+  "c3_gang_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt mitten im Gang stehen und wartet ab. Die Laterne brennt offen."
+   ],
+   "weiter": "u_im_gang"
   },
   "c3_gang_schild": {
    "text": [
@@ -857,7 +949,16 @@
      "sagt": "Zum Wasser damit.",
      "ziel": "c4_wasser"
     }
+   },
+   "warten": {
+    "ziel": "c4_abwarten"
    }
+  },
+  "c4_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt mit dem glühenden Stein am Hang stehen und wartet ab, ob der Drache vorbeifliegt."
+   ],
+   "weiter": "u_gefunden"
   },
   "c4_erde": {
    "text": [
@@ -1035,6 +1136,16 @@
     "Wasser kennt er nur unten an der Brücke, und bis dahin ist es zu weit zu Fuß. Das Leuchten führt den Drachen hinter ihm her. Kunibert lässt den Stein fallen. Am Abend erzählt der Kutscher, dass unter den Kiefern ein Bach aus dem Berg kommt."
    ],
    "merkt": "bach",
+   "ende": true
+  },
+  "u_abgewartet": {
+   "text": [
+    "Der Stein wird nicht kühler. Da rauschen die Flügel, und Kunibert muss ohne den Stein fliehen. Am Abend legt ihm der Köhler Handschuhe hin und sagt: Glut kühlt nicht vom Zusehen. Anfassen, einpacken oder löschen; und was zu heiß ist, gehört in den Bach."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
    "ende": true
   }
  }

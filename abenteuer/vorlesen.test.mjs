@@ -1,7 +1,7 @@
 // Tests für vorlesen.mjs: Der ausgegebene Weg ist derselbe, den folge.mjs geht.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alleFolgen, ladeFolge, ladeStaffel, wege } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, wege, WARTEN } from "./folge.mjs";
 import { vorlese, ausgabe } from "./vorlesen.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
@@ -23,12 +23,14 @@ test("vorlesen: jeder Weg jeder Folge hat dieselben Wörter und dasselbe Wissen 
   }
 });
 
-test("vorlesen: niemand drückt nimmt ohne_wahl, und eine fremde Taste ist ein Fehler", () => {
+test("vorlesen: niemand drückt heißt abwarten, und eine fremde Taste ist ein Fehler", () => {
   const folge = folgen[0];
   const still = vorlese(folge, []);
   assert.ok(still.zeilen.some((z) => z.startsWith("→ Niemand drückt.")));
-  assert.ok(still.tasten.length > 0);
+  assert.ok(still.zeilen.includes("→ Wieder drückt niemand. Kunibert wartet ab."));
+  assert.ok(still.tasten.length > 0 && still.tasten.every((t) => t === WARTEN));
   assert.deepEqual(vorlese(folge, ["-", "-", "-", "-", "-"]).tasten, still.tasten);
+  assert.deepEqual(vorlese(folge, [WARTEN, WARTEN, WARTEN]).tasten, still.tasten);
   assert.throws(() => vorlese(folge, ["hammer"]), /gilt hier nicht/);
 });
 
@@ -54,7 +56,12 @@ test("vorlesen: --nur-gehoert verrät nichts, was ein Hörer nicht hört", () =>
         assert.ok(!text.includes("am Abend neu gemerkt") && !text.includes("Wörter erzählt"), "keine Schlusszeile");
         assert.ok(!zeilen.at(-1).startsWith("("), "der Text endet mit dem letzten Absatz der Geschichte");
         assert.ok(!zeilen.some((z) => z.startsWith("→") && /\((Schwert|Schild|Laterne)\)/.test(z)), "welche Taste ohne Druck gilt, hört niemand");
-        if (!tasten.length) assert.ok(text.includes(KUNIBERT_ENTSCHEIDET), "drückt niemand, sagt der Erzähler seinen festen Satz");
+        // Drückt niemand, wartet Kunibert ab: ohne festen Satz, die Geschichte erzählt es. Der Hörer liest nur, dass wieder
+        // niemand gedrückt hat.
+        if (!tasten.length) {
+          assert.ok(zeilen.includes("→ Wieder drückt niemand."), "drückt niemand, steht da nur, dass niemand gedrückt hat");
+          assert.ok(!text.includes(KUNIBERT_ENTSCHEIDET) && !text.includes("wartet ab."), "kein fester Satz und kein Hinweis des Werkzeugs");
+        }
         // Ohne den Schalter bleibt alles wie bisher: Lektorat und Übersicht brauchen diese Angaben.
         const voll = ausgabe(i + 1, folge, tasten, vorher);
         assert.match(voll, /am Abend neu gemerkt: /);

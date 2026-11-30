@@ -128,7 +128,7 @@ Vier Leuchttasten hängen an der Tasten-Platine Adafruit 5296 (seesaw-Firmware a
 | Tag starten | Erzähltaste drücken | Erzähltaste atmet langsam. Firmware zum Probehören: dazu blinkt die Laterne |
 | Erzählt wird | nichts zu drücken | alles aus |
 | Wahl | Erster Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet. Gilt schon während der Frage; dann bricht sie ab | die möglichen Wahltasten leuchten, die vorgemerkte pulst; Erzähltaste schwach |
-| Niemand drückt | nach `KB_S1_WARTE_S` (15 s) fragt der Erzähler noch einmal, nach weiteren 15 s entscheidet Kunibert | wie Wahl |
+| Niemand drückt | nach `KB_S1_WARTE_S` (15 s) fragt der Erzähler noch einmal, nach weiteren 15 s wartet Kunibert ab: Die Geschichte geht den Weg „warten“ dieser Wahl (Abwarten ist die vierte Wahl, seit 30.11.2026). Ohne Tasten-Platine entscheidet Kunibert selbst („Gute Nacht“) | wie Wahl |
 | Noch einmal | Erzähltaste kurz (an einer Wahl) | |
 | Was Kunibert dabeihat | Erzähltaste lang, ab `KB_S1_LANG_MS` (1 s), zählt beim Loslassen | Erzähltaste wird hell: jetzt loslassen |
 | Im Takt drücken | irgendeine Wahltaste; der Druck bricht das Stück ab | alle drei Wahltasten leuchten gleich, auch wenn es zu früh ist: Den richtigen Moment hört man, das Licht verrät ihn nicht |
@@ -159,12 +159,12 @@ So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`; 
 1. `STAFFEL.KB` mit `kb_karte_lies_staffel` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
 2. Den Stand mit `kb_karte_lies_stand` lesen. Bei jedem Ergebnis außer `KB_KARTE_OK` (auch `KB_KARTE_SPEICHER` und `KB_KARTE_PFAD`) ist der Stand unbekannt, und es wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
 3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` mit `kb_karte_spiele` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`. Ohne Tasten macht das `kb_karte_spiele_tag`, mit einer festen Obergrenze an Schritten (`KB_KARTE_TAG_SCHRITTE_MAX`), damit auch eine beschädigte Karte von selbst aufhört.
-4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026).
+4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026). **Abwarten (Idee des Betreibers, 30.11.2026):** Das erste `kb_abt_niemand` an einer Wahl wiederholt die Frage, das zweite lässt Kunibert abwarten: Die Geschichte geht den Weg „warten“ dieser Wahl, ohne festen Satz. Die Wartezeit ist `KB_S1_WARTE_S` (15 Sekunden bis zur Nachfrage, noch einmal 15 bis zum Abwarten; am Gerät zu erproben); gemerkt wird davon nichts. Nur im Gute-Nacht-Modus (und an einer Wahl ohne diesen Weg) entscheidet Kunibert selbst, mit dem festen Satz.
 5. Am Ende fragen, ob der Tag zählt (`kb_karte_tag_zaehlt`: zu Ende gelaufen, etwas war zu hören, also nicht mit Lautstärke 0, die Karte blieb lesbar). Nur dann `kb_abt_tag_beenden` und `kb_karte_schreibe_stand`. Eine Karte ohne Tondateien verbraucht so keine Tage.
 
 Dateien auf der Karte (Großschreibung genau so): `KUNIBERT/STAFFEL.KB`, `KUNIBERT/T/00000.WAV` …, `KUNIBERT/K/00000.WAV` …, `KUNIBERT/STAND.TXT` und, nur kurz beim Schreiben, `KUNIBERT/STAND.NEU`. Der Stand enthält je gespieltem Tag eine Zeile `<Folge>: wort wort` und als letzte Zeile `#ENDE`. Er sagt nur, wo die Geschichte steht: keine Uhrzeit, kein Zähler, nichts über das Kind. Tondateien: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte, mindestens ein Abtastwert (dieselbe Regel wie `passtZumGeraet` in `abenteuer/karte.mjs`). Lautstärke: Stufe 10 lässt den Ton unverändert, jede Stufe darunter ist 3 dB leiser, Stufe 0 ist stumm; gerechnet wird mit ganzen Zahlen, nie lauter als das Original.
 
-Format von `STAFFEL.KB` (Format 3 seit 30.11.2026, mit „Was Kunibert dabeihat“ und „Im Takt drücken“; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
+Format von `STAFFEL.KB` (Format 4 seit 30.11.2026, mit „Was Kunibert dabeihat“, „Im Takt drücken“ und dem Abwarten; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
 
 | Stück | Aufbau |
 | --- | --- |
@@ -174,7 +174,7 @@ Format von `STAFFEL.KB` (Format 3 seit 30.11.2026, mit „Was Kunibert dabeihat�
 | Knoten | je 1 Byte: Art (0 weiter, 1 Wahl, 2 Weiche, 3 Ende, 4 Takt), Zahl der Absätze, Zahl der gemerkten Wörter, Zahl der Wege. Dann die Wörter (je 2 Byte), die Absätze, der Schluss |
 | Absatz | Bedingung mit 1 Byte Länge davor (0 = immer), 2 Byte Klang (`0xFFFF` = keiner), 1 Byte Zahl der Tonstücke, je Stück 2 Byte Nummer |
 | Schluss „weiter“ | 2 Byte Ziel |
-| Schluss „Wahl“ | 2 Byte Frage, 1 Byte Taste für „niemand drückt“, 1 Byte Maske der Tasten; je Taste: 2 Byte Ansage, 2 Byte Ziel, 1 Byte Zahl der Wörter, die Wörter |
+| Schluss „Wahl“ | 2 Byte Frage, 1 Byte Taste für den Gute-Nacht-Modus (`ohne_wahl`), 1 Byte Maske der Tasten; je Taste: 2 Byte Ansage, 2 Byte Ziel, 1 Byte Zahl der Wörter, die Wörter. Danach, seit Format 4, derselbe Aufbau ein viertes Mal für das Abwarten: Ansage immer `0xFFFF`, Ziel (`0xFFFF` = diese Wahl hat den Weg nicht), Zahl der Wörter, die Wörter |
 | Schluss „Takt“ | 2 Byte Frage, Absatz „vorher“, Absatz „Fenster“ (beide wie ein Absatz, Bedingung immer leer), je 2 Byte Ziel für zu früh, im Takt, abgewartet (drei verschiedene) |
 | Schluss „Weiche“ | je Weg: Bedingung mit Länge davor, 2 Byte Ziel. Der letzte Weg hat keine Bedingung |
 | Bedingung | 1 = Wort (2 Byte Nummer) · 2 = nicht (eine Bedingung) · 3 = alle, 4 = eins (1 Byte Zahl, dann die Bedingungen) · 5 = Anzahl (1 Byte „mindestens“, 1 Byte Zahl, dann die Bedingungen) |

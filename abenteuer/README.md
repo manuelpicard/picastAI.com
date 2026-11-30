@@ -9,17 +9,18 @@ node abenteuer/pruefen.mjs                 # prüft die Staffel und alle Folgen
 node abenteuer/spielen.mjs                 # den nächsten Tag als Text spielen: 1 Schwert, 2 Schild, 3 Laterne
 node abenteuer/spielen.mjs --tag 1         # einen Tag noch einmal erleben (spätere Tage sind danach wieder offen)
 node abenteuer/spielen.mjs --spieler 3     # mehrere Kinder: die Wahl geht reihum
-node abenteuer/spielen.mjs --gute-nacht    # niemand drückt: Kunibert entscheidet selbst
+node abenteuer/spielen.mjs --gute-nacht    # niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst
 node abenteuer/spielen.mjs --neu           # von vorn
 # an einer Wahl: n = noch einmal hören (letzter Absatz und Frage), d = was Kunibert dabeihat
 node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
 node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
+node abenteuer/vorlesen.mjs --tag 2 --tasten schild,warten     # "warten" oder "-": Niemand drückt, Kunibert wartet ab
 node abenteuer/geruest.mjs                 # die ganze Staffel durchrechnen: Sieg, Sackgassen, Wirkung jedes Worts (docs/Abenteuer-Staffel-1-Geruest.md)
 ```
 
 Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser.
 
-Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
+Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann wartet Kunibert ab (Abschnitt „Abwarten“). Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
 
 ## Anhören (Ton am Rechner)
 
@@ -67,14 +68,27 @@ Stand 29.11.2026: Die Karte lässt sich bauen und am Rechner mit der Logik der F
 | Taste | Bedeutung in jeder Folge |
 | --- | --- |
 | Schwert | mutig vorangehen. Nie: zuschlagen oder kämpfen |
-| Schild | behutsam sein, jemanden schützen, abwarten |
+| Schild | behutsam sein, jemanden schützen, mit Bedacht handeln |
 | Laterne | genau hinsehen, nachfragen |
+| keine Taste | abwarten: nichts tun und sehen, was geschieht (seit 30.11.2026) |
 
 **Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44):** Der Erzähler stellt nur die Frage. Der erste Druck auf eine Taste sagt an, was sie hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet. So kann ein Kind alle drei Wege anhören, bevor es wählt, und ein Versehen entscheidet nichts. In `folge.mjs` ist das die Funktion `druecke`. Die erste Folge erklärt das einmal, direkt vor der ersten Wahl (zwei Absätze im Knoten `bruecke`).
 
 **Eine Ansage nennt die Tat, nicht die Taste.** „Hingehen und die Schuppe aufheben“, nicht „Mutig hingehen …“: Was das Schwert heißt, weiß das Kind schon. Eine Ansage ist ein kurzer Satz (höchstens 110 Zeichen).
 
 Keine Taste ist verboten, und der Erzähler tadelt nie. Aber jede Wahl hat Folgen: Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026). Wie, steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md).
+
+**Abwarten: die vierte Wahl (Idee des Betreibers, 30.11.2026, 16:24).** Drückt niemand, fragt der Erzähler einmal nach. Drückt wieder niemand, wartet Kunibert ab. Das ist ein eigener Weg mit eigenem Text und eigenen Folgen, keine Notlösung. Die Regeln (Auslegung von Claude, vorläufig):
+
+- **Meist kostet Abwarten etwas Kleines.** Wer nicht wählt, für den wählt ein anderer oder der Tag: Eine Gelegenheit ist vorbei, der halbe Tag ist fort, der Schmied bedient erst die anderen. Nur am großen Tag im Berg kostet Zögern oft die Umkehr. Grund: Oft drückt ein Kind nicht, weil es abgelenkt oder kurz weg ist. Das soll nicht meistens zum Scheitern führen.
+- **An wenigen, festen Stellen ist Abwarten die kluge Wahl** (in der Datei `"gut": true`): zwei bis drei je Staffel, eine davon am großen Tag. Nie zufällig: Der Hinweis steht vorher in der Geschichte. Vorbild ist die erste Geschichte von Kunibert („Dann geh nicht hinein“).
+- **Der Erzähler sagt keinen festen Satz dazu.** Der erste Absatz des Wegs erzählt hörbar, dass Kunibert abwartet. Er tadelt das Abwarten nie und lobt es nie; die Geschichte zeigt, was daraus wird.
+- **Schild ist nicht Abwarten.** Mit dem Schild handelt Kunibert behutsam und mit einem Ziel (zählen, sich verbergen, jemanden schützen). Ohne Taste lässt er geschehen.
+- **Wer nie drückt, gewinnt nie.** `node abenteuer/geruest.mjs` rechnet es nach und zeigt, wo Abwarten etwas bringt.
+- **Gute Nacht** (`--gute-nacht`, am Gerät später ein eigener Modus): Niemand muss drücken. Kunibert entscheidet an jeder Wahl gleich selbst, auf dem ruhigsten Weg (`ohne_wahl`), mit dem festen Satz `KUNIBERT_ENTSCHEIDET`. Abwarten gibt es dort nicht, und ein eingeschlafenes Kind verpasst nichts.
+- Das Gerät misst dabei nichts über das Kind: Es zählt nur die Wartezeit an dieser einen Wahl und vergisst sie wieder.
+
+Tag 1 sagt es einmal, dort, wo die Tasten erklärt werden: „Drückst du gar nichts, wartet Kunibert ab. Auch das ist eine Wahl.“
 
 Spielen mehrere Kinder, bekommt jedes eine Rolle (wer das Schwert, den Schild oder die Laterne trägt). Der Erzähler ruft reihum eine Rolle auf; dieses Kind entscheidet und darf jede Taste drücken.
 
@@ -83,7 +97,7 @@ Spielen mehrere Kinder, bekommt jedes eine Rolle (wer das Schwert, den Schild od
 Eine Folge ist eine JSON-Datei in `folgen/`: `id`, `titel`, `freigabe`, `start` und `knoten`. Jeder Knoten hat `text` (Absätze), wahlweise `merkt`, und genau eins von:
 
 - `"weiter": "<Knoten>"`: Es geht ohne Taste weiter.
-- `"frage"`, `"wahl"` und `"ohne_wahl"`: je Taste `sagt` (was die Taste hier bedeutet), `ziel` (nächster Knoten) und wahlweise `merkt`. `ohne_wahl` nennt die Taste, die gilt, wenn niemand drückt: den ruhigsten Weg.
+- `"frage"`, `"wahl"`, `"warten"` und `"ohne_wahl"`: je Taste `sagt` (was die Taste hier bedeutet), `ziel` (nächster Knoten) und wahlweise `merkt`. `"warten": { "ziel": "<Knoten>", "merkt": …, "gut": true }` ist der Weg, wenn niemand drückt (Abwarten): ein eigener Knoten, nicht das Ziel einer Taste, ohne `sagt`; `merkt` und `gut` nur, wenn nötig. `ohne_wahl` nennt die Taste, die im Gute-Nacht-Modus gilt: den ruhigsten Weg. Im Lauf steht nach dem Abwarten `warten` in `lauf.tasten` (`WARTEN` in `folge.mjs`). Karte: Format 4.
 - `"weiche": [{ "wenn": <Bedingung>, "ziel": "<Knoten>" }, …, { "ziel": "<Knoten>" }]`: Es geht ohne Taste weiter, je nachdem, was Kunibert weiß. Der letzte Weg hat keine Bedingung.
 - `"ende": true`: Der Tag ist aus.
 
@@ -107,7 +121,8 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 
 ## Regeln, die `pruefen.mjs` und die Tests festhalten
 
-- Jeder Weg endet (kein Kreis), jeder Knoten ist erreichbar, jede Wahl hat mindestens zwei Tasten und ein `ohne_wahl`.
+- Jeder Weg endet (kein Kreis), jeder Knoten ist erreichbar, jede Wahl hat mindestens zwei Tasten, ein `ohne_wahl` und einen Weg `warten` mit eigenem Knoten.
+- Der erste Absatz jedes Warte-Wegs sagt hörbar, dass Kunibert wartet. Kein Weg mit Abwarten bringt an einem Tag mehr als der beste Weg mit Tasten, und wer an einem Tag nie drückt, erfährt am wenigsten.
 - Eine Folge nutzt nur Wissen, das am selben oder an einem früheren Tag gemerkt werden kann, und sie geht auch ohne jedes Vorwissen zu Ende.
 - Eine Folge ist ein Tag. Das Ende fragt nicht nach ([`docs/Kunibert-Kanon.md`](../docs/Kunibert-Kanon.md), festgelegt am 14.11.2026).
 - Kein Blut, kein Tod, keine Ziffern im Text, in der Frage und in den Ansagen (Zahlen ausschreiben, es wird vorgelesen).

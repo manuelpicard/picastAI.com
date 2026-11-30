@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 30.11.2026, nachmittags (Gerüst für alle sechs Tage: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), durchgerechnet mit `node abenteuer/geruest.mjs`; Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 30.11.2026, 17:50 (Abwarten als vierte Wahl, Idee des Betreibers: Jede Wahl hat einen eigenen Weg, wenn niemand drückt; Tag 1 und 2 stehen deshalb wieder auf „Entwurf“, bis ihre Wege des Abwartens gehört sind. Tag 1 war nach der Hörprobe überarbeitet, PR #179, und Tag 2 Entwurf seit PR #170. Gerüst für alle sechs Tage: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), durchgerechnet mit `node abenteuer/geruest.mjs`; Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -36,14 +36,15 @@ Steht seit 30.11.2026 im Gerüst: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-S
 Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 - **Der Satz der alten Frau** („Wo er es verliert, da tut es ihm weh“) hat zwei Bedeutungen. Die erste findet Kunibert an Tag 1: der enge Spalt. Die zweite kommt später: Der Drache verliert Schuppen dort, wo er kalt wird.
-- **Warum nicht einfach hineingehen, wenn er ausfliegt?** Tag 1 beginnt damit, dass der Drache früh am Morgen über das Dorf geflogen ist. Wer an Tag 2 bis zur Dämmerung wartet, sieht: Er fliegt nur eine kurze Runde und hat es eilig zurück. Das ist ein zweiter Weg für das Wann, mit eigener Gefahr.
+- **Warum nicht einfach hineingehen, wenn er ausfliegt?** Tag 1 beginnt damit, dass der Drache früh am Morgen über das Dorf geflogen ist. Wer an Tag 1 am Berg abwartet (keine Taste) oder an Tag 2 bis zur Dämmerung wartet, sieht: Er fliegt nur eine kurze Runde und hat es eilig zurück. Das ist ein zweiter Weg für das Wann, mit eigener Gefahr.
+- **Abwarten** (seit 30.11.2026, Idee des Betreibers): Drückt niemand, wartet Kunibert ab. Die alte Frau sagt dazu den Satz, der am großen Tag zählt: Klug ist Warten nur, wenn man weiß, worauf. Am großen Tag ist es das Brüllen.
 
 ## Die Tage
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten und das doppelte Drücken | überarbeitet (PR #179) |
-| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #170) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | Entwurf (PR #203) |
+| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #203) |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | offen |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | offen |
 | 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | offen |
@@ -96,7 +97,8 @@ Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: ni
 - Jede Folge stimmt auch für ein Kind, das an den Tagen davor wenig herausgefunden hat. Wissen öffnet Wege (Weiche), es ist nie Voraussetzung dafür, dass der Tag zu Ende geht.
 - Mindestens eine Wahl je Folge führt an verschiedene Orte oder zu verschiedenen Begegnungen.
 - Mindestens ein Weg je Folge enthält einen Rückschlag, aus dem Kunibert etwas lernt.
-- Jede Wahl hat `ohne_wahl`: den ruhigsten Weg, wenn niemand drückt.
+- Jede Wahl hat `warten`: den Weg, wenn niemand drückt und Kunibert abwartet (eigener Knoten, eigener Text; Regeln in [`../abenteuer/README.md`](../abenteuer/README.md), Abschnitt „Abwarten“, und im Gerüst). Meist kostet Abwarten etwas Kleines; klug ist es nur dort, wo das Gerüst es festlegt.
+- Jede Wahl hat `ohne_wahl`: den ruhigsten Weg, für den Gute-Nacht-Modus.
 - Jedes neue Wort bekommt einen Satz in `abenteuer/staffel-1.json`.
 - Kunibert ist für Jungen gedacht, ohne Altersgrenze (Wort des Betreibers, 29.11.2026, 12:49 und 13:00). Jede Folge bleibt so, dass ein Junge von etwa sechs Jahren sie allein hören kann, und so klug, dass Ältere nicht unterfordert sind. Die Folgen sprechen den Hörer nie mit seinem Geschlecht an und setzen niemanden herab.
 

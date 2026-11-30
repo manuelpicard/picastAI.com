@@ -1,6 +1,7 @@
 // Abenteuer-Folgen (Richtung C, Stufe 1): laden, prüfen, durchlaufen.
 // Eine Folge ist ein Baum ohne Kreise aus Knoten. Jeder Knoten erzählt ein Stück und endet mit
 // genau einem von: "weiter" (nächster Knoten), "wahl" (Tasten), "weiche" (je nach Wissen) oder "ende".
+// Eine Wahl hat dazu "warten": den Weg, wenn niemand drückt (Abwarten ist die vierte Wahl, seit 30.11.2026).
 // Ein Knoten mit "weiter" kann zusätzlich "takt" haben: Dann zählt, wann gedrückt wird (TAKT unten).
 // Was Kunibert an einem Tag merkt, weiß er an den nächsten Tagen noch (Stand).
 // Läuft ohne Netz und ohne Sprachmodell. Format und Regeln: abenteuer/README.md.
@@ -10,6 +11,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TASTEN = ["schwert", "schild", "laterne"];
+/**
+ * Abwarten (Idee des Betreibers, 30.11.2026): Drückt niemand, auch nicht nach der Nachfrage, wartet Kunibert ab.
+ * Jede Wahl hat dafür "warten": { ziel, merkt?, gut? } mit einem eigenen Knoten. Meist kostet Abwarten etwas Kleines;
+ * an wenigen Stellen ("gut": true) ist es die kluge Wahl. Im Lauf steht dann "warten" in lauf.tasten.
+ * "ohne_wahl" (eine der Tasten, der ruhigste Weg) gilt nur noch im Gute-Nacht-Modus: Dort entscheidet Kunibert selbst.
+ */
+export const WARTEN = "warten";
+/** Wohin es geht, wenn niemand drückt: im Gute-Nacht-Modus ohne_wahl, sonst Abwarten (eine Folge ohne "warten": ohne_wahl). */
+export const ohneDruck = (k, { guteNacht = false } = {}) => (!guteNacht && k.warten !== undefined ? WARTEN : k.ohne_wahl);
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const FOLGEN_ORDNER = join(HIER, "folgen");
 export const STAFFEL_DATEI = join(HIER, "staffel-1.json");
@@ -124,6 +134,7 @@ export function merkbar(folge) {
   for (const k of Object.values(folge?.knoten ?? {})) {
     for (const m of liste(k.merkt)) w.add(m);
     for (const o of Object.values(k.wahl ?? {})) for (const m of liste(o.merkt)) w.add(m);
+    for (const m of liste(k.warten?.merkt)) w.add(m);
   }
   return w;
 }
@@ -131,7 +142,7 @@ export function merkbar(folge) {
 function nachfolger(k) {
   if (k.takt !== undefined) return [k.takt.frueh, k.takt.ziel, k.weiter];
   if (k.weiter !== undefined) return [k.weiter];
-  if (k.wahl !== undefined) return Object.values(k.wahl).map((w) => w.ziel);
+  if (k.wahl !== undefined) return [...Object.values(k.wahl).map((w) => w.ziel), ...(k.warten ? [k.warten.ziel] : [])];
   if (k.weiche !== undefined) return k.weiche.map((w) => w.ziel);
   return [];
 }
@@ -222,7 +233,16 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
         }
         if (!knoten[w?.ziel]) fehler.push(`${wo}, Taste ${t}: ziel zeigt auf keinen Knoten`);
       }
-    }
+      // Abwarten: ein eigener Weg mit eigenem Knoten (der danach auch in einen Weg einer Taste münden darf).
+      const wa = k.warten;
+      if (wa === undefined || typeof wa !== "object") fehler.push(`${wo}: warten fehlt (was geschieht, wenn niemand drückt und Kunibert abwartet)`);
+      else {
+        if (!knoten[wa.ziel]) fehler.push(`${wo}, warten: ziel zeigt auf keinen Knoten`);
+        else if (tasten.some((t) => k.wahl[t]?.ziel === wa.ziel)) fehler.push(`${wo}, warten: braucht einen eigenen Knoten, nicht das Ziel einer Taste`);
+        if (wa.gut !== undefined && wa.gut !== true) fehler.push(`${wo}, warten: gut ist true oder fehlt`);
+        for (const x of Object.keys(wa)) if (!["ziel", "merkt", "gut"].includes(x)) fehler.push(`${wo}, warten: unbekanntes Feld ${x}`);
+      }
+    } else if (k.warten !== undefined) fehler.push(`${wo}: warten gibt es nur an einer Wahl`);
     if (k.weiche !== undefined) {
       if (!Array.isArray(k.weiche) || k.weiche.length < 2) { fehler.push(`${wo}: eine Weiche braucht mindestens zwei Wege`); continue; }
       k.weiche.forEach((w, i) => {
@@ -332,9 +352,10 @@ export function wissen(lauf) {
 
 /**
  * Ein Schritt. Rückgabe: der neue Knoten, null am Ende, undefined, wenn die Taste hier nicht gilt.
- * Bei einer Wahl ohne Taste (niemand drückt) entscheidet "ohne_wahl", wenn ohneWahl gesetzt ist.
+ * Bei einer Wahl ohne Taste (niemand drückt, ohneWahl gesetzt) wartet Kunibert ab (WARTEN); im Gute-Nacht-Modus
+ * (guteNacht) entscheidet er selbst ("ohne_wahl"). Die Taste WARTEN nimmt den Weg des Abwartens direkt.
  */
-export function schritt(lauf, taste, { ohneWahl = false } = {}) {
+export function schritt(lauf, taste, { ohneWahl = false, guteNacht = false } = {}) {
   const k = lauf.folge.knoten[lauf.name];
   let ziel;
   if (k.ende) return null;
@@ -346,8 +367,8 @@ export function schritt(lauf, taste, { ohneWahl = false } = {}) {
   } else if (k.weiter !== undefined) ziel = k.weiter;
   else if (k.weiche !== undefined) ziel = k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen(lauf))).ziel;
   else {
-    const gedrueckt = taste === undefined && ohneWahl ? k.ohne_wahl : taste;
-    const w = k.wahl[gedrueckt];
+    const gedrueckt = taste === undefined && ohneWahl ? ohneDruck(k, { guteNacht }) : taste;
+    const w = gedrueckt === WARTEN ? k.warten : k.wahl[gedrueckt];
     if (!w) return undefined;
     for (const m of liste(w.merkt)) lauf.heute.add(m);
     lauf.tasten.push(gedrueckt);
@@ -416,7 +437,7 @@ export function wege(folge, vorher = []) {
     const k = folge.knoten[alt.name];
     const hier = woerter + absaetze(k, wissen(alt)).join(" ").split(/\s+/).length;
     if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort() }); return; }
-    for (const t of k.wahl ? Object.keys(k.wahl) : k.takt ? Object.values(TAKT) : [undefined]) {
+    for (const t of k.wahl ? [...Object.keys(k.wahl), ...(k.warten ? [WARTEN] : [])] : k.takt ? Object.values(TAKT) : [undefined]) {
       const neu = { ...alt, heute: new Set(alt.heute), tasten: [...alt.tasten] };
       schritt(neu, t);
       lauf(neu, hier);

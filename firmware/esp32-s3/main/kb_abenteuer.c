@@ -149,6 +149,12 @@ static void pruefe_knoten(leser_t *r, const kb_abt_karte_t *k, uint16_t n_knoten
             }
             pruefe_woerter(r, n, k->n_woerter);
         }
+        // Abwarten (Format 4): wie eine vierte Taste ohne Ansage. Ziel KB_ABT_KEIN heißt: diese Wahl hat keinen solchen Weg.
+        uint32_t sagt = lies(r, 2);
+        uint32_t ziel = lies(r, 2);
+        uint32_t n = lies(r, 1);
+        verlange(r, sagt == KB_ABT_KEIN && (ziel == KB_ABT_KEIN ? n == 0 : ziel < n_knoten));
+        pruefe_woerter(r, n, k->n_woerter);
     } else if (art == ART_TAKT) {
         // Frage, zwei Absätze ohne Bedingung (vorher, Fenster), drei verschiedene Ziele.
         verlange(r, n_wege == 3 && lies(r, 2) < k->n_stuecke);
@@ -383,7 +389,7 @@ static void entscheide(kb_abt_lauf_t *l, uint8_t taste)
         kb_abt_merke(&l->heute, rd16(d, merkt + 2u * i));
     }
     if (l->n_entscheidungen < KB_ABT_MAX_WEG) {
-        l->weg[l->n_entscheidungen] = taste;
+        l->weg[l->n_entscheidungen] = taste == KB_ABT_WARTEN ? KB_ABT_WEG_WARTEN : taste;
     }
     l->n_entscheidungen++;
     betrete(l, ziel);
@@ -614,6 +620,14 @@ void kb_abt_niemand(kb_abt_lauf_t *l)
     if (l->still == 0) {
         l->still = 1;
         sage(l, rd16(l->k->d, l->pos), DANACH_WARTE);
+        return;
+    }
+    uint16_t sagt, ziel;
+    size_t merkt;
+    uint8_t n_merkt;
+    wahl_taste(l->k->d, l->pos, KB_ABT_WARTEN, &sagt, &ziel, &merkt, &n_merkt);
+    if (ziel != KB_ABT_KEIN) {
+        entscheide(l, KB_ABT_WARTEN); // Kunibert wartet ab: Der Knoten des Abwartens erzählt es
     } else {
         sage(l, rd16(l->k->d, KOPF + 2u * FEST_KUNIBERT), DANACH_OHNE_WAHL);
     }

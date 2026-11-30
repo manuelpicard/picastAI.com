@@ -24,11 +24,21 @@
      "sagt": "Zum Schmied am Dorfrand.",
      "ziel": "schmied"
     }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
    }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet in der Gaststube ab, ob jemand von selbst kommt und hilft. Niemand kommt. Am Abend sagt die Wirtin: Wer Hilfe will, muss hingehen. (Kostet: der Tag, nichts Neues.)"
+   ],
+   "weiter": "abend"
   },
   "kutscher": {
    "text": [
-    "Mit mut: Für den Ritter von der Brücke tut er alles. Mit pferd: Der Braune kommt von selbst. Sonst zögert er, hilft aber."
+    "Mit mut: Für den Ritter von der Brücke tut er alles. Mit pferd: Der Braune kommt von selbst. Sonst zögert er, hilft aber.",
+    "Der Kutscher sagt: Der Braune mag keine Eile. Wer ihm Zeit lässt, hat einen Freund (Hinweis: hier ist Abwarten klug)."
    ],
    "weiche": [
     {
@@ -67,7 +77,16 @@
      "ziel": "k_ausflug",
      "merkt": "ausflug"
     }
+   },
+   "warten": {
+    "ziel": "kf_abwarten"
    }
+  },
+  "kf_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet, ob der Kutscher von selbst etwas anbietet. Der Kutscher erzählt vom Wetter und von seiner Tante. Der Braune döst. (Kostet: nichts Neues.)"
+   ],
+   "weiter": "abend"
   },
   "kutscher_frei": {
    "text": [
@@ -91,7 +110,18 @@
      "ziel": "k_ausflug",
      "merkt": "ausflug"
     }
+   },
+   "warten": {
+    "ziel": "k_abwarten",
+    "merkt": "pferd",
+    "gut": true
    }
+  },
+  "k_abwarten": {
+   "text": [
+    "Abwarten: Kunibert sagt erst einmal nichts. Er setzt sich zum Kutscher auf den Kutschbock und wartet ab. Der Kutscher hat es gesagt: Der Braune mag keine Eile. Nach einer langen Weile dreht das Pferd den Kopf, schnuppert an Kunibert und legt ihm die Nase auf die Schulter. Von jetzt an vertraut es ihm (pferd; wer es schon hat: ein Wiedersehen, nichts Neues). Der Kutscher staunt: Das macht er sonst bei keinem."
+   ],
+   "weiter": "abend"
   },
   "k_seil": {
    "text": [
@@ -152,7 +182,16 @@
      "ziel": "ks_lernen",
      "merkt": "luft"
     }
+   },
+   "warten": {
+    "ziel": "ks_abwarten"
    }
+  },
+  "ks_abwarten": {
+   "text": [
+    "Abwarten: Kunibert steht am Meiler und wartet, dass der Köhler etwas sagt. Der Köhler sagt nichts, den ganzen Tag. (Kostet: nichts Neues, die Schuld bleibt.)"
+   ],
+   "weiter": "abend"
   },
   "ks_aufbau": {
    "text": [
@@ -191,7 +230,16 @@
      "ziel": "kh_luft",
      "merkt": "luft"
     }
+   },
+   "warten": {
+    "ziel": "kh_abwarten"
    }
+  },
+  "kh_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet, bis der Köhler Zeit hat. Der Köhler hat keine. Am Abend schickt er ihn heim: Wer nichts fragt, dem kann man nichts geben. (Kostet: nichts Neues.)"
+   ],
+   "weiter": "abend"
   },
   "koehler_hat": {
    "text": [
@@ -215,6 +263,9 @@
      "ziel": "kh_luft",
      "merkt": "luft"
     }
+   },
+   "warten": {
+    "ziel": "kh_abwarten"
    }
   },
   "kh_feuer": {
@@ -303,7 +354,16 @@
      "ziel": "s_seil",
      "merkt": "seil"
     }
+   },
+   "warten": {
+    "ziel": "s_abwarten"
    }
+  },
+  "s_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis der Schmied von selbst fragt, was er will. Der Schmied fragt nicht. Er redet den ganzen Tag über sein liebstes Thema, das Härten von Hufnägeln. Am Abend weiß Kunibert alles über Hufnägel (heiter; anders erzählen als das Warten in der Schmiede an Tag zwei). (Kostet: nichts Neues für den Berg.)"
+   ],
+   "weiter": "abend"
   },
   "schmied_ks": {
    "text": [
@@ -327,6 +387,9 @@
      "ziel": "s_seil",
      "merkt": "seil"
     }
+   },
+   "warten": {
+    "ziel": "s_abwarten"
    }
   },
   "schmied_0h": {
@@ -354,6 +417,9 @@
      "ziel": "s_seil",
      "merkt": "seil"
     }
+   },
+   "warten": {
+    "ziel": "s_abwarten"
    }
   },
   "schmied_kh": {
@@ -378,6 +444,9 @@
      "ziel": "s_seil",
      "merkt": "seil"
     }
+   },
+   "warten": {
+    "ziel": "s_abwarten"
    }
   },
   "s_kasten": {

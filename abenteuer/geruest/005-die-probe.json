@@ -48,7 +48,16 @@
      "sagt": "Die Zeit: den ganzen Tag den Drachen beobachten.",
      "ziel": "p_zeit"
     }
+   },
+   "warten": {
+    "ziel": "p_abwarten"
    }
+  },
+  "p_abwarten": {
+   "text": [
+    "Abwarten: Kunibert probt nichts. Er sitzt am Fenster, sieht zum Berg und wartet auf morgen. Die Wirtin stellt ihm Tee hin. Ausgeruht ist er am Abend, klüger nicht. (Kostet: keine Probe, nichts Neues.)"
+   ],
+   "weiter": "abend"
   },
   "p_weg": {
    "text": [

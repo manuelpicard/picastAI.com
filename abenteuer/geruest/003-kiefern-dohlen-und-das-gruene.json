@@ -46,7 +46,16 @@
      "sagt": "Hinauf zu den Dohlen und durch den Riss in den Berg schauen.",
      "ziel": "dohlen"
     }
+   },
+   "warten": {
+    "ziel": "w_abwarten"
    }
+  },
+  "w_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt am Fenster und wartet ab, ob sich am Berg etwas tut. Es tut sich nichts. Wer nicht wählt, für den wählt der Tag: Am Nachmittag flickt er der Wirtin die Dachrinne. Sie sagt nur: Wer am Fenster steht, sieht, was am Fenster vorbeikommt. (Kostet: der Tag, nichts Neues. Anders erzählen als den Tag in der Gaststube an Tag zwei.)"
+   ],
+   "weiter": "abend"
   },
   "kiefern": {
    "text": [
@@ -72,7 +81,16 @@
      "ziel": "kiefern_horchen",
      "merkt": "taub"
     }
+   },
+   "warten": {
+    "ziel": "kiefern_abwarten"
    }
+  },
+  "kiefern_abwarten": {
+   "text": [
+    "Abwarten: Kunibert setzt sich unter die Kiefern und wartet ab, ohne zu wissen, worauf. Der Rauch kommt und geht, der Bach rauscht. Er döst ein und wacht erst auf, als es kühl wird und ihm ein Kiefernzapfen auf den Helm fällt (heiter). (Kostet: nichts Neues außer den Kiefern.)"
+   ],
+   "weiter": "abend"
   },
   "kiefern_kriechen": {
    "text": [
@@ -113,7 +131,16 @@
      "ziel": "af_satz",
      "merkt": "waerme"
     }
+   },
+   "warten": {
+    "ziel": "af_abwarten"
    }
+  },
+  "af_abwarten": {
+   "text": [
+    "Abwarten: Kunibert sagt nichts und wartet ab. Die alte Frau rührt und rührt. Am Ende sagt sie, was sie vom Warten hält: Klug ist es nur, wenn man weiß, worauf man wartet. Auf ein Geräusch zum Beispiel. Sonst ist es bloß Sitzen. Dann schickt sie ihn heim. (Hinweis für den großen Tag: auf das Brüllen warten. Wer am ersten Tag schon bei ihr gewartet hat, hört es mit anderen Worten und ein Stück deutlicher. Kostet: nichts Neues.)"
+   ],
+   "weiter": "abend"
   },
   "af_preis": {
    "text": [
@@ -178,7 +205,7 @@
      "merkt": "taub"
     },
     "schild": {
-     "sagt": "Still liegen bleiben, bis es dämmert.",
+     "sagt": "Sich unter dem Schild verbergen und ausharren, bis es dämmert.",
      "ziel": "dohlen_warten",
      "merkt": "ausflug"
     },
@@ -187,7 +214,16 @@
      "ziel": "dohlen_rampe",
      "merkt": "abstieg"
     }
+   },
+   "warten": {
+    "ziel": "dohlen_abwarten"
    }
+  },
+  "dohlen_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt offen am Riss liegen und wartet ab, ohne etwas zu tun. Die Dohlen halten ihn für einen Eindringling, zetern und zupfen an seinem Helmbusch, bis er geht, lange vor der Dämmerung (Rückschlag, heiter). (Kostet: nichts Neues außer dem Stein.)"
+   ],
+   "weiter": "abend"
   },
   "dohlen_stein": {
    "text": [
@@ -197,7 +233,7 @@
   },
   "dohlen_warten": {
    "text": [
-    "In der Dämmerung ist die Höhle leer. Der Drache ist ausgeflogen, nur eine Runde, dann ist er zurück und hat es eilig."
+    "Unter dem Schild sehen ihn weder die Dohlen noch der Drache. In der Dämmerung ist die Höhle leer. Der Drache ist ausgeflogen, nur eine Runde, dann ist er zurück und hat es eilig."
    ],
    "weiter": "abend"
   },

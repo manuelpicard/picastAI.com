@@ -46,7 +46,7 @@ static unsigned spiele_alles(const kb_abt_karte_t *k, unsigned muster)
                 return 0;
             }
             if (s.art == KB_ABT_WARTE) {
-                // Zweimal dasselbe: zweimal dieselbe Taste entscheidet, zweimal niemand lässt Kunibert entscheiden.
+                // Zweimal dasselbe: zweimal dieselbe Taste entscheidet, zweimal niemand lässt Kunibert abwarten.
                 // Dazwischen auch „Noch einmal“ und „Was Kunibert dabeihat“: Sie führen nirgends hin, nur zurück zur Wahl.
                 unsigned wahl = (muster + gewartet++ / 2) % 6;
                 if (wahl < KB_ABT_TASTEN) {

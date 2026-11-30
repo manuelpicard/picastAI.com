@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT,
+  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
 } from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
@@ -18,16 +18,28 @@ function spiele(folge, tasten, vorher = []) {
   return lauf;
 }
 
+/** Wie spiele, bleibt aber an der ersten Wahl stehen, für die keine Taste mehr da ist. */
+function bisZurWahl(folge, tasten, vorher = []) {
+  const lauf = beginne(folge, vorher);
+  const rest = [...tasten];
+  while (!folge.knoten[lauf.name].ende && !(folge.knoten[lauf.name].wahl && rest.length === 0)) schritt(lauf, folge.knoten[lauf.name].wahl ? rest.shift() : undefined);
+  return lauf;
+}
+
 test("die Staffel und jede Folge bestehen die Prüfung", () => {
   assert.deepEqual(pruefeStaffel(ladeStaffel(), folgen()), []);
   assert.ok(folgen().length >= 2);
 });
 
-test("Tag 1: 27 Wege, jede Wahl bietet alle drei Tasten", () => {
+test("Tag 1: 27 Wege mit Tasten, 64 mit Abwarten; jede Wahl bietet alle drei Tasten und das Abwarten", () => {
   const alle = wege(tag1());
-  assert.equal(alle.length, 27);
+  assert.equal(alle.length, 64);
+  assert.equal(alle.filter((w) => !w.tasten.includes(WARTEN)).length, 27);
   for (const w of alle) assert.equal(w.tasten.length, 3);
-  for (const k of Object.values(tag1().knoten)) if (k.wahl) assert.deepEqual(Object.keys(k.wahl).sort(), [...TASTEN].sort());
+  for (const k of Object.values(tag1().knoten)) if (k.wahl) {
+    assert.deepEqual(Object.keys(k.wahl).sort(), [...TASTEN].sort());
+    assert.ok(tag1().knoten[k.warten.ziel]);
+  }
 });
 
 test("Tag 1: was Kunibert merkt, ändert den Abend", () => {
@@ -80,11 +92,60 @@ test("eine Taste, die hier nicht gilt, führt nirgends hin und merkt nichts", ()
   assert.equal(lauf.heute.size, 0);
 });
 
-test("niemand drückt: Kunibert entscheidet selbst, und jeder Tag geht ohne eine Taste zu Ende", () => {
-  for (const folge of folgen()) {
+test("niemand drückt: Kunibert wartet ab (Gute Nacht: er entscheidet selbst), und jeder Tag geht ohne eine Taste zu Ende", () => {
+  for (const folge of folgen()) for (const guteNacht of [false, true]) {
     const lauf = beginne(folge);
-    while (!folge.knoten[lauf.name].ende) assert.ok(schritt(lauf, undefined, { ohneWahl: true }));
+    while (!folge.knoten[lauf.name].ende) assert.ok(schritt(lauf, undefined, { ohneWahl: true, guteNacht }));
     assert.ok(folge.knoten[lauf.name].ende, folge.id);
+    assert.ok(lauf.tasten.length > 0);
+    // Abwarten ist ein eigener Weg; im Gute-Nacht-Modus gilt an jeder Wahl ohne_wahl, der ruhigste Weg.
+    assert.equal(lauf.tasten.every((t) => t === WARTEN), !guteNacht, `${folge.id}, Gute Nacht ${guteNacht}: ${lauf.tasten.join()}`);
+  }
+});
+
+test("Abwarten ist die vierte Wahl: eigener Weg, eigenes Wissen, und der Tag sagt es einmal an", () => {
+  // Tag 1 erklärt es dort, wo die Tasten erklärt werden.
+  assert.match(absaetze(tag1().knoten.bruecke).join(" "), /Drückst du gar nichts, wartet Kunibert ab\. Auch das ist eine Wahl\./);
+  // Am Berg ist Abwarten klug: Kunibert sieht den Drachen ausfliegen. Das bringt dort keine Taste.
+  const lauf = bisZurWahl(tag1(), ["schwert", "schild"]);
+  assert.equal(lauf.name, "berg");
+  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), "berg_warten");
+  assert.deepEqual(lauf.tasten, ["schwert", "schild", WARTEN]);
+  assert.ok(lauf.heute.has("ausflug"));
+  assert.equal(tag1().knoten.berg.warten.gut, true);
+  for (const t of TASTEN) assert.ok(![].concat(tag1().knoten.berg.wahl[t].merkt ?? []).includes("ausflug"));
+  assert.equal(ohneDruck(tag1().knoten.berg), WARTEN);
+  assert.equal(ohneDruck(tag1().knoten.berg, { guteNacht: true }), "schild");
+  assert.match(absaetze(tag1().knoten.abend, wissen(lauf)).join(" "), /Eine Runde über das Tal/);
+  // Die Taste WARTEN nimmt denselben Weg (für Werkzeuge wie vorlesen.mjs); druecke kennt sie nicht.
+  const direkt = bisZurWahl(tag1(), ["schwert", "schild"]);
+  assert.equal(schritt(direkt, WARTEN), "berg_warten");
+  assert.deepEqual(druecke(bisZurWahl(tag1(), []), WARTEN), { art: "nichts" });
+  // Was nur das Abwarten merkt, braucht wie jedes Wort seinen Satz in der Staffel.
+  const fremd = kopie(tag1());
+  fremd.knoten.berg.warten.merkt = "nie_gehoert";
+  assert.match(pruefeStaffel(ladeStaffel(), [fremd, tag2()]).join("\n"), /für "nie_gehoert" fehlt der Satz/);
+  // Ohne den Schalter ohneWahl bleibt eine Wahl ohne Taste stehen.
+  assert.equal(schritt(bisZurWahl(tag1(), []), undefined), undefined);
+});
+
+test("Abwarten wird hörbar: Der Knoten des Abwartens sagt gleich im ersten Absatz, dass Kunibert wartet", () => {
+  // Es gibt keinen festen Satz des Erzählers dafür. Also muss die Geschichte es selbst sagen.
+  for (const folge of folgen()) for (const [name, k] of Object.entries(folge.knoten)) {
+    if (!k.wahl) continue;
+    const erster = absaetze(folge.knoten[k.warten.ziel])[0];
+    assert.match(erster, /wart/i, `${folge.id}, ${name}: „${erster}“`);
+  }
+});
+
+test("Abwarten kostet meist etwas: Kein Weg mit Abwarten bringt an einem Tag mehr als der beste Weg mit Tasten", () => {
+  for (const folge of folgen()) {
+    const alle = wege(folge, []);
+    const mitTasten = Math.max(...alle.filter((w) => !w.tasten.includes(WARTEN)).map((w) => w.heute.length));
+    for (const w of alle.filter((x) => x.tasten.includes(WARTEN))) assert.ok(w.heute.length <= mitTasten, `${folge.id} ${w.tasten.join()}`);
+    // Wer an einem Tag nie drückt, erfährt am wenigsten.
+    const nie = alle.find((w) => w.tasten.every((t) => t === WARTEN));
+    assert.equal(nie.heute.length, Math.min(...alle.map((w) => w.heute.length)), folge.id);
   }
 });
 
@@ -152,19 +213,25 @@ test("Tag 2: kein Weg bringt alles, jeder Weg bringt etwas", () => {
   for (const vorher of [[], TAG1_ALLES]) {
     const alle = wege(tag2(), vorher);
     for (const w of alle) {
-      assert.ok(w.heute.length >= 2, w.tasten.join());
+      // Mit Tasten bringt jeder Weg etwas. Abwarten kostet: Dort bleibt nur, was der Ort von selbst zeigt.
+      if (w.tasten.includes(WARTEN)) assert.ok(w.heute.length <= 2, w.tasten.join());
+      else assert.ok(w.heute.length >= 2, w.tasten.join());
       assert.ok(w.heute.length <= 4, w.tasten.join());
     }
     const schutz = alle.filter((w) => ["handschuhe", "schuppenschild", "kasten"].some((x) => w.heute.includes(x)));
     assert.ok(schutz.length >= 3);
     for (const w of schutz) assert.ok(!w.heute.includes("glutstein"), "Schutz und Stein am selben Tag wäre zu leicht");
-    // Kein Weg ist ein anderer Weg mit Zugabe: Sonst wäre eine Taste einfach die bessere.
-    for (const a of alle) for (const b of alle) {
+    // Kein Weg mit Tasten ist ein anderer Weg mit Zugabe: Sonst wäre eine Taste einfach die bessere.
+    // (Wege mit Abwarten dürfen in anderen stecken: Abwarten kostet an diesem Tag.)
+    const mitTasten = alle.filter((w) => !w.tasten.includes(WARTEN));
+    for (const a of mitTasten) for (const b of mitTasten) {
       if (a !== b) assert.ok(!a.heute.every((x) => b.heute.includes(x)), `${a.tasten.join()} steckt ganz in ${b.tasten.join()}`);
     }
+    assert.equal(mitTasten.length, 9);
   }
-  assert.equal(wege(tag2(), []).length, 9);
-  assert.equal(wege(tag2(), TAG1_ALLES).length, 9);
+  // Je Wahl ein Weg mehr: an der ersten Wahl einer, an jeder der drei zweiten Wahlen einer.
+  assert.equal(wege(tag2(), []).length, 13);
+  assert.equal(wege(tag2(), TAG1_ALLES).length, 13);
 });
 
 test("der Abend von Tag 2 hat genau einen Platz für die Schuppe: Fensterbrett, Schild oder Glutkasten", () => {
@@ -243,6 +310,12 @@ test("die Prüfung findet kaputte Folgen", () => {
     ["Freigabe", (f) => { f.freigabe = "fertig"; }, /freigabe/],
     ["ohne_wahl fehlt", (f) => { delete f.knoten.berg.ohne_wahl; }, /ohne_wahl/],
     ["ohne_wahl nennt fremde Taste", (f) => { delete f.knoten.berg.wahl.schild; }, /ohne_wahl/],
+    ["warten fehlt", (f) => { delete f.knoten.berg.warten; }, /warten fehlt/],
+    ["warten zeigt ins Leere", (f) => { f.knoten.berg.warten.ziel = "nirgends"; }, /warten: ziel zeigt auf keinen Knoten/],
+    ["warten nimmt den Knoten einer Taste", (f) => { f.knoten.berg.warten.ziel = "berg_schild"; }, /warten: braucht einen eigenen Knoten/],
+    ["warten mit fremdem Feld", (f) => { f.knoten.berg.warten.sagt = "Abwarten."; }, /warten: unbekanntes Feld sagt/],
+    ["warten.gut ist kein Text", (f) => { f.knoten.berg.warten.gut = "ja"; }, /warten: gut ist true oder fehlt/],
+    ["warten ohne Wahl", (f) => { f.knoten.berg_schild.warten = { ziel: "abend" }; }, /warten gibt es nur an einer Wahl/],
   ];
   for (const [name, kaputt, muster] of faelle) {
     const f = kopie(tag1());
@@ -292,11 +365,14 @@ test("erster Druck sagt an, zweiter Druck auf dieselbe Taste entscheidet", () =>
   assert.deepEqual(druecke(lauf, "hupe"), { art: "nichts" });
 });
 
-test("vorgemerkt gilt nicht für die nächste Wahl, und niemand drückt geht weiter wie bisher", () => {
+test("vorgemerkt gilt nicht für die nächste Wahl, und niemand drückt heißt abwarten (Gute Nacht: der ruhigste Weg)", () => {
+  const nacht = beginne(tag1());
+  schritt(nacht);
+  assert.equal(schritt(nacht, undefined, { ohneWahl: true, guteNacht: true }), "bruecke_schild");
   const lauf = beginne(tag1());
   schritt(lauf);
   druecke(lauf, "schild");
-  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), "bruecke_schild");
+  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), "bruecke_warten");
   assert.equal(lauf.vorgemerkt, null);
   schritt(lauf);
   assert.equal(lauf.name, "wald");

@@ -1,6 +1,6 @@
 # Messlatte für Abenteuer-Folgen
 
-**Stand:** 29.11.2026, Entwurf von Claude, vorläufig, bis der Betreiber ihn ändert. **Wort des Betreibers (29.11.2026, 13:01):** „Das Wichtigste ist die Qualität der Abenteuer.“ Und (12:04): „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“
+**Stand:** 30.11.2026 (Abwarten als vierte Wahl ergänzt), Entwurf von Claude, vorläufig, bis der Betreiber ihn ändert. **Wort des Betreibers (29.11.2026, 13:01):** „Das Wichtigste ist die Qualität der Abenteuer.“ Und (12:04): „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“
 
 An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Merge und in der Hörprobe danach. Sie fasst zusammen, was in [`Kunibert-Kanon.md`](Kunibert-Kanon.md) (Abschnitt 6), [`Abenteuer-Staffel-1.md`](Abenteuer-Staffel-1.md), [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md) und [`../abenteuer/README.md`](../abenteuer/README.md) steht. Bei Widerspruch gelten diese Dateien.
 
@@ -17,7 +17,8 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Die Wege einer Wahl führen an verschiedene Orte, zu verschiedenen Begegnungen oder zu verschiedenem Wissen. Keine Scheinwahl: Führen zwei Tasten in denselben Text, ist die Wahl falsch gebaut.
 - Jede Taste bleibt bei ihrer Bedeutung: Schwert ist mutig vorangehen (nie zuschlagen), Schild ist behutsam sein und schützen, Laterne ist genau hinsehen.
 - Keine Taste ist die „richtige“. Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Der Erzähler tadelt nie und nennt keine Wahl falsch.
-- `ohne_wahl` ist wirklich der ruhigste Weg.
+- **Abwarten ist die vierte Wahl (seit 30.11.2026, Idee des Betreibers):** Drückt niemand, wartet Kunibert ab, auf einem eigenen Weg (`warten`). Der erste Absatz sagt hörbar, dass er wartet; einen festen Satz des Erzählers gibt es dafür nicht. Meist kostet Abwarten etwas Kleines: Ein anderer oder der Tag entscheidet für ihn. Klug ist es nur an wenigen, festen Stellen (`"gut": true`), und dort steht der Hinweis vorher in der Geschichte. Der Erzähler tadelt das Abwarten nie und lobt es nie. Was der Schild an derselben Stelle tut, ist deutlich etwas anderes: behutsam handeln, nicht geschehen lassen.
+- `ohne_wahl` (gilt im Gute-Nacht-Modus) ist wirklich der ruhigste Weg.
 
 **3. Ist die Herausforderung echt und fair?**
 - Was Kunibert später braucht, kann der Hörer in der Geschichte finden: Der Hinweis wird hörbar erzählt, nicht nur im Stand gemerkt. Wer zuhört und nachdenkt, kommt weiter; Glück und schnelle Finger helfen nicht. Auch beim Im-Takt-Drücken (höchstens eine Stelle je Staffel) ist das Fenster so lang wie das Geräusch, auf das es ankommt: Wer hinhört, trifft es.

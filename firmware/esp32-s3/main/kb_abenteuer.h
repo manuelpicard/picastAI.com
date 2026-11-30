@@ -10,12 +10,19 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      3
+#define KB_ABT_FORMAT      4
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
 #define KB_ABT_ID_LAENGE   48
 #define KB_ABT_TASTEN      3
+/**
+ * Abwarten (seit Format 4): Drückt niemand, auch nicht nach der Nachfrage, geht die Geschichte den Weg "warten"
+ * (wie eine vierte Taste ohne Ansage). Im Lauf steht dafür KB_ABT_WEG_WARTEN in "weg". Nur im Gute-Nacht-Modus
+ * oder an einer Wahl ohne diesen Weg entscheidet Kunibert selbst (die Taste für "niemand drückt").
+ */
+#define KB_ABT_WARTEN      3
+#define KB_ABT_WEG_WARTEN  6
 #define KB_ABT_KEIN        0xFFFFu
 /** So viele Dinge nennt „Was Kunibert dabeihat“ höchstens (wie MAX_DABEI in abenteuer/folge.mjs). */
 #define KB_ABT_MAX_DABEI   12
@@ -136,7 +143,10 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l);
  */
 kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
 
-/** Die Wartezeit ist um, niemand hat gedrückt: einmal nachfragen, beim zweiten Mal entscheidet Kunibert selbst. */
+/**
+ * Die Wartezeit ist um, niemand hat gedrückt: einmal nachfragen, beim zweiten Mal wartet Kunibert ab (Weg "warten").
+ * Hat die Wahl keinen solchen Weg, entscheidet er selbst (wie im Gute-Nacht-Modus).
+ */
 void kb_abt_niemand(kb_abt_lauf_t *l);
 
 /**
