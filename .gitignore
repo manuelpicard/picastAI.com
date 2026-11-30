@@ -35,6 +35,8 @@ abenteuer/stand.json
 # Probe-Seite (node abenteuer/probe.mjs) und Tondateien (npm run abenteuer:vertonen)
 abenteuer/probe.html
 abenteuer/ton/
+# Eigene Aufnahmen der Stimme (npm run abenteuer:aufnehmen): bleiben auf dem Rechner
+abenteuer/ton-eigen/
 # Inhalt der Speicherkarte für das Grundgerät (npm run abenteuer:karte)
 abenteuer/karte/
 # Geräusche (Dateien von Freesound und andere): nie ins Repo, auch nicht als MP3 oder als Kopie einer Seite

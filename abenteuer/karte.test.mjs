@@ -106,6 +106,14 @@ test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate
   assert.ok(!existsSync(join(ziel, "KUNIBERT", "T", dateiName(0))));
   assert.equal(passtZumGeraet(wav()), true);
   assert.equal(passtZumGeraet(Buffer.from("kein Ton")), false);
+  // Eigene Aufnahmen gehen vor: Stück 1 hat eine eigene Aufnahme (die künstliche hat die falsche Rate), Stück 0 nicht.
+  const eigenOrdner = join(ordner, "eigen");
+  mkdirSync(eigenOrdner);
+  writeFileSync(join(eigenOrdner, tonName(karte.stuecke[1].text, "eigene-stimme")), wav());
+  const mitEigen = schreibeKarte({ staffel, folgen, ziel, kennungen, tonOrdner, klangOrdner, eigen: { ordner: eigenOrdner, kennung: "eigene-stimme" } });
+  assert.equal(mitEigen.eigen, 1);
+  assert.equal(mitEigen.mitTon, 3);
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(1))));
 });
 
 test("Karte: passtZumGeraet lehnt ab, was das Gerät stumm überspringen würde", () => {

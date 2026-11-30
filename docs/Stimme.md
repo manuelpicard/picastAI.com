@@ -1,0 +1,36 @@
+# Die Stimme von Kunibert: wer spricht die Folgen?
+
+**Stand:** 30.11.2026, 14:55, Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:35): „auch das mit der stimme sollten wir klären. ich überlege es selbst einzusprechen wenn die ki stimme zu kacke ist.“ Grundlage: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Lauf „Recherche“, 30.11.2026). Keine Rechtsberatung.
+
+## Entscheidung (Claude, vorläufig)
+
+1. **Zum Probehören bleibt die künstliche Stimme** (Pocket TTS auf dem eigenen Rechner). Sie kostet nichts, und jede Textänderung ist sofort hörbar. So werden die Folgen fertig.
+2. **Ins Gerät für Kinder kommt eine echte Stimme.** Gründe: Eine Gute-Nacht-Geschichte lebt von Wärme und Pausen; die künstliche Stimme hat offene Fragen bei Lizenz, Einwilligung des Sprechers hinter der Stimme und Kennzeichnung (Recherche, Kurzfassung); und das Versprechen „Es ist ehrlich“ ([`Kunibert-Versprechen.md`](Kunibert-Versprechen.md), Satz 8) ist mit einem Menschen am einfachsten zu halten.
+3. **Erste Wahl: Du sprichst selbst.** Das passt zu deinem Wort vom 29.11.2026, 14:44: eine Stimme, die sich verstellt, wie beim Vorlesen. Es kostet kein Geld und klärt alle Rechte. Zweite Wahl ist ein Sprecher; die Recherche schätzt rund 5.000 € je Staffel (bis rund 9.000 €).
+4. **Aufgenommen wird erst, was freigegeben ist.** Jede Textänderung danach heißt: diese Sätze neu sprechen. Die Dateinamen hängen am Text, darum müssen nur geänderte Sätze neu aufgenommen werden, nie eine ganze Folge.
+
+Ob die künstliche Stimme doch reicht, entscheidest du nach dem Hörtest von Tag 1 (Skript `tag1-mit-ton.ps1`). Klingt sie gut, bleibt Punkt 2 trotzdem, bis Lizenz und Kennzeichnung geklärt sind.
+
+## Wie viel Arbeit das Selbersprechen ist (Einschätzung)
+
+- Staffel 1 hat laut Recherche rund 110 bis 230 Minuten Text, weil alle Wege und alle Absätze, die vom Wissen abhängen, aufgenommen werden müssen. Ein Kind hört davon an einem Abend nur einen Weg (7 bis 11 Minuten).
+- Mit Versprechern und Wiederholungen rechne ich mit dem Zwei- bis Dreifachen: **rund 5 bis 10 Stunden je Staffel**, gut verteilt auf Abende zu je einer Stunde, Tag für Tag.
+- Du nimmst Satz für Satz auf, nicht am Stück. Jeder Satz lässt sich sofort anhören und neu sprechen.
+
+## Was du brauchst
+
+- Einen ruhigen Raum mit viel Stoff (Kleiderschrank, Decken). Kein Hall, kein Kühlschrank im Hintergrund.
+- Ein USB-Mikrofon (rund 50 bis 100 €, Einschätzung, Lieferbarkeit nicht geprüft). Ein Headset geht zum Ausprobieren. Gekauft wird nur mit deinem Okay.
+- Das Aufnahme-Werkzeug im Repo (`npm run abenteuer:aufnehmen`, siehe [`abenteuer/README.md`](../abenteuer/README.md)): Es zeigt Satz für Satz, wer spricht und in welchem Absatz, nimmt im Browser auf, schneidet Stille ab und legt die Datei so ab, dass Karte und Abspieler sie finden. Die Aufnahmen bleiben auf deinem Rechner und kommen nie ins Repo.
+
+## Nicht geprüft
+
+- Wie die künstliche Stimme klingt: Gehört hat sie noch niemand.
+- Ob die Aufnahmen aus dem Browser für das Gerät gut genug klingen (24 000 Hz, mono). Das zeigt ein erster Test mit ein paar Sätzen.
+- Rechtliches zur künstlichen Stimme (Recherche, Abschnitt Pocket TTS). Keine Rechtsberatung.
+
+## Nächste Schritte
+
+- **Du, in PowerShell:** `powershell -ExecutionPolicy Bypass -File $HOME\kunibert-test\tag1-mit-ton.ps1`, dann im Chat sagen, wie die künstliche Stimme klingt.
+- **Du, wenn du es ausprobieren willst:** zehn Sätze mit dem Aufnahme-Werkzeug sprechen und mit `--eigene-stimme` anhören. Dann entscheidest du, ob du die Staffel sprichst.
+- **Claude:** das Aufnahme-Werkzeug bauen und testen (gleicher Tag); nach deinem Hörtest diese Entscheidung festmachen.

@@ -2,6 +2,7 @@
 // Die Staffel am Rechner durchspielen: als Text, mit --ton auch zum Anhören.
 // Aufruf: node abenteuer/spielen.mjs [--tag 2] [--spieler 1..3] [--gute-nacht] [--neu] [--stand <Datei>] [--ton]
 // --ton spielt zu jedem Absatz die Tondatei aus abenteuer/ton/, wenn es sie gibt (erzeugen: npm run abenteuer:vertonen).
+// --eigene-stimme (mit --ton): erst die eigene Aufnahme aus abenteuer/ton-eigen/ (npm run abenteuer:aufnehmen), sonst die künstliche Stimme.
 // Fehlt eine Datei, bleibt es bei diesem Absatz beim Text.
 // Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
 // der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
@@ -12,7 +13,8 @@ import { createInterface } from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sprecher, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { eigeneDatei } from "./aufnehmen.mjs";
+import { sprecher, abspieler, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
 
 const args = process.argv.slice(2);
@@ -35,9 +37,11 @@ const folge = folgen.find((f) => f.id === id);
 // Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
 const stimmenDatei = join(TON_ORDNER, "stimmen.json");
 const mitTon = args.includes("--ton");
-const sprich = mitTon && existsSync(stimmenDatei) ? sprecher(JSON.parse(readFileSync(stimmenDatei, "utf8"))) : () => false;
+const kuenstlich = mitTon && existsSync(stimmenDatei) ? sprecher(JSON.parse(readFileSync(stimmenDatei, "utf8"))) : () => false;
+const spieleEigen = mitTon && args.includes("--eigene-stimme") ? abspieler() : () => false;
+const sprich = (stimme, text) => spieleEigen(eigeneDatei(text)) || kuenstlich(stimme, text);
 const kling = mitTon ? geraeusch() : () => false;
-if (mitTon && !existsSync(stimmenDatei)) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
+if (mitTon && !existsSync(stimmenDatei) && !args.includes("--eigene-stimme")) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
 const sag = (text, zeile = text) => { console.log(zeile); sprich(ERZAEHLER, text); };
 // Ein Absatz: erst das Geräusch, dann der Text, dann Stück für Stück mit der Stimme der Figur.
 const erzaehle = (absatz, klaenge) => {
