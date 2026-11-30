@@ -61,14 +61,14 @@ def erzaehler():
 
 def schwert():
     """Ein Schwert zeigt nach oben: Klinge mit runder Spitze und Parierstange, außerhalb des Kragens."""
-    klinge = poly([(-2.8, 24), (2.8, 24), (2.8, 50), (0, 55), (-2.8, 50)])
+    klinge = poly([(-2.8, 24), (2.8, 24), (2.8, 39), (0, 44), (-2.8, 39)])
     parier = poly([(-13, 21.5), (13, 21.5), (13, 25.5), (-13, 25.5)])
     knauf = kreis(2.2, -13, 23.5) + kreis(2.2, 13, 23.5)
     form = klinge + parier + knauf
     grund = kreis(23) + form.offset(2.6, JoinType.Round, circular_segments=SEG)
     return platte(grund) + erhaben(form)
 
-def schild_umriss(breite=27.0, oben=29.0, seite=-6.0, spitze=-40.0):
+def schild_umriss(breite=27.0, oben=26.0, seite=-6.0, spitze=-34.0):
     pts = [(-breite, oben), (breite, oben), (breite, seite)]
     # Bogen von der Seite zur Spitze (quadratische Kurve), dann gespiegelt zurück
     for i in range(1, 24):
@@ -144,7 +144,7 @@ def vorschau(teile, datei):
         ax.set_title(name)
         ax.set_aspect("equal")
         ax.set_xlim(-32, 32)
-        ax.set_ylim(-44, 60)
+        ax.set_ylim(-40, 50)
         ax.axis("off")
     fig.suptitle("Fühlringe von oben: hell = erhaben, rot gestrichelt = Kragen der Taste (Annahme 36 mm)")
     fig.savefig(datei, dpi=110, bbox_inches="tight")

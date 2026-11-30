@@ -44,3 +44,5 @@ abenteuer/klang/
 
 # Fühlringe: erzeugte STL-Dateien (python3 hardware/fuehlringe/fuehlringe.py)
 hardware/fuehlringe/stl/
+# Burgsockel: erzeugte STL-Dateien (python3 hardware/sockel/sockel.py)
+hardware/sockel/stl/

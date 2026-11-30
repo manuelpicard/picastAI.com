@@ -103,7 +103,7 @@ Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: ni
 ## Nicht geprüft
 
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
-- Ob sieben Tage die richtige Länge sind (seit 30.11.2026 vorläufig sieben, Gerüst).
+- Ob sieben Tage die richtige Länge sind (seit 30.11.2026 vorläufig sieben, Gerüst). Spielzeit (30.11.2026, 14:50, vorläufig): je Tag 7 bis 11 Minuten, die Staffel rund eine Stunde beim ersten Hören; jeder Tag lässt sich mit anderen Entscheidungen noch einmal hören ([`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md), Abschnitt 6).
 - Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat seit der Überarbeitung rund 1080 bis 1180 Wörter je Weg (geschätzt rund acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
 - Laut gelesen hat die Folgen noch kein Mensch. Die Hörprobe von Tag 1 ist gemacht, die von Tag 2 steht aus. Hörer und Lektorat waren Claude, kein Mensch und kein Kind.
 
