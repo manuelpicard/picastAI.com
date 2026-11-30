@@ -54,6 +54,13 @@ kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *
 /**
  * Schreibt den Stand: erst ganz nach STAND.NEU, dann STAND.TXT löschen, dann umbenennen. Geht dabei etwas
  * schief oder fällt der Strom aus, bleibt immer ein vollständiger Stand auf der Karte (der alte oder der neue).
+ * Umbenannt wird erst nach dem Löschen, weil FAT nicht über eine vorhandene Datei umbenennen kann.
+ *
+ * Inhalt: der Text von kb_abt_stand_schreibe, danach die Zeile KB_KARTE_STAND_ENDE. Ein leerer Stand ist
+ * erlaubt (nur die Ende-Zeile). Wird der Text größer als KB_KARTE_STAND_MAX: KB_KARTE_GROESSE, nichts
+ * geschrieben. Scheitert das Schreiben von STAND.NEU: STAND.NEU wird entfernt, KB_KARTE_SCHREIBEN, der alte
+ * Stand bleibt. Scheitert danach das Löschen oder Umbenennen: KB_KARTE_SCHREIBEN, aber das vollständige
+ * STAND.NEU bleibt liegen und gilt beim nächsten kb_karte_lies_stand.
  */
 kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s);
 
@@ -110,17 +117,30 @@ typedef enum {
 /**
  * Spielt ein Tonstück (<wurzel>/KUNIBERT/T/<nummer>.WAV) oder, mit klang = true, einen Klang (…/K/…),
  * in der Lautstärke "stufe". Es wird nie mehr gespielt, als der Kopf ansagt, und nie mehr, als da ist.
+ * Kommt dabei kein einziger Abtastwert an (die Datei endet nach dem Kopf), ist das KB_SPIEL_FORMAT.
  */
 kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
                            void *arg);
 
-// --- Ein Tag ohne Wahltasten (Teil 2 der Firmware; die Tasten kommen mit Teil 3) ---
+// --- Ein Tag ohne Wahltasten (Teil 2 der Firmware; die Tasten kommen mit Teil 4) ---
+
+/**
+ * So viele Schritte (Aufrufe von kb_abt_naechstes) darf ein Tag höchstens brauchen. Eine Karte mit einem Kreis
+ * durch Absätze mit Ton (kb_abt_oeffne findet ihn nicht, pruefen.mjs schon) spielte sonst ohne Ende; das Gerät
+ * hört aber immer von selbst auf. Gemessen am 30.11.2026 mit test/test_karte.c (jede Taste und "niemand drückt"
+ * an jeder Wahl, ein und drei Kinder, Gute Nacht, ohne und mit allem Wissen): Die zwei Folgen der Karte brauchen
+ * auf 328 Wegen höchstens 96 Schritte. Ein Schritt ist meist ein Satz. 2000 lässt Platz für Folgen, die
+ * zwanzigmal so lang sind; ein Kreis endet trotzdem. Der Test verlangt, dass kein echter Weg die Hälfte braucht
+ * (er nennt den Höchstwert bei jedem Lauf). Mit den Wahltasten (Teil 4) kommen Ansagen dazu: dort neu messen.
+ */
+#define KB_KARTE_TAG_SCHRITTE_MAX 2000u
 
 typedef struct {
     uint16_t gespielt; /**< Tonstücke und Klänge, die zu hören waren */
     uint16_t fehlten;  /**< Dateien, die fehlten oder das falsche Format hatten (übersprungen) */
     bool lesefehler;   /**< die Karte ließ sich nicht lesen */
     bool abgebrochen;  /**< die Senke hat abgebrochen, oder der Tag fand kein Ende */
+    bool zu_ende;      /**< der Tag hat sein Ende erreicht (KB_ABT_ENDE ohne Fehler der Karte) */
 } kb_karte_tag_t;
 
 /**
