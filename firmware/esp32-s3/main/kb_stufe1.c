@@ -3,7 +3,7 @@
 // und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT).
 //
 // Teil 3 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Lautstärke, Stand. Die vier Leuchttasten
-// und der Drehknopf kommen mit Teil 4. Bis dahin startet die eingebaute Taste einen Tag, und an jeder Wahl
+// und die Lautstärke über die Tasten kommen mit Teil 4. Bis dahin startet die eingebaute Taste einen Tag, und an jeder Wahl
 // entscheidet Kunibert selbst ("Gute Nacht"). Mit Teil 4 kommt auch die Erzähltaste an einer Wahl: kurz kb_abt_nochmal,
 // lang kb_abt_dabei, und Tastendrücke während Stücken mit takt != 0 (Im Takt drücken; README, Abschnitt „Stufe 1“).
 // Auf keinem Gerät gelaufen.
@@ -52,7 +52,7 @@ static kb_abt_lauf_t s_lauf;
 /** Lautstärke. Sie steht nur im Arbeitsspeicher: Nach dem Einschalten gilt wieder der Anfangswert. */
 static uint8_t s_laut = CONFIG_KB_S1_LAUT_START;
 
-/** Gespielt wird nie lauter als die Obergrenze, gleich, was später der Drehknopf in s_laut schreibt. */
+/** Gespielt wird nie lauter als die Obergrenze, gleich, was später die Tasten in s_laut schreiben. */
 static uint8_t laut_begrenzt(void)
 {
     return s_laut > CONFIG_KB_S1_LAUT_MAX ? (uint8_t)CONFIG_KB_S1_LAUT_MAX : s_laut;

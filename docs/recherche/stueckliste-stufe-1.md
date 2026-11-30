@@ -5,9 +5,9 @@
 ## Ergebnis
 
 - **Der Raspberry Pi 5 wird für Stufe 1 nicht gebraucht.** Er war der Prototyp für das Gerät mit Mikrofon (Live-Modus, ruht).
-- **Das erste Gerät** ist ein Aufbau zum Zusammenstecken in einer gedruckten Ritterfigur: AtomS3 Lite auf Atomic SPK Base, vier Leuchttasten über eine Tasten-Platine, ein Drehknopf. Niemand muss löten.
+- **Das erste Gerät** ist ein Aufbau zum Zusammenstecken in einer gedruckten Ritterfigur: AtomS3 Lite auf Atomic SPK Base, vier Leuchttasten über eine Tasten-Platine (seit 30.11.2026, 16:45 ohne Drehknopf). Niemand muss löten.
 - **Die Teile dürfen bestellt werden** (Claude im Chat, 29.11.2026, 15:15, vorläufig): Der Freund des Betreibers braucht sie in der Hand, bevor er die Figur zeichnet. Das weicht von der Regel von 12:40 ab (erst kaufen, wenn der Ton am Rechner läuft). Wann bestellt wird, entscheidet der Betreiber.
-- **Ein Laden, zwei vollständige Sätze** (Claude im Chat, 29.11.2026, 19:00, vorläufig): alles bei DigiKey, 90,98 € ohne Mehrwertsteuer. Einzelheiten im Abschnitt „Einkaufsliste für die Ritterfigur“.
+- **Ein Laden, zwei vollständige Sätze** (Claude im Chat, 29.11.2026, 19:00, vorläufig): alles bei DigiKey, seit 30.11.2026, 16:45 ohne Drehknopf: 75,18 € ohne Mehrwertsteuer. Einzelheiten im Abschnitt „Einkaufsliste für die Ritterfigur“.
 
 ## Variante A: zusammenstecken, ohne Löten (Empfehlung für das erste Gerät)
 
@@ -48,8 +48,7 @@ Wort des Betreibers (29.11.2026, 14:56): Ein Freund druckt die Ritterfigur mit d
 | M5Stack Atomic SPK Base (A098) | Verstärker, Steckplatz für die Speicherkarte, kleiner Lautsprecher liegt bei |
 | Adafruit 5296 (LED Arcade Button 1x4, STEMMA QT) | Platine für vier Leuchttasten, spricht über zwei Leitungen (I2C) |
 | vier Arcade-Tasten 30 mm mit LED (Adafruit 3491, 3489, 3487, 3488) | Erzähltaste weiß, Schwert rot, Schild grün, Laterne gelb (bis 19:00: Schild blau mit Adafruit 3490; die blaue Taste war bei DigiKey nicht lieferbar) |
-| Adafruit 5880 (Drehgeber, STEMMA QT) | Lautstärke |
-| Kabel Adafruit 4528, 4210 und 1152 | Grove auf STEMMA QT, STEMMA QT, Tastenkabel |
+| Kabel Adafruit 4528 und 1152 | Grove auf STEMMA QT, Tastenkabel |
 | microSD-Karte, höchstens 32 GB | die Folgen als Tondateien |
 
 Summe am 29.11.2026, 15:15: rund 80 € aus zwei Läden (Schätzung aus dem Projektdokument). Das ist überholt, siehe „Einkaufsliste für die Ritterfigur“. Kein Akku in der ersten Figur: Strom über USB-C.
@@ -80,8 +79,6 @@ Entscheidungen von Claude im Chat (29.11.2026, 19:00, vorläufig):
 | --- | --- | --- | --- | --- | --- |
 | 1528-5296-ND | Adafruit 5296, LED Arcade Button 1x4 (STEMMA QT) | Platine für vier Leuchttasten, spricht über I2C | 2 | 8,83 € | 33 Stück (knapp) |
 | 1528-4528-ND | Adafruit 4528, Kabel Grove auf STEMMA QT | verbindet Tasten-Platine und AtomS3 Lite | 2 | 1,73 € | 391 Stück (britische Seite) |
-| 1528-5880-ND | Adafruit 5880, Drehgeber (STEMMA QT) | Lautstärke | 2 | 7,06 € | 1.654 Stück |
-| 1528-4210-ND | Adafruit 4210, STEMMA-QT-Kabel 100 mm | verbindet Drehknopf und Tasten-Platine | 2 | 0,84 € | 2.570 Stück (nur Suchtreffer) |
 | 1528-2208-ND | Adafruit 1152, Kabelpaare, 10er-Pack | von den Tasten zur Platine; 8 von 10 werden gebraucht | 2 | 4,39 € | 823 Stück |
 | 1528-2318-ND | Adafruit 3491, Leuchttaste 30 mm, klar (weiß) | Erzähltaste | 2 | 2,22 € | offen (im Warenkorb als lieferbar gezeigt) |
 | 1528-2316-ND | Adafruit 3489, Leuchttaste 30 mm, rot | Schwert | 2 | 2,22 € | 292 Stück |
@@ -89,7 +86,7 @@ Entscheidungen von Claude im Chat (29.11.2026, 19:00, vorläufig):
 | 1528-2420-ND | Adafruit 3488, Leuchttaste 30 mm, gelb | Laterne | 2 | 2,22 € | 9 Stück (knapp) |
 | 2221-C124-ND | M5Stack AtomS3 Lite | der Rechner | 2 | 7,10 € | 1.315 Stück |
 | 2221-A098-ND | M5Stack Atomic SPK Base, mit Lautsprecher 1 W | Verstärker und Steckplatz für die Speicherkarte | 2 | 6,66 € | 27 Stück |
-| | **Summe für zwei Sätze** | | | **90,98 €** | |
+| | **Summe für zwei Sätze** (seit 30.11.2026, 16:45) | | | **75,18 €** | |
 
 Mit 19 % Mehrwertsteuer sind das rund 108 € (gerechnet, nicht von der Seite).
 
@@ -98,6 +95,8 @@ Nicht in der Bestellung: je Satz eine microSD-Karte mit höchstens 32 GB und ein
 Verworfen (29.11.2026, 19:25, Claude im Chat, vorläufig): ein Satz mit Ersatz nur für die wichtigsten Teile (77,26 €) und dazu die blaue Taste von BerryBase. Das spart rund 14 € ohne Mehrwertsteuer, braucht für die blaue Taste aber einen zweiten Laden, und BerryBase nennt für sie ein anderes Einbaumaß (28 mm, Adafruit rund 30 mm). Zwei gleiche Sätze sind einfacher.
 
 Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Anschluss auf 5 Volt, der ESP32-S3 arbeitet mit 3,3 Volt. Adafruit nennt den Betrieb von STEMMA-QT-Teilen an Grove-Anschlüssen mit 5 Volt selbst als Zweck des Kabels 4528 ([Adafruit 4528](https://www.adafruit.com/product/4528)). Einschätzung: geringes Risiko für den Prototyp; für ein Seriengerät wird es anders gelöst. Auch darum gibt es zwei AtomS3 Lite.
+
+**Nachtrag 30.11.2026, 16:45 (Claude im Chat, vorläufig):** Drehknopf (5880) und sein Kabel (4210) sind gestrichen; die Lautstärke geht über die Tasten. Die USB-C-Einbaubuchse (4218), die um 15:30 kurz dazukam, ist auch wieder weg. Gründe und die Regel „Fällt es weg, geht … nicht“: [`../Hardware-Figur.md`](../Hardware-Figur.md), Nachtrag 16:45. Im Warenkorb des Betreibers bei DigiKey um 16:40 gelesen: neun Zeilen, alle „Sofort“, 75,18 € ohne Mehrwertsteuer (rund 89,46 € mit 19 %, gerechnet). Ein Satz allein (37,59 €) läge unter 75 € und kostete 25 € Versand.
 
 ## Einschätzung
 
@@ -118,7 +117,7 @@ Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Ans
 
 - Ob der Aufbau läuft: Kein Teil lag vor. Gelesen sind die Herstellerseiten zur Anschlussbelegung (siehe oben), nicht die ganzen Datenblätter.
 - Die Einkaufsliste von 19:25 in dieser Sitzung: Preise und Bestände stammen aus dem Projektdokument. Versand und Mehrwertsteuer an der Kasse von DigiKey. Ob die 75 € mit oder ohne Mehrwertsteuer zählen (90,98 € liegen in beiden Fällen darüber).
-- Lochmaß und Einbautiefe der Tasten, Maße des kleinen Lautsprechers. Das Protokoll der Tasten-Platine (5296) und des Drehgebers (5880) am Gerät.
+- Lochmaß und Einbautiefe der Tasten, Maße des kleinen Lautsprechers. Das Protokoll der Tasten-Platine (5296) am Gerät.
 - Andere Händler, Versandkosten, Lieferung an die Adresse des Betreibers.
 - Lautstärke und Klang des kleinen Lautsprechers (1 W); ob er für eine Gruppe reicht.
 - Akku: Für den ersten Aufbau reicht Strom über USB. Für ein Gerät in Kinderhand gelten eigene Regeln (Punkt N1123-1153-c).
