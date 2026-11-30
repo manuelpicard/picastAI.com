@@ -629,6 +629,14 @@ bool kb_abt_nochmal(kb_abt_lauf_t *l)
     return true;
 }
 
+uint8_t kb_abt_wahl_tasten(const kb_abt_lauf_t *l)
+{
+    if (l->k != NULL && l->phase == PH_TAKT && l->takt_stand != 0) {
+        return 0;
+    }
+    return wahl_offen(l) ? (uint8_t)(l->k->d[l->pos + 3] & 0x07u) : 0;
+}
+
 bool kb_abt_dabei(kb_abt_lauf_t *l)
 {
     if (!wahl_offen(l)) {

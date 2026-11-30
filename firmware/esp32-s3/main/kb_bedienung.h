@@ -1,0 +1,177 @@
+#pragma once
+
+// Bedienung des Grundgeräts (Richtung C, Stufe 1, Firmware Teil 4): vier Leuchttasten, Lautstärke über die Tasten,
+// Licht, Wartezeit an einer Wahl und ein ganzer Tag mit Tasten.
+//
+// Die Tasten (Nummern wie auf der Tasten-Platine 5296, SWITCH1 bis 4):
+//   0 Erzähltaste (weiß), 1 Schwert (rot), 2 Schild (grün), 3 Laterne (gelb).
+//
+// Was ein Druck bewirkt:
+//   - Wahltaste (Schwert, Schild, Laterne): zählt nur, wenn sie leuchtet. Erster Druck sagt an, was die Taste hier
+//     bedeutet, der zweite auf dieselbe Taste entscheidet (Logik in kb_abenteuer.c). Auch während Frage oder Ansage
+//     noch laufen: Dann bricht das Stück ab.
+//   - Im Takt drücken: Während ein Stück zählt, leuchten alle drei Wahltasten gleich (das Licht verrät nicht, wann
+//     der richtige Moment ist; das hört man). Jeder Druck bricht das Stück ab.
+//   - Erzähltaste kurz: „Noch einmal“; zum Start eines Tages: der nächste Tag beginnt.
+//   - Erzähltaste lang (ab KB_BED_LANG_MS, gezählt beim Loslassen): „Was Kunibert dabeihat“. Ist die Zeit erreicht,
+//     leuchtet die Erzähltaste hell: jetzt loslassen.
+//   - Erzähltaste halten und dabei Schwert drücken: leiser, Laterne: lauter, je Druck eine Stufe. Danach zählt das
+//     Loslassen der Erzähltaste nicht. Geht immer, auch während erzählt wird.
+//
+// Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
+// alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
+// keine Tastendrücke.
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "kb_abenteuer.h"
+#include "kb_karte.h"
+
+enum { KB_BED_ERZAEHL = 0, KB_BED_SCHWERT = 1, KB_BED_SCHILD = 2, KB_BED_LATERNE = 3, KB_BED_TASTEN = 4 };
+
+/** So oft werden die Tasten abgefragt (Millisekunden). Ein Block Ton dauert rund 21 ms. */
+#define KB_BED_ABFRAGE_MS 20u
+/** So viele Abfragen hintereinander muss eine Taste gleich stehen, bevor sie zählt (Entprellen). */
+#define KB_BED_ENTPRELL 2u
+/** Vorgabe für „lang“ an der Erzähltaste (Millisekunden). Wird am Gerät festgelegt. */
+#define KB_BED_LANG_MS 1000u
+
+// --- Tasten: aus dem rohen Zustand werden Ereignisse ---
+
+typedef enum {
+    KB_BED_NICHTS = 0,
+    KB_BED_WAHL,   /**< eine Wahltaste; taste = KB_ABT_SCHWERT, KB_ABT_SCHILD oder KB_ABT_LATERNE */
+    KB_BED_KURZ,   /**< Erzähltaste kurz */
+    KB_BED_LANG,   /**< Erzähltaste lang */
+    KB_BED_LEISER, /**< Erzähltaste gehalten, Schwert gedrückt */
+    KB_BED_LAUTER  /**< Erzähltaste gehalten, Laterne gedrückt */
+} kb_bed_art_t;
+
+typedef struct {
+    kb_bed_art_t art;
+    uint8_t taste;
+} kb_bed_ereignis_t;
+
+#define KB_BED_SCHLANGE 8
+
+typedef struct {
+    uint8_t stabil;                  /**< entprellter Zustand, Bit je Taste, 1 = gedrückt */
+    uint8_t anders[KB_BED_TASTEN];   /**< wie viele Abfragen in Folge die Taste anders stand als stabil */
+    bool erzaehl_unten;
+    bool erzaehl_benutzt;            /**< während die Erzähltaste unten war, kam eine andere Taste dazu */
+    uint32_t erzaehl_seit;
+    uint32_t lang_ms;
+    kb_bed_ereignis_t schlange[KB_BED_SCHLANGE];
+    uint8_t n;
+    uint8_t i;
+} kb_bed_tasten_t;
+
+void kb_bed_tasten_init(kb_bed_tasten_t *t, uint32_t lang_ms);
+/** Eine Abfrage: roh = Bit je Taste, 1 = gedrückt; jetzt in Millisekunden (darf überlaufen). */
+void kb_bed_tasten_abfrage(kb_bed_tasten_t *t, uint8_t roh, uint32_t jetzt);
+/** Das nächste Ereignis; art = KB_BED_NICHTS, wenn keins wartet. */
+kb_bed_ereignis_t kb_bed_tasten_ereignis(kb_bed_tasten_t *t);
+/** Die Erzähltaste ist so lange allein gedrückt, dass Loslassen „lang“ ergäbe. */
+bool kb_bed_tasten_lang_erreicht(const kb_bed_tasten_t *t, uint32_t jetzt);
+
+// --- Lautstärke ---
+
+typedef struct {
+    uint8_t stufe;
+    uint8_t min; /**< leiser geht es über die Tasten nicht (nie stumm: ein stummes Gerät wirkt kaputt) */
+    uint8_t max; /**< lauter geht es nie */
+} kb_bed_laut_t;
+
+/** Eine Stufe leiser oder lauter, nie unter min und nie über max. true, wenn sich etwas geändert hat. */
+bool kb_bed_laut_aendern(kb_bed_laut_t *l, bool lauter);
+
+// --- Licht ---
+
+typedef enum {
+    KB_LICHT_AUS = 0,
+    KB_LICHT_BEREIT,      /**< Erzähltaste atmet langsam: Drück mich, dann beginnt der nächste Tag */
+    KB_LICHT_PROBE,       /**< wie BEREIT, dazu blinkt die Laterne: Firmware zum Probehören, nur für Erwachsene */
+    KB_LICHT_KEINE_KARTE, /**< Erzähltaste blinkt: keine oder keine passende Speicherkarte */
+    KB_LICHT_NICHTS,      /**< Erzähltaste leuchtet schwach: nichts zu spielen (alles gespielt oder nur Entwürfe) */
+    KB_LICHT_ERZAEHLT,    /**< alles aus: Es wird erzählt, keine Wahl */
+    KB_LICHT_WAHL,        /**< die Wahltasten der Maske leuchten, die vorgemerkte pulst; Erzähltaste schwach */
+    KB_LICHT_TAKT         /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
+} kb_licht_art_t;
+
+typedef struct {
+    kb_licht_art_t art;
+    uint8_t maske;       /**< bei WAHL: Bit 0 Schwert, Bit 1 Schild, Bit 2 Laterne */
+    int8_t vorgemerkt;   /**< bei WAHL: Taste, die schon einmal gedrückt ist (KB_ABT_…), sonst -1 */
+    bool lang;           /**< die Erzähltaste ist lang genug gehalten: hell */
+    uint8_t blitz;       /**< Taste (KB_BED_…), die gerade kurz aufblitzt (Lautstärke), 0xFF = keine */
+    uint32_t blitz_bis;
+} kb_licht_t;
+
+/** Helligkeit der vier Lichter (0 bis 255, Reihenfolge wie die Tasten) zu einem Zeitpunkt. */
+void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_TASTEN]);
+
+// --- Pieps: zeigt beim Warten die neue Lautstärke ---
+
+/** Länge des Pieps in Abtastwerten (80 ms bei 24 000 Hz). */
+#define KB_BED_PIEPS_WERTE 1920u
+/** Ein Stück des Pieps (1000 Hz, weich ein- und ausgeblendet) ab Abtastwert start. Liefert, wie viele Werte es sind. */
+size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start);
+
+// --- Das Gerät, von außen hereingegeben ---
+
+typedef struct {
+    void *arg;
+    /** Ein Block Ton an den Verstärker; wartet, bis Platz ist (so bestimmt der Verstärker das Tempo). false: Fehler. */
+    bool (*ton)(void *arg, const int16_t *werte, size_t n);
+    /** Der Ton ist vorerst zu Ende: den Rest ausspielen und den Verstärker schweigen lassen. */
+    void (*ton_ende)(void *arg);
+    uint32_t (*jetzt_ms)(void *arg);
+    /** Roher Zustand der vier Tasten, Bit je Taste (KB_BED_…), 1 = gedrückt. */
+    uint8_t (*tasten)(void *arg);
+    /** Helligkeit der vier Lichter. Wird nur gerufen, wenn sich etwas ändert. */
+    void (*licht)(void *arg, const uint8_t hell[KB_BED_TASTEN]);
+    void (*schlafe_ms)(void *arg, uint32_t ms);
+} kb_bed_geraet_t;
+
+typedef struct {
+    const kb_bed_geraet_t *g;
+    kb_bed_tasten_t tasten;
+    kb_bed_laut_t laut;
+    kb_licht_t licht;
+    uint8_t hell[KB_BED_TASTEN];
+    bool hell_gesendet;
+    uint32_t letzte_abfrage;
+    uint32_t warte_ms;   /**< so lange wartet das Gerät an einer Wahl, bevor „niemand drückt“ gilt */
+    bool mit_tasten;     /**< false: Tasten-Platine fehlt; an jeder Wahl gilt sofort „niemand drückt“ */
+    // beim Spielen
+    kb_abt_lauf_t *lauf;
+    uint8_t takt;
+    bool unterbrochen;
+    int16_t puffer[KB_TON_BLOCK];
+} kb_bed_t;
+
+void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint32_t warte_ms, uint32_t lang_ms,
+                 bool mit_tasten);
+
+/** Die Lautstärke, mit der gerade gespielt wird. */
+uint8_t kb_bed_stufe(const kb_bed_t *b);
+
+typedef enum {
+    KB_BED_START = 0, /**< die Erzähltaste wurde gedrückt: Der nächste Tag soll beginnen */
+    KB_BED_ZEIT       /**< die Zeit ist um, niemand hat gedrückt */
+} kb_bed_start_t;
+
+/**
+ * Zeigt das Licht „art“ und wartet auf die Erzähltaste (kurz oder lang), höchstens max_ms (0 = ohne Ende).
+ * Lautstärke über die Tasten geht auch hier; dann kommt ein kurzer Pieps in der neuen Lautstärke.
+ */
+kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t max_ms);
+
+/**
+ * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende, mit Tasten und Licht. Wie kb_karte_spiele_tag, nur dass
+ * an einer Wahl auf die Tasten gewartet wird (höchstens warte_ms, dann kb_abt_niemand) und ein Druck ein laufendes
+ * Stück abbrechen kann. Ein abgebrochenes Stück zählt als gespielt (es war zu hören). Danach ist das Licht aus.
+ */
+void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus);

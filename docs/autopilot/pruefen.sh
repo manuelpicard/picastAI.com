@@ -52,7 +52,12 @@ firmware_logik() (
     && node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 >/dev/null \
     && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen -I main \
       -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c \
-    && /tmp/kb_kartentest /tmp/kb_karte2
+    && /tmp/kb_kartentest /tmp/kb_karte2 \
+    && node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte3 >/dev/null \
+    && node test/takt-karte.mjs /tmp/kb_takt \
+    && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
+      -o /tmp/kb_bed test/test_bedienung.c main/kb_bedienung.c main/kb_seesaw.c main/kb_karte.c main/kb_abenteuer.c \
+    && /tmp/kb_bed /tmp/kb_karte3 /tmp/kb_takt
 )
 
 pi_installer() {

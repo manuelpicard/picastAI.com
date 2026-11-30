@@ -41,6 +41,30 @@ menu "Ritter Kunibert"
                 Lauter wird das Gerät nie. Vorläufig: Der Wert wird am Gerät gemessen
                 und festgelegt (Grenzwerte für Spielzeug: Arbeitsliste, N1129-1150-f).
 
+        config KB_S1_LAUT_MIN
+            int "Leiseste Stufe über die Tasten (0 bis 10)"
+            default 1
+            range 0 10
+            help
+                Leiser geht es mit Erzähltaste und Schwert nicht. Vorgabe 1: Ein Gerät,
+                das stumm ist, wirkt kaputt, und ein Tag mit Lautstärke 0 zählt nicht.
+
+        config KB_S1_WARTE_S
+            int "Wartezeit an einer Wahl in Sekunden"
+            default 15
+            range 3 120
+            help
+                So lange wartet das Gerät nach der Frage auf eine Taste. Dann fragt der
+                Erzähler noch einmal, und nach der zweiten Wartezeit entscheidet Kunibert
+                selbst. Vorläufig, am Gerät mit Erwachsenen zu prüfen.
+
+        config KB_S1_LANG_MS
+            int "Erzähltaste: ab wie vielen Millisekunden ein Druck lang ist"
+            default 1000
+            range 400 3000
+            help
+                Kurz: „Noch einmal“. Lang: „Was Kunibert dabeihat“. Vorläufig.
+
         config KB_S1_PIN_SD_SCK
             int "Speicherkarte: Takt (SCK)"
             default 7
@@ -74,8 +98,20 @@ menu "Ritter Kunibert"
             default 38
 
         config KB_S1_PIN_TASTE
-            int "Taste zum Starten (gegen Masse; 41 = die eingebaute Taste des AtomS3 Lite)"
+            int "Eingebaute Taste (gegen Masse; 41 beim AtomS3 Lite). Zählt wie die Erzähltaste"
             default 41
+
+        config KB_S1_PIN_I2C_SDA
+            int "Tasten-Platine 5296: Datenleitung (SDA)"
+            default 2
+            help
+                Seitlicher Anschluss des AtomS3 Lite: gelb G2, weiß G1 (M5Stack).
+                Findet die Firmware die Platine nicht, versucht sie es mit vertauschten
+                Leitungen und schreibt das ins Log.
+
+        config KB_S1_PIN_I2C_SCL
+            int "Tasten-Platine 5296: Taktleitung (SCL)"
+            default 1
 
     endmenu
 
