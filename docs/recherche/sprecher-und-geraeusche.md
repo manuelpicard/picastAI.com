@@ -109,7 +109,7 @@ Alle Angaben laut Werkzeugantwort; kein Klang ist angehört oder heruntergeladen
 ### 3.1 Die Lücken (Einschätzung)
 
 - **`wind`:** Ein Windstoß lässt sich aus gefiltertem Rauschen selbst erzeugen, mit Anschwellen und Abklingen. Dann gibt es keine fremden Rechte.
-- **`abendlied`:** wenige eigene, leise Töne, selbst erzeugt; keine bekannte Melodie. Jeder Tag endet mit denselben Tönen. Auch hier gibt es dann keine fremden Rechte.
+- **`abendlied`:** wenige eigene, leise Töne, selbst erzeugt; keine bekannte Melodie. Jeder Tag endet mit denselben Tönen. Auch hier gibt es dann keine fremden Rechte. Die Probe-Seite spielt dafür schon vier fallende Töne als Platzhalter (`abendlied` in `abenteuer/probe-vorlage.html`); daraus lässt es sich machen.
 - **`pferd`:** am saubersten eine eigene Aufnahme, zum Beispiel mit dem Handy in einem Reitstall, mit Erlaubnis des Stalls. Sonst CC BY 4.0 mit Namensnennung in der Anleitung.
 - **`kutsche`:** eine eigene Aufnahme ist schwer. Wege: CC BY 4.0 mit Namensnennung, oder in den Paketen von Sonniss suchen (Lizenz unten; welche Klänge drin sind, ist nicht geprüft).
 
