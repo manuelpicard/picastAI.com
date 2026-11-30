@@ -81,14 +81,14 @@ Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch s
 
 Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
 
-> **Stand (30.11.2026): Teil 1 bis 3 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlen die Leuchttasten und die Lautstärke über die Tasten.
+> **Stand (30.11.2026): alle vier Teile gebaut. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`), Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`) und die Bedienung mit vier Leuchttasten (`main/kb_bedienung.c`, `main/kb_seesaw.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Tasten-Platine über I2C, eingebaute Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlt die Abnahme am Gerät (unten).
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |
 | 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet (PR #176) |
 | 2 | `main/kb_karte.c`, nur C und die Dateifunktionen der C-Bibliothek: `STAFFEL.KB` lesen, Stand sicher schreiben und nach einem Stromausfall richtig lesen (`STAND.NEU`, dann `STAND.TXT`), nächste Folge mit Entwurfs-Sperre, WAV-Kopf prüfen, Lautstärke in 11 Stufen, ein Tonstück Block für Block an eine Senke geben, einen Tag ohne Tasten durchspielen, „zählt der Tag“ | fertig, auf dem Rechner getestet |
 | 3 | `main/kb_stufe1.c`, am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, eingebaute Taste. Eigene Betriebsart ohne WLAN und ohne Mikrofon (Schalter `KB_STUFE_1` in `Kconfig.projbuild`), zweiter Build in der CI | baut in der CI; auf keinem Gerät gelaufen |
-| 4 | Vier Leuchttasten über I2C, Lautstärke über die Tasten (Erzähltaste halten, dazu Schwert leiser, Laterne lauter; seit 30.11.2026, 16:45 statt Drehknopf), Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
+| 4 | `main/kb_seesaw.c` (Bytes für die Tasten-Platine Adafruit 5296 über I2C) und `main/kb_bedienung.c` (Tasten entprellen, kurz und lang, Lautstärke über die Tasten, Licht, Pieps, Wartezeit an einer Wahl, ein Tag mit Tasten, Warten auf den Start), angeschlossen in `main/kb_stufe1.c` | gebaut, auf dem Rechner getestet (`test/test_bedienung.c`); Abnahme am Gerät offen |
 
 ### Bauen und aufspielen (Grundgerät)
 
@@ -111,13 +111,34 @@ idf.py -B build-stufe1 -p <Port> flash monitor
   Ein Gerät mit dieser Firmware gehört nie in Kinderhand. Die Firmware sagt das beim Start im Log. Nie im selben Ordner zwischen beiden Arten wechseln: Eine vorhandene `sdkconfig` behält ihre Werte, auch wenn `sdkconfig.probehoeren` im Aufruf fehlt. Dafür gibt es eine Sperre: Erlauben die Einstellungen Entwürfe, ohne dass die Datei im Aufruf steht, bricht das Bauen ab (`main/CMakeLists.txt`; die CI stellt den Fall nach). Am Gerät selbst sieht und hört man den Unterschied noch nicht; das kommt mit den Leuchttasten (Teil 4).
 - Die Anschlüsse stehen im Menü „Ritter Kunibert“ → „Grundgerät (Stufe 1)“. Die Vorgaben sind die der Atomic SPK Base am AtomS3 Lite ([`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md)): Speicherkarte G7 (Takt), G8 (MISO), G6 (MOSI), keine Auswahlleitung; Verstärker G5 (Takt), G39 (Wortwahl), G38 (Daten); eingebaute Taste G41.
 
-### Was das Grundgerät mit Teil 3 tut
+### Was das Grundgerät tut
 
 - **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
-- **Ein Druck auf die eingebaute Taste startet den nächsten Tag.** Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Solange die Wahltasten fehlen (Teil 4), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. Ein neuer Druck startet gleich den nächsten Tag. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
-- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`laut_begrenzt` in `main/kb_stufe1.c`). Die Lautstärke über die Tasten kommt mit Teil 4 (ein Drehknopf ist seit 30.11.2026 nicht mehr vorgesehen).
+- **Ein Druck auf die Erzähltaste startet den nächsten Tag.** Solange das Gerät bereit ist, atmet ihr Licht langsam. Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Ein neuer Druck startet gleich den nächsten Tag. Die eingebaute Taste des AtomS3 zählt wie die Erzähltaste. Fehlt die Tasten-Platine (Log beim Start), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 und leiser als Stufe 1 wird das Gerät über die Tasten nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`, `KB_S1_LAUT_MIN`). Alle drei Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`kb_bed_stufe` in `main/kb_bedienung.c`). Stumm geht nicht: Ein stummes Gerät wirkt kaputt, und ein Tag ohne Ton zählt nicht.
 - **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
 - Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
+
+### Die Tasten (Teil 4)
+
+Vier Leuchttasten hängen an der Tasten-Platine Adafruit 5296 (seesaw-Firmware auf einem ATtiny817, I2C-Adresse 0x3A). Die Platine steckt mit dem Kabel 4528 am seitlichen Anschluss des AtomS3 Lite (G2 und G1). Belegung: SWITCH1/LED1 Erzähltaste (weiß), SWITCH2/LED2 Schwert (rot), SWITCH3/LED3 Schild (grün), SWITCH4/LED4 Laterne (gelb). Die Firmware richtet sich nach der Nummer, nicht nach der Farbe. Welche Leitung SDA ist, ist am Gerät nicht geprüft: Findet die Firmware die Platine nicht, versucht sie es mit vertauschten Leitungen und schreibt ins Log, was geklappt hat.
+
+| Was | Wie | Licht |
+| --- | --- | --- |
+| Tag starten | Erzähltaste drücken | Erzähltaste atmet langsam. Firmware zum Probehören: dazu blinkt die Laterne |
+| Erzählt wird | nichts zu drücken | alles aus |
+| Wahl | Erster Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet. Gilt schon während der Frage; dann bricht sie ab | die möglichen Wahltasten leuchten, die vorgemerkte pulst; Erzähltaste schwach |
+| Niemand drückt | nach `KB_S1_WARTE_S` (15 s) fragt der Erzähler noch einmal, nach weiteren 15 s entscheidet Kunibert | wie Wahl |
+| Noch einmal | Erzähltaste kurz (an einer Wahl) | |
+| Was Kunibert dabeihat | Erzähltaste lang, ab `KB_S1_LANG_MS` (1 s), zählt beim Loslassen | Erzähltaste wird hell: jetzt loslassen |
+| Im Takt drücken | irgendeine Wahltaste; der Druck bricht das Stück ab | alle drei Wahltasten leuchten gleich, auch wenn es zu früh ist: Den richtigen Moment hört man, das Licht verrät ihn nicht |
+| Leiser, lauter | Erzähltaste halten, dazu Schwert (leiser) oder Laterne (lauter), je Druck eine Stufe. Geht immer. Das Loslassen der Erzähltaste zählt danach nicht | die gedrückte Taste blitzt kurz. Wenn gerade nichts erzählt wird, kommt ein kurzer Pieps in der neuen Lautstärke |
+| Keine Karte | | Erzähltaste blinkt |
+| Nichts zu spielen (alles gespielt, oder als Nächstes kommt ein Entwurf) | Ein Druck liest die Karte neu | Erzähltaste leuchtet schwach |
+
+Entprellt wird über zwei Abfragen im Abstand von 20 ms. Abgefragt wird während des Erzählens nach jedem Block Ton (rund 21 ms). Die Obergrenze der Schritte eines Tages (`KB_KARTE_TAG_SCHRITTE_MAX`) zählt ab dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis hört von selbst auf, ein Kind, das oft „Noch einmal“ drückt, wird nicht abgeschnitten. Ein Stück, das ein Druck abbricht, zählt als gespielt. Das Gerät merkt sich keine Tastendrücke.
+
+Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der Platine und einer simulierten Uhr: die Bytes an die Platine; Tasten (Prellen, kurz, lang, Lautstärke, Tasten zugleich, Überlauf der Uhr); Licht; Pieps; ganze Tage mit beiden Folgen, bei denen ein Spieler drückt, wenn das Licht es zeigt (60 zufällige Läufe, auch mit „Noch einmal“ und „dabei“, gleich während der Frage, ohne Tasten-Platine, mit fehlenden Tondateien, mit einem Fehler am Verstärker). Jeder Lauf muss genau den Weg gehen, den die Logik mit denselben Eingaben geht. Dazu eine kleine Karte mit einem Takt (`test/takt-karte.mjs`): Druck bei jedem der sieben Stücke und gar nicht.
 
 **Abnahme am Gerät (offen, mit Claude im Chat):**
 
@@ -126,6 +147,10 @@ idf.py -B build-stufe1 -p <Port> flash monitor
 3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen.
 4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.
 5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)?
+6. Findet die Firmware die Tasten-Platine, und mit welcher Belegung von G1 und G2 (Log beim Start)? Danach die Vorgabe in `Kconfig.projbuild` festlegen.
+7. Leuchten alle vier Tasten (sonst Licht-Stecker an der Taste umdrehen, `docs/Hardware-Figur.md`)? Ist das Atmen ruhig, ist „schwach“ zu sehen?
+8. Zählt jeder Druck genau einmal, auch fest und schnell gedrückt? Reicht die Pause von 1 ms zwischen Frage und Antwort an die Platine (`KB_SEESAW_PAUSE_US`)?
+9. Wie fühlen sich 15 s Wartezeit und 1 s für „lang“ an? Ist der Pieps angenehm? Nur Erwachsene.
 
 ### Die Logik
 
@@ -154,7 +179,7 @@ Format von `STAFFEL.KB` (Format 3 seit 30.11.2026, mit „Was Kunibert dabeihat�
 | Schluss „Weiche“ | je Weg: Bedingung mit Länge davor, 2 Byte Ziel. Der letzte Weg hat keine Bedingung |
 | Bedingung | 1 = Wort (2 Byte Nummer) · 2 = nicht (eine Bedingung) · 3 = alle, 4 = eins (1 Byte Zahl, dann die Bedingungen) · 5 = Anzahl (1 Byte „mindestens“, 1 Byte Zahl, dann die Bedingungen) |
 
-**Erzähltaste an einer Wahl (seit 30.11.2026, für Teil 4):** Ein kurzer Druck ruft `kb_abt_nochmal` („Noch einmal“: der letzte Absatz des Knotens mit seinem Klang, danach die Frage), ein langer Druck `kb_abt_dabei` („Was Kunibert dabeihat“: Anfangssatz, die Dinge aus `staffel.dabei`, deren Bedingung gilt, danach die Frage). Beide gelten nur, solange eine Wahl ansteht, auch während Frage oder Ansage noch laufen, und führen nirgends hin, nur zurück zur Wahl. Danach sagt der erste Druck auf eine Wahltaste wieder nur an. Wie lang „lang“ ist, wird am Gerät festgelegt (Vorschlag: ab einer Sekunde). Die Tasten selbst kommen mit Teil 4.
+**Erzähltaste an einer Wahl (seit 30.11.2026, für Teil 4):** Ein kurzer Druck ruft `kb_abt_nochmal` („Noch einmal“: der letzte Absatz des Knotens mit seinem Klang, danach die Frage), ein langer Druck `kb_abt_dabei` („Was Kunibert dabeihat“: Anfangssatz, die Dinge aus `staffel.dabei`, deren Bedingung gilt, danach die Frage). Beide gelten nur, solange eine Wahl ansteht, auch während Frage oder Ansage noch laufen, und führen nirgends hin, nur zurück zur Wahl. Danach sagt der erste Druck auf eine Wahltaste wieder nur an. Wie lang „lang“ ist, wird am Gerät festgelegt (Vorgabe: ab einer Sekunde, `KB_S1_LANG_MS`). Bedient wird das in `main/kb_bedienung.c` (Abschnitt „Die Tasten“ oben).
 
 **Im Takt drücken (seit 30.11.2026, für Teil 4):** Bei einem Takt liefert `kb_abt_naechstes` Ton und Klang mit `takt` = `KB_ABT_TAKT_FRUEH` (Frage und „vorher“) oder `KB_ABT_TAKT_FENSTER` (das Fenster, zum Beispiel das Brüllen). Solange ein solches Stück spielt, leuchten die drei Wahltasten; ein Druck auf irgendeine bricht das Stück ab und ruft `kb_abt_taste` (Ergebnis: entschieden, zu früh oder im Takt). Drückt niemand, geht es nach dem Fenster zum Ziel „abgewartet“. Die Erzähltaste gilt dort nicht.
 

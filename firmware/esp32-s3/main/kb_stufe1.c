@@ -2,22 +2,25 @@
 // Ohne WLAN und ohne Mikrofon: Diese Betriebsart übersetzt keinen Quelltext dafür (main/CMakeLists.txt),
 // und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT).
 //
-// Teil 3 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Lautstärke, Stand. Die vier Leuchttasten
-// und die Lautstärke über die Tasten kommen mit Teil 4. Bis dahin startet die eingebaute Taste einen Tag, und an jeder Wahl
-// entscheidet Kunibert selbst ("Gute Nacht"). Mit Teil 4 kommt auch die Erzähltaste an einer Wahl: kurz kb_abt_nochmal,
-// lang kb_abt_dabei, und Tastendrücke während Stücken mit takt != 0 (Im Takt drücken; README, Abschnitt „Stufe 1“).
+// Teil 3 und 4 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Stand (Teil 3); vier Leuchttasten über
+// die Tasten-Platine Adafruit 5296 (I2C, seesaw), Lautstärke über die Tasten, Licht, Wartezeit an einer Wahl (Teil 4).
+// Fehlt die Tasten-Platine, startet die eingebaute Taste einen Tag, und an jeder Wahl entscheidet Kunibert selbst.
 // Auf keinem Gerät gelaufen.
 //
-// Die Logik steckt in kb_abenteuer.c (Ablauf einer Folge) und kb_karte.c (Dateien, Ton, Stand); beide sind
-// auf dem Rechner getestet. Hier steht nur, was das Gerät selbst braucht.
+// Die Logik steckt in kb_abenteuer.c (Ablauf einer Folge), kb_karte.c (Dateien, Ton, Stand), kb_bedienung.c (Tasten,
+// Licht, Lautstärke, ein Tag mit Tasten) und kb_seesaw.c (Bytes für die Tasten-Platine); alle vier sind auf dem
+// Rechner getestet. Hier steht nur, was das Gerät selbst braucht.
 #include <stdlib.h>
 
 #include "driver/gpio.h"
+#include "driver/i2c_master.h"
 #include "driver/i2s_std.h"
 #include "driver/sdspi_host.h"
 #include "driver/spi_common.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "esp_rom_sys.h"
+#include "esp_timer.h"
 #include "esp_vfs_fat.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -25,16 +28,21 @@
 #include "sdmmc_cmd.h"
 
 #include "kb_abenteuer.h"
+#include "kb_bedienung.h"
 #include "kb_karte.h"
+#include "kb_seesaw.h"
 
 #define KB_WURZEL        "/sd"
-#define KB_POLL_MS       20
 #define KB_KARTE_NEU_MS  5000 /**< so lange wartet das Gerät, bevor es die Karte noch einmal versucht */
 #define KB_SD_KHZ        10000 /**< Takt der Karte: 10 MHz reichen für Ton (48 Kilobyte je Sekunde) und sind gutmütig */
 #define KB_TON_VORRAT    8 /**< so viele Blöcke von je 480 Abtastwerten hält der Treiber vor */
+#define KB_I2C_HZ        100000 /**< gemächlich: Das Kabel zur Tasten-Platine ist lang, und seesaw verträgt das gut */
+#define KB_I2C_MS        20 /**< so lange wartet ein Zugriff auf die Tasten-Platine höchstens */
+#define KB_SEESAW_PAUSE_US 1000 /**< Pause zwischen Frage und Antwort (Adafruit nimmt 250 µs; am Gerät prüfen) */
 
 _Static_assert(CONFIG_KB_S1_LAUT_START <= CONFIG_KB_S1_LAUT_MAX, "KB_S1_LAUT_START darf nicht über KB_S1_LAUT_MAX liegen");
 _Static_assert(CONFIG_KB_S1_LAUT_MAX < KB_TON_LAUT_STUFEN, "KB_S1_LAUT_MAX: höchstens Stufe 10");
+_Static_assert(CONFIG_KB_S1_LAUT_MIN <= CONFIG_KB_S1_LAUT_START, "KB_S1_LAUT_MIN darf nicht über KB_S1_LAUT_START liegen");
 
 #ifdef CONFIG_KB_S1_ENTWUERFE
 #define KB_ENTWUERFE true
@@ -49,16 +57,17 @@ static uint8_t *s_staffel;
 static kb_abt_karte_t s_karte;
 static kb_abt_stand_t s_stand;
 static kb_abt_lauf_t s_lauf;
-/** Lautstärke. Sie steht nur im Arbeitsspeicher: Nach dem Einschalten gilt wieder der Anfangswert. */
-static uint8_t s_laut = CONFIG_KB_S1_LAUT_START;
+static bool s_ton_an;
+static i2c_master_bus_handle_t s_i2c_bus;
+static i2c_master_dev_handle_t s_i2c_platine;
+static bool s_tasten_da;          /**< die Tasten-Platine hat sich beim Start gemeldet */
+static uint8_t s_licht_gesendet[KB_BED_TASTEN];
+static bool s_licht_bekannt;
+static unsigned s_lesefehler;     /**< Fehler beim Lesen der Tasten in Folge (nur fürs Log) */
+/** Bedienung und Lautstärke. Die Lautstärke steht nur im Arbeitsspeicher: Nach dem Einschalten gilt wieder der Anfangswert. */
+static kb_bed_t s_bed;
 
-/** Gespielt wird nie lauter als die Obergrenze, gleich, was später die Tasten in s_laut schreiben. */
-static uint8_t laut_begrenzt(void)
-{
-    return s_laut > CONFIG_KB_S1_LAUT_MAX ? (uint8_t)CONFIG_KB_S1_LAUT_MAX : s_laut;
-}
-
-// --- Taste ---
+// --- Eingebaute Taste (zählt wie die Erzähltaste) ---
 
 static esp_err_t taste_init(void)
 {
@@ -75,26 +84,6 @@ static esp_err_t taste_init(void)
 static bool taste_gedrueckt(void)
 {
     return gpio_get_level(CONFIG_KB_S1_PIN_TASTE) == 0;
-}
-
-/** Wartet auf einen neuen Druck: erst losgelassen, dann zwei Abfragen lang gedrückt, dann wieder losgelassen. */
-static void warte_auf_taste(void)
-{
-    while (taste_gedrueckt()) {
-        vTaskDelay(pdMS_TO_TICKS(KB_POLL_MS));
-    }
-    for (;;) {
-        vTaskDelay(pdMS_TO_TICKS(KB_POLL_MS));
-        if (taste_gedrueckt()) {
-            vTaskDelay(pdMS_TO_TICKS(2 * KB_POLL_MS));
-            if (taste_gedrueckt()) {
-                break;
-            }
-        }
-    }
-    while (taste_gedrueckt()) {
-        vTaskDelay(pdMS_TO_TICKS(KB_POLL_MS));
-    }
 }
 
 // --- Ton: nur Ausgang (Verstärker), 24 000 Hz, mono, 16 Bit ---
@@ -133,6 +122,168 @@ static bool ton_senke(void *arg, const int16_t *werte, size_t n)
     size_t geschrieben = 0;
     return i2s_channel_write(s_ton, werte, n * sizeof(werte[0]), &geschrieben, pdMS_TO_TICKS(2000)) == ESP_OK;
 }
+
+/** Den Rest ausspielen (so viel Stille, wie der Treiber vorhält) und den Verstärker schweigen lassen. */
+static void ton_ende(void *arg)
+{
+    (void)arg;
+    if (!s_ton_an) {
+        return;
+    }
+    static const int16_t stille[KB_TON_BLOCK] = { 0 };
+    for (int i = 0; i < KB_TON_VORRAT; i++) {
+        ton_senke(NULL, stille, KB_TON_BLOCK);
+    }
+    i2s_channel_disable(s_ton);
+    s_ton_an = false;
+}
+
+/** Ein Block Ton; schaltet den Verstärker beim ersten Block ein. */
+static bool ton_block(void *arg, const int16_t *werte, size_t n)
+{
+    if (!s_ton_an) {
+        if (i2s_channel_enable(s_ton) != ESP_OK) {
+            ESP_LOGE(TAG, "Der Verstärker lässt sich nicht einschalten.");
+            return false;
+        }
+        s_ton_an = true;
+    }
+    return ton_senke(arg, werte, n);
+}
+
+// --- Tasten-Platine (Adafruit 5296 über I2C) ---
+
+static bool platine_schreibe(void *arg, const uint8_t *daten, size_t n)
+{
+    (void)arg;
+    return i2c_master_transmit(s_i2c_platine, daten, n, KB_I2C_MS) == ESP_OK;
+}
+
+static bool platine_lies(void *arg, const uint8_t befehl[2], uint8_t *aus, size_t n)
+{
+    (void)arg;
+    if (i2c_master_transmit(s_i2c_platine, befehl, 2, KB_I2C_MS) != ESP_OK) {
+        return false;
+    }
+    esp_rom_delay_us(KB_SEESAW_PAUSE_US);
+    return i2c_master_receive(s_i2c_platine, aus, n, KB_I2C_MS) == ESP_OK;
+}
+
+static void platine_warte(void *arg, uint32_t ms)
+{
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(ms) > 0 ? pdMS_TO_TICKS(ms) : 1);
+}
+
+static const kb_seesaw_t PLATINE = { NULL, platine_schreibe, platine_lies, platine_warte };
+
+/** Versucht die Platine an diesen beiden Leitungen. */
+static bool platine_an(int sda, int scl)
+{
+    i2c_master_bus_config_t bus = {
+        .i2c_port = -1,
+        .sda_io_num = sda,
+        .scl_io_num = scl,
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true, // nur, damit die Leitungen ohne Platine nicht schweben
+    };
+    if (i2c_new_master_bus(&bus, &s_i2c_bus) != ESP_OK) {
+        s_i2c_bus = NULL;
+        return false;
+    }
+    if (i2c_master_probe(s_i2c_bus, KB_SEESAW_ADRESSE, KB_I2C_MS) == ESP_OK) {
+        i2c_device_config_t geraet = {
+            .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+            .device_address = KB_SEESAW_ADRESSE,
+            .scl_speed_hz = KB_I2C_HZ,
+        };
+        if (i2c_master_bus_add_device(s_i2c_bus, &geraet, &s_i2c_platine) == ESP_OK) {
+            kb_seesaw_fehler_t f = kb_seesaw_beginne(&PLATINE);
+            if (f == KB_SEESAW_OK) {
+                return true;
+            }
+            ESP_LOGW(TAG, "An Adresse 0x%02X antwortet etwas, aber nicht die Tasten-Platine (Fehler %d).",
+                     (unsigned)KB_SEESAW_ADRESSE, (int)f);
+            i2c_master_bus_rm_device(s_i2c_platine);
+            s_i2c_platine = NULL;
+        }
+    }
+    i2c_del_master_bus(s_i2c_bus);
+    s_i2c_bus = NULL;
+    return false;
+}
+
+/**
+ * Sucht die Tasten-Platine am seitlichen Anschluss. Welche der beiden Leitungen beim Kabel Grove auf STEMMA QT
+ * die Daten trägt, ist am Gerät nicht geprüft; darum wird auch die vertauschte Belegung versucht.
+ */
+static bool platine_suchen(void)
+{
+    if (platine_an(CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL)) {
+        ESP_LOGI(TAG, "Tasten-Platine gefunden (SDA G%d, SCL G%d).", CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL);
+        return true;
+    }
+    if (platine_an(CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA)) {
+        ESP_LOGW(TAG, "Tasten-Platine gefunden, aber mit vertauschten Leitungen (SDA G%d, SCL G%d). Das geht; in den "
+                      "Einstellungen (KB_S1_PIN_I2C_SDA, KB_S1_PIN_I2C_SCL) tauschen, dann startet das Gerät schneller.",
+                 CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA);
+        return true;
+    }
+    ESP_LOGW(TAG, "Keine Tasten-Platine gefunden. Ohne sie startet die eingebaute Taste den Tag, und Kunibert entscheidet selbst.");
+    return false;
+}
+
+// --- Das Gerät für kb_bedienung.c ---
+
+static uint32_t geraet_jetzt(void *arg)
+{
+    (void)arg;
+    return (uint32_t)(esp_timer_get_time() / 1000);
+}
+
+static uint8_t geraet_tasten(void *arg)
+{
+    (void)arg;
+    uint8_t roh = 0;
+    if (s_tasten_da) {
+        if (kb_seesaw_lies_tasten(&PLATINE, &roh)) {
+            s_lesefehler = 0;
+        } else if (++s_lesefehler == 50) {
+            ESP_LOGW(TAG, "Die Tasten-Platine antwortet seit einer Sekunde nicht (Kabel lose?).");
+        }
+    }
+    if (taste_gedrueckt()) {
+        roh |= 1u << KB_BED_ERZAEHL; // die eingebaute Taste zählt wie die Erzähltaste
+    }
+    return roh;
+}
+
+static void geraet_licht(void *arg, const uint8_t hell[KB_BED_TASTEN])
+{
+    (void)arg;
+    if (!s_tasten_da) {
+        return;
+    }
+    for (uint8_t i = 0; i < KB_BED_TASTEN; i++) {
+        if (!s_licht_bekannt || s_licht_gesendet[i] != hell[i]) {
+            if (kb_seesaw_licht(&PLATINE, i, hell[i])) {
+                s_licht_gesendet[i] = hell[i];
+            } else {
+                s_licht_bekannt = false; // beim nächsten Mal alle neu
+                return;
+            }
+        }
+    }
+    s_licht_bekannt = true;
+}
+
+static void geraet_schlafe(void *arg, uint32_t ms)
+{
+    platine_warte(arg, ms);
+}
+
+static const kb_bed_geraet_t GERAET = { NULL, ton_block, ton_ende, geraet_jetzt, geraet_tasten, geraet_licht, geraet_schlafe };
 
 // --- Speicherkarte ---
 
@@ -218,8 +369,8 @@ static bool spiele_tag(uint16_t folge)
     kb_abt_wissen_t vorher;
     kb_karte_tag_t tag;
     kb_abt_wissen_vor(&s_stand, folge, &vorher);
-    // Ohne Wahltasten (Teil 4) drückt niemand: Kunibert entscheidet an jeder Wahl selbst.
-    if (!kb_abt_beginne(&s_lauf, &s_karte, folge, &vorher, 1, true)) {
+    // Ohne Tasten-Platine drückt niemand: Kunibert entscheidet an jeder Wahl selbst ("Gute Nacht").
+    if (!kb_abt_beginne(&s_lauf, &s_karte, folge, &vorher, 1, !s_tasten_da)) {
         // Das liefert kb_abt_beginne nur, wenn es die Folge auf der Karte nicht gibt (oder keine Karte offen ist).
         ESP_LOGW(TAG, "Tag %u lässt sich nicht beginnen: Folge %u fehlt, die Karte hat %u Folgen.",
                  (unsigned)folge + 1u, (unsigned)folge, (unsigned)s_karte.n_folgen);
@@ -227,21 +378,10 @@ static bool spiele_tag(uint16_t folge)
     }
     ESP_LOGI(TAG, "Tag %u beginnt: %s%s", (unsigned)folge + 1u, kb_abt_folge_id(&s_karte, folge),
              kb_abt_folge_freigegeben(&s_karte, folge) ? "" : " (ENTWURF: nur für Erwachsene)");
-    if (i2s_channel_enable(s_ton) != ESP_OK) {
-        ESP_LOGE(TAG, "Der Verstärker lässt sich nicht einschalten.");
-        return true;
-    }
-    kb_karte_spiele_tag(KB_WURZEL, &s_lauf, laut_begrenzt(), ton_senke, NULL, &tag);
-    // So viel Stille nachschieben, wie der Treiber vorhält: Erst dann ist der letzte Satz ganz ausgespielt.
-    // Danach schweigt der Verstärker.
-    static const int16_t stille[KB_TON_BLOCK] = { 0 };
-    for (int i = 0; i < KB_TON_VORRAT; i++) {
-        ton_senke(NULL, stille, KB_TON_BLOCK);
-    }
-    i2s_channel_disable(s_ton);
+    kb_bed_spiele_tag(&s_bed, KB_WURZEL, &s_lauf, &tag);
 
-    ESP_LOGI(TAG, "Tag %u zu Ende: %u Stücke gespielt, %u fehlten.", (unsigned)folge + 1u, (unsigned)tag.gespielt,
-             (unsigned)tag.fehlten);
+    ESP_LOGI(TAG, "Tag %u zu Ende: %u Stücke gespielt, %u fehlten, Lautstärke %u.", (unsigned)folge + 1u,
+             (unsigned)tag.gespielt, (unsigned)tag.fehlten, (unsigned)kb_bed_stufe(&s_bed));
     if (!kb_karte_tag_zaehlt(&tag, &s_lauf)) {
         ESP_LOGW(TAG, "Der Tag zählt nicht (nichts zu hören, abgebrochen oder Karte nicht lesbar). Er beginnt beim nächsten Mal von vorn.");
         return !tag.lesefehler;
@@ -257,32 +397,46 @@ static bool spiele_tag(uint16_t folge)
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "Ritter Kunibert, Grundgerät (Stufe 1, Teil 3 von 4): ohne WLAN, ohne Mikrofon");
+    ESP_LOGI(TAG, "Ritter Kunibert, Grundgerät (Stufe 1, Teil 4 von 4): ohne WLAN, ohne Mikrofon");
     if (KB_ENTWUERFE) {
-        ESP_LOGW(TAG, "Diese Firmware spielt auch Entwürfe. Sie ist nur für Tests durch Erwachsene, nie für Kinder.");
+        ESP_LOGW(TAG, "Diese Firmware spielt auch Entwürfe. Sie ist nur für Tests durch Erwachsene, nie für Kinder. "
+                      "Am Gerät blinkt dafür die Laterne, solange es bereit ist.");
     }
     ESP_ERROR_CHECK(taste_init());
     ESP_ERROR_CHECK(ton_init());
     ESP_ERROR_CHECK(sd_bus_init());
+    s_tasten_da = platine_suchen();
+    kb_bed_init(&s_bed, &GERAET,
+                (kb_bed_laut_t){ CONFIG_KB_S1_LAUT_START, CONFIG_KB_S1_LAUT_MIN, CONFIG_KB_S1_LAUT_MAX },
+                (uint32_t)CONFIG_KB_S1_WARTE_S * 1000u, CONFIG_KB_S1_LANG_MS, s_tasten_da);
 
     bool karte_da = false;
     for (;;) {
         if (!karte_da) {
             karte_da = karte_einlegen();
             if (!karte_da) {
-                vTaskDelay(pdMS_TO_TICKS(KB_KARTE_NEU_MS));
+                // Erzähltaste blinkt; nach KB_KARTE_NEU_MS (oder auf einen Druck) wird die Karte neu versucht.
+                kb_bed_warte_auf_start(&s_bed, KB_LICHT_KEINE_KARTE, KB_KARTE_NEU_MS);
                 continue;
             }
         }
-        // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck auf die Taste.
-        ESP_LOGI(TAG, "Bereit. Die Taste startet den nächsten Tag.");
-        warte_auf_taste();
         int folge = kb_karte_naechste_folge(&s_stand, &s_karte, KB_ENTWUERFE);
-        if (folge == KB_KARTE_ALLE_GESPIELT) {
-            ESP_LOGI(TAG, "Alle Folgen dieser Karte sind gespielt. Von vorn: KUNIBERT/STAND.TXT am Rechner löschen.");
-        } else if (folge == KB_KARTE_NUR_ENTWURF) {
-            ESP_LOGW(TAG, "Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen.");
-        } else if (!spiele_tag((uint16_t)folge)) {
+        if (folge == KB_KARTE_ALLE_GESPIELT || folge == KB_KARTE_NUR_ENTWURF) {
+            if (folge == KB_KARTE_ALLE_GESPIELT) {
+                ESP_LOGI(TAG, "Alle Folgen dieser Karte sind gespielt. Von vorn: KUNIBERT/STAND.TXT am Rechner löschen.");
+            } else {
+                ESP_LOGW(TAG, "Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen.");
+            }
+            // Erzähltaste leuchtet schwach. Ein Druck liest die Karte neu (vielleicht wurde sie getauscht).
+            kb_bed_warte_auf_start(&s_bed, KB_LICHT_NICHTS, 0);
+            karte_auswerfen();
+            karte_da = false;
+            continue;
+        }
+        // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck auf die Erzähltaste.
+        ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d.", folge + 1);
+        kb_bed_warte_auf_start(&s_bed, KB_ENTWUERFE ? KB_LICHT_PROBE : KB_LICHT_BEREIT, 0);
+        if (!spiele_tag((uint16_t)folge)) {
             karte_auswerfen();
             karte_da = false;
         }
