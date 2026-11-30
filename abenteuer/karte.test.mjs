@@ -101,6 +101,32 @@ test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate
   assert.equal(passtZumGeraet(Buffer.from("kein Ton")), false);
 });
 
+test("Karte: passtZumGeraet lehnt ab, was das Gerät stumm überspringen würde", () => {
+  const mitLaenge = (laenge, gesamt = 44 + 480) => { const b = wav().subarray(0, gesamt); const c = Buffer.from(b); c.writeUInt32LE(laenge, 40); return c; };
+  assert.equal(passtZumGeraet(mitLaenge(0)), false); // Kopf sagt: keine Daten
+  assert.equal(passtZumGeraet(mitLaenge(1)), false); // kein ganzer Abtastwert
+  assert.equal(passtZumGeraet(mitLaenge(480, 45)), false); // nach dem Kopf nur ein Byte
+  assert.equal(passtZumGeraet(mitLaenge(480, 46)), true); // ein Abtastwert ist da; das Gerät spielt, was da ist
+  assert.equal(passtZumGeraet(mitLaenge(0xffffffff)), true); // Kopf aus einem Datenstrom: Länge unbekannt
+  assert.equal(passtZumGeraet(mitLaenge(2000)), true); // Kopf sagt mehr an, als da ist: das Gerät spielt, was da ist
+});
+
+test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
+  const ziel = join(mkdtempSync(join(tmpdir(), "kunibert-stand-")), "karte");
+  schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
+  const kunibert = join(ziel, "KUNIBERT");
+  writeFileSync(join(kunibert, "STAND.TXT"), "001-x: wort\n#ENDE\n");
+  writeFileSync(join(kunibert, "STAND.NEU"), "001-x:\n#ENDE\n");
+  writeFileSync(join(kunibert, "T", "00000.WAV"), wav());
+  writeFileSync(join(kunibert, "STAFFEL.KB"), "alt");
+  schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
+  assert.equal(readFileSync(join(kunibert, "STAND.TXT"), "utf8"), "001-x: wort\n#ENDE\n");
+  assert.equal(readFileSync(join(kunibert, "STAND.NEU"), "utf8"), "001-x:\n#ENDE\n");
+  assert.ok(!existsSync(join(kunibert, "T", "00000.WAV"))); // alte Tondateien sind weg
+  assert.ok(readFileSync(join(kunibert, "STAFFEL.KB")).equals(karte.daten));
+  assert.ok(existsSync(join(kunibert, "K")));
+});
+
 // --- Vergleich mit der Firmware-Logik ---
 
 /** Was nach folge.mjs zu hören ist, im Ablauf von spielen.mjs. Eingaben: "1" bis "3" = Taste, "0" = niemand drückt. */
