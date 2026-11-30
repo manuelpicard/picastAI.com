@@ -179,7 +179,7 @@ Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man
 7. **Wer nie drückt, gewinnt nie**, und wer an einem Tag nie drückt, erfährt an diesem Tag am wenigsten (Tests).
 8. **Gute Nacht:** Niemand muss drücken, Kunibert entscheidet gleich selbst (`ohne_wahl`), Abwarten gibt es dort nicht. Ein eingeschlafenes Kind verliert nichts.
 9. **Mehrere Kinder:** Drückt das Kind nicht, das dran ist, wartet Kunibert ab. Der Erzähler nennt niemanden und macht niemandem einen Vorwurf.
-10. **Am Gerät:** Die Firmware wartet 15 Sekunden bis zur Nachfrage und noch einmal 15 bis zum Abwarten (`KB_S1_WARTE_S`, Teil 4 der Firmware; am Gerät zu erproben). Das Gerät merkt sich davon nichts. Wie man am Gerät „Gute Nacht“ einschaltet, ist offen; ohne Tasten-Platine gilt es von selbst.
+10. **Am Gerät:** Die Firmware wartet 10 Sekunden bis zur Nachfrage und dann 6 bis zum Abwarten (`KB_S1_WARTE_S`, `KB_S1_NACHFRAGE_S`; vorher zweimal 15, gekürzt auf die Rückmeldung des Betreibers vom 30.11.2026; am Gerät zu erproben). Das Gerät merkt sich davon nichts. Wie man am Gerät „Gute Nacht“ einschaltet, ist offen; ohne Tasten-Platine gilt es von selbst.
 
 ## Was das Skript zeigt
 
