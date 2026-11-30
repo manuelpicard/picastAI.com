@@ -74,7 +74,7 @@ Morgen: Wer an Tag 2 gesehen wurde, sieht vom Fenster Felsen vor dem Spalt (`ver
 
 | Ort (erste Wahl) | Schwert | Schild | Laterne |
 | --- | --- | --- | --- |
-| Schwert: **Kiefern** (`rauch`; unter den Kiefern kommt der Bach aus dem Berg) | `seitengang`: hineinkriechen, Helm bleibt stecken (Rückschlag) | `bach`: eiskalt, er friert nie zu | `taub`: horchen am Loch |
+| Schwert: **Kiefern** (`rauch`; unter den Kiefern kommt der Bach aus dem Berg) | `seitengang`: hineinkriechen, Helm bleibt stecken (Rückschlag) | `bach`: eiskalt; seit der Berg warm ist, friert er nicht mehr zu (Spur für Staffel 2) | `taub`: horchen am Loch |
 | Schild: **alte Frau** | Preis zahlen: Wasser aus dem Bach holen; dazu will sie die graue Schuppe (`ohne_schuppe`), außer sie sitzt auf dem Schild. Bringt `flasche`, `bach`, `bezahlt`. Kostet den ganzen Tag und die Schuppe | `trank`: ein Tropfen für eine Schuppe, alles für einen Stein | `waerme`: die zweite Bedeutung ihres Satzes |
 | Laterne: **Dohlen** (`glutstein`) | `taub`, mit Rückschlag (Feuer zum Riss hinauf) | `ausflug` | `abstieg` |
 
@@ -189,6 +189,10 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | `sieg` | 6, 7 | Der Drache ist fortgeflogen. Der Berg ist kalt. |
 
 Neue Klänge, wenn nötig: `bach` (Wasser rauscht über Steine), `hahn` (für den Morgen danach).
+
+## Spuren für den großen Bogen
+
+Seit 30.11.2026 (Wort des Betreibers, 13:21) ist Staffel 1 die erste von vier Staffeln, die zusammen eine Geschichte erzählen: [`Kunibert-Bogen.md`](Kunibert-Bogen.md). Staffel 1 legt dafür einige Spuren, nur im Text, ohne neue Wahl und ohne neues Wort im Stand. Welche, steht dort im Abschnitt „Was Staffel 1 dafür säen muss“. Jede Spur steht einmal da, beiläufig, nie als Frage und nie als Andeutung auf mehr.
 
 ## Regeln für die Folgen-Werkstatt
 
