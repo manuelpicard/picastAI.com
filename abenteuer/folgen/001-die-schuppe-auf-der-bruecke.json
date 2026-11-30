@@ -138,7 +138,7 @@
       "text": [
         { "text": "Kunibert ließ das Fläschchen, wo es war. „Was meinst du damit?“, fragte er. „Wo verliert er sie denn, seine Schuppen?“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "Die alte Frau rührte dreimal um, bevor sie antwortete. „Ein großer Drache und ein enges Loch“, sagte sie. „Mehr sage ich nicht. Augen hast du selber.“", "stimmen": ["alte_frau", "alte_frau"] },
-        { "wenn": "kratzer", "text": "Ein enges Loch. Kunibert dachte an die langen Kratzer auf der Schuppe, und auf einmal passte das zusammen." },
+        { "wenn": "kratzer", "text": "Ein enges Loch. Kunibert dachte an die langen Kratzer auf der Schuppe. Daran also kratzte sich der Drache: an einem Loch, das ihm zu eng war." },
         "Dann stellte die alte Frau das Fläschchen aufs Fensterbrett. Da stand es nun. Kunibert bedankte sich und ging weiter. Am Berg kannte er nur den großen Eingang der Höhle, und durch den passte der Drache bequem. Ein enges Loch musste woanders sein."
       ],
       "weiter": "berg"
@@ -146,7 +146,7 @@
     "wald_warten": {
       "text": [
         "Kunibert rührte sich nicht. Er griff nicht zu, und er sagte auch nichts. Er wartete, was die alte Frau als Nächstes tun würde.",
-        "Die alte Frau hatte Zeit. Sie hielt ihm das Fläschchen hin, und er stand da. Im Topf blubberte es. Eine Amsel hüpfte zwischen den beiden hindurch und sah erst sie an und dann ihn. Dann hielt sie den Kopf schief und horchte in die Erde.",
+        "Die alte Frau hatte Zeit. Sie hielt ihm das Fläschchen hin, und er stand da. Im Topf blubberte es. Eine Amsel hüpfte zwischen den beiden hindurch und sah erst die alte Frau an und dann Kunibert. Dann hielt die Amsel den Kopf schief und horchte in die Erde.",
         { "text": "„Du wartest“, sagte die alte Frau endlich. „Die Amsel wartet auch. Auf ihren Wurm.“ Sie stellte das Fläschchen aufs Fensterbrett. „Klug ist Warten nur, wenn man weiß, worauf.“", "stimmen": ["alte_frau", "alte_frau", "alte_frau"] },
         "Worauf hatte er eigentlich gewartet? Kunibert wusste es selbst nicht. Er verbeugte sich ein wenig und ging weiter. Was sie vorher gesagt hatte, ging ihm dabei nicht aus dem Kopf: Wo er es verliert, da tut es ihm weh."
       ],
@@ -193,7 +193,7 @@
           "merkt": "kreide"
         },
         "schild": {
-          "sagt": "Hinter dem Felsen bleiben und zählen, wie lange der Drache brüllt.",
+          "sagt": "Hinter dem Felsen mitzählen, wie lange der Drache brüllt.",
           "ziel": "berg_schild",
           "merkt": "gezaehlt"
         },
@@ -221,7 +221,7 @@
     },
     "berg_schild": {
       "text": [
-        "Kunibert blieb hinter dem großen Felsen und hielt den Schild vor sich. Er spitzte die Ohren. Und dann zählte er mit, ganz leise.",
+        "Kunibert hielt den Schild vor sich und spitzte die Ohren. Dann zählte er mit, ganz leise.",
         { "text": "Der Drache brüllte, so lange Kunibert bis zwölf zählen konnte. Dann war es still, so lange er bis dreißig zählen konnte. Dann brüllte es wieder. Zwölf. Und wieder still. Dreißig. Immer gleich.", "klang": "bruellen" },
         { "text": "„Aha“, flüsterte Kunibert. „Zwölf laut, dreißig leise.“ Warum der Drache das tat, wusste er nicht. Aber wer in einen Berg hineinwill, der sollte so etwas wissen.", "stimmen": ["kunibert", "kunibert"] }
       ],
@@ -231,17 +231,18 @@
       "text": [
         "Kunibert legte sich flach auf den Felsen und sah dem Rauch zu. Er stieg nicht nach oben, wie Rauch das sonst macht. Er zog seitwärts, am Hang entlang, und verschwand zwischen zwei krummen Bäumen. Es waren Kiefern, vom Wind ganz schief gedrückt.",
         "Wo Rauch hinzieht, da zieht Luft. Und wo Luft zieht, da ist ein Loch. Bei den zwei Kiefern musste der Berg also noch ein Loch haben.",
-        "Er merkte sich die zwei krummen Kiefern ganz genau. Dann rutschte er leise vom Felsen."
+        "Er merkte sich die zwei krummen Kiefern ganz genau. Dann rutschte er vorsichtig vom Felsen."
       ],
       "weiter": "abend"
     },
     "berg_warten": {
       "text": [
         "Kunibert blieb hinter dem großen Felsen sitzen und wartete.",
-        { "wenn": { "nicht": { "eins": ["flasche", "zuheiss", "loch"] } }, "text": "Diesmal wusste er, worauf." },
+        { "wenn": { "nicht": { "eins": ["flasche", "zuheiss", "loch"] } }, "text": "Worauf diesmal?, dachte er. Auf den Drachen." },
         "Irgendwann musste der Drache ja herauskommen. Bequem ist so ein Warten nicht, wenn man eine Rüstung anhat. Bald taten ihm die Knie weh.",
         "Eine Hummel brummte um seinen Helm und flog wieder fort. Im Berg brüllte es, dann war es still, dann brüllte es wieder. Der Schatten des Felsens wurde länger und länger.",
-        { "text": "Als die Sonne schon auf den Bergen saß, blieb es nach dem Brüllen still. Viel länger als sonst. Dann scharrte und kratzte es am Spalt. Und dann rauschte es, laut wie ein Sturm in den Bäumen. Kunibert zog den Kopf ein. Über den Hang glitt ein Schatten, so groß wie eine Scheune.", "klang": "fluegel" },
+        "Als die Sonne schon auf den Bergen saß, blieb es nach dem Brüllen still. Viel länger als sonst. Dann scharrte und kratzte es am Spalt.",
+        { "text": "Und dann rauschte es, laut wie ein Sturm in den Bäumen. Kunibert zog den Kopf ein. Über den Hang glitt ein Schatten, so groß wie eine Scheune.", "klang": "fluegel" },
         "Der Drache flog. Eine einzige weite Runde über das Tal, mehr nicht. Dann kam er zurück, und zwar eilig, wie einer, der etwas auf dem Herd vergessen hat. Wieder scharrte und kratzte es am Spalt. Dann war er im Berg verschwunden.",
         "Kunibert hielt immer noch die Luft an. Erst als es im Berg wieder brüllte, atmete er aus. So ist das also, dachte er. Wenn es dämmert, fliegt er aus. Aber nur ganz kurz.",
         "Jetzt musste er sich selbst beeilen. Er lief den Pfad hinunter und durch den Wald, in dem es schon dämmerte."
@@ -254,7 +255,7 @@
         { "wenn": "ausflug", "text": "Am Waldrand brannte noch eine Laterne. Der Kutscher hatte gewartet, obwohl es schon dunkel wurde." },
         { "wenn": "pferd", "text": "Der Braune erkannte ihn schon von Weitem und wieherte." },
         { "wenn": "mut", "text": "„Na, Ritter, noch mehr Schuppen gesammelt?“, rief der Kutscher und lachte. Die Geschichte von der Brücke erzählte er an diesem Abend noch dreimal.", "stimmen": ["kutscher"] },
-        "Zusammen fuhren sie zurück ins Dorf. Der Drache saß noch immer in seinem Berg. Aber eines wusste Kunibert jetzt, und das wusste im Dorf sonst niemand: Der Berg hat einen zweiten Eingang.",
+        "Zusammen fuhren sie zurück ins Dorf. Der Drache war noch immer da, oben in seinem Berg. Aber eines wusste Kunibert jetzt, und das wusste im Dorf sonst niemand: Der Berg hat einen zweiten Eingang.",
         "In der Gaststube roch es nach Suppe. Die Wirtin stellte ihm einen vollen Teller hin und fragte nichts.",
         "Oben im Dachzimmer legte Kunibert die Schuppe aufs Fensterbrett. Sie schimmerte nur noch matt, und sie war kaum mehr als handwarm.",
         { "wenn": "flasche", "text": "Das Fläschchen ließ er in der Tasche. Es war immer noch eiskalt." },
