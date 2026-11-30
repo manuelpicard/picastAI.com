@@ -1450,7 +1450,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 
 ### N1129-1220-a · Sprecher und Geräusche: Wege und Kosten
 - Rolle: Recherche · Prio: 1 (vorher 2; 29.11.2026, 18:18, Planung, vorläufig: „Hören können“ steht in der Reihenfolge des Betreibers an zweiter Stelle, und der Auftrag nennt Sprecher und Geräusche als Vorrang der Recherche) · Status: erledigt (PR #187, 30.11.2026) · Bezug: Richtung C, Stufe 1; `docs/recherche/stimme-lizenz.md`
-- Dazu (30.11.2026, 12:30, Lauf Recherche, vorläufig): Ergebnis in `docs/recherche/sprecher-und-geraeusche.md`. Ein Sprecher für alle Figuren kostet für die Staffel (rund 145 Minuten Text, alle Wege) nach dem VDS-Gagenkompass 2026 rund 850 € (Hörbuch-Satz) bis 4.050 € (App-Satz), ohne Studio; Einschätzung rund 5.000 € mit Studio und Schnitt. 9 von 13 Klängen haben einen CC0-Kandidaten; `wind` und `abendlied` selbst erzeugen (Folgepunkt N1130-1220-a); `pferd` und `kutsche` ohne CC0.
+- Dazu (30.11.2026, 12:45, Lauf Recherche, vorläufig): Ergebnis in `docs/recherche/sprecher-und-geraeusche.md`. Ein Sprecher für alle Figuren kostet für die Staffel (Mitte rund 145 Minuten Text, alle Wege; 110 bis 230) nach dem VDS-Gagenkompass 2026 rund 850 € (Hörbuch-Satz) bis 4.050 € (App-Satz), nur Gage; Einschätzung rund 5.000 € mit Studio und Schnitt, oben bis rund 9.000 €. 9 von 13 Klängen haben einen CC0-Kandidaten; `wind` und `abendlied` selbst erzeugen (N1130-1220-a); `pferd` und `kutsche` ohne CC0 (N1130-1220-b).
 - Ziel: Was kostet es, die fertigen Folgen von einem Menschen sprechen zu lassen (Sprecher aus Deutschland, Rechte für ein verkauftes Spielzeug, je Minute oder je Wort), und woher kommen wenige, gute Geräusche mit klarer Lizenz (Pferd, Wald, Schmiede, Suppenlöffel). Vergleich mit der künstlichen Stimme (Pocket TTS): Kosten, Lizenzlage, Kennzeichnung. Nur aus den Seiten der Anbieter und Verbände; keine Nachrichten an Dritte.
 - Fertig, wenn: `docs/recherche/sprecher-und-geraeusche.md` mit Quellen und Abrufdatum, eine Schätzung für sechs Folgen von je rund acht Minuten, Einschätzung.
 - Dazu (30.11.2026, 11:45, Chat): Das Gerüst braucht vorläufig zwei Klänge mehr: `bach` (Wasser rauscht über Steine) und `hahn` (für den Morgen danach). Die Schätzung gilt für sieben Folgen; Tag 6 und 7 sind rund so lang wie Tag 1.
@@ -1478,6 +1478,12 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 
 ### N1130-1220-a · Klänge: Wind und Abendlied selbst erzeugen, geladene Klänge schneiden (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/sprecher-und-geraeusche.md`
-- Ziel: (1) Ein Skript erzeugt `wind` (Rauschen, schwillt an und ab) und `abendlied` (wenige eigene, leise Töne, keine bekannte Melodie) als `abenteuer/klang/<name>.wav`. (2) Ein Befehl schneidet vom Betreiber geladene Klänge, blendet sanft ein und aus, begrenzt die Lautstärke und bringt sie ins Format der Karte (WAV, mono, 16 Bit, `ZIEL_RATE`). Tondateien nie ins Repo.
-- Fertig, wenn: gemergt; Tests ohne echte Tondateien; Anleitung in `abenteuer/README.md`; Klänge schwellen an, erschrecken nie.
-- Angelegt (30.11.2026, 12:30, Lauf Recherche, vorläufig).
+- Ziel: (1) Ein Skript erzeugt `wind` (Rauschen, schwillt an und ab) und `abendlied` (wenige eigene, leise Töne, keine bekannte Melodie) als `abenteuer/klang/<name>.wav`. (2) Ein Befehl schneidet vom Betreiber geladene Klänge, blendet ein und aus und bringt sie ins Format der Karte. Tondateien nie ins Repo.
+- Fertig, wenn: gemergt; ein Test prüft Einblenden (mindestens 0,3 s, außer `hammer` und `steinchen`) und dass die Spitze unter der lautesten Stimme bleibt; Anleitung in `abenteuer/README.md`.
+- Angelegt (30.11.2026, 12:20, Lauf Recherche, vorläufig).
+
+### N1130-1220-b · Pferd und Kutsche: Klänge mit klarer Lizenz finden
+- Rolle: Recherche · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/sprecher-und-geraeusche.md`, Abschnitt 3.1
+- Ziel: Für `pferd` und `kutsche` gibt es bei Freesound kein brauchbares CC0. Prüfen, ob die Pakete von Sonniss (Lizenz ohne Namensnennung) passende Klänge enthalten, und weiter nach CC0 suchen. Ergebnis als Nachtrag in der Recherche-Datei, nur Kurzadressen, keine Namen.
+- Fertig, wenn: je Klang ein Kandidat mit gelesener Lizenz oder „nichts gefunden“ mit den Suchwegen.
+- Angelegt (30.11.2026, 12:20, Lauf Recherche, vorläufig).
