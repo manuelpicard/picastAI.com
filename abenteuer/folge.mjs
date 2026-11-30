@@ -1,6 +1,7 @@
 // Abenteuer-Folgen (Richtung C, Stufe 1): laden, prüfen, durchlaufen.
 // Eine Folge ist ein Baum ohne Kreise aus Knoten. Jeder Knoten erzählt ein Stück und endet mit
 // genau einem von: "weiter" (nächster Knoten), "wahl" (Tasten), "weiche" (je nach Wissen) oder "ende".
+// Ein Knoten mit "weiter" kann zusätzlich "takt" haben: Dann zählt, wann gedrückt wird (TAKT unten).
 // Was Kunibert an einem Tag merkt, weiß er an den nächsten Tagen noch (Stand).
 // Läuft ohne Netz und ohne Sprachmodell. Format und Regeln: abenteuer/README.md.
 
@@ -98,10 +99,24 @@ export function teile(absatz) {
   return aus;
 }
 
+/** Ein Absatz mit Klang und Teilen: { text, klang, teile } (auch für takt.vorher und takt.fenster). */
+export const mitTon = (a) => ({ text: absatzText(a), klang: typeof a === "string" ? undefined : a.klang, teile: teile(a) });
+
 /** Wie absaetze, aber mit Klang und Teilen: [{ text, klang, teile }]. */
 export function absaetzeMitTon(knoten, wissen = new Set()) {
   return knoten.text.filter((a) => erzaehlt(a, wissen)).map((a) => ({ text: absatzText(a), klang: typeof a === "string" ? undefined : a.klang, teile: teile(a) }));
 }
+
+/**
+ * Im Takt drücken (Vorschlag 3 aus docs/Kunibert-Bogen.md): Ein Knoten mit "weiter" und
+ * "takt": { frage, vorher, fenster, frueh, ziel }. Nach dem Text fragt der Erzähler (frage), dann kommt "vorher"
+ * (ein Absatz, oft mit Klang), dann "fenster" (ein Absatz, meist mit Klang, zum Beispiel das Brüllen).
+ * Wer während frage oder vorher eine Taste drückt, war zu früh (Ziel "frueh"); wer während "fenster" drückt, war
+ * im Takt (Ziel "ziel"); wer nicht drückt, geht nach "weiter". Welche Taste, ist gleich: Es geht ums Hinhören.
+ * Im Lauf heißen die drei Ausgänge so, wie sie in lauf.tasten stehen:
+ */
+export const TAKT = { frueh: "zu_frueh", ziel: "im_takt", weiter: "abgewartet" };
+const taktZiel = (k, ausgang) => (ausgang === TAKT.frueh ? k.takt.frueh : ausgang === TAKT.ziel ? k.takt.ziel : k.weiter);
 
 /** Alles, was eine Folge merken kann. */
 export function merkbar(folge) {
@@ -114,6 +129,7 @@ export function merkbar(folge) {
 }
 
 function nachfolger(k) {
+  if (k.takt !== undefined) return [k.takt.frueh, k.takt.ziel, k.weiter];
   if (k.weiter !== undefined) return [k.weiter];
   if (k.wahl !== undefined) return Object.values(k.wahl).map((w) => w.ziel);
   if (k.weiche !== undefined) return k.weiche.map((w) => w.ziel);
@@ -186,6 +202,7 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
       const treffer = VERBOTEN.exec(t);
       if (treffer) fehler.push(`${wo}: Wort "${treffer[0]}" passt nicht zum Kanon`);
     }
+    if (k.takt !== undefined) pruefeTakt(k, wo, { knoten, figuren, klaenge }, fehler);
     const arten = [k.weiter !== undefined, k.wahl !== undefined, k.weiche !== undefined, k.ende === true].filter(Boolean).length;
     if (arten !== 1) fehler.push(`${wo}: braucht genau eins von weiter, wahl, weiche, ende`);
     if (k.weiter !== undefined && !knoten[k.weiter]) fehler.push(`${wo}: weiter zeigt auf keinen Knoten`);
@@ -236,6 +253,30 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
   besuche(folge.start, []);
   for (const name of namen) if (!zustand.has(name)) fehler.push(`Knoten ${name} ist nie erreichbar`);
   return fehler;
+}
+
+/** Ein Absatz von "takt" (vorher, fenster): ohne Bedingung, sonst wie ein Absatz im Text. */
+function pruefeTaktAbsatz(a, wo, { figuren, klaenge }, fehler) {
+  const t = absatzText(a);
+  if (typeof t !== "string" || !t.trim()) { fehler.push(`${wo}: leerer Absatz`); return; }
+  if (typeof a !== "string" && a.wenn !== undefined) fehler.push(`${wo}: hier gibt es keine Bedingung (wenn)`);
+  const stimmen = typeof a === "string" ? [] : liste(a.stimmen);
+  if (reden(t).length !== stimmen.length) fehler.push(`${wo}: ${reden(t).length} wörtliche Reden, aber ${stimmen.length} Stimmen`);
+  for (const f of stimmen) if (f === ERZAEHLER || (figuren && !figuren.includes(f))) fehler.push(`${wo}: Figur "${f}" steht nicht in staffel.figuren`);
+  if (typeof a !== "string" && a.klang !== undefined && (typeof a.klang !== "string" || (klaenge && !klaenge.includes(a.klang)))) fehler.push(`${wo}: Klang "${a.klang}" steht nicht in staffel.klaenge`);
+  if (t.length > MAX_ABSATZ) fehler.push(`${wo}: Absatz länger als ${MAX_ABSATZ} Zeichen`);
+  pruefeGesprochenes(t, wo, fehler);
+}
+
+function pruefeTakt(k, wo, namen, fehler) {
+  const t = k.takt;
+  if (k.weiter === undefined || k.wahl !== undefined || k.weiche !== undefined || k.ende === true) fehler.push(`${wo}: takt geht nur mit weiter (wohin es geht, wenn niemand drückt)`);
+  if (typeof t?.frage !== "string" || !t.frage.trim()) fehler.push(`${wo}: takt.frage fehlt (der Erzähler sagt, dass jetzt der Moment zählt)`);
+  else pruefeGesprochenes(t.frage, `${wo}, takt.frage`, fehler);
+  pruefeTaktAbsatz(t?.vorher, `${wo}, takt.vorher`, namen, fehler);
+  pruefeTaktAbsatz(t?.fenster, `${wo}, takt.fenster`, namen, fehler);
+  for (const z of ["frueh", "ziel"]) if (!namen.knoten[t?.[z]]) fehler.push(`${wo}: takt.${z} zeigt auf keinen Knoten`);
+  if (new Set([t?.frueh, t?.ziel, k.weiter]).size !== 3) fehler.push(`${wo}: zu früh, im Takt und abgewartet brauchen drei verschiedene Ziele`);
 }
 
 /** Prüft die Staffel: Reihenfolge, jede Folge mit dem Wissen der Tage davor, ein Satz je gemerktem Wort. */
@@ -297,7 +338,12 @@ export function schritt(lauf, taste, { ohneWahl = false } = {}) {
   const k = lauf.folge.knoten[lauf.name];
   let ziel;
   if (k.ende) return null;
-  if (k.weiter !== undefined) ziel = k.weiter;
+  if (k.takt !== undefined) {
+    // Bei einem Takt: TAKT.frueh oder TAKT.ziel, sonst (auch ohne Taste) abgewartet.
+    const ausgang = taste === TAKT.frueh || taste === TAKT.ziel ? taste : TAKT.weiter;
+    lauf.tasten.push(ausgang);
+    ziel = taktZiel(k, ausgang);
+  } else if (k.weiter !== undefined) ziel = k.weiter;
   else if (k.weiche !== undefined) ziel = k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen(lauf))).ziel;
   else {
     const gedrueckt = taste === undefined && ohneWahl ? k.ohne_wahl : taste;
@@ -370,7 +416,7 @@ export function wege(folge, vorher = []) {
     const k = folge.knoten[alt.name];
     const hier = woerter + absaetze(k, wissen(alt)).join(" ").split(/\s+/).length;
     if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort() }); return; }
-    for (const t of k.wahl ? Object.keys(k.wahl) : [undefined]) {
+    for (const t of k.wahl ? Object.keys(k.wahl) : k.takt ? Object.values(TAKT) : [undefined]) {
       const neu = { ...alt, heute: new Set(alt.heute), tasten: [...alt.tasten] };
       schritt(neu, t);
       lauf(neu, hier);

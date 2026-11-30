@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER,
+  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT,
 } from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
@@ -362,4 +362,23 @@ test("staffel.mitnehmen: höchstens drei Wörter", () => {
   const echt = ladeStaffel();
   const zuViele = { ...echt, mitnehmen: ["pferd", "mut", "wiedergut", "bezahlt"] };
   assert.match(pruefeStaffel(zuViele, alleFolgen().map(ladeFolge)).join("\n"), /mitnehmen: höchstens 3/);
+});
+
+test("Im Takt drücken: drei Ausgänge, und die Prüfung verlangt Frage, zwei Absätze und drei verschiedene Ziele", () => {
+  const takt = { frage: "Wann? Drück, wenn es so weit ist.", vorher: "Er schnuppert.", fenster: { text: "Er brüllt.", klang: "bruellen" }, frueh: "f", ziel: "z" };
+  const folge = { id: "001-x", titel: "x", freigabe: "entwurf", start: "a", knoten: {
+    a: { text: ["A."], weiter: "w", takt }, f: { text: ["F."], ende: true }, z: { text: ["Z."], ende: true }, w: { text: ["W."], ende: true } } };
+  assert.deepEqual(pruefeFolge(folge, new Set(), { figuren: [], klaenge: ["bruellen"] }), []);
+  for (const [ausgang, ziel] of [[TAKT.frueh, "f"], [TAKT.ziel, "z"], [TAKT.weiter, "w"], [undefined, "w"]]) {
+    const lauf = beginne(folge);
+    assert.equal(schritt(lauf, ausgang), ziel);
+    assert.deepEqual(lauf.tasten, [ausgang ?? TAKT.weiter]);
+  }
+  assert.deepEqual(wege(folge).map((w) => w.tasten[0]).sort(), Object.values(TAKT).sort());
+  const fehler = (k) => pruefeFolge({ ...folge, knoten: { ...folge.knoten, a: k } }, new Set(), { figuren: [], klaenge: ["bruellen"] }).join("\n");
+  assert.match(fehler({ text: ["A."], takt, ende: true }), /takt geht nur mit weiter/);
+  assert.match(fehler({ text: ["A."], weiter: "z", takt }), /drei verschiedene Ziele/);
+  assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, frage: "" } }), /takt.frage fehlt/);
+  assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, fenster: { text: "Brüllt.", wenn: "x" } } }), /keine Bedingung/);
+  assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, vorher: { text: "Es dröhnt.", klang: "donner" } } }), /Klang "donner"/);
 });

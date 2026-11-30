@@ -50,6 +50,10 @@ export function alleTeile(folgen, staffel = {}) {
         nimm(ERZAEHLER, k.frage);
         for (const w of Object.values(k.wahl)) nimm(ERZAEHLER, w.sagt);
       }
+      if (k.takt) {
+        nimm(ERZAEHLER, k.takt.frage);
+        for (const t of [...teile(k.takt.vorher), ...teile(k.takt.fenster)]) nimm(t.stimme, t.text);
+      }
     }
   }
   for (const s of FESTE_SAETZE) nimm(ERZAEHLER, s);

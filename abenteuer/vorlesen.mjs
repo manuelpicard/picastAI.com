@@ -9,7 +9,7 @@
 // in der Ausgabe schon die Antwort auf die Frage der Hörprobe: „Was weiß Kunibert jetzt?“
 // Je Wahl eine Taste. "-" oder eine fehlende Taste heißt: Niemand drückt, es gilt ohne_wahl.
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, absaetze, beginne, schritt, wissen, wege, TASTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, absaetze, beginne, schritt, wissen, wege, TASTEN, TAKT } from "./folge.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
@@ -30,6 +30,16 @@ export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false } 
     const k = folge.knoten[lauf.name];
     for (const a of absaetze(k, wissen(lauf))) { zeilen.push(a); woerter += a.split(/\s+/).length; }
     if (k.ende) break;
+    if (k.takt) {
+      // Im Takt drücken: als „Taste“ steht zu_frueh, im_takt oder abgewartet ("-" oder nichts: abgewartet).
+      const wunsch = tasten[wahl++];
+      const ausgang = Object.values(TAKT).includes(wunsch) ? wunsch : TAKT.weiter;
+      if (wunsch !== undefined && wunsch !== "-" && wunsch !== ausgang) throw new Error(`Takt ${wahl} (Knoten ${lauf.name}): „${wunsch}“ gilt hier nicht (zu_frueh, im_takt, abgewartet).`);
+      const text = (a) => (typeof a === "string" ? a : a.text);
+      zeilen.push(`TAKT: ${k.takt.frage}`, `  (vorher) ${text(k.takt.vorher)}`, `  (Fenster) ${text(k.takt.fenster)}`, `→ ${ausgang === TAKT.frueh ? "zu früh gedrückt" : ausgang === TAKT.ziel ? "im Takt gedrückt" : "niemand drückt, abgewartet"}`);
+      schritt(lauf, ausgang);
+      continue;
+    }
     if (!k.wahl) { schritt(lauf); continue; }
     const wunsch = tasten[wahl++];
     const still = wunsch === undefined || wunsch === "-";

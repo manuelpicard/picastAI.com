@@ -4,9 +4,9 @@
 
 #include <string.h>
 
-enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3 };
+enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3, ART_TAKT = 4 };
 enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5 };
-enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL };
+enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
 enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 5 };
 
@@ -149,6 +149,20 @@ static void pruefe_knoten(leser_t *r, const kb_abt_karte_t *k, uint16_t n_knoten
             }
             pruefe_woerter(r, n, k->n_woerter);
         }
+    } else if (art == ART_TAKT) {
+        // Frage, zwei Absätze ohne Bedingung (vorher, Fenster), drei verschiedene Ziele.
+        verlange(r, n_wege == 3 && lies(r, 2) < k->n_stuecke);
+        for (int a = 0; a < 2 && r->ok; a++) {
+            verlange(r, pruefe_mit_laenge(r, k->n_woerter) == 0);
+            uint32_t klang = lies(r, 2);
+            verlange(r, klang == KB_ABT_KEIN || klang < k->n_klaenge);
+            uint32_t n = lies(r, 1);
+            for (uint32_t i = 0; i < n && r->ok; i++) {
+                verlange(r, lies(r, 2) < k->n_stuecke);
+            }
+        }
+        uint32_t frueh = lies(r, 2), ziel = lies(r, 2), weiter = lies(r, 2);
+        verlange(r, frueh < n_knoten && ziel < n_knoten && weiter < n_knoten && frueh != ziel && ziel != weiter && frueh != weiter);
     } else if (art == ART_WEICHE) {
         verlange(r, n_wege >= 2);
         for (uint32_t w = 0; w < n_wege && r->ok; w++) {
@@ -311,6 +325,8 @@ static void betrete(kb_abt_lauf_t *l, uint16_t knoten)
     l->stueck_rest = 0;
     l->letzter = 0;
     l->an_wahl = false;
+    l->takt_teil = 0;
+    l->takt_stand = 0;
     l->pos = (uint32_t)(o + 4 + 2u * d[o + 2]);
     l->phase = PH_TEXT;
 }
@@ -373,9 +389,37 @@ static void entscheide(kb_abt_lauf_t *l, uint8_t taste)
     betrete(l, ziel);
 }
 
+/** Orte im Schluss eines Takts: Absatz „vorher“, Absatz „Fenster“, die drei Ziele. */
+static size_t takt_vorher(const kb_abt_lauf_t *l)
+{
+    return l->pos + 2u;
+}
+
+static size_t takt_fenster(const kb_abt_lauf_t *l)
+{
+    size_t v = takt_vorher(l);
+    return v + 4u + 2u * l->k->d[v + 3];
+}
+
+static size_t takt_ziele(const kb_abt_lauf_t *l)
+{
+    size_t f = takt_fenster(l);
+    return f + 4u + 2u * l->k->d[f + 3];
+}
+
+/** Ein Takt ist entschieden: 0 zu früh, 1 im Takt, 2 abgewartet. Zählt als Entscheidung (wie in folge.mjs). */
+static void takt_entscheide(kb_abt_lauf_t *l, uint8_t ausgang)
+{
+    if (l->n_entscheidungen < KB_ABT_MAX_WEG) {
+        l->weg[l->n_entscheidungen] = (uint8_t)(KB_ABT_TASTEN + ausgang);
+    }
+    l->n_entscheidungen++;
+    betrete(l, rd16(l->k->d, takt_ziele(l) + 2u * ausgang));
+}
+
 kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
 {
-    kb_abt_schritt_t s = { KB_ABT_ENDE, 0, 0, -1 };
+    kb_abt_schritt_t s = { KB_ABT_ENDE, 0, 0, -1, 0 };
     if (l->k == NULL) {
         return s;
     }
@@ -418,6 +462,11 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
             uint8_t art = d[o];
             if (art == ART_ENDE) {
                 l->phase = PH_FERTIG;
+                continue;
+            }
+            if (art == ART_TAKT) {
+                l->phase = PH_TAKT;
+                l->takt_teil = 0;
                 continue;
             }
             if (art == ART_WAHL) {
@@ -476,6 +525,45 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
                 s.nummer = klang;
                 return s;
             }
+        } else if (l->phase == PH_TAKT) {
+            // 0 Frage, 1 Klang vorher, 2 Stücke vorher, 3 Klang Fenster, 4 Stücke Fenster, 5 niemand hat gedrückt.
+            uint8_t teil = l->takt_teil;
+            if (teil == 0) {
+                l->takt_teil = 1;
+                l->takt_stand = KB_ABT_TAKT_FRUEH;
+                s.art = KB_ABT_TON;
+                s.nummer = rd16(d, l->pos);
+                s.takt = l->takt_stand;
+                return s;
+            }
+            if (teil == 1 || teil == 3) {
+                size_t a = teil == 1 ? takt_vorher(l) : takt_fenster(l);
+                uint16_t klang = rd16(d, a + 1);
+                l->stueck_pos = (uint32_t)(a + 4);
+                l->stueck_rest = d[a + 3];
+                l->takt_teil = (uint8_t)(teil + 1);
+                l->takt_stand = teil == 1 ? KB_ABT_TAKT_FRUEH : KB_ABT_TAKT_FENSTER;
+                if (klang != KB_ABT_KEIN) {
+                    s.art = KB_ABT_KLANG;
+                    s.nummer = klang;
+                    s.takt = l->takt_stand;
+                    return s;
+                }
+                continue;
+            }
+            if (teil == 2 || teil == 4) {
+                if (l->stueck_rest > 0) {
+                    s.art = KB_ABT_TON;
+                    s.nummer = rd16(d, l->stueck_pos);
+                    s.takt = l->takt_stand;
+                    l->stueck_pos += 2;
+                    l->stueck_rest--;
+                    return s;
+                }
+                l->takt_teil = (uint8_t)(teil + 1);
+                continue;
+            }
+            takt_entscheide(l, 2);
         } else if (l->phase == PH_WARTE) {
             s.art = KB_ABT_WARTE;
             s.tasten = d[l->pos + 3];
@@ -498,6 +586,10 @@ static bool wahl_offen(const kb_abt_lauf_t *l)
 
 kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste)
 {
+    if (l->k != NULL && l->phase == PH_TAKT && l->takt_stand != 0 && taste < KB_ABT_TASTEN) {
+        takt_entscheide(l, l->takt_stand == KB_ABT_TAKT_FENSTER ? 1 : 0);
+        return KB_ABT_ENTSCHIEDEN;
+    }
     if (!wahl_offen(l) || taste >= KB_ABT_TASTEN || ((l->k->d[l->pos + 3] >> taste) & 1u) == 0) {
         return KB_ABT_NICHTS;
     }

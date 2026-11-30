@@ -4,7 +4,9 @@
 //   /tmp/kb_spur <STAFFEL.KB> <Folge ab 0> <Spieler 1-3> <Gute Nacht 0|1> <Stand-Datei oder -> <Eingaben>
 // Eingaben: je Zeichen eine Eingabe, sobald das Gerät wartet. 1 = Schwert, 2 = Schild, 3 = Laterne,
 // 0 = niemand drückt, 4 = Erzähltaste kurz („Noch einmal“), 5 = Erzähltaste lang („Was Kunibert dabeihat“).
-// Sind die Eingaben aus, drückt niemand mehr.
+// Sind die Eingaben aus, drückt niemand mehr. Bei einem Takt (Im Takt drücken) wird an jedem Stück, das zählt,
+// ein Zeichen gelesen: t = jetzt drücken, alles andere = nicht drücken. Solche Stücke tragen hinten "~1" (zu früh)
+// oder "~2" (im Takt).
 // Ausgabe je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
 // und der neue Stand als Text.
 #include <stdio.h>
@@ -63,10 +65,16 @@ int main(int argc, char **argv)
     const char *eingabe = argv[6];
     for (;;) {
         kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
-        if (s.art == KB_ABT_TON) {
-            printf("T %u\n", (unsigned)s.nummer);
-        } else if (s.art == KB_ABT_KLANG) {
-            printf("K %u\n", (unsigned)s.nummer);
+        if (s.art == KB_ABT_TON || s.art == KB_ABT_KLANG) {
+            if (s.takt == 0) {
+                printf("%c %u\n", s.art == KB_ABT_TON ? 'T' : 'K', (unsigned)s.nummer);
+            } else {
+                printf("%c %u ~%u\n", s.art == KB_ABT_TON ? 'T' : 'K', (unsigned)s.nummer, (unsigned)s.takt);
+                char c = *eingabe != '\0' ? *eingabe++ : '0';
+                if (c == 't') {
+                    kb_abt_taste(&lauf, 0);
+                }
+            }
         } else if (s.art == KB_ABT_WARTE) {
             printf("W %u %d\n", (unsigned)s.tasten, (int)s.vorgemerkt);
             char c = *eingabe != '\0' ? *eingabe++ : '0';
