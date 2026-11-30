@@ -1,0 +1,421 @@
+{
+ "id": "004-wer-hilft",
+ "titel": "Gerüst Tag 4: Wer hilft?",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Kunibert weiß jetzt einiges. Allein schafft er es nicht. Wen bittet er um Hilfe?"
+   ],
+   "frage": "Wen bittet Kunibert heute um Hilfe?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zur Brücke, zum Kutscher und seinem Braunen.",
+     "ziel": "kutscher"
+    },
+    "schild": {
+     "sagt": "Zum Köhler am Hang.",
+     "ziel": "koehler"
+    },
+    "laterne": {
+     "sagt": "Zum Schmied am Dorfrand.",
+     "ziel": "schmied"
+    }
+   }
+  },
+  "kutscher": {
+   "text": [
+    "Mit mut: Für den Ritter von der Brücke tut er alles. Mit pferd: Der Braune kommt von selbst. Sonst zögert er, hilft aber."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "versperrt",
+       "pferd"
+      ]
+     },
+     "ziel": "kutscher_felsen"
+    },
+    {
+     "ziel": "kutscher_frei"
+    }
+   ]
+  },
+  "kutscher_felsen": {
+   "text": [
+    "Kunibert erzählt von den Felsen vor dem Spalt."
+   ],
+   "frage": "Worum bittet Kunibert den Kutscher?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Um das lange Seil aus der Kutsche.",
+     "ziel": "k_seil",
+     "merkt": "seil"
+    },
+    "schild": {
+     "sagt": "Mit dem Braunen die Felsen vom Spalt ziehen.",
+     "ziel": "k_frei",
+     "merkt": "frei"
+    },
+    "laterne": {
+     "sagt": "Ihn fragen, was er abends vom Berg sieht.",
+     "ziel": "k_ausflug",
+     "merkt": "ausflug"
+    }
+   }
+  },
+  "kutscher_frei": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Kutscher?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Um das lange Seil aus der Kutsche.",
+     "ziel": "k_seil",
+     "merkt": "seil"
+    },
+    "schild": {
+     "sagt": "Mit ihm den Braunen am Bach tränken.",
+     "ziel": "k_bach",
+     "merkt": "bach"
+    },
+    "laterne": {
+     "sagt": "Ihn fragen, was er abends vom Berg sieht.",
+     "ziel": "k_ausflug",
+     "merkt": "ausflug"
+    }
+   }
+  },
+  "k_seil": {
+   "text": [
+    "Das Seil ist lang genug für eine Felswand. Kunibert übt am Heuboden das Abseilen (Rückschlag: landet im Heu)."
+   ],
+   "weiter": "abend"
+  },
+  "k_frei": {
+   "text": [
+    "Der Braune zieht, weil er Kunibert vertraut. Die Felsen rollen zur Seite. Der Spalt ist wieder offen."
+   ],
+   "weiter": "abend"
+  },
+  "k_bach": {
+   "text": [
+    "Der Braune trinkt nur ganz vorsichtig, so kalt ist der Bach. Er kommt vom Berg und friert nie zu."
+   ],
+   "weiter": "abend"
+  },
+  "k_ausflug": {
+   "text": [
+    "Jeden Abend in der Dämmerung fliegt der Drache eine Runde über das Tal. Dann hat er es eilig zurück."
+   ],
+   "weiter": "abend"
+  },
+  "koehler": {
+   "text": [
+    "Am Meiler."
+   ],
+   "weiche": [
+    {
+     "wenn": "schuld",
+     "ziel": "koehler_schuld"
+    },
+    {
+     "wenn": "handschuhe",
+     "ziel": "koehler_hat"
+    },
+    {
+     "ziel": "koehler_neu"
+    }
+   ]
+  },
+  "koehler_schuld": {
+   "text": [
+    "Der Köhler baut den eingefallenen Meiler neu auf und sieht Kunibert nicht an."
+   ],
+   "frage": "Was soll Kunibert tun?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schild": {
+     "sagt": "Den ganzen Tag beim Neuaufbau helfen.",
+     "ziel": "ks_aufbau",
+     "merkt": "wiedergut"
+    },
+    "laterne": {
+     "sagt": "Zusehen und fragen, wie ein Meiler atmet.",
+     "ziel": "ks_lernen",
+     "merkt": "luft"
+    }
+   }
+  },
+  "ks_aufbau": {
+   "text": [
+    "Am Abend sagt der Köhler einen einzigen Satz: Wenn du gegen den Drachen gehst, sag mir vorher Bescheid."
+   ],
+   "weiter": "abend"
+  },
+  "ks_lernen": {
+   "text": [
+    "Kunibert lernt, wie Luft ein Feuer füttert. Der Köhler antwortet, aber verziehen hat er nicht."
+   ],
+   "weiter": "abend"
+  },
+  "koehler_neu": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Köhler?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Am großen Tag am anderen Hang ein Feuer zu machen.",
+     "ziel": "kh_feuer",
+     "merkt": "lockfeuer"
+    },
+    "schild": {
+     "sagt": "Um ein Paar Köhlerhandschuhe.",
+     "ziel": "kh_handschuhe",
+     "merkt": [
+      "handschuhe",
+      "bach"
+     ]
+    },
+    "laterne": {
+     "sagt": "Zu zeigen, wie man ein Feuer ausgehen lässt.",
+     "ziel": "kh_luft",
+     "merkt": "luft"
+    }
+   }
+  },
+  "koehler_hat": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Köhler?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Am großen Tag am anderen Hang ein Feuer zu machen.",
+     "ziel": "kh_feuer",
+     "merkt": "lockfeuer"
+    },
+    "schild": {
+     "sagt": "Mit ihm Wasser vom Bach am Berg holen.",
+     "ziel": "kh_bach",
+     "merkt": "bach"
+    },
+    "laterne": {
+     "sagt": "Zu zeigen, wie man ein Feuer ausgehen lässt.",
+     "ziel": "kh_luft",
+     "merkt": "luft"
+    }
+   }
+  },
+  "kh_feuer": {
+   "text": [
+    "Der Köhler denkt lange nach. Ein großes Feuer am anderen Hang, das sieht der Drache. Jedes Feuer will gehütet werden, seins auch, und ein fremdes will er sich ansehen. Er sagt zu."
+   ],
+   "weiter": "abend"
+  },
+  "kh_handschuhe": {
+   "text": [
+    "Dicke Handschuhe, schwarz vom Ruß. Damit hält man Glut eine Weile, aber nicht ewig. Was zu heiß wird, wirft der Köhler in den Bach am Fuß des Berges."
+   ],
+   "weiter": "abend"
+  },
+  "kh_bach": {
+   "text": [
+    "Der Köhler löscht mit Bachwasser. Ein Eimer zischt nur. Im Bach selbst geht jede Glut aus, so kalt und schnell ist er."
+   ],
+   "weiter": "abend"
+  },
+  "kh_luft": {
+   "text": [
+    "Der Köhler deckt eine Glut mit Erde zu, bis keine Luft mehr hinkommt. Sie wird schwarz und kalt."
+   ],
+   "weiter": "abend"
+  },
+  "schmied": {
+   "text": [
+    "In der Schmiede."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "kasten",
+       {
+        "eins": [
+         "schuppenschild",
+         "ohne_schuppe"
+        ]
+       }
+      ]
+     },
+     "ziel": "schmied_kh"
+    },
+    {
+     "wenn": "kasten",
+     "ziel": "schmied_ks"
+    },
+    {
+     "wenn": {
+      "eins": [
+       "schuppenschild",
+       "ohne_schuppe"
+      ]
+     },
+     "ziel": "schmied_0h"
+    },
+    {
+     "ziel": "schmied_0s"
+    }
+   ]
+  },
+  "schmied_0s": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Schmied?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Einen Glutkasten zu bauen.",
+     "ziel": "s_kasten",
+     "merkt": [
+      "kasten",
+      "luft"
+     ]
+    },
+    "schild": {
+     "sagt": "Die Schuppe auf den Schild zu nieten.",
+     "ziel": "s_schild",
+     "merkt": "schuppenschild"
+    },
+    "laterne": {
+     "sagt": "Ihn zu fragen, wie man an einer steilen Wand hinunterkommt.",
+     "ziel": "s_seil",
+     "merkt": "seil"
+    }
+   }
+  },
+  "schmied_ks": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Schmied?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Glutkasten ganz dicht zu machen.",
+     "ziel": "s_dicht",
+     "merkt": "dicht"
+    },
+    "schild": {
+     "sagt": "Die Schuppe aus dem Kasten auf den Schild zu nieten.",
+     "ziel": "s_schild",
+     "merkt": "schuppenschild"
+    },
+    "laterne": {
+     "sagt": "Ihn zu fragen, wie man an einer steilen Wand hinunterkommt.",
+     "ziel": "s_seil",
+     "merkt": "seil"
+    }
+   }
+  },
+  "schmied_0h": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Schmied?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Einen Glutkasten zu bauen.",
+     "ziel": "s_kasten",
+     "merkt": [
+      "kasten",
+      "luft"
+     ]
+    },
+    "schild": {
+     "sagt": "Um Schmiedehandschuhe.",
+     "ziel": "s_handschuhe",
+     "merkt": "handschuhe"
+    },
+    "laterne": {
+     "sagt": "Ihn zu fragen, wie man an einer steilen Wand hinunterkommt.",
+     "ziel": "s_seil",
+     "merkt": "seil"
+    }
+   }
+  },
+  "schmied_kh": {
+   "text": [
+    "Gerüst: kurzer Übergang."
+   ],
+   "frage": "Worum bittet Kunibert den Schmied?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Glutkasten ganz dicht zu machen.",
+     "ziel": "s_dicht",
+     "merkt": "dicht"
+    },
+    "schild": {
+     "sagt": "Um Schmiedehandschuhe.",
+     "ziel": "s_handschuhe",
+     "merkt": "handschuhe"
+    },
+    "laterne": {
+     "sagt": "Ihn zu fragen, wie man an einer steilen Wand hinunterkommt.",
+     "ziel": "s_seil",
+     "merkt": "seil"
+    }
+   }
+  },
+  "s_kasten": {
+   "text": [
+    "Ein eiserner Kasten mit Lehm, gerade so groß wie ein Laib Brot. Der Deckel hat einen Spalt: Glut braucht Luft, sagt der Schmied, sonst geht sie aus."
+   ],
+   "weiter": "abend"
+  },
+  "s_dicht": {
+   "text": [
+    "Der Schmied schleift den Deckel, bis er ohne Ritze schließt. Was drin ist, bekommt keine Luft mehr."
+   ],
+   "weiter": "abend"
+  },
+  "s_schild": {
+   "text": [
+    "Die warme Schuppe auf dem Schild hält Feuer ab, solange sie warm ist."
+   ],
+   "weiter": "abend"
+  },
+  "s_handschuhe": {
+   "text": [
+    "Lederne Schmiedehandschuhe. Glut hält man damit eine Weile, aber nicht ewig."
+   ],
+   "weiter": "abend"
+  },
+  "s_seil": {
+   "text": [
+    "Ein Haken und ein Seil. Unten am Hof übt Kunibert (Rückschlag: der Haken rutscht beim ersten Mal ab)."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Gerüst: Abend in der Gaststube, Suppe, Dachzimmer. Je Wort ein Satz, was Kunibert heute gelernt hat.",
+    "Dann schlief Ritter Kunibert ein."
+   ],
+   "ende": true
+  }
+ }
+}

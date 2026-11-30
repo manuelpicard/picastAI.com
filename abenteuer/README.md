@@ -13,6 +13,7 @@ node abenteuer/spielen.mjs --gute-nacht    # niemand drückt: Kunibert entscheid
 node abenteuer/spielen.mjs --neu           # von vorn
 node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
 node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
+node abenteuer/geruest.mjs                 # die ganze Staffel durchrechnen: Sieg, Sackgassen, Wirkung jedes Worts (docs/Abenteuer-Staffel-1-Geruest.md)
 ```
 
 Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser.
@@ -107,6 +108,8 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
 
 ## Wie Folgen entstehen
+
+Für die Tage 3 bis 6 gibt es ein Gerüst: `abenteuer/geruest/` (gleiches Format wie eine Folge, nur kurze Sätze) und [`docs/Abenteuer-Staffel-1-Geruest.md`](../docs/Abenteuer-Staffel-1-Geruest.md). `geruest.mjs` nimmt für jeden Tag die echte Folge, sobald sie in `staffel-1.json` steht, sonst das Gerüst, und spielt alle Wege durch alle Tage. `geruest.test.mjs` hält fest, was das Gerüst verspricht (keine Sackgasse nach Tag 1 bis 3, kein Sieg ohne Drücken, Raten hilft wenig, jedes Wort wirkt).
 
 Woran eine Folge gemessen wird, steht in [`docs/Abenteuer-Messlatte.md`](../docs/Abenteuer-Messlatte.md). Folgen entstehen eine nach der anderen: Entwurf mit Lektorat, dann Hörprobe und Überarbeitung. Der Stand jeder Folge steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md), Tabelle „Die Tage“.
 
