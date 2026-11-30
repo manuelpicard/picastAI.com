@@ -11,6 +11,7 @@ node abenteuer/spielen.mjs --tag 1         # einen Tag noch einmal erleben (spä
 node abenteuer/spielen.mjs --spieler 3     # mehrere Kinder: die Wahl geht reihum
 node abenteuer/spielen.mjs --gute-nacht    # niemand drückt: Kunibert entscheidet selbst
 node abenteuer/spielen.mjs --neu           # von vorn
+# an einer Wahl: n = noch einmal hören (letzter Absatz und Frage), d = was Kunibert dabeihat
 node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
 node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
 node abenteuer/geruest.mjs                 # die ganze Staffel durchrechnen: Sieg, Sackgassen, Wirkung jedes Worts (docs/Abenteuer-Staffel-1-Geruest.md)
@@ -85,6 +86,8 @@ Eine Folge ist eine JSON-Datei in `folgen/`: `id`, `titel`, `freigabe`, `start` 
 - `"frage"`, `"wahl"` und `"ohne_wahl"`: je Taste `sagt` (was die Taste hier bedeutet), `ziel` (nächster Knoten) und wahlweise `merkt`. `ohne_wahl` nennt die Taste, die gilt, wenn niemand drückt: den ruhigsten Weg.
 - `"weiche": [{ "wenn": <Bedingung>, "ziel": "<Knoten>" }, …, { "ziel": "<Knoten>" }]`: Es geht ohne Taste weiter, je nachdem, was Kunibert weiß. Der letzte Weg hat keine Bedingung.
 - `"ende": true`: Der Tag ist aus.
+
+**Noch einmal und was Kunibert dabeihat (seit 30.11.2026, Vorschläge 1 und 6 aus [`docs/Kunibert-Bogen.md`](../docs/Kunibert-Bogen.md)).** Steht eine Wahl an, wiederholt ein kurzer Druck auf die Erzähltaste den letzten Absatz dieses Knotens und die Frage (`nochmal` in `folge.mjs`, `kb_abt_nochmal` in der Firmware). Ein langer Druck sagt, was Kunibert bei sich trägt: den Satz `DABEI_ANFANG` (`ton.mjs`) und die Dinge aus `staffel.dabei` (`[{ "wenn": Bedingung, "text": "…" }]`, höchstens zwölf, kurze Sätze ohne wörtliche Rede), deren Bedingung gilt (`dabei`, `kb_abt_dabei`). Nur Dinge, nie Wissen: Eine Liste dessen, was Kunibert weiß, wäre ein Knopf für Lösungen. Ein Ding, dessen Wort noch keine Folge merkt (zum Beispiel das Seil von Tag 4), kommt erst mit dieser Folge auf die Karte. Daran hängt das Format 2 der Karte.
 
 **Stimmen und Klänge (seit 29.11.2026).** Ein Absatz kann statt eines Textes ein Objekt sein: `{ "text": "…", "stimmen": ["kutscher", "kunibert"], "klang": "kutsche", "wenn": … }`. `stimmen` nennt für jede wörtliche Rede („…“) im Absatz die Figur, in der Reihenfolge des Textes; alles andere spricht der Erzähler. `klang` ist ein Geräusch, das vor dem Absatz zu hören ist. Figuren und Klänge stehen mit einer kurzen Beschreibung in `staffel-1.json` (`figuren`, `klaenge`). Die Prüfung verlangt für jede Rede eine Figur. Der Drache spricht nie.
 

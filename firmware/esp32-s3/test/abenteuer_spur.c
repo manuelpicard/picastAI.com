@@ -3,7 +3,8 @@
 //   cc -std=c11 -I main -o /tmp/kb_spur test/abenteuer_spur.c main/kb_abenteuer.c
 //   /tmp/kb_spur <STAFFEL.KB> <Folge ab 0> <Spieler 1-3> <Gute Nacht 0|1> <Stand-Datei oder -> <Eingaben>
 // Eingaben: je Zeichen eine Eingabe, sobald das Gerät wartet. 1 = Schwert, 2 = Schild, 3 = Laterne,
-// 0 = niemand drückt. Sind die Eingaben aus, drückt niemand mehr.
+// 0 = niemand drückt, 4 = Erzähltaste kurz („Noch einmal“), 5 = Erzähltaste lang („Was Kunibert dabeihat“).
+// Sind die Eingaben aus, drückt niemand mehr.
 // Ausgabe je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
 // und der neue Stand als Text.
 #include <stdio.h>
@@ -71,6 +72,10 @@ int main(int argc, char **argv)
             char c = *eingabe != '\0' ? *eingabe++ : '0';
             if (c >= '1' && c <= '3') {
                 kb_abt_taste(&lauf, (uint8_t)(c - '1'));
+            } else if (c == '4') {
+                kb_abt_nochmal(&lauf);
+            } else if (c == '5') {
+                kb_abt_dabei(&lauf);
             } else {
                 kb_abt_niemand(&lauf);
             }

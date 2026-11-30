@@ -15,10 +15,10 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
+import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
 
-export const FORMAT = 1;
+export const FORMAT = 2;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -116,10 +116,14 @@ export function packe(staffel, folgen) {
   });
 
   // Die festen Sätze des Abspielers kommen nach allen Folgen: Ihre Nummern stehen im Kopf der Datei.
-  const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET)];
+  const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET), stueckNr(ERZAEHLER, DABEI_ANFANG)];
+  // Was Kunibert dabeihat: je Ding die Bedingung und das Tonstück. Steht hinter den Wörtern (Format 2).
+  const dinge = dabeiAufKarte(staffel);
+  if (dinge.length > MAX_DABEI) throw new Error(`Höchstens ${MAX_DABEI} Dinge in staffel.dabei`);
+  const dabei = Buffer.concat([u16(dinge.length), ...dinge.map((d) => Buffer.concat([mitLaenge(d.wenn), u16(stueckNr(ERZAEHLER, d.text))]))]);
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
-  const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length;
+  const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;
   let ort = kopfLaenge;
   const folgenOrte = [];
   const koerper = [];
@@ -133,7 +137,7 @@ export function packe(staffel, folgen) {
   }
   const daten = Buffer.concat([
     Buffer.from("KBA1", "latin1"), u16(FORMAT), u16(folgen.length), u16(woerter.length), u16(stuecke.length), u16(klaenge.length), u16(feste.length),
-    ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), ...koerper,
+    ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), dabei, ...koerper,
   ]);
   return { daten, stuecke, klaenge, woerter, knoten: knotenNamen };
 }

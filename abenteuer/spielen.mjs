@@ -6,13 +6,14 @@
 // Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
 // der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
 // Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Mit --gute-nacht entscheidet er sofort.
+// Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
 import { createInterface } from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sprecher, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, TON_ORDNER } from "./ton.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
+import { sprecher, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -61,13 +62,28 @@ for (;;) {
   for (const a of absaetzeMitTon(k, wissen(lauf))) erzaehle(a, staffel.klaenge ?? {});
   if (k.ende) break;
   if (!k.wahl) { schritt(lauf); continue; }
-  if (spieler > 1) sag(werEntscheidet(werIstDran(lauf.tasten.length)));
-  sag(k.frage);
-  console.log(`  Tasten: ${TASTEN.filter((t) => k.wahl[t]).map((t) => `${TASTEN.indexOf(t) + 1} ${GROSS(t)}`).join(", ")}. Einmal drücken: hören, was die Taste hier bedeutet. Noch einmal: entscheiden.`);
+  const stelleFrage = () => {
+    if (spieler > 1) sag(werEntscheidet(werIstDran(lauf.tasten.length)));
+    sag(k.frage);
+  };
+  stelleFrage();
+  console.log(`  Tasten: ${TASTEN.filter((t) => k.wahl[t]).map((t) => `${TASTEN.indexOf(t) + 1} ${GROSS(t)}`).join(", ")}. Einmal drücken: hören, was die Taste hier bedeutet. Noch einmal: entscheiden. n: noch einmal hören, d: was Kunibert dabeihat.`);
   let ziel;
   let still = guteNacht ? 1 : 0;
   while (ziel === undefined) {
     const eingabe = guteNacht ? "" : await frage();
+    if (!guteNacht && eingabe === "n") {
+      const a = nochmal(lauf);
+      if (a) erzaehle(a, staffel.klaenge ?? {});
+      stelleFrage();
+      continue;
+    }
+    if (!guteNacht && eingabe === "d") {
+      sag(DABEI_ANFANG);
+      for (const t of dabei(lauf, staffel)) sag(t, `  ${t}`);
+      stelleFrage();
+      continue;
+    }
     if (eingabe === "") {
       if (still === 0) { still = 1; sag(k.frage, `${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert entscheidet selbst.)`); continue; }
       sag(KUNIBERT_ENTSCHEIDET);

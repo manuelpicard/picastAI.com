@@ -23,6 +23,14 @@
     "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
     "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf."
   },
+  "dabei": [
+    { "wenn": "flasche", "text": "Das grüne Fläschchen der alten Frau, eiskalt." },
+    { "wenn": "kreide", "text": "Ein Stück Kreide." },
+    { "wenn": "seil", "text": "Ein langes Seil." },
+    { "wenn": "handschuhe", "text": "Die dicken Handschuhe vom Köhler." },
+    { "wenn": "kasten", "text": "Der Glutkasten aus Eisen." },
+    { "wenn": "schuppenschild", "text": "Und auf dem Schild sitzt die Drachenschuppe." }
+  ],
   "wissen": {
     "mut": "Kunibert hat die Schuppe selbst von der Brücke geholt. Der Kutscher erzählt es jedem.",
     "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
