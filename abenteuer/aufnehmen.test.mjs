@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES } from "./aufnehmen.mjs";
+import { aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
 const staffel = ladeStaffel();
@@ -59,4 +59,20 @@ test("Aufnahme-Server: Seite, Liste, Speichern nur als WAV fürs Gerät, nie au�
   } finally {
     server.close();
   }
+});
+
+test("Angleichen: kurzer lauter Ruf und langer leiser Satz haben danach denselben Sprachpegel", () => {
+  const ton = (n, laut, pause = 0) => {
+    const b = wav(n);
+    for (let i = 0; i < n; i++) b.writeInt16LE(i < pause ? 0 : Math.round(Math.sin(i / 7) * laut * 32767), 44 + 2 * i);
+    return b;
+  };
+  const ruf = angleichen(ton(24000, 0.8));
+  const satz = angleichen(ton(240000, 0.1, 24000));
+  for (const t of [ruf, satz]) assert.ok(Math.abs(sprachPegel(t).db - ZIEL_SPRACHE_DB) < 1, `Pegel ${sprachPegel(t).db}`);
+  assert.ok(sprachPegel(ruf).spitze <= MAX_SPITZE + 1e-3 && passtZumGeraet(ruf));
+  assert.ok(angleichen(ruf).equals(ruf) || Math.abs(sprachPegel(angleichen(ruf)).db - sprachPegel(ruf).db) < 0.1, "zweimal wie einmal");
+  const spitz = angleichen(ton(24000, 0.02)); // leise mit einer lauten Spitze: Spitze begrenzt
+  assert.ok(sprachPegel(spitz).spitze <= MAX_SPITZE + 1e-3);
+  assert.ok(angleichen(wav(240)).equals(wav(240)), "Stille bleibt Stille");
 });

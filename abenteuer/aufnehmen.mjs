@@ -5,9 +5,10 @@
 // Dann die angezeigte Adresse im Browser öffnen (nur auf diesem Rechner erreichbar) und das Mikrofon erlauben.
 // Die Aufnahmen liegen in abenteuer/ton-eigen/ (nie im Repo). Anhören: node abenteuer/spielen.mjs --ton --eigene-stimme
 // Auf die Karte: npm run abenteuer:karte -- --eigene-stimme (eigene Aufnahme vor künstlicher Stimme).
+// Jede Aufnahme wird beim Speichern auf denselben Sprachpegel gebracht. Ältere: npm run abenteuer:aufnehmen -- --angleichen
 // Die Konsole zeigt nur Zahlen, keine Texte.
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER } from "./folge.mjs";
@@ -22,6 +23,44 @@ export const EIGENE_KENNUNG = "eigene-stimme";
 export const MAX_BYTES = 10 * 1024 * 1024;
 
 export const eigeneDatei = (text, ordner = EIGEN_ORDNER) => join(ordner, tonName(text, EIGENE_KENNUNG));
+
+/** Zielpegel der Sprache (dB unter Vollaussteuerung) und höchste Spitze nach dem Angleichen. */
+export const ZIEL_SPRACHE_DB = -18;
+export const MAX_SPITZE = 0.89; // rund -1 dB
+
+/**
+ * Wie laut die Sprache in einer Tondatei der Karte ist: der Pegel, den die lautesten 10 % der 30-ms-Abschnitte
+ * erreichen (Pausen zählen so nicht mit), in dB. Dazu die Spitze (0 bis 1).
+ */
+export function sprachPegel(wav) {
+  const rate = wav.readUInt32LE(24);
+  const n = Math.floor((wav.length - 44) / 2);
+  const fenster = Math.max(1, Math.round(rate * 0.03));
+  const werte = [];
+  let spitze = 0;
+  for (let i = 0; i + fenster <= n; i += fenster) {
+    let s = 0;
+    for (let j = i; j < i + fenster; j++) { const x = wav.readInt16LE(44 + 2 * j) / 32768; s += x * x; spitze = Math.max(spitze, Math.abs(x)); }
+    werte.push(Math.sqrt(s / fenster));
+  }
+  werte.sort((a, b) => a - b);
+  const laut = werte.length ? werte[Math.floor(werte.length * 0.9)] : 0;
+  return { db: 20 * Math.log10(Math.max(laut, 1e-6)), spitze };
+}
+
+/**
+ * Gleicht eine Aufnahme an: Die Sprache bekommt denselben Pegel wie alle anderen Sätze (ZIEL_SPRACHE_DB), damit kurze
+ * Rufe und lange Erzählsätze gleich laut klingen. Die Spitze bleibt unter MAX_SPITZE; dann bleibt sie lieber etwas leiser.
+ * Gibt eine neue WAV-Datei zurück (gleicher Kopf). Zweimal angeglichen ist wie einmal.
+ */
+export function angleichen(wav) {
+  const { db, spitze } = sprachPegel(wav);
+  if (spitze === 0) return Buffer.from(wav);
+  const faktor = Math.min(10 ** ((ZIEL_SPRACHE_DB - db) / 20), MAX_SPITZE / spitze);
+  const aus = Buffer.from(wav);
+  for (let o = 44; o + 1 < aus.length; o += 2) aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(aus.readInt16LE(o) * faktor))), o);
+  return aus;
+}
 
 /**
  * Alles, was gesprochen wird, in der Reihenfolge der Geschichte, jedes Stück einmal:
@@ -84,8 +123,9 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, ordner = EIG
       req.on("data", (s) => { groesse += s.length; if (groesse <= MAX_BYTES) stuecke.push(s); });
       req.on("end", () => {
         if (groesse > MAX_BYTES) return antwort(res, 413, "text/plain", "zu groß");
-        const wav = Buffer.concat(stuecke);
-        if (!passtZumGeraet(wav)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
+        const roh = Buffer.concat(stuecke);
+        if (!passtZumGeraet(roh)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
+        const wav = angleichen(roh);
         const datei = eigeneDatei(eintrag.text, ordner);
         writeFileSync(`${datei}.teil`, wav); // erst ganz schreiben, dann umbenennen: keine halbe Datei
         renameSync(`${datei}.teil`, datei);
@@ -104,6 +144,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const folgen = alleFolgen().map(ladeFolge);
   const fehler = pruefeStaffel(staffel, folgen);
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+  if (args.includes("--angleichen")) {
+    // Ältere Aufnahmen (vor dem 30.11.2026, 16:40) auf denselben Sprachpegel bringen.
+    const dateien = existsSync(EIGEN_ORDNER) ? readdirSync(EIGEN_ORDNER).filter((n) => n.endsWith(".wav")) : [];
+    for (const n of dateien) {
+      const datei = join(EIGEN_ORDNER, n);
+      writeFileSync(`${datei}.teil`, angleichen(readFileSync(datei)));
+      renameSync(`${datei}.teil`, datei);
+    }
+    console.log(`Angeglichen: ${dateien.length} Aufnahmen.`);
+    process.exit(0);
+  }
   const tag = Number(wert("--tag")) || undefined;
   const liste = aufnahmeListe(staffel, folgen, { tag });
   const port = Number(wert("--port")) || 8765;

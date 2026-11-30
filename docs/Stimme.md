@@ -36,6 +36,13 @@ Ob die künstliche Stimme doch reicht, entscheidest du nach dem Hörtest von Tag
 - **Die Aufnahme-Seite ist jetzt ein geführtes Studio („Kuniberts Tonstudio“, 15:55):** erst drei Schritte zum Einrichten (Mikrofon wählen, Lautstärke mit Ampel, Stille messen), dann Satz für Satz mit dem Satz davor und danach, wer spricht und wie die Figur klingen soll (aus `abenteuer/stimmen.json`, zum Beispiel „Stimme: deutlich tiefer“). Die Aufnahme stoppt nach einer Pause von selbst, spielt sich vor und prüft Lautstärke und Länge („übersteuert“, „Ist der ganze Satz drauf?“). Fortschritt und Restzeit je Tag, Erinnerung an Pausen, alles mit der Tastatur.
 - Preise schwanken stark, je nach Händler zwischen rund 78 und 220 € (Suchergebnisse vom 30.11.2026, nicht im Shop geprüft). Gekauft wird von dir.
 
+## Nachtrag 30.11.2026, 16:45: die ersten 39 Sätze
+
+Du hast mit dem Headset 39 Sätze von Tag 1 aufgenommen (4 Minuten 45). Claude hat sie mit deinem Okay gelesen und gemessen (nur Zahlen, nichts davon im Repo):
+- **Ruhig genug:** Das Rauschen liegt im Mittel bei -51 dB, die Sprache rund 35 dB darüber. Das reicht gut; ein Studio läge bei 40 bis 50 dB (Einschätzung).
+- **Tempo gut:** rund zwei Wörter je Sekunde, ruhig zum Vorlesen.
+- **Lautstärke sprang:** Kurze Rufe („Na also“) waren bis zu 9 dB lauter als lange Erzählsätze, weil die Seite nur auf die Spitze angeglichen hat. Behoben: Jetzt wird auf den Pegel der Sprache angeglichen. Bei deinen 39 Sätzen liegt die Spanne danach bei 2 dB statt 9.
+
 ## Nicht geprüft
 
 - Ob die Aufnahmen aus dem Browser mit dem G-Track Pro gut klingen. Das zeigt der erste Test mit zehn Sätzen.
