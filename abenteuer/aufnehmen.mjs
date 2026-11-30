@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER } from "./folge.mjs";
-import { tonName, FESTE_SAETZE } from "./ton.mjs";
+import { tonName, FESTE_SAETZE, ladeStimmen } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -62,7 +62,7 @@ export function aufnahmeListe(staffel, folgen, { tag } = {}) {
 }
 
 /** Der Server der Aufnahme-Seite. Nur 127.0.0.1. Rückgabe: der http-Server (noch nicht gestartet). */
-export function aufnahmeServer({ liste, figuren = {}, ordner = EIGEN_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
+export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, ordner = EIGEN_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
   mkdirSync(ordner, { recursive: true });
   const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
   return createServer((req, res) => {
@@ -71,7 +71,7 @@ export function aufnahmeServer({ liste, figuren = {}, ordner = EIGEN_ORDNER, sei
     const eintrag = m ? liste[Number(m[1])] : undefined;
     if (req.method === "GET" && url.pathname === "/") return antwort(res, 200, "text/html; charset=utf-8", seite);
     if (req.method === "GET" && url.pathname === "/liste") {
-      return antwort(res, 200, "application/json", JSON.stringify({ figuren, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
+      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
     }
     if (m && !eintrag) return antwort(res, 404, "text/plain", "gibt es nicht");
     if (req.method === "GET" && eintrag) {
@@ -107,7 +107,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const tag = Number(wert("--tag")) || undefined;
   const liste = aufnahmeListe(staffel, folgen, { tag });
   const port = Number(wert("--port")) || 8765;
-  const server = aufnahmeServer({ liste, figuren: staffel.figuren ?? {} });
+  const server = aufnahmeServer({ liste, figuren: staffel.figuren ?? {}, stimmen: ladeStimmen() });
   server.listen(port, "127.0.0.1", () => {
     const da = liste.filter((e) => existsSync(eigeneDatei(e.text))).length;
     console.log(`Aufnahme: ${liste.length} Sätze${tag ? ` (Tag ${tag})` : ""}, davon ${da} schon aufgenommen.`);

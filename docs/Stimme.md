@@ -32,6 +32,8 @@ Ob die künstliche Stimme doch reicht, entscheidest du nach dem Hörtest von Tag
   - Schalter auf **Mono**, nicht 2-Track: Im 2-Track-Modus liegt die Stimme nur auf einem Kanal, und die Aufnahme-Seite würde sie leiser mischen.
   - Abstand rund eine Handbreit, mit Poppschutz (Einschätzung: rund 10 bis 15 €).
   - Ein Kondensatormikrofon hört viel: Ein ruhiger Raum mit viel Stoff ist wichtiger als das Mikrofon.
+- **Erst mit dem Headset probieren (Wort des Betreibers, 15:42).** Das reicht, um Ablauf und eigene Stimme kennenzulernen. Für die Aufnahmen, die ins Gerät kommen, ist das Tischmikrofon besser (Einschätzung).
+- **Die Aufnahme-Seite ist jetzt ein geführtes Studio („Kuniberts Tonstudio“, 15:55):** erst drei Schritte zum Einrichten (Mikrofon wählen, Lautstärke mit Ampel, Stille messen), dann Satz für Satz mit dem Satz davor und danach, wer spricht und wie die Figur klingen soll (aus `abenteuer/stimmen.json`, zum Beispiel „Stimme: deutlich tiefer“). Die Aufnahme stoppt nach einer Pause von selbst, spielt sich vor und prüft Lautstärke und Länge („übersteuert“, „Ist der ganze Satz drauf?“). Fortschritt und Restzeit je Tag, Erinnerung an Pausen, alles mit der Tastatur.
 - Preise schwanken stark, je nach Händler zwischen rund 78 und 220 € (Suchergebnisse vom 30.11.2026, nicht im Shop geprüft). Gekauft wird von dir.
 
 ## Nicht geprüft
