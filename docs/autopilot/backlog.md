@@ -1488,3 +1488,10 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Für `pferd` und `kutsche` gibt es bei Freesound kein brauchbares CC0. Prüfen, ob die Pakete von Sonniss (Lizenz ohne Namensnennung) passende Klänge enthalten, und weiter nach CC0 suchen. Ergebnis als Nachtrag in der Recherche-Datei, nur Kurzadressen, keine Namen.
 - Fertig, wenn: je Klang ein Kandidat mit gelesener Lizenz oder „nichts gefunden“ mit den Suchwegen.
 - Angelegt (30.11.2026, 12:20, Lauf Recherche, vorläufig).
+
+### N1130-1431-a · Rückmeldung des Betreibers: solide Spielzeit, Tage nach dem Richtwert (Kinder)
+- Rolle: Bauen oder Prüfen (Folgen-Werkstatt) · Prio: 1 · Status: offen · Bezug: N1129-1150-b; `docs/Abenteuer-Messlatte.md`, Abschnitt 6
+- Ziel: Wort des Betreibers (30.11.2026, 14:31): „entscheide was das beste für die geschichte ist. für eine solide spielzeit“. Richtwert seitdem: 1100 bis 1600 Wörter je Weg (Tag 6 und 7 bis 1800). Tag 1 liegt bei 1115 bis 1217 und bleibt. Tag 2 hat 514 bis 667 Wörter und wird bei seiner Überarbeitung nach der Hörprobe in den Richtwert gebracht, mit mehr Geschichte (Köhler, Schmied, Weg zum Spalt), nicht mit Füllsätzen. Tage 3 bis 7 werden gleich im Richtwert geschrieben.
+- Fertig, wenn: Tag 2 überarbeitet und alle Wege im Richtwert (`node abenteuer/pruefen.mjs`); danach gilt der Richtwert für jeden neuen Tag (Lektorat prüft ihn).
+- Angelegt (30.11.2026, 14:50, Chat).
+

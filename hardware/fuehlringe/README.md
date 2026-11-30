@@ -28,7 +28,7 @@ Die Taste (Adafruit 3487 bis 3491, rund 30 mm Bohrung) wird von vorn durch Ring 
 
 - **Kragen der Taste:** angenommen 36 mm Durchmesser (`KRAGEN` im Skript). Ist er größer, liegt der Kragen auf dem Relief. Dann den Wert ändern und neu erzeugen.
 - **Loch:** 30,6 mm (`LOCH`). Adafruit nennt rund 30 mm.
-- **Abstand der Tasten auf der Figur:** Das Schwert ist 81 mm hoch, der Schild 68 mm. Stehen die Tasten enger, im Skript kürzen oder drehen.
+- **Abstand der Tasten:** Seit 30.11.2026, 14:45 sind die Ringe auf den Burgsockel abgestimmt ([`hardware/sockel/`](../sockel/README.md)): Schwert 46 x 70 mm, Schild 54 x 59 mm, Laterne 50 x 62 mm, Erzähltaste 48 x 48 mm, Wahltasten 60 mm auseinander. `sockel.py` prüft, dass sie sich nicht berühren und nicht unter der Figur liegen.
 - **Dicke der Wand der Figur:** Die Tasten klemmen bis rund 20 mm Material; der Ring nimmt davon 2 mm.
 
 ## Nicht geprüft
@@ -39,5 +39,5 @@ Die Taste (Adafruit 3487 bis 3491, rund 30 mm Bohrung) wird von vorn durch Ring 
 
 ## Nächste Schritte
 
-- **Betreiber:** die STL-Dateien an den Freund mit dem 3D-Drucker geben, zusammen mit diesem Text. Er misst den Kragen einer Taste nach, sobald die Tasten da sind.
+- **Betreiber:** erst wenn die Teile da und nachgemessen sind (siehe [`docs/Hardware-Figur.md`](../../docs/Hardware-Figur.md)): die STL-Dateien an den Freund mit dem 3D-Drucker geben, zusammen mit diesem Text.
 - **Claude (im Chat):** Maße anpassen, wenn die Werte vom Teil da sind.

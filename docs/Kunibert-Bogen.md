@@ -98,7 +98,9 @@ Was ich **nicht** machen würde: Punkte, Sterne, Ränge oder Belohnungen fürs W
 | Spuren zu deutlich („wie Wege auf einer Karte“) und zum Anschauen statt zum Hören | „Wie Adern in einem Blatt“; der Stein knistert nach Süden; die Schuppe klirrt |
 | Vorschläge: Karte und „Kunibert denkt nach“ schwach; „Noch einmal“ und Tasten stark; ein Blatt fürs Gespräch fehlte | Neu geordnet, zwei zurückgestellt, Blatt für danach dazu |
 
-**Nach Staffel 4 (Claude, 30.11.2026, 14:20, vorläufig):** Der Drache geht am Ende von Staffel 4 für immer. Die Geschichte vom Drachen am Berg ist dann zu Ende, und das ist gewollt: Ein Ende, das bleibt, macht den Sieg wert. Gibt es später mehr Staffeln, erzählen sie eine neue Geschichte im selben Tal mit einem eigenen Gegner, und der Drache kommt darin nicht zurück. Der Live-Modus braucht keinen Drachen. Der Betreiber kann das jederzeit ändern.
+**Spielzeit (Claude, 30.11.2026, 14:50, vorläufig, auf das Wort des Betreibers „entscheide was das beste für die geschichte ist. für eine solide spielzeit“, 14:31):** vier Staffeln zu je sieben Tagen, je Tag 7 bis 11 Minuten. Das sind 28 Abende und rund vier bis fünf Stunden beim ersten Hören, verteilt über ein Jahr, eine Staffel je Jahreszeit. Dazu kommt das Wiederhören: Jeder Tag hat mehrere Wege (Staffel 1: fast 700 Pläne, die gewinnen), und eine Umkehr an Tag 6 ist Teil des Spiels. Mehr Tage je Staffel würden das Rätsel strecken, nicht vertiefen; mehr Staffeln brächten den Drachen ein fünftes Mal zurück und entwerteten das Ende. Darum bleibt es bei vier, und gewachsen wird in der Tiefe: längere Tage mit mehr Geschichte (Messlatte, Abschnitt 6).
+
+**Nach Staffel 4 (Claude, 30.11.2026, 14:20, vorläufig; bestätigt 14:50 auf das Wort des Betreibers „entscheide“):** Der Drache geht am Ende von Staffel 4 für immer. Die Geschichte vom Drachen am Berg ist dann zu Ende, und das ist gewollt: Ein Ende, das bleibt, macht den Sieg wert. Gibt es später mehr Staffeln, erzählen sie eine neue Geschichte im selben Tal mit einem eigenen Gegner, und der Drache kommt darin nicht zurück. Der Live-Modus braucht keinen Drachen. Der Betreiber kann das jederzeit ändern.
 
 ## Nicht geprüft
 
