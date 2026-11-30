@@ -9,6 +9,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Umbenennen über einen Namen, den der Bau des Tests ersetzen kann: Unter Linux überschreibt rename ein
+// vorhandenes Ziel, FAT nicht. Der Test bringt eine Fassung mit, die wie FAT scheitert (test/test_karte.c).
+#ifdef KB_KARTE_UMBENENNEN
+int KB_KARTE_UMBENENNEN(const char *alt, const char *neu);
+#else
+#define KB_KARTE_UMBENENNEN rename
+#endif
+
 /** Platz für "<wurzel>/KUNIBERT/T/00000.WAV" und "<wurzel>/KUNIBERT/STAND.NEU" mit der längsten Wurzel. */
 #define PFAD_LAENGE (KB_KARTE_WURZEL_MAX + 32)
 /** So groß wird der Puffer zuerst; reicht er nicht, wird er verdoppelt, bis zur Grenze der Datei. */
@@ -131,7 +139,7 @@ kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *
         kb_abt_stand_lies(s, k, (const char *)text, len);
         free(text);
         if (entferne(txt)) {
-            (void)rename(neu, txt);
+            (void)KB_KARTE_UMBENENNEN(neu, txt);
         }
         return KB_KARTE_OK;
     }
@@ -219,7 +227,7 @@ kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte
         return KB_KARTE_SCHREIBEN;
     }
     // Ab hier liegt ein vollständiges STAND.NEU auf der Karte. Scheitert der Rest, gilt es beim nächsten Lesen.
-    if (!entferne(txt) || rename(neu, txt) != 0) {
+    if (!entferne(txt) || KB_KARTE_UMBENENNEN(neu, txt) != 0) {
         return KB_KARTE_SCHREIBEN;
     }
     return KB_KARTE_OK;
@@ -377,7 +385,9 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
         }
         kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, stufe, senke, arg);
         if (r == KB_SPIEL_FERTIG) {
-            aus->gespielt++;
+            if (stufe > 0) {
+                aus->gespielt++; // bei Stufe 0 lief der Ton durch die Senke, war aber nicht zu hören
+            }
         } else if (r == KB_SPIEL_FEHLT || r == KB_SPIEL_FORMAT) {
             aus->fehlten++;
         } else if (r == KB_SPIEL_LESEN) {
