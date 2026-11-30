@@ -74,13 +74,13 @@ Nur Text, keine neuen Wahlen, keine neuen Wörter im Stand. Die Zahlen des Gerü
 
 ## Vorschläge für Spielidee und Gerät
 
-Auf das Wort des Betreibers (13:22). Alles Einschätzung von Claude, nichts davon gebaut. Reihenfolge nach Wirkung, nach dem Gegenlesen neu geordnet.
+Auf das Wort des Betreibers (13:22). Einschätzung von Claude, Reihenfolge nach Wirkung, nach dem Gegenlesen neu geordnet. Seit dem Wort des Betreibers „Mach deine Vorschläge“ (30.11.2026, 13:47) werden alle sechs gebaut; was wo steht, sagt der Vermerk am Ende jedes Punkts.
 
 1. **„Noch einmal“: Hinweise nachhören können.** Man kann beim Hören nicht zurückblättern. Ein kurzer Druck auf die Erzähltaste an einer Frage spielt den letzten Absatz noch einmal. So geht kein Hinweis verloren, weil ein Kind kurz weggehört hat. Klein zu bauen (die Erzähltaste gibt es schon), großer Gewinn an Fairness. **Gebaut am 30.11.2026** (Logik; am Gerät mit Teil 4 der Firmware).
-2. **Tasten, die man fühlt.** Die Kappen der drei Wahltasten als Schwert, Schild und Laterne (3D-Druck), damit ein Kind sie im Dunkeln und ohne Lesen findet. Die Tasten leuchten nur, wenn eine Wahl ansteht, abends gedimmt. Ein kleiner Zusatz für die Ritterfigur.
+2. **Tasten, die man fühlt.** Die Kappen der drei Wahltasten als Schwert, Schild und Laterne (3D-Druck), damit ein Kind sie im Dunkeln und ohne Lesen findet. Die Tasten leuchten nur, wenn eine Wahl ansteht, abends gedimmt. Ein kleiner Zusatz für die Ritterfigur. **Gebaut am 30.11.2026** als Fühlringe zum Drucken ([`hardware/fuehlringe/`](../hardware/fuehlringe/README.md)); nicht gedruckt, Maße der Taste offen. Das Leuchten kommt mit Teil 4 der Firmware.
 3. **Mit den Ohren spielen: im Takt drücken.** Baut auf der Idee „Mitzählen“ in [`Ideen.md`](Ideen.md) auf. An einer einzigen Stelle je Staffel zählt nicht nur, welche Taste, sondern wann: zum Beispiel während der Drache brüllt. Das Fenster ist großzügig (das ganze Brüllen lang), damit es um Hinhören geht und nicht um schnelle Finger (Messlatte). Braucht eine Erweiterung von Format und Firmware.
-4. **Beziehungen wandern mit.** Zwei bis drei Wörter je Staffel nimmt das Gerät in die nächste mit, nur Beziehungen, keine Dinge: ob der Kutscher Kunibert vertraut (`mut`, `pferd`), ob der Köhler versöhnt ist (`wiedergut`), ob die alte Frau bezahlt ist (`bezahlt`). In Staffel 4 hilft dann, wem das Kind geholfen hat, und wer nicht half, hat einen anderen, schwereren Weg. Das ist die stärkste Belohnung einer Mitmach-Geschichte über ein Jahr. Braucht eine kleine Erweiterung des Stands über Staffeln.
-5. **Ein Blatt für danach.** Je Staffel ein Blatt für Eltern und Geschwister mit einer Frage zum Gespräch nach dem Hören („Was hättest du am Spalt gemacht?“), ohne die Lösung. Führt zu Menschen hin (Versprechen, Satz 4).
+4. **Beziehungen wandern mit.** Zwei bis drei Wörter je Staffel nimmt das Gerät in die nächste mit, nur Beziehungen, keine Dinge: ob der Kutscher Kunibert vertraut (`mut`, `pferd`), ob der Köhler versöhnt ist (`wiedergut`), ob die alte Frau bezahlt ist (`bezahlt`). In Staffel 4 hilft dann, wem das Kind geholfen hat, und wer nicht half, hat einen anderen, schwereren Weg. Das ist die stärkste Belohnung einer Mitmach-Geschichte über ein Jahr. Braucht eine kleine Erweiterung des Stands über Staffeln. **Teil 1 gebaut am 30.11.2026:** `staffel.mitnehmen` in `abenteuer/staffel-1.json` nennt `pferd`, `wiedergut` und `bezahlt`; die Prüfung verlangt, dass ein Tag sie merkt. Teil 2 kommt mit Staffel 2: Am Morgen des ersten Tages einer neuen Staffel weiß Kunibert aus den Staffeln davor nur diese Wörter, sonst nichts (Logik und Karte ändern sich dann).
+5. **Ein Blatt für danach.** Je Staffel ein Blatt für Eltern und Geschwister mit einer Frage zum Gespräch nach dem Hören („Was hättest du am Spalt gemacht?“), ohne die Lösung. Führt zu Menschen hin (Versprechen, Satz 4). **Gebaut am 30.11.2026** für Staffel 1: [`Blatt-fuer-danach-Staffel-1.md`](Blatt-fuer-danach-Staffel-1.md).
 6. **Was Kunibert dabeihat.** Ein langer Druck auf die Erzähltaste sagt, was Kunibert bei sich trägt (Handschuhe, Kasten, Fläschchen), nicht, was er weiß. Hilft Kleinen, ohne das Rätsel zu verraten. Schwächer als 1 bis 5. **Gebaut am 30.11.2026** (`staffel.dabei`; am Gerät mit Teil 4).
 
 **Zurückgestellt nach dem Gegenlesen:** eine Karte je Staffel (ein Bild verrät Rätsel, vier Blätter wecken Sammellust, Versprechen Satz 6); „Kunibert denkt nach“ als Liste seines Wissens (das wäre ein Knopf für Lösungen); die Denkpause bleibt nur für Familien, die zusammen hören (ohne Mikrofon rät ein Kind allein ins Leere).
@@ -98,17 +98,17 @@ Was ich **nicht** machen würde: Punkte, Sterne, Ränge oder Belohnungen fürs W
 | Spuren zu deutlich („wie Wege auf einer Karte“) und zum Anschauen statt zum Hören | „Wie Adern in einem Blatt“; der Stein knistert nach Süden; die Schuppe klirrt |
 | Vorschläge: Karte und „Kunibert denkt nach“ schwach; „Noch einmal“ und Tasten stark; ein Blatt fürs Gespräch fehlte | Neu geordnet, zwei zurückgestellt, Blatt für danach dazu |
 
-**Offen für den Betreiber:** Ist der Drache am Ende von Staffel 4 für immer fort, hat eine Staffel 5 und der Live-Modus keinen Gegner mehr. Entweder ist das so gewollt (vier Staffeln, dann ist die Geschichte zu Ende), oder Staffel 5 bekommt eine neue Gestalt.
+**Nach Staffel 4 (Claude, 30.11.2026, 14:20, vorläufig):** Der Drache geht am Ende von Staffel 4 für immer. Die Geschichte vom Drachen am Berg ist dann zu Ende, und das ist gewollt: Ein Ende, das bleibt, macht den Sieg wert. Gibt es später mehr Staffeln, erzählen sie eine neue Geschichte im selben Tal mit einem eigenen Gegner, und der Drache kommt darin nicht zurück. Der Live-Modus braucht keinen Drachen. Der Betreiber kann das jederzeit ändern.
 
 ## Nicht geprüft
 
 - Ob der Bogen Kinder trägt. Bisher haben nur Claude-Leser ihn gelesen.
-- Ob die Vorschläge 1, 3 und 4 ohne Änderung der Karte gehen. 3 und 4 brauchen sie sicher.
+- Vorschlag 1 und 6 brauchten Format 2 der Karte, 3 braucht Format 3. Am Gerät ist keiner davon gelaufen (Tasten erst mit Teil 4 der Firmware).
 - Die Herkunft des Steins (Feuerberge) und die Rolle der alten Frau legen fest, was der Kanon offen ließ. Das entscheidet der Betreiber; bis dahin vorläufig.
 - Ob Wölfe für einen Sechsjährigen allein gut hörbar sind. Das prüft die Hörprobe von Staffel 2.
 
 ## Nächste Schritte
 
-- **Betreiber, im Chat:** sagen, was am Bogen nicht nach Kunibert ist, ob nach Staffel 4 Schluss sein soll und welche der Vorschläge 1 bis 6 gebaut werden sollen.
+- **Betreiber, im Chat:** sagen, was am Bogen nicht nach Kunibert ist und ob das Ende nach Staffel 4 so bleiben soll.
 - **Claude (Folgen-Werkstatt):** beim Schreiben von Staffel 1 die Spuren aus der Tabelle oben legen.
 - **Claude im Chat, wenn Staffel 1 freigegeben ist:** Gerüst für Staffel 2 bauen und durchrechnen.

@@ -20,6 +20,8 @@ const MAX_ABSATZ = 600;
 const MAX_ANSAGE = 110;
 /** So viele Dinge darf staffel.dabei höchstens nennen: Die Liste soll kurz bleiben (und die Firmware hat Platz für so viele). */
 export const MAX_DABEI = 12;
+/** So viele Beziehungen gehen höchstens in die nächste Staffel mit: wenige, damit jede zählt. */
+export const MAX_MITNEHMEN = 3;
 
 export function ladeFolge(datei) {
   return JSON.parse(readFileSync(datei, "utf8"));
@@ -252,6 +254,10 @@ export function pruefeStaffel(staffel, folgen) {
     }
   }
   for (const f of folgen) if (!(staffel?.folgen ?? []).includes(f.id)) fehler.push(`${f.id} steht nicht in der Staffel`);
+  // Beziehungen, die in die nächste Staffel mitgehen (Vorschlag 4 aus docs/Kunibert-Bogen.md): höchstens drei
+  // Wörter. Ob eine Folge oder das Gerüst sie merkt, prüft abenteuer/geruest.test.mjs.
+  const mit = staffel?.mitnehmen ?? [];
+  if (!Array.isArray(mit) || mit.length > MAX_MITNEHMEN || mit.some((w) => typeof w !== "string" || !/^[a-z0-9_]+$/.test(w))) fehler.push(`staffel.mitnehmen: höchstens ${MAX_MITNEHMEN} Wörter`);
   const dabei = staffel?.dabei ?? [];
   if (!Array.isArray(dabei) || dabei.length > MAX_DABEI) fehler.push(`staffel.dabei: eine Liste mit höchstens ${MAX_DABEI} Dingen`);
   else dabei.forEach((d, i) => {

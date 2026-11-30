@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ladeTage, pruefeTage, rechne, tagWege } from "./geruest.mjs";
+import { ladeStaffel, merkbar } from "./folge.mjs";
 
 const tage = ladeTage();
 const z = rechne(tage);
@@ -59,4 +60,11 @@ test("Keine Wahl hat zwei Tasten mit demselben Ziel", () => {
 
 test("Jeder Tag endet auf jedem Weg, auch ohne Vorwissen", () => {
   for (const t of tage) assert.ok(tagWege(t.folge, []).length > 0, `Tag ${t.nr}`);
+});
+
+test("Beziehungen für die nächste Staffel (staffel.mitnehmen) kann man in Staffel 1 gewinnen", () => {
+  const mit = ladeStaffel().mitnehmen ?? [];
+  assert.ok(mit.length >= 2 && mit.length <= 3);
+  const alle = new Set(tage.flatMap((t) => [...merkbar(t.folge)]));
+  for (const w of mit) assert.ok(alle.has(w), `„${w}“ merkt kein Tag`);
 });
