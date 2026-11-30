@@ -22,8 +22,10 @@ export const ladeStimmen = (datei = STIMMEN_DATEI) => (existsSync(datei) ? JSON.
 export const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
 export const werEntscheidet = (taste) => `Jetzt entscheidet, wer ${NAMEN[taste]} trägt.`;
 export const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann entschied er selbst.";
+/** Anfang von „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste an einer Wahl). Danach folgen die Dinge aus staffel.dabei. */
+export const DABEI_ANFANG = "Kunibert schaut nach, was er dabeihat. Sein Schwert, sein Schild und seine Laterne.";
 /** Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. */
-export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET];
+export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG];
 
 /**
  * Der Dateiname hängt nur vom Text und von der Stimme ab. Ändert sich ein Absatz, bekommt er eine
@@ -36,9 +38,9 @@ export function tonName(text, stimme) {
 /**
  * Alles, was in diesen Folgen je gesprochen wird, jedes Stück einmal: [{ stimme, text }].
  * Absätze sind in Teile zerlegt: Was eine Figur wörtlich sagt, gehört ihrer Stimme, alles andere dem Erzähler.
- * Fragen, Ansagen der Tasten und die festen Sätze spricht der Erzähler.
+ * Fragen, Ansagen der Tasten, die festen Sätze und die Dinge aus staffel.dabei spricht der Erzähler.
  */
-export function alleTeile(folgen) {
+export function alleTeile(folgen, staffel = {}) {
   const gesehen = new Map();
   const nimm = (stimme, text) => gesehen.set(`${stimme}\n${text}`, { stimme, text });
   for (const folge of folgen) {
@@ -51,6 +53,7 @@ export function alleTeile(folgen) {
     }
   }
   for (const s of FESTE_SAETZE) nimm(ERZAEHLER, s);
+  for (const d of staffel.dabei ?? []) nimm(ERZAEHLER, d.text);
   return [...gesehen.values()];
 }
 

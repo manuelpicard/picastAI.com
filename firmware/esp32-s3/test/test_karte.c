@@ -221,8 +221,8 @@ static void w32(uint8_t *d, size_t o, uint32_t v)
 static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *frei, bool kreis, size_t *len)
 {
     const size_t knoten = kreis ? 12 : 4;
-    size_t woerter = 16 + 8 + 4u * n_folgen;
-    size_t anfang = woerter + 24u * n_woerter;
+    size_t woerter = 16 + 10 + 4u * n_folgen;
+    size_t anfang = woerter + 24u * n_woerter + 2; // dahinter 2 Byte: keine Dinge für „dabei“
     size_t je_folge = 56 + 4 + knoten;
     *len = anfang + je_folge * n_folgen;
     uint8_t *d = calloc(1, *len);
@@ -232,13 +232,13 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
     w16(d, 8, n_woerter);
     w16(d, 10, 1); // ein Tonstück
     w16(d, 12, 0);
-    w16(d, 14, 4);
+    w16(d, 14, 5);
     for (uint16_t w = 0; w < n_woerter; w++) {
         snprintf((char *)d + woerter + 24u * w, 24, "wort-%03u-abcdefghijklmn", (unsigned)(w % 1000u));
     }
     for (uint16_t f = 0; f < n_folgen; f++) {
         size_t o = anfang + je_folge * f;
-        w32(d, 24 + 4u * f, (uint32_t)o);
+        w32(d, 26 + 4u * f, (uint32_t)o);
         snprintf((char *)d + o, 48, "%03u-eine-sehr-lange-kennung-fuer-den-test-xxxxx", (unsigned)(f % 1000u));
         w16(d, o + 48, 1);
         w16(d, o + 50, 0);

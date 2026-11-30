@@ -139,11 +139,12 @@ So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`; 
 
 Dateien auf der Karte (Großschreibung genau so): `KUNIBERT/STAFFEL.KB`, `KUNIBERT/T/00000.WAV` …, `KUNIBERT/K/00000.WAV` …, `KUNIBERT/STAND.TXT` und, nur kurz beim Schreiben, `KUNIBERT/STAND.NEU`. Der Stand enthält je gespieltem Tag eine Zeile `<Folge>: wort wort` und als letzte Zeile `#ENDE`. Er sagt nur, wo die Geschichte steht: keine Uhrzeit, kein Zähler, nichts über das Kind. Tondateien: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte, mindestens ein Abtastwert (dieselbe Regel wie `passtZumGeraet` in `abenteuer/karte.mjs`). Lautstärke: Stufe 10 lässt den Ton unverändert, jede Stufe darunter ist 3 dB leiser, Stufe 0 ist stumm; gerechnet wird mit ganzen Zahlen, nie lauter als das Original.
 
-Format von `STAFFEL.KB` (Format 1; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
+Format von `STAFFEL.KB` (Format 2 seit 30.11.2026, mit „Was Kunibert dabeihat“; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
 
 | Stück | Aufbau |
 | --- | --- |
-| Kopf | `"KBA1"`, dann je 2 Byte: Format, Zahl der Folgen, der Wörter, der Tonstücke, der Klänge, der festen Sätze (4). Dann die Nummern der festen Sätze („Jetzt entscheidet, wer … trägt“ für Schwert, Schild, Laterne; „Kunibert … entschied selbst“), je Folge 4 Byte Ort, je Wort 24 Byte Name |
+| Kopf | `"KBA1"`, dann je 2 Byte: Format, Zahl der Folgen, der Wörter, der Tonstücke, der Klänge, der festen Sätze (5). Dann die Nummern der festen Sätze („Jetzt entscheidet, wer … trägt“ für Schwert, Schild, Laterne; „Kunibert … entschied selbst“; „Kunibert schaut nach, was er dabeihat …“), je Folge 4 Byte Ort, je Wort 24 Byte Name |
+| Dabei | 2 Byte Zahl der Dinge (höchstens 12); je Ding: Bedingung mit 1 Byte Länge davor (nie leer), 2 Byte Tonstück |
 | Folge | 48 Byte Kennung, 2 Byte Zahl der Knoten, 2 Byte Startknoten, 1 Byte freigegeben (1) oder Entwurf (0), 3 Byte frei, je Knoten 4 Byte Ort |
 | Knoten | je 1 Byte: Art (0 weiter, 1 Wahl, 2 Weiche, 3 Ende), Zahl der Absätze, Zahl der gemerkten Wörter, Zahl der Wege. Dann die Wörter (je 2 Byte), die Absätze, der Schluss |
 | Absatz | Bedingung mit 1 Byte Länge davor (0 = immer), 2 Byte Klang (`0xFFFF` = keiner), 1 Byte Zahl der Tonstücke, je Stück 2 Byte Nummer |
@@ -152,7 +153,9 @@ Format von `STAFFEL.KB` (Format 1; alle Zahlen mit dem niedrigen Byte zuerst; �
 | Schluss „Weiche“ | je Weg: Bedingung mit Länge davor, 2 Byte Ziel. Der letzte Weg hat keine Bedingung |
 | Bedingung | 1 = Wort (2 Byte Nummer) · 2 = nicht (eine Bedingung) · 3 = alle, 4 = eins (1 Byte Zahl, dann die Bedingungen) · 5 = Anzahl (1 Byte „mindestens“, 1 Byte Zahl, dann die Bedingungen) |
 
-Am Rechner ausprobieren, was das Gerät täte (im Repo-Ordner; `112233` heißt: Schwert, Schwert, Schild, Schild, Laterne, Laterne):
+**Erzähltaste an einer Wahl (seit 30.11.2026, für Teil 4):** Ein kurzer Druck ruft `kb_abt_nochmal` („Noch einmal“: der letzte Absatz des Knotens mit seinem Klang, danach die Frage), ein langer Druck `kb_abt_dabei` („Was Kunibert dabeihat“: Anfangssatz, die Dinge aus `staffel.dabei`, deren Bedingung gilt, danach die Frage). Beide gelten nur, solange eine Wahl ansteht, auch während Frage oder Ansage noch laufen, und führen nirgends hin, nur zurück zur Wahl. Danach sagt der erste Druck auf eine Wahltaste wieder nur an. Wie lang „lang“ ist, wird am Gerät festgelegt (Vorschlag: ab einer Sekunde). Die Tasten selbst kommen mit Teil 4.
+
+Am Rechner ausprobieren, was das Gerät täte (im Repo-Ordner; `112233` heißt: Schwert, Schwert, Schild, Schild, Laterne, Laterne; `4` ist die Erzähltaste kurz, `5` lang):
 
 ```bash
 node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/karte

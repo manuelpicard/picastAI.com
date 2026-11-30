@@ -6,9 +6,9 @@
 
 enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3 };
 enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5 };
-enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG };
-enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL };
-enum { FEST_KUNIBERT = 3, N_FEST = 4 };
+enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL };
+enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 5 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -171,6 +171,12 @@ static size_t woerter_ort(const kb_abt_karte_t *k)
     return KOPF + 2u * N_FEST + 4u * k->n_folgen;
 }
 
+/** Hinter den Namen der Wörter: 2 Byte Zahl der Dinge, je Ding eine Bedingung mit Länge und 2 Byte Tonstück. */
+static size_t dabei_ort(const kb_abt_karte_t *k)
+{
+    return woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * k->n_woerter;
+}
+
 static uint16_t n_knoten_von(const kb_abt_karte_t *k, uint16_t folge)
 {
     return rd16(k->d, folge_ort(k, folge) + KB_ABT_ID_LAENGE);
@@ -201,12 +207,21 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
     for (int i = 0; i < N_FEST; i++) {
         verlange(&r, lies(&r, 2) < k->n_stuecke);
     }
-    size_t nach_tabellen = woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * k->n_woerter;
-    verlange(&r, nach_tabellen <= len);
+    size_t nach_woertern = dabei_ort(k);
+    verlange(&r, nach_woertern <= len);
     for (uint16_t w = 0; w < k->n_woerter && r.ok; w++) {
         const uint8_t *name = d + woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * w;
         verlange(&r, name[0] != 0 && name[KB_ABT_WORT_LAENGE - 1] == 0);
     }
+    if (r.ok) {
+        r.pos = nach_woertern;
+        k->n_dabei = (uint16_t)lies(&r, 2);
+        verlange(&r, k->n_dabei <= KB_ABT_MAX_DABEI);
+        for (uint16_t i = 0; i < k->n_dabei && r.ok; i++) {
+            verlange(&r, pruefe_mit_laenge(&r, k->n_woerter) > 0 && lies(&r, 2) < k->n_stuecke);
+        }
+    }
+    size_t nach_tabellen = r.pos;
     for (uint16_t f = 0; f < k->n_folgen && r.ok; f++) {
         size_t ort = folge_ort(k, f);
         if (ort < nach_tabellen || ort > len || len - ort < FOLGE_KOPF) {
@@ -294,6 +309,8 @@ static void betrete(kb_abt_lauf_t *l, uint16_t knoten)
     }
     l->absatz_rest = d[o + 1];
     l->stueck_rest = 0;
+    l->letzter = 0;
+    l->an_wahl = false;
     l->pos = (uint32_t)(o + 4 + 2u * d[o + 2]);
     l->phase = PH_TEXT;
 }
@@ -388,6 +405,7 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
             if (!erzaehlt) {
                 continue;
             }
+            l->letzter = (uint32_t)p;
             l->stueck_pos = (uint32_t)(p + 3);
             l->stueck_rest = n;
             if (klang != KB_ABT_KEIN) {
@@ -412,6 +430,7 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
                 l->schlange_i = 0;
                 l->danach = DANACH_WARTE;
                 l->phase = PH_SCHLANGE;
+                l->an_wahl = !l->gute_nacht;
                 continue;
             }
             // Weiter oder Weiche. Mehr Wechsel ohne Ton, als es Knoten gibt, hieße: Die Karte hat einen Kreis.
@@ -436,12 +455,26 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
                 s.nummer = l->schlange[l->schlange_i++];
                 return s;
             }
-            if (l->danach == DANACH_OHNE_WAHL) {
+            if (l->danach == DANACH_NACH_TEXT) {
+                l->phase = PH_NACH_TEXT;
+            } else if (l->danach == DANACH_OHNE_WAHL) {
                 entscheide(l, d[l->pos + 2]);
             } else if (l->gute_nacht) {
                 sage(l, rd16(d, KOPF + 2u * FEST_KUNIBERT), DANACH_OHNE_WAHL);
             } else {
                 l->phase = PH_WARTE;
+            }
+        } else if (l->phase == PH_NOCHMAL) {
+            // Der letzte Absatz noch einmal: erst sein Klang, dann seine Stücke; danach geht es wie nach dem Text weiter.
+            uint16_t klang = rd16(d, l->letzter);
+            l->stueck_pos = l->letzter + 3;
+            l->stueck_rest = d[l->letzter + 2];
+            l->absatz_rest = 0;
+            l->phase = PH_TEXT;
+            if (klang != KB_ABT_KEIN) {
+                s.art = KB_ABT_KLANG;
+                s.nummer = klang;
+                return s;
             }
         } else if (l->phase == PH_WARTE) {
             s.art = KB_ABT_WARTE;
@@ -454,10 +487,13 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
     }
 }
 
-/** Steht gerade eine Wahl an, bei der eine Taste etwas bewirkt? Auch während Frage oder Ansage noch laufen. */
+/**
+ * Steht gerade eine Wahl an, bei der eine Taste etwas bewirkt? Auch während Frage, Ansage, „Noch einmal“ oder
+ * „Was Kunibert dabeihat“ noch laufen, nicht mehr, sobald Kunibert selbst entscheidet.
+ */
 static bool wahl_offen(const kb_abt_lauf_t *l)
 {
-    return l->k != NULL && (l->phase == PH_WARTE || (l->phase == PH_SCHLANGE && l->danach == DANACH_WARTE && !l->gute_nacht));
+    return l->k != NULL && l->an_wahl && l->phase != PH_FERTIG && !(l->phase == PH_SCHLANGE && l->danach == DANACH_OHNE_WAHL);
 }
 
 kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste)
@@ -489,6 +525,42 @@ void kb_abt_niemand(kb_abt_lauf_t *l)
     } else {
         sage(l, rd16(l->k->d, KOPF + 2u * FEST_KUNIBERT), DANACH_OHNE_WAHL);
     }
+}
+
+bool kb_abt_nochmal(kb_abt_lauf_t *l)
+{
+    if (!wahl_offen(l)) {
+        return false;
+    }
+    l->vorgemerkt = -1;
+    l->phase = l->letzter != 0 ? PH_NOCHMAL : PH_NACH_TEXT;
+    return true;
+}
+
+bool kb_abt_dabei(kb_abt_lauf_t *l)
+{
+    if (!wahl_offen(l)) {
+        return false;
+    }
+    const uint8_t *d = l->k->d;
+    kb_abt_wissen_t w;
+    kb_abt_wissen(l, &w);
+    l->vorgemerkt = -1;
+    l->schlange_n = 0;
+    l->schlange[l->schlange_n++] = rd16(d, KOPF + 2u * FEST_DABEI);
+    size_t p = dabei_ort(l->k) + 2;
+    for (uint16_t i = 0; i < l->k->n_dabei; i++) {
+        bool gilt_hier = gilt_mit_laenge(d, &p, &w);
+        if (gilt_hier) {
+            l->schlange[l->schlange_n++] = rd16(d, p);
+        }
+        p += 2;
+    }
+    // Danach wie nach dem Text: wer entscheidet (bei mehreren Kindern) und die Frage, dann warten.
+    l->danach = DANACH_NACH_TEXT;
+    l->schlange_i = 0;
+    l->phase = PH_SCHLANGE;
+    return true;
 }
 
 // --- Stand ---

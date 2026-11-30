@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN,
+  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER,
 } from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
@@ -324,4 +324,36 @@ test("Lektorat vom 29.11.2026: die Schuppe ist nie zugleich in der Tasche und au
   }
   assert.ok(Object.values(tag2().knoten.schmiede.wahl).every((o) => typeof o.sagt === "string"));
   assert.equal(tag2().knoten.schmiede.wahl.schild.ziel, "schmiede_schild", "der Schild baut den Schild");
+});
+
+test("Noch einmal: der letzte erzählte Absatz der Wahl, danach wieder ansagen statt entscheiden", () => {
+  const folge = {
+    id: "001-x", titel: "x", freigabe: "entwurf", start: "a",
+    knoten: {
+      a: { text: ["Erster Absatz.", { text: "Hinweis mit Klang.", klang: "wind" }, { text: "Nie erzählt.", wenn: "fehlt" }], frage: "Was tut er?", ohne_wahl: "schwert", wahl: { schwert: { sagt: "Hauen.", ziel: "b" }, schild: { sagt: "Warten.", ziel: "b" } } },
+      b: { text: ["Ende."], ende: true },
+    },
+  };
+  const lauf = beginne(folge);
+  assert.equal(druecke(lauf, "schwert").art, "ansage");
+  assert.deepEqual(nochmal(lauf), { text: "Hinweis mit Klang.", klang: "wind", teile: [{ stimme: ERZAEHLER, text: "Hinweis mit Klang." }] });
+  assert.equal(druecke(lauf, "schwert").art, "ansage"); // nach „Noch einmal“ sagt der erste Druck wieder an
+  assert.equal(druecke(lauf, "schwert").art, "entschieden");
+  assert.equal(nochmal(lauf), undefined); // am Ende steht keine Wahl an
+  const stumm = beginne({ ...folge, knoten: { ...folge.knoten, a: { ...folge.knoten.a, text: [{ text: "Nie erzählt.", wenn: "fehlt" }] } } });
+  assert.equal(nochmal(stumm), null); // nur die Frage
+});
+
+test("Was Kunibert dabeihat: nur Dinge, deren Wort er hat, und nur solche, die es auf der Karte gibt", () => {
+  const staffel = { wissen: { kasten: "x", kreide: "y" }, dabei: [{ wenn: "kreide", text: "Kreide." }, { wenn: "seil", text: "Ein Seil." }, { wenn: "kasten", text: "Der Kasten." }] };
+  const folge = { id: "001-x", start: "a", knoten: { a: { text: ["A."], merkt: ["kasten"], frage: "Was?", ohne_wahl: "schwert", wahl: { schwert: { sagt: "S.", ziel: "b" }, schild: { sagt: "T.", ziel: "b" } } }, b: { text: ["B."], ende: true } } };
+  assert.deepEqual(dabei(beginne(folge, ["kreide", "seil"]), staffel), ["Kreide.", "Der Kasten."]);
+  assert.deepEqual(dabei(beginne(folge), staffel), ["Der Kasten."]);
+  const echt = ladeStaffel();
+  assert.deepEqual(pruefeStaffel(echt, alleFolgen().map(ladeFolge)), []);
+  const kaputt = { ...echt, dabei: [{ wenn: "kreide", text: "Drei Stück Kreide, 3 Stück." }, { text: "Ohne Bedingung." }, { wenn: "kreide", text: "„Hallo“, sagt er." }] };
+  const fehler = pruefeStaffel(kaputt, alleFolgen().map(ladeFolge)).join("\n");
+  assert.match(fehler, /dabei 1: Ziffern/);
+  assert.match(fehler, /dabei 2: wenn fehlt/);
+  assert.match(fehler, /dabei 3: keine wörtliche Rede/);
 });

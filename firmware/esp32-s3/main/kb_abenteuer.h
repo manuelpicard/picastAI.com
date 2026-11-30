@@ -10,13 +10,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      1
+#define KB_ABT_FORMAT      2
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
 #define KB_ABT_ID_LAENGE   48
 #define KB_ABT_TASTEN      3
 #define KB_ABT_KEIN        0xFFFFu
+/** So viele Dinge nennt „Was Kunibert dabeihat“ höchstens (wie MAX_DABEI in abenteuer/folge.mjs). */
+#define KB_ABT_MAX_DABEI   12
+/** Platz für Tonstücke, die nacheinander kommen: Anfang, alle Dinge, wer entscheidet, Frage. */
+#define KB_ABT_SCHLANGE    (KB_ABT_MAX_DABEI + 3)
 /** So viele Entscheidungen eines Tages merkt sich der Lauf als Weg (gezählt wird weiter). */
 #define KB_ABT_MAX_WEG     64
 /** Tondateien der Karte: PCM, mono, 16 Bit, 24 000 Hz (wie abenteuer/ton.mjs sie erzeugt). */
@@ -36,6 +40,7 @@ typedef struct {
     uint16_t n_woerter;
     uint16_t n_stuecke;
     uint16_t n_klaenge;
+    uint16_t n_dabei; /**< Dinge für „Was Kunibert dabeihat“ */
 } kb_abt_karte_t;
 
 typedef enum {
@@ -94,14 +99,16 @@ typedef struct {
     uint8_t spieler;    /**< 1 bis 3; ab 2 sagt der Erzähler, wer entscheidet */
     bool gute_nacht;    /**< niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst */
     bool fehler;        /**< die Karte hat einen Kreis (sollte nach kb_abt_oeffne und pruefen.mjs nie vorkommen) */
+    bool an_wahl;       /**< dieser Knoten ist eine Wahl, und ihre Frage hat begonnen: Tasten und Erzähltaste gelten */
     uint8_t phase;
     uint8_t absatz_rest;
     uint8_t stueck_rest;
     uint8_t schlange_n;
     uint8_t schlange_i;
     uint8_t danach;
-    uint16_t schlange[2];
+    uint16_t schlange[KB_ABT_SCHLANGE];
     uint32_t pos;
+    uint32_t letzter;   /**< Ort des letzten erzählten Absatzes dieses Knotens (für „Noch einmal“), 0 = keiner */
     uint32_t stueck_pos;
 } kb_abt_lauf_t;
 
@@ -120,6 +127,19 @@ kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
 
 /** Die Wartezeit ist um, niemand hat gedrückt: einmal nachfragen, beim zweiten Mal entscheidet Kunibert selbst. */
 void kb_abt_niemand(kb_abt_lauf_t *l);
+
+/**
+ * „Noch einmal“ (kurzer Druck auf die Erzähltaste): Steht eine Wahl an, kommt der letzte Absatz dieses Knotens noch
+ * einmal (mit seinem Klang), danach wieder die Frage. Der erste Druck auf eine Wahltaste sagt danach wieder nur an.
+ * Gilt wie kb_abt_taste auch, während Frage oder Ansage noch laufen. false: Es steht keine Wahl an.
+ */
+bool kb_abt_nochmal(kb_abt_lauf_t *l);
+
+/**
+ * „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste): Steht eine Wahl an, sagt der Erzähler, was Kunibert
+ * bei sich trägt (nie, was er weiß), danach wieder die Frage. false: Es steht keine Wahl an.
+ */
+bool kb_abt_dabei(kb_abt_lauf_t *l);
 
 /** Was Kunibert jetzt weiß: vorher und heute zusammen. */
 void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus);

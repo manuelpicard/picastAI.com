@@ -80,7 +80,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     kennungen[figur] = stimmeKennung(pocket, wunsch[figur]);
     dienste[figur] = new PocketTextToSpeech({ ...pocket, tempo }, 120_000, rate);
   }
-  const stuecke = alleTeile(folgen);
+  const stuecke = alleTeile(folgen, staffel);
   const nurZaehlen = args.includes("--liste");
   const start = Date.now();
   const e = await vertone({ stuecke, kennungen, synthesize: async (t, figur) => alsZielRate(await dienste[figur].synthesize(t)), nurZaehlen, melde: (z) => process.stdout.write(`\r${z}   `) });

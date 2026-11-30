@@ -18,6 +18,8 @@ const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|st
 const MAX_ABSATZ = 600;
 // Eine Ansage (was eine Taste hier bedeutet) ist ein kurzer Satz: Ein Kind hört bis zu drei davon, bevor es wählt.
 const MAX_ANSAGE = 110;
+/** So viele Dinge darf staffel.dabei höchstens nennen: Die Liste soll kurz bleiben (und die Firmware hat Platz für so viele). */
+export const MAX_DABEI = 12;
 
 export function ladeFolge(datei) {
   return JSON.parse(readFileSync(datei, "utf8"));
@@ -250,6 +252,19 @@ export function pruefeStaffel(staffel, folgen) {
     }
   }
   for (const f of folgen) if (!(staffel?.folgen ?? []).includes(f.id)) fehler.push(`${f.id} steht nicht in der Staffel`);
+  const dabei = staffel?.dabei ?? [];
+  if (!Array.isArray(dabei) || dabei.length > MAX_DABEI) fehler.push(`staffel.dabei: eine Liste mit höchstens ${MAX_DABEI} Dingen`);
+  else dabei.forEach((d, i) => {
+    const wo = `staffel.dabei ${i + 1}`;
+    if (typeof d?.text !== "string" || !d.text.trim()) fehler.push(`${wo}: text fehlt`);
+    else {
+      pruefeGesprochenes(d.text, wo, fehler);
+      if (d.text.length > MAX_ANSAGE) fehler.push(`${wo}: länger als ${MAX_ANSAGE} Zeichen`);
+      if (reden(d.text).length) fehler.push(`${wo}: keine wörtliche Rede (das sagt der Erzähler)`);
+    }
+    const w = woerterIn(d?.wenn);
+    if (w === null || w.length === 0) fehler.push(`${wo}: wenn fehlt oder hat eine unbekannte Form`);
+  });
   if ([...(staffel?.folgen ?? [])].sort().join() !== (staffel?.folgen ?? []).join()) fehler.push("Die Folgen der Staffel stehen nicht in der Reihenfolge der Tage");
   return fehler;
 }
@@ -306,6 +321,40 @@ export function druecke(lauf, taste) {
     return { art: "ansage", taste, sagt: wahl[taste].sagt };
   }
   return { art: "entschieden", taste, ziel: schritt(lauf, taste) };
+}
+
+/**
+ * „Noch einmal“ (kurzer Druck auf die Erzähltaste, während eine Wahl ansteht): Der letzte Absatz, den dieser
+ * Knoten erzählt hat, kommt noch einmal, danach die Frage. Rückgabe: dieser Absatz wie in absaetzeMitTon, oder null,
+ * wenn der Knoten keinen erzählt hat (dann nur die Frage); undefined, wenn gerade keine Wahl ansteht.
+ * Der erste Druck auf eine Wahltaste sagt danach wieder nur an (lauf.vorgemerkt ist leer).
+ */
+export function nochmal(lauf) {
+  const k = lauf.folge.knoten[lauf.name];
+  if (!k.wahl) return undefined;
+  lauf.vorgemerkt = null;
+  return absaetzeMitTon(k, wissen(lauf)).at(-1) ?? null;
+}
+
+/**
+ * „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste, während eine Wahl ansteht): die Dinge aus
+ * staffel.dabei, deren Bedingung gilt, in der Reihenfolge der Staffel. Nur Dinge, nie Wissen: Eine Liste dessen,
+ * was Kunibert weiß, wäre ein Knopf für Lösungen. Vorher kommt DABEI_ANFANG (ton.mjs), danach die Frage.
+ * Wörter, die keine Folge der Staffel merkt, gibt es auf der Karte nicht: Solche Dinge fallen weg.
+ * undefined, wenn gerade keine Wahl ansteht.
+ */
+export function dabei(lauf, staffel) {
+  const k = lauf.folge.knoten[lauf.name];
+  if (!k.wahl) return undefined;
+  lauf.vorgemerkt = null;
+  const w = wissen(lauf);
+  return dabeiAufKarte(staffel).filter((d) => gilt(d.wenn, w)).map((d) => d.text);
+}
+
+/** Die Dinge aus staffel.dabei, die auf die Karte kommen: nur solche, deren Wörter alle in staffel.wissen stehen. */
+export function dabeiAufKarte(staffel) {
+  const bekannt = new Set(Object.keys(staffel?.wissen ?? {}));
+  return (staffel?.dabei ?? []).filter((d) => (woerterIn(d.wenn) ?? []).every((x) => bekannt.has(x)));
 }
 
 /** Alle Wege durch eine geprüfte Folge: je Weg die Tasten, die Wörter und was Kunibert am Abend neu weiß. */

@@ -7,8 +7,8 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, absaetzeMitTon, beginne, schritt, druecke, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, tonName, ZIEL_RATE } from "./ton.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, absaetzeMitTon, beginne, schritt, druecke, nochmal, dabei, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER } from "./folge.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN } from "./karte.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -37,10 +37,17 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   assert.equal(d.readUInt16LE(12), Object.keys(staffel.klaenge).length);
   for (const [i, t] of TASTEN.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(16 + 2 * i)], { stimme: ERZAEHLER, text: werEntscheidet(t) });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(22)], { stimme: ERZAEHLER, text: KUNIBERT_ENTSCHEIDET });
+  assert.deepEqual(karte.stuecke[d.readUInt16LE(24)], { stimme: ERZAEHLER, text: DABEI_ANFANG });
+  assert.equal(d.readUInt16LE(14), 5);
+  // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
+  const dabeiOrt = 26 + 4 * folgen.length + 24 * karte.woerter.length;
+  const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
+  assert.ok(dinge.length >= 4 && dinge.length < staffel.dabei.length, "seil kommt erst mit Tag 4");
+  assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
-    const ort = d.readUInt32LE(24 + 4 * i);
+    const ort = d.readUInt32LE(26 + 4 * i);
     assert.equal(d.toString("latin1", ort, ort + f.id.length), f.id);
     assert.equal(d.readUInt16LE(ort + 48), Object.keys(f.knoten).length);
   }
@@ -129,7 +136,10 @@ test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
 
 // --- Vergleich mit der Firmware-Logik ---
 
-/** Was nach folge.mjs zu hören ist, im Ablauf von spielen.mjs. Eingaben: "1" bis "3" = Taste, "0" = niemand drückt. */
+/**
+ * Was nach folge.mjs zu hören ist, im Ablauf von spielen.mjs. Eingaben: "1" bis "3" = Taste, "0" = niemand drückt,
+ * "4" = Erzähltaste kurz („Noch einmal“), "5" = Erzähltaste lang („Was Kunibert dabeihat“).
+ */
 function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false } = {}) {
   const aus = [];
   const lauf = beginne(folge, wissenVor(stand, folge.id));
@@ -142,8 +152,11 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false 
     }
     if (k.ende) break;
     if (!k.wahl) { schritt(lauf); continue; }
-    if (spieler > 1) aus.push(ton(ERZAEHLER, werEntscheidet(werIstDran(lauf.tasten.length))));
-    aus.push(ton(ERZAEHLER, k.frage));
+    const frage = () => {
+      if (spieler > 1) aus.push(ton(ERZAEHLER, werEntscheidet(werIstDran(lauf.tasten.length))));
+      aus.push(ton(ERZAEHLER, k.frage));
+    };
+    frage();
     const maske = TASTEN.reduce((m, t, n) => (k.wahl[t] ? m | (1 << n) : m), 0);
     let ziel;
     let still = guteNacht ? 1 : 0;
@@ -153,7 +166,16 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false 
         aus.push(`W ${maske} ${TASTEN.indexOf(lauf.vorgemerkt)}`);
         eingabe = i < eingaben.length ? eingaben[i++] : "0";
       }
-      if (eingabe === "0") {
+      if (eingabe === "4") {
+        const a = nochmal(lauf);
+        if (a?.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
+        for (const t of a?.teile ?? []) aus.push(ton(t.stimme, t.text));
+        frage();
+      } else if (eingabe === "5") {
+        aus.push(ton(ERZAEHLER, DABEI_ANFANG));
+        for (const t of dabei(lauf, staffel)) aus.push(ton(ERZAEHLER, t));
+        frage();
+      } else if (eingabe === "0") {
         if (still === 0) { still = 1; aus.push(ton(ERZAEHLER, k.frage)); continue; }
         aus.push(ton(ERZAEHLER, KUNIBERT_ENTSCHEIDET));
         ziel = schritt(lauf, undefined, { ohneWahl: true });
@@ -218,7 +240,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
   for (let n = 0; n < 240; n++) {
     const tag = wuerfel(folgen.length);
     const stand = n % 3 === 0 ? leererStand() : bekannt[wuerfel(bekannt.length)];
-    const eingaben = Array.from({ length: wuerfel(40) }, () => "0112233123"[wuerfel(10)]).join("");
+    const eingaben = Array.from({ length: wuerfel(40) }, () => "011223312345"[wuerfel(12)]).join("");
     vergleiche(tag, stand, eingaben, { spieler: 1 + wuerfel(3), guteNacht: n % 8 === 7 });
   }
   assert.ok(alleWege >= 36 && laeufe >= alleWege + 240);
