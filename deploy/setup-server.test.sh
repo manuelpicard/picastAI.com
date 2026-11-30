@@ -164,7 +164,8 @@ yes "ungültige Zeilen: Zeile ohne = bleibt"    grep -qx 'nur text' "$f"
 yes "ungültige Zeilen: Meldung nennt die Anzahl" grep -qF 'Achtung: 5 Zeilen in' <<<"$ausgabe"
 eq  "ungültige Zeilen: dort stehen die Kommentare" "$(grep -n '^# Ungültig' "$f" | cut -d: -f1 | paste -sd,)" "1,2,6,8,10"
 yes "ungültige Zeilen: Meldung sagt, dass es schon im Journal stehen kann" grep -qF 'steht sie im Journal' <<<"$ausgabe"
-no  "ungültige Zeilen: kein Inhalt in der Meldung" grep -qE 'geheim|PICASTAI_DEVICE_TOKEN|ANTHROPIC|1X|export C' <<<"$ausgabe"
+# Der Pfad der Testdatei liegt in einem Zufallsordner (mktemp) und kann zufällig „1X“ oder „3000“ enthalten: weg damit.
+no  "ungültige Zeilen: kein Inhalt in der Meldung" grep -qE 'geheim|PICASTAI_DEVICE_TOKEN|ANTHROPIC|1X|export C' <<<"${ausgabe//"$tmp"/TMP}"
 eq  "ungültige Zeilen: env_get liest das Token nicht (wie systemd)" "$(env_get "$f" PICASTAI_DEVICE_TOKEN)" ""
 eq  "ungültige Zeilen: kein CR mehr mitten in einer Zeile" "$(grep -c $'\r.' "$f")" 0
 ausgabe=$(env_normalize "$f" 2>&1); rc=$?
@@ -188,7 +189,7 @@ for fall in 'PORT="3000|lf|PORT' "ANTHROPIC_API_KEY='geheim-offen|lf|ANTHROPIC_A
   yes "offen ($zeile, $ende): Datei unverändert"   cmp -s "$f" "$tmp/vor-offen.env"
   no  "offen ($zeile, $ende): bricht ab"           grep -qx weiter <<<"$meldung"
   yes "offen ($zeile, $ende): nennt die Zeile" grep -qF "Zeile $nr${name:+ ($name)}: Ein Anführungszeichen" <<<"$meldung"
-  no  "offen ($zeile, $ende): kein Wert und kein ungültiger Name in der Meldung" grep -qE 'geheim|GEHEIM|3000|1X|schluessel' <<<"$meldung"
+  no  "offen ($zeile, $ende): kein Wert und kein ungültiger Name in der Meldung" grep -qE 'geheim|GEHEIM|3000|1X|schluessel' <<<"${meldung//"$tmp"/TMP}"
   eq  "offen ($zeile, $ende): keine Zwischendatei bleibt" "$(compgen -G "$f.??????" || true)" ""
   # Ohne gültigen Namen schreibt systemd die Zeile mit den mitgelesenen Zeilen ins Journal: Hinweis aufs Tauschen.
   if [[ -z "$name" ]]; then
@@ -330,7 +331,7 @@ for art in attrappe voll mktemp; do
     yes "Schreibfehler ($art, $name): Datei unverändert" cmp -s "$f" "$tmp/vor-fehler.env"
     no  "Schreibfehler ($art, $name): bricht ab"         grep -qx weiter <<<"$meldung"
     yes "Schreibfehler ($art, $name): sagt es"           grep -qF '(sie ist unverändert)' <<<"$meldung"
-    no  "Schreibfehler ($art, $name): kein Wert in der Meldung" grep -qE 'geheim|neu-geheim' <<<"$meldung"
+    no  "Schreibfehler ($art, $name): kein Wert in der Meldung" grep -qE 'geheim|neu-geheim' <<<"${meldung//"$tmp"/TMP}"
     eq  "Schreibfehler ($art, $name): keine Zwischendatei bleibt" "$(compgen -G "$f.??????" || true)" ""
     cp "$tmp/vor-fehler.env" "$f"
   done
