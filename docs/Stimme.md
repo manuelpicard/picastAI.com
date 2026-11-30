@@ -1,6 +1,6 @@
 # Die Stimme von Kunibert: wer spricht die Folgen?
 
-**Stand:** 30.11.2026, 14:55, Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:35): „auch das mit der stimme sollten wir klären. ich überlege es selbst einzusprechen wenn die ki stimme zu kacke ist.“ Grundlage: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Lauf „Recherche“, 30.11.2026). Keine Rechtsberatung.
+**Stand:** 30.11.2026, 14:55, Nachtrag 15:45 (Wort des Betreibers: selbst einsprechen), Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:35): „auch das mit der stimme sollten wir klären. ich überlege es selbst einzusprechen wenn die ki stimme zu kacke ist.“ Grundlage: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Lauf „Recherche“, 30.11.2026). Keine Rechtsberatung.
 
 ## Entscheidung (Claude, vorläufig)
 
@@ -23,9 +23,20 @@ Ob die künstliche Stimme doch reicht, entscheidest du nach dem Hörtest von Tag
 - Ein USB-Mikrofon (rund 50 bis 100 €, Einschätzung, Lieferbarkeit nicht geprüft). Ein Headset geht zum Ausprobieren. Gekauft wird nur mit deinem Okay.
 - Das Aufnahme-Werkzeug im Repo (`npm run abenteuer:aufnehmen`, siehe [`abenteuer/README.md`](../abenteuer/README.md)): Es zeigt Satz für Satz, wer spricht und in welchem Absatz, nimmt im Browser auf, schneidet Stille ab und legt die Datei so ab, dass Karte und Abspieler sie finden. Die Aufnahmen bleiben auf deinem Rechner und kommen nie ins Repo.
 
+## Nachtrag 30.11.2026, 15:45: Hörtest und Wort des Betreibers
+
+- **Hörtest der künstlichen Stimme (Betreiber, 15:40):** „die stimme ist eigentlich ganz gut“.
+- **Wort des Betreibers (15:40):** „aber ich mach es wohl trotzdem selber“. Damit gilt: Du sprichst die freigegebenen Folgen selbst. Zum Probehören bleibt die künstliche Stimme.
+- **Mikrofon (Einschätzung von Claude, vorläufig):** Samson G-Track Pro (Amazon-Nummer B075KL6ZLC), dein Vorschlag. Es ist ein USB-Mikrofon mit eingebautem Audio-Interface und einem 6,3-mm-Eingang für Instrumente, also auch für Gitarre oder Keyboard nutzbar. Einstellungen fürs Einsprechen:
+  - Richtcharakteristik **Niere** (cardioid), nicht Kugel oder Acht: Dann hört es den Raum weniger.
+  - Schalter auf **Mono**, nicht 2-Track: Im 2-Track-Modus liegt die Stimme nur auf einem Kanal, und die Aufnahme-Seite würde sie leiser mischen.
+  - Abstand rund eine Handbreit, mit Poppschutz (Einschätzung: rund 10 bis 15 €).
+  - Ein Kondensatormikrofon hört viel: Ein ruhiger Raum mit viel Stoff ist wichtiger als das Mikrofon.
+- Preise schwanken stark, je nach Händler zwischen rund 78 und 220 € (Suchergebnisse vom 30.11.2026, nicht im Shop geprüft). Gekauft wird von dir.
+
 ## Nicht geprüft
 
-- Wie die künstliche Stimme klingt: Gehört hat sie noch niemand.
+- Ob die Aufnahmen aus dem Browser mit dem G-Track Pro gut klingen. Das zeigt der erste Test mit zehn Sätzen.
 - Ob die Aufnahmen aus dem Browser für das Gerät gut genug klingen (24 000 Hz, mono). Das zeigt ein erster Test mit ein paar Sätzen.
 - Rechtliches zur künstlichen Stimme (Recherche, Abschnitt Pocket TTS). Keine Rechtsberatung.
 
