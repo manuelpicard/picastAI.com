@@ -35,16 +35,17 @@ FIGUR = (12.0, 90.0, 126.0, 46.0)  # Standfläche der Ritterfigur oben: x, y, Br
 
 TEILE = [
     # name, art, (x, y, z), (b, t, h) bzw. (durchmesser, höhe), Bemerkung
-    ("AtomS3 Lite auf Atomic SPK Base", "quader", (14.0, 86.0, WAND), (24.0, 48.0, 27.5), "24 x 24 x 9,5 auf 24 x 48 x 18 (M5Stack)"),
+    ("AtomS3 Lite auf Atomic SPK Base", "quader", (118.0, 16.0, WAND), (24.0, 48.0, 27.5), "24 x 24 x 9,5 auf 24 x 48 x 18 (M5Stack); vorn neben dem Lautsprecher, damit sein kurzes Kabel reicht"),
     ("Tasten-Platine Adafruit 5296", "quader", (60.0, 112.0, WAND), (76.3, 21.5, 13.0), "76,3 x 21,5 x 13 (Adafruit)"),
     ("Drehgeber Adafruit 5880", "quader", (BREITE - WAND - 22.0, 66.0, 30.0), (22.0, 25.4, 25.4), "25,4 x 25,4 Platine, Achse zur rechten Wand (Tiefe geschätzt)"),
     ("Lautsprecher (liegt der SPK Base bei)", "zylinder", (100.0, WAND, 25.0), (40.0, 10.0), "Größe nicht angegeben: Platz für bis zu 40 mm"),
+    ("USB-C-Einbaubuchse mit Kabel (Adafruit 4218)", "quader", (18.0, TIEFE - WAND - 30.0, 26.0), (24.0, 30.0, 24.0), "Buchse in der Rückwand, 30 cm Kabel innen zum AtomS3"),
 ]
 
 OFFEN = [
     "Außendurchmesser und Höhe des Kragens der Leuchttasten (Annahme 33 bis 36 mm).",
     "Größe des Lautsprechers der SPK Base und ob er an die Vorderwand passt.",
-    "Lage von USB-C am AtomS3 Lite und vom Kartenschlitz der SPK Base (Öffnungen in der Rückwand sind großzügig).",
+    "Länge des Lautsprecherkabels (der AtomS3 sitzt darum vorn, gleich neben dem Lautsprecher).",
     "Länge der Achse des Drehgebers und Wandstärke dort (Knopf ist nicht dabei, druckt der Freund).",
     "Länge der Tastenkabel (Adafruit 1152) bis zur Platine.",
 ]
@@ -76,13 +77,14 @@ def huelle():
     h = aussen - innen
     for _name, (x, y) in TASTEN.items():
         h -= zylinder_z(x, y, HOEHE - WAND - 1, TASTE_LOCH, WAND + 2)
-    # Lautsprecher: Gitter aus Löchern in der Vorderwand
-    for i in range(-3, 4):
-        for k in range(-3, 4):
-            if i * i + k * k <= 10:
-                h -= zylinder_y(100 + 5 * i, -1, 25 + 5 * k, 3.0, WAND + 2)
-    # Rückwand: Öffnungen für USB-C und Speicherkarte (großzügig, bis die Lage gemessen ist)
-    h -= quader(10, TIEFE - WAND - 1, WAND + 2, 34, WAND + 2, 30)
+    # Lautsprecher: Gitter aus Löchern in der Vorderwand, rund ein Drittel der Membranfläche offen
+    for i in range(-4, 5):
+        for k in range(-4, 5):
+            if i * i + k * k <= 12:
+                h -= zylinder_y(100 + 4.5 * i, -1, 25 + 4.5 * k, 3.5, WAND + 2)
+    # Rückwand: rundes Loch für die USB-C-Einbaubuchse (Adafruit 4218: Bohrung 21,5 bis 27 mm). Die Speicherkarte
+    # erreicht man nur über den verschraubten Deckel unten: Sie ist ein Kleinteil und gehört nicht in Kinderhand.
+    h -= Manifold.cylinder(WAND + 2, 12, 12, SEG).rotate((-90, 0, 0)).translate((30, TIEFE - WAND - 1, 38))
     # Rechte Wand: Loch für die Achse des Drehgebers
     h -= Manifold.cylinder(WAND + 2, 4, 4, SEG).rotate((0, 90, 0)).translate((BREITE - WAND - 1, 66 + 12.7, 30 + 12.7))
     return h
@@ -161,7 +163,7 @@ def plan(datei, ringe=None):
     oben.text(BREITE / 2, -15, f"{BREITE:.0f} mm", ha="center")
     oben.annotate("", (-8, 0), (-8, TIEFE), arrowprops=dict(arrowstyle="<->"))
     oben.text(-16, TIEFE / 2, f"{TIEFE:.0f} mm", rotation=90, va="center")
-    oben.text(BREITE / 2, TIEFE + 6, "hinten: USB-C und Speicherkarte", ha="center", fontsize=8)
+    oben.text(BREITE / 2, TIEFE + 6, "hinten: USB-C-Buchse · Speicherkarte nur über den Deckel unten", ha="center", fontsize=8)
     oben.text(BREITE + 4, 78, "Knopf\nLautstärke", fontsize=8)
     oben.set_title("Von oben (vorn ist unten)")
     oben.set_xlim(-25, BREITE + 30); oben.set_ylim(-22, TIEFE + 14); oben.set_aspect("equal"); oben.axis("off")
