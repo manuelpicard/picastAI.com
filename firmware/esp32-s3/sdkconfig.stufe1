@@ -1,0 +1,8 @@
+# Vorgaben für das Grundgerät (Richtung C, Stufe 1) auf dem M5Stack AtomS3 Lite mit Atomic SPK Base.
+# Sie kommen zu sdkconfig.defaults dazu. Aufruf: README.md, Abschnitt „Stufe 1“.
+# Ohne WLAN und ohne Mikrofon: Der Schalter wählt die Betriebsart (main/Kconfig.projbuild, main/CMakeLists.txt).
+CONFIG_KB_STUFE_1=y
+# Der AtomS3 Lite hat keinen PSRAM. Das Grundgerät braucht auch keinen: Es gibt keine Aufnahme.
+CONFIG_SPIRAM=n
+# Ohne Netz gibt es keine Updates über Funk, also auch keinen Rückfall auf eine ältere Firmware.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n

@@ -1,7 +1,7 @@
 name: Firmware
 
-# Baut die ESP32-S3-Firmware, wenn sich etwas im Ordner firmware/ ändert, und prüft die Abenteuer-Logik,
-# wenn sich die Folgen oder ihr Format ändern (abenteuer/).
+# Baut die ESP32-S3-Firmware in beiden Betriebsarten (Live-Modus und Grundgerät), wenn sich etwas im Ordner
+# firmware/ ändert, und prüft die Abenteuer-Logik, wenn sich die Folgen oder ihr Format ändern (abenteuer/).
 on:
   push:
     branches: [main]
@@ -50,3 +50,32 @@ jobs:
           esp_idf_version: v5.5
           target: esp32s3
           path: firmware/esp32-s3
+
+  # Das Grundgerät (Richtung C, Stufe 1): dieselbe Firmware mit dem Schalter KB_STUFE_1.
+  build-stufe1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Firmware für das Grundgerät bauen (ESP-IDF, ohne WLAN und ohne Mikrofon)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32s3
+          path: firmware/esp32-s3
+          command: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" build
+      - name: Im Grundgerät steckt kein Code für Funk, Netz, Server oder Aufnahme
+        working-directory: firmware/esp32-s3
+        run: |
+          readelf -sW build/kunibert-firmware.elf | awk '$4 == "FUNC" { print $8 }' | sort -u > /tmp/funktionen.txt
+          # Erst sicherstellen, dass das die Firmware des Grundgeräts ist.
+          for name in kb_karte_spiele_tag kb_abt_naechstes esp_vfs_fat_sdspi_mount i2s_channel_write; do
+            grep -qx "$name" /tmp/funktionen.txt || { echo "In der Firmware fehlt: $name"; exit 1; }
+          done
+          # Dann: keine Funktion für WLAN, Bluetooth, Netz, Server, Verschlüsselung der Verbindung oder Aufnahme.
+          verboten='^(esp_wifi_|esp_bt_|esp_ble_|esp_bluedroid_|esp_netif_|esp_eth_|esp_http_client_|esp_tls_|mbedtls_ssl_|lwip_|wpa_|i2s_channel_read$|kb_wifi_|kb_api_|kb_audio_|kb_console_|kb_settings_)'
+          if grep -E "$verboten" /tmp/funktionen.txt; then
+            echo "Die Firmware des Grundgeräts enthält Code für Funk, Netz, Server oder Aufnahme (siehe oben)."
+            exit 1
+          fi
+          echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz, Server oder Aufnahme."

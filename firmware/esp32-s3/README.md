@@ -81,16 +81,48 @@ Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch s
 
 Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
 
-> **Stand (30.11.2026): Teil 1 und 2 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Es fehlen die Anbindung an Speicherkarte und Verstärker am Gerät und die Tasten.
+> **Stand (30.11.2026): Teil 1 bis 3 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlen die Leuchttasten und der Drehknopf.
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |
 | 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet (PR #176) |
 | 2 | `main/kb_karte.c`, nur C und die Dateifunktionen der C-Bibliothek: `STAFFEL.KB` lesen, Stand sicher schreiben und nach einem Stromausfall richtig lesen (`STAND.NEU`, dann `STAND.TXT`), nächste Folge mit Entwurfs-Sperre, WAV-Kopf prüfen, Lautstärke in 11 Stufen, ein Tonstück Block für Block an eine Senke geben, einen Tag ohne Tasten durchspielen, „zählt der Tag“ | fertig, auf dem Rechner getestet |
-| 3 | Am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, Schalter `KB_STUFE_1` in `Kconfig.projbuild`, zweiter Build in der CI | offen |
+| 3 | `main/kb_stufe1.c`, am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, eingebaute Taste. Eigene Betriebsart ohne WLAN und ohne Mikrofon (Schalter `KB_STUFE_1` in `Kconfig.projbuild`), zweiter Build in der CI | baut in der CI; auf keinem Gerät gelaufen |
 | 4 | Vier Leuchttasten und Drehknopf über I2C, Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
 
-So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`):
+### Bauen und aufspielen (Grundgerät)
+
+Das Grundgerät ist dieselbe Firmware mit dem Schalter `KB_STUFE_1` (Menü „Ritter Kunibert“). Die Datei `sdkconfig.stufe1` setzt ihn und die Vorgaben für den M5Stack AtomS3 Lite mit Atomic SPK Base. Ein eigener Ordner hält diesen Build vom Live-Modus getrennt:
+
+```bash
+cd firmware/esp32-s3
+idf.py -B build-stufe1 -D SDKCONFIG=build-stufe1/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" build
+idf.py -B build-stufe1 -p <Port> flash monitor
+```
+
+- **Ohne WLAN, ohne Bluetooth, ohne Mikrofon.** Mit dem Schalter wird der Quelltext für WLAN, Server und Aufnahme gar nicht übersetzt (`main/CMakeLists.txt`), und der Verstärker bekommt keinen Eingang. Die CI sieht in der fertigen Firmware nach, dass keine Funktion dafür darin steckt (`.github/workflows/firmware.yml`, Job `build-stufe1`). Die Firmware ist damit rund 350 KB groß statt gut 1 MB (am 29.11.2026 mit ESP-IDF v5.5 gebaut).
+- **Entwürfe spielt das Gerät nicht.** Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still. Zum Probehören durch Erwachsene gibt es eine dritte Datei: `-D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1;sdkconfig.probehoeren"`. Ein Gerät mit dieser Firmware gehört nie in Kinderhand; sie sagt das beim Start im Log.
+- Die Anschlüsse stehen im Menü „Ritter Kunibert“ → „Grundgerät (Stufe 1)“. Die Vorgaben sind die der Atomic SPK Base am AtomS3 Lite ([`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md)): Speicherkarte G7 (Takt), G8 (MISO), G6 (MOSI), keine Auswahlleitung; Verstärker G5 (Takt), G39 (Wortwahl), G38 (Daten); eingebaute Taste G41.
+
+### Was das Grundgerät mit Teil 3 tut
+
+- **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
+- **Ein Druck auf die eingebaute Taste startet den nächsten Tag.** Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Solange die Wahltasten fehlen (Teil 4), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Der Drehknopf kommt mit Teil 4.
+- **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
+- Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
+
+**Abnahme am Gerät (offen, mit Claude im Chat):**
+
+1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt.
+2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören?
+3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen.
+4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.
+5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)?
+
+### Die Logik
+
+So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`; so macht es `main/kb_stufe1.c`):
 
 1. `STAFFEL.KB` mit `kb_karte_lies_staffel` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
 2. Den Stand mit `kb_karte_lies_stand` lesen. Ist er unbekannt (`KB_KARTE_LESEN`, `KB_KARTE_GROESSE`), wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
