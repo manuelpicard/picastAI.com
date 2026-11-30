@@ -697,7 +697,7 @@ static void teste_tage(const char *wurzel)
         PRUEFE(tag.gespielt == fx.n_spur && tag.fehlten == 0);
     }
 
-    // 2. Ohne Tasten-Platine: kein Warten, Kunibert entscheidet nach einmal Nachfragen sofort.
+    // 2. Ohne Tasten-Platine: kein Warten, Kunibert entscheidet sofort selbst (Gute Nacht; mit Tasten wartet er ab).
     fx_neu(SPIELER_KEINER, "");
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, false, &tag);
     referenz(&k, 0, &nichts, "", -1, &ref);

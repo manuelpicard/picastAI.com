@@ -406,7 +406,10 @@ static bool senke_mit_tasten(void *arg, const int16_t *werte, size_t n)
     return true;
 }
 
-/** Wartet an einer Wahl auf eine Taste, höchstens warte_ms; dann „niemand drückt“. true: Jemand hat etwas bewirkt. */
+/**
+ * Wartet an einer Wahl auf eine Taste, höchstens warte_ms; dann „niemand drückt“ (erst die Nachfrage, beim zweiten Mal
+ * wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
+ */
 static bool warte_an_wahl(kb_bed_t *b)
 {
     if (!b->mit_tasten) {
