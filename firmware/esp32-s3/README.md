@@ -81,14 +81,14 @@ Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch s
 
 Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
 
-> **Stand (30.11.2026): Teil 1 bis 3 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlen die Leuchttasten und der Drehknopf.
+> **Stand (30.11.2026): Teil 1 bis 3 von 4. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`) und Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlen die Leuchttasten und die Lautstärke über die Tasten.
 
 | Teil | Inhalt | Stand |
 | --- | --- | --- |
 | 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet (PR #176) |
 | 2 | `main/kb_karte.c`, nur C und die Dateifunktionen der C-Bibliothek: `STAFFEL.KB` lesen, Stand sicher schreiben und nach einem Stromausfall richtig lesen (`STAND.NEU`, dann `STAND.TXT`), nächste Folge mit Entwurfs-Sperre, WAV-Kopf prüfen, Lautstärke in 11 Stufen, ein Tonstück Block für Block an eine Senke geben, einen Tag ohne Tasten durchspielen, „zählt der Tag“ | fertig, auf dem Rechner getestet |
 | 3 | `main/kb_stufe1.c`, am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, eingebaute Taste. Eigene Betriebsart ohne WLAN und ohne Mikrofon (Schalter `KB_STUFE_1` in `Kconfig.projbuild`), zweiter Build in der CI | baut in der CI; auf keinem Gerät gelaufen |
-| 4 | Vier Leuchttasten und Drehknopf über I2C, Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
+| 4 | Vier Leuchttasten über I2C, Lautstärke über die Tasten (Erzähltaste halten, dazu Schwert leiser, Laterne lauter; seit 30.11.2026, 16:45 statt Drehknopf), Wartezeit an einer Wahl, Ablauf im Ganzen, Abnahme am Gerät | offen; braucht die Teile aus [`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md) |
 
 ### Bauen und aufspielen (Grundgerät)
 
@@ -115,7 +115,7 @@ idf.py -B build-stufe1 -p <Port> flash monitor
 
 - **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
 - **Ein Druck auf die eingebaute Taste startet den nächsten Tag.** Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Solange die Wahltasten fehlen (Teil 4), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. Ein neuer Druck startet gleich den nächsten Tag. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
-- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`laut_begrenzt` in `main/kb_stufe1.c`). Der Drehknopf kommt mit Teil 4.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 wird das Gerät nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`). Beide Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`laut_begrenzt` in `main/kb_stufe1.c`). Die Lautstärke über die Tasten kommt mit Teil 4 (ein Drehknopf ist seit 30.11.2026 nicht mehr vorgesehen).
 - **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
 - Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
 
