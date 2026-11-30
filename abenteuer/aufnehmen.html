@@ -62,6 +62,37 @@ kbd { border: 1px solid var(--linie); border-bottom-width: 2px; border-radius: 5
 .feier { text-align: center; padding: 30px 10px; }
 .feier .gross { font: 600 2rem/1.2 var(--schrift); color: var(--gold); }
 label.schalter { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+/* Weg: Wo steht der Satz in der Geschichte? */
+.weg { text-align: left; background: #1f1a14; border: 1px solid var(--linie); border-left: 6px solid var(--gold); border-radius: 14px; padding: 10px 14px; margin: 0 auto 14px; max-width: 760px; }
+.weg.ist-zweig { border-left-color: var(--blau); }
+.weg.wechsel { animation: wechsel 1.4s ease-out; }
+@keyframes wechsel { 0% { box-shadow: 0 0 0 4px var(--blau); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+@media (prefers-reduced-motion: reduce) { .weg.wechsel { animation: none; } }
+.weg-kopf { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.marke { border-radius: 999px; padding: 2px 11px; font-weight: 700; font-size: 0.85rem; }
+.marke.haupt { background: var(--gold); color: #24190b; }
+.marke.zweig { background: var(--blau); color: #0d1620; }
+.marke.bedingt { border: 1px solid var(--gold); color: var(--gold); }
+.marke.neu { border: 1px solid var(--blau); color: var(--blau); }
+.pfad { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 0.92rem; }
+.chip { background: #120f0b; border: 1px solid var(--linie); border-radius: 10px; padding: 3px 9px; }
+.chip b { color: var(--tinte); }
+.chip.hier { border-color: var(--blau); color: var(--blau); font-weight: 700; }
+.pfeil { color: var(--leise); }
+.weg-zusatz { margin: 6px 0 0; font-size: 0.9rem; color: var(--leise); }
+.weg-zusatz.achtung { color: var(--gold); }
+.wegkarte summary { cursor: pointer; font-weight: 600; }
+.wegkarte ol { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.wegkarte li { min-width: 0; }
+.wk { width: 100%; text-align: left; display: flex; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 9px; background: transparent; border: 1px solid transparent; font-size: 0.92rem; }
+.wk:hover { border-color: var(--linie); }
+.wk.aktiv { border-color: var(--blau); background: #1d2630; }
+.wk .wie { color: var(--leise); min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk .art { font-size: 0.78rem; color: var(--leise); border: 1px solid var(--linie); border-radius: 6px; padding: 0 6px; }
+.wk .zahl { font-variant-numeric: tabular-nums; color: var(--leise); }
+.wk .zahl.voll { color: var(--gruen); }
+.wk .strich { width: 4px; align-self: stretch; border-radius: 2px; background: var(--gold); }
+.wk.zweig .strich { background: var(--blau); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -125,7 +156,17 @@ label.schalter { display: inline-flex; gap: 6px; align-items: center; cursor: po
       <div class="leise klein" id="rest"></div>
     </div>
 
+    <details class="karte wegkarte" id="wegkarte-box">
+      <summary>Wegkarte dieses Tages <span class="leise klein">· gelb: Hauptweg (alle hören das) · blau: Zweig · Klick springt hin</span></summary>
+      <ol id="wegkarte"></ol>
+    </details>
+
     <div class="karte buehne" id="buehne">
+      <div class="weg" id="weg" hidden>
+        <div class="weg-kopf" id="weg-kopf"></div>
+        <div class="pfad" id="weg-pfad"></div>
+        <div id="weg-zusatz"></div>
+      </div>
       <p class="davor" id="davor"></p>
       <div class="figur" id="figur"><span class="punkt" id="figur-punkt"></span><span><b id="figur-name"></b> <span class="leise klein" id="art"></span></span></div>
       <div class="hinweis-stimme" id="hinweis-stimme"></div>
@@ -158,6 +199,9 @@ const WOERTER_JE_SEKUNDE = 2.3; // ruhiges Vorlesen
 const zahl = (x) => x.toFixed(1).replace(".", ",");
 const el = (id) => document.getElementById(id);
 const NAMEN = { erzaehler: "Erzähler", kunibert: "Kunibert", wirtin: "Wirtin", kutscher: "Kutscher", alte_frau: "Alte Frau", koehler: "Köhler", schmied: "Schmied" };
+const TASTE = { schwert: "⚔ Schwert", schild: "🛡 Schild", laterne: "🏮 Laterne" };
+const AUSGANG = { frueh: "zu früh gedrückt", ziel: "im Takt gedrückt", weiter: "abgewartet" };
+const ART = { wahl: "Wahl", weiche: "Weiche", takt: "Takt", ende: "Ende", weiter: "" };
 const nameVon = (s) => NAMEN[s] || s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const merke = (k, v) => { try { localStorage.setItem("kunibert-studio-" + k, v); } catch (e) { /* Speicher nicht verfügbar */ } };
 const lies = (k) => { try { return localStorage.getItem("kunibert-studio-" + k); } catch (e) { return null; } };
@@ -360,6 +404,100 @@ async function umschalten() {
 }
 function anhoeren() { const e = sicht[pos]; if (e && e.da) new Audio("/ton/" + e.nr + "?" + Date.now()).play(); }
 
+// ---------- Weg ----------
+let letzterKnoten = null;
+const wegeHeute = (e) => (e && e.tag && daten.wege ? daten.wege[e.tag] : null);
+function teil(tag, klasse, text) { const x = document.createElement(tag); if (klasse) x.className = klasse; if (text !== undefined) x.textContent = text; return x; }
+/** Ein Schritt auf dem Weg in Worten: welche Taste, welche Weiche, welcher Takt. */
+function schrittText(s) {
+  if (s.art === "wahl") return (TASTE[s.taste] || s.taste) + (s.ohne ? " (auch, wenn keiner drückt)" : "") + ": " + s.sagt;
+  if (s.art === "weiche") return s.wenn ? "Kunibert weiß " + s.wenn : "Kunibert weiß nicht " + s.sonst;
+  if (s.art === "takt") return "Takt: " + (AUSGANG[s.ausgang] || s.ausgang);
+  return "weiter";
+}
+/** Woher ein Wort kommt: „mut“ (Tag 1, Bruecke: ⚔ Schwert). */
+function herkunftText(wort) {
+  const w = daten.wissen && daten.wissen[wort];
+  const her = w && w.her.length ? w.her.map((h) => "Tag " + h.tag + ", " + h.knoten + (h.taste ? ": " + (TASTE[h.taste] || h.taste) : "")).join(" oder ") : "unbekannt";
+  return "„" + wort + "“ (" + her + ")";
+}
+/** Die entscheidenden Schritte seit dem letzten Punkt, an dem alle Wege zusammenlaufen. */
+function zweigSchritte(w, k) {
+  const pfad = k.pfad || [];
+  let ab = 0;
+  pfad.forEach((s, i) => { if (w.knoten[s.knoten] && w.knoten[s.knoten].alle) ab = i; });
+  return pfad.slice(ab).filter((s) => s.art !== "weiter");
+}
+function zeigeWeg(e) {
+  const w = wegeHeute(e);
+  const k = w && e.knoten ? w.knoten[e.knoten] : null;
+  el("weg").hidden = !k;
+  if (!k) { letzterKnoten = null; return; }
+  const neu = letzterKnoten !== null && letzterKnoten !== e.knoten;
+  letzterKnoten = e.knoten;
+  const box = el("weg");
+  box.classList.toggle("ist-zweig", !k.alle);
+  box.classList.remove("wechsel"); if (neu) { void box.offsetWidth; box.classList.add("wechsel"); }
+  const kopf = [teil("span", "marke " + (k.alle ? "haupt" : "zweig"), k.alle ? "Hauptweg · alle hören das" : "Zweig · nur auf diesem Weg")];
+  kopf.push(teil("span", "", "Abschnitt „" + k.name + "“" + (k.art === "ende" ? " · letzter Abschnitt des Tages" : ART[k.art] ? " · endet mit " + ART[k.art] : "")));
+  if (e.wenn) kopf.push(teil("span", "marke bedingt", "nur wenn Kunibert " + e.wenn + " weiß"));
+  if (neu) kopf.push(teil("span", "marke neu", "neuer Abschnitt"));
+  el("weg-kopf").replaceChildren(...kopf);
+  // Pfad: wie man hierher kommt
+  const pfad = [];
+  if (!k.alle) {
+    const schritte = zweigSchritte(w, k);
+    schritte.forEach((s, i) => {
+      if (i) pfad.push(teil("span", "pfeil", "→"));
+      const c = teil("span", "chip"); c.append(teil("b", "", w.knoten[s.knoten].name + ": "), document.createTextNode(schrittText(s))); pfad.push(c);
+    });
+    pfad.push(teil("span", "pfeil", "→"), teil("span", "chip hier", "hier"));
+  }
+  el("weg-pfad").replaceChildren(...pfad);
+  // Zusätze: was man zur Lage wissen sollte
+  const zusatz = [];
+  const andere = k.eingaenge.filter((g) => !(k.pfad && k.pfad.length && g.von === k.pfad[k.pfad.length - 1].knoten && schrittText(g) === schrittText(k.pfad[k.pfad.length - 1])));
+  if (k.alle && k.eingaenge.length > 1) zusatz.push(teil("p", "weg-zusatz", "Hier kommen " + k.eingaenge.length + " Wege wieder zusammen. Der Satz muss nach jedem davon passen."));
+  else if (!k.alle && andere.length) zusatz.push(teil("p", "weg-zusatz", "Auch erreichbar über: " + andere.map((g) => w.knoten[g.von].name + ": " + schrittText(g)).join(" · ")));
+  if (e.woerter && e.woerter.length) zusatz.push(teil("p", "weg-zusatz achtung", "Diesen Absatz hört nur, wer vorher erlebt hat: " + e.woerter.map(herkunftText).join(", ")));
+  if (e.art === "Ansage einer Taste" && e.ziel && w.knoten[e.ziel]) zusatz.push(teil("p", "weg-zusatz", "Diese Ansage führt in den Abschnitt „" + w.knoten[e.ziel].name + "“."));
+  if (e.orte && e.orte.length > 1) zusatz.push(teil("p", "weg-zusatz", "Derselbe Wortlaut kommt an " + e.orte.length + " Stellen vor (" + e.orte.map((o) => w.knoten[o] ? w.knoten[o].name : o).join(", ") + "). Eine Aufnahme gilt für alle."));
+  el("weg-zusatz").replaceChildren(...zusatz);
+}
+/** Alle Abschnitte des Tages, eingerückt nach Zweigen, mit Fortschritt. */
+function zeigeWegkarte() {
+  const tag = Number(el("tag").value);
+  const w = daten.wege && daten.wege[tag];
+  el("wegkarte-box").hidden = !w;
+  if (!w) return;
+  const aktiv = sicht[pos] && sicht[pos].knoten;
+  el("wegkarte").replaceChildren(...Object.entries(w.knoten).map(([id, k]) => {
+    const saetze = daten.liste.filter((e) => e.tag === tag && e.knoten === id);
+    const da = saetze.filter((e) => e.da).length;
+    const tiefe = k.alle ? 0 : zweigSchritte(w, k).length;
+    const letzter = !k.alle && k.pfad && k.pfad.length ? k.pfad.filter((s) => s.art !== "weiter").at(-1) : null;
+    const b = teil("button", "wk" + (k.alle ? "" : " zweig") + (id === aktiv ? " aktiv" : ""));
+    b.style.marginLeft = (tiefe * 22) + "px"; b.style.width = "calc(100% - " + (tiefe * 22) + "px)";
+    b.append(teil("span", "strich"), teil("b", "", k.name));
+    b.append(teil("span", "wie", k.alle ? (k.eingaenge.length > 1 ? "alle Wege laufen hier zusammen" : "") : letzter ? schrittText(letzter) : ""));
+    if (ART[k.art]) b.append(teil("span", "art", ART[k.art]));
+    b.append(teil("span", "zahl" + (saetze.length && da === saetze.length ? " voll" : ""), saetze.length ? da + "/" + saetze.length : "–"));
+    b.title = saetze.length ? "Zum ersten Satz dieses Abschnitts springen" : "Alle Sätze dieses Abschnitts kommen schon woanders vor";
+    b.disabled = !saetze.length;
+    b.addEventListener("click", () => springeZu(id));
+    const li = document.createElement("li"); li.append(b); return li;
+  }));
+}
+function springeZu(knoten) {
+  if (aufnahme) return;
+  const tag = Number(el("tag").value);
+  const alle = daten.liste.filter((e) => e.tag === tag && e.knoten === knoten);
+  const ziel = alle.find((e) => !e.da) || alle[0];
+  if (!ziel) return;
+  zeigeSicht(ziel.nr);
+  el("buehne").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 // ---------- Ansicht ----------
 async function lade() {
   daten = await (await fetch("/liste")).json();
@@ -389,15 +527,17 @@ function zeige() {
   const e = sicht[pos];
   el("buehne").hidden = !e; el("feier").hidden = !!e;
   if (!e) {
+    zeigeWegkarte();
     const tag = Number(el("tag").value);
     el("feier-text").textContent = (tag === 0 ? "Die festen Sätze sind" : "Tag " + tag + " ist") + " ganz eingesprochen. Anhören mit: node abenteuer/spielen.mjs --tag " + (tag || 1) + " --ton --eigene-stimme";
     const naechster = [...el("tag").options].find((o) => Number(o.value) !== tag && daten.liste.some((x) => x.tag === Number(o.value) && !x.da));
     el("naechster-tag").hidden = !naechster; if (naechster) el("naechster-tag").dataset.tag = naechster.value;
     return;
   }
-  const vor = daten.liste[e.nr - 1], nach = daten.liste[e.nr + 1];
-  el("davor").textContent = vor && vor.tag === e.tag ? "… " + vor.text : "";
-  el("danach").textContent = nach && nach.tag === e.tag ? nach.text + " …" : "";
+  // Davor und danach: was das Kind an dieser Stelle der Geschichte hört, nicht der Nachbar in der Liste.
+  el("davor").textContent = e.davor ? (e.davor.startsWith("(") ? e.davor : "… " + e.davor) : "";
+  el("danach").textContent = e.danach ? (e.danach.startsWith("(") ? e.danach : e.danach + " …") : "";
+  zeigeWeg(e);
   el("figur").className = "figur" + (e.stimme === "erzaehler" ? " erzaehler" : "");
   el("figur-punkt").textContent = nameVon(e.stimme)[0];
   el("figur-name").textContent = nameVon(e.stimme);
@@ -405,6 +545,7 @@ function zeige() {
   el("hinweis-stimme").textContent = stimmHinweis(e.stimme, daten.figuren, daten.stimmen || {});
   el("satz").textContent = e.text;
   el("urteil").replaceChildren();
+  zeigeWegkarte();
   if (e.da) el("status").textContent = "Schon aufgenommen. A: anhören, R: noch einmal.";
   else if (seitPause >= 25) { el("status").textContent = "Zeit für eine kurze Pause und einen Schluck Wasser."; seitPause = 0; }
   else el("status").textContent = "Leertaste: aufnehmen";
@@ -426,9 +567,11 @@ el("anhoeren").addEventListener("click", anhoeren);
 el("nochmal").addEventListener("click", umschalten);
 el("weiter").addEventListener("click", weiter);
 el("zurueck").addEventListener("click", zurueck);
-el("tag").addEventListener("change", () => zeigeSicht());
+el("tag").addEventListener("change", () => { letzterKnoten = null; zeigeSicht(); });
+el("wegkarte-box").open = lies("wegkarte") === "1";
+el("wegkarte-box").addEventListener("toggle", () => merke("wegkarte", el("wegkarte-box").open ? "1" : "0"));
 el("fehlend").addEventListener("change", () => zeigeSicht(sicht[pos] && sicht[pos].nr));
-el("naechster-tag").addEventListener("click", () => { el("tag").value = el("naechster-tag").dataset.tag; zeigeSicht(); });
+el("naechster-tag").addEventListener("click", () => { letzterKnoten = null; el("tag").value = el("naechster-tag").dataset.tag; zeigeSicht(); });
 document.addEventListener("keydown", (ev) => {
   if (el("studio").hidden || ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
   if (ev.code === "Space") { ev.preventDefault(); umschalten(); }
