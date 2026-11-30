@@ -23,6 +23,7 @@
     "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
     "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf."
   },
+  "mitnehmen": ["pferd", "wiedergut", "bezahlt"],
   "dabei": [
     { "wenn": "flasche", "text": "Das grüne Fläschchen der alten Frau, eiskalt." },
     { "wenn": "kreide", "text": "Ein Stück Kreide." },

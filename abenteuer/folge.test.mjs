@@ -357,3 +357,9 @@ test("Was Kunibert dabeihat: nur Dinge, deren Wort er hat, und nur solche, die e
   assert.match(fehler, /dabei 2: wenn fehlt/);
   assert.match(fehler, /dabei 3: keine wörtliche Rede/);
 });
+
+test("staffel.mitnehmen: höchstens drei Wörter", () => {
+  const echt = ladeStaffel();
+  const zuViele = { ...echt, mitnehmen: ["pferd", "mut", "wiedergut", "bezahlt"] };
+  assert.match(pruefeStaffel(zuViele, alleFolgen().map(ladeFolge)).join("\n"), /mitnehmen: höchstens 3/);
+});
