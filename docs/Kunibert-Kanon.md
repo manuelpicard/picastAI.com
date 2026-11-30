@@ -54,7 +54,7 @@ Der Drache lebt in einer Höhle am Berg. In der Ursprungsgeschichte setzt er Kla
 
 Kindgerecht bleibt es trotzdem: Seine Bosheit zeigt sich in Feuer, Brüllen, Schatten, angesengten Dingen und darin, dass alle sich verstecken. Niemand wird sichtbar verletzt, niemand stirbt, kein Kind ist in Gefahr, und kein Teil endet mit einem Schreckmoment. In der Ursprungsgeschichte überlistet Kunibert ihn durch Beobachtung und eine veränderte Taktik; der Drache zieht sich in die Höhle zurück.
 
-**Offen:** Name, Sprache, Herkunft, Beweggründe und ob der Drache in jeder Folge derselbe ist, sind nicht festgelegt. Seine Welt darf geheimnisvoll bleiben.
+**Offen:** Name, Sprache, Herkunft, Beweggründe und ob der Drache in jeder Folge derselbe ist, sind nicht festgelegt. Seine Welt darf geheimnisvoll bleiben. Für die Abenteuer-Staffeln gibt es seit 30.11.2026 einen Entwurf (vorläufig): Ein glühender Stein aus den Feuerbergen hinter den Bergen hat den Drachen ins Tal gelockt; am Ende von Staffel 4 lockt Kunibert ihn mit dem Stein dorthin, wo er in der Glut bleibt. Der Drache bleibt dabei böse und wird nicht gerettet ([`Kunibert-Bogen.md`](Kunibert-Bogen.md)).
 
 ### Nebenfiguren
 
