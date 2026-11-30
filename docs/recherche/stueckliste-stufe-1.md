@@ -1,12 +1,13 @@
 # Stückliste für Stufe 1 (Grundgerät ohne Mikrofon): erste Sichtung
 
-**Stand:** 29.11.2026, gegen 12:40, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. Das ist Teil 1: Händlerseiten von BerryBase, heute gelesen. Datenblätter der Hersteller sind **nicht** gelesen. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
+**Stand:** 29.11.2026, 19:25, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:25).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
 
 ## Ergebnis
 
 - **Der Raspberry Pi 5 wird für Stufe 1 nicht gebraucht.** Er war der Prototyp für das Gerät mit Mikrofon (Live-Modus, ruht).
-- **Jetzt ist gar keine Hardware nötig.** Der nächste Schritt ist der Ton am Rechner (Punkt N1129-1150-a): Die Folgen laufen dort mit den Tasten 1, 2 und 3.
-- **Das erste Gerät** wäre ein kleiner Aufbau zum Zusammenstecken für rund 35 bis 50 Euro (Schätzung, siehe unten). Gekauft wird, wenn drei Dinge erfüllt sind: Der Ton läuft am Rechner, die Datenblätter sind gelesen (vor allem: wie drei Tasten angeschlossen werden), und die Lieferbarkeit ist am Tag des Kaufs neu geprüft.
+- **Das erste Gerät** ist ein Aufbau zum Zusammenstecken in einer gedruckten Ritterfigur: AtomS3 Lite auf Atomic SPK Base, vier Leuchttasten über eine Tasten-Platine, ein Drehknopf. Niemand muss löten.
+- **Die Teile dürfen bestellt werden** (Claude im Chat, 29.11.2026, 15:15, vorläufig): Der Freund des Betreibers braucht sie in der Hand, bevor er die Figur zeichnet. Das weicht von der Regel von 12:40 ab (erst kaufen, wenn der Ton am Rechner läuft). Wann bestellt wird, entscheidet der Betreiber.
+- **Ein Laden, zwei vollständige Sätze** (Claude im Chat, 29.11.2026, 19:00, vorläufig): alles bei DigiKey, 90,98 € ohne Mehrwertsteuer. Einzelheiten im Abschnitt „Einkaufsliste für die Ritterfigur“.
 
 ## Variante A: zusammenstecken, ohne Löten (Empfehlung für das erste Gerät)
 
@@ -46,12 +47,12 @@ Wort des Betreibers (29.11.2026, 14:56): Ein Freund druckt die Ritterfigur mit d
 | M5Stack AtomS3 Lite (C124), zwei Stück | der Rechner; der zweite ist Ersatz |
 | M5Stack Atomic SPK Base (A098) | Verstärker, Steckplatz für die Speicherkarte, kleiner Lautsprecher liegt bei |
 | Adafruit 5296 (LED Arcade Button 1x4, STEMMA QT) | Platine für vier Leuchttasten, spricht über zwei Leitungen (I2C) |
-| vier Arcade-Tasten 30 mm mit LED (Adafruit 3491, 3489, 3490, 3488) | Erzähltaste weiß, Schwert rot, Schild blau, Laterne gelb |
+| vier Arcade-Tasten 30 mm mit LED (Adafruit 3491, 3489, 3487, 3488) | Erzähltaste weiß, Schwert rot, Schild grün, Laterne gelb (bis 19:00: Schild blau mit Adafruit 3490; die blaue Taste war bei DigiKey nicht lieferbar) |
 | Adafruit 5880 (Drehgeber, STEMMA QT) | Lautstärke |
 | Kabel Adafruit 4528, 4210 und 1152 | Grove auf STEMMA QT, STEMMA QT, Tastenkabel |
 | microSD-Karte, höchstens 32 GB | die Folgen als Tondateien |
 
-Summe rund 80 € aus zwei Läden (Schätzung aus dem Projektdokument). Kein Akku in der ersten Figur: Strom über USB-C.
+Summe am 29.11.2026, 15:15: rund 80 € aus zwei Läden (Schätzung aus dem Projektdokument). Das ist überholt, siehe „Einkaufsliste für die Ritterfigur“. Kein Akku in der ersten Figur: Strom über USB-C.
 
 Am 29.11.2026 gegen 15:20 in dieser Runde selbst geöffnet:
 
@@ -60,6 +61,39 @@ Am 29.11.2026 gegen 15:20 in dieser Runde selbst geöffnet:
 - **Verworfen:** drei M5Stack Unit Key (4,90 €) an einem M5Stack PbHUB (9,50 €), beides bei BerryBase lieferbar. Es wäre ein Laden weniger, aber die Tasten sind klein und klicken laut, und ob der PbHUB das Licht der Unit Key schaltet, steht in keiner Quelle. Für eine Figur sind die großen Leuchttasten besser.
 
 Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/esp32-s3/README.md), Abschnitt „Stufe 1“ (Teil 1 von 3 fertig).
+
+## Einkaufsliste für die Ritterfigur (Nachtrag 29.11.2026, 19:25)
+
+**Woher die Zahlen kommen:** Claude hat sie am 29.11.2026 zwischen 18:55 und 19:06 im Browser des Betreibers auf digikey.de gelesen (Warenkorb und Artikelseiten) und im Projektdokument `claude/stand-2026-11-29-hardware-prototyp-figur.md`, Nachtrag 19:05, festgehalten. In der Sitzung, die diesen Abschnitt schreibt, sind die Seiten **nicht** neu geöffnet worden. Vor einem Kauf wird alles neu geprüft.
+
+Entscheidungen von Claude im Chat (29.11.2026, 19:00, vorläufig):
+
+- **Alles in einer Bestellung bei DigiKey.** DigiKey hat auch den AtomS3 Lite und die Atomic SPK Base. Ein zweiter Laden ist nicht nötig.
+- **Zwei vollständige Sätze.** DigiKey liefert nach Deutschland ab 75 € kostenlos, darunter kostet der Versand 25 € ([Lieferzeit und Kosten](https://www.digikey.de/de/help-support/delivery-information/delivery-time-and-cost)). Ein Satz kostet 45,49 € und läge darunter. Zwei Sätze kosten 90,98 €, also rund 20 € mehr als ein Satz mit Versand. Dafür gibt es einen Satz zum Messen für die Figur, einen zum Aufspielen der Firmware und für jedes Teil Ersatz.
+- **Der Schild ist grün statt blau.** Die blaue Taste (Adafruit 3490) zeigte „Auf Lager: 0“. Belegung: 1 Erzähltaste weiß, 2 Schwert rot, 3 Schild grün, 4 Laterne gelb. Die Firmware richtet sich nach der Nummer, nicht nach der Farbe.
+
+| DigiKey-Nummer | Teil | Wofür | Menge | Preis je Stück ohne MwSt. | Bestand laut Seite |
+| --- | --- | --- | --- | --- | --- |
+| 1528-5296-ND | Adafruit 5296, LED Arcade Button 1x4 (STEMMA QT) | Platine für vier Leuchttasten, spricht über I2C | 2 | 8,83 € | 33 Stück (knapp) |
+| 1528-4528-ND | Adafruit 4528, Kabel Grove auf STEMMA QT | verbindet Tasten-Platine und AtomS3 Lite | 2 | 1,73 € | 391 Stück (britische Seite) |
+| 1528-5880-ND | Adafruit 5880, Drehgeber (STEMMA QT) | Lautstärke | 2 | 7,06 € | 1.654 Stück |
+| 1528-4210-ND | Adafruit 4210, STEMMA-QT-Kabel 100 mm | verbindet Drehknopf und Tasten-Platine | 2 | 0,84 € | 2.570 Stück (nur Suchtreffer) |
+| 1528-2208-ND | Adafruit 1152, Kabelpaare, 10er-Pack | von den Tasten zur Platine; 8 von 10 werden gebraucht | 2 | 4,39 € | 823 Stück |
+| 1528-2318-ND | Adafruit 3491, Leuchttaste 30 mm, klar (weiß) | Erzähltaste | 2 | 2,22 € | offen (im Warenkorb als lieferbar gezeigt) |
+| 1528-2316-ND | Adafruit 3489, Leuchttaste 30 mm, rot | Schwert | 2 | 2,22 € | 292 Stück |
+| 1528-2321-ND | Adafruit 3487, Leuchttaste 30 mm, grün | Schild | 2 | 2,22 € | 65 Stück |
+| 1528-2420-ND | Adafruit 3488, Leuchttaste 30 mm, gelb | Laterne | 2 | 2,22 € | 9 Stück (knapp) |
+| 2221-C124-ND | M5Stack AtomS3 Lite | der Rechner | 2 | 7,10 € | 1.315 Stück |
+| 2221-A098-ND | M5Stack Atomic SPK Base, mit Lautsprecher 1 W | Verstärker und Steckplatz für die Speicherkarte | 2 | 6,66 € | 27 Stück |
+| | **Summe für zwei Sätze** | | | **90,98 €** | |
+
+Mit 19 % Mehrwertsteuer sind das rund 108 € (gerechnet, nicht von der Seite).
+
+Nicht in der Bestellung: je Satz eine microSD-Karte mit höchstens 32 GB und ein USB-C-Kabel mit Datenleitung. Beides ist oft vorhanden. Bei BerryBase kostete eine SanDisk Ultra microSDHC 32 GB am 29.11.2026 gegen 19:07 17,90 € und der Versand 4,95 € (im Browser des Betreibers gelesen, hier nicht neu geöffnet).
+
+Verworfen (29.11.2026, 19:25, Claude im Chat, vorläufig): ein Satz mit Ersatz nur für die wichtigsten Teile (77,26 €) und dazu die blaue Taste von BerryBase. Das spart rund 14 € ohne Mehrwertsteuer, braucht für die blaue Taste aber einen zweiten Laden, und BerryBase nennt für sie ein anderes Einbaumaß (28 mm, Adafruit rund 30 mm). Zwei gleiche Sätze sind einfacher.
+
+Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Anschluss auf 5 Volt, der ESP32-S3 arbeitet mit 3,3 Volt. Adafruit nennt den Betrieb von STEMMA-QT-Teilen an Grove-Anschlüssen mit 5 Volt selbst als Zweck des Kabels 4528 ([Adafruit 4528](https://www.adafruit.com/product/4528)). Einschätzung: geringes Risiko für den Prototyp; für ein Seriengerät wird es anders gelöst. Auch darum gibt es zwei AtomS3 Lite.
 
 ## Einschätzung
 
@@ -78,7 +112,9 @@ Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/
 
 ## Nicht geprüft
 
-- Datenblätter und Anschlussbelegung von AtomS3 Lite und Atomic SPK Base; ob und wie drei Tasten ohne Löten gehen.
+- Ob der Aufbau läuft: Kein Teil lag vor. Gelesen sind die Herstellerseiten zur Anschlussbelegung (siehe oben), nicht die ganzen Datenblätter.
+- Die Einkaufsliste von 19:25 in dieser Sitzung: Preise und Bestände stammen aus dem Projektdokument. Versand und Mehrwertsteuer an der Kasse von DigiKey. Ob die 75 € mit oder ohne Mehrwertsteuer zählen (90,98 € liegen in beiden Fällen darüber).
+- Lochmaß und Einbautiefe der Tasten, Maße des kleinen Lautsprechers. Das Protokoll der Tasten-Platine (5296) und des Drehgebers (5880) am Gerät.
 - Andere Händler, Versandkosten, Lieferung an die Adresse des Betreibers.
 - Lautstärke und Klang des kleinen Lautsprechers (1 W); ob er für eine Gruppe reicht.
 - Akku: Für den ersten Aufbau reicht Strom über USB. Für ein Gerät in Kinderhand gelten eigene Regeln (Punkt N1123-1153-c).
@@ -86,5 +122,6 @@ Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/
 
 ## Nächste Schritte
 
-- **Claude:** Teil 2 (Datenblätter, Tasten, zweiter Händler), danach die Firmware-Anpassung für Variante A.
-- **Betreiber:** nichts kaufen, bis Claude im Chat „jetzt“ sagt und die Liste mit frischer Lieferbarkeit nennt.
+- **Betreiber, wann er will:** im Chat „DigiKey-Warenkorb“ schreiben. Claude prüft dann die Lieferbarkeit neu und legt den Warenkorb an. Adresse und Zahlung gibt der Betreiber selbst ein. Bestellt wird nur nach seiner Bestätigung im Chat.
+- **Claude (Lauf „Recherche“):** Rest von N1129-1150-d: Einbaumaße der Tasten, microSD-Karte, die 5 Volt an den Datenleitungen.
+- **Claude:** Firmware Teil 2 und 3 für genau diese Teile (N1129-1150-e).
