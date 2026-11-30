@@ -50,7 +50,7 @@ Das Ergebnis liegt in `abenteuer/karte/` (nie im Repo). Den Ordner `KUNIBERT` da
 | `KUNIBERT/STAFFEL.KB` | alle Folgen in einer kleinen Datei, die die Firmware ohne JSON liest: Knoten, Wahlen, Weichen, Bedingungen. Kein Text, nur Nummern von Tonstücken |
 | `KUNIBERT/T/00000.WAV` … | je gesprochenem Stück eine Tondatei (mono, 16 Bit, 24 000 Hz), auch Fragen, Ansagen der Tasten und die festen Sätze |
 | `KUNIBERT/K/00000.WAV` … | die Klänge aus `staffel.klaenge`, in ihrer Reihenfolge; fehlt eine Datei, bleibt die Stelle still |
-| `KUNIBERT/STAND.TXT` | schreibt das Gerät selbst: je gespieltem Tag eine Zeile `<Folge>: wort wort`. Nur die Geschichte, nichts über das Kind |
+| `KUNIBERT/STAND.TXT` | schreibt das Gerät selbst: je gespieltem Tag eine Zeile `<Folge>: wort wort`, am Ende die Zeile `#ENDE`. Nur die Geschichte, nichts über das Kind. Löschen heißt: von vorn beginnen |
 
 `abenteuer/karte/inhalt.json` bleibt am Rechner: welche Nummer welcher Satz ist und wozu noch Ton fehlt.
 
