@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunibert einsprechen</title>
+<style>
+/* Aufnahme-Seite (abenteuer/aufnehmen.mjs). Läuft nur auf diesem Rechner; nichts verlässt ihn. */
+:root { --grund: #f3f1ec; --blatt: #fff; --tinte: #1f2328; --leise: #5f6670; --linie: #d9d4ca; --rot: #b3261e; --gruen: #2e6b45; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font: 17px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.3rem; margin: 0 0 4px; }
+.leise { color: var(--leise); font-size: 0.92rem; }
+.zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+select, button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); cursor: pointer; }
+button.gross { padding: 14px 22px; font-size: 1.05rem; font-weight: 600; }
+button.auf { background: var(--rot); color: #fff; border-color: var(--rot); }
+button:disabled { opacity: 0.45; cursor: default; }
+.karte { background: var(--blatt); border: 1px solid var(--linie); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+.wer { font-weight: 700; }
+.satz { font-size: 1.5rem; line-height: 1.35; margin: 10px 0 14px; }
+.absatz { color: var(--leise); }
+.absatz mark { background: #fbe7a1; color: var(--tinte); padding: 0 2px; border-radius: 3px; }
+.da { color: var(--gruen); font-weight: 600; }
+#pegel { height: 10px; background: var(--linie); border-radius: 5px; overflow: hidden; }
+#pegel div { height: 100%; width: 0; background: var(--gruen); transition: width 60ms; }
+kbd { border: 1px solid var(--linie); border-radius: 4px; padding: 0 5px; font-size: 0.85rem; background: var(--blatt); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kunibert einsprechen</h1>
+  <p class="leise">Satz für Satz. Leise Umgebung, Mund eine Handbreit vom Mikrofon. Stille am Anfang und Ende schneidet die Seite ab. Die Aufnahmen bleiben auf diesem Rechner.</p>
+  <div class="zeile">
+    <label>Tag <select id="tag"></select></label>
+    <label><input type="checkbox" id="fehlend" checked> nur, was noch fehlt</label>
+    <span id="stand" class="leise"></span>
+  </div>
+  <section class="karte" id="karte" hidden>
+    <div><span class="wer" id="wer"></span> <span class="leise" id="art"></span> <span id="schon" class="da"></span></div>
+    <p class="leise" id="figur"></p>
+    <p class="satz" id="satz"></p>
+    <p class="absatz" id="absatz"></p>
+    <div id="pegel"><div></div></div>
+    <div class="zeile">
+      <button class="gross auf" id="aufnehmen">Aufnehmen</button>
+      <button class="gross" id="anhoeren" disabled>Anhören</button>
+      <button id="zurueck">Zurück</button>
+      <button id="weiter">Weiter</button>
+    </div>
+    <p class="leise" id="meldung"></p>
+  </section>
+  <p id="fertig" hidden>Alles aufgenommen, was hier gezeigt wird. 🎉</p>
+  <p class="leise"><kbd>Leertaste</kbd> Aufnahme an und aus · <kbd>A</kbd> anhören · <kbd>→</kbd> weiter · <kbd>←</kbd> zurück</p>
+</main>
+<script>
+"use strict";
+const ZIEL_RATE = 24000;
+const el = (id) => document.getElementById(id);
+let daten = { liste: [], figuren: {} };
+let sicht = [];
+let pos = 0;
+let aufnahme = null; // { ctx, quelle, knoten, stuecke, rate, strom }
+
+async function lade() {
+  daten = await (await fetch("/liste")).json();
+  const tage = [...new Set(daten.liste.map((e) => e.tag))].sort((a, b) => (a || 99) - (b || 99)); // feste Sätze zuletzt
+  el("tag").replaceChildren(...tage.map((t) => new Option(t === 0 ? "feste Sätze" : "Tag " + t, String(t))));
+  zeigeSicht();
+}
+function zeigeSicht(behalte) {
+  const tag = Number(el("tag").value);
+  const alt = sicht[pos] && sicht[pos].nr;
+  sicht = daten.liste.filter((e) => e.tag === tag && (!el("fehlend").checked || !e.da || e.nr === behalte));
+  pos = Math.max(0, sicht.findIndex((e) => e.nr === (behalte ?? alt)));
+  const tagListe = daten.liste.filter((e) => e.tag === tag);
+  el("stand").textContent = tagListe.filter((e) => e.da).length + " von " + tagListe.length + " aufgenommen";
+  zeige();
+}
+function zeige() {
+  const e = sicht[pos];
+  el("karte").hidden = !e; el("fertig").hidden = !!e;
+  if (!e) return;
+  el("wer").textContent = e.stimme === "erzaehler" ? "Erzähler" : e.stimme.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  el("figur").textContent = e.stimme === "erzaehler" ? "" : (daten.figuren[e.stimme] || "");
+  el("art").textContent = "· " + e.art + " · " + (pos + 1) + "/" + sicht.length;
+  el("schon").textContent = e.da ? "✓ aufgenommen" : "";
+  el("satz").textContent = e.text;
+  const i = e.absatz.indexOf(e.text);
+  el("absatz").replaceChildren();
+  if (i >= 0 && e.absatz !== e.text) {
+    const m = document.createElement("mark"); m.textContent = e.text;
+    el("absatz").append(e.absatz.slice(0, i), m, e.absatz.slice(i + e.text.length));
+  }
+  el("anhoeren").disabled = !e.da;
+  el("meldung").textContent = "";
+}
+
+async function starte() {
+  const strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  const ctx = new AudioContext();
+  const quelle = ctx.createMediaStreamSource(strom);
+  const knoten = ctx.createScriptProcessor(4096, 1, 1);
+  const stuecke = [];
+  knoten.onaudioprocess = (ev) => {
+    const d = ev.inputBuffer.getChannelData(0);
+    stuecke.push(new Float32Array(d));
+    let spitze = 0; for (const x of d) spitze = Math.max(spitze, Math.abs(x));
+    el("pegel").firstElementChild.style.width = Math.min(100, spitze * 140) + "%";
+  };
+  quelle.connect(knoten); knoten.connect(ctx.destination);
+  aufnahme = { ctx, quelle, knoten, stuecke, rate: ctx.sampleRate, strom };
+  el("aufnehmen").textContent = "Stopp"; el("meldung").textContent = "Aufnahme läuft …";
+}
+async function stoppe() {
+  const a = aufnahme; aufnahme = null;
+  a.knoten.disconnect(); a.quelle.disconnect(); a.strom.getTracks().forEach((t) => t.stop()); await a.ctx.close();
+  el("aufnehmen").textContent = "Aufnehmen"; el("pegel").firstElementChild.style.width = "0";
+  const roh = verbinde(a.stuecke);
+  const ton = schneide(roh, a.rate);
+  if (!ton) { el("meldung").textContent = "Nichts zu hören. Ist das Mikrofon an?"; return; }
+  const wav = alsWav(normiere(await umrechnen(ton, a.rate)));
+  const e = sicht[pos];
+  const r = await fetch("/ton/" + e.nr, { method: "POST", body: wav });
+  if (!r.ok) { el("meldung").textContent = "Nicht gespeichert: " + await r.text(); return; }
+  e.da = true;
+  daten.liste[e.nr].da = true;
+  zeigeSicht(e.nr);
+  el("meldung").textContent = "Gespeichert (" + (ton.length / a.rate).toFixed(1) + " s). Anhören mit A, weiter mit →.";
+}
+function verbinde(stuecke) {
+  const n = stuecke.reduce((s, x) => s + x.length, 0);
+  const aus = new Float32Array(n); let o = 0;
+  for (const s of stuecke) { aus.set(s, o); o += s.length; }
+  return aus;
+}
+/** Stille vorn und hinten ab, mit 0,15 s Luft. null, wenn nichts zu hören ist. */
+function schneide(x, rate) {
+  let spitze = 0; for (const v of x) spitze = Math.max(spitze, Math.abs(v));
+  if (spitze < 0.02) return null;
+  const schwelle = Math.max(0.01, spitze * 0.06);
+  let a = 0; while (a < x.length && Math.abs(x[a]) < schwelle) a++;
+  let b = x.length - 1; while (b > a && Math.abs(x[b]) < schwelle) b--;
+  const luft = Math.round(rate * 0.15);
+  return x.slice(Math.max(0, a - luft), Math.min(x.length, b + luft));
+}
+async function umrechnen(x, rate) {
+  const laenge = Math.ceil(x.length * ZIEL_RATE / rate);
+  const off = new OfflineAudioContext(1, laenge, ZIEL_RATE);
+  const puffer = off.createBuffer(1, x.length, rate);
+  puffer.copyToChannel(x, 0);
+  const q = off.createBufferSource(); q.buffer = puffer; q.connect(off.destination); q.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+/** Spitze auf rund -2 dB, kurzes Ein- und Ausblenden gegen Knacken. */
+function normiere(x) {
+  let spitze = 0; for (const v of x) spitze = Math.max(spitze, Math.abs(v));
+  const f = spitze > 0 ? 0.8 / spitze : 1;
+  const blende = Math.min(240, Math.floor(x.length / 4));
+  const y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) {
+    const rand = Math.min(1, i / blende, (x.length - 1 - i) / blende);
+    y[i] = x[i] * f * rand;
+  }
+  return y;
+}
+/** WAV wie das Gerät es spielt: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte. */
+function alsWav(x) {
+  const b = new ArrayBuffer(44 + 2 * x.length);
+  const v = new DataView(b);
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, "RIFF"); v.setUint32(4, 36 + 2 * x.length, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, ZIEL_RATE, true); v.setUint32(28, ZIEL_RATE * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, 2 * x.length, true);
+  for (let i = 0; i < x.length; i++) v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  return new Blob([b], { type: "audio/wav" });
+}
+function anhoeren() {
+  const e = sicht[pos]; if (!e || !e.da) return;
+  new Audio("/ton/" + e.nr + "?" + Date.now()).play();
+}
+async function umschalten() {
+  try { if (aufnahme) await stoppe(); else await starte(); }
+  catch (err) { aufnahme = null; el("aufnehmen").textContent = "Aufnehmen"; el("meldung").textContent = "Mikrofon nicht verfügbar (" + err.name + "). Im Browser erlauben."; }
+}
+el("aufnehmen").addEventListener("click", umschalten);
+el("anhoeren").addEventListener("click", anhoeren);
+el("weiter").addEventListener("click", () => { if (pos < sicht.length - 1) { pos++; zeige(); } });
+el("zurueck").addEventListener("click", () => { if (pos > 0) { pos--; zeige(); } });
+el("tag").addEventListener("change", () => zeigeSicht());
+el("fehlend").addEventListener("change", () => zeigeSicht());
+document.addEventListener("keydown", (ev) => {
+  if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+  if (ev.code === "Space") { ev.preventDefault(); umschalten(); }
+  else if (ev.key === "a" || ev.key === "A") anhoeren();
+  else if (ev.key === "ArrowRight") el("weiter").click();
+  else if (ev.key === "ArrowLeft") el("zurueck").click();
+});
+lade();
+</script>
+</body>
+</html>

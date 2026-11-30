@@ -5,6 +5,7 @@
 //   --mit-entwuerfen   auch Folgen mit "freigabe": "entwurf" (nur für Tests durch Erwachsene)
 //   --nur-daten        nur STAFFEL.KB und inhalt.json, keine Tondateien
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
+//   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner).
@@ -161,7 +162,7 @@ export function passtZumGeraet(wav) {
  * Schreibt die Karte nach "ziel". "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
  * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat }.
  */
-export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false }) {
+export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null }) {
   const karte = packe(staffel, folgen);
   const wurzel = join(ziel, "KUNIBERT");
   // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (STAND.TXT, STAND.NEU) bleibt.
@@ -170,6 +171,7 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
   mkdirSync(join(wurzel, "K"), { recursive: true });
   writeFileSync(join(wurzel, "STAFFEL.KB"), karte.daten);
   const ergebnis = { stuecke: karte.stuecke.length, mitTon: 0, fehlen: 0, klaenge: karte.klaenge.length, mitKlang: 0, falschesFormat: 0 };
+  if (eigen) ergebnis.eigen = 0;
   const kopiere = (quelle, nach) => {
     if (!existsSync(quelle)) return false;
     if (!passtZumGeraet(readFileSync(quelle))) { ergebnis.falschesFormat++; return false; }
@@ -178,7 +180,11 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
   };
   const inhalt = karte.stuecke.map(({ stimme, text }, nummer) => {
     const kennung = kennungen[stimme] ?? kennungen[ERZAEHLER];
-    const da = !nurDaten && kennung !== undefined && kopiere(join(tonOrdner, tonName(text, kennung)), join(wurzel, "T", dateiName(nummer)));
+    const nach = join(wurzel, "T", dateiName(nummer));
+    // Mit eigen = { ordner, kennung }: erst die eigene Aufnahme, sonst die künstliche Stimme.
+    const selbst = !nurDaten && eigen !== null && kopiere(join(eigen.ordner, tonName(text, eigen.kennung)), nach);
+    if (selbst) ergebnis.eigen++;
+    const da = selbst || (!nurDaten && kennung !== undefined && kopiere(join(tonOrdner, tonName(text, kennung)), nach));
     if (da) ergebnis.mitTon++; else ergebnis.fehlen++;
     return { nummer, datei: `T/${dateiName(nummer)}`, stimme, text, ton: da };
   });
@@ -208,7 +214,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const stimmenDatei = join(TON_ORDNER, "stimmen.json");
   const kennungen = existsSync(stimmenDatei) ? JSON.parse(readFileSync(stimmenDatei, "utf8")) : {};
   const ziel = wert("--ziel") ?? KARTE_ORDNER;
-  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten });
+  const eigen = args.includes("--eigene-stimme") ? { ordner: join(HIER, "ton-eigen"), kennung: "eigene-stimme" } : null;
+  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen });
+  if (eigen) console.log(`Eigene Aufnahmen auf der Karte: ${e.eigen} von ${e.stuecke}`);
   const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
   console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
   if (nurDaten) process.exit(0);
