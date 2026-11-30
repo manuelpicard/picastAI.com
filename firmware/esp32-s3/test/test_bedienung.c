@@ -1,0 +1,915 @@
+// Firmware Teil 4 auf dem Rechner: Tasten-Platine (seesaw), Tasten, Licht, Lautstärke, Pieps und ganze Tage mit Tasten.
+//   node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte3
+//   node test/takt-karte.mjs /tmp/kb_takt
+//   cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_bed
+//     test/test_bedienung.c main/kb_bedienung.c main/kb_seesaw.c main/kb_karte.c main/kb_abenteuer.c
+//   /tmp/kb_bed /tmp/kb_karte3 /tmp/kb_takt
+// Der Test schreibt kurze Tondateien in beide Karten-Ordner (je Stück 0,2 s mit einer Kennung darin). Ein Gerät-Ersatz
+// mit simulierter Uhr spielt sie ab, und ein „Spieler“ drückt Tasten, wenn das Licht es zeigt. Was dabei herauskommt,
+// muss genau dem entsprechen, was die Logik (kb_abenteuer.c) mit denselben Eingaben tut, wie abenteuer_spur.c sie gibt.
+#define _POSIX_C_SOURCE 200809L
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#include "kb_abenteuer.h"
+#include "kb_bedienung.h"
+#include "kb_karte.h"
+#include "kb_seesaw.h"
+
+static int fehler;
+#define PRUEFE(bed)                                                                                                    \
+    do {                                                                                                               \
+        if (!(bed)) {                                                                                                  \
+            fprintf(stderr, "%s:%d: nicht erfüllt: %s\n", __FILE__, __LINE__, #bed);                                   \
+            fehler++;                                                                                                  \
+        }                                                                                                              \
+    } while (0)
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tasten-Platine: eine Attrappe des seesaw-ATtiny
+// ---------------------------------------------------------------------------------------------------------------
+
+static struct {
+    bool da;
+    uint8_t id;
+    uint32_t pegel;   /**< Eingänge; 1 = offen (Pull-up), 0 = gedrückt */
+    uint8_t log[64][8];
+    size_t log_n[64];
+    unsigned n;
+    unsigned warte;
+    unsigned lies_n;
+} ss;
+
+static bool ss_schreibe(void *arg, const uint8_t *d, size_t n)
+{
+    (void)arg;
+    if (!ss.da) {
+        return false;
+    }
+    if (ss.n < 64 && n <= 8) {
+        memcpy(ss.log[ss.n], d, n);
+        ss.log_n[ss.n] = n;
+        ss.n++;
+    }
+    return true;
+}
+
+static bool ss_lies(void *arg, const uint8_t befehl[2], uint8_t *aus, size_t n)
+{
+    (void)arg;
+    if (!ss.da) {
+        return false;
+    }
+    ss.lies_n++;
+    if (befehl[0] == 0x00 && befehl[1] == 0x01 && n == 1) {
+        aus[0] = ss.id;
+        return true;
+    }
+    if (befehl[0] == 0x01 && befehl[1] == 0x04 && n == 4) {
+        aus[0] = (uint8_t)(ss.pegel >> 24);
+        aus[1] = (uint8_t)(ss.pegel >> 16);
+        aus[2] = (uint8_t)(ss.pegel >> 8);
+        aus[3] = (uint8_t)ss.pegel;
+        return true;
+    }
+    return false;
+}
+
+static void ss_warte(void *arg, uint32_t ms)
+{
+    (void)arg;
+    ss.warte += ms;
+}
+
+static bool ss_gesendet(unsigned i, const uint8_t *soll, size_t n)
+{
+    return i < ss.n && ss.log_n[i] == n && memcmp(ss.log[i], soll, n) == 0;
+}
+
+static void teste_seesaw(void)
+{
+    kb_seesaw_t s = { NULL, ss_schreibe, ss_lies, ss_warte };
+    memset(&ss, 0, sizeof(ss));
+    PRUEFE(kb_seesaw_beginne(&s) == KB_SEESAW_STUMM); // keine Platine
+
+    memset(&ss, 0, sizeof(ss));
+    ss.da = true;
+    ss.id = 0x55; // ein SAMD09, kein ATtiny
+    PRUEFE(kb_seesaw_beginne(&s) == KB_SEESAW_FREMD);
+
+    memset(&ss, 0, sizeof(ss));
+    ss.da = true;
+    ss.id = KB_SEESAW_ID_TINY817;
+    ss.pegel = 0xFFFFFFFFu;
+    PRUEFE(kb_seesaw_beginne(&s) == KB_SEESAW_OK);
+    PRUEFE(ss.warte >= 10);
+    // Zurücksetzen, dann Tasten 18, 19, 20, 2 als Eingang mit Pull-up, dann alle vier Lichter aus.
+    const uint32_t m = (1ul << 18) | (1ul << 19) | (1ul << 20) | (1ul << 2);
+    const uint8_t reset[] = { 0x00, 0x7F, 0xFF };
+    const uint8_t dirclr[] = { 0x01, 0x03, (uint8_t)(m >> 24), (uint8_t)(m >> 16), (uint8_t)(m >> 8), (uint8_t)m };
+    const uint8_t pull[] = { 0x01, 0x0B, (uint8_t)(m >> 24), (uint8_t)(m >> 16), (uint8_t)(m >> 8), (uint8_t)m };
+    const uint8_t hoch[] = { 0x01, 0x05, (uint8_t)(m >> 24), (uint8_t)(m >> 16), (uint8_t)(m >> 8), (uint8_t)m };
+    PRUEFE(ss_gesendet(0, reset, sizeof(reset)));
+    PRUEFE(ss_gesendet(1, dirclr, sizeof(dirclr)));
+    PRUEFE(ss_gesendet(2, pull, sizeof(pull)));
+    PRUEFE(ss_gesendet(3, hoch, sizeof(hoch)));
+    const uint8_t pins[4] = { 12, 13, 0, 1 };
+    for (unsigned i = 0; i < 4; i++) {
+        const uint8_t aus[] = { 0x08, 0x01, pins[i], 0, 0 };
+        PRUEFE(ss_gesendet(4 + i, aus, sizeof(aus)));
+    }
+    PRUEFE(ss.n == 8);
+
+    // Tasten lesen: gedrückt heißt Pegel 0.
+    uint8_t t = 0xEE;
+    PRUEFE(kb_seesaw_lies_tasten(&s, &t) && t == 0);
+    ss.pegel = 0xFFFFFFFFu & ~(1ul << 18) & ~(1ul << 2);
+    PRUEFE(kb_seesaw_lies_tasten(&s, &t) && t == 0x09); // SWITCH1 und SWITCH4
+    ss.pegel = 0xFFFFFFFFu & ~(1ul << 19) & ~(1ul << 20) & ~(1ul << 5); // Pin 5 gehört zu keiner Taste
+    PRUEFE(kb_seesaw_lies_tasten(&s, &t) && t == 0x06);
+    ss.pegel = 0;
+    PRUEFE(kb_seesaw_lies_tasten(&s, &t) && t == 0x0F);
+    ss.da = false;
+    PRUEFE(!kb_seesaw_lies_tasten(&s, &t) && t == 0);
+    ss.da = true;
+
+    // Licht: PWM-Register mit 16 Bit, höchstes Byte zuerst.
+    ss.n = 0;
+    PRUEFE(kb_seesaw_licht(&s, 2, 255));
+    const uint8_t hell[] = { 0x08, 0x01, 0, 0xFF, 0xFF };
+    PRUEFE(ss_gesendet(0, hell, sizeof(hell)));
+    PRUEFE(!kb_seesaw_licht(&s, 4, 255)); // gibt es nicht
+    PRUEFE(kb_seesaw_pwm(0) == 0 && kb_seesaw_pwm(255) == 65535);
+    for (unsigned h = 1; h < 256; h++) {
+        PRUEFE(kb_seesaw_pwm((uint8_t)h) > kb_seesaw_pwm((uint8_t)(h - 1))); // nie dunkler bei mehr
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tasten, Lautstärke, Licht, Pieps
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Hält „roh“ für ms Millisekunden, abgefragt alle 20 ms ab Zeit *t. */
+static void halte(kb_bed_tasten_t *t, uint32_t *zeit, uint8_t roh, uint32_t ms)
+{
+    for (uint32_t i = 0; i < ms; i += KB_BED_ABFRAGE_MS) {
+        kb_bed_tasten_abfrage(t, roh, *zeit);
+        *zeit += KB_BED_ABFRAGE_MS;
+    }
+}
+
+static unsigned zaehle(kb_bed_tasten_t *t, kb_bed_art_t art, uint8_t taste, unsigned *andere)
+{
+    unsigned n = 0;
+    *andere = 0;
+    for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(t); e.art != KB_BED_NICHTS; e = kb_bed_tasten_ereignis(t)) {
+        if (e.art == art && (art != KB_BED_WAHL || e.taste == taste)) {
+            n++;
+        } else {
+            (*andere)++;
+        }
+    }
+    return n;
+}
+
+static void teste_tasten(void)
+{
+    kb_bed_tasten_t t;
+    uint32_t z = 0xFFFFFF00u; // die Uhr läuft mitten im Test über
+    unsigned andere;
+    const uint8_t E = 1u << KB_BED_ERZAEHL, SW = 1u << KB_BED_SCHWERT, SCH = 1u << KB_BED_SCHILD, L = 1u << KB_BED_LATERNE;
+
+    kb_bed_tasten_init(&t, 1000);
+    halte(&t, &z, 0, 100);
+    halte(&t, &z, SW, 20); // eine einzelne Abfrage: Prellen, zählt nicht
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, 0, &andere) == 0 && andere == 0);
+
+    halte(&t, &z, SW, 200); // gedrückt und gehalten: genau ein Ereignis, beim Drücken
+    PRUEFE(zaehle(&t, KB_BED_WAHL, KB_ABT_SCHWERT, &andere) == 1 && andere == 0);
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, 0, &andere) == 0 && andere == 0);
+    halte(&t, &z, SCH, 60);
+    halte(&t, &z, SCH | L, 60); // Laterne dazu, Schild bleibt
+    PRUEFE(zaehle(&t, KB_BED_WAHL, KB_ABT_SCHILD, &andere) == 1 && andere == 1);
+    halte(&t, &z, 0, 100);
+
+    // Erzähltaste kurz und lang; „lang“ zeigt sich schon, bevor man loslässt.
+    halte(&t, &z, E, 300);
+    PRUEFE(!kb_bed_tasten_lang_erreicht(&t, z));
+    halte(&t, &z, 0, 60);
+    PRUEFE(zaehle(&t, KB_BED_KURZ, 0, &andere) == 1 && andere == 0);
+    halte(&t, &z, E, 1100);
+    PRUEFE(kb_bed_tasten_lang_erreicht(&t, z));
+    PRUEFE(zaehle(&t, KB_BED_LANG, 0, &andere) == 0 && andere == 0); // erst beim Loslassen
+    halte(&t, &z, 0, 60);
+    PRUEFE(zaehle(&t, KB_BED_LANG, 0, &andere) == 1 && andere == 0);
+    PRUEFE(!kb_bed_tasten_lang_erreicht(&t, z));
+
+    // Lautstärke: Erzähltaste halten, Laterne zweimal, Schwert einmal, Schild einmal. Danach zählt das Loslassen nicht,
+    // auch nach langer Zeit nicht.
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | L, 100);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | L, 100);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | SW, 100);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | SCH, 100);
+    halte(&t, &z, E, 1500);
+    PRUEFE(!kb_bed_tasten_lang_erreicht(&t, z));
+    halte(&t, &z, 0, 100);
+    kb_bed_ereignis_t e1 = kb_bed_tasten_ereignis(&t), e2 = kb_bed_tasten_ereignis(&t), e3 = kb_bed_tasten_ereignis(&t),
+                      e4 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(e1.art == KB_BED_LAUTER && e2.art == KB_BED_LAUTER && e3.art == KB_BED_LEISER && e4.art == KB_BED_NICHTS);
+
+    // Erzähltaste und Laterne in derselben Abfrage: Lautstärke, keine Wahl.
+    halte(&t, &z, E | L, 100);
+    halte(&t, &z, 0, 100);
+    e1 = kb_bed_tasten_ereignis(&t);
+    e2 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(e1.art == KB_BED_LAUTER && e2.art == KB_BED_NICHTS);
+
+    // Wahltaste gehalten, dann Erzähltaste kurz: Die Wahl zählte schon, das Kurze zählt auch.
+    halte(&t, &z, L, 100);
+    halte(&t, &z, L | E, 100);
+    halte(&t, &z, L, 100);
+    halte(&t, &z, 0, 100);
+    e1 = kb_bed_tasten_ereignis(&t);
+    e2 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(e1.art == KB_BED_WAHL && e1.taste == KB_ABT_LATERNE && e2.art == KB_BED_KURZ);
+
+    // Die Schlange läuft nicht über: höchstens acht Ereignisse, keins geht kaputt.
+    for (unsigned i = 0; i < 20; i++) {
+        halte(&t, &z, SW, 40);
+        halte(&t, &z, 0, 40);
+    }
+    PRUEFE(zaehle(&t, KB_BED_WAHL, KB_ABT_SCHWERT, &andere) == KB_BED_SCHLANGE && andere == 0);
+}
+
+static void teste_laut(void)
+{
+    kb_bed_laut_t l = { 5, 1, 8 };
+    for (int i = 0; i < 10; i++) {
+        kb_bed_laut_aendern(&l, true);
+    }
+    PRUEFE(l.stufe == 8);
+    PRUEFE(!kb_bed_laut_aendern(&l, true));
+    for (int i = 0; i < 10; i++) {
+        kb_bed_laut_aendern(&l, false);
+    }
+    PRUEFE(l.stufe == 1); // nie stumm
+    PRUEFE(!kb_bed_laut_aendern(&l, false));
+    PRUEFE(kb_bed_laut_aendern(&l, true) && l.stufe == 2);
+    kb_bed_laut_t falsch = { 14, 12, 30 }; // Unsinn wird auf Stufe 10 begrenzt
+    kb_bed_laut_aendern(&falsch, true);
+    PRUEFE(falsch.stufe == 10);
+}
+
+static void teste_licht(void)
+{
+    uint8_t h[4];
+    kb_licht_t z = { KB_LICHT_AUS, 0, -1, false, 0xFF, 0 };
+    kb_licht_berechne(&z, 1234, h);
+    PRUEFE(h[0] == 0 && h[1] == 0 && h[2] == 0 && h[3] == 0);
+
+    z.art = KB_LICHT_BEREIT;
+    unsigned tiefst = 255, hoechst = 0;
+    for (uint32_t t = 0; t < 3000; t += 10) {
+        kb_licht_berechne(&z, t, h);
+        PRUEFE(h[1] == 0 && h[2] == 0 && h[3] == 0);
+        tiefst = h[0] < tiefst ? h[0] : tiefst;
+        hoechst = h[0] > hoechst ? h[0] : hoechst;
+    }
+    PRUEFE(tiefst == 20 && hoechst >= 250); // atmet, geht aber nie ganz aus
+
+    z.art = KB_LICHT_PROBE;
+    kb_licht_berechne(&z, 100, h);
+    PRUEFE(h[3] == 255);
+    kb_licht_berechne(&z, 600, h);
+    PRUEFE(h[3] == 0);
+
+    z.art = KB_LICHT_WAHL;
+    z.maske = 0x05; // Schwert und Laterne
+    kb_licht_berechne(&z, 100, h);
+    PRUEFE(h[0] == 60 && h[1] == 255 && h[2] == 0 && h[3] == 255);
+    z.vorgemerkt = KB_ABT_LATERNE;
+    kb_licht_berechne(&z, 100, h);
+    PRUEFE(h[3] == 255);
+    kb_licht_berechne(&z, 400, h);
+    PRUEFE(h[3] == 50 && h[1] == 255); // die vorgemerkte pulst, die andere leuchtet ruhig
+    z.lang = true;
+    kb_licht_berechne(&z, 400, h);
+    PRUEFE(h[0] == 255);
+    z.lang = false;
+
+    z.art = KB_LICHT_TAKT;
+    kb_licht_berechne(&z, 0, h);
+    PRUEFE(h[0] == 0 && h[1] == 255 && h[2] == 255 && h[3] == 255);
+
+    z.art = KB_LICHT_ERZAEHLT;
+    z.blitz = KB_BED_LATERNE;
+    z.blitz_bis = 0x10u;
+    kb_licht_berechne(&z, 0xFFFFFFF0u, h); // vor dem Überlauf: blitzt
+    PRUEFE(h[3] == 255 && h[0] == 0);
+    kb_licht_berechne(&z, 0x20u, h); // danach: aus
+    PRUEFE(h[3] == 0);
+}
+
+static void teste_pieps(void)
+{
+    int16_t w[KB_BED_PIEPS_WERTE + 10];
+    size_t n = kb_bed_pieps(w, 100, 0) + kb_bed_pieps(w + 100, sizeof(w) / sizeof(w[0]) - 100, 100);
+    PRUEFE(n == KB_BED_PIEPS_WERTE);
+    PRUEFE(kb_bed_pieps(w, 10, KB_BED_PIEPS_WERTE) == 0);
+    int hoechst = 0;
+    for (size_t i = 0; i < n; i++) {
+        int b = w[i] < 0 ? -w[i] : w[i];
+        hoechst = b > hoechst ? b : hoechst;
+    }
+    PRUEFE(hoechst == 8000);
+    PRUEFE(w[0] == 0 && w[n - 1] == 0); // weich ein und aus
+    for (size_t i = 0; i < 240; i++) {
+        int b = w[i] < 0 ? -w[i] : w[i];
+        PRUEFE(b <= (int)(8000 * i / 240)); // weich eingeblendet
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Gerät-Ersatz mit simulierter Uhr und ein Spieler, der Tasten drückt
+// ---------------------------------------------------------------------------------------------------------------
+
+#define STUECK_WERTE 4800 /**< 0,2 s je Tondatei */
+#define MARKE        30000
+
+enum { SPIELER_KEINER, SPIELER_WARTE, SPIELER_FRUEH, SPIELER_TAKT, SPIELER_LAUT, SPIELER_SKRIPT };
+
+static struct {
+    uint64_t us;
+    uint64_t letzter_ton_us;
+    uint8_t hell[4];
+    unsigned licht_n;
+    unsigned ton_ende_n;
+    long ton_werte;
+    int16_t letzter_wert;
+    int16_t groesster;
+    // Spur: je begonnenem Stück eine Kennung (+ Tonstück, − Klang), dazu, wie viele Werte davon kamen.
+    int spur[4096];
+    long werte_je[4096];
+    unsigned n_spur;
+    bool fehlerhaft_ton; // der Verstärker meldet einen Fehler
+    // Spieler
+    int art;
+    const char *eingaben;
+    size_t eingabe_i;
+    uint8_t druck;
+    uint64_t druck_bis_us;
+    uint64_t ruhe_bis_us;
+    bool gehandelt;          // an dieser Wahl schon etwas getan (bis wieder Ton kommt)
+    bool frueh_getan;
+    unsigned takt_zaehler;
+    unsigned takt_ziel;
+    bool takt_licht_falsch;
+    unsigned luecken_n;
+    uint64_t erste_luecke_us; // wann das Gerät zum ersten Mal still wartete
+    uint64_t luecke_min_us, luecke_max_us;
+    // Skript: feste Drücke über die Zeit
+    struct { uint32_t von, bis; uint8_t maske; } skript[16];
+    unsigned skript_n;
+} fx;
+
+static uint32_t fx_jetzt(void *arg)
+{
+    (void)arg;
+    return (uint32_t)(fx.us / 1000u);
+}
+
+static bool wahl_licht(void)
+{
+    return fx.hell[1] != 0 || fx.hell[2] != 0 || fx.hell[3] != 0;
+}
+
+static bool takt_licht(void)
+{
+    return fx.hell[0] == 0 && fx.hell[1] == 255 && fx.hell[2] == 255 && fx.hell[3] == 255;
+}
+
+static void druecke(uint8_t maske, uint32_t ms)
+{
+    fx.druck = maske;
+    fx.druck_bis_us = fx.us + (uint64_t)ms * 1000u;
+    fx.ruhe_bis_us = fx.druck_bis_us + 150000u;
+}
+
+static uint8_t fx_tasten(void *arg)
+{
+    (void)arg;
+    if (fx.druck != 0 && fx.us >= fx.druck_bis_us) {
+        fx.druck = 0;
+    }
+    if (fx.art == SPIELER_SKRIPT) {
+        uint8_t m = 0;
+        uint32_t t = fx_jetzt(NULL);
+        for (unsigned i = 0; i < fx.skript_n; i++) {
+            if (t >= fx.skript[i].von && t < fx.skript[i].bis) {
+                m |= fx.skript[i].maske;
+            }
+        }
+        return m;
+    }
+    if (fx.druck != 0 || fx.us < fx.ruhe_bis_us) {
+        return fx.druck;
+    }
+    bool still = fx.us - fx.letzter_ton_us >= 60000u; // seit 60 ms kein Ton: Das Gerät wartet
+    if ((fx.art == SPIELER_WARTE || fx.art == SPIELER_FRUEH) && wahl_licht() && still && !fx.gehandelt) {
+        fx.gehandelt = true;
+        char c = fx.eingaben[fx.eingabe_i] != '\0' ? fx.eingaben[fx.eingabe_i++] : '0';
+        if (c >= '1' && c <= '3') {
+            druecke((uint8_t)(1u << (c - '0')), 120);
+        } else if (c == '4') {
+            druecke(1u << KB_BED_ERZAEHL, 120);
+        } else if (c == '5') {
+            druecke(1u << KB_BED_ERZAEHL, 1300);
+        }
+        return fx.druck;
+    }
+    return 0;
+}
+
+static void fx_licht(void *arg, const uint8_t hell[4])
+{
+    (void)arg;
+    memcpy(fx.hell, hell, 4);
+    fx.licht_n++;
+}
+
+static void fx_schlafe(void *arg, uint32_t ms)
+{
+    (void)arg;
+    fx.us += (uint64_t)ms * 1000u;
+}
+
+static void fx_ton_ende(void *arg)
+{
+    (void)arg;
+    fx.ton_ende_n++;
+}
+
+static bool fx_ton(void *arg, const int16_t *w, size_t n)
+{
+    (void)arg;
+    if (fx.fehlerhaft_ton) {
+        return false;
+    }
+    uint64_t luecke = fx.us - fx.letzter_ton_us;
+    if (fx.letzter_ton_us != 0 && luecke >= 1000000u) {
+        if (fx.luecken_n++ == 0) {
+            fx.erste_luecke_us = fx.letzter_ton_us;
+        }
+        fx.luecke_min_us = fx.luecken_n == 1 || luecke < fx.luecke_min_us ? luecke : fx.luecke_min_us;
+        fx.luecke_max_us = luecke > fx.luecke_max_us ? luecke : fx.luecke_max_us;
+    }
+    if (n > 1 && w[0] == MARKE && fx.n_spur < 4096) {
+        // Ein neues Stück beginnt. Der Spieler im Takt drückt am Anfang des gewünschten Stücks.
+        fx.spur[fx.n_spur] = w[1];
+        fx.werte_je[fx.n_spur] = 0;
+        fx.n_spur++;
+        fx.gehandelt = false;
+        if (fx.art == SPIELER_TAKT && takt_licht()) {
+            if (fx.takt_zaehler++ == fx.takt_ziel) {
+                druecke(1u << KB_BED_SCHILD, 120);
+            }
+        }
+        if (fx.art == SPIELER_FRUEH && wahl_licht() && !fx.frueh_getan && fx.druck == 0) {
+            // Gleich beim ersten Stück einer Wahl (Frage oder „wer entscheidet“) drücken, nicht erst beim Warten.
+            fx.frueh_getan = true;
+            fx.gehandelt = true;
+            char c = fx.eingaben[fx.eingabe_i] != '\0' ? fx.eingaben[fx.eingabe_i++] : '0';
+            if (c >= '1' && c <= '3') {
+                druecke((uint8_t)(1u << (c - '0')), 120);
+            }
+        }
+    }
+    if (fx.art == SPIELER_TAKT && fx.n_spur > 0 && takt_licht() == false && fx.hell[0] == 0 && wahl_licht()) {
+        fx.takt_licht_falsch = true;
+    }
+    if (fx.n_spur > 0) {
+        fx.werte_je[fx.n_spur - 1] += (long)n;
+    }
+    for (size_t i = 0; i < n; i++) {
+        int16_t b = w[i] < 0 ? (int16_t)-w[i] : w[i];
+        fx.groesster = b > fx.groesster ? b : fx.groesster;
+    }
+    fx.letzter_wert = w[n - 1];
+    fx.ton_werte += (long)n;
+    fx.us += (uint64_t)n * 1000000u / KB_ABT_TON_RATE;
+    fx.letzter_ton_us = fx.us;
+    return true;
+}
+
+static const kb_bed_geraet_t GERAET = { NULL, fx_ton, fx_ton_ende, fx_jetzt, fx_tasten, fx_licht, fx_schlafe };
+
+static void fx_neu(int art, const char *eingaben)
+{
+    memset(&fx, 0, sizeof(fx));
+    fx.us = 5000000u;
+    fx.art = art;
+    fx.eingaben = eingaben != NULL ? eingaben : "";
+}
+
+// --- Tondateien für eine Karte ---
+
+static void w16(uint8_t *d, size_t o, uint32_t v)
+{
+    d[o] = (uint8_t)v;
+    d[o + 1] = (uint8_t)(v >> 8);
+}
+
+static void w32(uint8_t *d, size_t o, uint32_t v)
+{
+    w16(d, o, v);
+    w16(d, o + 2, v >> 16);
+}
+
+static void ordner(const char *name)
+{
+    if (mkdir(name, 0755) != 0 && errno != EEXIST) {
+        fprintf(stderr, "Ordner %s lässt sich nicht anlegen\n", name);
+        exit(1);
+    }
+}
+
+/** Je Stück eine Datei: erster Wert MARKE, dann die Kennung (+ Nummer + 1 für Tonstücke, − Nummer − 1 für Klänge). */
+static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
+{
+    char name[600];
+    snprintf(name, sizeof(name), "%s/KUNIBERT/T", wurzel);
+    ordner(name);
+    snprintf(name, sizeof(name), "%s/KUNIBERT/K", wurzel);
+    ordner(name);
+    static uint8_t datei[44 + 2 * STUECK_WERTE];
+    memcpy(datei, "RIFF", 4);
+    w32(datei, 4, 36 + 2 * STUECK_WERTE);
+    memcpy(datei + 8, "WAVEfmt ", 8);
+    w32(datei, 16, 16);
+    w16(datei, 20, 1);
+    w16(datei, 22, 1);
+    w32(datei, 24, KB_ABT_TON_RATE);
+    w32(datei, 28, KB_ABT_TON_RATE * 2);
+    w16(datei, 32, 2);
+    w16(datei, 34, 16);
+    memcpy(datei + 36, "data", 4);
+    w32(datei, 40, 2 * STUECK_WERTE);
+    for (int klang = 0; klang < 2; klang++) {
+        unsigned anzahl = klang ? k->n_klaenge : k->n_stuecke;
+        for (unsigned nr = 0; nr < anzahl; nr++) {
+            int kennung = klang ? -(int)(nr + 1) : (int)(nr + 1);
+            w16(datei, 44, MARKE);
+            for (unsigned i = 1; i < STUECK_WERTE; i++) {
+                w16(datei, 44 + 2 * i, (uint16_t)(int16_t)kennung);
+            }
+            snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%05u.WAV", wurzel, klang ? "K" : "T", nr);
+            FILE *f = fopen(name, "wb");
+            if (f == NULL || fwrite(datei, 1, sizeof(datei), f) != sizeof(datei)) {
+                fprintf(stderr, "%s lässt sich nicht schreiben\n", name);
+                exit(1);
+            }
+            fclose(f);
+        }
+    }
+}
+
+// --- Was die Logik allein täte (wie abenteuer_spur.c) ---
+
+static int ref_spur[4096];
+static unsigned ref_n;
+
+/** Eingaben wie bei abenteuer_spur.c; takt_ziel: beim wievielten Stück eines Takts gedrückt wird (sonst nie). */
+static void referenz(const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher, const char *eingaben,
+                     int takt_ziel, kb_abt_lauf_t *l)
+{
+    ref_n = 0;
+    kb_abt_beginne(l, k, folge, vorher, 1, false);
+    unsigned takt_i = 0;
+    for (unsigned schritt = 0; schritt < 5000; schritt++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(l);
+        if (s.art == KB_ABT_TON || s.art == KB_ABT_KLANG) {
+            if (ref_n < 4096) {
+                ref_spur[ref_n++] = s.art == KB_ABT_KLANG ? -(int)(s.nummer + 1) : (int)(s.nummer + 1);
+            }
+            if (s.takt != 0 && (int)(takt_i++) == takt_ziel) {
+                kb_abt_taste(l, KB_ABT_SCHILD);
+            }
+        } else if (s.art == KB_ABT_WARTE) {
+            char c = *eingaben != '\0' ? *eingaben++ : '0';
+            if (c >= '1' && c <= '3') {
+                kb_abt_taste(l, (uint8_t)(c - '1'));
+            } else if (c == '4') {
+                kb_abt_nochmal(l);
+            } else if (c == '5') {
+                kb_abt_dabei(l);
+            } else {
+                kb_abt_niemand(l);
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+static bool gleicher_weg(const kb_abt_lauf_t *a, const kb_abt_lauf_t *b)
+{
+    unsigned n = a->n_entscheidungen < KB_ABT_MAX_WEG ? a->n_entscheidungen : KB_ABT_MAX_WEG;
+    return a->n_entscheidungen == b->n_entscheidungen && memcmp(a->weg, b->weg, n) == 0
+           && memcmp(&a->heute, &b->heute, sizeof(a->heute)) == 0 && a->knoten == b->knoten;
+}
+
+static bool gleiche_spur(void)
+{
+    if (fx.n_spur != ref_n) {
+        return false;
+    }
+    return memcmp(fx.spur, ref_spur, ref_n * sizeof(ref_spur[0])) == 0;
+}
+
+static unsigned unterbrochene(void)
+{
+    unsigned n = 0;
+    for (unsigned i = 0; i < fx.n_spur; i++) {
+        n += fx.werte_je[i] < STUECK_WERTE;
+    }
+    return n;
+}
+
+static kb_bed_t bed;
+static kb_abt_lauf_t lauf, ref;
+
+static void spiele(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
+                   kb_bed_laut_t laut, bool mit_tasten, kb_karte_tag_t *tag)
+{
+    kb_bed_init(&bed, &GERAET, laut, 3000, 1000, mit_tasten);
+    kb_abt_beginne(&lauf, k, folge, vorher, 1, false);
+    kb_bed_spiele_tag(&bed, wurzel, &lauf, tag);
+}
+
+static const kb_bed_laut_t LAUT_VOLL = { 10, 1, 10 };
+
+/** Zufallszahlen wie in karte.test.mjs: gleich bei jedem Lauf. */
+static uint32_t zufall_stand = 20261130u;
+static uint32_t zufall(uint32_t n)
+{
+    zufall_stand = zufall_stand * 1103515245u + 12345u;
+    return (zufall_stand >> 16) % n;
+}
+
+static void teste_tage(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    if (kb_abt_oeffne(&k, daten, len) != KB_ABT_OK) {
+        fprintf(stderr, "%s: STAFFEL.KB lässt sich nicht öffnen\n", wurzel);
+        fehler++;
+        return;
+    }
+    schreibe_toene(wurzel, &k);
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+
+    // 1. Niemand drückt: wie kb_karte_spiele_tag, nur mit Warten an jeder Wahl (3 s, dann nachfragen, dann Kunibert).
+    for (uint16_t folge = 0; folge < k.n_folgen; folge++) {
+        fx_neu(SPIELER_KEINER, "");
+        spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, folge, &nichts, "", -1, &ref);
+        PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
+        PRUEFE(gleiche_spur());
+        PRUEFE(gleicher_weg(&lauf, &ref));
+        PRUEFE(unterbrochene() == 0);
+        PRUEFE(fx.luecken_n == 2u * ref.n_entscheidungen); // je Wahl zweimal gewartet
+        PRUEFE(fx.luecke_min_us >= 3000000u && fx.luecke_max_us < 3100000u);
+        PRUEFE(fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0); // am Ende aus
+        PRUEFE(fx.ton_ende_n == 1);
+        PRUEFE(tag.gespielt == fx.n_spur && tag.fehlten == 0);
+    }
+
+    // 2. Ohne Tasten-Platine: kein Warten, Kunibert entscheidet nach einmal Nachfragen sofort.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, false, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && gleiche_spur() && gleicher_weg(&lauf, &ref) && fx.luecken_n == 0);
+
+    // 3. Ein Spieler drückt, wenn das Gerät wartet: zufällige Eingaben wie in karte.test.mjs, beide Tage.
+    static char eingaben[64];
+    unsigned laeufe = 0, mit_nochmal = 0, mit_dabei = 0;
+    for (unsigned n = 0; n < 60; n++) {
+        uint16_t folge = (uint16_t)zufall(k.n_folgen);
+        unsigned laenge = 1 + zufall(30);
+        for (unsigned i = 0; i < laenge; i++) {
+            eingaben[i] = "011223312345"[zufall(12)];
+        }
+        eingaben[laenge] = '\0';
+        mit_nochmal += strchr(eingaben, '4') != NULL;
+        mit_dabei += strchr(eingaben, '5') != NULL;
+        fx_neu(SPIELER_WARTE, eingaben);
+        spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, folge, &nichts, eingaben, -1, &ref);
+        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref) || !kb_karte_tag_zaehlt(&tag, &lauf)) {
+            fprintf(stderr, "Tag %u mit Eingaben „%s“: Gerät und Logik gehen verschiedene Wege (%u gegen %u Stücke)\n",
+                    folge + 1u, eingaben, fx.n_spur, ref_n);
+            fehler++;
+        }
+        PRUEFE(unterbrochene() == 0);
+        laeufe++;
+    }
+    PRUEFE(laeufe == 60 && mit_nochmal > 5 && mit_dabei > 5);
+
+    // 4. Gleich während der Frage drücken: Das Stück bricht ab, die Wahl zählt wie beim Warten.
+    unsigned abgebrochen = 0;
+    for (const char *const *e = (const char *const[]){ "11", "22", "33", "1122", "2233", "3311", NULL }; *e != NULL; e++) {
+        fx_neu(SPIELER_FRUEH, *e);
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, 0, &nichts, *e, -1, &ref);
+        PRUEFE(gleicher_weg(&lauf, &ref));
+        PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
+        abgebrochen += unterbrochene();
+    }
+    PRUEFE(abgebrochen >= 6);
+
+    // 5. Lautstärke während des Erzählens: Erzähltaste halten, zweimal Laterne. Lauter, aber die Geschichte geht
+    //    weiter, als hätte niemand gedrückt (kein „Noch einmal“, kein „dabei“).
+    fx_neu(SPIELER_SKRIPT, "");
+    fx.skript[0].von = 5500; fx.skript[0].bis = 6500; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript[1].von = 5700; fx.skript[1].bis = 5800; fx.skript[1].maske = 1u << KB_BED_LATERNE;
+    fx.skript[2].von = 5900; fx.skript[2].bis = 6000; fx.skript[2].maske = 1u << KB_BED_LATERNE;
+    fx.skript[3].von = 6100; fx.skript[3].bis = 6200; fx.skript[3].maske = 1u << KB_BED_LATERNE; // über max: bleibt 7
+    fx.skript_n = 4;
+    kb_bed_laut_t laut = { 5, 1, 7 };
+    spiele(wurzel, &k, 0, &nichts, laut, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(kb_bed_stufe(&bed) == 7);
+    PRUEFE(gleicher_weg(&lauf, &ref) && fx.n_spur == 0); // bei Stufe < 10 ist die Marke leiser: keine Spur
+    PRUEFE(fx.groesster == (int16_t)((int32_t)MARKE * (int32_t)kb_ton_laut_faktor(7) / 32768));
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
+
+    // 6. Lautstärke beim Warten an einer Wahl: Pieps in der neuen Lautstärke, sonst ändert sich nichts. Die Uhr ist
+    //    simuliert und alles läuft gleich: Ein erster Lauf misst, wann das Gerät zum ersten Mal wartet.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, (kb_bed_laut_t){ 4, 1, 8 }, true, &tag);
+    long werte_ohne = fx.ton_werte;
+    uint32_t warte_ab = (uint32_t)(fx.erste_luecke_us / 1000u);
+    PRUEFE(warte_ab > 5000);
+    fx_neu(SPIELER_SKRIPT, "");
+    fx.skript[0].von = warte_ab + 200; fx.skript[0].bis = warte_ab + 900; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript[1].von = warte_ab + 400; fx.skript[1].bis = warte_ab + 500; fx.skript[1].maske = 1u << KB_BED_SCHWERT;
+    fx.skript_n = 2;
+    spiele(wurzel, &k, 0, &nichts, (kb_bed_laut_t){ 4, 1, 8 }, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(kb_bed_stufe(&bed) == 3);
+    PRUEFE(fx.ton_werte == werte_ohne + (long)KB_BED_PIEPS_WERTE);
+    PRUEFE(gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
+
+    // 7. Der Verstärker meldet einen Fehler: Der Tag bricht ab und zählt nicht.
+    fx_neu(SPIELER_KEINER, "");
+    fx.fehlerhaft_ton = true;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(tag.abgebrochen && !kb_karte_tag_zaehlt(&tag, &lauf));
+    PRUEFE(fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0 && fx.ton_ende_n == 1);
+
+    // 8. Fehlende Tondateien werden übersprungen, wie ohne Tasten.
+    char name[600];
+    snprintf(name, sizeof(name), "%s/KUNIBERT/T/00000.WAV", wurzel);
+    remove(name);
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    unsigned fehlt = 0;
+    for (unsigned i = 0; i < ref_n; i++) {
+        fehlt += ref_spur[i] == 1;
+    }
+    PRUEFE(fehlt > 0 && tag.fehlten == fehlt && fx.n_spur + fehlt == ref_n);
+    schreibe_toene(wurzel, &k);
+    free(daten);
+}
+
+static void teste_takt(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    if (kb_abt_oeffne(&k, daten, len) != KB_ABT_OK) {
+        fprintf(stderr, "%s: STAFFEL.KB lässt sich nicht öffnen\n", wurzel);
+        fehler++;
+        return;
+    }
+    schreibe_toene(wurzel, &k);
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+    // Frage, Klang vorher, drei Stücke vorher (Erzähler, Kunibert, Erzähler), Klang Fenster, ein Stück Fenster: sieben
+    // Stücke zählen. Ziel 7 = nie drücken.
+    unsigned wege = 0;
+    uint16_t gesehen[8] = { 0 };
+    for (unsigned ziel = 0; ziel <= 7; ziel++) {
+        fx_neu(SPIELER_TAKT, "");
+        fx.takt_ziel = ziel;
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, 0, &nichts, "", ziel < 7 ? (int)ziel : -1, &ref);
+        if (!gleiche_spur()) {
+            fprintf(stderr, "Takt, Druck bei Stück %u:", ziel);
+            for (unsigned i = 0; i < fx.n_spur; i++) fprintf(stderr, " %d(%ld)", fx.spur[i], fx.werte_je[i]);
+            fprintf(stderr, " / Logik:");
+            for (unsigned i = 0; i < ref_n; i++) fprintf(stderr, " %d", ref_spur[i]);
+            fprintf(stderr, "\n");
+        }
+        PRUEFE(gleiche_spur());
+        PRUEFE(gleicher_weg(&lauf, &ref));
+        PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
+        PRUEFE(!fx.takt_licht_falsch);
+        PRUEFE(ziel == 7 ? fx.takt_zaehler == 7 && unterbrochene() == 0 : unterbrochene() == 1);
+        bool neu = true;
+        for (unsigned i = 0; i < wege; i++) {
+            neu = neu && gesehen[i] != ref.weg[0];
+        }
+        if (neu && ref.n_entscheidungen > 0) {
+            gesehen[wege++] = ref.weg[0];
+        }
+    }
+    PRUEFE(wege == 3); // zu früh, im Takt, abgewartet
+    free(daten);
+}
+
+static void teste_start(void)
+{
+    // Ohne Druck: Die Zeit läuft ab, die Erzähltaste atmet.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, (kb_bed_laut_t){ 5, 1, 8 }, 3000, 1000, true);
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 2000) == KB_BED_ZEIT);
+    PRUEFE(fx.licht_n > 20 && fx.ton_werte == 0);
+    PRUEFE(fx.hell[0] == 0); // beim Verlassen aus
+
+    // Erzähltaste kurz: Start. Eine Wahltaste bewirkt nichts.
+    fx_neu(SPIELER_SKRIPT, "");
+    uint32_t t = fx_jetzt(NULL);
+    fx.skript[0].von = t + 100; fx.skript[0].bis = t + 300; fx.skript[0].maske = 1u << KB_BED_SCHWERT;
+    fx.skript[1].von = t + 500; fx.skript[1].bis = t + 650; fx.skript[1].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript_n = 2;
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 0) == KB_BED_START);
+    PRUEFE(fx_jetzt(NULL) >= t + 650 && fx_jetzt(NULL) < t + 800);
+
+    // Lautstärke: Pieps in der neuen Stufe, danach schweigt der Verstärker; das Loslassen startet nichts.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, (kb_bed_laut_t){ 5, 1, 8 }, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    fx.skript[0].von = t + 100; fx.skript[0].bis = t + 1000; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript[1].von = t + 300; fx.skript[1].bis = t + 400; fx.skript[1].maske = 1u << KB_BED_LATERNE;
+    fx.skript_n = 2;
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 3000) == KB_BED_ZEIT);
+    PRUEFE(kb_bed_stufe(&bed) == 6);
+    PRUEFE(fx.ton_werte == (long)KB_BED_PIEPS_WERTE && fx.ton_ende_n == 1);
+    PRUEFE(fx.groesster == (int16_t)(8000 * (int32_t)kb_ton_laut_faktor(6) / 32768));
+
+    // Keine Karte: Erzähltaste blinkt.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, (kb_bed_laut_t){ 5, 1, 8 }, 3000, 1000, false);
+    unsigned an = 0;
+    for (unsigned i = 0; i < 10; i++) {
+        kb_bed_warte_auf_start(&bed, KB_LICHT_KEINE_KARTE, 200);
+        an += fx.licht_n;
+    }
+    PRUEFE(an >= 20);
+
+    // Ohne Tasten-Platine zählt die eingebaute Taste (Bit 0) als Erzähltaste.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    fx.skript[0].von = t + 100; fx.skript[0].bis = t + 300; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript_n = 1;
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 2000) == KB_BED_START);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != 3) {
+        fprintf(stderr, "Aufruf: %s <Karten-Ordner mit der Staffel> <Karten-Ordner mit der Takt-Karte>\n", argv[0]);
+        return 2;
+    }
+    teste_seesaw();
+    teste_tasten();
+    teste_laut();
+    teste_licht();
+    teste_pieps();
+    teste_start();
+    teste_tage(argv[1]);
+    teste_takt(argv[2]);
+    if (fehler != 0) {
+        fprintf(stderr, "%d Prüfungen gescheitert\n", fehler);
+        return 1;
+    }
+    printf("Bedienung (Teil 4): Tasten-Platine, Tasten, Licht, Lautstärke, Pieps und ganze Tage mit Tasten in Ordnung.\n");
+    return 0;
+}

@@ -162,6 +162,13 @@ bool kb_abt_nochmal(kb_abt_lauf_t *l);
  */
 bool kb_abt_dabei(kb_abt_lauf_t *l);
 
+/**
+ * Welche Wahltasten gerade etwas bewirken (Bit 0 Schwert, Bit 1 Schild, Bit 2 Laterne), auch während Frage, Ansage,
+ * „Noch einmal“ oder „Was Kunibert dabeihat“ noch laufen; 0, wenn keine Wahl ansteht. Nur lesen: Damit weiß die
+ * Firmware, welche Tasten leuchten und ob ein Druck das laufende Stück abbricht. Ändert nichts am Ablauf.
+ */
+uint8_t kb_abt_wahl_tasten(const kb_abt_lauf_t *l);
+
 /** Was Kunibert jetzt weiß: vorher und heute zusammen. */
 void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus);
 

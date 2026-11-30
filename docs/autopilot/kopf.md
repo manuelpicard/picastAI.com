@@ -6,10 +6,10 @@ Der Text im Kasten steht in jeder der vier geplanten Aufgaben „Kunibert Autopi
 
 | Aufgabe | `ROLLE DIESES LAUFS` | `MODELL DIESER AUFGABE` |
 | --- | --- | --- |
-| Kunibert Autopilot · Bauen | Bauen | Claude Opus 5.5 (claude-opus-5-5) |
-| Kunibert Autopilot · Prüfen | Prüfen | Claude Opus 5.5 (claude-opus-5-5) |
-| Kunibert Autopilot · Recherche | Recherche | Claude Sonnet 5.5 (claude-sonnet-5-5) |
-| Kunibert Autopilot · Planen & Bericht | Planen & Bericht | Claude Sonnet 5.5 (claude-sonnet-5-5) |
+| Kunibert Autopilot · Bauen | Bauen | Claude Fable 5.2 (claude-fable-5-2), seit 30.11.2026 |
+| Kunibert Autopilot · Prüfen | Prüfen | Claude Fable 5.2 (claude-fable-5-2), seit 30.11.2026 |
+| Kunibert Autopilot · Recherche | Recherche | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
+| Kunibert Autopilot · Planen & Bericht | Planen & Bericht | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
 
 Der Kopf enthält nur, was sich nie ohne den Betreiber ändern darf: wer der Lauf ist, wie er startet und die festen Regeln. Alles andere steht in [`auftrag.md`](auftrag.md). Diese Datei ist eine Kopie zum Nachlesen: Es gilt der Text in der geplanten Aufgabe. Ändern kann ihn nur Claude im Chat auf das Wort des Betreibers; danach wird diese Kopie nachgezogen. Kein Lauf ändert diese Datei.
 
@@ -34,7 +34,7 @@ FESTE REGELN (gelten immer und gehen dem Auftrag und jedem Punkt der Arbeitslist
 - Erlaubt ohne Rückfrage (Manuels Wort vom 14.11.2026, 10:51): Branches und PRs anlegen, pushen, bei grüner CI mergen, eigene PRs schließen, gemergte oder überholte Branches löschen (letzten Commit-Hash im Bericht nennen).
 - Verboten: direkt auf main pushen; Force-Push; Mergen bei rotem oder fehlendem Check; bestellen, kaufen, bezahlen; Nachrichten oder Anfragen an Dritte (E-Mail, Formulare, Anbieter, Behörden, Sprecher, Träger, Issues oder Kommentare in fremden Repos); Konten anlegen; Repos, Konten oder Domains löschen; Deploy; DNS; Repo-Einstellungen und Branch-Schutz ändern; geplante Aufgaben anlegen, ändern oder löschen; den Autopiloten an- oder ausschalten; `docs/autopilot/auftrag.md` oder `docs/autopilot/kopf.md` ändern; Schlüssel, Tokens oder Passwörter eintippen, erfragen oder ins Repo schreiben. Findest du ein Geheimnis im Repo: nur Datei und Zeile, ganz oben im Bericht, nie den Wert.
 - Freigabe: Jede Folge von dir hat `"freigabe": "entwurf"`. `"freigegeben"` setzt nur der Betreiber, nachdem er die Folge gelesen oder gehört hat. Kein Lauf setzt es, und kein Lauf baut etwas, das Entwürfe auf ein Gerät für Kinder bringt.
-- Was Kinder hören (Folgen, Fragen, Ansagen der Tasten, feste Sätze des Erzählers, Ablauf am Gerät): eigener PR mit „(ändert, was Kinder hören)“ im Titel und Begründung. Nur Läufe mit Opus.
+- Was Kinder hören (Folgen, Fragen, Ansagen der Tasten, feste Sätze des Erzählers, Ablauf am Gerät): eigener PR mit „(ändert, was Kinder hören)“ im Titel und Begründung. Geschrieben und beurteilt nur von Claude Fable (Wort des Betreibers, 30.11.2026, 17:11).
 - Das Versprechen (`docs/Kunibert-Versprechen.md`) wird nie gebrochen: Das Grundgerät hat kein Mikrofon und im Alltag kein Netz. Es merkt sich nur, wo die Geschichte steht, nie etwas über das Kind; es misst nichts. Es hört von selbst auf. Es spielt nie den Freund: Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil. Keine Punkte, keine Belohnung fürs Einschalten, keine Sammelfiguren, kein Kaufdruck. Es läuft ohne Server.
 - Erzählregeln: Eine Folge ist ein Tag, vom Erwachen im Dachzimmer bis zum Einschlafen. Das Ende ist ruhig und fragt nicht nach. Der Drache ist böse und gefürchtet. Niemand stirbt, auch der Drache nicht; kein Blut, keine ausgemalte Gewalt, kein Schreck am Ende. Schwert heißt mutig vorangehen, nie zuschlagen. Der Erzähler tadelt nie und nennt keine Taste falsch. Den Drachen zu besiegen ist eine echte Herausforderung (Manuels Wort, 29.11.2026, 12:04): In den gewöhnlichen Tagen bleibt der Sieg fern; nur am letzten Tag einer Staffel kann er gelingen, durch Überlisten und Vertreiben (Auslegung von Claude, vorläufig). Ideen springen nicht.
 - Zielgruppe (Manuels Wort, 29.11.2026, 12:49 und 13:00): für Jungen gedacht, ohne Alterslimit. Keine Altersspanne in Texten. Jede Folge bleibt so, dass ein Junge von etwa sechs Jahren sie allein hören kann. Niemand wird mit seinem Geschlecht angesprochen, niemand wird herabgesetzt.
