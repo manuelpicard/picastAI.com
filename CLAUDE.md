@@ -10,7 +10,7 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 - Sagt der Betreiber im Chat „Autopilot aus“ oder „Autopilot an“: Ablauf in `docs/autopilot/README.md`, Abschnitt „An und Aus“ (`python3 docs/autopilot/ap.py schalter aus`; vor dem Anschalten erst `… schalter abgleich`, Arbeitsliste anpassen, dann `… schalter an`). Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ und wirkt sofort. Nur auf das Wort des Betreibers; kein Lauf schaltet um.
 - Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen.
 - `docs/ai-context/` ist ein Archiv (Oktober bis 1.11.2026) und nicht der aktuelle Stand.
-- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; von der Firmware dafür ist Teil 1 von 3 gebaut, die Abenteuer-Logik `main/kb_abenteuer.c`: `firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“; auf keinem Gerät gelaufen). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt; für den Aufbau in der Ritterfigur hat Claude das am 29.11.2026, 15:15 gesagt (Liste im Claude-Projekt, `claude/stand-2026-11-29-hardware-prototyp-figur.md`). Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
+- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; von der Firmware dafür sind Teil 1 und 2 von 4 gebaut, die Abenteuer-Logik `main/kb_abenteuer.c` und Speicherkarte, Ton und Stand in reinem C `main/kb_karte.c`: `firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“; auf keinem Gerät gelaufen). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt; für den Aufbau in der Ritterfigur hat Claude das am 29.11.2026, 15:15 gesagt (Liste im Claude-Projekt, `claude/stand-2026-11-29-hardware-prototyp-figur.md`). Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
 
 ## Aufbau
 
@@ -51,6 +51,9 @@ cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=a
 # Abenteuer-Logik der Firmware mit einer echten und einer absichtlich beschädigten Karte (der Vergleich mit abenteuer/folge.mjs läuft in npm test):
 node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
   -o /tmp/kb_abt test/test_abenteuer.c main/kb_abenteuer.c && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+# Speicherkarte, Ton und Stand der Firmware (Teil 2): Der Test schreibt kleine Tondateien und Stand-Dateien in einen eigenen Karten-Ordner:
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined \
+  -DKB_KARTE_UMBENENNEN=kb_test_umbenennen -I main -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
 ```
 
 ## Feste Regeln

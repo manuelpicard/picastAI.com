@@ -8,6 +8,9 @@
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner).
+// Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND.TXT und STAND.NEU)
+// bleibt liegen, auch wenn --ziel direkt auf die Speicherkarte zeigt. inhalt.json liegt dann auch dort; das Gerät
+// liest sie nicht, und sie enthält nur Sätze und Nummern.
 // Das Format der Datei steht in firmware/esp32-s3/README.md, Abschnitt „Stufe 1“.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -137,9 +140,13 @@ export function packe(staffel, folgen) {
 
 export const dateiName = (nummer) => `${String(nummer).padStart(5, "0")}.WAV`;
 
-/** Ist das eine WAV-Datei, wie die Firmware sie spielt: PCM, mono, 16 Bit, 24 000 Hz, einfacher Kopf mit 44 Byte? */
+/**
+ * Ist das eine WAV-Datei, wie die Firmware sie spielt: PCM, mono, 16 Bit, 24 000 Hz, einfacher Kopf mit 44 Byte,
+ * und mindestens ein Abtastwert? Dieselbe Regel wie kb_ton_pruefe_kopf und kb_karte_spiele (kb_karte.c): Was das
+ * Gerät stumm überspringen würde, fällt hier schon als falsches Format auf.
+ */
 export function passtZumGeraet(wav) {
-  return wav.length > 44 && wav.toString("latin1", 0, 4) === "RIFF" && wav.toString("latin1", 8, 16) === "WAVEfmt " && wav.readUInt32LE(16) === 16
+  return wav.length >= 46 && wav.readUInt32LE(40) >= 2 && wav.toString("latin1", 0, 4) === "RIFF" && wav.toString("latin1", 8, 16) === "WAVEfmt " && wav.readUInt32LE(16) === 16
     && wav.readUInt16LE(20) === 1 && wav.readUInt16LE(22) === 1 && wav.readUInt32LE(24) === ZIEL_RATE && wav.readUInt16LE(34) === 16 && wav.toString("latin1", 36, 40) === "data";
 }
 
@@ -150,7 +157,8 @@ export function passtZumGeraet(wav) {
 export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false }) {
   const karte = packe(staffel, folgen);
   const wurzel = join(ziel, "KUNIBERT");
-  rmSync(wurzel, { recursive: true, force: true }); // keine Stücke einer älteren Fassung unter einer neuen Nummer
+  // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (STAND.TXT, STAND.NEU) bleibt.
+  for (const alt of ["T", "K", "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
   mkdirSync(join(wurzel, "T"), { recursive: true });
   mkdirSync(join(wurzel, "K"), { recursive: true });
   writeFileSync(join(wurzel, "STAFFEL.KB"), karte.daten);
