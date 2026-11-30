@@ -36,14 +36,20 @@ Steckplan: AtomS3 Lite (seitlicher Anschluss) → Kabel 4528 → Tasten-Platine 
 - **Keine Schrauben an den Platinen.** Dein Freund druckt Halter zum Einklipsen. Nur der Deckel unten wird geschraubt, damit Kinder nicht an die Technik kommen.
 - **Fühlringe** sind auf den Sockel abgestimmt und etwas kleiner als am Vormittag ([`../hardware/fuehlringe/`](../hardware/fuehlringe/README.md)).
 
+## Bestellt (30.11.2026, 16:55, Wort des Betreibers: „ok habs bestellt“)
+
+- DigiKey: zwei Sätze laut Einkaufsliste, 75,18 € ohne Mehrwertsteuer.
+- Amazon: zwei microSD-Karten mit 16 GB, Class 10 (Intenso), 13,28 €. DigiKey hat nur Industrie-Karten ab 42,25 € pro Stück.
+
 ## Nachmessen, sobald die Teile da sind (offen)
 
-1. Kragen einer Leuchttaste: Außendurchmesser und Höhe über der Platte. Üblich sind 33 mm bei 30-mm-Tasten ([Händler](https://www.arcade-game-sales.com/products/sanwa-pushbutton/10503-1.html)); der Plan rechnet mit bis zu 36 mm.
-2. Lautsprecher der SPK Base: Durchmesser und Tiefe.
-3. Länge des Lautsprecherkabels und wo an der SPK Base Stecker und Kartenschlitz sitzen.
-4. Länge der Tastenkabel bis zur Platine.
+Kein Messschieber nötig. Am einfachsten: jedes Teil neben ein Lineal legen, von oben und von der Seite fotografieren, die Fotos in den Chat schicken. Ich lese die Maße ab und frage nur nach, wenn etwas nicht zu sehen ist.
 
-Ich schreibe dafür ein Messblatt mit Bildern, sobald die Teile unterwegs sind.
+1. **Eine Leuchttaste**, zusammengebaut: von der Seite (Höhe des Rands über dem Gewinde, Länge unter dem Rand) und von oben (Durchmesser des Rands). Üblich sind 33 mm Rand bei 30-mm-Tasten ([Händler](https://www.arcade-game-sales.com/products/sanwa-pushbutton/10503-1.html)); der Plan rechnet mit bis zu 36 mm.
+2. **Lautsprecher** mit Kabel: Durchmesser, Tiefe und wie lang das Kabel ist.
+3. **SPK Base mit AtomS3** von allen vier Seiten: wo Lautsprecher-Stecker, Kartenschlitz, USB-C und der seitliche Anschluss sitzen.
+
+Nicht mehr nötig: die Länge der Tastenkabel. Adafruit nennt 20 cm ([Adafruit, Arcade Buttons](https://learn.adafruit.com/arcade-buttons.md?view=all)), das reicht im Sockel überall hin.
 
 ## Nachtrag 30.11.2026, 16:45: vereinfacht (Claude im Chat, vorläufig)
 
@@ -71,7 +77,7 @@ Kein Werkzeug, kein Löten. Rund 30 bis 45 Minuten je Gerät, das meiste davon s
 2. Lautsprecher in die SPK Base stecken, microSD-Karte einschieben.
 3. Die vier Tasten von oben in die Löcher drücken, unten den Ring von Hand festdrehen.
 4. An jede Taste zwei Kabelpaare: eins auf die zwei Schalter-Kontakte, eins auf die zwei Licht-Kontakte (Flachstecker aufschieben). Das ist das Fummeligste.
-5. Die anderen Enden der Kabelpaare in die Tasten-Platine stecken; die Stecker passen nur in einer Richtung. Leuchtet eine Taste später nicht, den Licht-Stecker an der Taste andersherum aufstecken (Einschätzung: Davon geht nichts kaputt; prüfe ich in Adafruits Anleitung, bevor du baust).
+5. Die anderen Enden der Kabelpaare in die Tasten-Platine stecken (SWITCH1 bis 4 für die Schalter, LED1 bis 4 für das Licht); die Stecker passen nur in einer Richtung. Leuchtet eine Taste nicht, den Licht-Stecker an der Taste andersherum aufstecken. Das ist normal: Adafruit schreibt, dass die Richtung des Lichts nicht markiert ist und von Taste zu Taste anders sein kann; ein Vorwiderstand ist in der Taste schon eingebaut ([Adafruit, Arcade Buttons](https://learn.adafruit.com/arcade-buttons?view=all), am 30.11.2026 gelesen).
 6. Kabel 4528 vom seitlichen Anschluss des AtomS3 zur Tasten-Platine.
 7. USB-Kabel durch den Schlitz hinten, mit dem Kabelbinder an der Öse festmachen, in den AtomS3 stecken.
 
@@ -88,7 +94,6 @@ Diese Teile sind die beste Wahl für **jetzt**, nicht für ein Gerät im Laden. 
 
 - Lieferbarkeit und Preise: am 30.11.2026 um 16:40 im Warenkorb bei DigiKey gelesen (alle „Sofort“).
 - Ob die 75 € für den kostenlosen Versand mit oder ohne Mehrwertsteuer zählen; 75,18 € liegen in beiden Fällen darüber, aber knapp.
-- Ob ein umgedrehter Licht-Stecker der Taste schadet (Schritt 5).
 - Ob alle Kabel lang genug sind und ob der Sockel innen genug Luft lässt. Das zeigt erst der Aufbau.
 - Ob der Stecker des Lautsprechers zu anderen 1,25-mm-Lautsprechern passt (es gibt mehrere Bauformen mit diesem Maß).
 - Die 5 Volt an den Datenleitungen der Tasten-Platine (bekanntes Risiko, siehe Stückliste).

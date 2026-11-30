@@ -45,7 +45,7 @@ OFFEN = [
     "Außendurchmesser und Höhe des Kragens der Leuchttasten (Annahme 33 bis 36 mm).",
     "Größe des Lautsprechers der SPK Base und ob er an die Vorderwand passt.",
     "Länge des Lautsprecherkabels (der AtomS3 sitzt darum vorn, gleich neben dem Lautsprecher).",
-    "Länge der Tastenkabel (Adafruit 1152) bis zur Platine.",
+    "Tastenkabel (Adafruit 1152) sind 20 cm lang; reicht überall hin.",
 ]
 
 def quader(x, y, z, b, t, h):
