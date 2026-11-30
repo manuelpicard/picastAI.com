@@ -30,7 +30,7 @@ Wochenbudget im Wochenmodus: 1200 Minuten
 | Planen & Bericht | 18:07 | arbeiten | arbeiten |
 | Bauen | 19:37 | arbeiten | arbeiten |
 
-Die Zeiten sind die der geplanten Aufgaben in der Claude-App. Ändern kann sie nur der Betreiber oder Claude im Chat, kein Lauf. Was jede Rolle tut, steht seit 29.11.2026 in [`auftrag.md`](auftrag.md) (Fassung 6, Richtung C): „Bauen“ schreibt Folgen und baut Ton, Abspieler und Firmware für Stufe 1; „Prüfen“ macht Hörprobe und Überarbeitung der Folgen und prüft gemergte PRs.
+Die Zeiten sind die der geplanten Aufgaben in der Claude-App. Ändern kann sie nur der Betreiber oder Claude im Chat, kein Lauf. Was jede Rolle tut, steht in [`auftrag.md`](auftrag.md) (seit 30.11.2026 Fassung 7): „Bauen“ schreibt Folgen nach dem Gerüst und baut Ton und Abspieler (Firmware ruht); „Prüfen“ macht Hörprobe und Überarbeitung der Folgen und prüft gemergte PRs.
 
 ## Nachstellen (erster Lauf „Planen & Bericht“ nach dem Neustart, mit dem Wochenbericht)
 

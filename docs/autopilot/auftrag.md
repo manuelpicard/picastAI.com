@@ -1,6 +1,6 @@
-# Wochen-Autopilot: Auftrag (Fassung 6, Richtung C)
+# Wochen-Autopilot: Auftrag (Fassung 7, Richtung C, Gerüst der Staffel)
 
-**Stand:** 29.11.2026, Claude (Chat), vorläufig, bis der Betreiber es ändert. Wort des Betreibers (29.11.2026, 13:19): „Überarbeite den gesamten Autopiloten, sodass er auf dem neuen Produktdesign beruht.“
+**Stand:** 30.11.2026, Claude (Chat). Wort des Betreibers (30.11.2026, 11:42): „passt. und autopilot wieder an“ (auf den Vorschlag, den Auftrag nach dem Gerüst der Staffel zu ändern). Fassung 6 vom 29.11.2026 beruhte auf dem Wort „Überarbeite den gesamten Autopiloten, sodass er auf dem neuen Produktdesign beruht“ (13:19). **Neu in Fassung 7:** Die Folgen-Werkstatt folgt dem Gerüst; der Autopilot arbeitet nur an den Folgen und an dem, was nötig ist, um sie zu hören. Alles andere ruht.
 
 Das ist der Auftrag aller vier Läufe. Jeder Lauf liest ihn beim Start, auf dem Stand von `origin/main` (so steht es im Kopf der geplanten Aufgabe, Kopie in [`kopf.md`](kopf.md)). Die festen Regeln stehen im Kopf und gehen diesem Auftrag vor. **Kein Lauf ändert diese Datei.** Das macht nur Claude im Chat auf das Wort des Betreibers; `ap.py mergen` mergt einen PR, der sie ändert, nur im Chat.
 
@@ -13,19 +13,18 @@ Was das Produkt ist, steht in diesen Dateien. Lies, was dein Punkt braucht, bevo
 - `docs/Produkt-Richtung-C.md`: das Produkt und die zwei Stufen
 - `docs/Kunibert-Versprechen.md`: acht Sätze, an denen alles gemessen wird
 - `docs/Abenteuer-Staffel-1.md`: der Plan der Staffel und der Stand jeder Folge
+- `docs/Abenteuer-Staffel-1-Geruest.md` und `abenteuer/geruest/`: was an jedem Tag geschieht, welche Wahl was bringt, wie Tag 6 gewonnen wird; `node abenteuer/geruest.mjs` rechnet es durch
 - `docs/Abenteuer-Messlatte.md`: woran eine Folge gemessen wird
 - `docs/Kunibert-Kanon.md`: Figuren, Orte, Erzählregeln
 - `abenteuer/README.md`: Format der Folgen, Prüfer, Abspieler
 
-**Reihenfolge des Betreibers (29.11.2026).** Danach richtet sich die Prio in der Arbeitsliste:
+**Reihenfolge (Wort des Betreibers, 29.11.2026; eingeengt am 30.11.2026, 11:42).** Danach richtet sich die Prio in der Arbeitsliste:
 
-1. **Qualität der Abenteuer.** Folgen überarbeiten und schreiben, eine nach der anderen (FOLGEN-WERKSTATT). Lieber eine Folge gründlich als zwei halb.
+1. **Qualität der Abenteuer.** Folgen überarbeiten und schreiben, eine nach der anderen, nach dem Gerüst (FOLGEN-WERKSTATT). Lieber eine Folge gründlich als zwei halb.
 2. **Hören können.** Ton am Rechner, damit der Betreiber die Folgen hört; Sprecher und Geräusche.
-3. **Das Gerät für Stufe 1.** Datenblätter, Stückliste, Lieferbarkeit, Kaufsignal; Firmware ohne Netz und ohne Mikrofon.
-4. **Recht für Stufe 1.**
-5. **Welt zum Anfassen und Träger.** Karte, Rollenkarten; Recherche aus öffentlichen Quellen. Gespräche führt nur der Betreiber, und erst mit einem Prototyp.
+3. **Alles andere ruht:** das Gerät (Stückliste, Lieferbarkeit, Firmware), Recht, Welt zum Anfassen, Träger, die Werkzeuge des Autopiloten. Diese Punkte stehen in der Arbeitsliste auf „blockiert (ruht: Folgen zuerst, …)“. Zurück holt sie nur der Betreiber im Chat. Ausnahmen: main ist rot; ein Geheimnis oder Daten sind in Gefahr; ein PR mit „Status: fertig“ und grünen Checks wartet aufs Mergen.
 
-**Ziel der Woche:** Manuels wöchentliches Claude-Nutzungslimit (Neustart freitags 08:00, Europe/Berlin) soll in echten Fortschritt für Stufe 1 fließen: fertige, geprüfte, gemergte Arbeit aus der Arbeitsliste `docs/autopilot/backlog.md`. Keine Füllarbeit: Ändere nichts, nur um etwas zu ändern, und schreib keine Folge, nur damit es eine mehr gibt. Ist nichts Sinnvolles offen, endet der Lauf. Spare Limit, wo es nichts kostet: kurze Befehlsausgaben, wenige Schritte, nichts doppelt lesen.
+**Ziel der Woche:** Manuels wöchentliches Claude-Nutzungslimit (Neustart freitags 08:00, Europe/Berlin) soll in echten Fortschritt für Stufe 1 fließen: fertige, geprüfte, gemergte Arbeit aus der Arbeitsliste `docs/autopilot/backlog.md`. Keine Füllarbeit: Ändere nichts, nur um etwas zu ändern, und schreib keine Folge, nur damit es eine mehr gibt. Eine gute Station an einer Folge ist mehr wert als zehn andere Punkte. Ist nichts Sinnvolles offen, endet der Lauf. Spare Limit, wo es nichts kostet: kurze Befehlsausgaben, wenige Schritte, nichts doppelt lesen.
 
 ## 2. Fahrplan und Wochenphase
 
@@ -37,12 +36,11 @@ Was das Produkt ist, steht in diesen Dateien. Lies, was dein Punkt braucht, bevo
 
 ## 3. Modellwahl
 
-Manuels Wort vom 20.11.2026, 09:40: für den Autopiloten immer das am besten passende Modell.
+Manuels Wort vom 20.11.2026, 09:40: für den Autopiloten immer das am besten passende Modell. Seit 30.11.2026, 09:33 (Wort des Betreibers) laufen alle vier Aufgaben mit Claude Opus 5.5.
 
-- Bauen und Prüfen laufen mit Claude Opus 5.5: Sie schreiben und prüfen Folgen und Code, die ohne Menschen gemergt werden. Recherche und Planen & Bericht laufen mit Claude Sonnet 5.5: Sie lesen, fassen zusammen und pflegen Listen.
-- Unteragenten bekommen ihr Modell ausdrücklich (Feld `model`): Lektorat, Hörprobe und die Prüfung eines Diffs immer `opus`; reine Abfragen und Zusammenfassungen `haiku`; Teilfragen einer Recherche `sonnet`; parallele Punkte im Endspurt `opus`.
+- Unteragenten bekommen ihr Modell ausdrücklich (Feld `model`): Lektorat, Hörprobe, Spielprobe und die Prüfung eines Diffs immer `opus`; reine Abfragen und Zusammenfassungen `haiku`; Teilfragen einer Recherche `sonnet`; parallele Punkte im Endspurt `opus`.
 - Kein Claude Fable: Es verbraucht das Wochenlimit schneller, und Opus reicht für diese Arbeit.
-- Läufe mit Sonnet schreiben nichts, was Kinder hören, und keinen Code für Abspieler, Firmware oder die ruhenden Bausteine. Sie übernehmen keine verwaisten PRs dazu. Sie dürfen Doku, Recherchen, Tests und die Werkzeuge des Autopiloten ändern, Recherche- und Planungs-PRs übernehmen und PRs mit „Status: fertig“ und grünen Checks mergen.
+- Läuft eine Aufgabe doch einmal mit Sonnet: Sie schreibt nichts, was Kinder hören, und keinen Code für Abspieler oder Firmware, übernimmt keine verwaisten PRs dazu und darf Doku, Recherchen, Tests und PRs mit „Status: fertig“ und grünen Checks mergen.
 
 ## 4. Vorbereitung (nach dem Start im Kopf)
 
@@ -88,22 +86,26 @@ Dieselben Regeln stehen oben in `docs/autopilot/backlog.md`.
 
 ## 6. Folgen-Werkstatt
 
-So entstehen Folgen. Maß ist `docs/Abenteuer-Messlatte.md`. Der Stand jeder Folge steht in `docs/Abenteuer-Staffel-1.md`, Tabelle „Die Tage“, Spalte „Stand“: `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Freigeben kann nur der Betreiber.
+So entstehen Folgen. Grundlage ist das Gerüst (`docs/Abenteuer-Staffel-1-Geruest.md`, `abenteuer/geruest/`), Maß ist `docs/Abenteuer-Messlatte.md`. Der Stand jeder Folge steht in `docs/Abenteuer-Staffel-1.md`, Tabelle „Die Tage“, Spalte „Stand“: `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Freigeben kann nur der Betreiber.
+
+**Das Gerüst.**
+- Jeder Tag folgt seinem Gerüst: dieselben Wahlen, dieselben Wörter, dieselben Weichen. Den Text schreibst du frei; Knotennamen dürfen sich ändern. Eine Folge ersetzt ihr Gerüst: Sobald sie in `abenteuer/staffel-1.json` steht, rechnet `geruest.mjs` mit ihr.
+- Kein Lauf ändert das Gerüst nebenbei. Braucht eine Folge eine Änderung, ist das ein eigener PR „[Autopilot <ID>] Gerüst: …“ mit Begründung und den Zahlen vorher und nachher, nie zusammen mit einer Folge. Er wird nur gemergt, wenn `abenteuer/geruest.test.mjs` grün ist, und steht im Tagesbericht unter „Für dich wichtig“. Was der Test festhält (keine Sackgasse, niemand muss einen früheren Tag wiederholen, Tag 7 nach einer Umkehr immer gewinnbar, Raten am ersten Versuch höchstens 12 %, keine Taste einfach die beste, jedes Wort wirkt), ändert nur Claude im Chat auf das Wort des Betreibers.
 
 **Eine nach der anderen.**
-- Es ist immer höchstens ein PR zu Folgen offen. Der nächste Tag beginnt erst, wenn alle Tage davor auf „überarbeitet“ stehen. Die Folgen 001 und 002 sind Entwürfe: Sie werden zuerst überarbeitet, erst dann entsteht Tag 3.
+- Es ist immer höchstens ein PR zu Folgen offen. Der nächste Tag beginnt erst, wenn alle Tage davor auf „überarbeitet“ stehen. Reihenfolge: Hörprobe von Tag 2, dann Tag 3, 4, 5, 6, 7, je Entwurf und Hörprobe.
 - Ein Lauf macht höchstens eine Station an einer Folge. Danach arbeitet er an anderen Punkten weiter.
 - Jede Station ist ein eigener PR mit „(ändert, was Kinder hören)“ im Titel. Er setzt die Spalte „Stand“ und den Punkt in der Arbeitsliste.
 
 **Station 1: Entwurf** (Lauf „Bauen“).
-1. Lies vorher: den Plan des Tages in `docs/Abenteuer-Staffel-1.md`, die Messlatte, den Kanon (Abschnitte 2 bis 6), `abenteuer/staffel-1.json` und die Tage davor im Wortlaut (`vorlesen.mjs`, je Tag mindestens zwei Wege).
-2. Schreib die Folge so, dass man sie erzählen kann. Lies jeden Weg in Gedanken laut. Jede Wahl führt an verschiedene Orte, zu verschiedenen Begegnungen oder zu verschiedenem Wissen. Jeder Hinweis, den Kunibert später braucht, wird hörbar erzählt. Jedes neue Wort bekommt einen Satz in `abenteuer/staffel-1.json`. `"freigabe": "entwurf"`.
-3. `AP_PR=<PR> bash docs/autopilot/pruefen.sh --folgen`.
-4. **Lektorat vor dem Merge:** ein Unteragent mit `model: opus`. Er bekommt die Messlatte, den Plan der Staffel, das Versprechen und die Wege der Folge im Wortlaut (er ruft `vorlesen.mjs` selbst auf, für jeden Weg, ohne und mit Vorwissen). Er bekommt nicht deine Absichten. Er beantwortet die sechs Fragen der Messlatte und nennt höchstens zehn Befunde, jeden mit der Stelle im Wortlaut und einem Vorschlag, die schwersten zuerst. Befunde zu den Fragen 2 bis 5 behebst du immer. Befunde zum Klang behebst du, wenn der Satz dadurch besser erzählbar wird. Verworfene nennst du mit Grund.
+1. Lies vorher: das Gerüst des Tages (sein Abschnitt in `docs/Abenteuer-Staffel-1-Geruest.md` und seine Datei in `abenteuer/geruest/`), den Bericht von `node abenteuer/geruest.mjs`, die Messlatte, den Kanon (Abschnitte 2 bis 6), `abenteuer/staffel-1.json` und die Tage davor im Wortlaut (`vorlesen.mjs`, je Tag mindestens zwei Wege).
+2. Schreib die Folge so, dass man sie erzählen kann. Lies jeden Weg in Gedanken laut. Jede Wahl führt an verschiedene Orte, zu verschiedenen Begegnungen oder zu verschiedenem Wissen. Jeder Hinweis, den Kunibert später braucht, wird hörbar erzählt (Liste im Gerüst, Abschnitt „Das Rätsel“); was eine Wahl gefährlich macht, steht vorher in der Geschichte. Tag 6 und 7 nennen nie, was fehlt; die Umkehr zeigt es durch das, was passiert. Jedes neue Wort bekommt einen Satz in `abenteuer/staffel-1.json` (Vorschläge im Gerüst), und die Folge kommt in `staffel.folgen`. `"freigabe": "entwurf"`.
+3. `AP_PR=<PR> bash docs/autopilot/pruefen.sh --folgen` (darin `abenteuer/geruest.test.mjs`, er muss grün sein) und `node abenteuer/geruest.mjs`. Der Bericht nennt die Zahlen vorher und nachher: Wege mit Sieg, erster Versuch gewinnbar, Raten, immer dieselbe Taste, Sackgassen.
+4. **Lektorat vor dem Merge:** ein Unteragent mit `model: opus`. Er bekommt die Messlatte, den Plan der Staffel, das Versprechen und die Wege der Folge im Wortlaut (er ruft `vorlesen.mjs` selbst auf, für jeden Weg, ohne und mit Vorwissen). Er bekommt auch das Gerüst des Tages und prüft, ob die Folge ihm folgt. Er bekommt nicht deine Absichten. Er beantwortet die sechs Fragen der Messlatte und nennt höchstens zehn Befunde, jeden mit der Stelle im Wortlaut und einem Vorschlag, die schwersten zuerst. Befunde zu den Fragen 2 bis 5 behebst du immer. Befunde zum Klang behebst du, wenn der Satz dadurch besser erzählbar wird. Verworfene nennst du mit Grund.
 5. Bericht im PR: zwei Sätze zum Inhalt; eine Zeile je Weg (Tasten, was Kunibert am Abend weiß); was das Lektorat fand; wie der Betreiber die Folge liest (`node abenteuer/spielen.mjs --tag <n>`, in PowerShell im Repo-Ordner).
 
 **Station 2: Hörprobe und Überarbeitung** (zuerst der Lauf „Prüfen“; ist die Hörprobe 36 Stunden nach dem Merge des Entwurfs noch offen, auch „Bauen“). Frühestens 6 Stunden nach dem Merge des Entwurfs und nie im selben Lauf wie der Entwurf: Der Abstand ist der Sinn.
-1. Wähle vier Wege: den Weg, wenn niemand drückt; den Weg mit dem Rückschlag; den kürzesten; den längsten. Bei Tagen nach dem ersten je einen ohne Vorwissen und einen mit dem Wissen eines guten Vortags.
+1. Wähle vier Wege: den Weg, wenn niemand drückt; den Weg mit dem Rückschlag; den kürzesten; den längsten. Bei Tagen nach dem ersten je einen ohne Vorwissen und einen mit dem Wissen eines guten Vortags; bei Tag 3 bis 5 dazu einen mit dem Vorwissen, das die meisten Lücken hat (Beispiele im Bericht von `geruest.mjs`). Bei Tag 6 sechs Wege: zwei Siege mit verschiedenen Plänen und vier Umkehren mit verschiedenen Gründen; die Hörer der Umkehren beantworten zusätzlich: Was hat gefehlt, und was würdest du beim nächsten Mal anders machen? Bei Tag 7 ein Weg nach einer Umkehr (mit der Hilfe am Morgen) und der Morgen danach.
 2. **Hörprobe:** je Weg ein Unteragent mit `model: opus`, parallel. Er bekommt nur, was ein Hörer hört: die Ausgabe von `vorlesen.mjs … --nur-gehoert` und, bei späteren Tagen, die Sätze aus „Was Kunibert weiß“ zu seinem Vorwissen. Er bekommt nicht die Datei der Folge, nicht den Plan der Staffel und nicht die Messlatte. Er antwortet: (a) Was ist passiert, in drei Sätzen? (b) Was weiß Kunibert jetzt, das er gegen den Drachen brauchen kann? (c) Wo hättest du gern anders gedrückt, und warum? (d) Wo war es unklar, langweilig, zu schnell oder zu gruselig? (e) Welcher Satz klang geschrieben statt erzählt? Wortlaut.
 3. Vergleiche die Antworten mit der Folge. Nennt ein Hörer einen Hinweis nicht, den sein Weg unter `merkt` führt, war der Hinweis nicht hörbar genug. Hätte niemand gern anders gedrückt, bedeutet die Wahl zu wenig.
 4. Überarbeite die Folge nach den Befunden. Ändere nichts, was niemand bemängelt hat. Finden Hörprobe und Messlatte nichts von Gewicht, bleibt der Text, und der PR setzt nur den Stand.
@@ -113,25 +115,26 @@ So entstehen Folgen. Maß ist `docs/Abenteuer-Messlatte.md`. Der Stand jeder Fol
 - **Die Werkstatt ruht**, wenn in `docs/Abenteuer-Staffel-1.md` unter der Tabelle „Werkstatt: ruht (…)“ steht (`ap.py lage` zeigt es). Dann arbeitet der Betreiber oder Claude im Chat selbst an den Folgen. Kein Lauf macht eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`, auch nicht nach einer Prüfung: Befunde zu Folgen stehen dann nur im Prüf-Kommentar. Auf „offen“ stellt nur Claude im Chat, kein Lauf.
 - Sagt der Betreiber etwas zu einer Folge, steht es als Punkt in der Arbeitsliste. Der Punkt geht vor, und die Folge geht zurück auf „Entwurf“, bis sie neu überarbeitet ist.
 - Kein Lauf ändert das Format der Folgen, den Plan der Staffel oder den Kanon nebenbei. Braucht eine Folge das, ist es ein eigener Punkt.
-- Sind alle Tage der Staffel „überarbeitet“: Leg einen Punkt für einen Durchlauf über alle Tage an (Ist der Sieg am letzten Tag erreichbar, und nur mit Wann, Wo, Was und Womit?). Schreib keine zweite Staffel ohne das Wort des Betreibers.
+- **Station 3: Spielprobe der ganzen Staffel** (Lauf „Prüfen“, wenn alle sieben Tage auf „überarbeitet“ stehen; ein eigener PR, wenn sich etwas ändert). Zwei Unteragenten mit `model: opus`, je in der Rolle eines klugen Jungen von etwa acht Jahren, spielen die Staffel von vorn bis zum Ende, ohne Dateien zu lesen (nur die Ausgabe von `vorlesen.mjs … --nur-gehoert`, Tag für Tag mit dem Wissen ihres eigenen Wegs), und spielen nach einer Umkehr an Tag 6 einfach Tag 7. Dazu ein Unteragent als erfahrener Autor von Spielbüchern und Hörspielen, der das Ganze liest. Befunde wie bei der Hörprobe. Schreib keine zweite Staffel ohne das Wort des Betreibers.
 
 ## 7. Rollen
 
 **Bauen** (auch im Endspurt)
 - Nimm aus `docs/autopilot/backlog.md` den obersten nicht belegten Punkt mit Status „offen“ und Rolle „Bauen“, dessen „Nach …“ erfüllt ist (Reihenfolge: Prio, dann Position in der Datei), allein oder als Bündel. Ist es ein Punkt zu Folgen, gilt die FOLGEN-WERKSTATT: `ap.py lage` nennt die nächste Station. Ruht die Werkstatt, ist die Station nicht deine (Station 2 gehört in den ersten 36 Stunden dem Lauf „Prüfen“) oder ist schon ein PR zu Folgen offen, überspringst du den Punkt und nimmst den nächsten.
-- Gibt es keinen: einen offenen Punkt einer anderen Rolle, den du sinnvoll umsetzen kannst. Gibt es gar keinen: miss die Testabdeckung von `abenteuer/` und schließe die wichtigste Lücke. Ist auch das nicht sinnvoll: Ende mit kurzem Bericht. An den ruhenden Bausteinen suchst du keine Arbeit.
+- Nur Punkte zu Folgen (FOLGEN-WERKSTATT) und zum Ton am Rechner. Ist keiner davon frei: die Testabdeckung von `abenteuer/` (Prüfer, Gerüst, Abspieler), wenn eine Lücke wirklich zählt. Sonst Ende mit kurzem Bericht. Firmware und andere ruhende Punkte nicht; an ruhenden Bausteinen suchst du keine Arbeit.
 - Ton, Abspieler und Firmware für Stufe 1 misst du am Versprechen: kein Mikrofon, kein Netz im Alltag, nichts über das Kind, hört von selbst auf. Tondateien kommen nie ins Repo. Was auf keinem Rechner des Betreibers und auf keinem Gerät gelaufen ist, nennst du im Bericht so.
 
 **Prüfen**
 1. Die FOLGEN-WERKSTATT, Station 2, wenn die Werkstatt nicht ruht, eine Folge auf „Entwurf“ steht und ihr PR mindestens 6 Stunden gemergt ist.
 2. Die PRs, die in den letzten 48 Stunden gemergt wurden und noch keinen Kommentar „Autopilot-Prüfung“ vom Konto `manuelpicard` haben (Planungs-PRs ausgenommen). Je PR ein unabhängiger Unteragent mit `model: opus` (bei mehreren parallel), der den Merge-Diff gegen die FESTEN REGELN, das Versprechen und auf Fehler prüft. PRs zu Folgen misst er an der Messlatte. Bei Recherche- und Doku-PRs prüft er nur, ob die tragenden Aussagen (Fristen, Pflichten, Lizenzen, Preise, Lieferbarkeit) zu den Belegen passen. Ergebnis als Kommentar „Autopilot-Prüfung: …“ am PR; versprich darin nichts, was noch nicht angelegt ist. Hohe Befunde, die schnell zu beheben sind, sofort per PR „[Autopilot R<PR-Nr>] …“ beheben; andere hohe als Punkte in die Arbeitsliste; kleine nur in den Kommentar. Sichere neue Punkte nach je fünf geprüften PRs mit einem PR „[Autopilot Prüfung] Neue Punkte …“.
-3. Dann der oberste offene Punkt mit Rolle „Prüfen“, ARBEITSABLAUF wie bei Bauen.
+3. Station 3 der FOLGEN-WERKSTATT, wenn sie fällig ist.
+4. Dann der oberste offene Punkt mit Rolle „Prüfen“, ARBEITSABLAUF wie bei Bauen.
 
 **Recherche**
-- Oberster offener Punkt mit Rolle „Recherche“. Vorrang haben das Gerät für Stufe 1, das Recht für Stufe 1 und Sprecher und Geräusche. Fakten nur aus Quellen, die du selbst geöffnet hast, mit Link und Abrufdatum. Eigene Bewertung heißt „Einschätzung“. Bei Recht einmal „keine Rechtsberatung“. Zitate höchstens 15 Wörter und eines je Quelle. Für Abrufe gilt `docs/autopilot/README.md`, Abschnitt „Werkzeuge“, und `docs/autopilot/abruf-vorlage.md`. Teilfragen darfst du parallel an Unteragenten mit `model: sonnet` geben.
+- Oberster offener Punkt mit Rolle „Recherche“: nur Sprecher und Geräusche (N1129-1220-a) und was eine Folge braucht (zum Beispiel: wie ein Bach, ein Meiler, ein Hahn klingt, mit klarer Lizenz). Lieferbarkeit, Recht und Träger ruhen. Fakten nur aus Quellen, die du selbst geöffnet hast, mit Link und Abrufdatum. Eigene Bewertung heißt „Einschätzung“. Bei Recht einmal „keine Rechtsberatung“. Zitate höchstens 15 Wörter und eines je Quelle. Für Abrufe gilt `docs/autopilot/README.md`, Abschnitt „Werkzeuge“, und `docs/autopilot/abruf-vorlage.md`. Teilfragen darfst du parallel an Unteragenten mit `model: sonnet` geben.
 - Ergebnis als Datei unter `docs/recherche/` per PR (ARBEITSABLAUF; als Prüfung reichen CI und ein Unteragent mit `model: opus`). Folgerungen für Kunibert als neue Punkte nach ARBEITSLISTE MIT MASS.
-- Lieferbarkeit: Es zählen nur die Teile für Stufe 1 (`docs/recherche/stueckliste-stufe-1.md`). Der Raspberry Pi 5 wird nicht mehr geprüft. Sind die Datenblätter gelesen (Punkt N1129-1150-d erledigt) und ist die Prüfung älter als 3 Tage, prüfe Preise und Lieferbarkeit neu und ergänze die Datei mit Datum.
-- Ist kein Recherche-Punkt frei: ein offener Punkt, den ein Sonnet-Lauf laut MODELLWAHL bauen darf (Doku, Tests, Werkzeuge).
+- Lieferbarkeit ruht mit dem Gerät (seit 30.11.2026). Erst wenn der Betreiber das Gerät im Chat wieder freigibt: nur die Teile für Stufe 1 (`docs/recherche/stueckliste-stufe-1.md`), der Raspberry Pi 5 nicht.
+- Ist kein Recherche-Punkt frei: Ende mit kurzem Bericht.
 - Nichts bestellen, nichts anfragen, keine Formulare abschicken, keine Konten anlegen.
 
 **Planen & Bericht**
@@ -161,8 +164,8 @@ f) PR-Text: erste Zeile „Status: fertig“, unten der Abschnitt „## Bericht�
 - Jeder PR-Text endet mit „## Bericht“: was geändert ist (Dateien); wie geprüft (Befehle und Ergebnisse); unabhängige Prüfung oder Lektorat (Befunde, was behoben, was verworfen und warum); Entscheidungen (vorläufig, Datum, Uhrzeit); „Nicht geprüft“; „Nächste Schritte“ (wer: Manuel oder Claude; wo: in Claude Code, in PowerShell oder am Gerät).
 - **Tagesbericht** (Lauf „Planen & Bericht“, höchstens 6 000 Zeichen; nichts aus älteren Berichten wiederholen):
   1. „Für dich wichtig“: höchstens fünf Punkte.
-  2. „Zum Lesen oder Anhören“: jede Folge, die seit dem letzten Bericht neu oder überarbeitet ist, mit zwei Sätzen und dem Befehl zum Durchspielen. Dazu der Stand der Staffel in einer Zeile.
-  3. „Kaufsignal“: Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt. Nenne den Stand der drei Bedingungen: Der Ton läuft am Rechner des Betreibers (das kann nur er prüfen); die Datenblätter sind gelesen (N1129-1150-d); Preise und Lieferbarkeit sind heute neu geprüft. Sind die letzten zwei erfüllt, schreib: „Bereit. Bitte im Chat bestätigen lassen.“ Schreib nie selbst „jetzt“.
+  2. „Zum Lesen oder Anhören“: jede Folge, die seit dem letzten Bericht neu oder überarbeitet ist, mit zwei Sätzen und dem Befehl zum Durchspielen. Dazu der Stand der Staffel in einer Zeile und die Zahlen von `node abenteuer/geruest.mjs` (Wege mit Sieg, erster Versuch gewinnbar, Raten).
+  3. „Kaufsignal“: ruht mit dem Gerät (seit 30.11.2026). Eine Zeile: „Gerät ruht; die Bestellung entscheidet der Betreiber.“ Schreib nie selbst „jetzt“.
   4. Eine Tabelle nur für die gemergten PRs; offene PRs; Entscheidungen von Claude (vorläufig, mit Uhrzeit); neue Rechtsrisiken (keine Rechtsberatung); Läufe und Abbrüche durch das Limit; „Nicht geprüft“; „Nächste Schritte“ (für Manuel nur Neues und die drei wichtigsten offenen Schritte).
 - Der Wochenbericht hat höchstens 12 000 Zeichen.
 - Ablage, wenn das Werkzeug Projects (Claude-Projekt „Ritter Kunibert“) da ist:
@@ -173,7 +176,8 @@ f) PR-Text: erste Zeile „Status: fertig“, unten der Abschnitt „## Bericht�
 
 ## Nicht geprüft
 
-- Ein echter Lauf mit Fassung 6.
+- Ein echter Lauf mit Fassung 7.
+- Ob die Werkstatt mit dem Gerüst bessere Folgen schreibt; das zeigt erst Tag 3.
 - Ob Lektorat und Hörprobe durch Claude die Folgen wirklich besser machen. Das Urteil hat der Betreiber.
 
 ## Nächste Schritte
