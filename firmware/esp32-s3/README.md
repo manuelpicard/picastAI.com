@@ -93,10 +93,10 @@ Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikr
 So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`):
 
 1. `STAFFEL.KB` mit `kb_karte_lies_staffel` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
-2. Den Stand mit `kb_karte_lies_stand` lesen. Ist er unbekannt (`KB_KARTE_LESEN`, `KB_KARTE_GROESSE`), wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
+2. Den Stand mit `kb_karte_lies_stand` lesen. Bei jedem Ergebnis außer `KB_KARTE_OK` (auch `KB_KARTE_SPEICHER` und `KB_KARTE_PFAD`) ist der Stand unbekannt, und es wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
 3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` mit `kb_karte_spiele` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`. Ohne Tasten macht das `kb_karte_spiele_tag`, mit einer festen Obergrenze an Schritten (`KB_KARTE_TAG_SCHRITTE_MAX`), damit auch eine beschädigte Karte von selbst aufhört.
 4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026).
-5. Am Ende fragen, ob der Tag zählt (`kb_karte_tag_zaehlt`: zu Ende gelaufen, etwas war zu hören, die Karte blieb lesbar). Nur dann `kb_abt_tag_beenden` und `kb_karte_schreibe_stand`. Eine Karte ohne Tondateien verbraucht so keine Tage.
+5. Am Ende fragen, ob der Tag zählt (`kb_karte_tag_zaehlt`: zu Ende gelaufen, etwas war zu hören, also nicht mit Lautstärke 0, die Karte blieb lesbar). Nur dann `kb_abt_tag_beenden` und `kb_karte_schreibe_stand`. Eine Karte ohne Tondateien verbraucht so keine Tage.
 
 Dateien auf der Karte (Großschreibung genau so): `KUNIBERT/STAFFEL.KB`, `KUNIBERT/T/00000.WAV` …, `KUNIBERT/K/00000.WAV` …, `KUNIBERT/STAND.TXT` und, nur kurz beim Schreiben, `KUNIBERT/STAND.NEU`. Der Stand enthält je gespieltem Tag eine Zeile `<Folge>: wort wort` und als letzte Zeile `#ENDE`. Er sagt nur, wo die Geschichte steht: keine Uhrzeit, kein Zähler, nichts über das Kind. Tondateien: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte, mindestens ein Abtastwert (dieselbe Regel wie `passtZumGeraet` in `abenteuer/karte.mjs`). Lautstärke: Stufe 10 lässt den Ton unverändert, jede Stufe darunter ist 3 dB leiser, Stufe 0 ist stumm; gerechnet wird mit ganzen Zahlen, nie lauter als das Original.
 
@@ -133,11 +133,11 @@ Dieser Test spielt die echten Folgen durch und beschädigt die Karte dann absich
 
 ```bash
 node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2
-cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_kartentest \
-  test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
+cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen \
+  -I main -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
 ```
 
-Dieser Test (Teil 2) bekommt den Ordner der Karte und schreibt kleine, selbst erzeugte Tondateien und Stand-Dateien hinein; darum ein eigener Ordner. Er prüft: Staffel lesen; Stand schreiben und lesen, auch jede Lage nach einem Stromausfall (nur `STAND.TXT`; dazu ein vollständiges oder halbes `STAND.NEU`; nur `STAND.NEU`), zu große Dateien, Lese- und Schreibfehler (auch eine volle Karte über `/dev/full`, wo es das gibt); die Entwurfs-Sperre; jede Ablehnung des WAV-Kopfs; die Lautstärke; das Abspielen Block für Block (genau die erwarteten Werte); einen ganzen Tag mit, ohne und mit einzelnen fehlenden Tondateien; Abbruch, Lesefehler und eine Karte mit Kreis (Obergrenze der Schritte). Er misst über alle Tastenfolgen, wie viele Schritte die echten Folgen höchstens brauchen, und nennt die Zahl.
+Dieser Test (Teil 2) bekommt den Ordner der Karte und schreibt kleine, selbst erzeugte Tondateien und Stand-Dateien hinein; darum ein eigener Ordner. Der Schalter `-DKB_KARTE_UMBENENNEN=kb_test_umbenennen` lässt das Umbenennen wie auf FAT scheitern, wenn das Ziel schon da ist (Linux würde es überschreiben); ohne den Schalter bricht der Test mit einem Hinweis ab. Er prüft: Staffel lesen; Stand schreiben und lesen, auch jede Lage nach einem Stromausfall (nur `STAND.TXT`; dazu ein vollständiges oder halbes `STAND.NEU`; nur `STAND.NEU`), zu große Dateien, Lese- und Schreibfehler (auch eine volle Karte über `/dev/full`, wo es das gibt); die Entwurfs-Sperre; jede Ablehnung des WAV-Kopfs; die Lautstärke; das Abspielen Block für Block (genau die erwarteten Werte); einen ganzen Tag mit, ohne und mit einzelnen fehlenden Tondateien; Abbruch, Lesefehler und eine Karte mit Kreis (Obergrenze der Schritte). Er misst über alle Tastenfolgen, wie viele Schritte die echten Folgen höchstens brauchen, und nennt die Zahl.
 
 ```bash
 cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic \

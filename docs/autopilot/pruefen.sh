@@ -50,7 +50,7 @@ firmware_logik() (
       -o /tmp/kb_abt test/test_abenteuer.c main/kb_abenteuer.c \
     && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB \
     && node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 >/dev/null \
-    && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
+    && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen -I main \
       -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c \
     && /tmp/kb_kartentest /tmp/kb_karte2
 )
