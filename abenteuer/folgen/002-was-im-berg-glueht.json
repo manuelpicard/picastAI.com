@@ -301,7 +301,7 @@
       "merkt": "wasser",
       "text": [
         { "text": "„Wie bekommt man sie wieder kalt?“, fragte Kunibert. Der Schmied legte die glühende Schuppe auf den Amboss, und sie warteten. Sie warteten lange. Die Schuppe blieb warm, viel länger als Eisen.", "stimmen": ["kunibert"] },
-        { "text": "„Dann eben mit Wasser“, sagte der Schmied und tauchte sie in den Löschtrog. Es zischte gewaltig, und Dampf stieg bis unters Dach. Aber als er sie herauszog, schimmerte sie immer noch.", "klang": "zischen", "stimmen": ["schmied"] }
+        { "text": "„Dann eben mit Wasser“, sagte der Schmied und tauchte sie in den Löschtrog. Es zischte gewaltig, und Dampf stieg bis unters Dach. Aber als er sie herauszog, schimmerte sie immer noch. „Ein Trog ist zu wenig“, brummte er. „Da bräuchte es einen ganzen Bach.“", "klang": "zischen", "stimmen": ["schmied", "schmied", "schmied"] }
       ],
       "weiche": [
         {
@@ -324,7 +324,7 @@
     },
     "schmiede_wasser": {
       "text": [
-        { "text": "„Zäh“, sagte der Schmied. „Die gibt ihre Wärme nicht gern her. Um so etwas schnell kalt zu kriegen, bräuchtest du mehr als einen Trog voll Wasser. Einen ganzen Bach vielleicht. Oder etwas, das ich nicht kenne.“", "stimmen": ["schmied", "schmied"] },
+        { "text": "„Zäh“, sagte der Schmied. „Die gibt ihre Wärme nicht gern her. Schnell kalt kriegt die nur ein ganzer Bach. Oder etwas, das ich nicht kenne.“", "stimmen": ["schmied", "schmied"] },
         { "wenn": "zuheiss", "text": "Etwas, das der Schmied nicht kennt. Kunibert dachte an das grüne Fläschchen auf dem Fensterbrett der alten Frau. Für etwas, das zu heiß ist, hatte sie gesagt." },
         {
           "wenn": {
