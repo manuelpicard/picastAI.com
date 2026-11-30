@@ -409,6 +409,7 @@ void app_main(void)
     kb_bed_init(&s_bed, &GERAET,
                 (kb_bed_laut_t){ CONFIG_KB_S1_LAUT_START, CONFIG_KB_S1_LAUT_MIN, CONFIG_KB_S1_LAUT_MAX },
                 (uint32_t)CONFIG_KB_S1_WARTE_S * 1000u, CONFIG_KB_S1_LANG_MS, s_tasten_da);
+    kb_bed_nachfrage_ms(&s_bed, (uint32_t)CONFIG_KB_S1_NACHFRAGE_S * 1000u);
 
     bool karte_da = false;
     for (;;) {

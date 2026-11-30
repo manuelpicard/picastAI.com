@@ -203,11 +203,17 @@ void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint
         b->laut.stufe = b->laut.min;
     }
     b->warte_ms = warte_ms;
+    b->nachfrage_ms = warte_ms;
     b->mit_tasten = mit_tasten;
     kb_bed_tasten_init(&b->tasten, lang_ms);
     b->licht.art = KB_LICHT_AUS;
     b->licht.vorgemerkt = -1;
     b->licht.blitz = KEIN_BLITZ;
+}
+
+void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms)
+{
+    b->nachfrage_ms = ms;
 }
 
 uint8_t kb_bed_stufe(const kb_bed_t *b)
@@ -407,8 +413,8 @@ static bool senke_mit_tasten(void *arg, const int16_t *werte, size_t n)
 }
 
 /**
- * Wartet an einer Wahl auf eine Taste, höchstens warte_ms; dann „niemand drückt“ (erst die Nachfrage, beim zweiten Mal
- * wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
+ * Wartet an einer Wahl auf eine Taste, höchstens warte_ms (direkt nach der Nachfrage nur nachfrage_ms); dann „niemand
+ * drückt“ (erst die Nachfrage, beim zweiten Mal wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
  */
 static bool warte_an_wahl(kb_bed_t *b)
 {
@@ -417,13 +423,17 @@ static bool warte_an_wahl(kb_bed_t *b)
         return false;
     }
     uint32_t start = jetzt(b);
+    uint32_t dauer = b->nachgefragt ? b->nachfrage_ms : b->warte_ms;
     for (;;) {
         b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
         if (abfragen_im_tag(b, true, true)) {
+            b->nachgefragt = false;
             return true;
         }
-        if (jetzt(b) - start >= b->warte_ms) {
+        if (jetzt(b) - start >= dauer) {
+            bool erstes_mal = b->lauf->still == 0;
             kb_abt_niemand(b->lauf);
+            b->nachgefragt = erstes_mal; // beim ersten Mal kommt die Nachfrage, beim zweiten wartet Kunibert ab
             return false;
         }
     }
@@ -434,6 +444,7 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     memset(aus, 0, sizeof(*aus));
     b->lauf = l;
     b->takt = 0;
+    b->nachgefragt = false;
     // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
     // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
     unsigned schritte = 0;
@@ -465,6 +476,7 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
         kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, LAUT_HOECHSTE, senke_mit_tasten, b);
         if (b->unterbrochen) {
             schritte = 0;
+            b->nachgefragt = false;
             if (kb_bed_stufe(b) > 0) {
                 aus->gespielt++; // ein Stück war zu hören, bis jemand gedrückt hat
             }

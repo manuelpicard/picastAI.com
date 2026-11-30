@@ -144,6 +144,8 @@ typedef struct {
     bool hell_gesendet;
     uint32_t letzte_abfrage;
     uint32_t warte_ms;   /**< so lange wartet das Gerät an einer Wahl, bevor „niemand drückt“ gilt */
+    uint32_t nachfrage_ms; /**< nach der Nachfrage: so lange, bis Kunibert abwartet (kürzer, seit 30.11.2026) */
+    bool nachgefragt;    /**< an dieser Wahl kam zuletzt die Nachfrage, ohne Druck danach */
     bool mit_tasten;     /**< false: Tasten-Platine fehlt; an jeder Wahl gilt sofort „niemand drückt“ */
     // beim Spielen
     kb_abt_lauf_t *lauf;
@@ -154,6 +156,12 @@ typedef struct {
 
 void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint32_t warte_ms, uint32_t lang_ms,
                  bool mit_tasten);
+
+/**
+ * Wartezeit nach der Nachfrage (Rückmeldung des Betreibers, 30.11.2026: Das Warten fürs Abwarten war zu lang).
+ * Ohne diesen Aufruf gilt warte_ms auch nach der Nachfrage. Hat nach der Nachfrage jemand gedrückt, gilt wieder warte_ms.
+ */
+void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms);
 
 /** Die Lautstärke, mit der gerade gespielt wird. */
 uint8_t kb_bed_stufe(const kb_bed_t *b);

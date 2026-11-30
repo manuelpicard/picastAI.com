@@ -1508,3 +1508,18 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Die Teile: (1) Format, Logik am Rechner und in der Firmware (Karte Format 4), Gerüst mit Skript und Tests, die Wege in Tag 1 und Tag 2 als Text (geschrieben von Claude Fable im Chat): erledigt mit PR #203. (2) Hörprobe der Wege des Abwartens in Tag 1 und Tag 2 durch einen anderen Lauf (Station 2 der Werkstatt, zusammen mit der Hörprobe des Tages) und Überarbeitung nach den Befunden.
 - Fertig, wenn: Tag 1 und Tag 2 in `docs/Abenteuer-Staffel-1.md` wieder auf „überarbeitet“ stehen und der Bericht der Hörprobe mindestens zwei Wege mit Abwarten je Tag nennt.
 - Angelegt (30.11.2026, 17:50, Chat).
+
+### N1130-1930-a · Rückmeldung des Betreibers: Das Warten fürs Abwarten dauert zu lang (Kinder)
+- Rolle: Prüfen, dann Bauen (Folgen-Werkstatt, nur Claude Fable) · Prio: 1 · Status: offen (Teil 1 von 2 erledigt, PR #205) · Bezug: N1130-1750-a, N1129-1150-b; `abenteuer/folgen/001-die-schuppe-auf-der-bruecke.json`
+- Rückmeldung des Betreibers (30.11.2026, 19:23, Chat): „Sicher dass es nicht zu lange dauert mit dem warten für die abwarten option“.
+- Teil 1 (Gerät, erledigt im Chat): Bis zum Abwarten waren es am Gerät rund 32 s Stille (15 s, Nachfrage „Was soll Kunibert tun?“, 15 s). Jetzt 10 s bis zur Nachfrage (`KB_S1_WARTE_S`) und 6 s danach (`KB_S1_NACHFRAGE_S`), zusammen rund 18 s. Drückt nach der Nachfrage jemand (Ansage), gelten wieder 10 s, damit „erst ansagen, dann entscheiden“ Zeit hat. Test: `firmware/esp32-s3/test/test_bedienung.c`, Fälle 1 und 6b. Vorläufig, am Gerät mit Erwachsenen zu erproben (README der Firmware, Abnahme Punkt 9).
+- Teil 2 (Kinder): Lektorat des Wegs „niemand drückt je“ in Tag 1 (Claude Fable im Chat, 30.11.2026, 19:40; nur gelesen, nichts geändert). Die Hörprobe von Tag 1 (N1130-1750-a, Teil 2) prüft diese Befunde mit, die Überarbeitung setzt um, was die Hörprobe bestätigt:
+  1. Am Berg fehlt der Hinweis vor der klugen Stelle: Nur die Wirtin sagt am Morgen, der Drache sei „kurz bevor es hell wurde“ geflogen. Vorschlag: im Knoten `berg` (für alle hörbar) daran erinnern, und in `berg_warten` sagen, dass Kunibert diesmal weiß, worauf er wartet (auf den Abend). Prüfen, ob das auf den Wegen mit Tasten zu viel verrät.
+  2. `wald_warten`: „Das können nicht viele.“ ist Lob aus dem Mund einer Figur (Regel: kein Lob, kein Tadel). Streichen.
+  3. `wald_warten`: Der Preis ist nicht hörbar. Vorschlag nach „Kunibert wusste es nicht.“: „Wofür das Fläschchen war, wusste er auch nicht. Er hatte ja nicht gefragt.“
+  4. `wald_warten`: „nahm das Fläschchen nicht“ klingt nach Entscheidung (wie Schild). Dazu „tat gar nichts“ dreimal auf dem Weg (`bruecke_warten`, `wald_warten`, `berg_warten`). Andere Wörter.
+  5. `bruecke_warten`: „erledigte sich nicht von selbst“, kühlt dann aber doch von selbst ab. Vorschlag: „Dieses Ding ließ sich Zeit.“
+  6. `bruecke_warten`: Kunibert schiebt die Schuppe mit der Schwertspitze ein; das Schwert steht für „mutig voran“. Vorschlag: mit einem Stock.
+- Dazu (Prio 2, Format): Die Nachfrage wiederholt nur die Frage. Vorschlag von Fable: ein Wort davor („Na? Was soll Kunibert tun?“), damit man die zweite Frage als zweite hört; nur an der allerersten Wahl von Tag 1 zusätzlich „Drückst du nichts, wartet er ab.“ Kein fester Satz an jeder Wahl (klingt sonst wie eine Drohung). Braucht eine eigene Nachfrage je Folge oder Knoten im Format (dann Karte Format 5, `kb_abenteuer.c` und `folge.mjs` gleich).
+- Fertig, wenn: Teil 2 umgesetzt oder mit Grund verworfen, Tag 1 wieder „überarbeitet“ (zusammen mit N1130-1750-a).
+- Angelegt (30.11.2026, 19:45, Chat).

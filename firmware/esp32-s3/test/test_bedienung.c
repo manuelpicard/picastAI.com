@@ -375,7 +375,9 @@ static struct {
     bool takt_licht_falsch;
     unsigned luecken_n;
     uint64_t erste_luecke_us; // wann das Gerät zum ersten Mal still wartete
+    uint64_t zweite_luecke_us; // wann es zum zweiten Mal still wartete (nach der ersten Nachfrage)
     uint64_t luecke_min_us, luecke_max_us;
+    unsigned luecken_kurz; // Lücken unter 2,5 s: die kürzere Wartezeit nach der Nachfrage
     // Skript: feste Drücke über die Zeit
     struct { uint32_t von, bis; uint8_t maske; } skript[16];
     unsigned skript_n;
@@ -468,9 +470,12 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
     if (fx.letzter_ton_us != 0 && luecke >= 1000000u) {
         if (fx.luecken_n++ == 0) {
             fx.erste_luecke_us = fx.letzter_ton_us;
+        } else if (fx.luecken_n == 2) {
+            fx.zweite_luecke_us = fx.letzter_ton_us;
         }
         fx.luecke_min_us = fx.luecken_n == 1 || luecke < fx.luecke_min_us ? luecke : fx.luecke_min_us;
         fx.luecke_max_us = luecke > fx.luecke_max_us ? luecke : fx.luecke_max_us;
+        fx.luecken_kurz += luecke < 2500000u;
     }
     if (n > 1 && w[0] == MARKE && fx.n_spur < 4096) {
         // Ein neues Stück beginnt. Der Spieler im Takt drückt am Anfang des gewünschten Stücks.
@@ -651,6 +656,7 @@ static void spiele(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, 
                    kb_bed_laut_t laut, bool mit_tasten, kb_karte_tag_t *tag)
 {
     kb_bed_init(&bed, &GERAET, laut, 3000, 1000, mit_tasten);
+    kb_bed_nachfrage_ms(&bed, 2000);
     kb_abt_beginne(&lauf, k, folge, vorher, 1, false);
     kb_bed_spiele_tag(&bed, wurzel, &lauf, tag);
 }
@@ -681,7 +687,8 @@ static void teste_tage(const char *wurzel)
     kb_abt_wissen_t nichts;
     memset(&nichts, 0, sizeof(nichts));
 
-    // 1. Niemand drückt: wie kb_karte_spiele_tag, nur mit Warten an jeder Wahl (3 s, dann nachfragen, dann Kunibert).
+    // 1. Niemand drückt: wie kb_karte_spiele_tag, nur mit Warten an jeder Wahl (3 s, dann nachfragen, nach 2 s wartet
+    //    Kunibert ab).
     for (uint16_t folge = 0; folge < k.n_folgen; folge++) {
         fx_neu(SPIELER_KEINER, "");
         spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
@@ -691,7 +698,8 @@ static void teste_tage(const char *wurzel)
         PRUEFE(gleicher_weg(&lauf, &ref));
         PRUEFE(unterbrochene() == 0);
         PRUEFE(fx.luecken_n == 2u * ref.n_entscheidungen); // je Wahl zweimal gewartet
-        PRUEFE(fx.luecke_min_us >= 3000000u && fx.luecke_max_us < 3100000u);
+        PRUEFE(fx.luecke_min_us >= 2000000u && fx.luecke_max_us < 3100000u);
+        PRUEFE(fx.luecken_kurz == ref.n_entscheidungen); // nach jeder Nachfrage die kürzere Zeit
         PRUEFE(fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0); // am Ende aus
         PRUEFE(fx.ton_ende_n == 1);
         PRUEFE(tag.gespielt == fx.n_spur && tag.fehlten == 0);
@@ -772,6 +780,21 @@ static void teste_tage(const char *wurzel)
     PRUEFE(kb_bed_stufe(&bed) == 3);
     PRUEFE(fx.ton_werte == werte_ohne + (long)KB_BED_PIEPS_WERTE);
     PRUEFE(gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
+
+    // 6b. Nach der Nachfrage gilt die kürzere Wartezeit nur, solange niemand drückt (Rückmeldung des Betreibers,
+    //     30.11.2026). Drückt jemand nach der Nachfrage eine Taste (Ansage), wartet das Gerät wieder die volle Zeit.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    uint32_t nach_frage = (uint32_t)(fx.zweite_luecke_us / 1000u);
+    PRUEFE(nach_frage > warte_ab);
+    fx_neu(SPIELER_SKRIPT, "");
+    fx.skript[0].von = nach_frage + 300; fx.skript[0].bis = nach_frage + 400; fx.skript[0].maske = 1u << KB_BED_SCHWERT;
+    fx.skript_n = 1;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
+    PRUEFE(fx.luecken_n == 2u * ref.n_entscheidungen);
+    PRUEFE(fx.luecken_kurz + 1u == ref.n_entscheidungen); // an der ersten Wahl nach dem Druck wieder die volle Zeit
 
     // 7. Der Verstärker meldet einen Fehler: Der Tag bricht ab und zählt nicht.
     fx_neu(SPIELER_KEINER, "");

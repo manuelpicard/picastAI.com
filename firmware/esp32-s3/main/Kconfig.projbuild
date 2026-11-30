@@ -51,12 +51,26 @@ menu "Ritter Kunibert"
 
         config KB_S1_WARTE_S
             int "Wartezeit an einer Wahl in Sekunden"
-            default 15
+            default 10
             range 3 120
             help
                 So lange wartet das Gerät nach der Frage auf eine Taste. Dann fragt der
-                Erzähler noch einmal, und nach der zweiten Wartezeit entscheidet Kunibert
-                selbst. Vorläufig, am Gerät mit Erwachsenen zu prüfen.
+                Erzähler noch einmal (KB_S1_NACHFRAGE_S). Jeder Druck gibt diese Zeit neu.
+                Vorher 15 s; gekürzt auf die Rückmeldung des Betreibers (30.11.2026: das
+                Warten fürs Abwarten dauert zu lang). Vorläufig, am Gerät mit Erwachsenen
+                zu prüfen.
+
+        config KB_S1_NACHFRAGE_S
+            int "Wartezeit nach der Nachfrage in Sekunden"
+            default 6
+            range 2 120
+            help
+                Drückt auch nach der Nachfrage niemand, wartet Kunibert nach dieser Zeit ab
+                (Abwarten ist die vierte Wahl). Kürzer als KB_S1_WARTE_S, weil das Kind die
+                Frage schon kennt und wer abwarten will, nicht lange in der Stille sitzen
+                soll. Hat nach der Nachfrage jemand gedrückt, gilt wieder KB_S1_WARTE_S.
+                Bis zum Abwarten sind es so rund 10 + 2 + 6 = 18 s statt rund 32 s.
+                Vorläufig, am Gerät mit Erwachsenen zu prüfen.
 
         config KB_S1_LANG_MS
             int "Erzähltaste: ab wie vielen Millisekunden ein Druck lang ist"
