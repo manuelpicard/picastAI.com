@@ -19,7 +19,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - **Bündel:** Ein Lauf darf bis zu vier kleine offene Punkte zum selben Baustein in einem PR erledigen. Der Titel nennt alle IDs: `[Autopilot <ID1> <ID2>] …`. Jede ID gilt damit als belegt.
 - **Prio:** 1 und 2 sind für Punkte, die ein Ziel des Betreibers voranbringen oder eine echte Gefahr schließen (Kind, Daten, Geheimnis). Alles andere ist 3 oder 4. Ziel: höchstens 80 offene Punkte; `ap.py lage` zeigt den Stand. Die Planung legt verwandte Punkte zusammen (der Sammelpunkt nennt die alten IDs; die alten bekommen `verworfen (zusammengelegt in <ID>)`).
 - **Sicherheitsweiche (ruht mit dem Live-Modus):** Die Muster in `server-api/safety.ts` sind die erste von zwei Stufen. Die zweite ist die Einordnung durch Claude (Kategorie `sicherheit` in `server-api/brain.ts`). Erfundene Probesätze finden in den Mustern immer neue Lücken. Deshalb steht zu den Mustern höchstens ein Punkt mit Prio 1 oder 2 offen (Sammelpunkt, höchstens eine Runde je Woche); weitere Lücken kommen dort dazu.
-- „(Kinder)“ heißt: ändert, was Kinder hören. Eigener PR mit „(ändert, was Kinder hören)“ im Titel, nur von einem Lauf mit Opus.
+- „(Kinder)“ heißt: ändert, was Kinder hören. Eigener PR mit „(ändert, was Kinder hören)“ im Titel, nur von Claude Fable (seit 30.11.2026).
 - Keine personenbezogenen Daten: Das Repo ist öffentlich.
 - „Nr. 76“ verweist auf die Aufgabenliste des Betreibers (`claude/aufgaben.md` im Claude-Projekt, nicht im Repo).
 
