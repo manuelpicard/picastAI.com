@@ -27,7 +27,18 @@
           "sagt": "Mit der grauen Schuppe zum Schmied. Der kennt sich mit Heißem und Kaltem aus.",
           "ziel": "schmiede"
         }
+      },
+      "warten": {
+        "ziel": "morgen_warten"
       }
+    },
+    "morgen_warten": {
+      "text": [
+        "Kunibert blieb sitzen. Drei Rätsel, dachte er. Vielleicht löst sich ja eins von allein, wenn ich abwarte. Er aß noch ein Brot. Dann noch eins.",
+        "Von allein löste sich keins. Dafür brauchte die Wirtin Holz, und Kunibert hackte es ihr. Dann trug er Wasser vom Brunnen. Dann leimte er den Stuhl, der schon seit dem Frühjahr wackelte.",
+        { "text": "Am Nachmittag sah ihn die Wirtin von der Seite an. „Der Berg kommt nicht zu dir, Ritter“, sagte sie. Aber sie stellte ihm ein Stück Kuchen hin.", "stimmen": ["wirtin"] }
+      ],
+      "weiter": "abend_daheim"
     },
     "spalt": {
       "text": [
@@ -70,7 +81,19 @@
           "sagt": "Sich hinter den Felsen setzen und den Spalt beobachten, bis es dunkel wird.",
           "ziel": "spalt_daemmerung"
         }
+      },
+      "warten": {
+        "ziel": "spalt_blind_warten"
       }
+    },
+    "spalt_blind_warten": {
+      "text": [
+        "Kunibert blieb sitzen, wo er hingefallen war. Erst einmal abwarten, dachte er. Der Fels in seinem Rücken war warm, und die Sonne war es auch. Und zwölf laut, dreißig leise, das ist ein Takt, bei dem einem die Augen zufallen.",
+        "Er wollte sie nur ganz kurz zumachen.",
+        { "text": "Als er aufwachte, dämmerte es. Etwas Großes rauschte über ihn hinweg, und ein Wind fuhr ihm unter den Helm. Bis Kunibert die Augen richtig offen hatte, war der Himmel leer.", "klang": "fluegel" },
+        "Was das gewesen war, wusste er nicht. Er hatte es ja verschlafen. Er klopfte sich den Staub von der Rüstung und stieg im letzten Licht hinunter ins Dorf."
+      ],
+      "weiter": "abend"
     },
     "spalt_dunkel": {
       "merkt": "gang",
@@ -133,7 +156,18 @@
           "sagt": "Die Laterne abdecken, still liegen bleiben und zusehen.",
           "ziel": "spalt_zusehen"
         }
+      },
+      "warten": {
+        "ziel": "spalt_takt_warten"
       }
+    },
+    "spalt_takt_warten": {
+      "text": [
+        "Kunibert rührte sich nicht. Vor an den Rand? Zurück in den Gang? Er konnte sich nicht entscheiden, und so blieb er liegen und wartete ab. Zwanzig, zählte er. Fünfundzwanzig. Achtundzwanzig.",
+        { "text": "Bei dreißig brüllte der Drache. Hier oben war es so laut, dass Kunibert beide Hände auf den Helm presste und die Augen zukniff. Er sah nichts mehr, und er hörte nichts als das Brüllen.", "klang": "bruellen" },
+        "Kaum war es still, kroch er rückwärts in den Gang und lief hinaus ins Tageslicht. Den Stein hatte er gesehen. Mehr nicht. Und seine Ohren klingelten noch, als er längst wieder im Dorf war."
+      ],
+      "weiter": "abend"
     },
     "spalt_rand": {
       "merkt": [
@@ -216,7 +250,20 @@
           "sagt": "Erst um den Meiler herumgehen und nachsehen, wo er Luft zieht.",
           "ziel": "koehler_luft"
         }
+      },
+      "warten": {
+        "ziel": "koehler_warten"
       }
+    },
+    "koehler_warten": {
+      "text": [
+        "Kunibert wusste nicht, was er zuerst tun sollte. Also tat er erst einmal gar nichts und wartete ab.",
+        { "text": "„Aus dem Weg, Ritter!“, rief der Köhler und rannte mit der Schaufel an ihm vorbei. Kunibert trat zur Seite. Da stand er vor dem Wassereimer. Er trat zur anderen Seite. Da stand er auf der Harke.", "stimmen": ["koehler"] },
+        { "text": "Der Köhler stopfte Erde auf die dunkle Stelle, trat sie fest und goss Wasser nach, dass es zischte. Er lief um seinen Meiler herum wie ein Hütehund um die Schafe. Und er schaffte es. Allein.", "klang": "zischen" },
+        "Als der Rauch wieder dünn und weiß war, ließ er sich ins Gras fallen. Kunibert setzte sich daneben. Lange sagte keiner etwas. Dem Köhler fehlte die Luft dazu, und Kunibert fehlten die Worte.",
+        "Den Riss im Fels sah er heute nicht mehr. Aber wo er war, das wusste er jetzt: oben, wo die Dohlen sitzen."
+      ],
+      "weiter": "abend"
     },
     "koehler_helfen": {
       "merkt": "handschuhe",
@@ -277,7 +324,19 @@
           "sagt": "Mit dem Schmied ausprobieren, wie man die Schuppe wieder kalt bekommt.",
           "ziel": "schmiede_kalt"
         }
+      },
+      "warten": {
+        "ziel": "schmiede_warten"
       }
+    },
+    "schmiede_warten": {
+      "text": [
+        "Kunibert überlegte. Mit so einer Schuppe ließ sich bestimmt allerhand anfangen. Ihm fiel so vieles ein, dass er sich für nichts entscheiden konnte. Also wartete er erst einmal ab.",
+        { "text": "Der Schmied wartete nicht. Er hatte zu tun. Erst kam der Müller mit einem Pferd, das ein Eisen verloren hatte. Dann kam die Bäckerin mit einer verbeulten Pfanne. Dann kam der Müller noch einmal, mit dem zweiten Pferd.", "klang": "hammer" },
+        "Kunibert saß auf der Bank neben der Tür und sah zu. Die Schuppe lag am Rand der Esse und wurde langsam wieder grau.",
+        { "text": "Als es dunkel wurde, wischte sich der Schmied die Hände an der Schürze ab und gab sie ihm zurück. „Komm ein andermal wieder, Ritter“, sagte er. „Und überleg dir vorher, was es werden soll.“", "stimmen": ["schmied", "schmied"] }
+      ],
+      "weiter": "abend"
     },
     "schmiede_schild": {
       "merkt": "schuppenschild",
@@ -405,6 +464,15 @@
         },
         { "wenn": "schuppenschild", "text": "Oben im Dachzimmer lehnte er den Schild an die Wand. Die Schuppe darauf war kalt geworden, aber sie saß fest." },
         { "wenn": "kasten", "text": "Oben im Dachzimmer stellte er den Glutkasten aufs Fensterbrett und legte drei Kohlen nach. Durch den Spalt am Deckel schimmerte es rot." },
+        { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
+      ],
+      "ende": true
+    },
+    "abend_daheim": {
+      "text": [
+        { "text": "Am Abend saß Kunibert in der Gaststube und hatte Blasen an den Händen, vom Holzhacken. Auf dem Herd blubberte die Suppe, und die Wirtin summte leise dazu.", "klang": "topf" },
+        "Der Drache saß noch immer in seinem Berg. Und das rote Licht glühte dort weiter, ob nun einer nachsah oder nicht.",
+        "Oben im Dachzimmer sah Kunibert hinüber zum Fensterbrett. Da lag die Schuppe, grau und kalt. Die läuft mir nicht weg, dachte er. Und der Berg auch nicht.",
         { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
       ],
       "ende": true

@@ -6,7 +6,8 @@
 // Fehlt eine Datei, bleibt es bei diesem Absatz beim Text.
 // Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
 // der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
-// Der Erzähler fragt einmal nach, dann entscheidet Kunibert selbst. Mit --gute-nacht entscheidet er sofort.
+// Der Erzähler fragt einmal nach, dann wartet Kunibert ab (Abwarten ist die vierte Wahl). Mit --gute-nacht entscheidet
+// er an jeder Wahl sofort selbst (ohne_wahl, der ruhigste Weg).
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
 import { createInterface } from "node:readline";
@@ -15,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -103,9 +104,11 @@ for (;;) {
       continue;
     }
     if (eingabe === "") {
-      if (still === 0) { still = 1; sag(k.frage, `${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert entscheidet selbst.)`); continue; }
-      sag(KUNIBERT_ENTSCHEIDET);
-      ziel = schritt(lauf, undefined, { ohneWahl: true });
+      if (still === 0) { still = 1; sag(k.frage, `${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)`); continue; }
+      // Abwarten: Der Knoten des Abwartens erzählt es. Im Gute-Nacht-Modus entscheidet Kunibert selbst.
+      if (ohneDruck(k, { guteNacht }) !== WARTEN) sag(KUNIBERT_ENTSCHEIDET);
+      else console.log("  (Niemand drückt: Kunibert wartet ab.)");
+      ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
     } else {
       const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
       if (druck.art === "ansage") sag(druck.sagt, `  ${GROSS(druck.taste)}: ${druck.sagt}`);

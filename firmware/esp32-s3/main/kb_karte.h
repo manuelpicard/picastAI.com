@@ -145,7 +145,7 @@ typedef struct {
 
 /**
  * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende. Steht eine Wahl an, drückt niemand: Der Erzähler
- * fragt einmal nach, dann entscheidet Kunibert selbst (bei "Gute Nacht" gleich). Hört bei einem Lesefehler
+ * fragt einmal nach, dann wartet Kunibert ab (bei "Gute Nacht" entscheidet er gleich selbst). Hört bei einem Lesefehler
  * oder Abbruch sofort auf.
  */
 void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb_ton_senke_t senke, void *arg,

@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN } from "./karte.mjs";
 
@@ -205,8 +205,9 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
         frage();
       } else if (eingabe === "0") {
         if (still === 0) { still = 1; aus.push(ton(ERZAEHLER, k.frage)); continue; }
-        aus.push(ton(ERZAEHLER, KUNIBERT_ENTSCHEIDET));
-        ziel = schritt(lauf, undefined, { ohneWahl: true });
+        // Abwarten: ohne festen Satz, der Knoten des Abwartens erzählt es. Gute Nacht: Kunibert entscheidet selbst.
+        if (ohneDruck(k, { guteNacht }) !== WARTEN) aus.push(ton(ERZAEHLER, KUNIBERT_ENTSCHEIDET));
+        ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
       } else {
         const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
         if (druck.art === "ansage") aus.push(ton(ERZAEHLER, druck.sagt));
@@ -311,4 +312,50 @@ test("Im Takt drücken: Firmware-Logik und folge.mjs gehen bei jedem Druckzeitpu
   // Gute Nacht: Niemand drückt, Kunibert wartet ab.
   const gn = spawnSync(programm, [datei, "0", "1", "1", "-", ""], { encoding: "utf8" });
   assert.equal(gn.stdout, spurNachFolge(folge, leererStand(), "", { guteNacht: true, k: kt, s: st }).text);
+});
+
+test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-Nacht-Modus und an einer Wahl ohne diesen Weg", { skip: ohneCompiler }, () => {
+  const st = { folgen: ["001-warten"], figuren: {}, klaenge: {}, wissen: { gewartet: "x", geduckt: "x", nochmal_gewartet: "x" }, dabei: [] };
+  const folge = {
+    id: "001-warten", titel: "Warten", freigabe: "entwurf", start: "a",
+    knoten: {
+      a: { text: ["Am Fels."], frage: "Was tut er?", ohne_wahl: "schild", wahl: { schwert: { sagt: "Losgehen.", ziel: "los" }, schild: { sagt: "Sich ducken.", ziel: "geduckt", merkt: "geduckt" } }, warten: { ziel: "gewartet", merkt: "gewartet", gut: true } },
+      los: { text: ["Er ging los."], weiter: "b" },
+      geduckt: { text: ["Er duckte sich."], weiter: "b" },
+      gewartet: { text: ["Er wartete ab."], weiter: "b" },
+      b: { text: ["Am Bach."], frage: "Und jetzt?", ohne_wahl: "laterne", wahl: { schwert: { sagt: "Hinüber.", ziel: "ende" }, laterne: { sagt: "Hinsehen.", ziel: "ende" } }, warten: { ziel: "wieder", merkt: "nochmal_gewartet" } },
+      wieder: { text: ["Er wartete wieder."], weiter: "ende" },
+      ende: { text: ["Abend."], ende: true },
+    },
+  };
+  assert.deepEqual(pruefeFolge(folge, new Set(), { figuren: [], klaenge: [] }), []);
+  // Eine Karte, deren erste Wahl den Weg nicht hat (so kann nur eine von Hand gebaute Karte aussehen): Dann entscheidet
+  // Kunibert selbst, wie im Gute-Nacht-Modus.
+  const ohne = JSON.parse(JSON.stringify(folge));
+  delete ohne.knoten.a.warten;
+  delete ohne.knoten.gewartet;
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-warten-"));
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  const wege = new Set();
+  for (const [name, f] of [["mit", folge], ["ohne", ohne]]) {
+    const kt = packe(st, [f]);
+    const datei = join(ordner, `${name}.KB`);
+    writeFileSync(datei, kt.daten);
+    for (const eingaben of ["", "0", "00", "000", "0000", "0110", "2200", "1001100", "0401", "0500", "00110", "330033"]) {
+      for (const spieler of [1, 3]) for (const guteNacht of [false, true]) {
+        const soll = spurNachFolge(f, leererStand(), eingaben, { spieler, guteNacht, k: kt, s: st });
+        const ist = spawnSync(programm, [datei, "0", String(spieler), guteNacht ? "1" : "0", "-", eingaben], { encoding: "utf8" });
+        assert.equal(ist.status, 0, ist.stderr);
+        assert.equal(ist.stdout, soll.text, `${name}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+        wege.add(`${name} ${guteNacht ? "nacht" : "tag"} ${soll.lauf.tasten.join()} ${[...soll.lauf.heute].sort().join()}`);
+      }
+    }
+  }
+  // Niemand drückt: abwarten mit dem Wissen des Abwartens; Gute Nacht: ohne_wahl; ohne den Weg: ohne_wahl.
+  assert.ok(wege.has(`mit tag ${WARTEN},${WARTEN} gewartet,nochmal_gewartet`));
+  assert.ok(wege.has("mit nacht schild,laterne geduckt"));
+  assert.ok(wege.has(`ohne tag schild,${WARTEN} geduckt,nochmal_gewartet`));
+  assert.ok(wege.has(`mit tag schwert,${WARTEN} nochmal_gewartet`));
 });

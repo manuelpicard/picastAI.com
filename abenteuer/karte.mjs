@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
 
-export const FORMAT = 3;
+export const FORMAT = 4;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -111,6 +111,10 @@ export function packe(staffel, folgen) {
           const gemerkt = w ? merkt(w.merkt) : [];
           schluss.push(u16(w ? stueckNr(ERZAEHLER, w.sagt) : KEIN), u16(w ? nr(w.ziel) : KEIN), u8(klein(gemerkt.length, "Wörter einer Taste")), ...gemerkt);
         }
+        // Abwarten (Format 4): wie eine vierte Taste ohne Ansage. Ohne "warten": Ziel KEIN, dann gilt ohne_wahl.
+        const wa = k.warten;
+        const gewartet = wa ? merkt(wa.merkt) : [];
+        schluss.push(u16(KEIN), u16(wa ? nr(wa.ziel) : KEIN), u8(klein(gewartet.length, "Wörter beim Abwarten")), ...gewartet);
         wege = TASTEN.length;
       }
       const gemerkt = merkt(k.merkt);

@@ -7,9 +7,9 @@
 // --nur-gehoert lässt alles weg, was ein Hörer nicht hört: die Ansagen der anderen Tasten, „(entwurf)“, das Vorwissen
 // als Kennwörter, die Taste, die ohne Druck gilt, und die Schlusszeile mit dem, was Kunibert gemerkt hat. Sonst stünde
 // in der Ausgabe schon die Antwort auf die Frage der Hörprobe: „Was weiß Kunibert jetzt?“
-// Je Wahl eine Taste. "-" oder eine fehlende Taste heißt: Niemand drückt, es gilt ohne_wahl.
+// Je Wahl eine Taste. "-", "warten" oder eine fehlende Taste heißt: Niemand drückt, Kunibert wartet ab (Weg "warten").
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, absaetze, beginne, schritt, wissen, wege, TASTEN, TAKT } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, absaetze, beginne, schritt, wissen, wege, TASTEN, TAKT, WARTEN, ohneDruck } from "./folge.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
@@ -17,7 +17,8 @@ const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 /**
  * Der Weg mit diesen Tasten als Zeilen. nurGehoert: nur, was ein Hörer auf diesem Weg hört
  * (die Frage, die Ansage der gedrückten Taste), ohne die Ansagen der anderen Tasten. Drückt niemand, hört er die Frage
- * noch einmal und dann den festen Satz des Erzählers, aber nicht, welche Taste gilt (so macht es spielen.mjs).
+ * noch einmal, dann wartet Kunibert ab (der Weg "warten"; eine Folge ohne ihn: der feste Satz des Erzählers, aber nicht,
+ * welche Taste gilt). So macht es spielen.mjs.
  * Es ist der Weg für einen Hörer allein: Bei mehreren Spielern sagt spielen.mjs vor jeder Frage noch, wer entscheidet.
  * Rückgabe: { zeilen, tasten, woerter, heute }.
  */
@@ -42,12 +43,13 @@ export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false } 
     }
     if (!k.wahl) { schritt(lauf); continue; }
     const wunsch = tasten[wahl++];
-    const still = wunsch === undefined || wunsch === "-";
+    const still = wunsch === undefined || wunsch === "-" || wunsch === WARTEN;
     if (!still && !k.wahl[wunsch]) throw new Error(`Wahl ${wahl} (Knoten ${lauf.name}): Die Taste „${wunsch}“ gilt hier nicht.`);
-    const taste = still ? k.ohne_wahl : wunsch;
+    const taste = still ? ohneDruck(k) : wunsch;
     zeilen.push(`FRAGE: ${k.frage}`);
     for (const t of TASTEN.filter((x) => k.wahl[x] && (!nurGehoert || (x === taste && !still)))) zeilen.push(`  ${GROSS(t)}: ${k.wahl[t].sagt}`);
     if (!still) zeilen.push(`→ gedrückt: ${GROSS(taste)}`);
+    else if (taste === WARTEN) zeilen.push(`→ Niemand drückt. Der Erzähler fragt noch einmal: ${k.frage}`, nurGehoert ? "→ Wieder drückt niemand." : "→ Wieder drückt niemand. Kunibert wartet ab.");
     else if (nurGehoert) zeilen.push(`→ Niemand drückt. Der Erzähler fragt noch einmal: ${k.frage}`, `→ Wieder drückt niemand. Der Erzähler sagt: ${KUNIBERT_ENTSCHEIDET}`);
     else zeilen.push(`→ Niemand drückt. Kunibert entscheidet selbst (${GROSS(taste)}).`);
     schritt(lauf, still ? undefined : taste, { ohneWahl: still });

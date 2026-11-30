@@ -1,6 +1,6 @@
 # Staffel 1: Gerüst für alle Tage
 
-**Stand:** 30.11.2026. Entwurf von Claude im Chat, vorläufig, bis der Betreiber ihn ändert. **Wort des Betreibers:** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen“ (29.11.2026, 12:04). „Das Wichtigste ist die Qualität der Abenteuer“ (29.11.2026, 13:01). Auftrag für dieses Gerüst: Chat vom 30.11.2026, 10:06.
+**Stand:** 30.11.2026, 17:50 (mit Abwarten als vierter Wahl, Idee des Betreibers, 16:24; geschrieben von Claude Fable). Entwurf von Claude im Chat, vorläufig, bis der Betreiber ihn ändert. **Wort des Betreibers:** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen“ (29.11.2026, 12:04). „Das Wichtigste ist die Qualität der Abenteuer“ (29.11.2026, 13:01). Auftrag für dieses Gerüst: Chat vom 30.11.2026, 10:06.
 
 Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und was kostet, und wo jedes Wort später wirkt. Die Folgen der Tage 3 bis 7 werden danach geschrieben. Den erzählten Text macht die Folgen-Werkstatt; das Gerüst sagt nur, was passiert.
 
@@ -9,16 +9,17 @@ Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und
 - **Das Rätsel:** Kunibert muss den glühenden Stein aus dem Berg holen und ihn kalt oder dunkel machen. Dann wird der Drache grau und fliegt fort. Dafür braucht es vier Dinge: **Wann** (der Drache ist fort), **Wo** (hinein, hinunter, hinaus), **Womit** (den heißen Stein anfassen) und **Was** (den Stein kalt oder dunkel machen). Für jedes gibt es mindestens zwei Wege.
 - **Sieben Tage statt sechs (Claude, vorläufig).** Tag 6 ist der große Tag. Wer dort umkehren muss, bekommt am Abend Hilfe für das, was gefehlt hat, am Morgen von Tag 7 hilft das Dorf mit dem Rest, und Kunibert versucht es noch einmal. Wer an Tag 6 gewinnt, hört an Tag 7 den Morgen danach. Grund: Das Gerät ersetzt beim Wiederholen eines Tages dessen Wissen. Was Kunibert bei einer Umkehr an Tag 6 lernt, wäre beim Wiederholen von Tag 6 wieder weg. Ein siebter Tag behält es, ohne dass sich Format oder Firmware ändern.
 - **Tag 6 und 7 haben drei bis fünf Fragen, jede mit drei Tasten.** Ob eine Taste hilft, hängt davon ab, was Kunibert weiß und hat. Welche Taste die richtige ist, muss das Kind aus dem schließen, was es an den Tagen davor gehört hat.
-- **Durchgerechnet mit einem Skript** (`node abenteuer/geruest.mjs`), nicht im Kopf: alle 48 246 624 Wege durch die sieben Tage. Ergebnisse im Abschnitt „Was das Skript zeigt“.
+- **Abwarten ist die vierte Wahl (Idee des Betreibers, 30.11.2026, 16:24).** Drückt niemand, auch nicht nach der Nachfrage, wartet Kunibert ab: ein eigener Weg an jeder Wahl. Meist kostet das etwas Kleines; an drei festen Stellen ist es die kluge Wahl (Tag 1 am Berg, Tag 4 beim Kutscher, am großen Tag bei Frage 3). Abschnitt „Abwarten: die vierte Wahl“.
+- **Durchgerechnet mit einem Skript** (`node abenteuer/geruest.mjs`), nicht im Kopf: alle 48 246 624 Wege mit Tasten durch die sieben Tage, mit dem Abwarten 1 221 386 374 Wege. Ergebnisse im Abschnitt „Was das Skript zeigt“.
 - **Keine Sackgasse, nirgends.** Der erste Versuch an Tag 6 ist eine echte Probe: Nur in 57 % der Stände ist der Sieg dort überhaupt möglich, und dann nur mit den richtigen Tasten. Nach einer Umkehr ist der Sieg an Tag 7 immer möglich. Kein Kind muss einen früheren Tag wiederholen.
-- **Raten hilft wenig, und keine Taste ist die beste.** Wer an Tag 6 zufällig drückt, gewinnt im Mittel in 10 % der Fälle (wenn der Sieg dort möglich ist); über beide Versuche in 18 %. Wer an Tag 6 immer dieselbe Taste drückt, gewinnt in höchstens 16 %. Wer nie drückt, gewinnt nie.
+- **Raten hilft wenig, und keine Taste ist die beste.** Wer an Tag 6 zufällig drückt, gewinnt im Mittel in 10 % der Fälle (wenn der Sieg dort möglich ist); über beide Versuche in 18 %. Wer an Tag 6 immer dieselbe Taste drückt, gewinnt in höchstens 16 %. Wer nie drückt, gewinnt nie, weder mit Abwarten noch im Gute-Nacht-Modus.
 - **Tag 1 bekommt zwei Sätze** (der eiskalte Bach unter der Brücke; hinter dem großen Eingang liegt nur eine leere Halle). **Tag 2 einen** (der Schmied nennt den Bach jetzt auf beiden Wegen am Löschtrog).
 - **Gegengelesen** von einem Spielbuch-Autor und einem Achtjährigen (beide Claude Opus, ohne meine Absichten). Was eingearbeitet ist: Abschnitt „Gegenlesen“.
 
 ## Wie man das Gerüst prüft
 
 ```bash
-node abenteuer/geruest.mjs          # Bericht: Wege, Sieg, Sackgassen, Wirkung jedes Worts, Scheinwahlen (rund 20 Sekunden)
+node abenteuer/geruest.mjs          # Bericht: Wege, Sieg, Sackgassen, Wirkung jedes Worts, Scheinwahlen, Abwarten (rund ein bis zwei Minuten)
 node abenteuer/geruest.mjs --json   # dieselben Zahlen für Tests
 ```
 
@@ -57,6 +58,8 @@ Ort: Dachzimmer, Brücke, Wald, Berg. Drei Wahlen, jede bringt ein Wort. **Neu:*
 | Alte Frau | `flasche`. Kostet: nicht bezahlt, Zweck unbekannt (an Tag 6 nur ein Tropfen) | `zuheiss`: weiß, wofür es ist. Kostet: hat es nicht | `loch`: wie `kratzer` an Tag 6. Kostet: weder Fläschchen noch Zweck |
 | Berg | `kreide`: findet an Tag 6 im Gang schnell hinaus. Kostet: heißer Windstoß | `gezaehlt`: kommt an Tag 2 und 6 in der Stille hinein. Kostet: nichts gesehen | `rauch`: kennt das Loch bei den Kiefern. Kostet: nicht gezählt |
 
+**Abwarten (Folge, geschrieben):** Brücke: Kunibert wartet, bis die Schuppe gegen Mittag nicht mehr so heiß ist; der halbe Tag ist fort, und weder Kutscher noch Pferd noch die Kratzer kommen dazu. Alte Frau: Sie wartet länger als er, stellt das Fläschchen weg und sagt: „Klug ist Warten nur, wenn man weiß, worauf.“ **Berg (klug):** Kunibert bleibt hinter dem Felsen, bis es dämmert, und sieht den Drachen ausfliegen (`ausflug`); gezählt hat er dabei nicht. Hinweise vorher: Die Wirtin erzählt am Morgen, dass der Drache im Dämmerlicht über das Dorf geflogen ist, und die Ränder des Spalts sind blank gerieben.
+
 ### Tag 2: Was im Berg glüht (Folge, Entwurf)
 
 Ort nach Wahl: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege. **Neu:** Am Löschtrog sagt der Schmied auf beiden Wegen, dass es einen ganzen Bach bräuchte (bisher nur ohne Fläschchen).
@@ -68,6 +71,8 @@ Ort nach Wahl: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am
 | Köhler (`feuer`) | `glutstein` und `schuld` | `handschuhe` | `luft` |
 | Schmied (`sproede`) | `kasten` | `schuppenschild` | `wasser`, oder `trank`, wenn er das Fläschchen hat |
 
+**Abwarten (Folge, geschrieben), überall ein kleiner Preis:** Morgen: Kunibert bleibt in der Gaststube, hackt Holz und bekommt Kuchen; der Tag bringt nichts (eigener Abend). Am Spalt nach dem Scheitern: Er schläft am warmen Fels ein und verschläft den Ausflug des Drachen um ein Haar. Auf dem Vorsprung: Er zögert, bis der Drache brüllt, hält sich die Ohren zu und sieht nichts weiter. Köhler: Er steht im Weg, der Köhler rettet den Meiler allein (keine Schuld, kein Dank, keine Handschuhe). Schmied: Der Schmied bedient erst alle anderen.
+
 ### Tag 3: Kiefern, Dohlen und das Grüne (Gerüst)
 
 Morgen: Wer an Tag 2 gesehen wurde, sieht vom Fenster Felsen vor dem Spalt (`versperrt`). Die Wirtin erzählt von den Dohlen über einem Riss im Fels; vom Fenster sieht man Rauch zwischen zwei krummen Kiefern. So kennt jedes Kind die drei Orte, bevor es wählt. Das Fläschchen: Wer es hat, hat es in der Tasche; sonst steht es noch bei ihr. Das sagt die Folge deutlich.
@@ -78,7 +83,9 @@ Morgen: Wer an Tag 2 gesehen wurde, sieht vom Fenster Felsen vor dem Spalt (`ver
 | Schild: **alte Frau** | Preis zahlen: Wasser aus dem Bach holen; dazu will sie die graue Schuppe (`ohne_schuppe`), außer sie sitzt auf dem Schild. Bringt `flasche`, `bach`, `bezahlt`. Kostet den ganzen Tag und die Schuppe | `trank`: ein Tropfen für eine Schuppe, alles für einen Stein | `waerme`: die zweite Bedeutung ihres Satzes |
 | Laterne: **Dohlen** (`glutstein`) | `taub`, mit Rückschlag (Feuer zum Riss hinauf) | `ausflug` | `abstieg` |
 
-`ohne_wahl`: alte Frau, beim Kochen helfen.
+`ohne_wahl` (Gute Nacht): alte Frau, beim Kochen helfen. Bei den Dohlen heißt der Schild jetzt „Sich unter dem Schild verbergen und ausharren, bis es dämmert“: behutsam handeln, nicht bloß liegen bleiben.
+
+**Abwarten, überall ein kleiner Preis:** Morgen: Kunibert bleibt am Fenster; am Nachmittag flickt er der Wirtin die Dachrinne (anders erzählen als den Tag in der Gaststube an Tag 2). Kiefern: Er sitzt, ohne zu wissen, worauf er wartet, und döst ein. Alte Frau: Sie sagt, was sie vom Warten hält, ein Stück deutlicher als an Tag 1: Klug ist es nur, wenn man weiß, worauf, auf ein Geräusch zum Beispiel. Das ist der Hinweis für den großen Tag. Dohlen: Er liegt offen am Riss; die Dohlen vertreiben ihn lange vor der Dämmerung.
 
 ### Tag 4: Wer hilft? (Gerüst)
 
@@ -91,6 +98,8 @@ Ein Helfer pro Tag. **Jeder Helfer hat heute ein eigenes kleines Problem**, das 
 | Schild: **Köhler**, sonst | `lockfeuer` | `handschuhe` und `bach` (wer schon Handschuhe hat: `bach`) | `luft` |
 | Laterne: **Schmied** | `kasten` und `luft` (der Deckel hat einen Spalt, weil Glut Luft braucht); wer schon einen Kasten hat: `dicht` | `schuppenschild`; ohne freie Schuppe: `handschuhe` | `seil` |
 
+**Abwarten:** Am Morgen: Niemand kommt von selbst („Wer Hilfe will, muss hingehen“, sagt die Wirtin). Köhler und Schmied: Wer nichts fragt, bekommt nichts; der Schmied redet den ganzen Tag über Hufnägel. In der Schuld beim Köhler: Der Köhler schweigt, die Schuld bleibt. **Kutscher (klug), wenn die Felsen kein Thema sind:** Der Kutscher sagt vorher für alle hörbar: „Der Braune mag keine Eile. Wer ihm Zeit lässt, hat einen Freund.“ Wer sich dazusetzt und abwartet, gewinnt das Pferd (`pferd`; es wartet dann am großen Tag am Waldrand und geht in die nächste Staffel mit). Wer `pferd` schon hat, erlebt ein Wiedersehen, nichts Neues.
+
 ### Tag 5: Die Probe (Gerüst)
 
 Rahmen: In der Nacht ist der Drache tief und unruhig über das Dorf geflogen. Am Morgen legt Kunibert aufs Bett, was er hat (hier, nicht an Tag 6, hört das Kind seine Ausrüstung). Wer den Stein noch nicht kennt, hört von ihm (`glutstein`). Der Köhler hat den Drachen gesehen: draußen stumpf und grau (`waerme`). Dann probt Kunibert einen Teil seines Plans, im Ernst. **Die Probe zeigt durch das, was passiert, was fehlt, und bringt eins davon.** Welcher Teil fehlt, muss das Kind wählen. Der Erzähler sagt es nicht.
@@ -101,7 +110,7 @@ Rahmen: In der Nacht ist der Drache tief und unruhig über das Dorf geflogen. Am
 | Schild | **Das Tragen** mit einem heißen Stein aus dem Meiler (Umhang qualmt: Rückschlag) | Nichts zum Anfassen: `handschuhe` und `bach`. Kasten ohne `luft`/`dicht`: `luft`. Sonst ohne `bach`: `bach`. Sonst nichts Neues |
 | Laterne | **Die Zeit**: den ganzen Tag den Drachen beobachten | Kein Zeitfenster: `ausflug`. Sonst ohne `taub`: `taub`. Sonst ohne `gezaehlt`: `gezaehlt`. Sonst nichts Neues |
 
-`ohne_wahl`: das Tragen.
+`ohne_wahl` (Gute Nacht): das Tragen. **Abwarten:** keine Probe. Kunibert sitzt am Fenster und wartet auf morgen; ausgeruht ist er am Abend, klüger nicht.
 
 ### Tag 6: Der Tag, an dem der Berg kalt wird (Gerüst)
 
@@ -119,6 +128,19 @@ Morgen: Kunibert packt; man hört, was er hat (der Kasten klirrt, das Fläschche
 
 Jeder Weg hat höchstens fünf Fragen (das Skript prüft es).
 
+**Abwarten am großen Tag: Zögern kostet.** Vor Frage 2 sagt die Folge einmal für alle hörbar, dass im Berg keine Zeit zum Zögern ist.
+
+| Frage | Niemand drückt |
+| --- | --- |
+| 1 | Kunibert kann sich nicht entschließen und döst hinter dem Felsen. Kennt er ein Zeitfenster (`ausflug`, `lockfeuer`, `wiedergut`), kommt er noch hinein, aber spät (`spaet`: wie nach dem Suchen der Rampe). Sonst: zu langsam, Umkehr |
+| 2 | Er wartet, ob der Stein von allein kühler wird. Er wird es nicht. Umkehr; am Abend bringt der Köhler Handschuhe: „Glut kühlt nicht vom Zusehen“ (`handschuhe`, `bach`) |
+| **3 (klug)** | Kunibert rennt nicht und versteckt sich nicht; er bleibt stehen. Ohne das Glühen ist die Höhle stockdunkel. Der Drache findet seinen Stein nicht und brüllt vor Wut, zwölf lang. **Mit kaltem oder dunklem Stein und mit `taub`:** Darauf hat Kunibert gewartet. Solange der Drache brüllt, hört er nichts; Kunibert geht hinaus und ist fort, bevor der Drache draußen sucht (ohne Frage 4). Ohne `taub`: Er wagt sich erst in der Stille los und wird gehört (Umkehr, lernt `taub`). Mit glühendem Stein: gefunden, Umkehr |
+| 3b | Er bleibt mit offener Laterne im Gang stehen: Feuer im Gang, Umkehr |
+| 4 (Takt) | wie bisher: Wer nicht drückt, wartet zu lange |
+| 5 | Er bleibt mit dem glühenden Stein am Hang stehen: gefunden, Umkehr |
+
+Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man weiß, worauf“) und der Kern der ersten Geschichte von Kunibert („Dann geh nicht hinein“). Wer weiß, dass der Drache beim Brüllen nichts hört, und einen Stein trägt, der nicht leuchtet, wartet auf das Brüllen. Der Erzähler sagt nicht, dass das klug war; die Geschichte zeigt es. An Tag 7 gilt dasselbe; nach einem Sieg (der Morgen danach) kommen alle von selbst ins Gasthaus, wenn Kunibert am Fenster sitzen bleibt.
+
 **Sieg:** Mit kaltem oder dunklem Stein draußen, im Bach oder unter festgetretener Erde. Kunibert sieht am Abend vom Fenster im Mondlicht, wie der Drache grau über den Berg davonfliegt. Ruhiger Abend in der Gaststube.
 
 **Umkehr:** Jede Umkehr endet ruhig im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat; die Geschichte zeigt es. Am Abend hilft jemand mit genau diesem Teil. Das Wort gilt ab Tag 7.
@@ -135,36 +157,58 @@ Jeder Weg hat höchstens fünf Fragen (das Skript prüft es).
 | Drache draußen | Gesehen oder gehört | Er merkt: Beim Brüllen drehte der Drache nicht einmal den Kopf (`taub`) |
 | leuchtet, zu weit | Das Leuchten führt den Drachen hinterher | Der Bach (`bach`) |
 | vergraben | Lose Steine, das Glühen scheint durch | Der Köhler: festgetreten wie beim Meiler (`luft`) |
+| abgewartet (am Stein) | Er wartet, ob der Stein kühler wird; die Flügel rauschen | Der Köhler: Glut kühlt nicht vom Zusehen (`handschuhe`, `bach`) |
 
 ### Tag 7: Noch einmal zum Berg, oder: Der Morgen danach (Gerüst)
 
 - **Nach einer Umkehr:** Der zweite Versuch, gleich gebaut wie Tag 6, mit allem, was Kunibert seit gestern Abend weiß und hat. Eigener Text, eigene Stimmung (die Wirtin stellt ein doppeltes Frühstück hin; Kunibert reibt sich die Beulen). Am Morgen warten Leute vor der Tür, die helfen wollen, und bringen, was noch fehlt: Handschuhe und den Bach (Köhler), wenn nichts zum Anfassen da ist; den Bach (Kutscher), wenn nichts den Stein kalt macht; das Ausfliegen in der Dämmerung (ein Hirtenjunge), wenn Kunibert weder zählen kann noch ein Zeitfenster kennt. So ist der Sieg an Tag 7 immer möglich; die Herausforderung sind dann die Tasten. Wer auch hier umkehren muss, spielt Tag 7 noch einmal; die Hilfe bleibt.
 - **Nach einem Sieg an Tag 6:** Ein Hahn kräht, zum ersten Mal seit Langem (Tag 1 begann damit, dass kein Hahn krähte). Das Dorf ist auf den Beinen. Eine Wahl: zuerst zum Kutscher, zum Köhler oder zur alten Frau. Am Abend steht auf jedem Weg die alte Frau an der Tür und nimmt den Stein: ohne `bezahlt` als ihren Preis („Was der Drache verliert, vermisst er nicht. Aber ich.“), mit `bezahlt` als Geschenk. So schließt sich ihr Faden. Ruhiger Abend, Suppe, „fragte nichts“.
 
+## Abwarten: die vierte Wahl
+
+**Idee des Betreibers (30.11.2026, 16:24, sinngemäß):** Keinen Knopf zu drücken ist auch eine Option, quasi eine vierte: das Nichtstun. Meistens führt es schneller als Fehlschlag zurück in die Gaststube, manchmal ist es richtig gut. Dazu (16:31): Die Änderung soll so gut wie möglich umgesetzt werden. Die Texte hat Claude Fable geschrieben (Wort des Betreibers, 17:20: Die Geschichte wird mit Fable gebaut).
+
+**Auslegung von Claude (vorläufig, 30.11.2026, 16:30 bis 17:50):**
+
+1. **Eigener Weg an jeder Wahl.** Drückt niemand, fragt der Erzähler einmal nach. Drückt wieder niemand, wartet Kunibert ab (`"warten"` an der Wahl, eigener Knoten). Das ersetzt die Regel vom 29.11.2026 („dann entscheidet Kunibert selbst, auf dem ruhigsten Weg“); die gilt nur noch im Gute-Nacht-Modus.
+2. **Meist ein kleiner Preis, nicht das Scheitern** (Abweichung von der Idee, mit Grund): Oft drückt ein Kind nicht, weil es abgelenkt, kurz weg oder eingeschlafen ist. Das soll nicht meistens in die Gaststube führen. Der Preis folgt einem Gedanken, den Kinder kennen: **Wer nicht wählt, für den wählt ein anderer oder der Tag.** Nur im Berg am großen Tag kostet Zögern oft die Umkehr, und das sagt die Folge vorher.
+3. **Klug nur an festen Stellen, nie zufällig** (Wissen statt Glück): Tag 1 am Berg, Tag 4 beim Kutscher, am großen Tag bei Frage 3. Jede Stelle hat ihren Hinweis vorher in der Geschichte. In der Datei steht dort `"gut": true`; das Skript prüft, dass Abwarten vor dem großen Tag nur an diesen Stellen etwas bringt, das dort keine Taste bringt.
+4. **Der Satz der alten Frau trägt das Ganze:** „Klug ist Warten nur, wenn man weiß, worauf.“ Sie sagt ihn, wenn Kunibert bei ihr abwartet (Tag 1 und Tag 3). Am großen Tag ist die Antwort das Brüllen.
+5. **Schild ist nicht Abwarten.** Mit dem Schild handelt Kunibert behutsam und mit einem Ziel. Steht beides nebeneinander (Tag 1 am Berg, Tag 3 bei den Dohlen, Tag 6 bei Frage 1), muss die Folge den Unterschied hörbar machen.
+6. **Kein fester Satz, kein Tadel, kein Lob.** Der erste Absatz des Wegs sagt, dass Kunibert abwartet (ein Test prüft es bei den geschriebenen Folgen).
+7. **Wer nie drückt, gewinnt nie**, und wer an einem Tag nie drückt, erfährt an diesem Tag am wenigsten (Tests).
+8. **Gute Nacht:** Niemand muss drücken, Kunibert entscheidet gleich selbst (`ohne_wahl`), Abwarten gibt es dort nicht. Ein eingeschlafenes Kind verliert nichts.
+9. **Mehrere Kinder:** Drückt das Kind nicht, das dran ist, wartet Kunibert ab. Der Erzähler nennt niemanden und macht niemandem einen Vorwurf.
+10. **Am Gerät:** Wie lange es wartet, legt die Firmware fest (Vorschlag: rund zehn Sekunden bis zur Nachfrage, noch einmal zehn bis zum Abwarten; am Gerät zu erproben). Das Gerät merkt sich davon nichts.
+
 ## Was das Skript zeigt
 
-Stand 30.11.2026: Tag 1 und 2 als Folge (mit den neuen Sätzen), Tag 3 bis 7 als Gerüst.
+Stand 30.11.2026, 17:50: Tag 1 und 2 als Folge (mit den Wegen des Abwartens), Tag 3 bis 7 als Gerüst. „Mit Tasten“ heißt: Wege, auf denen an jeder Wahl eine Taste gedrückt wird. Diese Zahlen sind dieselben wie vor dem Abwarten; das Abwarten hat an den Wegen mit Tasten nichts geändert.
 
 | Frage | Antwort |
 | --- | --- |
-| Wege durch die Staffel (alle Tasten an allen Tagen) | 48 246 624 |
+| Wege durch die Staffel mit Tasten (alle Tasten an allen Tagen) | 48 246 624 |
 | davon mit Sieg (an Tag 6 oder 7) | 21 530 155 (44,6 %) |
-| verschiedene Pläne, die gewinnen (Wann, hinein, hinunter, Stein, hinaus, kalt) | 696 |
-| Stände vor Tag 6, in denen der Sieg gleich beim ersten Versuch möglich ist | 57,4 % der Wege |
+| Wege durch die Staffel mit dem Abwarten als vierter Wahl | 1 221 386 374, davon mit Sieg 362 958 759 (29,7 %) |
+| verschiedene Pläne, die gewinnen (Wann, hinein, hinunter, Stein, hinaus, kalt) | 704 (696 mit Tasten; dazu das Abwarten bei Frage 3 und das Zögern bei Frage 1) |
+| Stände vor Tag 6, in denen der Sieg gleich beim ersten Versuch möglich ist | 57,4 % der Wege mit Tasten; 42,8 % aller Wege (wer an den Tagen davor oft abwartet, weiß weniger) |
 | Nach einer Umkehr an Tag 6: Sieg an Tag 7 möglich | immer (100 %) |
 | Wer muss einen früheren Tag wiederholen? | niemand |
 | Sackgassen nach Tag 1 bis 6 | keine |
 | Sieg durch Raten an Tag 6, wenn dort möglich | im Mittel 9,8 % (je nach Stand 0,8 % bis 66,7 %) |
 | Sieg durch Raten an allen Tagen, über beide Versuche | 17,8 % |
-| Immer dieselbe Taste an Tag 6, wenn der Sieg dort möglich ist | Schwert 16,4 %, Schild 11,6 %, Laterne 3,9 % |
-| Sieg, wenn nie jemand drückt | nein |
+| Immer dieselbe Taste an Tag 6, wenn der Sieg dort möglich ist | Schwert 16,4 %, Schild 6,9 %, Laterne 15,4 % (seit dem Takt bei Frage 4; hier standen bis 30.11.2026, 17:50 noch die Zahlen von vor dem Takt) |
+| Sieg, wenn nie jemand drückt | nein: weder mit Abwarten an jeder Wahl noch im Gute-Nacht-Modus |
+| Abwarten vor Tag 6: Wo bringt es etwas, das dort keine Taste bringt? | nur an den zwei klugen Stellen: Tag 1 am Berg (`ausflug`), Tag 4 beim Kutscher (`pferd`) |
+| Abwarten an Tag 6 und 7: Wo ist danach noch ein Sieg möglich? | bei Frage 3 (klug) und bei Frage 1 (Kunibert verliert Zeit, kann aber noch gewinnen); sonst führt Zögern zur Umkehr |
+| Sackgassen und Tag 7 nach einer Umkehr, mit dem Abwarten | keine Sackgasse; nach jeder Umkehr an Tag 6 ist der Sieg an Tag 7 möglich (auch nach den neuen Umkehren) |
 | Wahlen je Weg, höchstens | Tag 1: 3, Tag 2 bis 4: 2, Tag 5: 1, Tag 6 und 7: 5 |
 | Wörter ohne Wirkung an einem späteren Tag | keine. Nur im Text wirken `feuer`, `sproede`, `waerme`, `wasser` (sie erklären), alle anderen auch an einer Weiche |
 | Zwei Tasten mit demselben Ziel | keine |
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder; ein Kind, das zuhört, wählt nicht zufällig. Dass 43 % der Stände den Sieg erst beim zweiten Versuch erlauben, ist gewollt (Einschätzung): Der erste Versuch zeigt, was fehlt. **Stellschraube, wenn es zu leicht wirkt:** weniger Hilfe am Morgen von Tag 7. Das Skript zeigt sofort, was das kostet.
 
-**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, aber beim Schreiben im Blick behalten): Tag 4 Kutscher Schild und Laterne, Köhler Laterne, wenn Kunibert `bach`, `ausflug` oder `luft` schon kennt; Tag 5, wenn ihm nichts mehr fehlt. Die Folge soll dann trotzdem etwas Schönes erzählen, aber nichts versprechen, was nicht kommt.
+**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, aber beim Schreiben im Blick behalten): Tag 4 Kutscher Schild und Laterne, Köhler Laterne, wenn Kunibert `bach`, `ausflug` oder `luft` schon kennt; Tag 3 bei den Dohlen der Schild, wenn Kunibert den Ausflug schon an Tag 1 gesehen hat; Tag 5, wenn ihm nichts mehr fehlt. Die Folge soll dann trotzdem etwas Schönes erzählen, aber nichts versprechen, was nicht kommt.
 
 ## Was sich an Tag 1 und 2 ändert
 
@@ -198,12 +242,14 @@ Seit 30.11.2026 (Wort des Betreibers, 13:21) ist Staffel 1 die erste von vier St
 
 1. Eine Folge folgt ihrem Gerüst: dieselben Wahlen, dieselben Wörter, dieselben Weichen. Den Text schreibt die Werkstatt frei; Knotennamen dürfen sich ändern.
 2. Wer vom Gerüst abweichen will, ändert zuerst das Gerüst (eigener PR) und zeigt mit `node abenteuer/geruest.mjs`, dass die Zahlen halten.
-3. Der Test `abenteuer/geruest.test.mjs` muss grün bleiben: keine Sackgasse; niemand muss einen früheren Tag wiederholen; nach einer Umkehr an Tag 6 ist Tag 7 immer gewinnbar; der erste Versuch ist in 40 bis 85 % der Stände gewinnbar; immer dieselbe Taste gewinnt am ersten Versuch in höchstens 25 %; kein Sieg ohne Drücken; Raten am ersten Versuch höchstens 12 %, über alle Tage höchstens 20 %; höchstens fünf Wahlen an Tag 6 und 7; jedes Wort wirkt; keine zwei Tasten mit demselben Ziel.
+3. Der Test `abenteuer/geruest.test.mjs` muss grün bleiben: keine Sackgasse; niemand muss einen früheren Tag wiederholen; nach einer Umkehr an Tag 6 ist Tag 7 immer gewinnbar; der erste Versuch ist in 40 bis 85 % der Stände gewinnbar (Wege mit Tasten); immer dieselbe Taste gewinnt am ersten Versuch in höchstens 25 %; kein Sieg ohne Drücken (Abwarten und Gute Nacht); Raten am ersten Versuch höchstens 12 %, über alle Tage höchstens 20 %; höchstens fünf Wahlen an Tag 6 und 7; jedes Wort wirkt; keine zwei Tasten mit demselben Ziel; jede Wahl hat den Weg des Abwartens, und klug ist er nur an den festen Stellen (Regel 9).
 4. Jeder Hinweis, den Tag 6 braucht, wird hörbar erzählt, nicht nur gemerkt: der Bach, die kühle Luft am Loch, das Brüllen, bei dem der Drache nichts hört, Kohlen, die Luft brauchen.
 5. Was eine Wahl gefährlich macht, steht vorher in der Geschichte (der Stein glüht fast weiß; der Stein poltert beim Brüllen).
 6. Tag 6 und 7 nennen nie, was fehlt. Die Umkehr zeigt es durch das, was passiert, und am Abend kommt Hilfe.
 7. An Tag 6 und 7 hat jede Frage drei Tasten mit gleichem Wortlaut, egal was Kunibert dabeihat.
 8. **Im Takt drücken (seit 30.11.2026, Wort des Betreibers „Mach deine Vorschläge“, 13:47):** höchstens eine Stelle je Staffel, in Staffel 1 Frage 4 an Tag 6 und 7. Das Fenster ist großzügig: das ganze Brüllen, zwölf laut. Es geht ums Hinhören, nicht um schnelle Finger. Der Erzähler sagt vorher deutlich, dass jetzt der Moment zählt („Drück eine Taste, wenn es so weit ist“). Dass der Drache beim Brüllen nichts hört (`taub`), wird an Tag 2, 3 und 5 hörbar erzählt, an Tag 6 auch im Fenster selbst. Format: `takt` in [`abenteuer/README.md`](../abenteuer/README.md).
+
+9. **Abwarten (seit 30.11.2026, Idee des Betreibers):** Jede Wahl bekommt `"warten"` mit einem eigenen Knoten, wie im Gerüst. Der erste Absatz sagt hörbar, dass Kunibert abwartet. Der Preis ist klein und kommt aus der Welt (ein anderer oder der Tag entscheidet), heiter, wo es passt, nie als Tadel. Klug ist Abwarten nur dort, wo im Gerüst `"gut": true` steht: Dort steht der Hinweis vorher für alle hörbar in der Geschichte, und der Erzähler lobt es nicht. Wo der Schild an derselben Stelle steht, ist der Unterschied hörbar. Wiederholt sich ein Abwarten (zweimal bei der alten Frau, zweimal ein Tag in der Gaststube, zweimal beim Schmied), wird es jedes Mal anders erzählt. Abschnitt „Abwarten: die vierte Wahl“.
 
 ## Gegenlesen
 
@@ -243,6 +289,7 @@ Was gut ist und bleibt (Autor): „Zwölf laut, dreißig leise“ als hörbares 
 
 ## Offen
 
+- **Abwarten:** Die Wege des Abwartens hat noch kein unabhängiger Leser gehört (kein Lektorat, keine Hörprobe; geschrieben und geprüft nur in einem Chat). Ob Kinder das Nichtdrücken als Wahl begreifen, ob der Satz in Tag 1 dafür reicht und ob die Wartezeiten am Gerät stimmen, zeigt erst das Gerät. Ob ein Sieg bei Frage 3 ganz ohne Frage 4 (den Takt) zu leicht ist, ist eine Einschätzung: Er verlangt `taub` und einen Stein, der nicht leuchtet. Stellschraube: Das Abwarten führt stattdessen zu Frage 4.
 - **Sieben Tage:** Der Betreiber hat sechs genannt. Der siebte Tag ist eine vorläufige Entscheidung von Claude (Begründung oben). Ein Kind, das an Tag 6 gewinnt, hört an Tag 7 nur den Morgen danach.
 - **Wiederholen am Gerät:** Wie ein Kind am Gerät Tag 7 noch einmal spielt, ist offen (Firmware, nicht in diesem Chat). Einen früheren Tag braucht niemand zu wiederholen.
 - **Tag 5 hat nur eine Wahl.** Sie entscheidet viel. Eine zweite Wahl darf die Werkstatt einbauen, wenn beide Tasten etwas Eigenes bringen; das Skript zeigt, ob die Zahlen halten.
@@ -254,9 +301,10 @@ Was gut ist und bleibt (Autor): „Zwölf laut, dreißig leise“ als hörbares 
 
 - Ob Kinder die Hinweise finden und ob die Schwierigkeit stimmt. Gegengelesen haben nur Claude-Leser. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob die Gerüste der Tage 3 bis 7 als erzählte Folgen gut klingen. Sie sind kurze Sätze, kein Text.
-- Die neuen Sätze in Tag 1 und 2 hat niemand gehört.
+- Die neuen Sätze in Tag 1 und 2 hat niemand gehört. Das gilt auch für alle Wege des Abwartens (30.11.2026).
 
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** das Gerüst lesen; sagen, ob sieben Tage in Ordnung sind; den Vorschlag für den Auftrag des Autopiloten freigeben oder ändern („Auftrag ändern“).
-- **Claude (Folgen-Werkstatt), nach dem Wort des Betreibers:** erst die Hörprobe von Tag 2, dann Tag 3 nach diesem Gerüst.
+- **Claude (Folgen-Werkstatt), nach dem Wort des Betreibers:** erst die Hörprobe von Tag 1 und Tag 2 mit den Wegen des Abwartens, dann Tag 3 nach diesem Gerüst.
+- **Betreiber, im Chat, wenn er es anders will:** „Abwarten soll meistens scheitern“ (seine erste Idee) oder „Abwarten bei Frage 3 soll zum Takt führen“.

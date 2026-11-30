@@ -32,17 +32,49 @@ test("Nach einer Umkehr am ersten Versuch ist der Sieg am Tag danach immer mögl
 });
 
 test("Der erste Versuch ist eine echte Probe: nicht immer gewinnbar, aber oft", () => {
-  assert.ok(z.sofort / z.wegeVorVersuch >= 0.4 && z.sofort / z.wegeVorVersuch <= 0.85, `${(100 * z.sofort / z.wegeVorVersuch).toFixed(1)} %`);
+  // Gemessen an den Wegen, auf denen an den Tagen davor immer eine Taste gedrückt wurde.
+  const tasten = z.sofortTasten / z.wegeVorVersuchTasten;
+  assert.ok(tasten >= 0.4 && tasten <= 0.85, `${(100 * tasten).toFixed(1)} %`);
+  // Wer an den Tagen davor oft abwartet, weiß weniger: Dann ist der erste Versuch seltener gewinnbar, aber nicht aussichtslos.
+  const alle = z.sofort / z.wegeVorVersuch;
+  assert.ok(alle >= 0.3 && alle <= tasten, `${(100 * alle).toFixed(1)} %`);
 });
 
 test("Keine Taste ist einfach die beste: Immer dieselbe Taste gewinnt am ersten Versuch selten", () => {
   for (const [t, p] of Object.entries(z.eineTaste)) assert.ok(p <= 0.25, `${t}: ${(100 * p).toFixed(1)} %`);
 });
 
-test("Raten hilft wenig, und ohne Drücken gibt es keinen Sieg", () => {
+test("Raten hilft wenig, und ohne Drücken gibt es keinen Sieg (immer abwarten, und auch im Gute-Nacht-Modus)", () => {
   assert.equal(z.siegOhneDruecken, false);
+  assert.equal(z.siegGuteNacht, false);
   assert.ok(z.siegRaten <= 0.2, `Raten gewinnt (über beide Versuche) in ${(100 * z.siegRaten).toFixed(1)} %`);
   assert.ok(z.ratenVersuchstag.mittel <= 0.12, `Raten am ersten Versuch gewinnt in ${(100 * z.ratenVersuchstag.mittel).toFixed(1)} %`);
+});
+
+// Abwarten als vierte Wahl (Idee des Betreibers, 30.11.2026; Regeln: docs/Abenteuer-Staffel-1-Geruest.md, „Abwarten“).
+test("Abwarten: Jede Wahl hat den Weg, und klug ist er nur an wenigen, festen Stellen", () => {
+  let wahlen = 0;
+  for (const t of tage) for (const k of Object.values(t.folge.knoten)) if (k.wahl) { wahlen++; assert.ok(k.warten && t.folge.knoten[k.warten.ziel]); }
+  assert.equal(z.warten.orte, wahlen);
+  const vor = z.warten.gut.filter((o) => Number(o.match(/^Tag (\d+)/)[1]) < z.versuchTag);
+  assert.ok(vor.length >= 1 && vor.length <= 3, `vor dem ersten Versuch: ${vor.join("; ")}`);
+  // An jedem Versuchstag genau eine Stelle (dieselbe Frage an Tag 6 und Tag 7).
+  for (const t of tage.filter((x) => x.nr >= z.versuchTag)) assert.equal(z.warten.gut.filter((o) => o.startsWith(`Tag ${t.nr},`)).length, 1, `Tag ${t.nr}`);
+});
+
+test("Abwarten vor dem ersten Versuch: Nur an den klugen Stellen bringt es etwas, das dort keine Taste bringt", () => {
+  const vor = z.warten.gut.filter((o) => Number(o.match(/^Tag (\d+)/)[1]) < z.versuchTag);
+  assert.deepEqual(z.warten.bringt.map(([o]) => o).sort(), vor.sort());
+});
+
+test("Abwarten an den Versuchstagen: Zögern kostet, nur an der klugen Stelle und ganz am Anfang geht es noch gut aus", () => {
+  for (const t of tage.filter((x) => x.nr >= z.versuchTag)) {
+    const noch = z.warten.sieg.map(([o]) => o).filter((o) => o.startsWith(`Tag ${t.nr},`));
+    const gut = z.warten.gut.find((o) => o.startsWith(`Tag ${t.nr},`));
+    assert.ok(noch.includes(gut), `Tag ${t.nr}: An der klugen Stelle (${gut}) führt Abwarten nie zum Sieg`);
+    // Außer der klugen Stelle nur die erste Frage (dort verliert Kunibert Zeit, kann aber noch gewinnen).
+    assert.deepEqual(noch.filter((o) => o !== gut), [`Tag ${t.nr}, c1`]);
+  }
 });
 
 test("Kein Versuchstag hat mehr als fünf Wahlen auf einem Weg", () => {

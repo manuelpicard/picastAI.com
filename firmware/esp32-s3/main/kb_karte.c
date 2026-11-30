@@ -380,7 +380,7 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
             return;
         }
         if (s.art == KB_ABT_WARTE) {
-            kb_abt_niemand(l); // niemand drückt: einmal nachfragen, dann entscheidet Kunibert
+            kb_abt_niemand(l); // niemand drückt: einmal nachfragen, dann wartet Kunibert ab (Gute Nacht: er entscheidet selbst)
             continue;
         }
         kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, stufe, senke, arg);
