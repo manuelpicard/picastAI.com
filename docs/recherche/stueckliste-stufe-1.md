@@ -62,6 +62,10 @@ Am 29.11.2026 gegen 15:20 in dieser Runde selbst geöffnet:
 
 Die Firmware für diesen Aufbau: [`firmware/esp32-s3/README.md`](../../firmware/esp32-s3/README.md), Abschnitt „Stufe 1“ (Teil 1 von 3 fertig).
 
+## Einbau in die Figur (Nachtrag 30.11.2026, 14:50)
+
+Wohin jedes Teil kommt, welche Maße es hat und was vor dem Druck gemessen wird: [`../Hardware-Figur.md`](../Hardware-Figur.md) und [`../../hardware/sockel/`](../../hardware/sockel/README.md). Alles wird gesteckt, nichts gelötet. Neu dazu: Den Knopf für den Drehgeber druckt der Freund mit (beim Adafruit 5880 ist keiner dabei, laut Adafruit-Seite).
+
 ## Einkaufsliste für die Ritterfigur (Nachtrag 29.11.2026, 19:25)
 
 **Woher die Zahlen kommen:** Claude hat sie am 29.11.2026 zwischen 18:55 und 19:06 im Browser des Betreibers auf digikey.de gelesen (Warenkorb und Artikelseiten) und im Projektdokument `claude/stand-2026-11-29-hardware-prototyp-figur.md`, Nachtrag 19:05, festgehalten. In der Sitzung, die diesen Abschnitt schreibt, sind die Seiten **nicht** neu geöffnet worden. Vor einem Kauf wird alles neu geprüft.

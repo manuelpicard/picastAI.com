@@ -39,7 +39,8 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Für Jungen gedacht, ohne Altersgrenze: Niemand wird mit seinem Geschlecht angesprochen, niemand wird herabgesetzt. Die Wirtin und die alte Frau bleiben starke Figuren.
 
 **6. Trägt die Länge?**
-- `node abenteuer/pruefen.mjs` zeigt die Wörter je Weg. Kein Weg ist so kurz, dass der Tag sich leer anfühlt, und keiner so lang, dass ein müder Hörer nicht bis ins Dachzimmer kommt. Ein fester Richtwert ist offen, bis der Betreiber die Folgen mit Ton gehört hat.
+- `node abenteuer/pruefen.mjs` zeigt die Wörter je Weg. Kein Weg ist so kurz, dass der Tag sich leer anfühlt, und keiner so lang, dass ein müder Hörer nicht bis ins Dachzimmer kommt.
+- **Richtwert (seit 30.11.2026, 14:50, auf das Wort des Betreibers „für eine solide Spielzeit“, 14:31; Zahlen von Claude, vorläufig):** 1100 bis 1600 Wörter je Weg, rund 7 bis 11 Minuten. Tag 6 und 7 dürfen bis 1800 Wörter haben. Länger wird ein Tag durch mehr Geschichte (Orte, Figuren, Hinweise), nie durch Füllsätze oder längere Wiederholungen. Der Richtwert wird nach dem ersten Hören mit Ton überprüft.
 
 ## Wie geprüft wird
 
