@@ -1,7 +1,8 @@
 // Rechner-Test für kb_karte.c mit einer echten Karte (gebaut von abenteuer/karte.mjs). Der Test bekommt den ORDNER
 // der Karte und schreibt seine kleinen Tondateien und Stand-Dateien selbst hinein (nie Tondateien ins Repo):
 //   node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2
-//   cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_kartentest
+//   cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen
+//     -I firmware/esp32-s3/main -o /tmp/kb_kartentest
 //     firmware/esp32-s3/test/test_karte.c firmware/esp32-s3/main/kb_karte.c firmware/esp32-s3/main/kb_abenteuer.c
 //   /tmp/kb_kartentest /tmp/kb_karte2
 // Prüft: Staffel lesen, Stand sicher schreiben und nach jedem denkbaren Stromausfall richtig lesen, Entwurfs-Sperre,
@@ -27,6 +28,21 @@ static int fehler;
     } while (0)
 
 static const char *ordner;
+
+// Umbenennen wie FAT: Gibt es das Ziel schon, scheitert es (Linux würde es überschreiben). kb_karte.c benutzt
+// diese Fassung, wenn der Test mit -DKB_KARTE_UMBENENNEN=kb_test_umbenennen gebaut ist.
+static unsigned umbenannt;
+int kb_test_umbenennen(const char *alt, const char *neu);
+int kb_test_umbenennen(const char *alt, const char *neu)
+{
+    struct stat st;
+    umbenannt++;
+    if (lstat(neu, &st) == 0) {
+        errno = EEXIST;
+        return -1;
+    }
+    return rename(alt, neu);
+}
 
 /** "<ordner>/KUNIBERT/<name>" in einen festen Puffer (reihum einer von vier: nur kurz benutzen, nicht aufheben). */
 static const char *auf_karte(const char *name)
@@ -347,6 +363,11 @@ int main(int argc, char **argv)
         return 2;
     }
     ordner = ".";
+#ifndef KB_KARTE_UMBENENNEN
+    fprintf(stderr, "Test ohne -DKB_KARTE_UMBENENNEN=kb_test_umbenennen gebaut: so prüft er nicht, ob kb_karte.c auf FAT "
+                    "vor dem Umbenennen löscht. Bitte mit dem Schalter bauen.\n");
+    return 2;
+#endif
 
     // --- Staffel ---
     uint8_t *daten = NULL;
@@ -762,19 +783,73 @@ int main(int argc, char **argv)
         PRUEFE(kb_karte_naechste_folge(&gelesen, &karte, true) == KB_KARTE_ALLE_GESPIELT);
     }
 
-    // Einzelne Dateien fehlen oder sind kaputt: Der Tag läuft weiter und zählt.
+    // Lautstärke 0: Der Tag läuft bis zum Ende, der Ton geht durch die Senke, aber nichts war zu hören.
+    // Der Tag zählt nicht, und der Stand auf der Karte bleibt, wie er war.
+    static kb_abt_stand_t vorher_stand;
+    PRUEFE(kb_karte_lies_stand(ordner, &karte, &vorher_stand) == KB_KARTE_OK);
+    stand = vorher_stand;
+    int stumm_folge = kb_karte_naechste_folge(&stand, &karte, true);
+    z = sammler(0, 0);
+    z.vergleiche = false;
+    if (stumm_folge >= 0) {
+        kb_abt_wissen_t vorher;
+        kb_abt_wissen_vor(&stand, (uint16_t)stumm_folge, &vorher);
+        PRUEFE(kb_abt_beginne(&lauf, &karte, (uint16_t)stumm_folge, &vorher, 1, false));
+    } else {
+        PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+    }
+    kb_karte_spiele_tag(ordner, &lauf, 0, sammle, &z, &tag);
+    PRUEFE(tag.zu_ende && tag.gespielt == 0 && tag.fehlten == 0 && z.bloecke > 0);
+    PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf));
+    if (kb_karte_tag_zaehlt(&tag, &lauf)) { // so macht es das Gerät: nur ein Tag, der zählt, kommt in den Stand
+        kb_abt_tag_beenden(&stand, &lauf);
+        PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand) == KB_KARTE_OK);
+    }
+    PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &vorher_stand);
+
+    // Einzelne Dateien fehlen oder sind kaputt: Der Tag läuft weiter und zählt. Gelöscht wird jedes dritte
+    // Tonstück, kaputt ist ein Tonstück dieses Tages, das nicht gelöscht ist. Erwartet: genau so viele "fehlten".
+    unsigned kaputt_nr = KB_ABT_KEIN;
+    unsigned erwartet_fehlt = 0;
+    PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+    for (unsigned i = 0; i < KB_KARTE_TAG_SCHRITTE_MAX; i++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
+        if (s.art == KB_ABT_ENDE) {
+            break;
+        }
+        if (s.art == KB_ABT_WARTE) {
+            kb_abt_niemand(&lauf);
+        } else if (s.art == KB_ABT_TON && s.nummer % 3 != 0 && kaputt_nr == KB_ABT_KEIN) {
+            kaputt_nr = s.nummer;
+        }
+    }
+    PRUEFE(kaputt_nr != KB_ABT_KEIN);
+    PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+    for (unsigned i = 0; i < KB_KARTE_TAG_SCHRITTE_MAX; i++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
+        if (s.art == KB_ABT_ENDE) {
+            break;
+        }
+        if (s.art == KB_ABT_WARTE) {
+            kb_abt_niemand(&lauf);
+        } else if (s.art == KB_ABT_TON && (s.nummer % 3 == 0 || s.nummer == kaputt_nr)) {
+            erwartet_fehlt++;
+        }
+    }
     for (unsigned i = 0; i < karte.n_stuecke; i += 3) {
         remove(ton_name(false, i));
     }
-    schreibe_text(ton_name(false, 1), "kaputt");
+    schreibe_text(ton_name(false, kaputt_nr), "kaputt");
     PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.zu_ende && tag.fehlten > 0 && tag.gespielt > 0 && tag.gespielt + tag.fehlten == stuecke_am_tag);
+    PRUEFE(tag.zu_ende && erwartet_fehlt > 1 && tag.fehlten == erwartet_fehlt);
+    PRUEFE(tag.gespielt == stuecke_am_tag - erwartet_fehlt); // die kaputte Datei zählt nicht als gespielt
     PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
     for (unsigned i = 0; i < karte.n_stuecke; i += 3) {
         wav_datei(ton_name(false, i), 10, 5, i, KB_ABT_TON_RATE, 1, false);
     }
-    wav_datei(ton_name(false, 1), 10, 5, 1, KB_ABT_TON_RATE, 1, false);
+    wav_datei(ton_name(false, kaputt_nr), 10, 5, kaputt_nr, KB_ABT_TON_RATE, 1, false);
 
     // Die Senke bricht mitten im Tag ab: zählt nicht.
     z = sammler(0, 10);
@@ -821,7 +896,17 @@ int main(int argc, char **argv)
     miss_schritte(&karte);
     PRUEFE(wege_mit_fehler == 0);
     PRUEFE(erkundete_wege > 0 && hoechste_schritte > 0);
-    PRUEFE(hoechste_schritte * 2 < KB_KARTE_TAG_SCHRITTE_MAX);
+    if (hoechste_schritte * 2 >= KB_KARTE_TAG_SCHRITTE_MAX) {
+        printf("FEHLER %s:%d: Ein Weg braucht %u Schritte, mehr als die Hälfte der Grenze %u. Folgen sind länger "
+               "geworden: KB_KARTE_TAG_SCHRITTE_MAX in kb_karte.h anheben\n",
+               __FILE__, __LINE__, hoechste_schritte, (unsigned)KB_KARTE_TAG_SCHRITTE_MAX);
+        fehler++;
+    }
+    if (umbenannt == 0) {
+        printf("FEHLER %s:%d: kb_karte.c hat kb_test_umbenennen nie benutzt. Mit "
+               "-DKB_KARTE_UMBENENNEN=kb_test_umbenennen bauen\n", __FILE__, __LINE__);
+        fehler++;
+    }
 
     aufraeumen(&karte);
     free(klein_daten);

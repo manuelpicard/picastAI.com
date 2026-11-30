@@ -9,7 +9,8 @@
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner).
 // Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND.TXT und STAND.NEU)
-// bleibt liegen: Zeigt --ziel direkt auf die Speicherkarte, geht die Geschichte nach einer neuen Fassung weiter.
+// bleibt liegen, auch wenn --ziel direkt auf die Speicherkarte zeigt. inhalt.json liegt dann auch dort; das Gerät
+// liest sie nicht, und sie enthält nur Sätze und Nummern.
 // Das Format der Datei steht in firmware/esp32-s3/README.md, Abschnitt „Stufe 1“.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

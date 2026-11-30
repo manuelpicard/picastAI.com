@@ -46,8 +46,9 @@ kb_karte_fehler_t kb_karte_lies_staffel(const char *wurzel, uint8_t **daten, siz
  * STAND.NEU (letzte Zeile KB_KARTE_STAND_ENDE) ist der neuere Stand und wird zu STAND.TXT. Ein halbes
  * STAND.NEU wird gelöscht, und es gilt der alte Stand in STAND.TXT.
  *
- * Bei KB_KARTE_LESEN oder KB_KARTE_GROESSE ist der Stand unbekannt: Dann darf nicht gespielt werden,
- * sonst überschriebe der nächste Tag einen Stand, der vielleicht noch zu retten ist.
+ * Bei jedem Ergebnis außer KB_KARTE_OK (auch KB_KARTE_SPEICHER und KB_KARTE_PFAD) ist der Stand unbekannt:
+ * Dann darf nicht gespielt werden, sonst überschriebe der nächste Tag einen Stand, der vielleicht noch zu
+ * retten ist.
  */
 kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *k, kb_abt_stand_t *s);
 
@@ -128,15 +129,14 @@ kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint
  * So viele Schritte (Aufrufe von kb_abt_naechstes) darf ein Tag höchstens brauchen. Eine Karte mit einem Kreis
  * durch Absätze mit Ton (kb_abt_oeffne findet ihn nicht, pruefen.mjs schon) spielte sonst ohne Ende; das Gerät
  * hört aber immer von selbst auf. Gemessen am 30.11.2026 mit test/test_karte.c (jede Taste und "niemand drückt"
- * an jeder Wahl, ein und drei Kinder, Gute Nacht, ohne und mit allem Wissen): Die zwei Folgen der Karte brauchen
- * auf 328 Wegen höchstens 96 Schritte. Ein Schritt ist meist ein Satz. 2000 lässt Platz für Folgen, die
- * zwanzigmal so lang sind; ein Kreis endet trotzdem. Der Test verlangt, dass kein echter Weg die Hälfte braucht
- * (er nennt den Höchstwert bei jedem Lauf). Mit den Wahltasten (Teil 4) kommen Ansagen dazu: dort neu messen.
+ * an jeder Wahl, ein und drei Kinder, Gute Nacht, ohne und mit allem Wissen): höchstens 103 Schritte, rund acht
+ * Minuten. Der Test nennt den Höchstwert bei jedem Lauf und verlangt, dass kein echter Weg die Hälfte der Grenze
+ * braucht. Ein Kreis endet so nach höchstens 600 Stücken. Genau erkennen (Knoten zählen) kommt mit Teil 4.
  */
-#define KB_KARTE_TAG_SCHRITTE_MAX 2000u
+#define KB_KARTE_TAG_SCHRITTE_MAX 600u
 
 typedef struct {
-    uint16_t gespielt; /**< Tonstücke und Klänge, die zu hören waren */
+    uint16_t gespielt; /**< Tonstücke und Klänge, die zu hören waren (bei Lautstärke 0 keine: stumm) */
     uint16_t fehlten;  /**< Dateien, die fehlten oder das falsche Format hatten (übersprungen) */
     bool lesefehler;   /**< die Karte ließ sich nicht lesen */
     bool abgebrochen;  /**< die Senke hat abgebrochen, oder der Tag fand kein Ende */
@@ -153,6 +153,7 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
 
 /**
  * Zählt der Tag als gespielt? Nur wenn er zu Ende lief, etwas zu hören war und die Karte lesbar blieb.
- * Eine Karte ohne Tondateien verbraucht so keine Tage.
+ * Eine Karte ohne Tondateien verbraucht so keine Tage, und ein Tag mit Lautstärke 0 auch nicht: Dreht ein
+ * Kind den Knopf ganz herunter, geht kein Tag der Geschichte verloren.
  */
 bool kb_karte_tag_zaehlt(const kb_karte_tag_t *t, const kb_abt_lauf_t *l);
