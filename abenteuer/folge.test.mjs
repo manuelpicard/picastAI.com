@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
   merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
-  nachfrage, GUTE_NACHT, MAX_NACHFRAGE, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
+  nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
 } from "./folge.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
@@ -603,4 +603,63 @@ test("Probe-Seite: Nachfrage beim ersten „Niemand drückt“ und ein Knopf fü
   // Fremde Quellen: nur die beiden Adressen für die Schrift, die es schon gab.
   const fremd = [...vorlage.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => new URL(m[0]).host);
   assert.deepEqual([...new Set(fremd)].sort(), ["fonts.googleapis.com"]);
+});
+
+// --- Regeln der Prüfung, die am Gerät vor Stille, Sackgassen und einem unruhigen Ende schützen ---
+// Bis 01.12.2026 hatte keiner dieser Fälle einen Test. Sie laufen an der Test-Folge, nicht an den echten Folgen.
+
+test("die Prüfung findet Stille, Sackgassen und ein unruhiges Ende", () => {
+  const namen = { figuren: Object.keys(staffel5.figuren), klaenge: Object.keys(staffel5.klaenge) };
+  assert.deepEqual(pruefeFolge(folge5, new Set(), namen), []);
+  const lang = "Kunibert ging und ging. ".repeat(30);
+  const faelle = [
+    // Stille: Es gäbe nichts zu erzählen, zu fragen oder anzusagen.
+    ["kein Text", (f) => { f.knoten.hof.text = []; }, /Knoten hof: text fehlt/],
+    ["leerer Absatz", (f) => { f.knoten.hof.text.push("  "); }, /Knoten hof: leerer Absatz/],
+    ["Absatz ohne Text", (f) => { f.knoten.hof.text.push({ wenn: "kreide" }); }, /Knoten hof: leerer Absatz/],
+    ["Frage fehlt", (f) => { delete f.knoten.tor.frage; }, /Knoten tor: frage fehlt/],
+    ["Ansage fehlt", (f) => { delete f.knoten.tor.wahl.schild.sagt; }, /Knoten tor, Taste schild: sagt fehlt/],
+    // Sackgassen: Der Tag käme nie am Abend an.
+    ["Start ins Leere", (f) => { f.start = "nirgends"; }, /start zeigt auf keinen Knoten/],
+    ["weiter ins Leere", (f) => { f.knoten.hof.weiter = "nirgends"; }, /Knoten hof: weiter zeigt auf keinen Knoten/],
+    ["Weiche ins Leere", (f) => { f.knoten.weiche.weiche[0].ziel = "nirgends"; }, /Knoten weiche, Weiche 1: ziel zeigt auf keinen Knoten/],
+    ["Weiche ohne Bedingung", (f) => { delete f.knoten.weiche.weiche[0].wenn; }, /Knoten weiche, Weiche 1: Bedingung fehlt/],
+    ["Weiche mit einem Weg", (f) => { f.knoten.weiche.weiche = [{ ziel: "abend" }]; }, /eine Weiche braucht mindestens zwei Wege/],
+    ["Taste, die es nicht gibt", (f) => { f.knoten.tor.wahl.helm = { sagt: "Den Helm aufsetzen.", ziel: "hof" }; }, /Knoten tor: unbekannte Taste helm/],
+    // Das Ende ist ruhig: Der Schluss kommt immer, und er fragt nicht, auch nicht in einer Rede.
+    ["Schluss mit Bedingung", (f) => { f.knoten.abend.text.push({ wenn: "kreide", text: "Die Kreide lag auf dem Tisch." }); }, /Knoten abend: der letzte Absatz darf keine Bedingung haben/],
+    ["Frage in einer Rede am Schluss", (f) => { f.knoten.abend.text.push({ text: "„Und morgen?“", stimmen: ["kunibert"] }); }, /Knoten abend: das Ende fragt nicht nach/],
+    // Vorgelesen: nichts zu Langes, keine Ziffern und kein Wort gegen den Kanon, auch nicht in Frage und Ansage.
+    ["Absatz zu lang", (f) => { f.knoten.hof.text.push(lang); }, /Knoten hof: Absatz länger als/],
+    ["Ansage zu lang", (f) => { f.knoten.tor.wahl.schild.sagt = lang.slice(0, 130); }, /Taste schild: Ansage länger als/],
+    ["Ziffern in der Frage", (f) => { f.knoten.tor.frage = "Welcher der 3 Wege?"; }, /Knoten tor, frage: Ziffern/],
+    ["Wort gegen den Kanon in der Ansage", (f) => { f.knoten.tor.wahl.schild.sagt = "Den Drachen töten."; }, /Knoten tor, Taste schild: Wort "töten"/],
+    // Ohne Figur oder Klang aus der Staffel gäbe es für die Stelle keinen Ton.
+    ["Rede ohne Figur", (f) => { f.knoten.hof.text.push("„Hallo“, sagte er."); }, /Knoten hof: 1 wörtliche Reden, aber 0 Stimmen/],
+    ["fremde Figur", (f) => { f.knoten.hof.text.push({ text: "„Hallo“, sagte er.", stimmen: ["zauberer"] }); }, /Figur "zauberer" steht nicht in staffel.figuren/],
+    ["fremder Klang", (f) => { f.knoten.hof.text.push({ text: "Es donnerte.", klang: "donner" }); }, /Klang "donner" steht nicht in staffel.klaenge/],
+    ["Kopf der Datei", (f) => { f.id = "tag-eins"; f.titel = " "; }, /id fehlt[\s\S]*titel fehlt/],
+  ];
+  for (const [name, kaputt, muster] of faelle) {
+    const f = kopie(folge5);
+    kaputt(f);
+    assert.match(pruefeFolge(f, new Set(), namen).join("\n"), muster, name);
+  }
+  // Die Staffel: Jede Folge hat ihre Datei, und „Was Kunibert dabeihat“ bleibt eine kurze Liste gesprochener Dinge.
+  const staffelFaelle = [
+    ["Datei fehlt", (s) => { s.folgen.push("002-fehlt"); }, /Staffel nennt 002-fehlt, die Datei fehlt/],
+    ["Satz zum Wissen leer", (s) => { s.wissen.kreide = " "; }, /für "kreide" fehlt der Satz in staffel.wissen/],
+    ["dabei ist keine Liste", (s) => { s.dabei = { text: "Ein Ding." }; }, /staffel.dabei: eine Liste/],
+    ["zu viele Dinge", (s) => { s.dabei = Array.from({ length: MAX_DABEI + 1 }, () => ({ wenn: "kreide", text: "Ein Ding." })); }, /staffel.dabei: eine Liste mit höchstens/],
+    ["Ding ohne Text", (s) => { s.dabei = [{ wenn: "kreide" }]; }, /staffel.dabei 1: text fehlt/],
+    ["Ding zu lang", (s) => { s.dabei = [{ wenn: "kreide", text: lang.slice(0, 130) }]; }, /staffel.dabei 1: länger als/],
+    ["Ding mit Rede", (s) => { s.dabei = [{ wenn: "kreide", text: "„Ein Ding.“" }]; }, /staffel.dabei 1: keine wörtliche Rede/],
+    ["Ding mit Ziffer", (s) => { s.dabei = [{ wenn: "kreide", text: "3 Dinge." }]; }, /staffel.dabei 1: Ziffern/],
+    ["Ding ohne Bedingung", (s) => { s.dabei = [{ text: "Ein Ding." }]; }, /staffel.dabei 1: wenn fehlt/],
+  ];
+  for (const [name, kaputt, muster] of staffelFaelle) {
+    const s = kopie(staffel5);
+    kaputt(s);
+    assert.match(pruefeStaffel(s, [folge5]).join("\n"), muster, name);
+  }
 });
