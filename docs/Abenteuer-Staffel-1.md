@@ -126,5 +126,5 @@ Sechs Hörer (Claude Fable, keine Kinder) haben je einen Weg von Tag 1 gehört, 
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 noch in einer älteren Fassung, bis sie neu gebaut ist (`node abenteuer/probe.mjs`).
+- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 seit 01.12.2026, 11:30 in dieser Fassung (neu gebaut mit `node abenteuer/probe.mjs`, im Chat veröffentlicht); dort führt zweimal „Niemand drückt“ auf den Weg des Abwartens.
 - **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 7 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
