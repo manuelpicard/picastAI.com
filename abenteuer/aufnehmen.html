@@ -57,6 +57,15 @@ button.haupt { background: var(--gold); color: #24190b; border-color: var(--gold
 .urteil { margin: 10px auto 0; max-width: 620px; text-align: left; list-style: none; padding: 0; }
 .urteil li { margin: 3px 0; }
 .urteil .gut { color: var(--gruen); } .urteil .warn { color: var(--gold); } .urteil .schlecht { color: var(--rot); }
+.klang { border: 1px solid var(--linie); border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: var(--karte); }
+.klang h3 { font: 600 1.1rem/1.3 var(--schrift); margin: 0 0 4px; }
+.klang .soll { color: var(--gold); font-weight: 600; }
+.klang p { margin: 6px 0; }
+.versuch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.versuch .nr { width: 5.5em; font-weight: 600; }
+.versuch .info { min-width: 12em; }
+.versuch.gewaehlt .nr::after { content: " ✓"; color: var(--gruen); }
+button.rot { background: var(--rot); border-color: var(--rot); color: #fff; }
 .tasten { color: var(--leise); font-size: 0.88rem; text-align: center; margin-top: 18px; }
 kbd { border: 1px solid var(--linie); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: 0.85rem; background: var(--karte); color: var(--tinte); }
 .feier { text-align: center; padding: 30px 10px; }
@@ -103,6 +112,7 @@ label.schalter { display: inline-flex; gap: 6px; align-items: center; cursor: po
     <div class="reihe">
       <select id="tag" aria-label="Tag"></select>
       <button id="zum-einrichten" title="Mikrofon und Raum prüfen">Mikrofon</button>
+      <button id="zu-klaengen" title="Geräusche und Musik aufnehmen">Geräusche und Musik</button>
     </div>
   </header>
 
@@ -139,6 +149,21 @@ label.schalter { display: inline-flex; gap: 6px; align-items: center; cursor: po
       </div>
     </div>
     <div class="reihe" style="margin-top:18px"><button class="haupt" id="los" disabled>Los geht's</button><span class="leise klein">Tipp: Wasser bereitstellen, alle 20 Minuten Pause.</span></div>
+  </section>
+
+  <!-- 3. Geräusche und Musik -->
+  <section id="klangstudio" hidden>
+    <div class="karte">
+      <div class="reihe" style="justify-content:space-between">
+        <h2 style="margin:0">Geräusche und Musik</h2>
+        <button id="zu-saetzen">← zu den Sätzen</button>
+      </div>
+      <p class="leise klein">Mono, ruhiger Raum, wie bei der Stimme. Lass vor und nach jedem Versuch eine Sekunde Stille: Das Studio schneidet sie beim Wählen ab und bringt den Klang auf die richtige Lautstärke neben der Stimme. Die Längen sind eine Einschätzung; ob sie passen, hörst du am Gerät. Mit „Diesen nehmen“ landet der Versuch in <code>abenteuer/klang/</code>; anhören: <code>node abenteuer/spielen.mjs --tag 1 --ton</code>.</p>
+      <p class="ampel" id="klang-status"></p>
+      <div id="klang-liste"></div>
+      <h3 style="margin-top:20px">Das nimmst du nicht auf</h3>
+      <ul id="klang-andere" class="leise klein"></ul>
+    </div>
   </section>
 
   <!-- 2. Aufnehmen -->
@@ -356,6 +381,7 @@ function pruefeLos() { el("los").disabled = !strom; }
 
 // ---------- Aufnehmen ----------
 function nimmAuf(d) {
+  if (klangZiel) return klangNimm(d);
   aufnahme.stuecke.push(d);
   aufnahme.dauer += d.length / aufnahme.rate;
   const jetzt = aufnahme.dauer;
@@ -555,6 +581,84 @@ function zeigeKnoepfe() { const e = sicht[pos]; el("anhoeren").disabled = !(e &&
 function weiter() { if (aufnahme) return; if (pos < sicht.length - 1) { pos++; zeige(); } else if (el("fehlend").checked) { zeigeSicht(); } }
 function zurueck() { if (aufnahme) return; if (pos > 0) { pos--; zeige(); } }
 function zeigeStudio() { el("einrichten").hidden = true; el("studio").hidden = false; messe = null; merke("eingerichtet", "1"); }
+
+
+// ---------- Geräusche und Musik ----------
+let klangZiel = null; // { name, versuch, knopf, info }
+function klangNimm(d) {
+  aufnahme.stuecke.push(d);
+  aufnahme.dauer += d.length / aufnahme.rate;
+  const a = klangZiel.aufgabe;
+  klangZiel.info.textContent = "Aufnahme läuft · " + zahl(aufnahme.dauer) + " s (Ziel " + a.laenge[0] + " bis " + a.laenge[1] + " s, mit Stille davor und danach etwas mehr)";
+  if (aufnahme.dauer > 120) klangStopp();
+}
+async function klangStart(aufgabe, versuch, knopf, info) {
+  if (aufnahme) return;
+  if (!strom) await mikroAn(lies("mikro"));
+  if (ctx.state === "suspended") await ctx.resume();
+  klangZiel = { aufgabe, versuch, knopf, info };
+  aufnahme = { stuecke: [], rate: ctx.sampleRate, dauer: 0, sprachSeit: null, stilleSeit: null };
+  knopf.textContent = "■ stoppen"; knopf.classList.add("rot");
+}
+async function klangStopp() {
+  if (!aufnahme || !klangZiel || stoppt) return;
+  stoppt = true;
+  const a = aufnahme, z = klangZiel; aufnahme = null; klangZiel = null;
+  z.knopf.textContent = "● aufnehmen"; z.knopf.classList.remove("rot");
+  try {
+    const roh = verbinde(a.stuecke);
+    const spitze = spitzeVon(roh);
+    if (spitze < 0.02) { z.info.textContent = "Nichts zu hören. Ist das richtige Mikrofon gewählt?"; return; }
+    const r = await fetch("/klang/" + z.aufgabe.name + "/" + z.versuch, { method: "POST", body: alsWav(await umrechnen(roh, a.rate)) });
+    if (!r.ok) { z.info.textContent = "Nicht gespeichert: " + await r.text(); return; }
+    const k = daten.klaenge.find((x) => x.name === z.aufgabe.name);
+    if (!k.versuche_da.includes(z.versuch)) k.versuche_da.push(z.versuch);
+    const sek = a.dauer;
+    const hinweis = spitze > 0.98 ? " Achtung: übersteuert, nimm leiser auf." : spitze < 0.1 ? " Sehr leise: näher ans Mikrofon." : "";
+    el("klang-status").className = hinweis ? "ampel mittel" : "ampel gut";
+    el("klang-status").textContent = "Versuch " + z.versuch + " von „" + z.aufgabe.name + "“ gespeichert (" + zahl(sek) + " s)." + hinweis;
+    zeigeKlaenge();
+  } finally { stoppt = false; }
+}
+function zeigeKlaenge() {
+  const liste = el("klang-liste");
+  liste.replaceChildren(...daten.klaenge.map((a) => {
+    const kasten = teil("div", "klang");
+    const kopf = teil("h3", "", a.titel + " · " + (a.art === "musik" ? "Musik" : "Geräusch"));
+    kasten.append(kopf);
+    const soll = teil("p", "", "");
+    soll.append(teil("span", "soll", "Soll: " + a.laenge[0] + " bis " + a.laenge[1] + " Sekunden" + (a.ende ? " (am Ende " + a.ende + ")" : "")), document.createTextNode(" · wichtig: " + a.wichtig + " · " + a.versuche + " Versuche"));
+    kasten.append(soll, teil("p", "", a.wie));
+    for (let n = 1; n <= a.versuche; n++) {
+      const da = a.versuche_da.includes(n);
+      const zeile = teil("div", "versuch" + (a.gewaehlt === n ? " gewaehlt" : ""));
+      const info = teil("span", "info leise klein", da ? "aufgenommen" : "noch nicht");
+      const auf = teil("button", "", da ? "● neu aufnehmen" : "● aufnehmen");
+      auf.addEventListener("click", () => { if (aufnahme && klangZiel) klangStopp(); else klangStart(a, n, auf, info).catch((err) => { aufnahme = null; klangZiel = null; info.textContent = "Mikrofon nicht verfügbar (" + err.name + "). Oben auf „Mikrofon“ klicken."; }); });
+      const hoer = teil("button", "", "▶ anhören"); hoer.disabled = !da;
+      hoer.addEventListener("click", () => new Audio("/klang/" + a.name + "/" + n + "?" + Date.now()).play());
+      const nimm = teil("button", "", "Diesen nehmen"); nimm.disabled = !da;
+      nimm.addEventListener("click", async () => {
+        const r = await fetch("/klang/" + a.name + "/waehle/" + n, { method: "POST" });
+        if (!r.ok) { info.textContent = "Nicht übernommen: " + await r.text(); return; }
+        const j = await r.json(); a.gewaehlt = n;
+        el("klang-status").className = "ampel gut";
+        el("klang-status").textContent = "„" + a.name + "“ übernommen (Versuch " + n + ", " + zahl(j.sekunden) + " s, geschnitten und angeglichen) → abenteuer/klang/" + a.name + ".wav";
+        zeigeKlaenge();
+      });
+      zeile.append(teil("span", "nr", "Versuch " + n), auf, hoer, nimm, info);
+      kasten.append(zeile);
+    }
+    return kasten;
+  }));
+  el("klang-andere").replaceChildren(...(daten.klaengeAndere || []).map((x) => teil("li", "", x.name + ": " + x.quelle)));
+}
+function zeigeKlangstudio(an) {
+  if (an) { el("einrichten").hidden = true; el("studio").hidden = true; el("klangstudio").hidden = false; zeigeKlaenge(); }
+  else { el("klangstudio").hidden = true; if (lies("eingerichtet")) zeigeStudio(); else el("einrichten").hidden = false; }
+}
+el("zu-klaengen").addEventListener("click", () => zeigeKlangstudio(true));
+el("zu-saetzen").addEventListener("click", () => zeigeKlangstudio(false));
 
 // ---------- Bedienung ----------
 el("mikro-an").addEventListener("click", () => mikroAn(lies("mikro")).catch((err) => { el("pegel-urteil").className = "ampel schlecht"; el("pegel-urteil").textContent = "Kein Zugriff aufs Mikrofon (" + err.name + "). Im Browser erlauben."; }));

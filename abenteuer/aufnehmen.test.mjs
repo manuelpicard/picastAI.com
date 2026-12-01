@@ -173,3 +173,83 @@ test("Aufnahme-Server liefert Wege und Wissen mit der Liste", async () => {
     server.close();
   }
 });
+
+// ---------- Geräusche und Musik im Tonstudio ----------
+import { KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, klangAufbereiten, klangStand, versuchDatei } from "./aufnehmen.mjs";
+
+
+const sinus = (sek, laut, stilleVorn = 0.5, stilleHinten = 0.5) => {
+  const vorn = Math.round(ZIEL_RATE * stilleVorn), n = Math.round(ZIEL_RATE * sek), hinten = Math.round(ZIEL_RATE * stilleHinten);
+  const b = wav(vorn + n + hinten);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 9) * laut * 32767), 44 + 2 * (vorn + i));
+  return b;
+};
+
+test("Tonstudio Klänge: jeder Klang der Staffel ist entweder aufzunehmen oder hat eine andere Quelle", () => {
+  const namen = new Set([...KLANG_AUFGABEN.map((k) => k.name), ...KLANG_ANDERE.map((k) => k.name)]);
+  for (const k of Object.keys(staffel.klaenge)) assert.ok(namen.has(k), `Klang „${k}“ fehlt im Tonstudio`);
+  assert.equal(new Set(KLANG_AUFGABEN.map((k) => k.name)).size, KLANG_AUFGABEN.length);
+  assert.equal(KLANG_AUFGABEN[0].name, "bruellen", "zuerst das Brüllen");
+  assert.equal(KLANG_AUFGABEN[0].versuche, 5, "fünf Versuche für das Brüllen");
+  assert.deepEqual(KLANG_AUFGABEN.filter((k) => k.art === "musik").map((k) => k.name).sort(), ["aufbruch", "abendlied", "berg_kalt", "morgenlied"].sort());
+  for (const k of KLANG_AUFGABEN) {
+    assert.match(k.name, /^[a-z0-9_]+$/);
+    assert.ok(k.laenge[0] > 0 && k.laenge[0] < k.laenge[1] && k.versuche >= 3 && k.versuche <= 9 && k.wie.length > 20 && k.titel, k.name);
+  }
+  const musik = Object.fromEntries(KLANG_AUFGABEN.filter((k) => k.art === "musik").map((k) => [k.name, k.laenge]));
+  assert.deepEqual([musik.morgenlied, musik.abendlied, musik.aufbruch, musik.berg_kalt].map(([a, b]) => Math.round((a + b) / 2)), [8, 20, 12, 25], "Längen wie im Musik-Plan");
+});
+
+test("Klang aufbereiten: Stille ab, Pegel nach Art, Spitze begrenzt, Format fürs Gerät", () => {
+  const roh = sinus(2, 0.9);
+  for (const art of ["geraeusch", "musik"]) {
+    const f = klangAufbereiten(roh, { pegelDb: KLANG_PEGEL[art] });
+    assert.ok(passtZumGeraet(f.wav));
+    assert.ok(Math.abs(f.sekunden - 2.2) < 0.05, `Länge ${f.sekunden}`);
+    const { db, spitze } = sprachPegel(f.wav);
+    assert.ok(spitze <= KLANG_MAX_SPITZE + 1e-3);
+    assert.ok(Math.abs(db - KLANG_PEGEL[art]) < 1 || spitze >= KLANG_MAX_SPITZE - 0.01, `Pegel ${db}`);
+    assert.equal(f.wav.readInt16LE(44), 0, "beginnt mit Einblenden");
+  }
+  const leise = klangAufbereiten(sinus(1, 0.3), { pegelDb: KLANG_PEGEL.musik });
+  assert.ok(sprachPegel(leise.wav).db < ZIEL_SPRACHE_DB - 5, "Musik liegt deutlich unter der Sprache");
+  assert.ok(KLANG_PEGEL.abendlied < KLANG_PEGEL.musik && KLANG_PEGEL.musik < KLANG_PEGEL.geraeusch && KLANG_PEGEL.geraeusch <= ZIEL_SPRACHE_DB);
+  assert.equal(klangAufbereiten(wav(24000), { pegelDb: -20 }), null, "Stille hat nichts zu übernehmen");
+});
+
+test("Klang-Server: Versuche speichern, anhören, wählen; nur bekannte Klänge und Nummern", async () => {
+  const eigen = mkdtempSync(join(tmpdir(), "kunibert-klang-eigen-"));
+  const fertig = mkdtempSync(join(tmpdir(), "kunibert-klang-"));
+  const server = aufnahmeServer({ liste: [], klangEigen: eigen, klangOrdner: fertig, seite: "x" });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const basis = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const vor = await (await fetch(`${basis}/liste`)).json();
+    assert.equal(vor.klaenge.length, KLANG_AUFGABEN.length);
+    assert.ok(vor.klaenge.every((k) => k.versuche_da.length === 0 && k.gewaehlt === null));
+    assert.equal(vor.klaengeAndere.length, KLANG_ANDERE.length);
+    assert.equal((await fetch(`${basis}/klang/bruellen/2`)).status, 404);
+    assert.equal((await fetch(`${basis}/klang/unbekannt/1`, { method: "POST", body: sinus(1, 0.5) })).status, 404);
+    assert.equal((await fetch(`${basis}/klang/bruellen/0`, { method: "POST", body: sinus(1, 0.5) })).status, 405);
+    assert.equal((await fetch(`${basis}/klang/bruellen/2`, { method: "POST", body: Buffer.from("kein Ton") })).status, 400);
+    assert.equal((await fetch(`${basis}/klang/bruellen/2`, { method: "POST", body: Buffer.alloc(MAX_BYTES + 1) })).status, 413);
+    assert.equal((await fetch(`${basis}/klang/bruellen/2`, { method: "POST", body: sinus(2, 0.9) })).status, 200);
+    assert.ok(existsSync(versuchDatei("bruellen", 2, eigen)) && !existsSync(`${versuchDatei("bruellen", 2, eigen)}.teil`));
+    assert.equal((await fetch(`${basis}/klang/bruellen/2`)).headers.get("content-type"), "audio/wav");
+    assert.equal((await fetch(`${basis}/klang/bruellen/waehle/3`, { method: "POST" })).status, 404, "Versuch 3 gibt es nicht");
+    const w = await fetch(`${basis}/klang/bruellen/waehle/2`, { method: "POST" });
+    assert.equal(w.status, 200);
+    assert.ok(Math.abs((await w.json()).sekunden - 2.2) < 0.05);
+    assert.ok(passtZumGeraet(readFileSync(join(fertig, "bruellen.wav"))));
+    const nach = await (await fetch(`${basis}/liste`)).json();
+    const b = nach.klaenge.find((k) => k.name === "bruellen");
+    assert.deepEqual([b.versuche_da, b.gewaehlt, b.versuche], [[2], 2, 5]);
+    // Stille wird nicht übernommen
+    assert.equal((await fetch(`${basis}/klang/topf/1`, { method: "POST", body: wav(24000) })).status, 200);
+    assert.equal((await fetch(`${basis}/klang/topf/waehle/1`, { method: "POST" })).status, 422);
+    assert.ok(!existsSync(join(fertig, "topf.wav")));
+    assert.deepEqual(klangStand(KLANG_AUFGABEN, eigen).topf, { versuche: [1], gewaehlt: null });
+  } finally {
+    server.close();
+  }
+});

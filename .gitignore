@@ -41,6 +41,7 @@ abenteuer/ton-eigen/
 abenteuer/karte/
 # Geräusche (Dateien von Freesound und andere): nie ins Repo, auch nicht als MP3 oder als Kopie einer Seite
 abenteuer/klang/
+abenteuer/klang-eigen/
 
 # Fühlringe: erzeugte STL-Dateien (python3 hardware/fuehlringe/fuehlringe.py)
 hardware/fuehlringe/stl/
