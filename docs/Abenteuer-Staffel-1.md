@@ -1,6 +1,6 @@
 # Staffel 1: Der Drache am Berg (Plan)
 
-**Stand:** 30.11.2026, 17:50 (Abwarten als vierte Wahl, Idee des Betreibers: Jede Wahl hat einen eigenen Weg, wenn niemand drückt; Tag 1 und 2 stehen deshalb wieder auf „Entwurf“, bis ihre Wege des Abwartens gehört sind. Tag 1 war nach der Hörprobe überarbeitet, PR #179, und Tag 2 Entwurf seit PR #170. Gerüst für alle sechs Tage: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), durchgerechnet mit `node abenteuer/geruest.mjs`; Tag 1 nach der Hörprobe überarbeitet, PR #179; die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert). **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
+**Stand:** 01.12.2026, 01:00 (Tag 1 ist nach der zweiten Hörprobe überarbeitet, diesmal mit den Wegen des Abwartens, PR #206. Tag 2 steht weiter auf „Entwurf“, bis seine Wege des Abwartens gehört sind. Davor, 30.11.2026, 17:50: Abwarten als vierte Wahl, Idee des Betreibers: Jede Wahl hat einen eigenen Weg, wenn niemand drückt, PR #203. Gerüst für alle sieben Tage: [`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md), durchgerechnet mit `node abenteuer/geruest.mjs`. Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst und lektoriert, PR #170; die erste Hörprobe von Tag 1 war PR #179.) **Wort des Betreibers (29.11.2026, 12:04):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Alles Weitere hier ist die Auslegung von Claude, vorläufig, bis der Betreiber sie ändert.
 
 ## Was „echte Herausforderung“ hier heißt
 
@@ -43,7 +43,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | Entwurf (PR #203) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206) |
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #203) |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | offen |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | offen |
@@ -78,7 +78,7 @@ Die Folgen 001 und 002 sind am 29.11.2026 im Chat neu gefasst worden, gemessen a
 
 ## Hörprobe von Tag 1 (Lauf „Prüfen“, 29./30.11.2026, vorläufig)
 
-Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: niemand drückt; Laterne, Schwert, Schwert; Schild, Laterne, Laterne; Schwert, Schild, Schwert. Sie bekamen nur den erzählten Text. Danach hat ein unabhängiger Leser die überarbeitete Fassung lektoriert. Einzelheiten stehen in PR #179.
+Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: niemand drückt (damals der Weg Schild, Schild, Schild; das Abwarten gab es noch nicht); Laterne, Schwert, Schwert; Schild, Laterne, Laterne; Schwert, Schild, Schwert. Sie bekamen nur den erzählten Text. Danach hat ein unabhängiger Leser die überarbeitete Fassung lektoriert. Einzelheiten stehen in PR #179.
 
 - **Was trug:** Jeder Hörer hätte an mindestens einer Wahl gern anders gedrückt, am häufigsten beim Fläschchen. Kreide, Zählen, Rauch, Kratzer, das Fläschchen und die Hinweise der alten Frau hat jeder Hörer auf seinem Weg von selbst genannt. Das Brüllen fand niemand zu gruselig.
 - **Was fehlte:** Das Vertrauen des Pferdes (Schild an der Brücke) nannte keiner der zwei Hörer dieses Wegs. Jetzt sagt der Kutscher: „Das macht er sonst bei keinem. Der vergisst dich nicht mehr.“
@@ -87,6 +87,21 @@ Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: ni
 - **Sätze:** Was mehreren Hörern geschrieben klang, ist einfacher gesagt (die Münzen für den Kutscher; „Bei der alten Frau ging das fast jedem so“).
 - **Aus dem Lektorat:** Die Schuppe auf der Brücke ist heiß, nicht warm. Vom Rauch am Spalt hört man schon vor der Wahl. Nach dem heißen Windstoß weiß Kunibert: Einfach hineinspazieren geht nicht, solange der Berg so heiß atmet. Die Ansagen heißen jetzt „Das Pferd hinter dem Schild an der Schuppe vorbeiführen“ und „Bis ganz an den Spalt gehen und mit Kreide ein Kreuz an den Fels malen“.
 - **Bewusst gelassen:** Der Satz der alten Frau bleibt dunkel und kommt auf manchen Wegen dreimal vor; er ist ein Faden der Staffel, und die Hörer behielten ihn. Am Spalt erklärt der Erzähler weiter, woher die Kratzer kommen: Dort findet Kunibert die erste Bedeutung des Satzes.
+
+## Zweite Hörprobe von Tag 1: die Wege des Abwartens (Lauf „Prüfen“, 01.12.2026, vorläufig)
+
+Sechs Hörer (Claude Fable, keine Kinder) haben je einen Weg von Tag 1 gehört, auf dem Stand von PR #203: zwei den Weg, auf dem niemand je drückt; dazu Schwert, Abwarten, Schwert; Laterne, Schwert, Schild; Abwarten, Schild, Abwarten; Schild, Laterne, Abwarten. Sie bekamen nur den erzählten Text. Danach hat ein unabhängiger Leser (Claude Fable) die überarbeitete Fassung lektoriert. Einzelheiten stehen in PR #206.
+
+- **Was trug:** Alle sechs haben verstanden, was geschieht, wenn man nicht drückt: Kunibert wartet ab, und das ist eine Wahl, kein Fehler. Jeder hätte an mindestens einer Wahl gern anders gedrückt. Alle vier, die am Berg abgewartet haben, nannten danach den Ausflug in der Dämmerung. Drei Hörer nannten von selbst den eiskalten Bach als Hinweis. Zu gruselig fand es niemand.
+- **Die kluge Stelle war nicht zu ahnen:** Alle vier Hörer am Berg sagten, vorher habe kaum etwas darauf hingedeutet, dass sich Warten dort lohnt. Zwei schlossen aus dem Satz der alten Frau sogar, Warten sei dort unklug. Jetzt denkt Kunibert am Spalt, für alle hörbar: Hier ist der Drache heute früh hinausgekrochen, und irgendwann kommt er wieder heraus. Die alte Frau zeigt an einer Amsel, was Warten mit Ziel ist („Die Amsel wartet auch. Auf ihren Wurm.“). Wer bei ihr gewartet hat, hört am Berg Kuniberts Gedanken: „Worauf diesmal? Auf den Drachen.“
+- **Lob und Spott:** Alle drei Hörer bei der alten Frau hörten in „Das können nicht viele“ ein Lob und danach einen halben Tadel. Alle drei Hörer an der Brücke hörten Spott des Erzählers („Dieses Ding erledigte sich nicht von selbst“, „Nur der halbe Tag, der war jetzt auch fort“). Beides ist fort. „Das ist schwerer, als es klingt“ am Berg klang allen vier Hörern dort nach Lob; jetzt ist das Warten nur unbequem.
+- **Unklar war:** „Dann war er fort“ am Spalt: Vier von vier dachten zuerst, der Drache sei weggeflogen. Jetzt ist er „im Berg verschwunden“, und man hört ihn auch beim Hinauskriechen. „Ihr erster Satz“ stimmte nicht (drei von drei). Der Sprung vom Berg in den Abend war zu schnell (vier von sechs); Kunibert steigt jetzt hörbar hinunter. Die heiße Schuppe im Umhang (vier von sechs): Er legt den Umhang doppelt, und nach dem Abwarten ist sie nur noch warm wie ein frisches Brot.
+- **Eintönig:** Die drei Wege des Abwartens fingen fast gleich an („tat gar nichts“, „wartete ab“). Jetzt beginnt jeder anders.
+- **Schild und Abwarten am Berg:** Ein Hörer fragte, was „hinter dem Felsen bleiben“ vom Nichtdrücken unterscheidet. Die Ansage heißt jetzt „Hinter dem Felsen mitzählen, wie lange der Drache brüllt“, und Kunibert spitzt die Ohren.
+- **Fair:** Wer das Fläschchen nahm, fühlte sich hereingelegt, weil der Preis erst danach kam. Vor der Wahl steht jetzt: „Sonst gab die alte Frau nie etwas umsonst her.“
+- **Aus dem Lektorat:** Der Klang der Flügel kommt erst vor dem Rauschen, nicht schon vor der Stille. Mit den Kratzern sagt Kunibert jetzt selbst, was zusammenpasst. Am Abend ist der Drache „noch immer da, oben in seinem Berg“.
+- **Bewusst gelassen:** Die Frage heißt an allen drei Wahlen gleich; sie ist das Zeichen zum Drücken. Wer nie drückt, hört keine Ansage und weiß nicht, was zur Wahl stand; das gehört zum doppelten Drücken. Der Satz der alten Frau bleibt dunkel. Die Sätze, die das Gerüst wörtlich nennt (Bach, leere Halle), bleiben.
+- **Offen:** Im Gute-Nacht-Modus passt die Erklärung der Tasten nicht: „Drückst du gar nichts, wartet Kunibert ab“, und gleich danach entscheidet er selbst. Das löst kein Text allein (Punkt N1130-2323-a der Arbeitsliste).
 
 ## Vorrang
 
@@ -106,10 +121,10 @@ Vier Hörer (Claude Opus, keine Kinder) haben je einen Weg von Tag 1 gehört: ni
 
 - Ob jüngere Hörer (um sechs Jahre) die Hinweise finden, ob ältere sich gefordert fühlen und ob das Scheitern am letzten Tag sie anspornt oder entmutigt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Ob sieben Tage die richtige Länge sind (seit 30.11.2026 vorläufig sieben, Gerüst). Spielzeit (30.11.2026, 14:50, vorläufig): je Tag 7 bis 11 Minuten, die Staffel rund eine Stunde beim ersten Hören; jeder Tag lässt sich mit anderen Entscheidungen noch einmal hören ([`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md), Abschnitt 6).
-- Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat seit der Überarbeitung rund 1080 bis 1180 Wörter je Weg (geschätzt rund acht Minuten Vorlesen), Tag 2 rund 510 bis 670.
-- Laut gelesen hat die Folgen noch kein Mensch. Die Hörprobe von Tag 1 ist gemacht, die von Tag 2 steht aus. Hörer und Lektorat waren Claude, kein Mensch und kein Kind.
+- Ob die Erklärung der Tasten vor der ersten Wahl kurz genug ist. Tag 1 hat seit der zweiten Überarbeitung 1164 bis 1369 Wörter je Weg (`node abenteuer/pruefen.mjs`, 01.12.2026; geschätzt rund acht bis neun Minuten Vorlesen), Tag 2 hat 318 bis 693; der kürzeste Weg ist der, auf dem Kunibert schon am Morgen abwartet.
+- Laut gelesen hat die Folgen noch kein Mensch. Die Hörproben von Tag 1 sind gemacht, auch für die Wege des Abwartens; die von Tag 2 steht aus. Hörer und Lektorat waren Claude, kein Mensch und kein Kind.
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 noch in der Fassung von PR #170, bis sie neu gebaut ist.
-- **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 6 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
+- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 noch in einer älteren Fassung, bis sie neu gebaut ist (`node abenteuer/probe.mjs`).
+- **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 7 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
