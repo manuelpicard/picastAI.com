@@ -6,23 +6,27 @@
 //
 // Aufruf im Repo-Ordner (PowerShell):
 //   node abenteuer/klang.mjs                                   zeigt, welche Klänge da sind und welche fehlen
-//   node abenteuer/klang.mjs bach Downloads\bach.wav --von 12 --bis 17
-// Schalter: --von <s> --bis <s> (Ausschnitt in Sekunden), --ein <s> --aus <s> (Blenden in Sekunden), --ziel <Datei>.
+//   node abenteuer/klang.mjs bach "$HOME\Downloads\bach.wav" --von 12 --bis 17
+// Schalter: --von <s> --bis <s> (Ausschnitt in Sekunden), --ein <s> --aus <s> (Blenden in Sekunden),
+// --ordner <Ordner> (ein anderer Ordner als abenteuer/klang/).
 // Die Quelle muss eine WAV-Datei sein (jede Abtastrate, 8 bis 32 Bit, mono oder mehrere Kanäle). FLAC, MP3 und andere
 // vorher in WAV umwandeln, zum Beispiel mit Audacity.
 //
 // Regeln (docs/Abenteuer-Messlatte.md: Klänge schwellen an und erschrecken nie):
 //   - Ein Geräusch wird mindestens 0,3 s eingeblendet. Ausnahme: hammer und steinchen, dort ist der Anschlag der Klang.
-//   - Die Spitze bleibt unter der lautesten Stimme, der Pegel unter dem der Sprache (KLANG_PEGEL in aufnehmen.mjs).
+//   - Die Spitze bleibt unter der lautesten Stimme, der Pegel unter dem der Sprache (KLANG_PEGEL in aufnehmen.mjs), und
+//     kein 30-ms-Stück ist lauter als die laute Sprache (KLANG_MAX_STUECK_DB): Auch ein kurzer Schlag bleibt so leise.
 //     Die Firmware macht Ton nur leiser, nie lauter: Wie laut ein Klang neben der Stimme ist, legt allein die Datei fest.
+//   - Wird ein Klang mittendrin plötzlich laut, sagt der Befehl die Sekunde. Ob das stört, entscheidet das Ohr.
 //   - Derselbe Aufruf ergibt dieselbe Datei („Jeder Klang klingt jedes Mal gleich“).
 // Eigene Aufnahmen mit dem Mikrofon gehen über das Tonstudio (npm run abenteuer:aufnehmen), der Wind über wind.mjs.
-// Die Konsole zeigt nur Zahlen und den Namen des Klangs, nie den Namen der geladenen Datei.
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+// Die Konsole zeigt nur Zahlen und den Namen des Klangs, nie den Namen der geladenen Datei: Dateinamen von Freesound
+// enthalten den Namen der Person, die den Klang hochgeladen hat.
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KLANG_ORDNER, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
-import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, sprachPegel } from "./aufnehmen.mjs";
+import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, KLANG_MAX_STUECK_DB, abschnitte, lautestesStueck, sprachPegel } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { wavKopf } from "./wind.mjs";
 
@@ -35,12 +39,23 @@ export const EIN_MIN = 0.3;
 export const OHNE_ANSCHWELLEN = new Set(["hammer", "steinchen"]);
 /** Kürzer ist keine Blende: Sonst knackt es am Anfang oder am Ende. */
 export const BLENDE_MIN = 0.005;
+/** Musik nach dem Musik-Plan (Punkt N1201-1130-a): so lang blendet der Befehl ein und aus, wenn niemand etwas anderes sagt. */
+export const MUSIK_EIN = 1.5;
+export const MUSIK_AUS = 2;
+export const ABENDLIED_AUS = 4;
+/** Kürzer wird auch ein Musikstück nicht geblendet, das seine Blenden schon mitbringt. */
+export const MUSIK_BLENDE_MIN = 0.03;
 /** Länger wird kein Klang: Er spielt vor seinem Absatz, und die Geschichte wartet so lange. */
 export const KLANG_MAX_SEKUNDEN = 30;
 /** Ist die Quelle länger, verlangt der Befehl einen Ausschnitt (--von, --bis), statt alles zu nehmen. */
 export const QUELLE_MAX_SEKUNDEN = 60;
-/** Wie lang ein geladenes Geräusch sein soll, in Sekunden (Einschätzung von Claude, 01.12.2026, vorläufig). Für Aufnahmen steht es in KLANG_AUFGABEN. */
-export const LAENGE_GELADEN = { hammer: [2, 4], knistern: [3, 5], bach: [4, 6], hahn: [2, 3] };
+/** Größer wird keine Quelle gelesen (1 GiB). */
+export const QUELLE_MAX_BYTES = 1024 ** 3;
+/**
+ * Wie lang ein fertiger Klang sein soll, in Sekunden, wo es nicht im Tonstudio steht (KLANG_AUFGABEN) oder davon
+ * abweicht (Einschätzung von Claude, 01.12.2026, vorläufig). Das Brüllen wird nach der Aufnahme noch gedehnt.
+ */
+export const KLANG_LAENGE = { hammer: [2, 4], knistern: [3, 5], bach: [4, 6], hahn: [2, 3], bruellen: [6, 14] };
 /** Klänge, die niemand lädt, und der Befehl, der sie erzeugt. */
 export const SELBST_ERZEUGT = { wind: "npm run abenteuer:wind" };
 /** Alle Klänge, die es gibt: die aus dem Tonstudio und die mit anderer Quelle. */
@@ -55,17 +70,20 @@ const sollText = (laenge) => (laenge ? ` (geplant sind ${laenge[0]} bis ${laenge
  * Die Regeln eines Klangs: { art, pegelDb, ein, einMin, aus, ausMin, stille, laenge }.
  * ein und aus sind die Blenden, wenn niemand etwas anderes sagt; einMin und ausMin die Untergrenzen. stille: so viel
  * Stille steht am Ende der Datei. laenge: [von, bis] in Sekunden oder null.
- * Musik nach dem Musik-Plan (Punkt N1201-1130-a): einblenden 1,5 s, ausblenden 2 s (abendlied 4 s), danach 0,4 s Stille.
- * Bringt ein Musikstück seine Blenden schon mit, kann man kürzere verlangen; bei Geräuschen gilt die Untergrenze immer.
+ * Musik nach dem Musik-Plan: einblenden 1,5 s, ausblenden 2 s (abendlied 4 s), danach 0,4 s Stille. Bringt ein
+ * Musikstück seine Blenden schon mit, kann man kürzere verlangen (mit Hinweis); bei Geräuschen gilt die Untergrenze immer.
  */
 export function klangRegeln(name) {
-  if (!KLANG_NAMEN.includes(name)) throw new KlangFehler(`Den Klang „${name}“ gibt es nicht. Es gibt: ${KLANG_NAMEN.join(", ")}.`);
+  if (!KLANG_NAMEN.includes(name)) {
+    // Sieht die Angabe nicht wie der Name eines Klangs aus, ist es wohl der Pfad der geladenen Datei: Er wird nie gezeigt.
+    const wieEinName = /^[a-z0-9_]{1,24}$/.test(String(name));
+    throw new KlangFehler(`${wieEinName ? `Den Klang „${name}“ gibt es nicht.` : "Zuerst kommt der Name des Klangs, dann die geladene Datei."} Es gibt: ${KLANG_NAMEN.join(", ")}.`);
+  }
   const aufgabe = KLANG_AUFGABEN.find((k) => k.name === name);
-  // Das Brüllen wird nach der Aufnahme noch bearbeitet und so lang wie das Fenster im Takt; seine Länge am Ende ist offen.
-  const laenge = name === "bruellen" ? null : aufgabe?.laenge ?? LAENGE_GELADEN[name] ?? null;
+  const laenge = KLANG_LAENGE[name] ?? aufgabe?.laenge ?? null;
   if (aufgabe?.art === "musik") {
     const abend = name === "abendlied";
-    return { art: "musik", pegelDb: abend ? KLANG_PEGEL.abendlied : KLANG_PEGEL.musik, ein: 1.5, einMin: BLENDE_MIN, aus: abend ? 4 : 2, ausMin: BLENDE_MIN, stille: 0.4, laenge };
+    return { art: "musik", pegelDb: abend ? KLANG_PEGEL.abendlied : KLANG_PEGEL.musik, ein: MUSIK_EIN, einMin: MUSIK_BLENDE_MIN, aus: abend ? ABENDLIED_AUS : MUSIK_AUS, ausMin: MUSIK_BLENDE_MIN, stille: 0.4, laenge };
   }
   const hart = OHNE_ANSCHWELLEN.has(name);
   return { art: "geraeusch", pegelDb: KLANG_PEGEL.geraeusch, ein: hart ? BLENDE_MIN : EIN_MIN, einMin: hart ? BLENDE_MIN : EIN_MIN, aus: hart ? 0.3 : 0.5, ausMin: 0.05, stille: 0.1, laenge };
@@ -172,7 +190,9 @@ const RAND_FRAMES = 4000;
  * von, bis: der Ausschnitt in Sekunden (ohne Angabe: die ganze Datei, Stille vorn und hinten weg).
  * ein, aus: die Blenden in Sekunden (ohne Angabe und nach unten begrenzt: klangRegeln).
  * maxSpitze: höher wird kein Abtastwert (0 bis 1); der Befehl setzt hier die lauteste Stimme ein (spitzenGrenze).
- * Rückgabe: { wav, sekunden, pegelDb, spitze, ein, aus, hinweise }. Wirft KlangFehler mit einer Meldung, die sagt, was zu tun ist.
+ * Wie laut der Klang wird, entscheidet die strengste von drei Grenzen: der Pegel seiner Art (die lautesten 10 %),
+ * das lauteste 30-ms-Stück (KLANG_MAX_STUECK_DB) und die Spitze.
+ * Rückgabe: { wav, sekunden, pegelDb, stueckDb, spitze, ein, aus, hinweise }. Wirft KlangFehler mit einer Meldung, die sagt, was zu tun ist.
  */
 export function klangSchneiden(roh, { name, von, bis, ein, aus, maxSpitze = KLANG_MAX_SPITZE } = {}) {
   const r = klangRegeln(name);
@@ -185,8 +205,12 @@ export function klangSchneiden(roh, { name, von, bis, ein, aus, maxSpitze = KLAN
 
   const hinweise = [];
   let einS = ein ?? r.ein, ausS = aus ?? r.aus;
-  if (einS < r.einMin) { einS = r.einMin; hinweise.push(`Einblenden auf ${sek(einS)} s gesetzt: Kürzer geht es bei „${name}“ nicht (Klänge schwellen an).`); }
-  if (ausS < r.ausMin) { ausS = r.ausMin; hinweise.push(`Ausblenden auf ${sek(ausS)} s gesetzt: Kürzer geht es bei „${name}“ nicht.`); }
+  // So geschrieben schaltet auch eine unsinnige Angabe (keine Zahl) die Blende nie ab.
+  if (!(einS >= r.einMin)) { einS = r.einMin; hinweise.push(`Einblenden auf ${sek(einS)} s gesetzt: Kürzer geht es bei „${name}“ nicht (Klänge schwellen an).`); }
+  if (!(ausS >= r.ausMin)) { ausS = r.ausMin; hinweise.push(`Ausblenden auf ${sek(ausS)} s gesetzt: Kürzer geht es bei „${name}“ nicht.`); }
+  if (r.art === "musik" && (einS < r.ein || ausS < r.aus)) {
+    hinweise.push(`Der Musik-Plan verlangt mindestens ${sek(r.ein)} s Einblenden und ${sek(r.aus)} s Ausblenden. Kürzer passt nur, wenn das Stück selbst leise beginnt und ausklingt.`);
+  }
 
   // Nur den Ausschnitt lesen (mit etwas Rand für das Filter), auf einen Kanal bringen und auf die Rate des Geräts.
   const f0 = Math.round(a * k.rate), f1 = Math.min(k.frames, Math.round(b * k.rate));
@@ -197,10 +221,11 @@ export function klangSchneiden(roh, { name, von, bis, ein, aus, maxSpitze = KLAN
 
   let spitze = 0;
   for (const v of x) spitze = Math.max(spitze, Math.abs(v));
-  if (spitze < 0.02) throw new KlangFehler("In diesem Ausschnitt ist nichts zu hören.");
+  if (spitze < 0.001) throw new KlangFehler("In diesem Ausschnitt ist nichts zu hören.");
+  if (spitze < 0.02) hinweise.push(`Die Quelle ist sehr leise (Spitze ${zahl(spitze, 3)}). Stark verstärkt kann sie rauschen: anhören.`);
   // Ohne --von und --bis fällt die Stille vorn und hinten weg. Bei einem harten Anschlag bleibt vorn so viel stehen,
   // wie die Blende lang ist: Sie nimmt dann nichts vom Schlag weg. Hinten bleiben 0,2 s für den Nachklang.
-  const schwelle = Math.max(0.01, spitze * 0.04);
+  const schwelle = spitze * 0.04;
   let s0 = 0, s1 = x.length;
   if (von === undefined) { while (s0 < s1 && Math.abs(x[s0]) < schwelle) s0++; s0 = Math.max(0, s0 - (OHNE_ANSCHWELLEN.has(name) ? Math.round(ZIEL_RATE * einS) : 0)); }
   if (bis === undefined) { while (s1 > s0 && Math.abs(x[s1 - 1]) < schwelle) s1--; s1 = Math.min(x.length, s1 + Math.round(ZIEL_RATE * 0.2)); }
@@ -211,22 +236,23 @@ export function klangSchneiden(roh, { name, von, bis, ein, aus, maxSpitze = KLAN
   if (sekunden > Math.min(KLANG_MAX_SEKUNDEN, r.laenge ? 2 * r.laenge[1] : KLANG_MAX_SEKUNDEN)) {
     throw new KlangFehler(`${zahl(sekunden)} s sind zu lang für „${name}“${sollText(r.laenge)}. Die Geschichte wartet, solange ein Klang spielt. Nimm einen Ausschnitt mit --von und --bis.`);
   }
-  if (r.laenge && (sekunden < r.laenge[0] || sekunden > r.laenge[1])) hinweise.push(`Länge ${zahl(sekunden)} s; geplant sind ${r.laenge[0]} bis ${r.laenge[1]} s.`);
 
-  // Pegel wie im Tonstudio messen (sprachPegel: die lautesten 10 % der 30-ms-Abschnitte), am Ausschnitt ohne Blenden.
+  // Lautstärke am Ausschnitt ohne Blenden messen, wie im Tonstudio: die lautesten 10 % der 30-ms-Abschnitte (sprachPegel)
+  // und das lauteste Stück. Es gilt die strengste Grenze; die Blenden machen danach nur noch leiser.
   const alsWav = (laenge, wert) => {
     const w = Buffer.concat([wavKopf(laenge), Buffer.alloc(2 * laenge)]);
     for (let i = 0; i < n; i++) w.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(wert(i) * 32767))), 44 + 2 * i);
     return w;
   };
-  const { db } = sprachPegel(alsWav(n, (i) => x[i] / spitze));
-  const faktor = Math.min(10 ** ((r.pegelDb - db) / 20), maxSpitze) / spitze;
+  const mass = alsWav(n, (i) => x[i] / spitze);
+  const faktor = Math.min(10 ** ((r.pegelDb - sprachPegel(mass).db) / 20), 10 ** ((KLANG_MAX_STUECK_DB - lautestesStueck(mass).db) / 20), maxSpitze) / spitze;
   // Blenden: weich anschwellen und abklingen (halber Kosinus). Erster und letzter Wert sind 0, dahinter steht Stille.
   const einN = Math.max(1, Math.round(ZIEL_RATE * einS)), ausN = Math.max(1, Math.round(ZIEL_RATE * ausS));
   const blende = (i, laenge) => (i < laenge ? 0.5 - 0.5 * Math.cos((Math.PI * i) / laenge) : 1);
   const wav = alsWav(n + Math.round(ZIEL_RATE * r.stille), (i) => x[i] * faktor * Math.min(blende(i, einN), blende(n - 1 - i, ausN)));
-  const fertig = sprachPegel(wav);
-  return { wav, sekunden, pegelDb: fertig.db, spitze: fertig.spitze, ein: einS, aus: ausS, hinweise };
+  // Dieselbe Prüfung wie in der Liste: Länge, und ob der Klang irgendwo plötzlich laut wird.
+  const fertig = pruefeKlang(name, wav, { maxSpitze });
+  return { wav, sekunden, pegelDb: fertig.db, stueckDb: fertig.stueckDb, spitze: fertig.spitze, ein: einS, aus: ausS, hinweise: [...hinweise, ...fertig.hinweise] };
 }
 
 // ---------- Neben der Stimme ----------
@@ -256,28 +282,44 @@ export function lautesteStimme(ordner = [TON_ORDNER, EIGEN_ORDNER]) {
 /** Höher darf die Spitze eines Klangs nicht sein: unter der lautesten Stimme und nie über KLANG_MAX_SPITZE. */
 export const spitzenGrenze = (lauteste) => (lauteste ? Math.min(KLANG_MAX_SPITZE, lauteste * 0.99) : KLANG_MAX_SPITZE);
 
+/** Liest die geladene Datei. Jeder Fehler wird zu einer Meldung ohne Pfad: Im Pfad steht der Name der geladenen Datei. */
+function liesQuelle(quelle, ziel) {
+  let stand = null;
+  try { stand = quelle ? statSync(quelle) : null; } catch { stand = null; }
+  if (!stand) throw new KlangFehler("Die geladene Datei gibt es unter diesem Pfad nicht. Hat der Pfad Leerzeichen, gehört er in Anführungszeichen.");
+  if (!stand.isFile()) throw new KlangFehler("Das ist ein Ordner und keine Datei. Gib die geladene Datei an.");
+  if (resolve(quelle) === resolve(ziel)) throw new KlangFehler("Quelle und Ziel sind dieselbe Datei. Leg die geladene Datei woanders ab, zum Beispiel im Ordner Downloads.");
+  if (stand.size > QUELLE_MAX_BYTES) throw new KlangFehler("Die Datei ist größer als 1 GB. Schneide sie vorher grob zu, zum Beispiel mit Audacity.");
+  try { return readFileSync(quelle); } catch (err) { throw new KlangFehler(`Die geladene Datei lässt sich nicht lesen (${err?.code ?? "Fehler"}). Ist sie noch in einem anderen Programm offen?`); }
+}
+
 /**
- * Schneidet die Datei "quelle" zum Klang "name" und legt ihn nach "ziel" (erst ganz schreiben, dann umbenennen).
- * Rückgabe wie klangSchneiden, dazu { ziel, lauteste }.
+ * Schneidet die Datei "quelle" zum Klang "name" und legt ihn als <ordner>/<name>.wav ab (erst ganz schreiben, dann
+ * umbenennen; nach einem Fehler bleibt keine halbe Datei liegen). Der Name der Datei folgt immer aus dem Namen des
+ * Klangs: So bekommt kein Klang die Regeln eines anderen. Rückgabe wie klangSchneiden, dazu { ziel, lauteste }.
  */
-export function schneideDatei({ name, quelle, ziel, stimmOrdner = [TON_ORDNER, EIGEN_ORDNER], ...schnitt }) {
+export function schneideDatei({ name, quelle, ordner = KLANG_ORDNER, stimmOrdner = [TON_ORDNER, EIGEN_ORDNER], ...schnitt }) {
   klangRegeln(name); // ein Tippfehler im Namen fällt auf, bevor etwas gelesen wird
-  const zielDatei = ziel ?? join(KLANG_ORDNER, `${name}.wav`);
-  if (!quelle || !existsSync(quelle)) throw new KlangFehler("Die geladene Datei gibt es unter diesem Pfad nicht. Hat der Pfad Leerzeichen, gehört er in Anführungszeichen.");
-  if (resolve(quelle) === resolve(zielDatei)) throw new KlangFehler("Quelle und Ziel sind dieselbe Datei. Leg die geladene Datei woanders ab, zum Beispiel im Ordner Downloads.");
+  const ziel = join(ordner, `${name}.wav`), teil = `${ziel}.teil`;
+  const roh = liesQuelle(quelle, ziel);
   const lauteste = lautesteStimme(stimmOrdner);
-  const fertig = klangSchneiden(readFileSync(quelle), { name, ...schnitt, maxSpitze: spitzenGrenze(lauteste) });
-  mkdirSync(dirname(zielDatei), { recursive: true });
-  writeFileSync(`${zielDatei}.teil`, fertig.wav);
-  renameSync(`${zielDatei}.teil`, zielDatei);
-  return { ...fertig, ziel: zielDatei, lauteste };
+  const fertig = klangSchneiden(roh, { name, ...schnitt, maxSpitze: spitzenGrenze(lauteste) });
+  try {
+    mkdirSync(ordner, { recursive: true });
+    writeFileSync(teil, fertig.wav);
+    renameSync(teil, ziel);
+  } catch (err) {
+    try { rmSync(teil, { force: true }); } catch { /* dann bleibt sie liegen; die Meldung unten zählt */ }
+    throw new KlangFehler(`Der Klang lässt sich nicht speichern (${err?.code ?? "Fehler"}). Ist die alte Datei noch in einem anderen Programm offen, zum Beispiel im Abspieler? Schließ es und versuch es noch einmal.`);
+  }
+  return { ...fertig, ziel, lauteste };
 }
 
 // ---------- Was da ist ----------
 
 /**
  * Prüft eine fertige Klang-Datei, gleich auf welchem Weg sie entstanden ist (Tonstudio, dieser Befehl, von Hand).
- * Rückgabe: { passt, sekunden, db, spitze, hinweise }. hinweise leer heißt: in Ordnung.
+ * Rückgabe: { passt, sekunden, db, stueckDb, spitze, hinweise }. hinweise leer heißt: in Ordnung.
  */
 export function pruefeKlang(name, wav, { maxSpitze = KLANG_MAX_SPITZE } = {}) {
   if (!passtZumGeraet(wav)) return { passt: false, hinweise: ["falsches Format: Das Gerät spielt nur WAV, mono, 16 Bit, 24 000 Hz"] };
@@ -286,20 +328,28 @@ export function pruefeKlang(name, wav, { maxSpitze = KLANG_MAX_SPITZE } = {}) {
   let ende = n;
   while (ende > 0 && wav.readInt16LE(44 + 2 * (ende - 1)) === 0) ende--;
   const sekunden = ende / ZIEL_RATE;
-  if (spitze > maxSpitze + 0.01) hinweise.push(`zu laut: Spitze ${zahl(spitze, 2)}, höchstens ${zahl(maxSpitze, 2)}`);
+  const stuecke = abschnitte(wav);
+  let laut = 0;
+  for (const v of stuecke) laut = Math.max(laut, v);
+  const stueckDb = 20 * Math.log10(Math.max(laut, 1e-6));
+  if (spitze > maxSpitze + 0.001) hinweise.push(`zu laut: Spitze ${zahl(spitze, 2)}, höchstens ${zahl(maxSpitze, 2)}`);
   if (db > r.pegelDb + 1) hinweise.push(`zu laut: Pegel ${zahl(db)} dB, geplant ${zahl(r.pegelDb, 0)} dB`);
+  if (stueckDb > KLANG_MAX_STUECK_DB + 0.5) hinweise.push(`zu laut: Das lauteste Stück hat ${zahl(stueckDb)} dB, höchstens ${zahl(KLANG_MAX_STUECK_DB, 0)} dB (so laut ist die laute Sprache)`);
   if (r.laenge && (sekunden < r.laenge[0] * 0.8 || sekunden > r.laenge[1] * 1.2)) hinweise.push(`Länge ${zahl(sekunden)} s, geplant ${r.laenge[0]} bis ${r.laenge[1]} s`);
-  if (!OHNE_ANSCHWELLEN.has(name)) {
-    // Die ersten 30 ms: Sind sie schon halb so laut wie die lauten Stellen, beginnt der Klang plötzlich.
-    const f = Math.min(n, Math.round(ZIEL_RATE * 0.03));
-    let s = 0;
-    for (let i = 0; i < f; i++) s += (wav.readInt16LE(44 + 2 * i) / 32768) ** 2;
-    if (f > 0 && Math.sqrt(s / f) > 0.5 * 10 ** (db / 20)) hinweise.push("beginnt plötzlich laut: Klänge schwellen an");
+  if (!OHNE_ANSCHWELLEN.has(name) && laut > 0) {
+    // Plötzlich laut: Ein Stück gehört zu den lauten des Klangs (höchstens 12 dB unter dem lautesten) und ist
+    // mindestens viermal so laut (12 dB) wie das Stück 30 ms davor. Dieselbe Stelle zählt nur einmal (0,2 s weiter).
+    const stellen = [];
+    for (let i = 0; i < stuecke.length; i++) {
+      if (stuecke[i] >= laut / 4 && stuecke[i] >= 4 * (i >= 3 ? stuecke[i - 3] : 0)) { stellen.push(i * 0.01); i += 20; }
+    }
+    if (stellen.length && stellen[0] < 0.03) { hinweise.push("beginnt plötzlich laut: Klänge schwellen an"); stellen.shift(); }
+    if (stellen.length) hinweise.push(`wird bei Sekunde ${zahl(stellen[0])} plötzlich laut${stellen.length > 1 ? ` (und an ${stellen.length - 1} weiteren Stellen)` : ""}: anhören`);
   }
-  return { passt: true, sekunden, db, spitze, hinweise };
+  return { passt: true, sekunden, db, stueckDb, spitze, hinweise };
 }
 
-/** Alle Klänge mit ihrem Stand im Ordner: [{ name, da, weg, laenge, sekunden?, db?, spitze?, hinweise }]. */
+/** Alle Klänge mit ihrem Stand im Ordner: [{ name, da, weg, laenge, sekunden?, db?, stueckDb?, spitze?, hinweise }]. */
 export function klangListe({ ordner = KLANG_ORDNER, stimmOrdner = [TON_ORDNER, EIGEN_ORDNER] } = {}) {
   const maxSpitze = spitzenGrenze(lautesteStimme(stimmOrdner));
   return KLANG_NAMEN.map((name) => {
@@ -310,33 +360,43 @@ export function klangListe({ ordner = KLANG_ORDNER, stimmOrdner = [TON_ORDNER, E
   });
 }
 
-const HILFE = `Aufruf:  node abenteuer/klang.mjs <klang> <geladene Datei> [--von <s>] [--bis <s>] [--ein <s>] [--aus <s>] [--ziel <Datei>]
-Beispiel: node abenteuer/klang.mjs bach Downloads\\bach.wav --von 12 --bis 17
-Ohne Angaben zeigt der Befehl, welche Klänge da sind.`;
+// ---------- Der Befehl ----------
 
-/** Liest die Angaben der Befehlszeile: { frei: [klang, datei], schalter: { von, bis, ein, aus, ziel, ordner } }. Zahlen auch mit Komma. */
+const HILFE = `Aufruf:   node abenteuer/klang.mjs <klang> <geladene Datei> [--von <s>] [--bis <s>] [--ein <s>] [--aus <s>] [--ordner <Ordner>]
+Beispiel: node abenteuer/klang.mjs bach "$HOME\\Downloads\\bach.wav" --von 12 --bis 17
+Ohne Klang und Datei zeigt der Befehl, welche Klänge da sind. --ordner: ein anderer Ordner als abenteuer/klang/.`;
+
+/** Liest die Angaben der Befehlszeile: { frei: [klang, datei], schalter: { von, bis, ein, aus, ordner } }. Zahlen auch mit Komma. */
 export function leseAngaben(args) {
   const frei = [], schalter = {};
   for (let i = 0; i < args.length; i++) {
-    const m = /^--(von|bis|ein|aus|ziel|ordner)$/.exec(args[i]);
+    const m = /^--(von|bis|ein|aus|ordner)$/.exec(args[i]);
     if (!m) {
-      if (args[i].startsWith("--")) throw new KlangFehler(`Den Schalter ${args[i]} gibt es nicht.\n${HILFE}`);
+      // Ein unbekannter Schalter wird nicht wiederholt: Auch dort könnte ein Stück des Pfads stehen.
+      if (args[i].startsWith("--")) throw new KlangFehler(`Diesen Schalter gibt es nicht.\n${HILFE}`);
       frei.push(args[i]);
       continue;
     }
     const wert = args[++i];
-    if (wert === undefined) throw new KlangFehler(`Hinter ${args[i - 1]} fehlt der Wert.\n${HILFE}`);
-    if (m[1] === "ziel" || m[1] === "ordner") { schalter[m[1]] = wert; continue; }
+    if (wert === undefined) throw new KlangFehler(`Hinter --${m[1]} fehlt der Wert.\n${HILFE}`);
+    if (m[1] === "ordner") { schalter.ordner = wert; continue; }
     const x = Number(wert.replace(",", "."));
-    if (!Number.isFinite(x) || x < 0) throw new KlangFehler(`${args[i - 1]} braucht eine Zahl in Sekunden, zum Beispiel 3,5.`);
+    if (!Number.isFinite(x) || x < 0) throw new KlangFehler(`--${m[1]} braucht eine Zahl in Sekunden, zum Beispiel 3,5.`);
     schalter[m[1]] = x;
   }
   return { frei, schalter };
 }
 
+/**
+ * Was die Konsole bei einem Fehler zeigt. Von einem unerwarteten Fehler nie die Meldung und nie den Stapel: Darin kann
+ * der Pfad der geladenen Datei stehen, und der enthält bei Freesound den Namen der Person, die hochgeladen hat.
+ */
+export const fehlerText = (err) => (err instanceof KlangFehler ? err.message : `Unerwarteter Fehler (${err?.code ?? err?.name ?? "unbekannt"}). Das liegt nicht an deiner Eingabe.`);
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const { frei, schalter } = leseAngaben(process.argv.slice(2));
+    const kurz = (pfad) => relative(process.cwd(), pfad) || pfad;
     if (frei.length === 0) {
       const liste = klangListe({ ordner: schalter.ordner });
       console.log(`Klänge: ${liste.filter((k) => k.da).length} von ${liste.length} sind da.`);
@@ -344,21 +404,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const soll = k.laenge ? `soll ${k.laenge[0]} bis ${k.laenge[1]} s` : "";
         if (!k.da) console.log(`  ${k.name.padEnd(11)} fehlt   ${soll.padEnd(18)} ${k.weg}`);
         else if (!k.passt) console.log(`  ${k.name.padEnd(11)} ${k.hinweise[0]}`);
-        else console.log(`  ${k.name.padEnd(11)} ${zahl(k.sekunden)} s, Pegel ${zahl(k.db)} dB, Spitze ${zahl(k.spitze, 2)}: ${k.hinweise.length ? k.hinweise.join("; ") : "in Ordnung"}`);
+        else console.log(`  ${k.name.padEnd(11)} ${zahl(k.sekunden)} s, Pegel ${zahl(k.db)} dB, lautestes Stück ${zahl(k.stueckDb)} dB, Spitze ${zahl(k.spitze, 2)}: ${k.hinweise.length ? k.hinweise.join("; ") : "in Ordnung"}`);
       }
       console.log(`\n${HILFE}`);
     } else {
       if (frei.length !== 2) throw new KlangFehler(HILFE);
-      const { von, bis, ein, aus, ziel } = schalter;
-      const e = schneideDatei({ name: frei[0], quelle: frei[1], von, bis, ein, aus, ziel });
-      console.log(`${frei[0]}: ${zahl(e.sekunden)} s, Pegel ${zahl(e.pegelDb)} dB, Spitze ${zahl(e.spitze, 2)}${e.lauteste ? ` (lauteste Stimme ${zahl(e.lauteste, 2)})` : " (noch keine Stimme zum Vergleich da)"} → ${e.ziel}`);
+      const { von, bis, ein, aus, ordner } = schalter;
+      const e = schneideDatei({ name: frei[0], quelle: frei[1], von, bis, ein, aus, ordner });
+      const stimme = e.lauteste ? `lauteste Stimme ${zahl(e.lauteste, 2)}` : "noch keine Stimme zum Vergleich da";
+      console.log(`${frei[0]}: ${zahl(e.sekunden)} s, Pegel ${zahl(e.pegelDb)} dB, lautestes Stück ${zahl(e.stueckDb)} dB, Spitze ${zahl(e.spitze, 2)} (${stimme}) → ${kurz(e.ziel)}`);
       console.log(`  eingeblendet ${sek(e.ein)} s, ausgeblendet ${sek(e.aus)} s`);
       for (const h of e.hinweise) console.log(`  Hinweis: ${h}`);
-      console.log(`Anhören unter Windows: start "" "${e.ziel}"`);
+      console.log(`Anhören in PowerShell: start "${kurz(e.ziel)}"`);
     }
   } catch (err) {
-    if (!(err instanceof KlangFehler)) throw err;
-    console.error(err.message);
+    console.error(fehlerText(err));
     process.exit(1);
   }
 }

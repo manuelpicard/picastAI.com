@@ -308,6 +308,33 @@ export function wegeJeTag(staffel, folgen, { tag } = {}) {
 /** Pegel der lautesten 10 % in dB unter Vollaussteuerung; die Sprache steht bei −18 (ZIEL_SPRACHE_DB). Musik 6 bis 8 LU leiser, Abendlied 10 LU (Musik-Plan). */
 export const KLANG_PEGEL = { geraeusch: -20, musik: -25, abendlied: -28 };
 export const KLANG_MAX_SPITZE = 0.7; // rund −3 dBTP (Musik-Plan)
+/**
+ * Kein 30-ms-Stück eines Klangs ist lauter als die laute Sprache (dB). Der Pegel oben misst die lautesten 10 %: Ein
+ * kurzer Schlag über leisem Grund fiele dabei nicht auf und würde bis zur Spitze hochgezogen. Das erschreckt.
+ * Vorläufig (Claude, 01.12.2026): Ob der Wert passt, entscheidet das Ohr.
+ */
+export const KLANG_MAX_STUECK_DB = ZIEL_SPRACHE_DB;
+
+/** Wie laut jeder 30-ms-Abschnitt einer Tondatei der Karte ist (0 bis 1), alle 10 ms einer: So fällt auch ein kurzer Schlag auf. */
+export function abschnitte(wav) {
+  const rate = wav.readUInt32LE(24), n = Math.floor((wav.length - 44) / 2);
+  const fenster = Math.max(1, Math.round(rate * 0.03)), schritt = Math.max(1, Math.round(rate * 0.01));
+  const aus = [];
+  for (let i = 0; i + fenster <= n; i += schritt) {
+    let s = 0;
+    for (let j = i; j < i + fenster; j++) { const x = wav.readInt16LE(44 + 2 * j) / 32768; s += x * x; }
+    aus.push(Math.sqrt(s / fenster));
+  }
+  return aus;
+}
+
+/** Das lauteste 30-ms-Stück einer Tondatei der Karte: { db, sekunde }. */
+export function lautestesStueck(wav) {
+  const a = abschnitte(wav);
+  let i = 0;
+  for (let k = 1; k < a.length; k++) if (a[k] > a[i]) i = k;
+  return { db: 20 * Math.log10(Math.max(a[i] ?? 0, 1e-6)), sekunde: i * 0.01 };
+}
 /** Höchste Nummer eines Versuchs, damit niemand Dateien in beliebiger Zahl anlegt. */
 export const MAX_VERSUCH = 9;
 export const KLANG_AUFGABEN = [
@@ -350,10 +377,10 @@ export const gewaehlteDatei = (name, ordner = KLANG_EIGEN_ORDNER) => join(ordner
 
 /**
  * Macht aus einem Versuch die Datei fürs Gerät: Stille vorn und hinten weg (0,1 s Luft), 30 ms ein- und ausblenden,
- * auf den Pegel der Art (KLANG_PEGEL) bringen, Spitze höchstens KLANG_MAX_SPITZE. Gibt { wav, sekunden } zurück,
- * oder null, wenn nichts zu hören ist.
+ * auf den Pegel der Art (KLANG_PEGEL) bringen, Spitze höchstens KLANG_MAX_SPITZE, kein 30-ms-Stück lauter als
+ * KLANG_MAX_STUECK_DB. Gibt { wav, sekunden } zurück, oder null, wenn nichts zu hören ist.
  */
-export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE }) {
+export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, maxStueckDb = KLANG_MAX_STUECK_DB }) {
   const rate = wav.readUInt32LE(24);
   const n = Math.floor((wav.length - 44) / 2);
   let spitze = 0;
@@ -368,7 +395,7 @@ export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE })
   aus.writeUInt32LE(36 + 2 * len, 4); aus.writeUInt32LE(2 * len, 40);
   for (let i = 0; i < len; i++) aus.writeInt16LE(wav.readInt16LE(44 + 2 * (von + i)), 44 + 2 * i);
   const { db, spitze: sp } = sprachPegel(aus);
-  const faktor = Math.min(10 ** ((pegelDb - db) / 20), maxSpitze / Math.max(sp, 1e-6));
+  const faktor = Math.min(10 ** ((pegelDb - db) / 20), 10 ** ((maxStueckDb - lautestesStueck(aus).db) / 20), maxSpitze / Math.max(sp, 1e-6));
   const blende = Math.min(Math.round(rate * 0.03), Math.floor(len / 4));
   for (let i = 0; i < len; i++) {
     const h = Math.min(1, i / blende, (len - 1 - i) / blende);
