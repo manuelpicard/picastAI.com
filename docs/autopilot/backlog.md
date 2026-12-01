@@ -1533,9 +1533,10 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Angelegt (30.11.2026, 19:45, Chat).
 
 ### N1130-2323-a · Nachfrage und Gute Nacht: was der Erzähler sagt, wenn niemand drückt (Kinder)
-- Rolle: Bauen · Prio: 2 · Status: blockiert (ruht: Folgen zuerst; braucht Format und Firmware, zurück holt ihn der Betreiber im Chat) · Bezug: N1130-1930-a, PR #206, PR #203
+- Rolle: Bauen · Prio: 1 · Status: blockiert (zurückgeholt vom Betreiber, 01.12.2026, 12:19; Claude baut ihn im Chat, kein Lauf fasst ihn an) · Bezug: N1130-1930-a, PR #206, PR #203
 - Ziel: (1) Die Nachfrage wiederholt nur die Frage (Vorschlag von Fable in N1130-1930-a). Hörprobe vom 01.12.2026: Zwei von sechs Hörern fehlte ihre Ankündigung. (2) Bei Gute Nacht stimmt die Erklärung der Tasten in Tag 1 nicht: Erst heißt es „wartet Kunibert ab“, gleich danach entscheidet er selbst.
 - Fertig, wenn: eigene Nachfrage im Format (Karte Format 5, `folge.mjs` und `kb_abenteuer.c` gleich); die Erklärung passt auch bei Gute Nacht. Text nur von Claude Fable.
+- Dazu (01.12.2026, 12:25, Chat): Wort des Betreibers (12:19): „N1130-2323-a zurückholen“. Grund: Tag 1 ist seit 12:19 freigegeben, und die Erklärung der Tasten soll nur einmal eingesprochen werden. Das Format baut Claude im Chat (eigener PR). Die neuen Sätze für Tag 1 kommen in einen eigenen PR, der auf das Wort des Betreibers wartet, weil Tag 1 freigegeben ist.
 - Angelegt (01.12.2026, 01:00, Lauf „Prüfen“, vorläufig).
 
 ### N1201-1130-a · Musik und Geräusche (Ton für Tag 1 bis 7)
