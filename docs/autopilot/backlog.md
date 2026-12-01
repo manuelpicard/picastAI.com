@@ -1554,3 +1554,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Fertig, wenn: Teil 3 gemergt, CI grün, und der Betreiber hat jede Musik an ihrer Stelle gehört.
 - Nicht zu tun: Musik aus KI-Diensten; Tondateien im Repo.
 - Angelegt (01.12.2026, 11:40, Chat).
+
+### N1201-1938-a · Abspieler am Rechner: Tasten, Abwarten, Takt und Stand mit Test
+- Rolle: Bauen · Prio: 3 · Status: erledigt (PR #219, 01.12.2026) · Bezug: `docs/autopilot/auftrag.md`, Abschnitt 7 (Testabdeckung von `abenteuer/`); `abenteuer/spielen.mjs`
+- Ziel: Mit `node abenteuer/spielen.mjs` liest der Betreiber jede Folge, bevor er sie freigibt. Bisher drückte dort kein Test eine Taste. Weicht der Abspieler ab, liest der Betreiber etwas anderes, als das Gerät spielt.
+- Fertig, wenn: Ein Test startet `spielen.mjs` wie der Betreiber (Tasten, Abwarten, „Noch einmal“, „Was Kunibert dabeihat“, Takt, Stand über zwei Tage) und vergleicht das Erzählte mit `vorlesen.mjs`.
+- Angelegt (01.12.2026, 19:51, Lauf „Bauen“, vorläufig). Kein Text der Folgen ändert sich.

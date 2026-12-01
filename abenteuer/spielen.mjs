@@ -11,6 +11,8 @@
 // Weg), ohne Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich danach.
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
+// --staffel <Datei> und --folgen <Ordner>: eine andere Staffel spielen. Das ist für die Tests (abenteuer/spielen.test.mjs);
+// ohne die Schalter gelten abenteuer/staffel-1.json und abenteuer/folgen/.
 import { createInterface } from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,13 +27,19 @@ const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
 const guteNacht = args.includes("--gute-nacht");
 const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), "stand.json");
 
-const staffel = ladeStaffel();
-const folgen = alleFolgen().map(ladeFolge);
+const staffel = ladeStaffel(wert("--staffel"));
+const folgen = alleFolgen(wert("--folgen")).map(ladeFolge);
 const fehler = pruefeStaffel(staffel, folgen);
 if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
 
 let stand = !args.includes("--neu") && existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, "utf8")) : leererStand();
-const tag = Number(wert("--tag"));
+// --tag ohne Nummer oder mit einem Tag, den es nicht gibt: sagen und enden, statt still einen anderen Tag zu spielen.
+const wunsch = args.includes("--tag") ? wert("--tag") ?? "" : undefined;
+const tag = wunsch === undefined ? 0 : Number(wunsch);
+if (wunsch !== undefined && !staffel.folgen[tag - 1]) {
+  console.error(wunsch === "" || wunsch.startsWith("--") ? `Nach --tag fehlt die Nummer des Tages (1 bis ${staffel.folgen.length}).` : `Tag ${wunsch} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`);
+  process.exit(1);
+}
 const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
 if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
 const folge = folgen.find((f) => f.id === id);
