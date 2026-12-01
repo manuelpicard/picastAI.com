@@ -253,11 +253,30 @@ export function wegeJeTag(staffel, folgen, { tag } = {}) {
   return aus;
 }
 
-/** Der Server der Aufnahme-Seite. Nur 127.0.0.1. Rückgabe: der http-Server (noch nicht gestartet). */
+const EIGENE_NAMEN = new Set(["127.0.0.1", "localhost"]);
+
+/**
+ * Kommt die Anfrage von der Aufnahme-Seite selbst? kopf: die Kopfzeilen der Anfrage.
+ * Sonst könnte eine fremde Webseite im selben Browser Aufnahmen überschreiben (ihr POST trägt ihren Origin) oder über
+ * einen eigenen Namen, der auf 127.0.0.1 zeigt, die Liste und die Aufnahmen lesen (dann stimmt der Host nicht).
+ * Ohne Origin (Adresszeile des Browsers, Werkzeuge auf diesem Rechner) zählt nur der Host.
+ */
+export function vonHier(kopf) {
+  const host = String(kopf.host ?? "").toLowerCase();
+  if (!EIGENE_NAMEN.has(host.replace(/:\d+$/, ""))) return false;
+  if (kopf.origin === undefined) return true;
+  return String(kopf.origin).toLowerCase() === `http://${host}`;
+}
+
+/**
+ * Der Server der Aufnahme-Seite. Nur 127.0.0.1, und nur für Anfragen der Seite selbst (vonHier): Alles andere
+ * bekommt 403. Rückgabe: der http-Server (noch nicht gestartet).
+ */
 export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, wissen = {}, ordner = EIGEN_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
   mkdirSync(ordner, { recursive: true });
   const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
   return createServer((req, res) => {
+    if (!vonHier(req.headers)) return antwort(res, 403, "text/plain", "nur von der Aufnahme-Seite auf diesem Rechner");
     const url = new URL(req.url, "http://127.0.0.1");
     const m = /^\/ton\/(\d+)$/.exec(url.pathname);
     const eintrag = m ? liste[Number(m[1])] : undefined;

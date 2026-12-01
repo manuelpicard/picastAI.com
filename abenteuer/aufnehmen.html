@@ -370,7 +370,9 @@ function nimmAuf(d) {
 async function starte() {
   if (!strom) await mikroAn(lies("mikro"));
   if (ctx.state === "suspended") await ctx.resume();
-  aufnahme = { stuecke: [], rate: ctx.sampleRate, dauer: 0, sprachSeit: null, stilleSeit: null };
+  // eintrag: der Satz, der beim Start zu sehen war. Wechselt jemand während der Aufnahme den Tag oder den Filter,
+  // landet sie trotzdem bei diesem Satz und überschreibt keinen anderen.
+  aufnahme = { stuecke: [], rate: ctx.sampleRate, dauer: 0, sprachSeit: null, stilleSeit: null, eintrag: sicht[pos] };
   el("aufnehmen").classList.add("laeuft"); el("urteil").replaceChildren();
 }
 let stoppt = false;
@@ -383,7 +385,7 @@ async function stoppe() {
     const roh = verbinde(a.stuecke);
     const ton = schneide(roh, a.rate);
     if (!ton) { el("status").textContent = "Nichts zu hören. Ist das richtige Mikrofon gewählt?"; return; }
-    const e = sicht[pos];
+    const e = a.eintrag;
     const hinweise = urteile(roh, ton, a.rate, e.text, rauschen);
     zeigeUrteil(hinweise);
     const r = await fetch("/ton/" + e.nr, { method: "POST", body: alsWav(normiere(await umrechnen(ton, a.rate))) });
