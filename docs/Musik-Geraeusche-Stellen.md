@@ -1,0 +1,92 @@
+# Musik und Geräusche: die Stellen in Tag 1 und Tag 2
+
+**Stand:** 01.12.2026. Entscheidung von Claude Fable, **vorläufig**, bis der Betreiber sie ändert. Dieses Dokument legt nur fest, wo etwas klingt. An den Folgen ist nichts geändert.
+
+**Regeln, nach denen entschieden ist:** Ein Klang spielt vor seinem Absatz, dann spricht die Stimme (kein Bett). Musik steht nie im Absatz direkt vor einer Wahl, nie in Frage, Ansage, Takt-Fenster oder Wartezeit. Musik zählt als Klang. Höchstens sieben Klänge je Weg ([`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md)). Geräusche geben Tiefe; sie erschrecken nie und schwellen an. An Tag 1 und 2 gibt es nur zwei Musikstücke: `morgenlied` (8 Sekunden, ganz am Anfang) und `abendlied` (letzter Absatz).
+
+## Tag 1: Die Schuppe auf der Brücke
+
+| Knoten | Absatz beginnt | Klang | Aktion | Begründung |
+| --- | --- | --- | --- | --- |
+| `morgen` | „Ritter Kunibert wachte auf, weil“ | `morgenlied` | neu | Der Tag fängt immer gleich an; danach passt „Viel zu still“ besonders gut. |
+| `bruecke` | „An der steinernen Brücke stand“ | `pferd` | behalten | Der Ort wechselt, und das Pferd ist die Hauptsache dieser Szene. |
+| `wald` | „Der Kutscher nahm ihn ein“ | `kutsche` | behalten | Zeigt die Fahrt; Stimme davor und danach, drei Absätze Abstand zur Wahl. |
+| `wald` | „Der Weg zum Berg führte“ | `topf` | behalten | Der Topf ist das Zeichen der alten Frau. |
+| `berg` | „Da brüllte tief im Berg“ | `bruellen` | behalten | Die Wahl „mitzählen“ versteht nur, wer das Brüllen gehört hat. Geräusch, keine Musik. |
+| `berg_schwert` | „Da fuhr ein heißer Windstoß“ | `wind` | streichen | Der Klang käme vor dem Satz und verriete die Überraschung; er würde erschrecken. |
+| `berg_schild` | „Der Drache brüllte, so lange“ | `bruellen` | behalten | Hier lernt der Hörer die Länge des Brüllens; das braucht er später. |
+| `berg_warten` | „Und dann rauschte es, laut“ | `fluegel` | behalten | Lohn des klugen Wartens; der Absatz davor („scharrte und kratzte“) bereitet ihn vor. |
+| `abend` | „Dann zog er die Decke“ | `abendlied` | behalten | Geprüft: letzter Absatz, keine Wahl danach. Die Töne kommen vor dem Schlusssatz (siehe „Nicht geprüft“). |
+
+**Zählung Tag 1** (alle 64 Wege durchgerechnet; die ersten zwei Wahlen ändern die Zahl nicht, auch nicht mit Abwarten, denn `bruecke_*` und `wald_*` haben keinen Klang):
+
+| Ende am Berg | Klänge | Zahl |
+| --- | --- | --- |
+| Schwert | morgenlied, pferd, kutsche, topf, bruellen, abendlied | 6 |
+| Schild | dieselben, dazu das zweite bruellen | 7 |
+| Laterne | wie Schwert | 6 |
+| Abwarten | wie Schwert, dazu fluegel | 7 |
+
+Kürzester Weg 6, längster 7. Mehr passt an Tag 1 nicht hinein.
+
+## Tag 2: Was im Berg glüht
+
+| Knoten | Absatz beginnt | Klang | Aktion | Begründung |
+| --- | --- | --- | --- | --- |
+| `morgen` | „Ritter Kunibert wachte auf, setzte“ | `morgenlied` | neu | Fünf Absätze vor der Frage, also nicht direkt vor der Wahl. |
+| `spalt_blind` | „Da brüllte der Drache. Im“ | `bruellen` | behalten | Der Rückschlag muss zu hören sein; die Datei schwillt an. |
+| `spalt_blind_warten` | „Als er aufwachte, dämmerte es.“ | `fluegel` | behalten | Der Hörer hört, was Kunibert verschläft. |
+| `spalt_schmied` | „Die Schmiede lag am Dorfrand,“ | `hammer` | behalten | „Man hörte sie, bevor man sie sah.“ |
+| `spalt_daemmerung` | „Der Drache zwängte sich heraus.“ | `fluegel` | behalten | Zwei Absätze Vorbereitung, kein Schreck. |
+| `spalt_takt` | „Tief im Berg brüllte der“ | `bruellen` | behalten | Kunibert zählt mit, der Hörer auch. |
+| `spalt_takt_warten` | „Bei dreißig brüllte der Drache.“ | `bruellen` | behalten | Der Satz davor zählt hin; das Brüllen ist erwartet. |
+| `spalt_rand` | „Da löste sich unter seinem“ | `steinchen` | behalten | Leise, und der mürbe Fels ist im Absatz davor angekündigt. |
+| `spalt_zusehen` | „Der Drache schlief nicht. Er“ | `bruellen` | behalten | Hier zeigt sich, wozu der Drache brüllt. |
+| `koehler` | „Das erste Stück fuhr ihn“ (nur mit `pferd`) | `pferd` | neu | Wer an Tag 1 das Pferd geführt hat, erkennt das Schnauben wieder. |
+| `koehler` | „Da knackte es im Meiler.“ | `knistern` | behalten | Das Knacken löst die Wahl aus. Geräusch, keine Musik. |
+| `koehler_helfen` | „Kunibert legte Helm und Schild“ | `zischen` | behalten | Das Löschen wird hörbar. |
+| `koehler_warten` | „Der Köhler stopfte Erde auf“ | `zischen` | behalten | Der Köhler arbeitet, Kunibert steht daneben. |
+| `schmiede` | „Die Schmiede lag am Dorfrand,“ | `hammer` | behalten | Wie oben. |
+| `schmiede_warten` | „Der Schmied wartete nicht. Er“ | `hammer` | behalten | Die Arbeit geht weiter, während Kunibert sitzt. |
+| `schmiede_kalt` | „Dann eben mit Wasser“, sagte“ | `zischen` | behalten | Danach kommt eine Weiche, keine Wahl. |
+| `schmiede_trank` | „Es knisterte. Von dem Tropfen“ | `knistern` | behalten | Der Trank wirkt hörbar. |
+| `abend_daheim` | „Am Abend saß Kunibert in“ | `topf` | behalten | Der einzige Klang des stillen Tages. |
+| `abend`, `abend_daheim` | „Dann zog er die Decke“ | `abendlied` | behalten | Geprüft: beide Enden haben es im letzten Absatz. |
+
+**Zählung Tag 2** (alle 17 Wege, auch beide Seiten jeder Weiche; M = morgenlied, A = abendlied):
+
+| Weg | Klänge | Zahl |
+| --- | --- | --- |
+| Abwarten am Morgen | M, topf, A | 3 |
+| Spalt ohne Vorwissen: Schwert / Schild / Laterne / Abwarten | M, bruellen, dann nichts / hammer / fluegel / fluegel, A | 3 / 4 / 4 / 4 |
+| Spalt mit `gezaehlt`: Schwert / Schild / Laterne / Abwarten | M, bruellen, dann steinchen / nichts / bruellen / bruellen, A | 4 / 3 / 4 / 4 |
+| Köhler: Schwert / Schild / Laterne / Abwarten | M, knistern, dann nichts / zischen / nichts / zischen, A | 3 / 4 / 3 / 4 |
+| Köhler mit `pferd` | je eins mehr | 4 / 5 / 4 / 5 |
+| Schmiede: Schwert / Schild / Abwarten | M, hammer, dann nichts / nichts / hammer, A | 3 / 3 / 4 |
+| Schmiede, Laterne: ohne / mit Fläschchen | M, hammer, zischen, (knistern), A | 4 / 5 |
+
+Kürzester Weg 3, längster 5.
+
+## Was ich bewusst NICHT vertont habe
+
+- **Die Stille.** „Viel zu still“ (Tag 1), der dunkle Gang (`spalt_dunkel`), der Rückweg (`spalt_zurueck`), der Blick durch den Riss (`koehler_riss`). Dort trägt die Stille.
+- **Den Windstoß** (Tag 1) und das gelbe Auge (`spalt_rand`). Beides ist ein Schreck im Text. Ein Klang davor macht ihn größer.
+- **Die Wege des Abwartens an Brücke und Wald** (`bruecke_warten`, `wald_warten`). Bach und Topf stehen im Text; ein Klang ließe das Warten wie ein Ereignis klingen.
+- **Das Wiehern am Abend von Tag 1.** Der Klang `pferd` ist ein Schnauben, und die Wege sind dort schon bei sieben.
+- **Rums, Balken, Suppe, Amsel, Hummel, Eidechse.** Kleine Bilder, die die Stimme allein besser erzählt.
+- **Keine Musik außer Morgen- und Abendlied.** `aufbruch` und `berg_kalt` gehören zu Tag 6 und 7.
+
+## Nicht geprüft
+
+- Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.
+- Gehört hat das niemand. Die Klang-Dateien gibt es noch nicht; ob `bruellen` wirklich sanft anschwillt, zeigt erst die Datei.
+- Das Abendlied kommt vor dem Schlusssatz, nicht danach: Das Format kennt nur Klänge vor einem Absatz. Ob das gut klingt, entscheidet das erste Hören.
+- Ob „Noch einmal“ an einer Wahl den Klang des letzten Absatzes wiederholt (`berg`, `koehler`), habe ich nicht nachgesehen.
+- `pruefen.mjs` zählt die Klänge je Weg nicht. Die Zahlen oben stammen aus einer eigenen Rechnung dieser Sitzung.
+
+## Nächste Schritte
+
+- **Claude, Lauf „Bauen“, nach dem Merge des PR zu Tag 1:** `morgenlied` in `abenteuer/staffel-1.json` unter `klaenge` ans Ende setzen (so bleiben die Nummern auf der Karte gleich), dann die Zeilen „neu“ und „streichen“ in beide Folgen eintragen. Danach `bash docs/autopilot/pruefen.sh --folgen`.
+- **Claude, derselbe Lauf:** einen Test ergänzen, der je Weg höchstens sieben Klänge erlaubt.
+- **Claude Fable, Hörprobe:** Tag 1 und 2 mit Klängen hören, sobald die Dateien da sind; dabei das Abendlied und „Noch einmal“ prüfen.
+- **Betreiber:** nichts zu tun. Wer anders entscheiden will, sagt es im Chat.

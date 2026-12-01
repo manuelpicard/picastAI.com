@@ -17,6 +17,7 @@
     "abenteuer:vertonen": "node --import tsx abenteuer/vertonen.mjs",
     "abenteuer:karte": "node abenteuer/karte.mjs",
     "abenteuer:aufnehmen": "node abenteuer/aufnehmen.mjs",
+    "abenteuer:wind": "node abenteuer/wind.mjs",
     "eval:llm": "tsx server-api/eval-llm.ts",
     "probe:folge": "tsx server-api/probe-folge.ts"
   },

@@ -196,3 +196,16 @@ Nicht lesbar (nicht wiederholt): Sonniss, Sound Library License (`client_error`)
 - **Manuel (im Browser):** die gewählten CC0-Klänge bei Freesound öffnen, anhören, Seiten sichern und herunterladen. Ablage am Rechner in `abenteuer/klang/` (nie ins Repo).
 - **Claude (Lauf „Bauen“):** N1130-1220-a: `wind` und `abendlied` selbst erzeugen; geladene Klänge schneiden und ins Format bringen.
 - **Claude (Lauf „Recherche“):** N1130-1220-b: für `pferd` und `kutsche` Klänge mit klarer Lizenz finden (Pakete von Sonniss, weitere Suche nach CC0).
+
+## Nachtrag 01.12.2026, 11:45: zwei CC0-Kandidaten je Klang (Chat, vorläufig)
+
+Gesucht mit der Websuche in freesound.org, nichts angehört oder heruntergeladen. „CC0 laut Seite“ heißt: Der Suchausschnitt zeigte „Creative Commons 0“. Lizenz am Tag des Herunterladens neu prüfen (Abschnitt 3.2). Keine Rechtsberatung.
+
+| Klang | Kandidat 1 | Kandidat 2 | Hinweis |
+| --- | --- | --- | --- |
+| `hammer` | https://freesound.org/s/321889/ (25,6 s, viele Schläge; CC0 laut Recherche vom 30.11., heute nicht im Ausschnitt) | https://freesound.org/s/434339/ (19,6 s, verschiedene Schläge; CC0 laut Seite) | Drei helle Schläge ausschneiden. Ein einzelner Schlag zum Setzen: https://freesound.org/s/475416/ (4 s, CC0 laut Seite) |
+| `knistern` | https://freesound.org/s/484338/ (2:04, Kamin fast aus; CC0 laut Seite) | https://freesound.org/s/508110/ (27 s, mono, Feuer mit kleinen Knacklauten; CC0 laut Seite) | Die Schlagwörter von 508110 nennen auch „sinister“: anhören |
+| `bach` | https://freesound.org/s/442478/ (1:56, Fluss über Steine; CC0 laut Recherche vom 30.11.) | https://freesound.org/s/381202/ (Wasser rieselt in einem Bach; CC0 laut Seite; Dauer nicht im Ausschnitt) | Ein ruhiges Stück ohne Vögel wählen; https://freesound.org/s/370870/ (30,8 s, CC0) hat Vogelrufe im Hintergrund |
+| `hahn` | https://freesound.org/s/435506/ (2,2 s; CC0 laut Seite) | https://freesound.org/s/383930/ (2,4 s, ein Zwerghahn; CC0 laut Seite) | Leise und fern mischen, nie plötzlich laut. Noch ein Ersatz: https://freesound.org/s/347040/ (2,7 s, CC0 laut Seite; am Ende abgeschnitten) |
+
+Nicht geprüft: ob die Hochladenden die Rechte hatten (CC0 gibt dafür keine Gewähr); wie die Klänge klingen; ob Freesound zum Herunterladen ein Konto verlangt (Sache des Betreibers).

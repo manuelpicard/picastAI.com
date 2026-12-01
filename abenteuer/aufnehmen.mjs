@@ -14,11 +14,13 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFile
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER } from "./folge.mjs";
-import { tonName, FESTE_SAETZE, ladeStimmen } from "./ton.mjs";
+import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const EIGEN_ORDNER = join(HIER, "ton-eigen");
+/** Aufnahmen von Geräuschen und Musik: klang-eigen/<name>/versuch-<n>.wav (nie im Repo). Der gewählte Versuch geht aufbereitet nach klang/<name>.wav. */
+export const KLANG_EIGEN_ORDNER = join(HIER, "klang-eigen");
 /** Kennung der eigenen Stimme im Dateinamen (wie die Kennung einer künstlichen Stimme, tonName in ton.mjs). */
 export const EIGENE_KENNUNG = "eigene-stimme";
 /** Größer wird keine Aufnahme angenommen (ein Satz hat wenige Sekunden; 10 MB sind über drei Minuten). */
@@ -253,6 +255,93 @@ export function wegeJeTag(staffel, folgen, { tag } = {}) {
   return aus;
 }
 
+
+// ---------- Geräusche und Musik ----------
+// Was du im Tonstudio selbst aufnimmst, und wie lang es sein soll. Längen: Einschätzung von Claude (01.12.2026, vorläufig);
+// ob sie passen, zeigt das Anhören am Gerät. Nimm immer eine Sekunde Stille davor und danach auf, Schneiden und Angleichen
+// macht das Studio beim Wählen (klangAufbereiten) oder Claude (Brüllen, tiefer und langsamer).
+/** Pegel der lautesten 10 % in dB unter Vollaussteuerung; die Sprache steht bei −18 (ZIEL_SPRACHE_DB). Musik 6 bis 8 LU leiser, Abendlied 10 LU (Musik-Plan). */
+export const KLANG_PEGEL = { geraeusch: -20, musik: -25, abendlied: -28 };
+export const KLANG_MAX_SPITZE = 0.7; // rund −3 dBTP (Musik-Plan)
+/** Höchste Nummer eines Versuchs, damit niemand Dateien in beliebiger Zahl anlegt. */
+export const MAX_VERSUCH = 9;
+export const KLANG_AUFGABEN = [
+  { name: "bruellen", art: "geraeusch", titel: "Das Brüllen des Drachen", wichtig: "sehr", versuche: 5, laenge: [6, 9], ende: "rund 12 s (so lang wie das Fenster im Takt)",
+    wie: "Tief anknurren, langsam lauter werden, ein langes Brüllen, ausklingen lassen. Nah ans Mikrofon, die Brust benutzen. Nie plötzlich laut: Es schwillt an. Fünf verschiedene Versuche. Claude macht es danach tiefer und langsamer, legt es doppelt und gibt Hall; es muss so lang werden wie das Fenster im Takt (an Tag 6 und 7 Frage 4, im Text „so lange Kunibert bis zwölf zählen konnte“)." },
+  { name: "topf", art: "geraeusch", titel: "Topf auf dem Feuer", wichtig: "mittel", versuche: 3, laenge: [4, 8],
+    wie: "Topf mit Wasser oder Suppe, ein Löffel rührt, es blubbert leise. Gleichmäßig, nichts Lautes." },
+  { name: "zischen", art: "geraeusch", titel: "Wasser auf Heißem", wichtig: "mittel", versuche: 3, laenge: [2, 3],
+    wie: "Ein paar Tropfen Wasser in eine heiße Pfanne. Ein kurzes Zischen, dann Ruhe. Vorsicht, heißes Fett spritzt." },
+  { name: "steinchen", art: "geraeusch", titel: "Steinchen hüpft eine Felswand hinunter", wichtig: "mittel", versuche: 3, laenge: [3, 4],
+    wie: "Kiesel oder Murmel über Fliesen oder Treppenstufen hüpfen lassen: klick, klick, klick, immer leiser." },
+  { name: "fluegel", art: "geraeusch", titel: "Flügelschläge", wichtig: "mittel", versuche: 3, laenge: [3, 4],
+    wie: "Großen Regenschirm, Lederjacke oder Bettlaken dreimal kräftig schlagen, dann Stille. Claude macht es tiefer." },
+  { name: "kutsche", art: "geraeusch", titel: "Kutsche auf Pflaster", wichtig: "gering", versuche: 3, laenge: [5, 8],
+    wie: "Kokosnusshälften auf Holz oder Pflaster für die Hufe, dazu eine Holzkiste über den Boden ruckeln für die Räder. Gleichmäßiger Trab." },
+  { name: "pferd", art: "geraeusch", titel: "Pferd schnaubt und scharrt", wichtig: "gering", versuche: 3, laenge: [3, 5],
+    wie: "Im Reitstall mit dem Handy, mit Erlaubnis des Stalls. Schnauben, dann Scharren mit dem Huf." },
+  { name: "morgenlied", art: "musik", titel: "Morgenlied (jeder Tag, ganz am Anfang)", wichtig: "sehr", versuche: 3, laenge: [7, 9],
+    wie: "Dein Motiv aus sechs Tönen, Laute oder Gitarre, dazu Blockflöte. Wach und warm, rund 84 Schläge pro Minute, ein kleiner Schritt nach oben, endet offen. Kein Schlagzeug. Keine bekannte Melodie, keine Spieluhr." },
+  { name: "abendlied", art: "musik", titel: "Abendlied (jeder Tag, letzter Absatz)", wichtig: "sehr", versuche: 3, laenge: [18, 22],
+    wie: "Dasselbe Motiv, halb so schnell (rund 56), Harfe oder gezupft, fallend, verklingt. Das letzte Stück vom Tag, es darf langsam verschwinden." },
+  { name: "aufbruch", art: "musik", titel: "Aufbruch (Tag 6 und 7, wenn Kunibert das Dorf verlässt)", wichtig: "mittel", versuche: 3, laenge: [11, 13],
+    wie: "Dasselbe Motiv, ruhig schreitend, rund 92, höchstens eine sehr leise Rahmentrommel. Entschlossen, aber kein Marsch." },
+  { name: "berg_kalt", art: "musik", titel: "Der Berg ist kalt (Tag 6 und 7, nach dem Sieg)", wichtig: "mittel", versuche: 3, laenge: [23, 27],
+    wie: "Dasselbe Motiv, weit und erleichtert, rund 76, Flöte über gezupften Saiten. Hell, ohne Fanfare, kein großes Ende." },
+];
+/** Klänge, die du nicht aufnimmst, und woher sie kommen. */
+export const KLANG_ANDERE = [
+  { name: "wind", quelle: "Claude erzeugt: node abenteuer/wind.mjs (kein Aufnehmen nötig)" },
+  { name: "hammer", quelle: "CC0 von Freesound, Kandidaten in claude/nachtrag-2026-12-01-musik-geraeusche-vorbereitung.md" },
+  { name: "knistern", quelle: "CC0 von Freesound, Kandidaten wie oben" },
+  { name: "bach", quelle: "CC0 von Freesound, Kandidaten wie oben" },
+  { name: "hahn", quelle: "CC0 von Freesound, Kandidaten wie oben" },
+];
+
+export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, `versuch-${n}.wav`);
+export const gewaehlteDatei = (name, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, "gewaehlt.txt");
+
+/**
+ * Macht aus einem Versuch die Datei fürs Gerät: Stille vorn und hinten weg (0,1 s Luft), 30 ms ein- und ausblenden,
+ * auf den Pegel der Art (KLANG_PEGEL) bringen, Spitze höchstens KLANG_MAX_SPITZE. Gibt { wav, sekunden } zurück,
+ * oder null, wenn nichts zu hören ist.
+ */
+export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE }) {
+  const rate = wav.readUInt32LE(24);
+  const n = Math.floor((wav.length - 44) / 2);
+  let spitze = 0;
+  for (let i = 0; i < n; i++) spitze = Math.max(spitze, Math.abs(wav.readInt16LE(44 + 2 * i)));
+  if (spitze < 0.02 * 32768) return null;
+  const schwelle = Math.max(0.01 * 32768, spitze * 0.04);
+  let a = 0; while (a < n && Math.abs(wav.readInt16LE(44 + 2 * a)) < schwelle) a++;
+  let b = n - 1; while (b > a && Math.abs(wav.readInt16LE(44 + 2 * b)) < schwelle) b--;
+  const luft = Math.round(rate * 0.1);
+  const von = Math.max(0, a - luft), bis = Math.min(n, b + 1 + luft), len = bis - von;
+  const aus = Buffer.from(wav.subarray(0, 44 + 2 * len));
+  aus.writeUInt32LE(36 + 2 * len, 4); aus.writeUInt32LE(2 * len, 40);
+  for (let i = 0; i < len; i++) aus.writeInt16LE(wav.readInt16LE(44 + 2 * (von + i)), 44 + 2 * i);
+  const { db, spitze: sp } = sprachPegel(aus);
+  const faktor = Math.min(10 ** ((pegelDb - db) / 20), maxSpitze / Math.max(sp, 1e-6));
+  const blende = Math.min(Math.round(rate * 0.03), Math.floor(len / 4));
+  for (let i = 0; i < len; i++) {
+    const h = Math.min(1, i / blende, (len - 1 - i) / blende);
+    aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(wav.readInt16LE(44 + 2 * (von + i)) * faktor * h))), 44 + 2 * i);
+  }
+  return { wav: aus, sekunden: len / rate };
+}
+
+/** Was in klang-eigen/ liegt: { name: { versuche: [1, 2, …], gewaehlt: n | null } }. */
+export function klangStand(aufgaben = KLANG_AUFGABEN, ordner = KLANG_EIGEN_ORDNER) {
+  const aus = {};
+  for (const { name } of aufgaben) {
+    const dir = join(ordner, name);
+    const versuche = existsSync(dir) ? readdirSync(dir).map((f) => /^versuch-([1-9])\.wav$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((x, y) => x - y) : [];
+    const w = existsSync(gewaehlteDatei(name, ordner)) ? Number(readFileSync(gewaehlteDatei(name, ordner), "utf8")) : null;
+    aus[name] = { versuche, gewaehlt: Number.isInteger(w) && versuche.includes(w) ? w : null };
+  }
+  return aus;
+}
+
 const EIGENE_NAMEN = new Set(["127.0.0.1", "localhost"]);
 
 /**
@@ -272,8 +361,9 @@ export function vonHier(kopf) {
  * Der Server der Aufnahme-Seite. Nur 127.0.0.1, und nur für Anfragen der Seite selbst (vonHier): Alles andere
  * bekommt 403. Rückgabe: der http-Server (noch nicht gestartet).
  */
-export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, wissen = {}, ordner = EIGEN_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
+export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, wissen = {}, ordner = EIGEN_ORDNER, klaenge = KLANG_AUFGABEN, klangEigen = KLANG_EIGEN_ORDNER, klangOrdner = KLANG_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
   mkdirSync(ordner, { recursive: true });
+  const aufgabe = (name) => klaenge.find((k) => k.name === name);
   const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
   return createServer((req, res) => {
     if (!vonHier(req.headers)) return antwort(res, 403, "text/plain", "nur von der Aufnahme-Seite auf diesem Rechner");
@@ -282,7 +372,40 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
     const eintrag = m ? liste[Number(m[1])] : undefined;
     if (req.method === "GET" && url.pathname === "/") return antwort(res, 200, "text/html; charset=utf-8", seite);
     if (req.method === "GET" && url.pathname === "/liste") {
-      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, wege, wissen, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
+      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, wege, wissen, klaenge: klaenge.map((k) => { const st = klangStand([k], klangEigen)[k.name]; return { ...k, versuche_da: st.versuche, gewaehlt: st.gewaehlt }; }), klaengeAndere: KLANG_ANDERE, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
+    }
+    const k = /^\/klang\/([a-z0-9_]+)\/(?:(waehle)\/)?([1-9])$/.exec(url.pathname);
+    if (k) {
+      const [, name, waehle, nr] = k;
+      if (!aufgabe(name)) return antwort(res, 404, "text/plain", "gibt es nicht");
+      const datei = versuchDatei(name, nr, klangEigen);
+      if (req.method === "GET" && !waehle) return existsSync(datei) ? antwort(res, 200, "audio/wav", readFileSync(datei)) : antwort(res, 404, "text/plain", "noch nicht aufgenommen");
+      if (req.method === "POST" && waehle) {
+        if (!existsSync(datei)) return antwort(res, 404, "text/plain", "noch nicht aufgenommen");
+        const a = aufgabe(name);
+        const fertig = klangAufbereiten(readFileSync(datei), { pegelDb: name === "abendlied" ? KLANG_PEGEL.abendlied : KLANG_PEGEL[a.art] });
+        if (!fertig) return antwort(res, 422, "text/plain", "in diesem Versuch ist nichts zu hören");
+        mkdirSync(klangOrdner, { recursive: true });
+        const ziel = join(klangOrdner, `${name}.wav`);
+        writeFileSync(`${ziel}.teil`, fertig.wav); renameSync(`${ziel}.teil`, ziel);
+        writeFileSync(gewaehlteDatei(name, klangEigen), String(nr));
+        return antwort(res, 200, "application/json", JSON.stringify({ ok: true, sekunden: Math.round(fertig.sekunden * 10) / 10 }));
+      }
+      if (req.method === "POST") {
+        const stuecke = [];
+        let groesse = 0;
+        req.on("data", (s) => { groesse += s.length; if (groesse <= MAX_BYTES) stuecke.push(s); });
+        req.on("end", () => {
+          if (groesse > MAX_BYTES) return antwort(res, 413, "text/plain", "zu groß");
+          const roh = Buffer.concat(stuecke);
+          if (!passtZumGeraet(roh)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
+          mkdirSync(join(klangEigen, name), { recursive: true });
+          writeFileSync(`${datei}.teil`, roh); renameSync(`${datei}.teil`, datei);
+          return antwort(res, 200, "application/json", JSON.stringify({ ok: true }));
+        });
+        return undefined;
+      }
+      return antwort(res, 405, "text/plain", "nicht erlaubt");
     }
     if (m && !eintrag) return antwort(res, 404, "text/plain", "gibt es nicht");
     if (req.method === "GET" && eintrag) {
