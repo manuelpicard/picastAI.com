@@ -9,7 +9,7 @@
 //   Wind:    hoch und zischend (Schwerpunkt über 1 kHz), gleichmäßiges Rauschen ohne Tonhöhe, kurz, ein Stoß:
 //            leise anschwellen, oben kurz halten, langsam abklingen. Kein Dröhnen, keine tiefen Töne.
 // Aufruf im Repo-Ordner:  node abenteuer/wind.mjs [--ziel abenteuer/klang/wind.wav]
-// Die Datei kommt nie ins Repo (abenteuer/klang/ steht in .gitignore). Anhören: node abenteuer/spielen.mjs --tag 6 --ton
+// Die Datei kommt nie ins Repo (abenteuer/klang/ steht in .gitignore). Anhören unter Windows: start abenteuer\klang\wind.wav (Tag 6 gibt es noch nicht als Folge)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
