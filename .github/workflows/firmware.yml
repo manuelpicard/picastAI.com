@@ -1,12 +1,13 @@
 name: Firmware
 
-# Baut die ESP32-S3-Firmware, wenn sich etwas im Ordner firmware/ ändert.
+# Baut die ESP32-S3-Firmware in beiden Betriebsarten (Live-Modus und Grundgerät), wenn sich etwas im Ordner
+# firmware/ ändert, und prüft die Abenteuer-Logik, wenn sich die Folgen oder ihr Format ändern (abenteuer/).
 on:
   push:
     branches: [main]
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["firmware/**", "abenteuer/**", ".github/workflows/firmware.yml"]
   pull_request:
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["firmware/**", "abenteuer/**", ".github/workflows/firmware.yml"]
 
 permissions:
   contents: read
@@ -25,6 +26,27 @@ jobs:
         run: >
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic
           test/test_logic.c main/kb_state.c main/kb_wav.c main/kb_url.c main/kb_settings_rules.c && /tmp/kb_logic
+      - name: Abenteuer-Folgen von der Karte, auch von einer beschädigten (Rechner-Test)
+        run: >
+          node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte &&
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_abt
+          firmware/esp32-s3/test/test_abenteuer.c firmware/esp32-s3/main/kb_abenteuer.c &&
+          /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+      - name: Speicherkarte, Ton und Stand, ein Tag ohne Tasten (Rechner-Test)
+        run: >
+          node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 &&
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen
+          -I firmware/esp32-s3/main -o /tmp/kb_kartentest
+          firmware/esp32-s3/test/test_karte.c firmware/esp32-s3/main/kb_karte.c firmware/esp32-s3/main/kb_abenteuer.c &&
+          /tmp/kb_kartentest /tmp/kb_karte2
+      - name: Tasten-Platine, Tasten, Licht, Lautstärke und ganze Tage mit Tasten (Rechner-Test, Teil 4)
+        run: >
+          node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte3 &&
+          node firmware/esp32-s3/test/takt-karte.mjs /tmp/kb_takt &&
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I firmware/esp32-s3/main -o /tmp/kb_bed
+          firmware/esp32-s3/test/test_bedienung.c firmware/esp32-s3/main/kb_bedienung.c firmware/esp32-s3/main/kb_seesaw.c
+          firmware/esp32-s3/main/kb_karte.c firmware/esp32-s3/main/kb_abenteuer.c &&
+          /tmp/kb_bed /tmp/kb_karte3 /tmp/kb_takt
 
   build:
     runs-on: ubuntu-latest
@@ -37,3 +59,57 @@ jobs:
           esp_idf_version: v5.5
           target: esp32s3
           path: firmware/esp32-s3
+
+  # Das Grundgerät (Richtung C, Stufe 1): dieselbe Firmware mit dem Schalter KB_STUFE_1.
+  build-stufe1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Firmware für das Grundgerät bauen (ESP-IDF, ohne WLAN und ohne Mikrofon)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32s3
+          path: firmware/esp32-s3
+          command: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" build
+      - name: Das Grundgerät ist ohne Entwürfe gebaut
+        working-directory: firmware/esp32-s3
+        run: |
+          grep -qx 'CONFIG_KB_STUFE_1=y' sdkconfig || { echo "In sdkconfig fehlt CONFIG_KB_STUFE_1=y: Das ist nicht die Firmware des Grundgeräts."; exit 1; }
+          if grep -qx 'CONFIG_KB_S1_ENTWUERFE=y' sdkconfig || ! grep -qx '# CONFIG_KB_S1_ENTWUERFE is not set' sdkconfig; then
+            echo "Die Firmware des Grundgeräts würde auch Entwürfe spielen (sdkconfig). So darf sie nie auf ein Gerät für Kinder."
+            exit 1
+          fi
+          echo "In Ordnung: Grundgerät, Entwürfe aus."
+      - name: Im Grundgerät steckt kein Code für Funk, Netz, Server oder Aufnahme
+        working-directory: firmware/esp32-s3
+        run: |
+          readelf -sW build/kunibert-firmware.elf | awk '$4 == "FUNC" { print $8 }' | sort -u > /tmp/funktionen.txt
+          # Erst sicherstellen, dass das die Firmware des Grundgeräts ist.
+          for name in kb_bed_spiele_tag kb_abt_naechstes kb_seesaw_lies_tasten esp_vfs_fat_sdspi_mount i2s_channel_write i2c_master_transmit; do
+            grep -qx "$name" /tmp/funktionen.txt || { echo "In der Firmware fehlt: $name"; exit 1; }
+          done
+          # Dann: keine Funktion für WLAN, Bluetooth, Funk von Gerät zu Gerät, Netz, Server, Fernaktualisierung,
+          # Verschlüsselung der Verbindung oder Aufnahme (auch nicht über PDM oder über den Analogeingang).
+          verboten='^(esp_wifi_|esp_bt_|esp_ble_|esp_bluedroid_|esp_netif_|esp_eth_|esp_http_client_|esp_tls_|mbedtls_ssl_|lwip_|wpa_|i2s_channel_read$|kb_wifi_|kb_api_|kb_audio_|kb_console_|kb_settings_|esp_now_|esp_smartconfig_|esp_mesh_|esp_vhci_|btdm_|ble_gap_|ble_hs_|ble_gatt|nimble_|esp_https_ota|httpd_|tcpip_|i2s_channel_init_pdm_rx_mode$|adc_continuous_|adc_oneshot_)'
+          if grep -E "$verboten" /tmp/funktionen.txt; then
+            echo "Die Firmware des Grundgeräts enthält Code für Funk, Netz, Server oder Aufnahme (siehe oben)."
+            exit 1
+          fi
+          echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz, Server oder Aufnahme. Größe der Firmware: $(stat -c %s build/kunibert-firmware.bin) Byte."
+      # Die Sperre in main/CMakeLists.txt nachstellen, ohne etwas zu übersetzen: (a) Probehören im eigenen Ordner
+      # klappt und erlaubt Entwürfe; (b) derselbe Ordner ohne sdkconfig.probehoeren im Aufruf muss abbrechen.
+      # Die Aktion setzt den Befehl in einfache Anführungszeichen (bash -c): Darin steht darum keins.
+      - name: Die Sperre gegen Entwürfe greift (Probehören, dann ohne sdkconfig.probehoeren im selben Ordner)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32s3
+          path: firmware/esp32-s3
+          command: >-
+            idf.py -B build-probehoeren -D SDKCONFIG=build-probehoeren/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1;sdkconfig.probehoeren" reconfigure &&
+            { grep -qx "CONFIG_KB_S1_ENTWUERFE=y" build-probehoeren/sdkconfig || { echo "Fehler: Beim Probehören fehlt CONFIG_KB_S1_ENTWUERFE=y in build-probehoeren/sdkconfig."; exit 1; }; } &&
+            { if idf.py -B build-probehoeren -D SDKCONFIG=build-probehoeren/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" reconfigure > /tmp/sperre.txt 2>&1; then cat /tmp/sperre.txt; echo "Fehler: Die Sperre hat nicht gegriffen. Ohne sdkconfig.probehoeren im Aufruf ließ sich eine sdkconfig mit Entwürfen verwenden."; exit 1; fi; } &&
+            { grep -q "KB-SPERRE-ENTWURF" /tmp/sperre.txt || { cat /tmp/sperre.txt; echo "Fehler: Der Aufruf ist gescheitert, aber nicht an der Sperre (Marke KB-SPERRE-ENTWURF fehlt)."; exit 1; }; } &&
+            echo "In Ordnung: Probehören erlaubt Entwürfe, und ohne sdkconfig.probehoeren bricht das Bauen an der Sperre ab."

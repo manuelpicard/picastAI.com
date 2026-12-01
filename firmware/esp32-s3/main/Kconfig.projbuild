@@ -1,5 +1,134 @@
 menu "Ritter Kunibert"
 
+    config KB_STUFE_1
+        bool "Grundgerät (Stufe 1): Abenteuer von der Speicherkarte, ohne WLAN, ohne Mikrofon"
+        default n
+        help
+            An: Die Firmware spielt fertige Abenteuer-Folgen von einer microSD-Karte
+            (Ordner KUNIBERT, gebaut von abenteuer/karte.mjs). WLAN, Server und Mikrofon
+            werden dann gar nicht übersetzt (main/CMakeLists.txt); alle anderen Einträge
+            dieses Menüs außer "Grundgerät (Stufe 1)" gelten nicht.
+            Aus: der Live-Modus (Stufe 2, ruht), unverändert.
+            Aufruf mit den Vorgaben für den AtomS3 Lite: README.md, Abschnitt "Stufe 1".
+
+    menu "Grundgerät (Stufe 1)"
+        depends on KB_STUFE_1
+
+        config KB_S1_ENTWUERFE
+            bool "Auch Entwürfe spielen (nur für Tests durch Erwachsene, nie für Kinder)"
+            default n
+            help
+                Aus: Das Gerät spielt nur Folgen, die der Betreiber freigegeben hat.
+                Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still.
+                An: nur für ein Gerät, mit dem Erwachsene Entwürfe probehören.
+                Eine solche Firmware gehört nie auf ein Gerät für Kinder.
+                Nur zusammen mit sdkconfig.probehoeren im Aufruf und in einem eigenen
+                Build-Ordner (README.md, Abschnitt "Stufe 1"). Sonst bricht das Bauen ab.
+
+        config KB_S1_LAUT_START
+            int "Lautstärke nach dem Einschalten (0 = stumm bis 10 = unverändert, je Stufe 3 dB)"
+            default 5
+            range 0 10
+            help
+                Das Gerät merkt sich die Lautstärke nicht: Nach jedem Einschalten gilt
+                dieser Wert. Vorläufig, bis am Gerät gemessen ist.
+
+        config KB_S1_LAUT_MAX
+            int "Lauteste erlaubte Stufe (0 bis 10)"
+            default 8
+            range 0 10
+            help
+                Lauter wird das Gerät nie. Vorläufig: Der Wert wird am Gerät gemessen
+                und festgelegt (Grenzwerte für Spielzeug: Arbeitsliste, N1129-1150-f).
+
+        config KB_S1_LAUT_MIN
+            int "Leiseste Stufe über die Tasten (0 bis 10)"
+            default 1
+            range 0 10
+            help
+                Leiser geht es mit Erzähltaste und Schwert nicht. Vorgabe 1: Ein Gerät,
+                das stumm ist, wirkt kaputt, und ein Tag mit Lautstärke 0 zählt nicht.
+
+        config KB_S1_WARTE_S
+            int "Wartezeit an einer Wahl in Sekunden"
+            default 10
+            range 3 120
+            help
+                So lange wartet das Gerät nach der Frage auf eine Taste. Dann fragt der
+                Erzähler noch einmal (KB_S1_NACHFRAGE_S). Jeder Druck gibt diese Zeit neu.
+                Vorher 15 s; gekürzt auf die Rückmeldung des Betreibers (30.11.2026: das
+                Warten fürs Abwarten dauert zu lang). Vorläufig, am Gerät mit Erwachsenen
+                zu prüfen.
+
+        config KB_S1_NACHFRAGE_S
+            int "Wartezeit nach der Nachfrage in Sekunden"
+            default 6
+            range 2 120
+            help
+                Drückt auch nach der Nachfrage niemand, wartet Kunibert nach dieser Zeit ab
+                (Abwarten ist die vierte Wahl). Kürzer als KB_S1_WARTE_S, weil das Kind die
+                Frage schon kennt und wer abwarten will, nicht lange in der Stille sitzen
+                soll. Hat nach der Nachfrage jemand gedrückt, gilt wieder KB_S1_WARTE_S.
+                Bis zum Abwarten sind es so rund 10 + 2 + 6 = 18 s statt rund 32 s.
+                Vorläufig, am Gerät mit Erwachsenen zu prüfen.
+
+        config KB_S1_LANG_MS
+            int "Erzähltaste: ab wie vielen Millisekunden ein Druck lang ist"
+            default 1000
+            range 400 3000
+            help
+                Kurz: „Noch einmal“. Lang: „Was Kunibert dabeihat“. Vorläufig.
+
+        config KB_S1_PIN_SD_SCK
+            int "Speicherkarte: Takt (SCK)"
+            default 7
+            help
+                Die Vorgaben sind die Anschlüsse der M5Stack Atomic SPK Base am AtomS3 Lite
+                (docs/recherche/stueckliste-stufe-1.md).
+
+        config KB_S1_PIN_SD_MISO
+            int "Speicherkarte: Daten von der Karte (MISO)"
+            default 8
+
+        config KB_S1_PIN_SD_MOSI
+            int "Speicherkarte: Daten zur Karte (MOSI)"
+            default 6
+
+        config KB_S1_PIN_SD_CS
+            int "Speicherkarte: Auswahlleitung (CS; -1 = keine, wie bei der Atomic SPK Base)"
+            default -1
+            range -1 48
+
+        config KB_S1_PIN_I2S_BCLK
+            int "Verstärker: Takt (BCLK)"
+            default 5
+
+        config KB_S1_PIN_I2S_WS
+            int "Verstärker: Wortwahl (LRCK)"
+            default 39
+
+        config KB_S1_PIN_I2S_DOUT
+            int "Verstärker: Daten"
+            default 38
+
+        config KB_S1_PIN_TASTE
+            int "Eingebaute Taste (gegen Masse; 41 beim AtomS3 Lite). Zählt wie die Erzähltaste"
+            default 41
+
+        config KB_S1_PIN_I2C_SDA
+            int "Tasten-Platine 5296: Datenleitung (SDA)"
+            default 2
+            help
+                Seitlicher Anschluss des AtomS3 Lite: gelb G2, weiß G1 (M5Stack).
+                Findet die Firmware die Platine nicht, versucht sie es mit vertauschten
+                Leitungen und schreibt das ins Log.
+
+        config KB_S1_PIN_I2C_SCL
+            int "Tasten-Platine 5296: Taktleitung (SCL)"
+            default 1
+
+    endmenu
+
     config KB_WIFI_SSID
         string "WLAN-Name (SSID)"
         default ""

@@ -1,0 +1,4 @@
+# NUR FÜR ERWACHSENE: Mit dieser Datei spielt das Grundgerät auch Entwürfe von Folgen, die der Betreiber
+# noch nicht freigegeben hat. Ein Gerät mit dieser Firmware gehört nie in Kinderhand.
+# Sie kommt zu sdkconfig.defaults und sdkconfig.stufe1 dazu. Aufruf: README.md, Abschnitt „Stufe 1“.
+CONFIG_KB_S1_ENTWUERFE=y

@@ -98,10 +98,11 @@ eq "env_set: der neue Wert gilt"                  "$(env_get "$f" PICASTAI_STT_M
 yes "env_set: Kommentarzeile bleibt"              grep -q '^# PICASTAI_TTS_PROVIDER=google' "$f"
 printf '  HOST = 0.0.0.0\nKEIN NAME = x\n' >> "$f"
 cp "$f" "$tmp/vor-normalize.env"
-yes "env_normalize: ändert Zeilen mit Leerzeichen" env_normalize "$f"
+yes "env_normalize: ändert Zeilen mit Leerzeichen" quiet env_normalize "$f"
 yes "env_normalize: als NAME=wert"                grep -qx 'HOST=0.0.0.0' "$f"
-yes "env_normalize: Zeile ohne gültigen Namen bleibt" grep -qx 'KEIN NAME = x' "$f"
-yes "env_normalize: U+3000-Zeile bleibt"          grep -qF $'KUNIBERT_PROBE_U3000\xe3\x80\x80= wert' "$f"
+# Zeilen mit „=“ ohne gültigen Namen ignoriert systemd und schreibt sie ganz ins Journal (Punkt N1127-2323-e).
+yes "env_normalize: Zeile ohne gültigen Namen wird Kommentar" grep -qx '# Ungültig, von systemd ignoriert: KEIN NAME = x' "$f"
+yes "env_normalize: U+3000-Zeile wird Kommentar"  grep -qxF $'# Ungültig, von systemd ignoriert: KUNIBERT_PROBE_U3000\xe3\x80\x80= wert' "$f"
 eq "env_normalize: Zeilenzahl gleich"             "$(wc -l < "$f")" "$(wc -l < "$tmp/vor-normalize.env")"
 eq "env_normalize: Rechte bleiben 600"            "$(stat -c %a "$f")" 600
 no "env_normalize: zweiter Lauf ändert nichts"    env_normalize "$f"
@@ -133,10 +134,78 @@ no  "env_set_if_empty: ein Anführungszeichen bleibt" env_set_if_empty "$f" K ne
 eq "env_set_if_empty: neuer Wert für E"    "$(env_get "$f" E)" neu-e
 eq "env_set_if_empty: eine Zeile für D, E und F" "$(grep -cE '^(D|E|F)[[:blank:]]*=' "$f")" 3
 eq "env_set_if_empty: H unverändert"       "$(env_get "$f" H)" '"x"'
+sed -i '/^K=/d' "$f"   # K=" hat ein offenes Anführungszeichen: env_normalize bräche ab (Test weiter unten)
 yes "env_normalize: mit CRLF"              env_normalize "$f"
 yes "env_normalize: CR am Ende bleibt"     grep -qx $'B=zwei \t\r' "$f"
 yes "env_normalize: = im Wert bleibt"      grep -qx $'C=ab = cd==\r' "$f"
 yes "env_normalize: Kommentare bleiben"    grep -qx $'  # I=kommentar\r' "$f"
+
+# Zeilen, die systemd anders läse (Punkt N1127-2323-e): Eine Zeile mit „=“, aber ohne gültigen Namen ignoriert
+# systemd und schreibt sie bei jedem Start ganz ins Journal, auch ein Token. Ein CR mitten in einer Zeile beendet
+# für systemd die Zeile. Die Meldung nennt nur Zeilennummern (der neuen Datei), nie Inhalte.
+nbsp=$'\xc2\xa0'
+{ printf 'export PICASTAI_DEVICE_TOKEN=geheim-export\n'; printf 'ANTHROPIC_API_KEY%s= geheim-nbsp\r\n' "$nbsp"
+  printf 'A = 1\n\t; J=kommentar=x\nnur text\n1X=geheim-ziffer\\\\\nB=2\rexport C=geheim-cr\r\nD="ok"\n=geheim-ohne-name\n'; } > "$f"
+chmod 600 "$f"
+ausgabe=$(env_normalize "$f" 2>&1); rc=$?
+eq  "ungültige Zeilen: env_normalize ändert die Datei"   "$rc" 0
+yes "ungültige Zeilen: export als Kommentar"   grep -qx '# Ungültig, von systemd ignoriert: export PICASTAI_DEVICE_TOKEN=geheim-export' "$f"
+yes "ungültige Zeilen: geschütztes Leerzeichen vor = als Kommentar, CR bleibt" \
+  grep -qxF "# Ungültig, von systemd ignoriert: ANTHROPIC_API_KEY${nbsp}= geheim-nbsp"$'\r' "$f"
+yes "ungültige Zeilen: Ziffer am Anfang, Kommentar ohne \\ am Ende" grep -qx '# Ungültig, von systemd ignoriert: 1X=geheim-ziffer' "$f"
+yes "ungültige Zeilen: leerer Name als Kommentar" grep -qx '# Ungültig, von systemd ignoriert: =geheim-ohne-name' "$f"
+yes "ungültige Zeilen: CR mitten in der Zeile trennt (wie systemd)" grep -qx $'B=2\r' "$f"
+yes "ungültige Zeilen: zweiter Teil als eigene Zeile, als Kommentar" grep -qx $'# Ungültig, von systemd ignoriert: export C=geheim-cr\r' "$f"
+yes "ungültige Zeilen: gültige Zeile als NAME=wert" grep -qx 'A=1' "$f"
+yes "ungültige Zeilen: ;-Kommentar mit = bleibt" grep -qx $'\t; J=kommentar=x' "$f"
+yes "ungültige Zeilen: Zeile ohne = bleibt"    grep -qx 'nur text' "$f"
+# Die Meldung nennt die Anzahl (Nummern stimmten nach env_set in write_env nicht mehr). Das CR in Zeile 7 macht
+# aus einer Zeile zwei.
+yes "ungültige Zeilen: Meldung nennt die Anzahl" grep -qF 'Achtung: 5 Zeilen in' <<<"$ausgabe"
+eq  "ungültige Zeilen: dort stehen die Kommentare" "$(grep -n '^# Ungültig' "$f" | cut -d: -f1 | paste -sd,)" "1,2,6,8,10"
+yes "ungültige Zeilen: Meldung sagt, dass es schon im Journal stehen kann" grep -qF 'steht sie im Journal' <<<"$ausgabe"
+# Der Pfad der Testdatei liegt in einem Zufallsordner (mktemp) und kann zufällig „1X“ oder „3000“ enthalten: weg damit.
+no  "ungültige Zeilen: kein Inhalt in der Meldung" grep -qE 'geheim|PICASTAI_DEVICE_TOKEN|ANTHROPIC|1X|export C' <<<"${ausgabe//"$tmp"/TMP}"
+eq  "ungültige Zeilen: env_get liest das Token nicht (wie systemd)" "$(env_get "$f" PICASTAI_DEVICE_TOKEN)" ""
+eq  "ungültige Zeilen: kein CR mehr mitten in einer Zeile" "$(grep -c $'\r.' "$f")" 0
+ausgabe=$(env_normalize "$f" 2>&1); rc=$?
+eq  "ungültige Zeilen: zweiter Lauf ändert nichts" "$rc" 1
+eq  "ungültige Zeilen: zweiter Lauf meldet nichts" "$ausgabe" ""
+
+# Geht eine Zeile mit „=“ für systemd in der nächsten weiter (Anführungszeichen vor dem Zeilenende nicht
+# geschlossen, \ am Ende), bricht das Skript ab, auch ohne gültigen Namen und mit Windows-Zeilenende: Sonst gälten
+# die mitgelesenen Zeilen danach für sich (Prüfung von PR #154, Befund 1). Die Datei bleibt Byte für Byte; die
+# Meldung nennt Zeile und gültigen Namen. Fälle: Zeile|Zeilenende|Name in der Meldung (leer: keiner).
+for fall in 'PORT="3000|lf|PORT' "ANTHROPIC_API_KEY='geheim-offen|lf|ANTHROPIC_API_KEY" \
+    'PICASTAI_STT_PROMPT=geheim-ritter\|lf|PICASTAI_STT_PROMPT' '  PICASTAI_ADMIN_TOKEN = "geheim\"|lf|PICASTAI_ADMIN_TOKEN' \
+    'PORT="3000|crlf|PORT' 'PICASTAI_ADMIN_TOKEN="geheim\|crlf|PICASTAI_ADMIN_TOKEN' \
+    'export GEHEIM_X=1\|lf|' 'export GEHEIM_Z="geheim-offen|crlf|' '1X=geheim\|lf|' '=x="geheim|lf|'; do
+  IFS='|' read -r zeile ende name <<<"$fall"
+  cp "$here/kunibert.env.example" "$f"; chmod 600 "$f"
+  if [[ $ende == crlf ]]; then printf '%s\r\n' "$zeile" >> "$f"; else printf '%s\n' "$zeile" >> "$f"; fi
+  printf 'KUNIBERT_ELTERN_SCHLUESSEL=anderer-schluessel\n' >> "$f"
+  nr=$(( $(wc -l < "$f") - 1 )); cp "$f" "$tmp/vor-offen.env"
+  meldung=$( (env_normalize "$f"; echo weiter) 2>&1 )
+  yes "offen ($zeile, $ende): Datei unverändert"   cmp -s "$f" "$tmp/vor-offen.env"
+  no  "offen ($zeile, $ende): bricht ab"           grep -qx weiter <<<"$meldung"
+  yes "offen ($zeile, $ende): nennt die Zeile" grep -qF "Zeile $nr${name:+ ($name)}: Ein Anführungszeichen" <<<"$meldung"
+  no  "offen ($zeile, $ende): kein Wert und kein ungültiger Name in der Meldung" grep -qE 'geheim|GEHEIM|3000|1X|schluessel' <<<"${meldung//"$tmp"/TMP}"
+  eq  "offen ($zeile, $ende): keine Zwischendatei bleibt" "$(compgen -G "$f.??????" || true)" ""
+  # Ohne gültigen Namen schreibt systemd die Zeile mit den mitgelesenen Zeilen ins Journal: Hinweis aufs Tauschen.
+  if [[ -z "$name" ]]; then
+    yes "offen ($zeile, $ende): Hinweis aufs Journal" grep -qF 'mitgelesenen Zeilen bei jedem Start ins Journal' <<<"$meldung"
+  else
+    no  "offen ($zeile, $ende): kein Hinweis aufs Journal" grep -qF 'mitgelesenen Zeilen bei jedem Start ins Journal' <<<"$meldung"
+  fi
+done
+# Diese Zeilen enden für systemd am Zeilenende. Ein \ vor einem Windows-Zeilenende verschluckt nur das CR.
+for fall in 'A="geschlossen"|lf' "A='a b'|lf" 'A=a\\|lf' 'A="a\\"|lf' 'A=a"b|lf' 'A="a"b"|lf' 'A=""|lf' \
+    'A=C:\pfad\|crlf' 'export B=C:\|crlf' '=x|lf' '="x|lf' '# kommentar "|lf' '; kommentar \|lf' 'nur "text|lf'; do
+  IFS='|' read -r zeile ende <<<"$fall"
+  if [[ $ende == crlf ]]; then printf '%s\r\nB=2\r\n' "$zeile" > "$f"; else printf '%s\nB=2\n' "$zeile" > "$f"; fi
+  meldung=$( (env_normalize "$f"; echo weiter) 2>&1 )
+  yes "geschlossen ($zeile, $ende): bricht nicht ab" grep -qx weiter <<<"$meldung"
+done
 
 # write_env mit Werten in der Schreibweise NAME = wert (mit umgelenkter Datei und Attrappen): Tokens und
 # Schlüssel bleiben, kein zweites Token wird angehängt, keines steht in der Ausgabe.
@@ -190,6 +259,48 @@ vorher=$fails
   [[ $fails -eq $vorher ]]
 ) || fails=$((fails + 1))
 
+# write_env mit einem CR mitten in der Token-Zeile und einer export-Zeile (Punkt N1127-2323-e): systemd liest
+# „PICASTAI_NOTIZ=1“ und das alte Token als zwei Zeilen. Das Skript auch: kein neues Token, die export-Zeile wird
+# ein Kommentar. Weder Token noch Schlüssel stehen in der Ausgabe.
+vorher=$fails
+(
+  ENV_FILE="$tmp/env-cr/kunibert.env"; mkdir -p "$tmp/env-cr"
+  APP_DIR="$here/.."; HOSTNAME_ARG=kunibert.picastai.com
+  install() { cp "${@: -2:1}" "${@: -1}"; chmod 600 "${@: -1}"; }
+  chown() { :; }
+  openssl() { printf 'neutoken%.0s' {1..8}; }
+  awk '/^PICASTAI_DEVICE_TOKEN=/ { printf "PICASTAI_NOTIZ=1\rPICASTAI_DEVICE_TOKEN=\"alt-geraete-token\"\n"; next } { print }' \
+    "$here/kunibert.env.example" > "$ENV_FILE"; chmod 600 "$ENV_FILE"
+  printf 'export KUNIBERT_ELTERN_SCHLUESSEL=alt-export-schluessel\n' >> "$ENV_FILE"
+  ausgabe=$(write_env 2>&1)
+  eq  "write_env (CR in der Zeile): genau eine Zeile für das Geräte-Token" "$(grep -cE '^[[:space:]]*PICASTAI_DEVICE_TOKEN[[:blank:]]*=' "$ENV_FILE")" 1
+  yes "write_env (CR in der Zeile): altes Token bleibt, in eigener Zeile" grep -qx 'PICASTAI_DEVICE_TOKEN="alt-geraete-token"' "$ENV_FILE"
+  yes "write_env (CR in der Zeile): Notiz in eigener Zeile" grep -qx 'PICASTAI_NOTIZ=1' "$ENV_FILE"
+  eq  "write_env (CR in der Zeile): kein CR mehr"           "$(grep -c $'\r' "$ENV_FILE")" 0
+  no  "write_env (CR in der Zeile): kein neues Geräte-Token" grep -qF 'Geräte-Token erzeugt' <<<"$ausgabe"
+  yes "write_env (export): Zeile als Kommentar" \
+    grep -qx '# Ungültig, von systemd ignoriert: export KUNIBERT_ELTERN_SCHLUESSEL=alt-export-schluessel' "$ENV_FILE"
+  yes "write_env (export): warnt"                           grep -qF 'ohne gültigen Namen davor' <<<"$ausgabe"
+  no  "write_env: weder Token noch Schlüssel in der Ausgabe" grep -qE 'alt-geraete-token|alt-export-schluessel|neutoken' <<<"$ausgabe"
+  [[ $fails -eq $vorher ]]
+) || fails=$((fails + 1))
+
+# Zusammenfassung: Ein Schlüssel "" oder '' ist leer wie beim Server (env_empty), nicht „gesetzt“.
+vorher=$fails
+(
+  ENV_FILE="$tmp/env-summary/kunibert.env"; mkdir -p "$tmp/env-summary"
+  HOSTNAME_ARG=kunibert.picastai.com; SKIP_CADDY=1; SKIP_POCKET=1
+  for wert in '' '""' "''" '" "' $'\t'; do
+    printf 'ANTHROPIC_API_KEY=%s\nPICASTAI_TTS_PROVIDER=pocket\n' "$wert" > "$ENV_FILE"
+    yes "Zusammenfassung: Schlüssel $(printf '%q' "$wert") ist leer" grep -qF 'Schlüssel eintragen' <<<"$(summary 2>&1)"
+  done
+  printf 'ANTHROPIC_API_KEY="sk-geheim"\nPICASTAI_TTS_PROVIDER=pocket\n' > "$ENV_FILE"
+  ausgabe=$(summary 2>&1)
+  yes "Zusammenfassung: gesetzter Schlüssel"           grep -qF 'ANTHROPIC_API_KEY ist gesetzt' <<<"$ausgabe"
+  no  "Zusammenfassung: Schlüssel nicht in der Ausgabe" grep -qF 'sk-geheim' <<<"$ausgabe"
+  [[ $fails -eq $vorher ]]
+) || fails=$((fails + 1))
+
 # Schreibfehler (Platte voll, keine Zwischendatei): Das Skript bricht ab, und die env-Datei bleibt Byte für
 # Byte, wie sie war, auch wenn die Funktion in einem if läuft (dort greift set -e nicht; Prüfung von
 # PR #132, Befund 1). „attrappe“: awk gibt eine halbe Zeile aus und scheitert, auch beim Lesen (dann darf
@@ -220,7 +331,7 @@ for art in attrappe voll mktemp; do
     yes "Schreibfehler ($art, $name): Datei unverändert" cmp -s "$f" "$tmp/vor-fehler.env"
     no  "Schreibfehler ($art, $name): bricht ab"         grep -qx weiter <<<"$meldung"
     yes "Schreibfehler ($art, $name): sagt es"           grep -qF '(sie ist unverändert)' <<<"$meldung"
-    no  "Schreibfehler ($art, $name): kein Wert in der Meldung" grep -qE 'geheim|neu-geheim' <<<"$meldung"
+    no  "Schreibfehler ($art, $name): kein Wert in der Meldung" grep -qE 'geheim|neu-geheim' <<<"${meldung//"$tmp"/TMP}"
     eq  "Schreibfehler ($art, $name): keine Zwischendatei bleibt" "$(compgen -G "$f.??????" || true)" ""
     cp "$tmp/vor-fehler.env" "$f"
   done
@@ -235,12 +346,12 @@ awk_probe() {
   local k
   for k in A B C D E F G H I K; do printf '%s|' "$(env_get "$d/e.env" "$k")"; done
   printf '\n'
-  env_normalize "$d/e.env" || true
+  env_normalize "$d/e.env" > /dev/null || true
   env_set "$d/e.env" B 4
   cat "$d/e.env"
 }
 awk_erwartet=$(printf '%s\n' '1|3|ab = cd==||""|||||ä ö ü ß|' 'A=1' 'B=4' 'C=ab = cd==' $'D=\r' 'E=""' '  # F=x' \
-  $'\t; G=x' $'H\xe3\x80\x80= u' $'\vI=x' 'K=ä ö ü ß')
+  $'\t; G=x' $'# Ungültig, von systemd ignoriert: H\xe3\x80\x80= u' $'# Ungültig, von systemd ignoriert: \vI=x' 'K=ä ö ü ß')
 utf8_c=C
 if locale -a 2>/dev/null | grep -qiE '^c\.utf-?8$'; then utf8_c=C.UTF-8; fi
 eq "awk-Vergleich: $(readlink -f "$(command -v awk)") ($utf8_c)" "$(LC_ALL=$utf8_c awk_probe)" "$awk_erwartet"
@@ -454,6 +565,123 @@ vorher=$fails
   [[ $fails -eq $vorher ]]
 ) || fails=$((fails + 1))
 
+# Rückfall-Stimme Piper (Punkt N1126-1600-a): ohne Schalter keine Stimme im Sprachserver (Risiko L1,
+# docs/recherche/lizenzen-sprachbausteine.md). Optionen ohne main: Als root würde main wirklich einrichten.
+optionen() { (parse_args "$@"; resolve_tts_options; printf '%s|%s' "$TTS_MODEL" "$TTS_VOICE"); }
+tts_paar() { (TTS_MODEL=$1; TTS_VOICE=$2; resolve_tts_options); }
+eq  "Rückfall: Standard ohne Stimme im Sprachserver" "$TTS_MODEL|$TTS_VOICE" "|"
+eq  "Rückfall: Piper-Modell wie bisher"        "$PIPER_MODEL|$PIPER_VOICE" "speaches-ai/piper-de_DE-thorsten-medium|thorsten"
+eq  "Optionen: ohne Schalter keine Stimme"     "$(optionen --hostname kunibert.picastai.com)" "|"
+eq  "Optionen: --piper-fallback lädt Piper"    "$(optionen --hostname kunibert.picastai.com --piper-fallback)" "$PIPER_MODEL|$PIPER_VOICE"
+eq  "Optionen: eigenes Modell"                 "$(optionen --tts-model hexgrad/Kokoro-82M --tts-voice af_heart)" "hexgrad/Kokoro-82M|af_heart"
+no  "Optionen: Piper und eigenes Modell bricht ab" quiet optionen --piper-fallback --tts-model m --tts-voice v
+no  "Optionen: Piper und eigene Stimme bricht ab" quiet optionen --tts-voice v --piper-fallback
+yes "Optionen: Meldung zu Piper mit eigenem Modell" grep -qF -- '--piper-fallback nicht zusammen mit --tts-model' <<<"$(optionen --piper-fallback --tts-model m 2>&1)"
+eq  "Optionen: Schalter allein ändert vor dem Prüfen nichts" "$( (parse_args --piper-fallback; printf '%s|%s|%s' "$PIPER_FALLBACK" "$TTS_MODEL" "$TTS_VOICE") )" "1||"
+eq  "Optionen: andere Optionen ändern nichts"  "$(optionen --skip-pocket --skip-caddy --stt-model x)" "|"
+yes "Optionen: Paar leer passt"                quiet tts_paar "" ""
+yes "Optionen: Piper-Paar passt"               quiet tts_paar "$PIPER_MODEL" "$PIPER_VOICE"
+no  "Optionen: Modell ohne Stimme bricht ab"   quiet tts_paar m ""
+no  "Optionen: Stimme ohne Modell bricht ab"   quiet tts_paar "" v
+yes "Optionen: Meldung zum fehlenden Namen"    grep -qF -- '--tts-voice fehlt (zu --tts-model m)' <<<"$(tts_paar m "" 2>&1)"
+yes "Optionen: Meldung zum fehlenden Modell"   grep -qF -- '--tts-model fehlt (zu --tts-voice v)' <<<"$(tts_paar "" v 2>&1)"
+yes "Hilfe nennt --piper-fallback"             grep -qF -- '--piper-fallback' <<<"$(usage)"
+yes "Hilfe nennt die Lizenzlage"               grep -qF 'docs/recherche/lizenzen-sprachbausteine.md' <<<"$(usage)"
+yes "Recherche zur Lizenz liegt im Repo"       test -f "$here/../docs/recherche/lizenzen-sprachbausteine.md"
+main_args=$(grep -n -m1 'parse_args "\$@"' <<<"$main_body" | cut -d: -f1)
+main_check=$(grep -n -m1 '^  resolve_tts_options$' <<<"$main_body" | cut -d: -f1)
+main_root=$(grep -n -m1 'EUID' <<<"$main_body" | cut -d: -f1)
+yes "main: erst Optionen, dann Prüfung"        vor "$main_args" "$main_check"
+yes "main: Stimme geprüft, bevor etwas passiert" vor "$main_check" "$main_root"
+main_pocket=$(grep -n -m1 'setup_pocket; fi' <<<"$main_body" | cut -d: -f1)
+main_clear=$(grep -n -m1 '^  clear_speaches_voice' <<<"$main_body" | cut -d: -f1)
+main_start=$(grep -n -m1 '^  start_service' <<<"$main_body" | cut -d: -f1)
+yes "main: Austragen erst nach Pocket TTS"     vor "$main_pocket" "$main_clear"
+yes "main: Austragen vor dem Start des Dienstes" vor "$main_clear" "$main_start"
+yes "Warnung: Piper nennt das Risiko"          grep -qF 'Risiko L1' <<<"$(piper_warning "$PIPER_MODEL")"
+yes "Warnung: Piper nennt die Recherche"       grep -qF 'docs/recherche/lizenzen-sprachbausteine.md' <<<"$(piper_warning "$PIPER_MODEL")"
+yes "Warnung: nicht für ein verkauftes Gerät"  grep -qF 'Nicht für ein verkauftes Gerät' <<<"$(piper_warning "$PIPER_MODEL")"
+yes "Warnung: auch Tests sind offen"           grep -qF 'Auch für Tests mit Erwachsenen' <<<"$(piper_warning "$PIPER_MODEL")"
+yes "Warnung: auch andere Piper-Stimmen"       grep -qF 'Risiko L1' <<<"$(piper_warning speaches-ai/piper-de_DE-kerstin-low)"
+yes "Warnung: Schreibweise egal"               grep -qF 'Risiko L1' <<<"$(piper_warning Speaches-AI/PIPER-de_DE-x)"
+eq  "Warnung: anderes Modell still"            "$(piper_warning hexgrad/Kokoro-82M)" ""
+yes "Warnung: anderes Modell, Rückgabe 0"      piper_warning hexgrad/Kokoro-82M
+
+# write_env und setup_speaches mit Schalter und ohne (umgelenkte Datei, Attrappen für docker und curl).
+vorher=$fails
+(
+  ENV_FILE="$tmp/env-piper/kunibert.env"; mkdir -p "$tmp/env-piper"
+  APP_DIR="$here/.."; HOSTNAME_ARG=kunibert.picastai.com
+  install() { cp "${@: -2:1}" "${@: -1}"; chmod 600 "${@: -1}"; }
+  chown() { :; }
+  openssl() { printf 'z%.0s' {1..64}; }
+  # Ein Server von vor dem 28.11.2026: Ein früherer Lauf hat die Piper-Stimme eingetragen.
+  cp "$here/kunibert.env.example" "$ENV_FILE"
+  env_set "$ENV_FILE" PICASTAI_TTS_MODEL "$PIPER_MODEL"
+  env_set "$ENV_FILE" PICASTAI_TTS_VOICE "$PIPER_VOICE"
+  write_env >/dev/null
+  # Austragen erst, wenn feststeht, wer spricht (sonst wäre ein alter Server nach einem Fehler stumm).
+  eq  "write_env: ohne Schalter alte Zeile noch da" "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" "$PIPER_MODEL"
+  eq  "write_env: Adresse des Sprachservers bleibt" "$(env_get "$ENV_FILE" PICASTAI_TTS_URL)" "http://127.0.0.1:8000/v1"
+  ausgabe=$(clear_speaches_voice)
+  eq  "Austragen: kein Stimmenmodell mehr"     "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" ""
+  eq  "Austragen: keine Stimme mehr"           "$(env_get "$ENV_FILE" PICASTAI_TTS_VOICE)" ""
+  eq  "Austragen: genau eine Zeile PICASTAI_TTS_MODEL" "$(grep -c '^PICASTAI_TTS_MODEL=' "$ENV_FILE")" 1
+  yes "Austragen: sagt es"                     grep -qF 'Stimme im Sprachserver ausgetragen' <<<"$ausgabe"
+  no  "Austragen: nennt keine Werte"           grep -qE 'thorsten|speaches-ai/' <<<"$ausgabe"
+  eq  "Austragen: zweiter Lauf still"          "$(clear_speaches_voice)" ""
+  eq  "Austragen: Rechte bleiben 600"          "$(stat -c %a "$ENV_FILE")" 600
+  TTS_MODEL=$PIPER_MODEL; TTS_VOICE=$PIPER_VOICE
+  write_env >/dev/null
+  eq  "write_env: mit Schalter Piper eingetragen" "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" "$PIPER_MODEL"
+  eq  "write_env: mit Schalter Stimme thorsten" "$(env_get "$ENV_FILE" PICASTAI_TTS_VOICE)" "$PIPER_VOICE"
+  eq  "Austragen: mit Schalter nichts"         "$(clear_speaches_voice)" ""
+  eq  "Austragen: mit Schalter bleibt Piper"   "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" "$PIPER_MODEL"
+
+  aufrufe="$tmp/speaches.log"
+  docker() {
+    case "$1" in
+      ps) printf 'speaches\n' ;;
+      inspect) if [[ "$3" == *LogConfig* ]]; then printf 'journald\n'; else printf 'sha256:attrappe\n'; fi ;;
+      *) : ;;
+    esac
+  }
+  curl() { printf '%s\n' "${*: -1}" >> "$aufrufe"; }
+  sleep() { :; }
+  : > "$aufrufe"; TTS_MODEL=""; TTS_VOICE=""
+  ausgabe=$(setup_speaches 2>&1)
+  eq  "Sprachserver: ohne Schalter nur die Erkennung" "$(grep -c '/v1/models/' "$aufrufe")" 1
+  yes "Sprachserver: lädt die Erkennung"        grep -qx "$SPEACHES_URL/v1/models/$STT_MODEL" "$aufrufe"
+  no  "Sprachserver: ohne Schalter kein Piper"  grep -qi piper "$aufrufe"
+  no  "Sprachserver: ohne Schalter keine Meldung zu Piper" grep -qi piper <<<"$ausgabe"
+  : > "$aufrufe"; TTS_MODEL=$PIPER_MODEL; TTS_VOICE=$PIPER_VOICE
+  setup_speaches >/dev/null 2>&1
+  yes "Sprachserver: mit Schalter lädt Piper"   grep -qx "$SPEACHES_URL/v1/models/$PIPER_MODEL" "$aufrufe"
+  yes "Sprachserver: mit Schalter auch die Erkennung" grep -qx "$SPEACHES_URL/v1/models/$STT_MODEL" "$aufrufe"
+
+  # Zusammenfassung: Piper mit Warnung; ohne Stimme (Anbieter wie im Server gelesen) ein Hinweis.
+  zusammen=$(voice_summary)
+  yes "Zusammenfassung: nennt die Piper-Stimme" grep -qF "Rückfall-Stimme im Sprachserver: $PIPER_MODEL" <<<"$zusammen"
+  yes "Zusammenfassung: mit Warnung"            grep -qF 'Risiko L1' <<<"$zusammen"
+  TTS_MODEL=""; TTS_VOICE=""
+  clear_speaches_voice >/dev/null
+  for wert in pocket '"pocket"' POCKET google " Google " "'google'"; do
+    env_set "$ENV_FILE" PICASTAI_TTS_PROVIDER "$wert"
+    eq  "Zusammenfassung: Anbieter $wert still" "$(voice_summary)" ""
+  done
+  for wert in "" '""' openai-compatible 'x;y' pocketx 'po cket'; do
+    env_set "$ENV_FILE" PICASTAI_TTS_PROVIDER "$wert"
+    yes "Zusammenfassung: Anbieter '$wert' ohne Stimme sagt es" grep -qF 'keine Stimme eingerichtet' <<<"$(voice_summary)"
+  done
+  no  "Zusammenfassung: nennt den Wert nicht"   grep -qF 'pocketx' <<<"$(voice_summary)"
+  env_set "$ENV_FILE" PICASTAI_TTS_MODEL hexgrad/Kokoro-82M
+  eq  "Zusammenfassung: Stimme von Hand eingetragen, still" "$(voice_summary)" ""
+  env_set "$ENV_FILE" PICASTAI_TTS_MODEL '""'
+  yes "Zusammenfassung: leere Anführungszeichen zählen als leer" grep -qF 'keine Stimme eingerichtet' <<<"$(voice_summary)"
+  eq  "Austragen: leere Anführungszeichen, nichts zu tun" "$(clear_speaches_voice)" ""
+  [[ $fails -eq $vorher ]]
+) || fails=$((fails + 1))
+
 no  "installiert: leere Umgebung"              pocket_installed "$tmp/venv" "$POCKET_VERSION"
 mkdir -p "$tmp/venv/bin" "$tmp/venv/lib/python3.11/site-packages/pocket_tts-4.0.0.dist-info"
 : > "$tmp/venv/lib/python3.11/site-packages/pocket_tts-4.0.0.dist-info/METADATA"
@@ -563,6 +791,49 @@ vorher=$fails
   eq  "danach Erfolg: Anbieter pocket"         "$(env_get "$ENV_FILE" PICASTAI_TTS_PROVIDER)" pocket
   [[ $fails -eq $vorher ]]
 ) || fails=$((fails + 1))
+
+# deploy/stt-messung.sh (Punkt N1126-1600-a): Testsätze von Kuniberts Stimme (Pocket TTS), Piper nur
+# ausdrücklich. Eine Attrappe für curl im PATH schreibt jeden Aufruf mit; es geht nichts hinaus.
+mkdir -p "$tmp/fakebin"
+cat > "$tmp/fakebin/curl" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$STT_LOG"
+out=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o|--output) out=$2; shift 2 ;;
+    -w) printf '0.5'; shift 2 ;;
+    *) shift ;;
+  esac
+done
+if [[ -n "$out" && "$out" != /dev/null ]]; then printf '{"text":"Hallo Kunibert"}' > "$out"; fi
+EOF
+chmod +x "$tmp/fakebin/curl"
+stt_messung() { # Umgebung … (dann misst das Skript ein Modell mit einem Lauf je Satz)
+  : > "$tmp/stt.log"
+  env -u PICASTAI_TTS_MODEL -u PICASTAI_TTS_VOICE -u PICASTAI_POCKET_TTS_URL -u PICASTAI_POCKET_TTS_VOICE \
+    PATH="$tmp/fakebin:$PATH" STT_LOG="$tmp/stt.log" RUNS=1 "$@" bash "$here/stt-messung.sh" Systran/faster-whisper-small
+}
+ausgabe=$(stt_messung 2>&1); rc=$?
+eq  "Messung: läuft ohne Piper"                "$rc" 0
+eq  "Messung: drei Sätze von Kuniberts Stimme" "$(grep -c '^-fsS --max-time 120 http://127.0.0.1:8001/tts ' "$tmp/stt.log")" 3
+yes "Messung: mit der Stimme stuart_bell"      grep -qF 'voice_url=stuart_bell' "$tmp/stt.log"
+no  "Messung: lädt kein Piper"                 grep -qi piper "$tmp/stt.log"
+no  "Messung: keine Stimme im Sprachserver"    grep -qF '/v1/audio/speech' "$tmp/stt.log"
+yes "Messung: misst die Erkennung"             grep -qF '/v1/audio/transcriptions' "$tmp/stt.log"
+no  "Messung: keine Warnung ohne Piper"        grep -qF 'Risiko L1' <<<"$ausgabe"
+ausgabe=$(stt_messung PICASTAI_TTS_MODEL="$PIPER_MODEL" PICASTAI_TTS_VOICE="$PIPER_VOICE" 2>&1); rc=$?
+eq  "Messung: Piper ausdrücklich geht"         "$rc" 0
+yes "Messung: Piper ausdrücklich mit Warnung"  grep -qF 'Risiko L1' <<<"$ausgabe"
+yes "Messung: Piper ausdrücklich geladen"      grep -qF "/v1/models/$PIPER_MODEL" "$tmp/stt.log"
+no  "Messung: dann nicht Pocket"               grep -qF '8001' "$tmp/stt.log"
+ausgabe=$(stt_messung PICASTAI_TTS_MODEL=hexgrad/Kokoro-82M PICASTAI_TTS_VOICE=af_heart 2>&1)
+no  "Messung: andere Stimme ohne Warnung"      grep -qF 'Risiko L1' <<<"$ausgabe"
+stt_messung PICASTAI_TTS_MODEL=m >/dev/null 2>&1; rc=$?
+eq  "Messung: Modell ohne Stimme bricht ab"    "$rc" 2
+eq  "Messung: dann kein Aufruf"                "$(wc -l < "$tmp/stt.log")" 0
+stt_messung PICASTAI_POCKET_TTS_URL=http://127.0.0.1:9001// PICASTAI_POCKET_TTS_VOICE=anna >/dev/null 2>&1
+eq  "Messung: Adresse und Stimme aus der Umgebung" "$(grep -c '^-fsS --max-time 120 http://127.0.0.1:9001/tts .*voice_url=anna' "$tmp/stt.log")" 3
 
 # Aufruf ohne Hostname bricht ab, bevor etwas geändert wird.
 no  "ohne --hostname: Abbruch"     quiet bash "$here/setup-server.sh"

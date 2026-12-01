@@ -1,19 +1,22 @@
 # Ritter Kunibert (picastAI.com) – Hinweise für KI-Sitzungen
 
-Vernetztes Sprach-Spielzeug für Kinder von 6 bis 10 Jahren: Sprechtaste (Frage) und Erzähltaste (Kunibert-Geschichte). Das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server.
+Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.2026, 12:49 und 13:00: nur für Jungen gedacht, eine Alternative für Mädchen kommt später, kein Alterslimit; die Folgen setzen niemanden herab und bleiben so, dass ein Sechsjähriger sie allein hören kann). **Seit 29.11.2026 gilt Richtung C (Wort des Betreibers):** Stufe 1 ist das Grundgerät ohne Netz und ohne Mikrofon; es spielt fertige Abenteuer-Folgen, und das Kind entscheidet mit drei Tasten mit (`abenteuer/`). Stufe 2 ist der Live-Modus zum Zuschalten: Sprechtaste und Erzähltaste, das Gerät nimmt nur auf und spielt ab; Spracherkennung, Sicherheitsweiche, Sprachmodell (Claude) und Sprachausgabe laufen auf dem Server. Gearbeitet wird an Stufe 1; der Live-Modus ruht. Beschreibung: `docs/Produkt-Richtung-C.md`. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026, 12:04): `docs/Abenteuer-Staffel-1.md`.
 
 ## Wo der aktuelle Stand steht
 
 - Aufgaben, Entscheidungen und Geparktes: im Claude-Projekt „Ritter Kunibert“, Datei `claude/aufgaben.md`, dazu das Stand-Dokument mit dem neuesten Datum in der Überschrift. Diese Dateien liegen **nicht** im Repo.
-- Seit 17.11.2026 arbeitet der Wochen-Autopilot (geplante Aufgaben) die Arbeitsliste `docs/autopilot/backlog.md` ab; Ablauf und Grenzen in `docs/autopilot/README.md`. PRs des Autopiloten haben `[Autopilot <ID>]` im Titel. Doppelarbeit vermeiden: Ein offener PR mit `[Autopilot <ID>]` im Titel belegt seinen Punkt; vor neuer Arbeit die offenen PRs ansehen.
-- Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen. Die Restlimit-Aufgaben hat der Betreiber am 22.11.2026 gelöscht; neue `restlimit/…`-PRs kommen nicht mehr. Der Auftrag der Restlimit-Läufe vom 13.11. (Story-Stand mit Ablauf, Eltern-Server-Teil, Doku) ist Punkt A1 der Arbeitsliste; offene `[Autopilot A1]`-PRs zeigen, was davon schon in Arbeit ist. Entwurfs-PRs auf `restlimit/…` werden nicht gemergt; Punkt A2 übernimmt Brauchbares, aber nur aus Branches dieses Repos vom Konto des Eigentümers.
+- Seit 17.11.2026 arbeitet der Wochen-Autopilot (geplante Aufgaben) die Arbeitsliste `docs/autopilot/backlog.md` ab; Ablauf und Grenzen in `docs/autopilot/README.md`. Seit 29.11.2026 (Fassung 6) beruht er auf Richtung C; seit 30.11.2026 (Fassung 7, Wort des Betreibers) arbeitet er nur an den Folgen nach dem Gerüst und am Ton, alles andere ruht. Sein Auftrag steht in `docs/autopilot/auftrag.md`, die festen Regeln der Läufe in `docs/autopilot/kopf.md`. Beide Dateien ändert nur Claude im Chat auf das Wort des Betreibers (`ap.py mergen <PR> --chat`), nie ein Lauf.
+- Folgen entstehen eine nach der anderen in der Folgen-Werkstatt (`docs/autopilot/auftrag.md`, Abschnitt 6): Entwurf mit Lektorat, dann Hörprobe und Überarbeitung durch einen anderen Lauf. Maß ist `docs/Abenteuer-Messlatte.md`, der Stand steht in `docs/Abenteuer-Staffel-1.md` (Tabelle „Die Tage“). Was an jedem Tag geschieht und welche Wahl was bringt, legt das Gerüst fest: `docs/Abenteuer-Staffel-1-Geruest.md` und `abenteuer/geruest/`; `node abenteuer/geruest.mjs` rechnet die ganze Staffel durch (seit 30.11.2026). Sagt der Betreiber im Chat etwas zu einer Folge: als Punkt „Rückmeldung des Betreibers: …“ mit Prio 1 in die Arbeitsliste. PRs des Autopiloten haben `[Autopilot <ID>]` im Titel. Doppelarbeit vermeiden: Ein offener PR mit `[Autopilot <ID>]` im Titel belegt seinen Punkt; vor neuer Arbeit die offenen PRs ansehen.
+- Sagt der Betreiber im Chat „Autopilot aus“ oder „Autopilot an“: Ablauf in `docs/autopilot/README.md`, Abschnitt „An und Aus“ (`python3 docs/autopilot/ap.py schalter aus`; vor dem Anschalten erst `… schalter abgleich`, Arbeitsliste anpassen, dann `… schalter an`). Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ und wirkt sofort. Nur auf das Wort des Betreibers; kein Lauf schaltet um.
+- Es zählen nur eigene PRs aus diesem Repo (kein Fork) mit Branch `claude/autopilot-…`, die das Konto des Eigentümers angelegt hat. Fremde PRs mit „[Autopilot …]“ im Titel nie mergen und nie übernehmen.
 - `docs/ai-context/` ist ein Archiv (Oktober bis 1.11.2026) und nicht der aktuelle Stand.
-- Geräte: Prototyp auf Raspberry Pi 5 (`pi-client/`), Endgerät ESP32-S3 (`firmware/esp32-s3/`). Beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
+- Geräte: Für Stufe 1 ein ESP32-S3 ohne Mikrofon, der Folgen von der Speicherkarte spielt (Bauteile: `docs/recherche/stueckliste-stufe-1.md`; von der Firmware dafür sind alle vier Teile gebaut, die Abenteuer-Logik `main/kb_abenteuer.c`, Speicherkarte, Ton und Stand in reinem C `main/kb_karte.c`, die Betriebsart ohne WLAN und ohne Mikrofon `main/kb_stufe1.c` mit dem Schalter `KB_STUFE_1` und die Bedienung mit vier Leuchttasten über die Tasten-Platine 5296 `main/kb_bedienung.c` und `main/kb_seesaw.c`: `firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“; auf keinem Gerät gelaufen). Der Betreiber kauft Hardware erst, wenn Claude im Chat „jetzt“ sagt; für den Aufbau in der Ritterfigur hat Claude das am 29.11.2026, 15:15 gesagt (Liste im Claude-Projekt, `claude/stand-2026-11-29-hardware-prototyp-figur.md`). Für den Live-Modus (ruht): Prototyp auf Raspberry Pi 5 (`pi-client/`) und Firmware-Entwurf (`firmware/esp32-s3/`); beide sprechen dieselbe Schnittstelle: `docs/picastAI-Pi-API.md`.
 
 ## Aufbau
 
 | Ordner | Inhalt |
 | --- | --- |
+| `abenteuer/` | Stufe 1: Folgen zum Mitentscheiden (JSON, mit Figur je Rede und Klängen), Prüfer, Abspieler am Rechner (auch mit Ton), Probe-Seite, Speicherkarte für das Gerät (`karte.mjs`), Tests. Läuft ohne Netz und ohne Sprachmodell |
 | `server.ts`, `server-api/` | Node-Server (Express, TypeScript über tsx): Routen, Sicherheitsweiche (`safety.ts`), Erzähler (`brain.ts`, `prompts.ts`), Claude-Anbindung (`llm.ts`), Sprachdienste (`voice.ts`), Geräteliste (`devices.ts`), Eltern-Steuerung (`eltern.ts`) und Seite für Eltern (`eltern-seite.html`), Zeitbudget (`timing.ts`) |
 | `pi-client/` | Python-Client für den Pi 5 und Installationsskript |
 | `firmware/esp32-s3/` | ESP-IDF-Firmware (Entwurf, auf keinem Gerät gelaufen) |
@@ -23,11 +26,12 @@ Vernetztes Sprach-Spielzeug für Kinder von 6 bis 10 Jahren: Sprechtaste (Frage)
 
 ## Prüfen vor jedem Commit
 
-Kurz: `bash docs/autopilot/pruefen.sh` führt alle Prüfungen unten aus und zeigt je Prüfung eine Zeile (bei Fehlern die letzten 40 Zeilen).
+Kurz: `bash docs/autopilot/pruefen.sh` führt alle Prüfungen unten aus und zeigt je Prüfung eine Zeile (bei Fehlern die letzten 40 Zeilen). Ändert ein PR nur Folgen (`abenteuer/folgen/`, `abenteuer/staffel-1.json`) und Doku, reicht `bash docs/autopilot/pruefen.sh --folgen`; den Rest prüft die CI. Einen Weg einer Folge im Wortlaut zeigt `node abenteuer/vorlesen.mjs --tag <n> --tasten schwert,laterne` (alle Wege: `--wege`).
 
 ```bash
 npm ci
-npm test                 # Server-Tests (node:test)
+npm test                 # Server-Tests und Abenteuer-Folgen (node:test)
+node abenteuer/pruefen.mjs   # jede Folge: kein Kreis, jeder Weg endet, Regeln des Kanons
 npm run lint             # tsc --noEmit
 npm run build
 npm run test:e2e         # echter Pi-Client gegen echten Server, Dienste als Attrappen; Eltern-Seite im Browser (nur mit Playwright, sonst übersprungen)
@@ -44,15 +48,30 @@ docker run --rm -e KUNIBERT_INSTALLER_TEST=1 -v "$PWD":/src:ro debian:trixie bas
 # Firmware-Logik auf dem Rechner (der ESP-IDF-Build läuft nur in der CI):
 cd firmware/esp32-s3 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
   -o /tmp/kb_logic test/test_logic.c main/kb_state.c main/kb_wav.c main/kb_url.c main/kb_settings_rules.c && /tmp/kb_logic
+# Abenteuer-Logik der Firmware mit einer echten und einer absichtlich beschädigten Karte (der Vergleich mit abenteuer/folge.mjs läuft in npm test):
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main \
+  -o /tmp/kb_abt test/test_abenteuer.c main/kb_abenteuer.c && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+# Speicherkarte, Ton und Stand der Firmware (Teil 2): Der Test schreibt kleine Tondateien und Stand-Dateien in einen eigenen Karten-Ordner:
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2 && cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined \
+  -DKB_KARTE_UMBENENNEN=kb_test_umbenennen -I main -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
+# Tasten-Platine, Tasten, Licht, Lautstärke und ganze Tage mit Tasten (Teil 4); schreibt kurze Tondateien in beide Ordner:
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte3 && node test/takt-karte.mjs /tmp/kb_takt && \
+  cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_bed test/test_bedienung.c \
+  main/kb_bedienung.c main/kb_seesaw.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_bed /tmp/kb_karte3 /tmp/kb_takt
 ```
 
 ## Feste Regeln
 
+- Eigene Ideen sind erwünscht (Wort des Betreibers, 29.11.2026, 14:25): Was das Produkt mehr Freude machen lässt, schlägt Claude selbst vor und setzt Kleines gleich um. Liste und Grenzen: `docs/Ideen.md`.
+- Neue Folgen an `docs/Abenteuer-Messlatte.md` messen. Neue Bausteine und Folgen gegen `docs/Kunibert-Versprechen.md` prüfen (kein Mikrofon im Grundgerät, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server). Das Gerät misst nichts über das Kind.
+- Folgen in `abenteuer/folgen/` mit `"freigabe": "entwurf"` gibt nur der Betreiber frei. Das Grundgerät spielt Entwürfe nicht; nur eine Firmware mit `sdkconfig.probehoeren` tut es, und die ist für Erwachsene, nie für ein Gerät in Kinderhand. Der Erzähler erzählt von Kunibert; das Gerät ist nicht Kunibert, kein Freund und kein Elternteil.
+- Die Firmware des Grundgeräts (`KB_STUFE_1`) enthält keinen Code für WLAN, Bluetooth, Netz, Server oder Aufnahme. Die CI prüft das an der fertigen Firmware (Job `build-stufe1`); wer dort etwas dazunimmt, bricht das Versprechen.
 - Sprachmodell ist Claude. Kein OpenAI, kein Gemini, auch nicht als Abhängigkeit oder Beispiel.
 - Kinderstimmen gehen nur an den eigenen Sprachserver. Protokolle enthalten nie Äußerungen, Antworttexte, Geräte-IDs oder Tokens (dafür gibt es Tests; bei neuen Logzeilen mitprüfen). Fehlerantworten fremder Dienste nur als Status und Fehlercode weitergeben (`server-api/provider-errors.ts`), nie mit Fließtext.
 - Attrappen für Bibliotheken (zum Beispiel `sounddevice`) mit `spec` bauen und, wo es geht, zusätzlich gegen die echte Bibliothek testen: Die Wiedergabe am Pi war bis zum 12.11.2026 kaputt, und nur die Attrappe merkte es nicht.
 - Kunibert spricht nie nach, was das Kind gesagt hat, ohne Ausgabe-Check (`screenOutput`).
 - Änderungen an `safety.ts` immer mit Sätzen in beiden Listen von `safety.test.ts` (muss anschlagen, darf nicht anschlagen). Lieber ein Fehlalarm als eine Lücke.
+- `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c` sind dieselbe Logik: Wer das eine ändert, ändert das andere (`abenteuer/karte.test.mjs` vergleicht beide). Ändert sich das Format der Karte, steigt die Formatnummer in `abenteuer/karte.mjs` und `kb_abenteuer.h`.
 - Server, Pi-Client und Firmware müssen zur Schnittstellen-Doku passen; Zeitkette Server 120 s, Caddy 130 s, Gerät 140 s.
 - Was auf Pi oder Server läuft oder dort gelesen wird (Skripte, Python, systemd, Umgebungsvorlagen, HTML), hat LF. Neue Dateiarten in `.gitattributes` eintragen; `server-api/zeilenenden.test.ts` prüft es.
 - Keine Schlüssel, Tokens oder Passwörter in Code, Tests, Doku oder Commits. Nie danach fragen.

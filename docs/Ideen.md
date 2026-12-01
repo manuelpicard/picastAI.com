@@ -1,0 +1,45 @@
+# Ideen für mehr Freude
+
+**Stand:** 29.11.2026, 14:48. Rückmeldung des Betreibers zu dieser Liste (29.11.2026, 14:44): „Die Ideen sind ganz ok.“ Das heißt: Die Latte liegt höher. **Wort des Betreibers (29.11.2026, 14:25):** „Generell so Ideen von mir wie das mit dem Knopf zweimal drücken oder andere Ideen: Ich will, dass du so gute Ideen selbst hast und vorschlägst beziehungsweise direkt umsetzt. Alles, was das Produkt so Freude gebend wie möglich macht.“
+
+So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene Ideen ein, ohne gefragt zu werden. Was klein ist und sich zurücknehmen lässt, wird gleich umgesetzt und hier eingetragen. Was größer ist, das Format der Folgen ändert oder Geld kostet, steht hier als Vorschlag und in der Arbeitsliste. Jede Idee wird am [Versprechen](Kunibert-Versprechen.md) gemessen: kein Mikrofon, kein Kaufdruck, keine Belohnung fürs Einschalten, das Gerät spielt nie den Freund, kein Schreck am Ende. Freude heißt hier: staunen, mitfiebern, selbst draufkommen, zusammen lachen, ruhig einschlafen.
+
+| Idee | Von | Stand |
+| --- | --- | --- |
+| Zweimal drücken: Der erste Druck sagt an, der zweite entscheidet | Betreiber, 29.11.2026, 12:44 | umgesetzt (PR #164) |
+| Klänge für mehr Tiefe und eigene Stimmen je Figur | Betreiber, 29.11.2026, 14:24 | Grundlage umgesetzt: jede Rede hat ihre Figur, elf Klänge sitzen an ihren Stellen ([`abenteuer/README.md`](../abenteuer/README.md)). Entschieden (Betreiber, 29.11.2026, 14:44): eine Stimme, die sich verstellt. Echte Geräusche fehlen noch; Quellen mit Lizenz: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md), einbauen: N1130-1220-a |
+| Jede Figur hat ihren Klang: Hufe für den Kutscher, der blubbernde Topf für die alte Frau, der Hammer für den Schmied, das Knistern für den Köhler. Wie in „Peter und der Wolf“ weiß der Hörer schon am Klang, wer kommt | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
+| Abendlied: Jeder Tag hört mit denselben leisen Tönen auf. Das Gerät muss nie sagen, dass Schluss ist | Claude, 29.11.2026 | umgesetzt als Klang `abendlied`; die Töne selbst sind ein Platzhalter |
+| Der schiefe Balken: An manchen Morgen stößt sich Kunibert den Kopf, an manchen denkt er daran | Claude, 29.11.2026 | umgesetzt in Tag 1 und 2 |
+| Denkpause: An einer Rätselstelle wartet der Erzähler drei Atemzüge, bevor er auflöst („Woran kratzt sich ein Drache, der fliegen kann?“). Wer mag, rät laut; mehrere Kinder reden miteinander. Ohne Mikrofon, ohne Taste | Claude, 29.11.2026 | Vorschlag; zuerst in Tag 3 ausprobieren (N1129-1455-a) |
+| Mitzählen: Wo Kunibert das Brüllen zählt, brüllt der Drache wirklich, und der Hörer kann selbst mitzählen, bevor Kunibert die Zahl nennt | Claude, 29.11.2026 | Vorschlag; braucht echte Geräusche und eine Entscheidung zur Länge (zwölf und dreißig sind zusammen über eine halbe Minute) |
+| Im Takt drücken: An wenigen Stellen zählt nicht nur, welche Taste, sondern wann (zum Beispiel während der Drache brüllt). Hinhören wird zur Fähigkeit | Claude, 30.11.2026 | gebaut 30.11.2026 (`takt` im Format, Logik am Rechner und in der Firmware, Karte Format 3; im Gerüst Tag 6 und 7, Frage 4); am Gerät mit Teil 4 |
+| Noch einmal: Kurz auf die Erzähltaste an einer Frage, und der letzte Absatz kommt noch einmal. Kein Hinweis geht verloren, weil ein Kind kurz weggehört hat | Claude, 30.11.2026 | gebaut 30.11.2026 (Logik am Rechner und in der Firmware, `spielen.mjs`: Eingabe n); am Gerät mit Teil 4 der Firmware (kurzer Druck auf die Erzähltaste) |
+| Was Kunibert dabeihat: Lang auf die Erzähltaste, und der Erzähler sagt, was Kunibert bei sich trägt, nicht was er weiß (eine Liste seines Wissens wäre ein Knopf für Lösungen) | Claude, 30.11.2026 | gebaut 30.11.2026 (`staffel.dabei`, Logik am Rechner und in der Firmware, Karte Format 2, `spielen.mjs`: Eingabe d); am Gerät mit Teil 4 (langer Druck) |
+| Beziehungen wandern mit: Zwei bis drei Wörter je Staffel (Kutscher vertraut, Köhler versöhnt, alte Frau bezahlt) nimmt das Gerät in die nächste Staffel mit. Wem das Kind half, der hilft in Staffel 4 | Claude, 30.11.2026 | Teil 1 gebaut 30.11.2026 (`staffel.mitnehmen`: pferd, wiedergut, bezahlt; geprüft in `geruest.test.mjs`); Teil 2 (Stand über Staffeln) mit Staffel 2 |
+| Ein Blatt für danach: je Staffel eine Frage zum Gespräch für Eltern und Geschwister, ohne Lösung | Claude, 30.11.2026 | gebaut 30.11.2026 für Staffel 1 ([`Blatt-fuer-danach-Staffel-1.md`](Blatt-fuer-danach-Staffel-1.md)), Entwurf |
+| Tasten zum Fühlen: Wahltasten mit Kappen als Schwert, Schild und Laterne aus dem 3D-Drucker | Claude, 30.11.2026 | gebaut 30.11.2026 als Fühlringe ([`hardware/fuehlringe/`](../hardware/fuehlringe/README.md)); nicht gedruckt, Kragen der Taste nachmessen |
+| Laternenlicht: Die Laterne der Figur leuchtet wirklich, warm und schwach, solange erzählt wird, und geht nach dem Abendlied langsam aus. Bei einer Wahl leuchten die drei Tasten | Claude, 29.11.2026 | Vorschlag für die Stückliste (eine Leuchtdiode; N1129-1150-d) |
+| Kuniberts Karte zum Weitermalen: Das Poster hat leere Stellen. Nach jedem Tag kann das Kind eintragen, was Kunibert gefunden hat (die zwei Kiefern, das Kreidekreuz) | Claude, 29.11.2026 | Vorschlag; gehört zu N1129-1150-g |
+
+## Stimmen: entschieden (Betreiber, 29.11.2026, 14:44)
+
+Eine Stimme, die sich verstellt. Für den Ton am Rechner heißt das: dieselbe künstliche Stimme, je Figur höher oder tiefer und etwas schneller oder langsamer (`abenteuer/stimmen.json`). Für einen menschlichen Sprecher: einer, der alle Figuren spricht.
+
+Die Einschätzung von Claude davor:
+
+- Mit einem menschlichen Sprecher ist ein Erzähler, der die Figuren mit verstellter Stimme spricht, wahrscheinlich das Wärmste und Günstigste: Es klingt nach Vorlesen. Ein ganzes Ensemble klingt nach Hörspiel und kostet ein Vielfaches. Zahlen: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Einschätzung: rund 5.000 € für die Staffel mit einer Stimme).
+- Mit künstlichen Stimmen können verschiedene Stimmen in einem Absatz zusammengestückelt klingen. Das entscheidet nur ein Hörtest des Betreibers.
+- Der Drache spricht nie. Er hat nur Klänge. Das hält ihn fremd und groß.
+- Das Format lässt beides zu: Jede Rede kennt ihre Figur.
+
+## Nicht geprüft
+
+- Ob die Klänge an den richtigen Stellen sitzen und ob elf zu viele sind. Niemand hat sie mit echten Geräuschen gehört.
+- Ob ein Klang einen Sechsjährigen erschreckt. Bis zur Rechtsprüfung testen nur Erwachsene.
+- Lizenzen für Geräusche und Stimmen (keine Rechtsberatung).
+
+## Nächste Schritte
+
+- **Betreiber:** auf der Probe-Seite „Vorlesen“ einschalten und sagen, wo ein Klang fehlt oder stört und welche Figur anders klingen soll.
+- **Claude:** bessere Ideen suchen, vor allem beim Schreiben von Tag 3; kleine gleich umsetzen. Echte Geräusche: N1130-1220-a.

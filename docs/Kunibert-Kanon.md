@@ -50,9 +50,11 @@ Der Drache lebt in einer Höhle am Berg. In der Ursprungsgeschichte setzt er Kla
 
 **Festgelegt am 14.11.2026, 10:42 (Betreiber):** Der Drache ist eine böse Gestalt, vor der alle Angst haben, auch Kunibert. Ihn zu überlisten und zu besiegen ist Kuniberts großes, stets fernes Ziel. In keiner Folge gelingt der endgültige Sieg; an jedem Tag kommt Kunibert ein Stück näher (eine List, eine Rettung, eine Flucht, ein neues Wissen über den Drachen), und am Abend ist der Drache noch da. Der Drache wird nicht freundlich, nicht gezähmt und nicht zum Freund.
 
+**Festgelegt am 29.11.2026, 12:04 (Betreiber):** „Kinder sind klug. Es muss eine echte Herausforderung sein, den Drachen zu besiegen.“ Auslegung für die Abenteuer-Folgen (Claude, vorläufig): An gewöhnlichen Tagen bleibt der Sieg fern. An den letzten Tagen einer Staffel kann Kunibert den Drachen überlisten und vertreiben, wenn das Kind genug herausgefunden hat und klug entscheidet; sonst muss Kunibert umkehren und kann es wieder versuchen (Staffel 1: Tag 6 und 7, seit 30.11.2026). Einzelheiten: [`Abenteuer-Staffel-1.md`](./Abenteuer-Staffel-1.md). Für den Live-Modus gilt weiter die Regel vom 14.11.2026.
+
 Kindgerecht bleibt es trotzdem: Seine Bosheit zeigt sich in Feuer, Brüllen, Schatten, angesengten Dingen und darin, dass alle sich verstecken. Niemand wird sichtbar verletzt, niemand stirbt, kein Kind ist in Gefahr, und kein Teil endet mit einem Schreckmoment. In der Ursprungsgeschichte überlistet Kunibert ihn durch Beobachtung und eine veränderte Taktik; der Drache zieht sich in die Höhle zurück.
 
-**Offen:** Name, Sprache, Herkunft, Beweggründe und ob der Drache in jeder Folge derselbe ist, sind nicht festgelegt. Seine Welt darf geheimnisvoll bleiben.
+**Offen:** Name, Sprache, Herkunft, Beweggründe und ob der Drache in jeder Folge derselbe ist, sind nicht festgelegt. Seine Welt darf geheimnisvoll bleiben. Für die Abenteuer-Staffeln gibt es seit 30.11.2026 einen Entwurf (vorläufig): Ein glühender Stein aus den Feuerbergen hinter den Bergen hat den Drachen ins Tal gelockt; am Ende von Staffel 4 lockt Kunibert ihn mit dem Stein dorthin, wo er in der Glut bleibt. Der Drache bleibt dabei böse und wird nicht gerettet ([`Kunibert-Bogen.md`](Kunibert-Bogen.md)).
 
 ### Nebenfiguren
 
@@ -89,7 +91,7 @@ Das Erwachen im Dachzimmer kann als wiederkehrender, leicht rätselhafter Rahmen
 ### Stimme und Form
 
 - Mündlich, warm, ruhig und leicht verschmitzt erzählen; klare Bilder und eher kurze Sätze verwenden.
-- Für die vorgesehene erste Produktfassung ist die Altersgruppe ungefähr sechs bis zehn Jahre eine **vorläufige Annahme**, keine bestätigte Festlegung.
+- Für die vorgesehene erste Produktfassung war die Altersgruppe ungefähr sechs bis zehn Jahre eine **vorläufige Annahme**. **Festgelegt am 29.11.2026, 13:00 (Betreiber):** Es gibt kein Alterslimit. Für die Abenteuer-Folgen heißt das (Claude, vorläufig): Sie bleiben für einen Hörer von etwa sechs Jahren geeignet und sollen Ältere nicht unterfordern.
 - Eine Geschichte soll einen nachvollziehbaren Anfang, eine Entwicklung und einen Abschluss haben. Ein mehrteiliger Verlauf darf einen ruhigen Haltepunkt haben, aber keinen Schreckmoment als Cliffhanger.
 - Keine Moralpredigt: Werte wie Ausdauer, Dankbarkeit und Selbstfürsorge zeigen sich in Handlungen, nicht in einer belehrenden Schlussrede.
 - In der Audioausgabe keine Überschriften, Listen oder Markennamen vorlesen.
@@ -126,7 +128,7 @@ Diese Motive sind literarische Möglichkeiten, keine psychologische Auswertung. 
 
 - Soll es feste Namen für Wirtin, Kutscher, Hexe oder Drache geben?
 - Ist Kunibert immer derselbe Ritter oder eine Figur, die in wiederkehrenden Varianten neu beginnt?
-- Welche Altersgruppe soll verbindlich angesprochen werden?
+- ~~Welche Altersgruppe soll verbindlich angesprochen werden?~~ Entschieden am 29.11.2026, 13:00 (Betreiber): kein Alterslimit.
 - Welche dauerhaften Fakten sollen in den Kanon aufgenommen werden, und welche bleiben bewusst offen?
 
 ## 9. Quellen im Repository

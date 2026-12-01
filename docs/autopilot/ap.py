@@ -12,8 +12,9 @@ Aufrufe im Repo-Ordner:
   python3 docs/autopilot/ap.py mergen <PR>                 prüfen, auf Checks warten, mergen
   python3 docs/autopilot/ap.py lauf <Rolle> start|ende ["<Ergebnis>"]
   python3 docs/autopilot/ap.py bericht <Datei>             Bericht ins Issue (ohne Projects)
+  python3 docs/autopilot/ap.py schalter [aus|abgleich|an]  Autopilot aus- und anschalten (nur im Chat mit dem Betreiber)
 
-Rückgabe von `fahrplan`: 0 arbeiten, 10 Pause.
+Rückgabe von `fahrplan`: 0 arbeiten, 10 Pause (auch wenn der Autopilot aus ist).
 Rückgabe von `mergen`: 0 gemergt, 1 rot, 2 läuft noch, 3 erst main einmergen,
 4 nicht erlaubt, 5 gemergt, aber main danach rot. Sonst: 0 gut, 1 Fehler.
 """
@@ -49,10 +50,18 @@ FAHRPLAN_TOLERANZ_MIN = 120
 # main() liest die Zeile „Neustart des Wochenlimits: So 17:30“ aus fahrplan.md.
 NEUSTART = (4, 8, 0)
 ENDSPURT_DAUER = timedelta(hours=25)
+# Ziel für die Arbeitsliste: Darüber entstehen neue Punkte nur noch für Prio 1 und 2 (Regeln in backlog.md).
+LISTE_ZIEL = 80
 ISSUE_BERICHTE = "Wochen-Autopilot: Berichte"
 ISSUE_LAEUFE = "Wochen-Autopilot: Laufprotokoll"
+ISSUE_SCHALTER = "Wochen-Autopilot: Schalter"
+SCHALTER_TITEL = "[Autopilot Schalter"   # PRs mit diesem Titelanfang darf `mergen` auch mergen, wenn der Autopilot aus ist
 ORDNER = Path(__file__).resolve().parent
 ARBEITSLISTE = ORDNER / "backlog.md"
+STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
+# Auftrag und Kopf der Läufe ändert nur Claude im Chat auf das Wort des Betreibers. `mergen` mergt einen PR,
+# der eine dieser Dateien ändert, nur mit --chat. So schreibt sich kein Lauf seinen Auftrag selbst um.
+NUR_IM_CHAT = ("docs/autopilot/auftrag.md", "docs/autopilot/kopf.md")
 FAHRPLAN = ORDNER / "fahrplan.md"
 
 
@@ -90,7 +99,7 @@ def phase(zeit: datetime) -> tuple[str, str]:
     if b >= endspurt:
         ende = beginn + timedelta(days=7) - timedelta(minutes=1)
         return "Endspurt", f"weiter, bis das Limit greift (bis {zeitpunkt_text(ende)})"
-    return "Wochenmodus", f"ein Punkt je Lauf (Endspurt ab {zeitpunkt_text(endspurt)})"
+    return "Wochenmodus", f"ein Punkt oder ein Bündel je Lauf (Endspurt ab {zeitpunkt_text(endspurt)})"
 
 
 # ---------------------------------------------------------------- Status-Zeile
@@ -295,6 +304,14 @@ def lies_arbeitsliste(text: str) -> list[Punkt]:
     return punkte
 
 
+def listen_hinweis(offen: int) -> str:
+    """Hinweis zur Größe der Arbeitsliste für `lage`."""
+    if offen > LISTE_ZIEL:
+        return (f"über dem Ziel von {LISTE_ZIEL}: neue Punkte nur für Prio 1 und 2, Kleines in den PR-Bericht, "
+                "Verwandtes an einen offenen Punkt anhängen")
+    return f"im Ziel (höchstens {LISTE_ZIEL})"
+
+
 def freie_punkte(punkte: list[Punkt], belegt: set[str]) -> list[Punkt]:
     """Offen, nicht belegt, „Nach …“ erfüllt; sortiert nach Prio, dann Position."""
     nach_id = {p.id: p for p in punkte}
@@ -309,6 +326,48 @@ def freie_punkte(punkte: list[Punkt], belegt: set[str]) -> list[Punkt]:
 
 
 # ---------------------------------------------------------------- Fahrplan
+
+TAG_ZEILE_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", re.MULTILINE)
+
+
+def lies_tage(text: str) -> list[tuple[int, str, str]]:
+    """Die Tabelle „Die Tage“ im Plan der Staffel: (Tag, Folge, Stand)."""
+    return [(int(m.group(1)), m.group(2), m.group(3)) for m in TAG_ZEILE_RE.finditer(text)]
+
+
+WERKSTATT_RE = re.compile(r"^[ \t>*_-]*Werkstatt:[ \t*_]*(offen|ruht)\b[ \t]*(?:\((.*)\))?", re.IGNORECASE | re.MULTILINE)
+
+
+def lies_werkstatt(text: str) -> tuple[bool, str]:
+    """(ruht, Grund). Ruht die Werkstatt, arbeitet der Betreiber oder Claude im Chat selbst an den Folgen."""
+    treffer = WERKSTATT_RE.search(text)
+    if not treffer or treffer.group(1).lower() != "ruht":
+        return False, ""
+    return True, (treffer.group(2) or "").strip()
+
+
+def naechste_station(tage: list[tuple[int, str, str]]) -> str:
+    """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben."""
+    for tag, _, stand in tage:
+        if stand.lower().startswith("entwurf"):
+            return f"Tag {tag}: Hörprobe und Überarbeitung (Station 2, zuerst der Lauf Prüfen)"
+    for tag, _, stand in tage:
+        if stand.lower().startswith("offen"):
+            return f"Tag {tag}: Entwurf (Station 1, Lauf Bauen)"
+    return "keine: alle Tage sind überarbeitet (Durchlauf über die ganze Staffel als Punkt anlegen)"
+
+
+def folgen_zeile(text: str) -> str:
+    tage = lies_tage(text)
+    if not tage:
+        return "Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-1.md lesen)."
+    stand = " · ".join(f"Tag {tag} {kurz(s, 28)}" for tag, _, s in tage)
+    ruht, grund = lies_werkstatt(text)
+    if ruht:
+        return (f"Folgen (Staffel 1): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine Station, "
+                "kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
+    return f"Folgen (Staffel 1): {stand}. Nächste Station: {naechste_station(tage)}."
+
 
 ZEILE_FAHRPLAN_RE = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(\d{1,2}):(\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
 
@@ -453,6 +512,43 @@ def taktung(verbrauch: float, budget: int, beginn: datetime, bis: datetime,
     return verbrauch < erlaubt, erlaubt
 
 
+# ---------------------------------------------------------------- Schalter (an und aus)
+
+SCHALTER_RE = re.compile(r"^\s*Autopilot:\s*(an|aus)\b(?:\s*·\s*seit\s+(\S+))?", re.IGNORECASE | re.MULTILINE)
+
+
+@dataclass
+class Schalter:
+    an: bool = True
+    seit: datetime | None = None
+    nummer: int | None = None
+
+
+def lies_schalter(text: str | None) -> tuple[bool, datetime | None]:
+    """(an, seit) aus der Zeile „Autopilot: aus · seit 2026-11-29T10:15:00+01:00“. Ohne Zeile: an."""
+    treffer = SCHALTER_RE.search(text or "")
+    if not treffer:
+        return True, None
+    try:
+        seit = iso(treffer.group(2))
+    except ValueError:
+        seit = None
+    return treffer.group(1).lower() == "an", seit
+
+
+def schalter_text(an: bool, zeitpunkt: datetime) -> str:
+    stempel = zeitpunkt.astimezone(BERLIN).replace(microsecond=0).isoformat()
+    return (f"Autopilot: {'an' if an else 'aus'} · seit {stempel}\n\n"
+            "Schalter des Wochen-Autopiloten. Es zählt die erste Zeile. Ist er aus, machen alle Läufe Pause, "
+            "und `ap.py mergen` mergt nichts. Umschalten nur auf das Wort des Betreibers, im Chat: "
+            "`python3 docs/autopilot/ap.py schalter aus` oder `… schalter an` "
+            "(Ablauf in `docs/autopilot/README.md`, Abschnitt „An und Aus“).")
+
+
+def schalter_seit(stand: Schalter) -> str:
+    return f"seit {berlin(stand.seit)}" if stand.seit else "Zeitpunkt unbekannt"
+
+
 # ---------------------------------------------------------------- GitHub
 
 def gh(pfad: str, *, methode: str = "GET", daten: dict | None = None):
@@ -510,6 +606,29 @@ def finde_issue(titel: str, anlegen: bool, beschreibung: str = "") -> int | None
     return nummern[0] if nummern else neu
 
 
+def schalter_stand() -> Schalter:
+    """Stand laut dem ältesten offenen eigenen Issue „Wochen-Autopilot: Schalter“. Ohne Issue: an."""
+    liste = gh(f"repos/{REPO}/issues?state=open&creator={EIGENTUEMER}&per_page=100") or []
+    eigene = sorted((e for e in liste if "pull_request" not in e and e.get("title") == ISSUE_SCHALTER),
+                    key=lambda e: e["number"])
+    if not eigene:
+        return Schalter()
+    # Die Liste kann einige Sekunden hinter einer Änderung liegen; das einzelne Issue nicht.
+    nummer = eigene[0]["number"]
+    issue = gh(f"repos/{REPO}/issues/{nummer}") or {}
+    an, seit = lies_schalter(issue.get("body"))
+    return Schalter(an, seit, nummer)
+
+
+def schalter_sicher() -> Schalter:
+    """Wie schalter_stand; ist GitHub nicht lesbar, gilt „an“ (wie beim Wochenbudget: im Zweifel arbeiten)."""
+    try:
+        return schalter_stand()
+    except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
+        print(f"Schalter: nicht lesbar ({fehler}); es gilt „an“.")
+        return Schalter()
+
+
 def main_ci() -> tuple[str, str, str]:
     lauf = ((gh(f"repos/{REPO}/actions/workflows/tests.yml/runs?branch=main&per_page=1") or {})
             .get("workflow_runs") or [{}])[0]
@@ -535,6 +654,10 @@ def wochenbudget_zeile(budget: int, zeitpunkt: datetime) -> tuple[bool, str]:
 
 
 def befehl_fahrplan(rolle: str) -> int:
+    stand = schalter_sicher()
+    if not stand.an:
+        print(f"Fahrplan: Der Autopilot ist aus ({schalter_seit(stand)}, Wort des Betreibers). Pause. Lauf beenden.")
+        return 10
     if not FAHRPLAN.exists():
         print("Fahrplan: fahrplan.md fehlt; der Lauf arbeitet.")
         return 0
@@ -630,6 +753,9 @@ def befehl_lage() -> int:
     zeitpunkt = jetzt()
     name, regel = phase(zeitpunkt)
     print(f"Lage {berlin(zeitpunkt)} (Europe/Berlin) · {name}: {regel}")
+    stand = schalter_sicher()
+    print("Autopilot: an" + (f" ({schalter_seit(stand)})" if stand.seit else "") if stand.an
+          else f"Autopilot: AUS ({schalter_seit(stand)}). Läufe machen Pause und mergen nichts.")
     sha, zustand, zeit = main_ci()
     hinweis = "  ROT: Reparatur zuerst (Lauf mit Opus)" if zustand not in ("success", "in_progress", "queued") else ""
     print(f"main {sha} · CI „Tests“: {zustand}" + (f" ({berlin(iso(zeit))})" if zeit else "") + hinweis)
@@ -669,15 +795,20 @@ def befehl_lage() -> int:
         punkte_ueberfaellig.append("Prüfung von " + ", ".join(ueberfaellig) + f" (gemergt vor mehr als {stunden} h)")
     print("Überfällig: " + ("; ".join(punkte_ueberfaellig) or "nichts"))
 
+    if STAFFEL_PLAN.exists():
+        print(folgen_zeile(STAFFEL_PLAN.read_text(encoding="utf-8")))
+
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
         frei = freie_punkte(punkte, belegt)
         offen = [p for p in punkte if p.offen]
-        print(f"Arbeitsliste: {len(offen)} offen, {len(frei)} frei. Freie Punkte (Bedingungen im Punkt lesen):")
+        print(f"Arbeitsliste: {len(offen)} offen, {len(frei)} frei ({listen_hinweis(len(offen))}). "
+              "Freie Punkte (Bedingungen im Punkt lesen):")
         for rolle in ("Bauen", "Prüfen", "Recherche"):
-            auswahl = [p for p in frei if p.rolle == rolle][:4]
-            zeile = " · ".join(f"{p.id} (P{p.prio}) {kurz(p.titel, 48)}" for p in auswahl) or "keine"
-            print(f"  {rolle}: {zeile}")
+            der_rolle = [p for p in frei if p.rolle == rolle]
+            wichtig = sum(1 for p in der_rolle if p.prio <= 2)
+            zeile = " · ".join(f"{p.id} (P{p.prio}) {kurz(p.titel, 48)}" for p in der_rolle[:4]) or "keine"
+            print(f"  {rolle} ({len(der_rolle)} frei, davon {wichtig} mit Prio 1 oder 2): {zeile}")
 
     nummern = finde_issues(ISSUE_LAEUFE)
     nummer = nummern[0] if nummern else None
@@ -725,10 +856,27 @@ def befehl_status(nummer: int, wert: str) -> int:
         return 1
     gh(f"repos/{REPO}/pulls/{nummer}", methode="PATCH", daten={"body": setze_status(pr.get("body"), zeile)})
     print(f"#{nummer}: {zeile}")
+    if not schalter_sicher().an:
+        print("Hinweis: Der Autopilot ist aus (Wort des Betreibers). Ein Lauf pusht seinen Stand, "
+              "lässt den PR offen und endet. Gemergt wird erst wieder, wenn der Autopilot an ist.")
     return 0
 
 
-def befehl_mergen(nummer: int, warten: int, warten_main: int) -> int:
+def geaenderte_dateien(nummer: int, seiten: int = 10) -> list[str]:
+    """Die Dateien, die ein PR ändert (auch der alte Name einer umbenannten Datei)."""
+    namen: list[str] = []
+    for seite in range(1, seiten + 1):
+        teil = gh(f"repos/{REPO}/pulls/{nummer}/files?per_page=100&page={seite}") or []
+        for datei in teil:
+            namen.append(datei.get("filename") or "")
+            if datei.get("previous_filename"):
+                namen.append(datei["previous_filename"])
+        if len(teil) < 100:
+            break
+    return namen
+
+
+def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = False) -> int:
     pr = gh(f"repos/{REPO}/pulls/{nummer}")
     if pr.get("state") != "open":
         print(f"#{nummer} ist nicht offen ({'schon gemergt' if pr.get('merged_at') else pr.get('state')}).")
@@ -736,6 +884,18 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int) -> int:
     if not ist_eigen(pr):
         print(f"#{nummer} ist kein eigener Autopilot-PR: nicht mergen.")
         return 4
+    if not trotz_aus:
+        geschuetzt = [d for d in geaenderte_dateien(nummer) if d in NUR_IM_CHAT]
+        if geschuetzt:
+            print(f"#{nummer} ändert {', '.join(geschuetzt)}: Auftrag und Kopf ändert nur Claude im Chat "
+                  "auf das Wort des Betreibers (dort: `ap.py mergen <PR> --chat`). Nicht mergen, auch nicht von Hand.")
+            return 4
+    if not trotz_aus and not (pr.get("title") or "").startswith(SCHALTER_TITEL):
+        stand = schalter_sicher()
+        if not stand.an:
+            print(f"#{nummer}: Der Autopilot ist aus ({schalter_seit(stand)}, Wort des Betreibers). Nicht mergen. "
+                  "PR offen lassen, Lauf beenden.")
+            return 4
     if lies_status(pr.get("body"), jetzt()).art != "fertig":
         print(f"#{nummer}: Die Status-Zeile ist nicht „fertig“. Erst `ap.py status {nummer} fertig`, dann erneut.")
         return 4
@@ -816,6 +976,106 @@ def befehl_bericht(datei: str) -> int:
     return 0
 
 
+def abgleich(stand: Schalter, zeitpunkt: datetime) -> list[str]:
+    """Was seit dem Ausschalten ohne den Autopiloten geschah: Zeilen für den Chat, der wieder anschaltet."""
+    seit = stand.seit or zeitpunkt - timedelta(days=7)
+    utc = seit.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    zeilen = [f"Abgleich seit {berlin(seit)} (Autopilot aus):"]
+
+    gemergt = [p for p in gemergte_prs_seit(seit) if (iso(p.get("merged_at")) or seit) >= seit]
+    zeilen.append(f"Gemergte PRs: {len(gemergt)}" + ("" if gemergt else " (keine)"))
+    ids: set[str] = set()
+    for p in sorted(gemergt, key=lambda p: p.get("merged_at") or ""):
+        art = "Autopilot" if ist_eigen(p) else "ohne Autopilot"
+        zeilen.append(f"  #{p['number']} · {art} · {kurz(p.get('title'), 90)}")
+        ids.update(belegte_ids(p.get("title")))
+
+    punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8")) if ARBEITSLISTE.exists() else []
+    noch_offen = [p for p in punkte if p.offen and p.id in ids]
+    if noch_offen:
+        zeilen.append("Punkte, die ein gemergter PR im Titel nennt und die noch „offen“ sind (erledigt?): "
+                      + ", ".join(p.id for p in noch_offen))
+
+    davor = gh(f"repos/{REPO}/commits?sha=main&until={utc}&per_page=1") or []
+    if davor:
+        vergleich = gh(f"repos/{REPO}/compare/{davor[0]['sha']}...main") or {}
+        dateien = [d.get("filename") or "" for d in vergleich.get("files") or []]
+        zeilen.append(f"Commits auf main seitdem: {vergleich.get('total_commits', '?')} · geänderte Dateien: {len(dateien)}"
+                      + (" (Liste von GitHub gekürzt)" if len(dateien) >= 300 else ""))
+        ordner: dict[str, int] = {}
+        for name in dateien:
+            kopf = name.split("/", 1)[0] if "/" in name else "(oben)"
+            ordner[kopf] = ordner.get(kopf, 0) + 1
+        if ordner:
+            zeilen.append("  je Ordner: " + ", ".join(f"{k} {v}" for k, v in sorted(ordner.items(), key=lambda e: -e[1])))
+        andere = [n for n in dateien if not n.startswith("docs/autopilot/")][:40]
+        if andere:
+            zeilen.append("  Dateien (höchstens 40): " + ", ".join(andere))
+
+    offene = gh(f"repos/{REPO}/pulls?state=open&per_page=100") or []
+    zeilen.append("Offene PRs:" if offene else "Offene PRs: keine")
+    for p in offene:
+        alt = "vor dem Ausschalten angelegt" if (iso(p.get("created_at")) or seit) < seit else "seitdem angelegt"
+        art = "Autopilot" if ist_eigen(p) else "ohne Autopilot"
+        erste = kurz(((p.get("body") or "").split("\n", 1)[0]), 40)
+        zeilen.append(f"  #{p['number']} · {art} · {alt} · {erste} · {kurz(p.get('title'), 70)}")
+
+    offen = sum(1 for p in punkte if p.offen)
+    zeilen += [
+        f"Arbeitsliste: {offen} offen.",
+        "Vor dem Anschalten (im Chat):",
+        "  1. Im Claude-Projekt `claude/aufgaben.md` und das neueste Stand-Dokument lesen: Was hat der Betreiber "
+        "entschieden, gekauft, getestet oder selbst erledigt?",
+        "  2. `docs/autopilot/backlog.md` anpassen: Erledigtes auf „erledigt (…)“, Überholtes auf „verworfen (…)“, "
+        "Neues und geänderte Prio nach den Regeln oben in der Datei. Woran der Betreiber selbst weiterarbeitet: "
+        "„blockiert (Betreiber arbeitet daran, <Datum>)“.",
+        "  3. Offene Autopilot-PRs von vor dem Ausschalten: überholt? Dann schließen. Sonst bleiben sie; der nächste "
+        "Lauf mergt erst main ein.",
+        "  4. PR „[Autopilot Schalter] Abgleich <TT.MM.JJJJ>“ (Branch `claude/autopilot-schalter-…`), Status „fertig“, "
+        "`ap.py mergen <PR>`. Ohne Änderung entfällt der PR.",
+        "  5. `python3 docs/autopilot/ap.py schalter an`.",
+    ]
+    return zeilen
+
+
+def befehl_schalter(wert: str, grund: str) -> int:
+    zeitpunkt = jetzt()
+    stand = schalter_stand()
+    if wert == "stand":
+        print("Autopilot: an" + (f" ({schalter_seit(stand)})" if stand.seit else "") if stand.an
+              else f"Autopilot: aus ({schalter_seit(stand)})")
+        return 0
+    if wert == "abgleich":
+        if stand.an:
+            print("Der Autopilot ist an. Es gibt nichts abzugleichen.")
+            return 0
+        print("\n".join(abgleich(stand, zeitpunkt)))
+        return 0
+    an = wert == "an"
+    if stand.an == an and (stand.nummer or an):
+        print(f"Der Autopilot ist schon {'an' if an else 'aus'}" + (f" ({schalter_seit(stand)})." if stand.seit else "."))
+        return 0
+    text = schalter_text(an, zeitpunkt)
+    if stand.nummer:
+        gh(f"repos/{REPO}/issues/{stand.nummer}", methode="PATCH", daten={"body": text})
+        nummer = stand.nummer
+    else:
+        nummer = gh(f"repos/{REPO}/issues", methode="POST", daten={"title": ISSUE_SCHALTER, "body": text})["number"]
+    zeile = f"Schalter · {'an' if an else 'aus'} · {berlin(zeitpunkt)}"
+    if an and stand.seit and not stand.an:
+        zeile += f" · war aus seit {berlin(stand.seit)}"
+    if grund:
+        zeile += f" · {kurz(grund, 200)}"
+    gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    print(zeile + f" (Issue #{nummer})")
+    if an:
+        print("Die Läufe arbeiten ab dem nächsten Termin wieder nach Fahrplan.")
+    else:
+        print("Ab jetzt macht jeder Lauf beim Start Pause, und `ap.py mergen` mergt nichts mehr. Ein Lauf, der gerade "
+              "arbeitet, wird nicht abgebrochen; sein PR bleibt offen. Wieder an: erst `ap.py schalter abgleich`.")
+    return 0
+
+
 def main(argumente: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Hilfsprogramm für den Wochen-Autopiloten")
     befehle = parser.add_subparsers(dest="befehl", required=True)
@@ -829,12 +1089,18 @@ def main(argumente: list[str] | None = None) -> int:
     p.add_argument("pr", type=int)
     p.add_argument("--warten", type=int, default=360)
     p.add_argument("--warten-main", type=int, default=180)
+    p.add_argument("--trotz-aus", "--chat", dest="trotz_aus", action="store_true",
+                   help="nur im Chat mit dem Betreiber: auch mergen, wenn der Autopilot aus ist "
+                        "oder der PR Auftrag oder Kopf der Läufe ändert")
     p = befehle.add_parser("lauf")
     p.add_argument("rolle")
     p.add_argument("art", choices=["start", "ende"])
     p.add_argument("ergebnis", nargs="?", default="")
     p = befehle.add_parser("bericht")
     p.add_argument("datei")
+    p = befehle.add_parser("schalter")
+    p.add_argument("wert", nargs="?", default="stand", choices=["stand", "aus", "abgleich", "an"])
+    p.add_argument("grund", nargs="?", default="")
     a = parser.parse_args(argumente)
     global NEUSTART
     if FAHRPLAN.exists():
@@ -847,9 +1113,11 @@ def main(argumente: list[str] | None = None) -> int:
         if a.befehl == "status":
             return befehl_status(a.pr, a.wert)
         if a.befehl == "mergen":
-            return befehl_mergen(a.pr, a.warten, a.warten_main)
+            return befehl_mergen(a.pr, a.warten, a.warten_main, a.trotz_aus)
         if a.befehl == "lauf":
             return befehl_lauf(a.rolle, a.art, a.ergebnis)
+        if a.befehl == "schalter":
+            return befehl_schalter(a.wert, a.grund)
         return befehl_bericht(a.datei)
     except GhFehler as fehler:
         print(f"Fehler: {fehler}. Von Hand mit `gh api` weitermachen.", file=sys.stderr)

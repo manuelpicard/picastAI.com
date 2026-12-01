@@ -1,0 +1,361 @@
+// Tests für die Speicherkarte des Grundgeräts: das Packen (karte.mjs) und der Vergleich der Firmware-Logik
+// (firmware/esp32-s3/main/kb_abenteuer.c) mit folge.mjs. Beide müssen bei denselben Tasten dasselbe erzählen.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, ZIEL_RATE } from "./ton.mjs";
+import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN } from "./karte.mjs";
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const FIRMWARE = join(HIER, "..", "firmware", "esp32-s3");
+const staffel = ladeStaffel();
+const folgen = fuerKarte(staffel, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
+const karte = packe(staffel, folgen);
+const tonVon = (k) => { const nr = new Map(k.stuecke.map((s, i) => [`${s.stimme}\n${s.text}`, i])); return (stimme, text) => `T ${nr.get(`${stimme}\n${text}`)}`; };
+const ton = tonVon(karte);
+
+const wav = (rate = ZIEL_RATE, kanaele = 1) => {
+  const b = Buffer.alloc(44 + 480);
+  b.write("RIFF", 0, "latin1"); b.writeUInt32LE(36 + 480, 4); b.write("WAVEfmt ", 8, "latin1"); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(kanaele, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2 * kanaele, 28);
+  b.writeUInt16LE(2 * kanaele, 32); b.writeUInt16LE(16, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(480, 40);
+  return b;
+};
+
+test("Karte: Kopf, Nummern und feste Sätze", () => {
+  const d = karte.daten;
+  assert.equal(d.toString("latin1", 0, 4), "KBA1");
+  assert.equal(d.readUInt16LE(4), FORMAT);
+  assert.equal(d.readUInt16LE(6), folgen.length);
+  assert.equal(d.readUInt16LE(8), Object.keys(staffel.wissen).length);
+  assert.equal(d.readUInt16LE(10), karte.stuecke.length);
+  assert.equal(d.readUInt16LE(12), Object.keys(staffel.klaenge).length);
+  for (const [i, t] of TASTEN.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(16 + 2 * i)], { stimme: ERZAEHLER, text: werEntscheidet(t) });
+  assert.deepEqual(karte.stuecke[d.readUInt16LE(22)], { stimme: ERZAEHLER, text: KUNIBERT_ENTSCHEIDET });
+  assert.deepEqual(karte.stuecke[d.readUInt16LE(24)], { stimme: ERZAEHLER, text: DABEI_ANFANG });
+  assert.equal(d.readUInt16LE(14), 5);
+  // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
+  const dabeiOrt = 26 + 4 * folgen.length + 24 * karte.woerter.length;
+  const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
+  assert.ok(dinge.length >= 4 && dinge.length < staffel.dabei.length, "seil kommt erst mit Tag 4");
+  assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
+  assert.ok(karte.stuecke.length < KEIN);
+  // Jede Folge steht mit ihrer Kennung an ihrem Ort.
+  for (const [i, f] of folgen.entries()) {
+    const ort = d.readUInt32LE(26 + 4 * i);
+    assert.equal(d.toString("latin1", ort, ort + f.id.length), f.id);
+    assert.equal(d.readUInt16LE(ort + 48), Object.keys(f.knoten).length);
+  }
+  // Dieselben Folgen ergeben dieselbe Datei: Die Nummern der Tonstücke hängen nur vom Inhalt ab.
+  assert.ok(packe(staffel, folgen).daten.equals(d));
+});
+
+test("Karte: ohne --mit-entwuerfen nur freigegebene Folgen, vom ersten Tag an ohne Lücke", () => {
+  const f = (id, freigabe) => ({ id, freigabe });
+  const s = { folgen: ["001-a", "002-b", "003-c"] };
+  assert.deepEqual(fuerKarte(s, [f("001-a", "entwurf"), f("002-b", "freigegeben"), f("003-c", "freigegeben")]).map((x) => x.id), []);
+  assert.deepEqual(fuerKarte(s, [f("002-b", "entwurf"), f("001-a", "freigegeben"), f("003-c", "freigegeben")]).map((x) => x.id), ["001-a"]);
+  assert.deepEqual(fuerKarte(s, [f("001-a", "freigegeben"), f("002-b", "freigegeben"), f("003-c", "freigegeben")]).length, 3);
+  assert.equal(fuerKarte(s, [f("001-a", "entwurf"), f("002-b", "entwurf"), f("003-c", "entwurf")], { mitEntwuerfen: true }).length, 3);
+});
+
+test("Karte: Namen und Bedingungen, die nicht passen, werden abgelehnt", () => {
+  const mini = (knoten, wissenDerStaffel = { a: "x" }) => packe({ wissen: wissenDerStaffel, klaenge: {} }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
+  assert.ok(mini({ s: { text: ["Hallo."], ende: true } }).daten.length > 0);
+  assert.throws(() => mini({ s: { text: [{ text: "Hallo.", wenn: "fehlt" }], ende: true } }), /fehlt in staffel.wissen/);
+  assert.throws(() => mini({ s: { text: [{ text: "Hallo.", wenn: { seltsam: 1 } }], ende: true } }), /unbekannte Form/);
+  assert.throws(() => mini({ s: { text: [{ text: "Hallo.", klang: "donner" }], ende: true } }), /Klang/);
+  assert.throws(() => mini({ s: { text: ["Hallo."], weiter: "nirgends" } }), /Knoten/);
+  assert.throws(() => mini({ s: { text: ["Hallo."], ende: true } }, { "wört": "x" }), /ASCII/);
+  assert.throws(() => packe(staffel, []), /1 bis/);
+});
+
+test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate nicht", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-karte-"));
+  const tonOrdner = join(ordner, "ton");
+  const klangOrdner = join(ordner, "klang");
+  mkdirSync(tonOrdner); mkdirSync(klangOrdner);
+  const kennungen = { [ERZAEHLER]: "stimme-a", schmied: "stimme-tief" };
+  const erstes = karte.stuecke[0];
+  const schmied = karte.stuecke.findIndex((s) => s.stimme === "schmied");
+  assert.ok(schmied > 0);
+  writeFileSync(join(tonOrdner, tonName(erstes.text, "stimme-a")), wav());
+  writeFileSync(join(tonOrdner, tonName(karte.stuecke[schmied].text, "stimme-tief")), wav());
+  writeFileSync(join(tonOrdner, tonName(karte.stuecke[1].text, "stimme-a")), wav(16000)); // falsche Rate
+  writeFileSync(join(klangOrdner, `${karte.klaenge[2]}.wav`), wav());
+  writeFileSync(join(klangOrdner, `${karte.klaenge[3]}.wav`), wav(ZIEL_RATE, 2)); // Stereo
+  const ziel = join(ordner, "karte");
+  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, tonOrdner, klangOrdner });
+  assert.deepEqual(e, { stuecke: karte.stuecke.length, mitTon: 2, fehlen: karte.stuecke.length - 2, klaenge: karte.klaenge.length, mitKlang: 1, falschesFormat: 2 });
+  assert.ok(readFileSync(join(ziel, "KUNIBERT", "STAFFEL.KB")).equals(karte.daten));
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(0))));
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(schmied))));
+  assert.ok(!existsSync(join(ziel, "KUNIBERT", "T", dateiName(1))));
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "K", dateiName(2))));
+  const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
+  assert.equal(inhalt.stuecke[schmied].text, karte.stuecke[schmied].text);
+  assert.equal(inhalt.stuecke[0].ton, true);
+  assert.equal(inhalt.stuecke[1].ton, false);
+  // Ein zweiter Lauf räumt vorher auf: Was es nicht mehr gibt, bleibt nicht unter einer alten Nummer liegen.
+  assert.equal(schreibeKarte({ staffel, folgen, ziel, kennungen: {}, tonOrdner, klangOrdner, nurDaten: true }).mitTon, 0);
+  assert.ok(!existsSync(join(ziel, "KUNIBERT", "T", dateiName(0))));
+  assert.equal(passtZumGeraet(wav()), true);
+  assert.equal(passtZumGeraet(Buffer.from("kein Ton")), false);
+  // Eigene Aufnahmen gehen vor: Stück 1 hat eine eigene Aufnahme (die künstliche hat die falsche Rate), Stück 0 nicht.
+  const eigenOrdner = join(ordner, "eigen");
+  mkdirSync(eigenOrdner);
+  writeFileSync(join(eigenOrdner, tonName(karte.stuecke[1].text, "eigene-stimme")), wav());
+  const mitEigen = schreibeKarte({ staffel, folgen, ziel, kennungen, tonOrdner, klangOrdner, eigen: { ordner: eigenOrdner, kennung: "eigene-stimme" } });
+  assert.equal(mitEigen.eigen, 1);
+  assert.equal(mitEigen.mitTon, 3);
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(1))));
+});
+
+test("Karte: passtZumGeraet lehnt ab, was das Gerät stumm überspringen würde", () => {
+  const mitLaenge = (laenge, gesamt = 44 + 480) => { const b = wav().subarray(0, gesamt); const c = Buffer.from(b); c.writeUInt32LE(laenge, 40); return c; };
+  assert.equal(passtZumGeraet(mitLaenge(0)), false); // Kopf sagt: keine Daten
+  assert.equal(passtZumGeraet(mitLaenge(1)), false); // kein ganzer Abtastwert
+  assert.equal(passtZumGeraet(mitLaenge(480, 45)), false); // nach dem Kopf nur ein Byte
+  assert.equal(passtZumGeraet(mitLaenge(480, 46)), true); // ein Abtastwert ist da; das Gerät spielt, was da ist
+  assert.equal(passtZumGeraet(mitLaenge(0xffffffff)), true); // Kopf aus einem Datenstrom: Länge unbekannt
+  assert.equal(passtZumGeraet(mitLaenge(2000)), true); // Kopf sagt mehr an, als da ist: das Gerät spielt, was da ist
+});
+
+test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
+  const ziel = join(mkdtempSync(join(tmpdir(), "kunibert-stand-")), "karte");
+  schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
+  const kunibert = join(ziel, "KUNIBERT");
+  writeFileSync(join(kunibert, "STAND.TXT"), "001-x: wort\n#ENDE\n");
+  writeFileSync(join(kunibert, "STAND.NEU"), "001-x:\n#ENDE\n");
+  writeFileSync(join(kunibert, "T", "00000.WAV"), wav());
+  writeFileSync(join(kunibert, "STAFFEL.KB"), "alt");
+  schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
+  assert.equal(readFileSync(join(kunibert, "STAND.TXT"), "utf8"), "001-x: wort\n#ENDE\n");
+  assert.equal(readFileSync(join(kunibert, "STAND.NEU"), "utf8"), "001-x:\n#ENDE\n");
+  assert.ok(!existsSync(join(kunibert, "T", "00000.WAV"))); // alte Tondateien sind weg
+  assert.ok(readFileSync(join(kunibert, "STAFFEL.KB")).equals(karte.daten));
+  assert.ok(existsSync(join(kunibert, "K")));
+});
+
+// --- Vergleich mit der Firmware-Logik ---
+
+/**
+ * Was nach folge.mjs zu hören ist, im Ablauf von spielen.mjs. Eingaben: "1" bis "3" = Taste, "0" = niemand drückt,
+ * "4" = Erzähltaste kurz („Noch einmal“), "5" = Erzähltaste lang („Was Kunibert dabeihat“).
+ */
+function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false, k: kt = karte, s: st = staffel } = {}) {
+  const ton = tonVon(kt);
+  const karte = kt;
+  const staffel = st;
+  const standText = standTextVon(karte, staffel);
+  const aus = [];
+  const lauf = beginne(folge, wissenVor(stand, folge.id));
+  let i = 0;
+  for (;;) {
+    const k = folge.knoten[lauf.name];
+    for (const a of absaetzeMitTon(k, wissen(lauf))) {
+      if (a.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
+      for (const t of a.teile) aus.push(ton(t.stimme, t.text));
+    }
+    if (k.ende) break;
+    if (k.takt) {
+      // Im Takt drücken: An jedem Stück, das zählt, wird ein Zeichen gelesen; "t" drückt.
+      const stuecke = [[ton(ERZAEHLER, k.takt.frage), 1]];
+      for (const [a, stufe] of [[mitTon(k.takt.vorher), 1], [mitTon(k.takt.fenster), 2]]) {
+        if (a.klang) stuecke.push([`K ${karte.klaenge.indexOf(a.klang)}`, stufe]);
+        for (const t of a.teile) stuecke.push([ton(t.stimme, t.text), stufe]);
+      }
+      let ausgang = TAKT.weiter;
+      for (const [zeile, stufe] of stuecke) {
+        aus.push(`${zeile} ~${stufe}`);
+        const c = i < eingaben.length ? eingaben[i++] : "0";
+        if (c === "t") { ausgang = stufe === 2 ? TAKT.ziel : TAKT.frueh; break; }
+      }
+      schritt(lauf, ausgang);
+      continue;
+    }
+    if (!k.wahl) { schritt(lauf); continue; }
+    const frage = () => {
+      if (spieler > 1) aus.push(ton(ERZAEHLER, werEntscheidet(werIstDran(lauf.tasten.length))));
+      aus.push(ton(ERZAEHLER, k.frage));
+    };
+    frage();
+    const maske = TASTEN.reduce((m, t, n) => (k.wahl[t] ? m | (1 << n) : m), 0);
+    let ziel;
+    let still = guteNacht ? 1 : 0;
+    while (ziel === undefined) {
+      let eingabe = "0";
+      if (!guteNacht) {
+        aus.push(`W ${maske} ${TASTEN.indexOf(lauf.vorgemerkt)}`);
+        eingabe = i < eingaben.length ? eingaben[i++] : "0";
+      }
+      if (eingabe === "4") {
+        const a = nochmal(lauf);
+        if (a?.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
+        for (const t of a?.teile ?? []) aus.push(ton(t.stimme, t.text));
+        frage();
+      } else if (eingabe === "5") {
+        aus.push(ton(ERZAEHLER, DABEI_ANFANG));
+        for (const t of dabei(lauf, staffel)) aus.push(ton(ERZAEHLER, t));
+        frage();
+      } else if (eingabe === "0") {
+        if (still === 0) { still = 1; aus.push(ton(ERZAEHLER, k.frage)); continue; }
+        // Abwarten: ohne festen Satz, der Knoten des Abwartens erzählt es. Gute Nacht: Kunibert entscheidet selbst.
+        if (ohneDruck(k, { guteNacht }) !== WARTEN) aus.push(ton(ERZAEHLER, KUNIBERT_ENTSCHEIDET));
+        ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
+      } else {
+        const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
+        if (druck.art === "ansage") aus.push(ton(ERZAEHLER, druck.sagt));
+        if (druck.art === "entschieden") ziel = druck.ziel;
+      }
+    }
+  }
+  aus.push("E", ["H", ...karte.woerter.filter((w) => lauf.heute.has(w))].join(" "));
+  return { text: `${aus.join("\n")}\n${standText(tagBeenden(stand, lauf))}`, lauf };
+}
+
+/** Der Stand, wie das Gerät ihn auf die Karte schreibt: je gespieltem Tag "<Folge>: wort wort". */
+const standTextVon = (karte, staffel) => (stand) => staffel.folgen.filter((id) => id in stand.tage)
+  .map((id) => `${[`${id}:`, ...karte.woerter.filter((w) => stand.tage[id].includes(w))].join(" ")}\n`).join("");
+const standText = standTextVon(karte, staffel);
+
+const cc = spawnSync("cc", ["--version"], { stdio: "ignore" });
+const ohneCompiler = cc.error || cc.status !== 0 ? "kein C-Compiler auf diesem Rechner; die CI prüft es" : false;
+
+test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tasten, Stand über Tage", { skip: ohneCompiler }, () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-spur-"));
+  const datei = join(ordner, "STAFFEL.KB");
+  writeFileSync(datei, karte.daten);
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  let laeufe = 0;
+  const vergleiche = (tag, stand, eingaben, { spieler = 1, guteNacht = false } = {}) => {
+    const standDatei = join(ordner, "stand.txt");
+    writeFileSync(standDatei, standText(stand));
+    const soll = spurNachFolge(folgen[tag], stand, eingaben, { spieler, guteNacht });
+    const ist = spawnSync(programm, [datei, String(tag), String(spieler), guteNacht ? "1" : "0", standDatei, eingaben], { encoding: "utf8" });
+    assert.equal(ist.status, 0, ist.stderr);
+    assert.equal(ist.stdout, soll.text, `Tag ${tag + 1}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+    laeufe++;
+    return tagBeenden(stand, soll.lauf);
+  };
+  // Zweimal dieselbe Taste entscheidet.
+  const alsEingaben = (tasten) => tasten.map((t) => String(TASTEN.indexOf(t) + 1).repeat(2)).join("");
+
+  // Jeder Weg durch Tag 1; danach jeder Weg durch jeden späteren Tag, von jedem Stand aus, den es nach den Tagen davor geben kann.
+  let staende = new Map([["", leererStand()]]);
+  for (let tag = 0; tag < folgen.length; tag++) {
+    const danach = new Map();
+    for (const stand of staende.values()) {
+      for (const weg of wege(folgen[tag], wissenVor(stand, folgen[tag].id))) {
+        const neu = vergleiche(tag, stand, alsEingaben(weg.tasten));
+        danach.set(standText(neu), neu);
+      }
+    }
+    // Damit die Zahl der Läufe nicht mit jedem Tag explodiert: höchstens 30 verschiedene Stände weitertragen.
+    staende = new Map([...danach].slice(0, 30));
+  }
+  const alleWege = laeufe;
+
+  // Zufällige Eingaben mit festem Anfangswert: herumprobieren, niemand drückt, mehrere Kinder, Gute Nacht, Tag noch einmal.
+  let zufall = 20261129;
+  const wuerfel = (n) => { zufall = (Math.imul(zufall, 1103515245) + 12345) >>> 0; return (zufall >>> 16) % n; };
+  const bekannt = [...staende.values()];
+  for (let n = 0; n < 240; n++) {
+    const tag = wuerfel(folgen.length);
+    const stand = n % 3 === 0 ? leererStand() : bekannt[wuerfel(bekannt.length)];
+    const eingaben = Array.from({ length: wuerfel(40) }, () => "011223312345"[wuerfel(12)]).join("");
+    vergleiche(tag, stand, eingaben, { spieler: 1 + wuerfel(3), guteNacht: n % 8 === 7 });
+  }
+  assert.ok(alleWege >= 36 && laeufe >= alleWege + 240);
+});
+
+test("Im Takt drücken: Firmware-Logik und folge.mjs gehen bei jedem Druckzeitpunkt denselben Weg", { skip: ohneCompiler }, () => {
+  const st = { folgen: ["001-takt"], figuren: { kunibert: "x" }, klaenge: { bruellen: "x", wind: "x" }, wissen: { zu_frueh_gemerkt: "x" }, dabei: [] };
+  const folge = {
+    id: "001-takt", titel: "Takt", freigabe: "entwurf", start: "a",
+    knoten: {
+      a: { text: ["Draußen hinter dem Felsen."], weiter: "spaeter", takt: { frage: "Wann rennt Kunibert los? Drück, wenn es so weit ist.", vorher: { text: "Der Drache schnuppert. „Still“, denkt Kunibert.", stimmen: ["kunibert"], klang: "wind" }, fenster: { text: "Der Drache brüllt.", klang: "bruellen" }, frueh: "frueh", ziel: "im_takt" } },
+      frueh: { text: ["Zu früh."], merkt: "zu_frueh_gemerkt", weiter: "ende" },
+      im_takt: { text: ["Genau richtig."], weiter: "ende" },
+      spaeter: { text: ["Zu lange gewartet."], weiter: "ende" },
+      ende: { text: ["Abend."], ende: true },
+    },
+  };
+  const fehler = pruefeFolge(folge, new Set(), { figuren: Object.keys(st.figuren), klaenge: Object.keys(st.klaenge) });
+  assert.deepEqual(fehler, []);
+  const kt = packe(st, [folge]);
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-takt-"));
+  const datei = join(ordner, "STAFFEL.KB");
+  writeFileSync(datei, kt.daten);
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  const gesehen = new Set();
+  // Frage, Klang vorher, zwei Stücke vorher (Erzähler und Kunibert), Klang Fenster, ein Stück Fenster: sechs Zeitpunkte.
+  for (const eingaben of ["t", ".t", "..t", "...t", "....t", ".....t", "......", "", "0123t", "11"]) {
+    for (const spieler of [1, 2]) {
+      const soll = spurNachFolge(folge, leererStand(), eingaben, { spieler, k: kt, s: st });
+      const ist = spawnSync(programm, [datei, "0", String(spieler), "0", "-", eingaben], { encoding: "utf8" });
+      assert.equal(ist.status, 0, ist.stderr);
+      assert.equal(ist.stdout, soll.text, `Eingaben „${eingaben}“`);
+      gesehen.add(soll.lauf.tasten.join());
+    }
+  }
+  assert.deepEqual([...gesehen].sort(), [TAKT.weiter, TAKT.frueh, TAKT.ziel].sort());
+  // Gute Nacht: Niemand drückt, Kunibert wartet ab.
+  const gn = spawnSync(programm, [datei, "0", "1", "1", "-", ""], { encoding: "utf8" });
+  assert.equal(gn.stdout, spurNachFolge(folge, leererStand(), "", { guteNacht: true, k: kt, s: st }).text);
+});
+
+test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-Nacht-Modus und an einer Wahl ohne diesen Weg", { skip: ohneCompiler }, () => {
+  const st = { folgen: ["001-warten"], figuren: {}, klaenge: {}, wissen: { gewartet: "x", geduckt: "x", nochmal_gewartet: "x" }, dabei: [] };
+  const folge = {
+    id: "001-warten", titel: "Warten", freigabe: "entwurf", start: "a",
+    knoten: {
+      a: { text: ["Am Fels."], frage: "Was tut er?", ohne_wahl: "schild", wahl: { schwert: { sagt: "Losgehen.", ziel: "los" }, schild: { sagt: "Sich ducken.", ziel: "geduckt", merkt: "geduckt" } }, warten: { ziel: "gewartet", merkt: "gewartet", gut: true } },
+      los: { text: ["Er ging los."], weiter: "b" },
+      geduckt: { text: ["Er duckte sich."], weiter: "b" },
+      gewartet: { text: ["Er wartete ab."], weiter: "b" },
+      b: { text: ["Am Bach."], frage: "Und jetzt?", ohne_wahl: "laterne", wahl: { schwert: { sagt: "Hinüber.", ziel: "ende" }, laterne: { sagt: "Hinsehen.", ziel: "ende" } }, warten: { ziel: "wieder", merkt: "nochmal_gewartet" } },
+      wieder: { text: ["Er wartete wieder."], weiter: "ende" },
+      ende: { text: ["Abend."], ende: true },
+    },
+  };
+  assert.deepEqual(pruefeFolge(folge, new Set(), { figuren: [], klaenge: [] }), []);
+  // Eine Karte, deren erste Wahl den Weg nicht hat (so kann nur eine von Hand gebaute Karte aussehen): Dann entscheidet
+  // Kunibert selbst, wie im Gute-Nacht-Modus.
+  const ohne = JSON.parse(JSON.stringify(folge));
+  delete ohne.knoten.a.warten;
+  delete ohne.knoten.gewartet;
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-warten-"));
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  const wege = new Set();
+  for (const [name, f] of [["mit", folge], ["ohne", ohne]]) {
+    const kt = packe(st, [f]);
+    const datei = join(ordner, `${name}.KB`);
+    writeFileSync(datei, kt.daten);
+    for (const eingaben of ["", "0", "00", "000", "0000", "0110", "2200", "1001100", "0401", "0500", "00110", "330033"]) {
+      for (const spieler of [1, 3]) for (const guteNacht of [false, true]) {
+        const soll = spurNachFolge(f, leererStand(), eingaben, { spieler, guteNacht, k: kt, s: st });
+        const ist = spawnSync(programm, [datei, "0", String(spieler), guteNacht ? "1" : "0", "-", eingaben], { encoding: "utf8" });
+        assert.equal(ist.status, 0, ist.stderr);
+        assert.equal(ist.stdout, soll.text, `${name}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+        wege.add(`${name} ${guteNacht ? "nacht" : "tag"} ${soll.lauf.tasten.join()} ${[...soll.lauf.heute].sort().join()}`);
+      }
+    }
+  }
+  // Niemand drückt: abwarten mit dem Wissen des Abwartens; Gute Nacht: ohne_wahl; ohne den Weg: ohne_wahl.
+  assert.ok(wege.has(`mit tag ${WARTEN},${WARTEN} gewartet,nochmal_gewartet`));
+  assert.ok(wege.has("mit nacht schild,laterne geduckt"));
+  assert.ok(wege.has(`ohne tag schild,${WARTEN} geduckt,nochmal_gewartet`));
+  assert.ok(wege.has(`mit tag schwert,${WARTEN} nochmal_gewartet`));
+});

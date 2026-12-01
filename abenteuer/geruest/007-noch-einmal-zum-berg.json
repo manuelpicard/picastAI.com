@@ -1,0 +1,1152 @@
+{
+ "id": "007-noch-einmal-zum-berg",
+ "titel": "Gerüst Tag 7: Noch einmal zum Berg (oder: Der Morgen danach)",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen. Mit sieg: Ein Hahn kräht, zum ersten Mal seit Langem (wie am allerersten Morgen, nur umgekehrt). Sonst: Wieder still. Kunibert reibt sich die Beulen von gestern und weiß jetzt mehr."
+   ],
+   "weiche": [
+    {
+     "wenn": "sieg",
+     "ziel": "nachher"
+    },
+    {
+     "ziel": "noch_einmal"
+    }
+   ]
+  },
+  "noch_einmal": {
+   "text": [
+    "Der zweite Versuch. Die Wirtin stellt ihm wortlos ein doppeltes Frühstück hin. Im Dorf hat sich herumgesprochen, dass Kunibert gestern im Berg war. Vor der Tür warten Leute, die helfen wollen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "handschuhe",
+        "kasten",
+        {
+         "alle": [
+          "flasche",
+          {
+           "eins": [
+            "trank",
+            "zuheiss",
+            "bezahlt"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ziel": "hilfe_tragen"
+    },
+    {
+     "ziel": "hilfe_kalt_frage"
+    }
+   ]
+  },
+  "hilfe_tragen": {
+   "text": [
+    "Der Köhler bringt Handschuhe und sagt, wohin mit allem, was zu heiß ist: in den Bach unter den Kiefern."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
+   "weiter": "hilfe_kalt_frage"
+  },
+  "hilfe_kalt_frage": {
+   "text": [
+    "Weiter."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "bach",
+        "luft",
+        "mut",
+        "pferd",
+        {
+         "alle": [
+          "flasche",
+          {
+           "eins": [
+            "trank",
+            "zuheiss",
+            "bezahlt"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ziel": "hilfe_kalt"
+    },
+    {
+     "ziel": "hilfe_rein_frage"
+    }
+   ]
+  },
+  "hilfe_kalt": {
+   "text": [
+    "Der Kutscher erzählt, dass unter den Kiefern ein eiskalter Bach aus dem Berg kommt."
+   ],
+   "merkt": "bach",
+   "weiter": "hilfe_rein_frage"
+  },
+  "hilfe_rein_frage": {
+   "text": [
+    "Weiter."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "gezaehlt",
+        "rauch",
+        "seitengang",
+        "ausflug",
+        "lockfeuer",
+        "wiedergut"
+       ]
+      }
+     },
+     "ziel": "hilfe_rein"
+    },
+    {
+     "ziel": "packen"
+    }
+   ]
+  },
+  "hilfe_rein": {
+   "text": [
+    "Ein Hirtenjunge hat den Drachen jeden Abend in der Dämmerung ausfliegen sehen, nur kurz."
+   ],
+   "merkt": "ausflug",
+   "weiter": "packen"
+  },
+  "nachher": {
+   "text": [
+    "Das Dorf ist auf den Beinen. Der Berg ist kalt."
+   ],
+   "frage": "Zu wem geht Kunibert zuerst?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zum Kutscher an die Brücke.",
+     "ziel": "n_kutscher"
+    },
+    "schild": {
+     "sagt": "Zum Köhler am Hang.",
+     "ziel": "n_koehler"
+    },
+    "laterne": {
+     "sagt": "In den Wald zur alten Frau.",
+     "ziel": "n_alte_frau"
+    }
+   },
+   "warten": {
+    "ziel": "n_abwarten"
+   }
+  },
+  "n_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt am Fenster sitzen und sieht zum Berg. Der dunkle Fleck ist fort. Heute muss niemand etwas tun. Am Nachmittag kommen alle von selbst ins Gasthaus: der Kutscher, der Köhler, sogar der Schmied."
+   ],
+   "weiter": "n_abend"
+  },
+  "n_kutscher": {
+   "text": [
+    "Der Kutscher fährt ihn über die Brücke, und diesmal liegt nichts darauf. Der Braune trabt."
+   ],
+   "weiter": "n_abend"
+  },
+  "n_koehler": {
+   "text": [
+    "Der Köhler zeigt ihm den Berg ohne Rauch. Seinen Meiler hütet er weiter. Ein Feuer, das man hütet, ist ein gutes Feuer."
+   ],
+   "weiter": "n_abend"
+  },
+  "n_alte_frau": {
+   "text": [
+    "Die alte Frau sitzt vor ihrem Haus und rührt im Topf, als wäre nichts gewesen. Sie sagt nur: Ich hab es gewusst. Oder auch nicht."
+   ],
+   "weiter": "n_abend"
+  },
+  "n_abend": {
+   "text": [
+    "Am Abend steht die alte Frau an der Tür des Gasthauses.",
+    {
+     "wenn": {
+      "nicht": "bezahlt"
+     },
+     "text": "Sie will ihren Preis: den kalten Stein (oder den schwarzen aus dem Bach). Was der Drache verliert, vermisst er nicht. Aber ich. Kunibert gibt ihn ihr gern."
+    },
+    {
+     "wenn": "bezahlt",
+     "text": "Bezahlt ist bezahlt, sagt sie. Den Stein nimmt sie trotzdem gern, als Geschenk."
+    },
+    "Abend in der Gaststube. Die Wirtin stellt die Suppe hin und fragt nichts, wie immer.",
+    "Dann schlief Ritter Kunibert ein."
+   ],
+   "ende": true
+  },
+  "packen": {
+   "text": [
+    "Kunibert packt. Man hört, was er hat: der Kasten klirrt, das Fläschchen schwappt, das Seil raschelt. Ein einziger Satz zum Plan.",
+    "Mit lockfeuer oder wiedergut: Der Köhler schichtet am anderen Hang Holz auf; sobald es brennt, versteckt er sich am Bach. Mit mut oder pferd: Der Kutscher verspricht, am Abend am Waldrand zu warten.",
+    {
+     "wenn": "kratzer",
+     "text": "Erinnerung an kratzer, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "loch",
+     "text": "Erinnerung an loch, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "sproede",
+     "text": "Erinnerung an sproede, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "waerme",
+     "text": "Erinnerung an waerme, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "feuer",
+     "text": "Erinnerung an feuer, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "trank",
+     "text": "Erinnerung an trank, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "zuheiss",
+     "text": "Erinnerung an zuheiss, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "wasser",
+     "text": "Erinnerung an wasser, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "bezahlt",
+     "text": "Erinnerung an bezahlt, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "luft",
+     "text": "Erinnerung an luft, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "taub",
+     "text": "Erinnerung an taub, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "kreide",
+     "text": "Erinnerung an kreide, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "gang",
+     "text": "Erinnerung an gang, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "abstieg",
+     "text": "Erinnerung an abstieg, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "seil",
+     "text": "Erinnerung an seil, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    },
+    {
+     "wenn": "glutstein",
+     "text": "Erinnerung an glutstein, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+    }
+   ],
+   "weiter": "c1"
+  },
+  "c1": {
+   "text": [
+    "Am Nachmittag hinter dem großen Felsen. Zwölf laut, dreißig leise. Beim Brüllen poltert ein Stein den Hang hinunter; der Drache dreht nicht einmal den Kopf."
+   ],
+   "frage": "Wann geht Kunibert hinein?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Gleich hinein, in der Stille zwischen dem Brüllen.",
+     "ziel": "c1_jetzt"
+    },
+    "schild": {
+     "sagt": "Hinter dem Felsen warten und den Spalt beobachten.",
+     "ziel": "c1_warten"
+    },
+    "laterne": {
+     "sagt": "Einen anderen Weg hinein suchen.",
+     "ziel": "c1_anders"
+    }
+   },
+   "warten": {
+    "ziel": "c1_abwarten"
+   }
+  },
+  "c1_abwarten": {
+   "text": [
+    "Abwarten: Kunibert kann sich nicht entschließen. Er bleibt hinter dem Felsen sitzen, sieht mal zum Spalt, mal in den Himmel, und der Nachmittag vergeht."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "ausflug",
+       "lockfeuer",
+       "wiedergut"
+      ]
+     },
+     "ziel": "c1_zoegert"
+    },
+    {
+     "ziel": "u_zu_langsam"
+    }
+   ]
+  },
+  "c1_zoegert": {
+   "text": [
+    "Als der Drache ausfliegt (oder zum Feuer des Köhlers), weiß Kunibert: jetzt. Aber er hat gedöst, statt bereit zu sein. Er muss erst den Helm suchen und über das Geröll. Hinein kommt er, doch ein gutes Stück der kurzen Zeit ist schon fort."
+   ],
+   "merkt": "spaet2",
+   "weiter": "hinein"
+  },
+  "c1_jetzt": {
+   "text": [
+    "Kunibert geht zum Spalt."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        {
+         "nicht": "versperrt"
+        },
+        "frei"
+       ]
+      }
+     },
+     "ziel": "u_versperrt"
+    },
+    {
+     "wenn": {
+      "nicht": "gezaehlt"
+     },
+     "ziel": "u_glocke"
+    },
+    {
+     "ziel": "drin"
+    }
+   ]
+  },
+  "c1_warten": {
+   "text": [
+    "Kunibert wartet."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "ausflug",
+        "lockfeuer",
+        "wiedergut"
+       ]
+      }
+     },
+     "ziel": "u_zu_langsam"
+    },
+    {
+     "ziel": "hinein"
+    }
+   ]
+  },
+  "c1_anders": {
+   "text": [
+    "Ein anderer Weg."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "rauch",
+       "seitengang"
+      ]
+     },
+     "ziel": "drin"
+    },
+    {
+     "ziel": "c1_suchen"
+    }
+   ]
+  },
+  "c1_suchen": {
+   "text": [
+    "Kunibert sucht den Hang ab. Erst als der Drache wieder brüllt, sieht er Rauch zwischen zwei krummen Kiefern aufsteigen, und dort ein Loch. Der Nachmittag ist darüber vergangen."
+   ],
+   "merkt": [
+    "rauch",
+    "seitengang"
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "ausflug",
+       "lockfeuer",
+       "wiedergut"
+      ]
+     },
+     "ziel": "hinein"
+    },
+    {
+     "ziel": "u_zu_langsam"
+    }
+   ]
+  },
+  "drin": {
+   "text": [
+    "Kunibert liegt schon auf dem Vorsprung oder im niedrigen Loch. Als es dämmert, kommt der Drache heraus, wie jeden Abend (oder er fliegt zum Feuer des Köhlers). Wer nicht wusste, worauf er wartet, staunt. Er hat Zeit gewonnen."
+   ],
+   "merkt": [
+    "vorn2",
+    "ausflug"
+   ],
+   "weiter": "hinunter"
+  },
+  "hinein": {
+   "text": [
+    "Der Drache fliegt aus oder zum Feuer. (Liegen Felsen vor dem Spalt, schiebt er sie beim Hinausgehen selbst beiseite.) Kunibert läuft hinein."
+   ],
+   "weiter": "hinunter"
+  },
+  "hinunter": {
+   "text": [
+    "Auf dem Vorsprung. Unten glüht der Stein, die Höhle ist leer.",
+    "Für alle hörbar, einmal: Hier drinnen ist keine Zeit zum Zögern. Wer im Berg stehen bleibt, den findet der Drache."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "abstieg",
+       "seil"
+      ]
+     },
+     "ziel": "c2"
+    },
+    {
+     "ziel": "suchen"
+    }
+   ]
+  },
+  "suchen": {
+   "text": [
+    "Kunibert kennt keinen Weg hinunter. Er sucht den Rand ab, bis er links eine Rampe aus Geröll findet. Das kostet Zeit."
+   ],
+   "merkt": [
+    "abstieg",
+    "spaet2"
+   ],
+   "weiter": "c2"
+  },
+  "c2": {
+   "text": [
+    "Hinunter. Der Stein atmet, heller und dunkler. Er glüht fast weiß, viel heißer als die Schuppe auf der Brücke; schon zwei Schritte davor brennt Kunibert das Gesicht."
+   ],
+   "frage": "Wie nimmt Kunibert den Stein?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zupacken und los.",
+     "ziel": "c2_packen"
+    },
+    "schild": {
+     "sagt": "Den Stein einpacken.",
+     "ziel": "c2_einpacken"
+    },
+    "laterne": {
+     "sagt": "Den Stein erst abkühlen.",
+     "ziel": "c2_kuehlen"
+    }
+   },
+   "warten": {
+    "ziel": "c2_abwarten"
+   }
+  },
+  "c2_abwarten": {
+   "text": [
+    "Abwarten: Kunibert steht vor dem Stein und wartet ab, ob er von allein kühler wird."
+   ],
+   "weiter": "u_abgewartet"
+  },
+  "c2_packen": {
+   "text": [
+    "Zupacken."
+   ],
+   "weiche": [
+    {
+     "wenn": "handschuhe",
+     "ziel": "heiss"
+    },
+    {
+     "ziel": "u_zu_heiss"
+    }
+   ]
+  },
+  "c2_einpacken": {
+   "text": [
+    "Einpacken."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "kasten",
+       {
+        "eins": [
+         "luft",
+         "dicht"
+        ]
+       }
+      ]
+     },
+     "ziel": "dunkel"
+    },
+    {
+     "wenn": "kasten",
+     "ziel": "heiss"
+    },
+    {
+     "ziel": "u_zu_heiss"
+    }
+   ]
+  },
+  "c2_kuehlen": {
+   "text": [
+    "Abkühlen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "flasche",
+       {
+        "eins": [
+         "trank",
+         "zuheiss",
+         "bezahlt"
+        ]
+       }
+      ]
+     },
+     "ziel": "kalt"
+    },
+    {
+     "wenn": {
+      "alle": [
+       "flasche",
+       {
+        "eins": [
+         "handschuhe",
+         "kasten"
+        ]
+       }
+      ]
+     },
+     "ziel": "tropfen"
+    },
+    {
+     "wenn": "flasche",
+     "ziel": "u_tropfen"
+    },
+    {
+     "ziel": "u_nichts_kuehl"
+    }
+   ]
+  },
+  "tropfen": {
+   "text": [
+    "Er gießt nur einen Tropfen, wie man es mit etwas macht, das man nicht kennt. Es zischt, der Stein glüht weiter. Er nimmt ihn mit den Handschuhen oder legt ihn in den Kasten."
+   ],
+   "merkt": "stein_heiss2",
+   "weiter": "c3"
+  },
+  "kalt": {
+   "text": [
+    "Das ganze Fläschchen. Es knistert, Eisblumen laufen über den Stein, er wird grau und kalt."
+   ],
+   "merkt": "stein_kalt2",
+   "weiter": "c3"
+  },
+  "heiss": {
+   "text": [
+    "Kunibert hat den Stein. Er glüht (im Kasten: durch die Ritzen am Deckel)."
+   ],
+   "merkt": "stein_heiss2",
+   "weiter": "c3"
+  },
+  "dunkel": {
+   "text": [
+    "Kasten zu, jede Ritze mit Lehm gestopft. Der Kasten wird dunkel."
+   ],
+   "merkt": "stein_dunkel2",
+   "weiter": "c3"
+  },
+  "c3": {
+   "text": [
+    "Da rauschen Flügel. Der Drache kommt zurück."
+   ],
+   "frage": "Was tut Kunibert jetzt?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit dem Stein den Gang hinaus rennen.",
+     "ziel": "c3_rennen"
+    },
+    "schild": {
+     "sagt": "Sich mit dem Stein hinter einem Felsen verstecken.",
+     "ziel": "c3_verstecken"
+    },
+    "laterne": {
+     "sagt": "Einen anderen Weg hinaus suchen.",
+     "ziel": "c3_anders"
+    }
+   },
+   "warten": {
+    "ziel": "c3_abwarten",
+    "gut": true
+   }
+  },
+  "c3_abwarten": {
+   "text": [
+    "Abwarten: Kunibert rennt nicht und versteckt sich nicht. Er bleibt stehen, wo er ist, den Stein im Arm, und rührt sich nicht. Der Drache landet bei der leeren Mulde."
+   ],
+   "weiche": [
+    {
+     "wenn": "stein_heiss2",
+     "ziel": "u_gefunden"
+    },
+    {
+     "wenn": "taub",
+     "ziel": "c3_gebruell"
+    },
+    {
+     "ziel": "c3_still_los"
+    }
+   ]
+  },
+  "c3_gebruell": {
+   "text": [
+    "Ohne das Glühen des Steins ist die Höhle stockdunkel. Der Drache findet seinen Stein nicht und brüllt vor Wut, zwölf lang. Darauf hat Kunibert gewartet: Solange er brüllt, hört er nichts als sich selbst. Kunibert steigt die Rampe hinauf und läuft den Gang hinaus, und der Drache dreht nicht einmal den Kopf. Als der Drache später hinausstürmt, um draußen zu suchen, ist Kunibert längst fort vom Spalt. (Die Erinnerung kommt als Klang: das Brüllen. Der Erzähler sagt nicht, dass Abwarten klug war; die Geschichte zeigt es.)"
+   ],
+   "weiter": "draussen"
+  },
+  "c3_still_los": {
+   "text": [
+    "Ohne das Glühen des Steins ist die Höhle stockdunkel. Der Drache findet seinen Stein nicht und brüllt vor Wut, zwölf lang. So laut, dass Kunibert sich nicht zu rühren wagt. Erst in der Stille danach schleicht er los."
+   ],
+   "weiter": "u_drache"
+  },
+  "c3_rennen": {
+   "text": [
+    "Er rennt die Rampe hinauf und in den Gang."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       {
+        "alle": [
+         {
+          "eins": [
+           "vorn2",
+           "lockfeuer",
+           "wiedergut"
+          ]
+         },
+         {
+          "nicht": "spaet2"
+         }
+        ]
+       },
+       {
+        "alle": [
+         {
+          "eins": [
+           "kreide",
+           "gang"
+          ]
+         },
+         {
+          "nicht": "spaet2"
+         }
+        ]
+       }
+      ]
+     },
+     "ziel": "raus"
+    },
+    {
+     "ziel": "c3_gang"
+    }
+   ]
+  },
+  "c3_verstecken": {
+   "text": [
+    "Er duckt sich hinter einen Felsen."
+   ],
+   "weiche": [
+    {
+     "wenn": "stein_heiss2",
+     "ziel": "u_gefunden"
+    },
+    {
+     "ziel": "c3_versteckt"
+    }
+   ]
+  },
+  "c3_versteckt": {
+   "text": [
+    "Der Drache landet, findet seinen Stein nicht und stürmt brüllend hinaus, um draußen zu suchen. Kunibert schleicht hinter ihm her bis an den Spalt."
+   ],
+   "weiter": "raus"
+  },
+  "c3_anders": {
+   "text": [
+    "Ein anderer Weg."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "rauch",
+       "seitengang"
+      ]
+     },
+     "ziel": "kiefern_frueh"
+    },
+    {
+     "ziel": "c3_gang"
+    }
+   ]
+  },
+  "kiefern_frueh": {
+   "text": [
+    "Durch das niedrige Loch, hinaus zu den zwei Kiefern. Aber der Drache hat gemerkt, dass sein Stein fort ist, und stürmt aus dem Spalt, gleich nebenan."
+   ],
+   "weiter": "raus"
+  },
+  "c3_gang": {
+   "text": [
+    "Vorn im Spalt scharrt und kratzt es: Der Drache zwängt sich herein. Die Flamme der Laterne flackert, als zöge es von der Seite."
+   ],
+   "frage": "Was tut Kunibert?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Ins Dunkle, dorthin, wo die Flamme hinflackert.",
+     "ziel": "c3_gang_loch"
+    },
+    "schild": {
+     "sagt": "Sich an die Wand drücken und den Schild hochhalten.",
+     "ziel": "c3_gang_schild"
+    },
+    "laterne": {
+     "sagt": "Die Laterne abdecken und ganz still stehen.",
+     "ziel": "c3_gang_still"
+    }
+   },
+   "warten": {
+    "ziel": "c3_gang_abwarten"
+   }
+  },
+  "c3_gang_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt mitten im Gang stehen und wartet ab. Die Laterne brennt offen."
+   ],
+   "weiter": "u_im_gang"
+  },
+  "c3_gang_schild": {
+   "text": [
+    "Der Drache sieht ihn und bläst Feuer."
+   ],
+   "weiche": [
+    {
+     "wenn": "schuppenschild",
+     "ziel": "c3_vorbei"
+    },
+    {
+     "ziel": "u_im_gang"
+    }
+   ]
+  },
+  "c3_vorbei": {
+   "text": [
+    "Die warme Schuppe auf dem Schild hält das Feuer ab. Der Drache will zu seinem Stein und schiebt sich wütend vorbei in die Höhle. Kunibert schlüpft hinaus."
+   ],
+   "weiter": "draussen"
+  },
+  "c3_gang_still": {
+   "text": [
+    "Dunkel und still."
+   ],
+   "weiche": [
+    {
+     "wenn": "stein_heiss2",
+     "ziel": "u_im_gang"
+    },
+    {
+     "ziel": "c3_dunkel_vorbei"
+    }
+   ]
+  },
+  "c3_dunkel_vorbei": {
+   "text": [
+    "Im Dunkeln glüht nichts. Der Drache schiebt sich an ihm vorbei, so nah, dass Kunibert die Wärme spürt, und sieht ihn nicht. Kunibert schlüpft hinaus."
+   ],
+   "weiter": "draussen"
+  },
+  "c3_gang_loch": {
+   "text": [
+    "Rechts in der Wand ein Loch, nicht höher als ein Hund, kühle Luft. Kunibert kriecht hinein, der Drache schiebt sich vorbei."
+   ],
+   "merkt": [
+    "seitengang",
+    "rauch"
+   ],
+   "weiter": "kiefern_raus"
+  },
+  "kiefern_raus": {
+   "text": [
+    "Das Loch führt hinaus zu den zwei krummen Kiefern. Hierher kann der Drache nicht folgen."
+   ],
+   "weiter": "draussen"
+  },
+  "raus": {
+   "text": [
+    "Draußen, hinter einem Felsen. Da scharrt es im Spalt: Der Drache zwängt sich heraus und schnuppert den Hang ab. Bis zum Wald ist es weit."
+   ],
+   "weiter": "dm_zoegert",
+   "takt": {
+    "frage": "Wann rennt Kunibert los? Drück eine Taste, wenn es so weit ist.",
+    "vorher": {
+     "text": "Gerüst: Der Drache schnuppert, dreht den Kopf hin und her, holt tief Luft. Lang genug, dass ein ungeduldiges Kind drückt.",
+     "klang": "wind"
+    },
+    "fenster": {
+     "text": "Gerüst: Er brüllt, zwölf laut. Solange er brüllt, hört er nichts.",
+     "klang": "bruellen"
+    },
+    "frueh": "dm_sofort",
+    "ziel": "draussen"
+   }
+  },
+  "dm_zoegert": {
+   "text": [
+    "Gerüst: Kunibert wartet zu lange. Das Brüllen ist vorbei, jetzt ist es ganz still. Er rennt doch los."
+   ],
+   "weiter": "dm_gehoert"
+  },
+  "dm_sofort": {
+   "text": [
+    "Sofort."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "kratzer",
+       "loch"
+      ]
+     },
+     "ziel": "dm_steckt"
+    },
+    {
+     "wenn": "schuppenschild",
+     "ziel": "dm_schild"
+    },
+    {
+     "ziel": "u_drache"
+    }
+   ]
+  },
+  "dm_steckt": {
+   "text": [
+    "Der Drache steckt noch halb im engen Spalt, als Kunibert losrennt. Bis er sich herausgezwängt hat, ist Kunibert im Wald."
+   ],
+   "weiter": "draussen"
+  },
+  "dm_gehoert": {
+   "text": [
+    "In der Stille knirscht der Kies unter seinen Stiefeln. Der Drache hört es und bläst Feuer."
+   ],
+   "weiche": [
+    {
+     "wenn": "schuppenschild",
+     "ziel": "dm_schild"
+    },
+    {
+     "ziel": "u_drache"
+    }
+   ]
+  },
+  "dm_schild": {
+   "text": [
+    "Kunibert reißt den Schild hoch. Das Feuer rutscht an der warmen Schuppe ab wie Wasser von einer Ente. Er rennt."
+   ],
+   "weiter": "draussen"
+  },
+  "draussen": {
+   "text": [
+    "Kunibert ist weg vom Berg."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "stein_kalt2",
+       "stein_dunkel2"
+      ]
+     },
+     "ziel": "sieg"
+    },
+    {
+     "ziel": "c4"
+    }
+   ]
+  },
+  "c4": {
+   "text": [
+    "Der Stein glüht in der Dämmerung über den ganzen Hang. Hinter ihm faucht der Drache."
+   ],
+   "frage": "Wohin mit dem glühenden Stein?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Damit den Hang hinunter, so schnell er kann.",
+     "ziel": "c4_runter"
+    },
+    "schild": {
+     "sagt": "Ihn vergraben und die Erde festtreten.",
+     "ziel": "c4_erde"
+    },
+    "laterne": {
+     "sagt": "Zum Wasser damit.",
+     "ziel": "c4_wasser"
+    }
+   },
+   "warten": {
+    "ziel": "c4_abwarten"
+   }
+  },
+  "c4_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt mit dem glühenden Stein am Hang stehen und wartet ab, ob der Drache vorbeifliegt."
+   ],
+   "weiter": "u_gefunden"
+  },
+  "c4_erde": {
+   "text": [
+    "Vergraben."
+   ],
+   "weiche": [
+    {
+     "wenn": "luft",
+     "ziel": "sieg_erde"
+    },
+    {
+     "ziel": "u_vergraben"
+    }
+   ]
+  },
+  "c4_runter": {
+   "text": [
+    "Hinunter."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "eins": [
+       "pferd",
+       "mut"
+      ]
+     },
+     "ziel": "sieg_kutsche"
+    },
+    {
+     "ziel": "u_leuchtet"
+    }
+   ]
+  },
+  "c4_wasser": {
+   "text": [
+    "Zum Wasser."
+   ],
+   "weiche": [
+    {
+     "wenn": "bach",
+     "ziel": "sieg_bach"
+    },
+    {
+     "ziel": "u_zu_weit"
+    }
+   ]
+  },
+  "sieg": {
+   "text": [
+    "Kunibert bringt den kalten oder dunklen Stein ins Dorf. Am Abend steht er am Fenster im Dachzimmer und sieht im Mondlicht den Drachen: grau und stumpf fliegt er über den Berg davon, weit fort, um sich ein neues Feuer zu suchen.",
+    "Ruhiger Abend. Der Berg ist kalt."
+   ],
+   "merkt": "sieg",
+   "ende": true
+  },
+  "sieg_erde": {
+   "text": [
+    "Wie beim Meiler: Erde drauf, festgetreten, keine Luft. Das Glühen erlischt. Der Drache sucht und findet nichts. Am Abend sieht Kunibert vom Fenster, wie er grau davonfliegt.",
+    "Ruhiger Abend. Der Berg ist kalt."
+   ],
+   "merkt": "sieg",
+   "ende": true
+  },
+  "sieg_bach": {
+   "text": [
+    "Unter den Kiefern wirft Kunibert den glühenden Stein in den Bach. Es zischt, Dampf steigt auf, der Stein ist schwarz. Ins eiskalte Wasser folgt ihm kein Drache. Am Abend sieht Kunibert vom Fenster, wie er grau davonfliegt.",
+    "Ruhiger Abend. Der Berg ist kalt."
+   ],
+   "merkt": "sieg",
+   "ende": true
+  },
+  "sieg_kutsche": {
+   "text": [
+    "Am Waldrand wartet der Kutscher, wie versprochen. Kunibert springt auf. Mit pferd: Der Braune scheut nicht vor dem Glühen. Mit mut: Der Kutscher fragt nicht lange. Sie jagen zur Brücke, der Stein fliegt in den Bach und zischt schwarz. Am Abend sieht Kunibert vom Fenster, wie der Drache grau davonfliegt.",
+    "Ruhiger Abend. Der Berg ist kalt."
+   ],
+   "merkt": "sieg",
+   "ende": true
+  },
+  "u_versperrt": {
+   "text": [
+    "Die Felsen vor dem Spalt rühren sich nicht. Auf dem Rückweg zieht Rauch zu zwei krummen Kiefern, und dort findet er ein Loch in den Berg."
+   ],
+   "merkt": [
+    "rauch",
+    "seitengang"
+   ],
+   "ende": true
+  },
+  "u_glocke": {
+   "text": [
+    "Mitten im Gang brüllt der Drache, wie in einer Glocke. Kunibert stolpert hinaus. Draußen zählt er: zwölf laut, dreißig leise."
+   ],
+   "merkt": "gezaehlt",
+   "ende": true
+  },
+  "u_zu_langsam": {
+   "text": [
+    "In der Dämmerung kommt der Drache heraus und fliegt davon. Kunibert läuft hinein, aber er sucht und trödelt, und schon rauschen die Flügel wieder. Er flieht. So kurz ist der Drache nur fort."
+   ],
+   "merkt": "ausflug",
+   "ende": true
+  },
+  "u_zu_heiss": {
+   "text": [
+    "Der Stein ist viel zu heiß. Kunibert muss ohne ihn umkehren. Am Abend legt ihm der Köhler wortlos ein Paar Handschuhe auf den Tisch: Was zu heiß ist, gehört danach in den Bach."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
+   "ende": true
+  },
+  "u_tropfen": {
+   "text": [
+    "Ein Tropfen zischt nur. Anfassen kann er den Stein nicht. Am Abend erzählt er der Wirtin davon; die sagt: Bei der alten Frau gibt es nichts halb. Alles oder nichts."
+   ],
+   "merkt": "trank",
+   "ende": true
+  },
+  "u_nichts_kuehl": {
+   "text": [
+    "Er hat nichts, womit er den Stein kühlen könnte, und wartet, ob er abkühlt. Er kühlt nicht. Die Flügel rauschen, Kunibert flieht. Am Abend legt ihm der Köhler Handschuhe hin."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
+   "ende": true
+  },
+  "u_im_gang": {
+   "text": [
+    "Feuer füllt den Gang. Kunibert lässt den Stein fallen und duckt sich in eine Nische, bis der Drache vorbei ist. Die Nische ist ein Loch mit kühler Luft; dadurch kommt er hinaus zu zwei Kiefern."
+   ],
+   "merkt": [
+    "seitengang",
+    "rauch"
+   ],
+   "ende": true
+  },
+  "u_gefunden": {
+   "text": [
+    "Das Glühen verrät ihn. Kunibert muss den Stein liegen lassen und fliehen. Am Abend sagt der Köhler: Glut, die man nicht sehen soll, braucht Erde drauf oder Wasser."
+   ],
+   "merkt": [
+    "luft",
+    "bach"
+   ],
+   "ende": true
+  },
+  "u_drache": {
+   "text": [
+    "Der Drache sieht oder hört ihn und bläst Feuer. Kunibert lässt den Stein fallen und rettet sich hinter die Felsen. Da merkt er: Während der Drache brüllte, hat er nicht einmal den Kopf gedreht."
+   ],
+   "merkt": "taub",
+   "ende": true
+  },
+  "u_leuchtet": {
+   "text": [
+    "Das Leuchten führt den Drachen hinter ihm her bis an den Waldrand. Niemand wartet dort. Ins Dorf darf er ihn nicht führen. Kunibert lässt den Stein fallen und rennt. Unter der Brücke rauscht der Bach; daran denkt er erst jetzt."
+   ],
+   "merkt": "bach",
+   "ende": true
+  },
+  "u_vergraben": {
+   "text": [
+    "Er wirft lose Steine darüber. Das Glühen scheint durch, und in der Nacht holt der Drache ihn sich zurück. Am Abend sagt der Köhler: Lose Steine? Erde muss drauf, festgetreten, wie beim Meiler."
+   ],
+   "merkt": "luft",
+   "ende": true
+  },
+  "u_zu_weit": {
+   "text": [
+    "Wasser kennt er nur unten an der Brücke, und bis dahin ist es zu weit zu Fuß. Das Leuchten führt den Drachen hinter ihm her. Kunibert lässt den Stein fallen. Am Abend erzählt der Kutscher, dass unter den Kiefern ein Bach aus dem Berg kommt."
+   ],
+   "merkt": "bach",
+   "ende": true
+  },
+  "u_abgewartet": {
+   "text": [
+    "Der Stein wird nicht kühler. Da rauschen die Flügel, und Kunibert muss ohne den Stein fliehen. Am Abend legt ihm der Köhler Handschuhe hin und sagt: Glut kühlt nicht vom Zusehen. Anfassen, einpacken oder löschen; und was zu heiß ist, gehört in den Bach."
+   ],
+   "merkt": [
+    "handschuhe",
+    "bach"
+   ],
+   "ende": true
+  }
+ }
+}

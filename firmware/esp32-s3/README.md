@@ -77,7 +77,137 @@ Diese Teile brauchen kein ESP-IDF und sind auf dem Rechner getestet. Die Firmwar
 
 Abweichung vom Pi-Client (vorläufig): höchstens **ein** Wiederholungsversuch statt zwei, und keiner nach 140 s.
 
+## Stufe 1 (Richtung C): Abenteuer von der Speicherkarte
+
+Seit dem 29.11.2026 ist das erste Gerät ein Grundgerät ohne Netz und ohne Mikrofon ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)). Es spielt fertige Folgen von einer microSD-Karte und hat drei Wahltasten und eine Erzähltaste. Die Stufen M1 bis M6 oben gehören zum Live-Modus (Stufe 2) und ruhen.
+
+> **Stand (30.11.2026): alle vier Teile gebaut. Auf keinem Gerät gelaufen.** Fertig und auf dem Rechner getestet sind die Logik (`main/kb_abenteuer.c`), Speicherkarte, Ton und Stand in reinem C (`main/kb_karte.c`) und die Bedienung mit vier Leuchttasten (`main/kb_bedienung.c`, `main/kb_seesaw.c`). Was nur am Gerät läuft (`main/kb_stufe1.c`: Karte über SPI, Verstärker über I2S, Tasten-Platine über I2C, eingebaute Taste), baut in der CI; mehr ist daran nicht geprüft. Es fehlt die Abnahme am Gerät (unten).
+
+| Teil | Inhalt | Stand |
+| --- | --- | --- |
+| 1 | `main/kb_abenteuer.c`: Karte prüfen, einen Tag durchlaufen (Absätze, Klänge, Wahl mit zweimal Drücken, „niemand drückt“, Gute Nacht, mehrere Kinder), Stand über Tage. Dazu `abenteuer/karte.mjs`, das die Karte baut | fertig, auf dem Rechner getestet (PR #176) |
+| 2 | `main/kb_karte.c`, nur C und die Dateifunktionen der C-Bibliothek: `STAFFEL.KB` lesen, Stand sicher schreiben und nach einem Stromausfall richtig lesen (`STAND.NEU`, dann `STAND.TXT`), nächste Folge mit Entwurfs-Sperre, WAV-Kopf prüfen, Lautstärke in 11 Stufen, ein Tonstück Block für Block an eine Senke geben, einen Tag ohne Tasten durchspielen, „zählt der Tag“ | fertig, auf dem Rechner getestet |
+| 3 | `main/kb_stufe1.c`, am Gerät: Speicherkarte über SPI einbinden (FAT), Ton über I2S an den Verstärker, eingebaute Taste. Eigene Betriebsart ohne WLAN und ohne Mikrofon (Schalter `KB_STUFE_1` in `Kconfig.projbuild`), zweiter Build in der CI | baut in der CI; auf keinem Gerät gelaufen |
+| 4 | `main/kb_seesaw.c` (Bytes für die Tasten-Platine Adafruit 5296 über I2C) und `main/kb_bedienung.c` (Tasten entprellen, kurz und lang, Lautstärke über die Tasten, Licht, Pieps, Wartezeit an einer Wahl, ein Tag mit Tasten, Warten auf den Start), angeschlossen in `main/kb_stufe1.c` | gebaut, auf dem Rechner getestet (`test/test_bedienung.c`); Abnahme am Gerät offen |
+
+### Bauen und aufspielen (Grundgerät)
+
+Das Grundgerät ist dieselbe Firmware mit dem Schalter `KB_STUFE_1` (Menü „Ritter Kunibert“). Die Datei `sdkconfig.stufe1` setzt ihn und die Vorgaben für den M5Stack AtomS3 Lite mit Atomic SPK Base. Ein eigener Ordner hält diesen Build vom Live-Modus getrennt:
+
+```bash
+cd firmware/esp32-s3
+idf.py -B build-stufe1 -D SDKCONFIG=build-stufe1/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" build
+idf.py -B build-stufe1 -p <Port> flash monitor
+```
+
+- **Ohne WLAN, ohne Bluetooth, ohne Mikrofon.** Mit dem Schalter wird der Quelltext für WLAN, Server und Aufnahme gar nicht übersetzt (`main/CMakeLists.txt`), und der Verstärker bekommt keinen Eingang. Die CI sieht in der fertigen Firmware nach, dass keine Funktion dafür darin steckt (`.github/workflows/firmware.yml`, Job `build-stufe1`). Die Firmware ist damit rund 350 KB groß; der Job gibt die Größe bei jedem Lauf aus.
+- **Entwürfe spielt das Gerät nicht.** Liegt als Nächstes ein Entwurf auf der Karte, bleibt es still. Zum Probehören durch Erwachsene gibt es eine dritte Datei, `sdkconfig.probehoeren`, mit einem eigenen Ordner und einer eigenen `sdkconfig`:
+
+  ```bash
+  idf.py -B build-probehoeren -D SDKCONFIG=build-probehoeren/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1;sdkconfig.probehoeren" build
+  idf.py -B build-probehoeren -p <Port> flash monitor
+  ```
+
+  Ein Gerät mit dieser Firmware gehört nie in Kinderhand. Die Firmware sagt das beim Start im Log. Nie im selben Ordner zwischen beiden Arten wechseln: Eine vorhandene `sdkconfig` behält ihre Werte, auch wenn `sdkconfig.probehoeren` im Aufruf fehlt. Dafür gibt es eine Sperre: Erlauben die Einstellungen Entwürfe, ohne dass die Datei im Aufruf steht, bricht das Bauen ab (`main/CMakeLists.txt`; die CI stellt den Fall nach). Am Gerät selbst sieht und hört man den Unterschied noch nicht; das kommt mit den Leuchttasten (Teil 4).
+- Die Anschlüsse stehen im Menü „Ritter Kunibert“ → „Grundgerät (Stufe 1)“. Die Vorgaben sind die der Atomic SPK Base am AtomS3 Lite ([`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md)): Speicherkarte G7 (Takt), G8 (MISO), G6 (MOSI), keine Auswahlleitung; Verstärker G5 (Takt), G39 (Wortwahl), G38 (Daten); eingebaute Taste G41.
+
+### Was das Grundgerät tut
+
+- **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
+- **Ein Druck auf die Erzähltaste startet den nächsten Tag.** Solange das Gerät bereit ist, atmet ihr Licht langsam. Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Ein neuer Druck startet gleich den nächsten Tag. Die eingebaute Taste des AtomS3 zählt wie die Erzähltaste. Fehlt die Tasten-Platine (Log beim Start), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 und leiser als Stufe 1 wird das Gerät über die Tasten nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`, `KB_S1_LAUT_MIN`). Alle drei Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`kb_bed_stufe` in `main/kb_bedienung.c`). Stumm geht nicht: Ein stummes Gerät wirkt kaputt, und ein Tag ohne Ton zählt nicht.
+- **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
+- Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
+
+### Die Tasten (Teil 4)
+
+Vier Leuchttasten hängen an der Tasten-Platine Adafruit 5296 (seesaw-Firmware auf einem ATtiny817, I2C-Adresse 0x3A). Die Platine steckt mit dem Kabel 4528 am seitlichen Anschluss des AtomS3 Lite (G2 und G1). Belegung: SWITCH1/LED1 Erzähltaste (weiß), SWITCH2/LED2 Schwert (rot), SWITCH3/LED3 Schild (grün), SWITCH4/LED4 Laterne (gelb). Die Firmware richtet sich nach der Nummer, nicht nach der Farbe. Welche Leitung SDA ist, ist am Gerät nicht geprüft: Findet die Firmware die Platine nicht, versucht sie es mit vertauschten Leitungen und schreibt ins Log, was geklappt hat.
+
+| Was | Wie | Licht |
+| --- | --- | --- |
+| Tag starten | Erzähltaste drücken | Erzähltaste atmet langsam. Firmware zum Probehören: dazu blinkt die Laterne |
+| Erzählt wird | nichts zu drücken | alles aus |
+| Wahl | Erster Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet. Gilt schon während der Frage; dann bricht sie ab | die möglichen Wahltasten leuchten, die vorgemerkte pulst; Erzähltaste schwach |
+| Niemand drückt | nach `KB_S1_WARTE_S` (10 s) fragt der Erzähler noch einmal, nach `KB_S1_NACHFRAGE_S` (6 s) wartet Kunibert ab (bis zum Abwarten rund 18 s statt 32 s; Rückmeldung des Betreibers, 30.11.2026; drückt nach der Nachfrage jemand, gelten wieder 10 s): Die Geschichte geht den Weg „warten“ dieser Wahl (Abwarten ist die vierte Wahl, seit 30.11.2026). Ohne Tasten-Platine entscheidet Kunibert selbst („Gute Nacht“) | wie Wahl |
+| Noch einmal | Erzähltaste kurz (an einer Wahl) | |
+| Was Kunibert dabeihat | Erzähltaste lang, ab `KB_S1_LANG_MS` (1 s), zählt beim Loslassen | Erzähltaste wird hell: jetzt loslassen |
+| Im Takt drücken | irgendeine Wahltaste; der Druck bricht das Stück ab | alle drei Wahltasten leuchten gleich, auch wenn es zu früh ist: Den richtigen Moment hört man, das Licht verrät ihn nicht |
+| Leiser, lauter | Erzähltaste halten, dazu Schwert (leiser) oder Laterne (lauter), je Druck eine Stufe. Geht immer. Das Loslassen der Erzähltaste zählt danach nicht | die gedrückte Taste blitzt kurz. Wenn gerade nichts erzählt wird, kommt ein kurzer Pieps in der neuen Lautstärke |
+| Keine Karte | | Erzähltaste blinkt |
+| Nichts zu spielen (alles gespielt, oder als Nächstes kommt ein Entwurf) | Ein Druck liest die Karte neu | Erzähltaste leuchtet schwach |
+
+Entprellt wird über zwei Abfragen im Abstand von 20 ms. Abgefragt wird während des Erzählens nach jedem Block Ton (rund 21 ms). Die Obergrenze der Schritte eines Tages (`KB_KARTE_TAG_SCHRITTE_MAX`) zählt ab dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis hört von selbst auf, ein Kind, das oft „Noch einmal“ drückt, wird nicht abgeschnitten. Ein Stück, das ein Druck abbricht, zählt als gespielt. Das Gerät merkt sich keine Tastendrücke.
+
+Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der Platine und einer simulierten Uhr: die Bytes an die Platine; Tasten (Prellen, kurz, lang, Lautstärke, Tasten zugleich, Überlauf der Uhr); Licht; Pieps; ganze Tage mit beiden Folgen, bei denen ein Spieler drückt, wenn das Licht es zeigt (60 zufällige Läufe, auch mit „Noch einmal“ und „dabei“, gleich während der Frage, ohne Tasten-Platine, mit fehlenden Tondateien, mit einem Fehler am Verstärker). Jeder Lauf muss genau den Weg gehen, den die Logik mit denselben Eingaben geht. Dazu eine kleine Karte mit einem Takt (`test/takt-karte.mjs`): Druck bei jedem der sieben Stücke und gar nicht.
+
+**Abnahme am Gerät (offen, mit Claude im Chat):**
+
+1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt.
+2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören?
+3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen.
+4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.
+5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)?
+6. Findet die Firmware die Tasten-Platine, und mit welcher Belegung von G1 und G2 (Log beim Start)? Danach die Vorgabe in `Kconfig.projbuild` festlegen.
+7. Leuchten alle vier Tasten (sonst Licht-Stecker an der Taste umdrehen, `docs/Hardware-Figur.md`)? Ist das Atmen ruhig, ist „schwach“ zu sehen?
+8. Zählt jeder Druck genau einmal, auch fest und schnell gedrückt? Reicht die Pause von 1 ms zwischen Frage und Antwort an die Platine (`KB_SEESAW_PAUSE_US`)?
+9. Wie fühlen sich 10 s Wartezeit, 6 s nach der Nachfrage und 1 s für „lang“ an? Ist 10 s Bedenkzeit genug, sind 18 s bis zum Abwarten zu lang? Ist der Pieps angenehm? Nur Erwachsene.
+
+### Die Logik
+
+So benutzt die Firmware die Logik (`main/kb_abenteuer.h` und `main/kb_karte.h`; so macht es `main/kb_stufe1.c`):
+
+1. `STAFFEL.KB` mit `kb_karte_lies_staffel` ganz in den Speicher lesen (wenige Kilobyte) und `kb_abt_oeffne` aufrufen. Die Funktion prüft jede Länge, jede Nummer und jede Bedingung einmal. Nur nach `KB_ABT_OK` wird gespielt.
+2. Den Stand mit `kb_karte_lies_stand` lesen. Bei jedem Ergebnis außer `KB_KARTE_OK` (auch `KB_KARTE_SPEICHER` und `KB_KARTE_PFAD`) ist der Stand unbekannt, und es wird nicht gespielt. Die Folge mit `kb_karte_naechste_folge` wählen: Ist der nächste Tag ein Entwurf, spielt ein Gerät für Kinder nichts (`KB_KARTE_NUR_ENTWURF`); Tage werden nie übersprungen. Mit `kb_abt_wissen_vor` und `kb_abt_beginne` den Tag beginnen.
+3. In einer Schleife `kb_abt_naechstes` fragen: `KB_ABT_TON` (Datei `T/<Nummer>.WAV` mit `kb_karte_spiele` spielen), `KB_ABT_KLANG` (`K/<Nummer>.WAV`), `KB_ABT_WARTE` (Tasten leuchten lassen und warten) oder `KB_ABT_ENDE`. Ohne Tasten macht das `kb_karte_spiele_tag`, mit einer festen Obergrenze an Schritten (`KB_KARTE_TAG_SCHRITTE_MAX`), damit auch eine beschädigte Karte von selbst aufhört.
+4. Beim Warten: `kb_abt_taste` bei einem Druck, `kb_abt_niemand`, wenn die Wartezeit um ist. Der erste Druck sagt an, was die Taste hier bedeutet, der zweite auf dieselbe Taste entscheidet (Idee des Betreibers, 29.11.2026). **Abwarten (Idee des Betreibers, 30.11.2026):** Das erste `kb_abt_niemand` an einer Wahl wiederholt die Frage, das zweite lässt Kunibert abwarten: Die Geschichte geht den Weg „warten“ dieser Wahl, ohne festen Satz. Die Wartezeit ist `KB_S1_WARTE_S` (10 Sekunden bis zur Nachfrage), danach `KB_S1_NACHFRAGE_S` (6 Sekunden bis zum Abwarten; vorher zweimal 15, gekürzt auf die Rückmeldung des Betreibers vom 30.11.2026; am Gerät zu erproben; hat nach der Nachfrage jemand gedrückt, gilt wieder die volle Zeit); gemerkt wird davon nichts. Nur im Gute-Nacht-Modus (und an einer Wahl ohne diesen Weg) entscheidet Kunibert selbst, mit dem festen Satz.
+5. Am Ende fragen, ob der Tag zählt (`kb_karte_tag_zaehlt`: zu Ende gelaufen, etwas war zu hören, also nicht mit Lautstärke 0, die Karte blieb lesbar). Nur dann `kb_abt_tag_beenden` und `kb_karte_schreibe_stand`. Eine Karte ohne Tondateien verbraucht so keine Tage.
+
+Dateien auf der Karte (Großschreibung genau so): `KUNIBERT/STAFFEL.KB`, `KUNIBERT/T/00000.WAV` …, `KUNIBERT/K/00000.WAV` …, `KUNIBERT/STAND.TXT` und, nur kurz beim Schreiben, `KUNIBERT/STAND.NEU`. Der Stand enthält je gespieltem Tag eine Zeile `<Folge>: wort wort` und als letzte Zeile `#ENDE`. Er sagt nur, wo die Geschichte steht: keine Uhrzeit, kein Zähler, nichts über das Kind. Tondateien: PCM, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte, mindestens ein Abtastwert (dieselbe Regel wie `passtZumGeraet` in `abenteuer/karte.mjs`). Lautstärke: Stufe 10 lässt den Ton unverändert, jede Stufe darunter ist 3 dB leiser, Stufe 0 ist stumm; gerechnet wird mit ganzen Zahlen, nie lauter als das Original.
+
+Format von `STAFFEL.KB` (Format 4 seit 30.11.2026, mit „Was Kunibert dabeihat“, „Im Takt drücken“ und dem Abwarten; alle Zahlen mit dem niedrigen Byte zuerst; „Ort“ heißt Abstand vom Dateianfang):
+
+| Stück | Aufbau |
+| --- | --- |
+| Kopf | `"KBA1"`, dann je 2 Byte: Format, Zahl der Folgen, der Wörter, der Tonstücke, der Klänge, der festen Sätze (5). Dann die Nummern der festen Sätze („Jetzt entscheidet, wer … trägt“ für Schwert, Schild, Laterne; „Kunibert … entschied selbst“; „Kunibert schaut nach, was er dabeihat …“), je Folge 4 Byte Ort, je Wort 24 Byte Name |
+| Dabei | 2 Byte Zahl der Dinge (höchstens 12); je Ding: Bedingung mit 1 Byte Länge davor (nie leer), 2 Byte Tonstück |
+| Folge | 48 Byte Kennung, 2 Byte Zahl der Knoten, 2 Byte Startknoten, 1 Byte freigegeben (1) oder Entwurf (0), 3 Byte frei, je Knoten 4 Byte Ort |
+| Knoten | je 1 Byte: Art (0 weiter, 1 Wahl, 2 Weiche, 3 Ende, 4 Takt), Zahl der Absätze, Zahl der gemerkten Wörter, Zahl der Wege. Dann die Wörter (je 2 Byte), die Absätze, der Schluss |
+| Absatz | Bedingung mit 1 Byte Länge davor (0 = immer), 2 Byte Klang (`0xFFFF` = keiner), 1 Byte Zahl der Tonstücke, je Stück 2 Byte Nummer |
+| Schluss „weiter“ | 2 Byte Ziel |
+| Schluss „Wahl“ | 2 Byte Frage, 1 Byte Taste für den Gute-Nacht-Modus (`ohne_wahl`), 1 Byte Maske der Tasten; je Taste: 2 Byte Ansage, 2 Byte Ziel, 1 Byte Zahl der Wörter, die Wörter. Danach, seit Format 4, derselbe Aufbau ein viertes Mal für das Abwarten: Ansage immer `0xFFFF`, Ziel (`0xFFFF` = diese Wahl hat den Weg nicht), Zahl der Wörter, die Wörter |
+| Schluss „Takt“ | 2 Byte Frage, Absatz „vorher“, Absatz „Fenster“ (beide wie ein Absatz, Bedingung immer leer), je 2 Byte Ziel für zu früh, im Takt, abgewartet (drei verschiedene) |
+| Schluss „Weiche“ | je Weg: Bedingung mit Länge davor, 2 Byte Ziel. Der letzte Weg hat keine Bedingung |
+| Bedingung | 1 = Wort (2 Byte Nummer) · 2 = nicht (eine Bedingung) · 3 = alle, 4 = eins (1 Byte Zahl, dann die Bedingungen) · 5 = Anzahl (1 Byte „mindestens“, 1 Byte Zahl, dann die Bedingungen) |
+
+**Erzähltaste an einer Wahl (seit 30.11.2026, für Teil 4):** Ein kurzer Druck ruft `kb_abt_nochmal` („Noch einmal“: der letzte Absatz des Knotens mit seinem Klang, danach die Frage), ein langer Druck `kb_abt_dabei` („Was Kunibert dabeihat“: Anfangssatz, die Dinge aus `staffel.dabei`, deren Bedingung gilt, danach die Frage). Beide gelten nur, solange eine Wahl ansteht, auch während Frage oder Ansage noch laufen, und führen nirgends hin, nur zurück zur Wahl. Danach sagt der erste Druck auf eine Wahltaste wieder nur an. Wie lang „lang“ ist, wird am Gerät festgelegt (Vorgabe: ab einer Sekunde, `KB_S1_LANG_MS`). Bedient wird das in `main/kb_bedienung.c` (Abschnitt „Die Tasten“ oben).
+
+**Im Takt drücken (seit 30.11.2026, für Teil 4):** Bei einem Takt liefert `kb_abt_naechstes` Ton und Klang mit `takt` = `KB_ABT_TAKT_FRUEH` (Frage und „vorher“) oder `KB_ABT_TAKT_FENSTER` (das Fenster, zum Beispiel das Brüllen). Solange ein solches Stück spielt, leuchten die drei Wahltasten; ein Druck auf irgendeine bricht das Stück ab und ruft `kb_abt_taste` (Ergebnis: entschieden, zu früh oder im Takt). Drückt niemand, geht es nach dem Fenster zum Ziel „abgewartet“. Die Erzähltaste gilt dort nicht.
+
+Am Rechner ausprobieren, was das Gerät täte (im Repo-Ordner; `112233` heißt: Schwert, Schwert, Schild, Schild, Laterne, Laterne; `4` ist die Erzähltaste kurz, `5` lang):
+
+```bash
+node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/karte
+cc -std=c11 -I firmware/esp32-s3/main -o /tmp/kb_spur firmware/esp32-s3/test/abenteuer_spur.c firmware/esp32-s3/main/kb_abenteuer.c
+/tmp/kb_spur /tmp/karte/KUNIBERT/STAFFEL.KB 0 1 0 - 112233
+```
+
 ## Test auf dem Rechner
+
+```bash
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte
+cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_abt \
+  test/test_abenteuer.c main/kb_abenteuer.c && /tmp/kb_abt /tmp/kb_karte/KUNIBERT/STAFFEL.KB
+```
+
+Dieser Test spielt die echten Folgen durch und beschädigt die Karte dann absichtlich (jede Kürzung, verfälschte Bytes): Sie wird abgelehnt oder lässt sich gefahrlos spielen. Der Vergleich mit `abenteuer/folge.mjs` läuft mit `npm test` (`abenteuer/karte.test.mjs`).
+
+```bash
+node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte2
+cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DKB_KARTE_UMBENENNEN=kb_test_umbenennen \
+  -I main -o /tmp/kb_kartentest test/test_karte.c main/kb_karte.c main/kb_abenteuer.c && /tmp/kb_kartentest /tmp/kb_karte2
+```
+
+Dieser Test (Teil 2) bekommt den Ordner der Karte und schreibt kleine, selbst erzeugte Tondateien und Stand-Dateien hinein; darum ein eigener Ordner. Der Schalter `-DKB_KARTE_UMBENENNEN=kb_test_umbenennen` lässt das Umbenennen wie auf FAT scheitern, wenn das Ziel schon da ist (Linux würde es überschreiben); ohne den Schalter bricht der Test mit einem Hinweis ab. Er prüft: Staffel lesen; Stand schreiben und lesen, auch jede Lage nach einem Stromausfall (nur `STAND.TXT`; dazu ein vollständiges oder halbes `STAND.NEU`; nur `STAND.NEU`), zu große Dateien, Lese- und Schreibfehler (auch eine volle Karte über `/dev/full`, wo es das gibt); die Entwurfs-Sperre; jede Ablehnung des WAV-Kopfs; die Lautstärke; das Abspielen Block für Block (genau die erwarteten Werte); einen ganzen Tag mit, ohne und mit einzelnen fehlenden Tondateien; Abbruch, Lesefehler und eine Karte mit Kreis (Obergrenze der Schritte). Er misst über alle Tastenfolgen, wie viele Schritte die echten Folgen höchstens brauchen, und nennt die Zahl.
 
 ```bash
 cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_logic \

@@ -50,7 +50,11 @@ sudo rm /root/kunibert-token
 
 Gibt es weder ein Token noch eine vorhandene Konfiguration mit Token, schreibt der Installer ein leeres Token und warnt; der Dienst arbeitet dann erst nach `sudoedit /etc/kunibert/kunibert.env`.
 
-**Ein zweiter Lauf** übernimmt aus der vorhandenen `/etc/kunibert/kunibert.env` alles, was beim Aufruf fehlt: Adresse, Geräte-ID, Token, Name, Abtastrate, Mikrofon, Lautsprecher und Zeilen, die du mit `sudoedit` geändert oder ergänzt hast. Er nennt die Namen der behaltenen Werte, nie die Werte. Fehlende Zeilen ergänzt er mit dem Standardwert. Neue Standardwerte einer späteren Fassung ersetzen vorhandene Zeilen also nicht. Ausnahmen setzt er immer neu, mit Warnung: `KUNIBERT_PIPELINE_TIMEOUT=140` (Zeitkette: Server 120 s, Caddy 130 s, Gerät 140 s) sowie `KUNIBERT_CACHE_DIR` und `KUNIBERT_ANNOUNCEMENTS_DIR` (müssen zur Dienstdatei passen). Kommentare übernimmt er nicht; Windows-Zeilenenden, Einrückung vor einem Namen und Leerzeichen um „=“ fallen weg. Jede Zeile mit einem gültigen Namen (Buchstaben, Ziffern, `_`) schreibt er als `NAME=wert`; andere Zeilen außer Kommentaren übernimmt er unverändert unter „Von Hand ergänzt“. Auch `KUNIBERT_PIPELINE_TIMEOUT = 60` erkennt er also und setzt sie mit Warnung wieder auf `140`. systemd liest beide Schreibweisen gleich (die letzte Zeile eines Namens gilt); die Shell beim Handstart (`set -a && . /etc/kunibert/kunibert.env`) versteht nur `NAME=wert`. Mit denselben Angaben ändert ein zweiter Lauf an `kunibert.env`, Dienstdatei, Rechten und Besitzern nichts. Bei jedem Lauf neu: Systempakete, `pip install --upgrade` und die Sicherung einer vorhandenen `/etc/asound.conf`. Ein neues Token: `--ask-token` (verdeckte Abfrage, auch wenn schon eines gespeichert ist) oder `--api-token-file`.
+**Ein zweiter Lauf** übernimmt aus der vorhandenen `/etc/kunibert/kunibert.env` alles, was beim Aufruf fehlt: Adresse, Geräte-ID, Token, Name, Abtastrate, Mikrofon, Lautsprecher und Zeilen, die du mit `sudoedit` geändert oder ergänzt hast. Er nennt die Namen der behaltenen Werte, nie die Werte. Fehlende Zeilen ergänzt er mit dem Standardwert. Neue Standardwerte einer späteren Fassung ersetzen vorhandene Zeilen also nicht. Ausnahmen setzt er immer neu, mit Warnung: `KUNIBERT_PIPELINE_TIMEOUT=140` (Zeitkette: Server 120 s, Caddy 130 s, Gerät 140 s) sowie `KUNIBERT_CACHE_DIR` und `KUNIBERT_ANNOUNCEMENTS_DIR` (müssen zur Dienstdatei passen). Kommentare mit `#` übernimmt er nicht; Windows-Zeilenenden, Einrückung vor einem Namen (Leerzeichen, Tabs) und Leerzeichen um „=“ fallen weg. Jede Zeile mit einem gültigen Namen (Buchstaben, Ziffern, `_`) schreibt er als `NAME=wert`; andere Zeilen außer Kommentaren übernimmt er unverändert unter „Von Hand ergänzt“ (Ausnahmen im übernächsten Absatz). Auch `KUNIBERT_PIPELINE_TIMEOUT = 60` erkennt er also und setzt sie mit Warnung wieder auf `140`. systemd liest beide Schreibweisen gleich (die letzte Zeile eines Namens gilt); die Shell beim Handstart (`set -a && . /etc/kunibert/kunibert.env`) versteht nur `NAME=wert`. Mit denselben Angaben ändert ein zweiter Lauf an `kunibert.env`, Dienstdatei, Rechten und Besitzern nichts. Bei jedem Lauf neu: Systempakete, `pip install --upgrade` und die Sicherung einer vorhandenen `/etc/asound.conf`. Ein neues Token: `--ask-token` (verdeckte Abfrage, auch wenn schon eines gespeichert ist) oder `--api-token-file`.
+
+**Zeilen, die systemd anders liest** (seit 28.11.2026): Ein `\r` mitten in einer Zeile beendet die Zeile, wie bei systemd. Eine Zeile mit „=“, aber ohne gültigen Namen davor (zum Beispiel `export NAME=…`, ein geschütztes Leerzeichen vor „=“ oder ein leerer Name) ignoriert systemd und schreibt sie bei jedem Start ganz ins Journal, auch ein Token. Der Installer macht daraus unter „Von Hand ergänzt“ einen Kommentar `# Ungültig, von systemd ignoriert: …` und warnt mit der Zeilennummer, ohne den Inhalt. Spätere Läufe behalten den Kommentar, bis du ihn löschst. Zeilen mit `;` am Anfang sind für systemd Kommentare; der Installer behält sie unter „Von Hand ergänzt“, wie sie sind. Lief der Dienst schon mit so einer Zeile, steht sie im Journal des Pi. Stand darin ein Token, nimm ein neues (neues Geräte-Token auf dem Server, am Pi mit `--ask-token`). Wie oft das vorkam, zeigt `sudo journalctl -u kunibert.service -q --grep "Ignoring invalid environment assignment" | wc -l` (nur eine Zahl, kein Inhalt; noch nicht am Pi geprüft).
+
+Geht eine Zeile für systemd in der nächsten weiter (ein Anführungszeichen wird vor dem Zeilenende nicht geschlossen, oder die Zeile endet mit `\`), bricht der Installer vor jeder Änderung und vor der Abfrage des Tokens ab, auch im Probelauf. Sonst gälten nach dem Neuschreiben die Zeilen, die systemd bisher mitlas, etwa ein anderes Token, oder `KUNIBERT_PIPELINE_TIMEOUT=140` ginge im Wert einer anderen Zeile unter. Das gilt für jede Zeile mit „=“, auch für feste Werte und solche, die du beim Aufruf neu angibst. Die Meldung nennt Zeile und Namen, nie den Wert. Abhilfe: die Zeile mit `sudoedit /etc/kunibert/kunibert.env` berichtigen (jeder Wert auf einer Zeile) und den Installer noch einmal starten.
 
 **Wer das Token lesen darf:** nur root und das Dienstkonto `kunibert`. Der Ordner `/etc/kunibert` (Rechte 0750) und `kunibert.env` (Rechte 0640) gehören root, Gruppe `kunibert`. In dieser Gruppe ist nur das Dienstkonto; findet der Installer dort weitere Konten, warnt er. Andere Nutzer, auch Mitglieder von `audio` wie der Standardnutzer, lesen die Datei nicht. systemd liest sie beim Start des Dienstes als root (Einschätzung; am Pi noch nicht geprüft). Werte ohne das Token ansehen: `sudo grep -v 'PICASTAI_DEVICE_TOKEN' /etc/kunibert/kunibert.env`. Das blendet jede Zeile aus, in der der Name vorkommt: auch eingerückte, `PICASTAI_DEVICE_TOKEN = …` und auskommentierte.
 
@@ -358,23 +362,17 @@ docker run -d --name speaches --restart unless-stopped -p 127.0.0.1:8000:8000 -v
 # warten, bis das ok liefert (kann eine Minute dauern):
 curl.exe -fsS http://127.0.0.1:8000/health
 curl.exe -fsS -X POST http://127.0.0.1:8000/v1/models/Systran/faster-whisper-small
-curl.exe -fsS -X POST http://127.0.0.1:8000/v1/models/speaches-ai/piper-de_DE-thorsten-medium
 ```
 
 `curl.exe` mit `.exe`: In Windows PowerShell ist `curl` ein anderer Befehl. Später genügt `docker start speaches`. Das Image ist bewusst eine feste Version (`0.8.3-cpu`, am 12.11.2026 dieselbe wie `latest-cpu`), damit dein Rechner und ein späterer Server gleich arbeiten. Hast du den Container schon mit `latest-cpu` angelegt, ist das derzeit dasselbe Image; nichts zu tun.
 
-**1b. Kuniberts Stimme (Pocket TTS, eigenes PowerShell-Fenster):** Seit 13.11.2026 spricht Kunibert mit Pocket TTS und der freien Stimme `stuart_bell` (CC0). Piper bleibt der Rückfall. Mit `uv`:
+**1b. Kuniberts Stimme (Pocket TTS, eigenes PowerShell-Fenster):** Seit 13.11.2026 spricht Kunibert mit Pocket TTS und der freien Stimme `stuart_bell` (CC0). Die frühere Rückfall-Stimme `thorsten` von Piper lädt diese Anleitung seit 28.11.2026 nicht mehr: Ihre Lizenzkette ist offen (Risiko L1, [`docs/recherche/lizenzen-sprachbausteine.md`](../docs/recherche/lizenzen-sprachbausteine.md)). Mit `uv`:
 
 ```powershell
 uvx --python 3.12 pocket-tts@4.0.1 serve --language german --default-voice stuart_bell --host 127.0.0.1 --port 8001
 ```
 
-Der erste Start lädt Programm und Modell (einige hundert MB). Bereit ist der Dienst, wenn `curl.exe -fsS http://127.0.0.1:8001/health` antwortet. Im Server-Fenster (Schritt 2) dann zusätzlich:
-
-```powershell
-$env:PICASTAI_TTS_PROVIDER = "pocket"
-$env:PICASTAI_POCKET_TTS_URL = "http://127.0.0.1:8001"
-```
+Der erste Start lädt Programm und Modell (einige hundert MB). Bereit ist der Dienst, wenn `curl.exe -fsS http://127.0.0.1:8001/health` antwortet. Schritt 2 stellt den Server auf diesen Dienst ein (`PICASTAI_TTS_PROVIDER` und `PICASTAI_POCKET_TTS_URL`). Ohne ihn spricht Kunibert nicht.
 
 Tempo und Pausen lassen sich mit `PICASTAI_POCKET_TTS_TEMPO` (0.7 bis 1.3, Standard 0.92) und `PICASTAI_POCKET_TTS_PAUSE_MS` (0 bis 2000, Standard 450) einstellen.
 
@@ -386,9 +384,8 @@ $env:HOST = "127.0.0.1"
 $env:PICASTAI_STT_URL = "http://127.0.0.1:8000/v1"
 $env:PICASTAI_STT_MODEL = "Systran/faster-whisper-small"
 $env:PICASTAI_STT_PROMPT = "Ritter Kunibert"
-$env:PICASTAI_TTS_URL = "http://127.0.0.1:8000/v1"
-$env:PICASTAI_TTS_MODEL = "speaches-ai/piper-de_DE-thorsten-medium"
-$env:PICASTAI_TTS_VOICE = "thorsten"
+$env:PICASTAI_TTS_PROVIDER = "pocket"
+$env:PICASTAI_POCKET_TTS_URL = "http://127.0.0.1:8001"
 $env:ANTHROPIC_API_KEY = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Anthropic-Schlüssel')).Password
 $env:KUNIBERT_EINWILLIGUNG_PRUEFEN = "0"
 npm run dev
@@ -451,7 +448,7 @@ $env:PICASTAI_DEVICE_ID = "prototype-001"
 $env:PICASTAI_DEVICE_TOKEN = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Geräte-Token')).Password
 $env:PICASTAI_ADMIN_TOKEN = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Betreiber-Token')).Password
 $env:ANTHROPIC_API_KEY = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Anthropic-Schlüssel')).Password
-# dazu dieselben Zeilen für Sprachserver und Stimme wie oben (PICASTAI_STT_…, PICASTAI_TTS_…, mit Pocket auch PICASTAI_POCKET_TTS_URL)
+# dazu dieselben Zeilen für Sprachserver und Stimme wie oben (PICASTAI_STT_…, PICASTAI_TTS_PROVIDER, PICASTAI_POCKET_TTS_URL)
 npm start
 ```
 

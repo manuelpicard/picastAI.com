@@ -1,0 +1,342 @@
+#!/usr/bin/env node
+// Die Folgen selbst einsprechen: eine Seite im Browser zeigt Satz für Satz, wer spricht und in welchem Absatz,
+// nimmt auf, schneidet Stille ab und legt die Datei so ab, dass Karte und Abspieler sie finden (docs/Stimme.md).
+// Aufruf im Repo-Ordner:  npm run abenteuer:aufnehmen [-- --tag 1] [--port 8765]
+// Dann die angezeigte Adresse im Browser öffnen (nur auf diesem Rechner erreichbar) und das Mikrofon erlauben.
+// Die Aufnahmen liegen in abenteuer/ton-eigen/ (nie im Repo). Anhören: node abenteuer/spielen.mjs --ton --eigene-stimme
+// Auf die Karte: npm run abenteuer:karte -- --eigene-stimme (eigene Aufnahme vor künstlicher Stimme).
+// Jede Aufnahme wird beim Speichern auf denselben Sprachpegel gebracht. Ältere: npm run abenteuer:aufnehmen -- --angleichen
+// Über jedem Satz steht, wo er in der Geschichte liegt: Hauptweg oder Zweig, über welche Taste, Weiche oder welchen
+// Takt man hinkommt, und ob er nur erzählt wird, wenn Kunibert etwas weiß. Die Wegkarte zeigt den ganzen Tag.
+// Die Konsole zeigt nur Zahlen, keine Texte.
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER } from "./folge.mjs";
+import { tonName, FESTE_SAETZE, ladeStimmen } from "./ton.mjs";
+import { passtZumGeraet } from "./karte.mjs";
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const EIGEN_ORDNER = join(HIER, "ton-eigen");
+/** Kennung der eigenen Stimme im Dateinamen (wie die Kennung einer künstlichen Stimme, tonName in ton.mjs). */
+export const EIGENE_KENNUNG = "eigene-stimme";
+/** Größer wird keine Aufnahme angenommen (ein Satz hat wenige Sekunden; 10 MB sind über drei Minuten). */
+export const MAX_BYTES = 10 * 1024 * 1024;
+
+export const eigeneDatei = (text, ordner = EIGEN_ORDNER) => join(ordner, tonName(text, EIGENE_KENNUNG));
+
+/** Zielpegel der Sprache (dB unter Vollaussteuerung) und höchste Spitze nach dem Angleichen. */
+export const ZIEL_SPRACHE_DB = -18;
+export const MAX_SPITZE = 0.89; // rund -1 dB
+
+/**
+ * Wie laut die Sprache in einer Tondatei der Karte ist: der Pegel, den die lautesten 10 % der 30-ms-Abschnitte
+ * erreichen (Pausen zählen so nicht mit), in dB. Dazu die Spitze (0 bis 1).
+ */
+export function sprachPegel(wav) {
+  const rate = wav.readUInt32LE(24);
+  const n = Math.floor((wav.length - 44) / 2);
+  const fenster = Math.max(1, Math.round(rate * 0.03));
+  const werte = [];
+  let spitze = 0;
+  for (let i = 0; i + fenster <= n; i += fenster) {
+    let s = 0;
+    for (let j = i; j < i + fenster; j++) { const x = wav.readInt16LE(44 + 2 * j) / 32768; s += x * x; spitze = Math.max(spitze, Math.abs(x)); }
+    werte.push(Math.sqrt(s / fenster));
+  }
+  werte.sort((a, b) => a - b);
+  const laut = werte.length ? werte[Math.floor(werte.length * 0.9)] : 0;
+  return { db: 20 * Math.log10(Math.max(laut, 1e-6)), spitze };
+}
+
+/**
+ * Gleicht eine Aufnahme an: Die Sprache bekommt denselben Pegel wie alle anderen Sätze (ZIEL_SPRACHE_DB), damit kurze
+ * Rufe und lange Erzählsätze gleich laut klingen. Die Spitze bleibt unter MAX_SPITZE; dann bleibt sie lieber etwas leiser.
+ * Gibt eine neue WAV-Datei zurück (gleicher Kopf). Zweimal angeglichen ist wie einmal.
+ */
+export function angleichen(wav) {
+  const { db, spitze } = sprachPegel(wav);
+  if (spitze === 0) return Buffer.from(wav);
+  const faktor = Math.min(10 ** ((ZIEL_SPRACHE_DB - db) / 20), MAX_SPITZE / spitze);
+  const aus = Buffer.from(wav);
+  for (let o = 44; o + 1 < aus.length; o += 2) aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(aus.readInt16LE(o) * faktor))), o);
+  return aus;
+}
+
+// ---------- Wege: Wo steht ein Satz in der Geschichte? ----------
+// Damit man beim Einsprechen sieht, ob ein Satz auf dem Hauptweg liegt (alle hören ihn) oder in einem Zweig,
+// und über welche Tasten, Weichen oder Takt-Momente man dorthin kommt.
+
+/** Lesbarer Name eines Knotens: "bruecke_schwert" → "Bruecke Schwert". */
+export const knotenName = (id) => String(id).split("_").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+/** Alle Wörter, die eine Bedingung nennt, in der Reihenfolge der Bedingung. */
+export function bedingungsWoerter(bed) {
+  if (typeof bed === "string") return [bed];
+  if (bed?.nicht !== undefined) return bedingungsWoerter(bed.nicht);
+  const teil = bed?.alle ?? bed?.eins ?? bed?.von;
+  return Array.isArray(teil) ? [...new Set(teil.flatMap(bedingungsWoerter))] : [];
+}
+
+/** Eine Bedingung in Worten: „kreide“ · „a“ und „b“ · „a“ oder „b“ · mindestens 2 von „a“, „b“, „c“ · nicht „a“. */
+export function bedingungInWorten(bed) {
+  const und = (xs, w) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${w} ${xs[xs.length - 1]}`);
+  if (typeof bed === "string") return `„${bed}“`;
+  if (bed?.nicht !== undefined) return `nicht ${bedingungInWorten(bed.nicht)}`;
+  if (Array.isArray(bed?.alle)) return und(bed.alle.map(bedingungInWorten), "und");
+  if (Array.isArray(bed?.eins)) return und(bed.eins.map(bedingungInWorten), "oder");
+  if (Array.isArray(bed?.von) && Number.isInteger(bed.anzahl)) return `mindestens ${bed.anzahl} von ${bed.von.map(bedingungInWorten).join(", ")}`;
+  return "(unbekannte Bedingung)";
+}
+
+/** Die Ausgänge eines Knotens: [{ ziel, art: "weiter"|"wahl"|"weiche"|"takt", … }]. */
+export function kanten(k) {
+  if (k.takt !== undefined) {
+    return [
+      { ziel: k.takt.frueh, art: "takt", ausgang: "frueh" },
+      { ziel: k.takt.ziel, art: "takt", ausgang: "ziel" },
+      { ziel: k.weiter, art: "takt", ausgang: "weiter" },
+    ];
+  }
+  if (k.weiter !== undefined) return [{ ziel: k.weiter, art: "weiter" }];
+  if (k.wahl !== undefined) {
+    return Object.entries(k.wahl).map(([taste, w]) => ({ ziel: w.ziel, art: "wahl", taste, sagt: w.sagt, ...(k.ohne_wahl === taste ? { ohne: true } : {}) }));
+  }
+  if (k.weiche !== undefined) {
+    const vorher = [];
+    return k.weiche.map((w) => {
+      if (w.wenn === undefined) return { ziel: w.ziel, art: "weiche", sonst: vorher.join(" oder ") || "(nichts)" };
+      const text = bedingungInWorten(w.wenn);
+      vorher.push(text);
+      return { ziel: w.ziel, art: "weiche", wenn: text, woerter: bedingungsWoerter(w.wenn) };
+    });
+  }
+  return [];
+}
+
+const knotenArt = (k) => (k.takt ? "takt" : k.wahl ? "wahl" : k.weiche ? "weiche" : k.ende === true ? "ende" : "weiter");
+
+/**
+ * Die Wege einer Folge: { start, knoten: { id: { name, art, alle, eingaenge, pfad } } }.
+ * alle: Jeder Durchlauf kommt hier vorbei (Hauptweg). eingaenge: woher man kommt ({ von, art, taste, … }).
+ * pfad: der kürzeste Weg vom Start hierher, Schritt für Schritt ({ knoten, art, taste, … }); null, wenn unerreichbar.
+ */
+export function wegeDerFolge(folge) {
+  const ids = Object.keys(folge.knoten);
+  const eingaenge = Object.fromEntries(ids.map((id) => [id, []]));
+  for (const id of ids) for (const { ziel, ...rest } of kanten(folge.knoten[id])) eingaenge[ziel]?.push({ von: id, ...rest });
+  const pfad = { [folge.start]: [] };
+  const schlange = [folge.start];
+  while (schlange.length) {
+    const id = schlange.shift();
+    for (const { ziel, ...rest } of kanten(folge.knoten[id])) {
+      if (folge.knoten[ziel] && !(ziel in pfad)) { pfad[ziel] = [...pfad[id], { knoten: id, ...rest }]; schlange.push(ziel); }
+    }
+  }
+  // Ein Knoten liegt auf dem Hauptweg, wenn ohne ihn kein Ende mehr erreichbar ist.
+  const endeOhne = (weg) => {
+    if (weg === folge.start) return false;
+    const gesehen = new Set([folge.start]);
+    const offen = [folge.start];
+    while (offen.length) {
+      const id = offen.pop();
+      if (folge.knoten[id].ende === true) return true;
+      for (const { ziel } of kanten(folge.knoten[id])) if (ziel !== weg && folge.knoten[ziel] && !gesehen.has(ziel)) { gesehen.add(ziel); offen.push(ziel); }
+    }
+    return false;
+  };
+  return {
+    start: folge.start,
+    knoten: Object.fromEntries(ids.map((id) => [id, {
+      name: knotenName(id),
+      art: knotenArt(folge.knoten[id]),
+      alle: id in pfad && !endeOhne(id),
+      eingaenge: eingaenge[id],
+      pfad: pfad[id] ?? null,
+    }])),
+  };
+}
+
+/** Was Kunibert wissen kann, mit dem Satz aus staffel.wissen und woher es kommt: { wort: { satz, her: [{ tag, knoten, taste }] } }. */
+export function wissenMitHerkunft(staffel, folgen) {
+  const aus = {};
+  const her = (wort, eintrag) => { (aus[wort] ??= { satz: staffel.wissen?.[wort] ?? "", her: [] }).her.push(eintrag); };
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
+  staffel.folgen.forEach((id, i) => {
+    const f = nachId.get(id);
+    if (!f) return;
+    for (const [kid, k] of Object.entries(f.knoten)) {
+      for (const w of liste(k.merkt)) her(w, { tag: i + 1, knoten: knotenName(kid) });
+      for (const [taste, o] of Object.entries(k.wahl ?? {})) for (const w of liste(o.merkt)) her(w, { tag: i + 1, knoten: knotenName(kid), taste });
+    }
+  });
+  return aus;
+}
+
+/** Was in einem Knoten gesprochen wird, in dieser Reihenfolge (wie es das Gerät abspielt). */
+function stueckeImKnoten(k) {
+  const aus = [];
+  const absatz = (a, art) => {
+    if (a === undefined) return;
+    const ganz = typeof a === "string" ? a : a.text;
+    const bed = typeof a === "string" ? undefined : a.wenn;
+    const wenn = bed === undefined ? {} : { wenn: bedingungInWorten(bed), woerter: bedingungsWoerter(bed) };
+    for (const t of teile(a)) aus.push({ stimme: t.stimme, text: t.text, absatz: ganz, art, ...wenn });
+  };
+  for (const a of k.text) absatz(a, "Text");
+  if (k.wahl) {
+    aus.push({ stimme: ERZAEHLER, text: k.frage, absatz: k.frage, art: "Frage" });
+    for (const [taste, w] of Object.entries(k.wahl)) aus.push({ stimme: ERZAEHLER, text: w.sagt, absatz: `${k.frage} … ${w.sagt}`, art: "Ansage einer Taste", taste, ziel: w.ziel });
+  }
+  if (k.takt) {
+    aus.push({ stimme: ERZAEHLER, text: k.takt.frage, absatz: k.takt.frage, art: "Takt" });
+    absatz(k.takt.vorher, "Takt");
+    absatz(k.takt.fenster, "Takt");
+  }
+  return aus;
+}
+
+/**
+ * Alles, was gesprochen wird, in der Reihenfolge der Geschichte, jedes Stück einmal:
+ * [{ nr, tag, stimme, text, absatz, art, knoten, orte, davor, danach, wenn?, woerter?, taste?, ziel? }].
+ * "absatz" ist der ganze Absatz, damit man weiß, wie der Satz klingen soll. "knoten" ist die Stelle in der Geschichte,
+ * "orte" alle Stellen mit diesem Wortlaut. "davor" und "danach" sind die Sätze, die das Kind dort davor und danach hört
+ * ("" am Anfang eines Abschnitts, der über eine Wahl oder Weiche erreicht wird; dann zeigt der Weg, wie man hinkommt).
+ * Ein Text, den mehrere Figuren sagen, ist eine Datei (wie bei der künstlichen Stimme).
+ */
+export function aufnahmeListe(staffel, folgen, { tag } = {}) {
+  const aus = [];
+  const nachText = new Map();
+  const nimm = (eintrag) => {
+    const schon = nachText.get(eintrag.text);
+    if (schon) { if (eintrag.knoten && !schon.orte.includes(eintrag.knoten)) schon.orte.push(eintrag.knoten); return; }
+    const neu = { nr: aus.length, ...eintrag, orte: eintrag.knoten ? [eintrag.knoten] : [] };
+    nachText.set(eintrag.text, neu);
+    aus.push(neu);
+  };
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  staffel.folgen.forEach((id, i) => {
+    const f = nachId.get(id);
+    if (!f || (tag && tag !== i + 1)) return;
+    const wege = wegeDerFolge(f);
+    const stuecke = Object.fromEntries(Object.entries(f.knoten).map(([kid, k]) => [kid, stueckeImKnoten(k)]));
+    for (const [kid, k] of Object.entries(f.knoten)) {
+      const s = stuecke[kid];
+      const rein = wege.knoten[kid].eingaenge;
+      const ersterDavor = rein.length === 1 && rein[0].art === "weiter" ? (stuecke[rein[0].von].at(-1)?.text ?? "") : "";
+      const letzterDanach = k.ende === true ? "(Ende des Tages)"
+        : k.weiche ? "(Weiche: weiter je nachdem, was Kunibert weiß)"
+        : k.wahl ? "(Das Kind wählt.)"
+        : k.takt ? "(Takt: weiter je nachdem, wann gedrückt wird)"
+        : (stuecke[k.weiter]?.[0]?.text ?? "");
+      s.forEach((st, j) => nimm({
+        tag: i + 1, ...st, knoten: kid,
+        davor: j > 0 ? s[j - 1].text : ersterDavor,
+        danach: j < s.length - 1 ? s[j + 1].text : letzterDanach,
+      }));
+    }
+  });
+  if (!tag) {
+    for (const s of FESTE_SAETZE) nimm({ tag: 0, stimme: ERZAEHLER, text: s, absatz: s, art: "fester Satz", davor: "", danach: "" });
+    for (const d of staffel.dabei ?? []) nimm({ tag: 0, stimme: ERZAEHLER, text: d.text, absatz: d.text, art: "Was Kunibert dabeihat", davor: "", danach: "" });
+  }
+  return aus;
+}
+
+/** Wege je Tag ({ [tag]: wegeDerFolge }) für die Aufnahme-Seite. */
+export function wegeJeTag(staffel, folgen, { tag } = {}) {
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const aus = {};
+  staffel.folgen.forEach((id, i) => { const f = nachId.get(id); if (f && (!tag || tag === i + 1)) aus[i + 1] = wegeDerFolge(f); });
+  return aus;
+}
+
+const EIGENE_NAMEN = new Set(["127.0.0.1", "localhost"]);
+
+/**
+ * Kommt die Anfrage von der Aufnahme-Seite selbst? kopf: die Kopfzeilen der Anfrage.
+ * Sonst könnte eine fremde Webseite im selben Browser Aufnahmen überschreiben (ihr POST trägt ihren Origin) oder über
+ * einen eigenen Namen, der auf 127.0.0.1 zeigt, die Liste und die Aufnahmen lesen (dann stimmt der Host nicht).
+ * Ohne Origin (Adresszeile des Browsers, Werkzeuge auf diesem Rechner) zählt nur der Host.
+ */
+export function vonHier(kopf) {
+  const host = String(kopf.host ?? "").toLowerCase();
+  if (!EIGENE_NAMEN.has(host.replace(/:\d+$/, ""))) return false;
+  if (kopf.origin === undefined) return true;
+  return String(kopf.origin).toLowerCase() === `http://${host}`;
+}
+
+/**
+ * Der Server der Aufnahme-Seite. Nur 127.0.0.1, und nur für Anfragen der Seite selbst (vonHier): Alles andere
+ * bekommt 403. Rückgabe: der http-Server (noch nicht gestartet).
+ */
+export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, wissen = {}, ordner = EIGEN_ORDNER, seite = readFileSync(join(HIER, "aufnehmen.html"), "utf8") }) {
+  mkdirSync(ordner, { recursive: true });
+  const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
+  return createServer((req, res) => {
+    if (!vonHier(req.headers)) return antwort(res, 403, "text/plain", "nur von der Aufnahme-Seite auf diesem Rechner");
+    const url = new URL(req.url, "http://127.0.0.1");
+    const m = /^\/ton\/(\d+)$/.exec(url.pathname);
+    const eintrag = m ? liste[Number(m[1])] : undefined;
+    if (req.method === "GET" && url.pathname === "/") return antwort(res, 200, "text/html; charset=utf-8", seite);
+    if (req.method === "GET" && url.pathname === "/liste") {
+      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, wege, wissen, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
+    }
+    if (m && !eintrag) return antwort(res, 404, "text/plain", "gibt es nicht");
+    if (req.method === "GET" && eintrag) {
+      const datei = eigeneDatei(eintrag.text, ordner);
+      return existsSync(datei) ? antwort(res, 200, "audio/wav", readFileSync(datei)) : antwort(res, 404, "text/plain", "noch nicht aufgenommen");
+    }
+    if (req.method === "POST" && eintrag) {
+      const stuecke = [];
+      let groesse = 0;
+      req.on("data", (s) => { groesse += s.length; if (groesse <= MAX_BYTES) stuecke.push(s); });
+      req.on("end", () => {
+        if (groesse > MAX_BYTES) return antwort(res, 413, "text/plain", "zu groß");
+        const roh = Buffer.concat(stuecke);
+        if (!passtZumGeraet(roh)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
+        const wav = angleichen(roh);
+        const datei = eigeneDatei(eintrag.text, ordner);
+        writeFileSync(`${datei}.teil`, wav); // erst ganz schreiben, dann umbenennen: keine halbe Datei
+        renameSync(`${datei}.teil`, datei);
+        return antwort(res, 200, "application/json", JSON.stringify({ ok: true }));
+      });
+      return undefined;
+    }
+    return antwort(res, 405, "text/plain", "nicht erlaubt");
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2);
+  const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const staffel = ladeStaffel();
+  const folgen = alleFolgen().map(ladeFolge);
+  const fehler = pruefeStaffel(staffel, folgen);
+  if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+  if (args.includes("--angleichen")) {
+    // Ältere Aufnahmen (vor dem 30.11.2026, 16:40) auf denselben Sprachpegel bringen.
+    const dateien = existsSync(EIGEN_ORDNER) ? readdirSync(EIGEN_ORDNER).filter((n) => n.endsWith(".wav")) : [];
+    for (const n of dateien) {
+      const datei = join(EIGEN_ORDNER, n);
+      writeFileSync(`${datei}.teil`, angleichen(readFileSync(datei)));
+      renameSync(`${datei}.teil`, datei);
+    }
+    console.log(`Angeglichen: ${dateien.length} Aufnahmen.`);
+    process.exit(0);
+  }
+  const tag = Number(wert("--tag")) || undefined;
+  const liste = aufnahmeListe(staffel, folgen, { tag });
+  const port = Number(wert("--port")) || 8765;
+  const server = aufnahmeServer({
+    liste, figuren: staffel.figuren ?? {}, stimmen: ladeStimmen(),
+    wege: wegeJeTag(staffel, folgen, { tag }), wissen: wissenMitHerkunft(staffel, folgen),
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const da = liste.filter((e) => existsSync(eigeneDatei(e.text))).length;
+    console.log(`Aufnahme: ${liste.length} Sätze${tag ? ` (Tag ${tag})` : ""}, davon ${da} schon aufgenommen.`);
+    console.log(`Im Browser öffnen: http://127.0.0.1:${port}/  (Beenden: Strg+C)`);
+  });
+}

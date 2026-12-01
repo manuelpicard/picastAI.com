@@ -6,7 +6,8 @@
 # nach einem erfolgreichen Start der Stimme auch die drei Zeilen für Pocket TTS (nicht mit --skip-pocket),
 # und die eigene Datei für die Frist der Protokolle (eigene Werte: EINRICHTUNG.md, Betrieb).
 # Zeilen der env-Datei liest es fast wie systemd (auch eingerückt, mit Leerzeichen um „=“ und mit
-# Windows-Zeilenenden) und schreibt sie als NAME=wert. Was es anders liest: bei env_get unten.
+# Windows-Zeilenenden) und schreibt sie als NAME=wert. Zeilen, die systemd ignorieren und ganz ins Journal
+# schreiben würde, macht es zu Kommentaren. Was es anders liest: bei env_get unten.
 #
 #   sudo bash setup-server.sh --hostname kunibert.example
 #
@@ -69,8 +70,15 @@ SPEACHES_LOG_OPTS=(--log-driver journald --log-opt "tag=$SPEACHES_LOG_ID")
 HOSTNAME_ARG=""
 GIT_REF=main
 STT_MODEL=Systran/faster-whisper-small
-TTS_MODEL=speaches-ai/piper-de_DE-thorsten-medium
-TTS_VOICE=thorsten
+# Stimme im Sprachserver (Speaches): ohne --piper-fallback oder --tts-model keine (Punkt N1126-1600-a,
+# vorläufig seit 28.11.2026). Bis dahin lud jeder Lauf die Piper-Stimme unten, obwohl Pocket TTS spricht.
+# Diese Kopie ist wahrscheinlich aus der Stimme lessac feinabgestimmt; die Lizenzkette ist offen (Risiko L1,
+# docs/recherche/lizenzen-sprachbausteine.md).
+PIPER_MODEL=speaches-ai/piper-de_DE-thorsten-medium
+PIPER_VOICE=thorsten
+PIPER_FALLBACK=0
+TTS_MODEL=""
+TTS_VOICE=""
 SKIP_SPEACHES=0
 SKIP_POCKET=0
 SKIP_CADDY=0
@@ -86,14 +94,18 @@ Aufruf: sudo bash deploy/setup-server.sh --hostname <name> [Optionen]
   --hostname <name>   Öffentlicher Hostname, z. B. kunibert.example (Pflicht)
   --ref <ref>         Git-Stand (Standard: main)
   --stt-model <name>  Erkennungsmodell (Standard: Systran/faster-whisper-small)
-  --tts-model <name>  Stimmenmodell (Standard: speaches-ai/piper-de_DE-thorsten-medium)
-  --tts-voice <name>  Stimme (Standard: thorsten)
+  --piper-fallback    Rückfall-Stimme Piper im Sprachserver laden und eintragen (Modell
+                      speaches-ai/piper-de_DE-thorsten-medium, Stimme thorsten). Nicht mehr Standard:
+                      Die Lizenzkette ist offen (Risiko L1, docs/recherche/lizenzen-sprachbausteine.md)
+  --tts-model <name>  eigenes Stimmenmodell im Sprachserver, nur mit --tts-voice (Standard: keins)
+  --tts-voice <name>  Stimme zu --tts-model
   --speaches-image <name>  Image des Sprachservers (Standard: ghcr.io/speaches-ai/speaches:0.8.3-cpu)
   --skip-speaches     Sprachserver nicht einrichten
   --skip-pocket       Kuniberts Stimme (Pocket TTS) nicht einrichten. Dann setzt das Skript
                       PICASTAI_TTS_PROVIDER, PICASTAI_POCKET_TTS_URL und PICASTAI_POCKET_TTS_VOICE
                       nicht; so bleibt eine eigene Wahl (zum Beispiel Google) erhalten. Ohne die
-                      Option stellt jeder Lauf diese drei Zeilen auf Pocket TTS
+                      Option stellt jeder Lauf diese drei Zeilen auf Pocket TTS. Eine Stimme im
+                      Sprachserver bleibt nur mit --piper-fallback oder --tts-model eingetragen
   --skip-caddy        Caddy nicht einrichten
   -h, --help          Diese Hilfe
 EOF
@@ -119,6 +131,16 @@ matches_c() ( LC_ALL=C; [[ "$1" =~ $2 ]] )
 # mehrere Zeilen kennen die Funktionen nicht (die Vorlage hat keine). awk läuft unter LC_ALL=C, und die
 # Zeichenklassen sind ausgeschrieben ([ \t]): Andere Leerzeichen wie U+3000, \v oder \f zählen für systemd
 # nicht und hier auch nicht.
+#
+# Was systemd sonst noch anders läse, räumt env_normalize zuerst auf (write_env ruft es vor allem anderen auf;
+# env_get und env_set verlassen sich darauf). Punkt N1127-2323-e:
+# - Ein CR mitten in einer Zeile beendet für systemd die Zeile. env_normalize schreibt die Teile als eigene Zeilen.
+# - Eine Zeile mit „=“, aber ohne gültigen Namen (etwa „export NAME=…“ oder ein geschütztes Leerzeichen vor „=“)
+#   ignoriert systemd und schreibt sie bei jedem Start ganz ins Journal, auch ein Token. env_normalize macht
+#   daraus einen Kommentar „# Ungültig, von systemd ignoriert: …“ und nennt nur die Zeilennummer.
+# - Hat eine Zeile mit „=“ ein Anführungszeichen, das vor dem Zeilenende nicht geschlossen wird, oder ein \ am
+#   Ende, liest systemd die nächsten Zeilen als Teil dieser Zeile. env_normalize bricht dann ab, auch bei einer
+#   Zeile ohne gültigen Namen. Ausnahme: \ vor einem Windows-Zeilenende (systemd verschluckt nur das CR).
 #
 # Schreiben nur über eine Zwischendatei daneben. Scheitert ein Schritt (Platte voll, keine Rechte), bricht
 # das Skript ab, und die env-Datei bleibt, wie sie war. Das gilt auch, wenn die Funktion in einem if
@@ -184,31 +206,102 @@ env_set() { # Datei Schlüssel Wert
 }
 
 # Schreibt jede Zeile „NAME = wert“ (auch eingerückt) als „NAME=wert“. Der Wert und alle anderen
-# Zeilen bleiben, wie sie sind, auch ein CR am Ende. Für einfache Zeilen wie in der Vorlage liest systemd
-# danach dieselben Werte (nicht bei Fortsetzungen und mehrzeiligen Werten, siehe oben). Einfache Befehle wie
-# grep ^NAME= (summary, Doku) und die Shell (set -a; . Datei) verstehen nur „NAME=wert“. Fehlt nur das
-# Zeilenende der letzten Zeile, ergänzt awk es; auch das zählt als Änderung.
-# Rückgabe 0 = geändert, 1 = war schon so.
+# Zeilen bleiben, wie sie sind, auch ein CR am Ende. Einfache Befehle wie grep ^NAME= (summary, Doku) und die
+# Shell (set -a; . Datei) verstehen nur „NAME=wert“. Fehlt nur das Zeilenende der letzten Zeile, ergänzt awk
+# es; auch das zählt als Änderung. Dazu CR mitten in einer Zeile und Zeilen ohne gültigen Namen (siehe oben,
+# Punkt N1127-2323-e). Geht eine Zeile mit „=“ für systemd in der nächsten weiter (Anführungszeichen vor dem
+# Zeilenende nicht geschlossen, \ am Ende), bricht es ab, auch ohne gültigen Namen: Sonst gälten die Zeilen,
+# die systemd bisher mitlas, danach für sich, etwa ein anderes Token oder ein anderer Eltern-Schlüssel. So
+# liest systemd danach dieselben Werte wie vorher. Meldungen nennen nur Zeilennummern und gültige Namen, nie
+# Inhalte. Rückgabe 0 = geändert, 1 = war schon so.
 env_normalize() { # Datei
-  local file=$1 tmp
+  local file=$1 tmp meldungen meldung art nr name ungueltig=0 offen="" ohne_namen=0 wort
   tmp=$(mktemp "${file}.XXXXXX") || die "env-Datei: keine Zwischendatei neben $file (sie ist unverändert)"
-  if ! LC_ALL=C awk '
-    {
-      line = $0; sub(/^[ \t\r]+/, "", line)
-      if (line ~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) {
-        name = substr(line, 1, index(line, "=") - 1); sub(/[ \t]+$/, "", name)
-        value = substr(line, index(line, "=") + 1); sub(/^[ \t]+/, "", value)
-        print name "=" value
-        next
+  # Die Meldungen schreibt awk nach stderr (nur Art, Zeilennummer, gültiger Name); die Datei geht nach $tmp.
+  if ! meldungen=$(LC_ALL=C awk '
+    # Zustand am Ende des Werts v, wie parse_env_file_internal in src/basic/env-file.c von systemd: "esc"
+    # (\ am Ende), "sq", "dq" oder "dqesc" (Anführungszeichen nicht geschlossen), sonst endet die Zeile.
+    function state_after(v,   i, c, s) {
+      s = "vor"
+      for (i = 1; i <= length(v); i++) {
+        c = substr(v, i, 1)
+        if (s == "esc") s = "wert"
+        else if (s == "dqesc") s = "dq"
+        else if (s == "sq") { if (c == "\047") s = "vor" }
+        else if (s == "dq") { if (c == "\"") s = "vor"; else if (c == "\\") s = "dqesc" }
+        else if (c == "\\") s = "esc"
+        else if (s == "vor" && c == "\047") s = "sq"
+        else if (s == "vor" && c == "\"") s = "dq"
+        else if (s == "vor" && c != " " && c != "\t") s = "wert"
       }
-      print
+      return s
     }
-  ' "$file" > "$tmp"; then
+    {
+      cr = sub(/\r$/, "")   # Windows-Zeilenende bleibt
+      n = split($0, teile, "\r")
+      if (n == 0) { n = 1; teile[1] = "" }
+      for (i = 1; i <= n; i++) {
+        out = teile[i]
+        line = out; sub(/^[ \t]+/, "", line)
+        valid = (line ~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/)
+        if (line !~ /^[#;]/ && index(line, "=") > 0) {
+          # Der Name reicht bis zum ersten „=“; ein „=“ ganz vorn gehört für systemd noch zum Namen.
+          rest = (substr(line, 1, 1) == "=") ? substr(line, 2) : line
+          s = (index(rest, "=") > 0) ? state_after(substr(rest, index(rest, "=") + 1)) : "vor"
+          # Ein \ vor dem CR eines Windows-Zeilenendes verschluckt nur das CR; die Zeile endet trotzdem.
+          if (s == "sq" || s == "dq" || s == "dqesc" || (s == "esc" && !(cr && i == n))) {
+            name = ""
+            if (valid) { name = substr(line, 1, index(line, "=") - 1); sub(/[ \t]+$/, "", name) }
+            print "offen", NR, name > "/dev/stderr"
+          }
+        }
+        if (valid) {
+          name = substr(line, 1, index(line, "=") - 1); sub(/[ \t]+$/, "", name)
+          value = substr(line, index(line, "=") + 1); sub(/^[ \t]+/, "", value)
+          out = name "=" value
+        } else if (line !~ /^[#;]/ && index(line, "=") > 0) {
+          print "ungueltig" > "/dev/stderr"
+          # Ohne \ am Ende: systemd vor Version 254 läse einen Kommentar sonst in der nächsten Zeile weiter.
+          sub(/\\+$/, "", line)
+          out = "# Ungültig, von systemd ignoriert: " line
+        }
+        printf "%s%s\n", out, (cr ? "\r" : "")
+      }
+    }
+  ' "$file" 2>&1 > "$tmp"); then
     rm -f "$tmp"
     die "env-Datei ließ sich nicht schreiben (Platte voll?): $file (sie ist unverändert)"
   fi
+  while read -r art nr name; do
+    case $art in
+      ungueltig) ungueltig=$((ungueltig + 1)) ;;
+      offen) offen+="${offen:+, }$nr${name:+ ($name)}"; if [[ -z "$name" ]]; then ohne_namen=1; fi ;;
+    esac
+  done <<<"$meldungen"
+  if [[ -n "$offen" ]]; then
+    rm -f "$tmp"
+    if [[ "$offen" == *,* ]]; then wort=Zeilen; else wort=Zeile; fi
+    meldung="env-Datei $file, $wort $offen: Ein Anführungszeichen wird vor dem Zeilenende nicht geschlossen, oder die Zeile endet mit \\. systemd liest dann die nächsten Zeilen als Teil dieser Zeile, und das Skript weiß nicht sicher, welche Werte gelten. Bitte berichtigen (sudoedit $file; jeder Wert auf einer Zeile) und das Skript noch einmal starten. Die env-Datei ist unverändert; Werte nicht angezeigt."
+    # Ohne gültigen Namen schreibt systemd die Zeile samt den mitgelesenen Zeilen bei jedem Start ins Journal.
+    if [[ "$ohne_namen" == 1 ]]; then
+      meldung+=" Eine Zeile ohne gültigen Namen davor (zum Beispiel mit export) schreibt systemd mit den mitgelesenen Zeilen bei jedem Start ins Journal. Lief der Dienst schon damit, ein Token oder einen Schlüssel darin tauschen (EINRICHTUNG.md, Abschnitt Betrieb, Punkt Schlüssel tauschen)."
+    fi
+    die "$meldung"
+  fi
   if cmp -s "$tmp" "$file"; then rm -f "$tmp"; return 1; fi
   env_replace "$tmp" "$file"
+  # Die Anzahl, keine Nummern: write_env löscht danach doppelte Zeilen eines Namens (env_set), dann
+  # stimmten Nummern nicht mehr (Prüfung von PR #154).
+  if (( ungueltig > 0 )); then
+    if (( ungueltig > 1 )); then wort="$ungueltig Zeilen"; else wort="1 Zeile"; fi
+    note "Achtung: $wort in $file mit = ohne gültigen Namen davor (zum Beispiel mit export davor"
+    note "  oder einem geschützten Leerzeichen vor dem =). systemd ignoriert solche Zeilen und schreibt sie bei jedem"
+    note "  Start ganz ins Journal. Sie stehen jetzt als Kommentar in der Datei; dort nach # Ungültig suchen."
+    note "  Inhalt hier nicht angezeigt. Lief der Dienst schon mit so einer Zeile, steht sie im Journal (etwa"
+    note "  $JOURNAL_RETENTION_TEXT): Stand darin ein Token oder Schlüssel, ihn tauschen (EINRICHTUNG.md, Abschnitt"
+    note "  Betrieb, Punkt Schlüssel tauschen). Bitte prüfen: sudoedit $file"
+  fi
+  return 0
 }
 
 # Setzt KEY nur, wenn er fehlt oder leer ist (env_empty). Rückgabe 0 = gesetzt, 1 = war schon da.
@@ -419,6 +512,38 @@ EOF
   (cd "$APP_DIR" && npm ci --silent && npm run build --silent)
 }
 
+# Stimme im Sprachserver festlegen: --piper-fallback oder ein eigenes Modell, nie beides gemischt; Modell und
+# Stimme nur zusammen (die Sprachausgabe braucht beides).
+resolve_tts_options() {
+  if [[ "$PIPER_FALLBACK" == 1 ]]; then
+    [[ -z "$TTS_MODEL$TTS_VOICE" ]] || die "--piper-fallback nicht zusammen mit --tts-model oder --tts-voice"
+    TTS_MODEL=$PIPER_MODEL
+    TTS_VOICE=$PIPER_VOICE
+  fi
+  [[ -z "$TTS_MODEL" || -n "$TTS_VOICE" ]] || die "--tts-voice fehlt (zu --tts-model $TTS_MODEL)"
+  [[ -n "$TTS_MODEL" || -z "$TTS_VOICE" ]] || die "--tts-model fehlt (zu --tts-voice $TTS_VOICE)"
+}
+
+# Hinweis zur Lizenz bei einer Piper-Stimme (Risiko L1); bei anderen Modellen still.
+piper_warning() { # Modell
+  [[ "${1,,}" == *piper* ]] || return 0
+  note "Achtung: $1 ist eine Piper-Stimme mit offener Lizenzkette (Risiko L1, docs/recherche/lizenzen-sprachbausteine.md)."
+  note "  Viele Piper-Stimmen sind aus der Stimme lessac feinabgestimmt, wahrscheinlich auch die Kopie von thorsten bei"
+  note "  Speaches. Deren Aufnahmen sind nur für nicht kommerzielle Forschung freigegeben. Auch für Tests mit Erwachsenen"
+  note "  ist die Lage offen. Nicht für ein verkauftes Gerät."
+}
+
+# Ohne --piper-fallback oder --tts-model eine früher eingetragene Stimme im Sprachserver austragen
+# (Risiko L1). main ruft das erst, wenn feststeht, wer spricht: nach dem Start von Pocket TTS oder mit
+# --skip-pocket. Scheitert Pocket TTS, bricht das Skript vorher ab, und die bisherige Stimme bleibt eingestellt.
+clear_speaches_voice() {
+  [[ -z "$TTS_MODEL" ]] || return 0
+  if env_empty "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" && env_empty "$(env_get "$ENV_FILE" PICASTAI_TTS_VOICE)"; then return 0; fi
+  env_set "$ENV_FILE" PICASTAI_TTS_MODEL ""
+  env_set "$ENV_FILE" PICASTAI_TTS_VOICE ""
+  note "Stimme im Sprachserver ausgetragen (PICASTAI_TTS_MODEL, PICASTAI_TTS_VOICE): nur noch mit --piper-fallback oder --tts-model."
+}
+
 write_env() {
   say "Konfiguration: $ENV_FILE"
   if [[ ! -f "$ENV_FILE" ]]; then
@@ -432,10 +557,14 @@ write_env() {
   # Caddy auf demselben Rechner (Punkt D2): echte Adressen der Eltern beim Koppeln. Ein eigener Wert bleibt.
   env_set_if_empty "$ENV_FILE" PICASTAI_TRUST_PROXY loopback || true
   env_set "$ENV_FILE" PICASTAI_STT_MODEL "$STT_MODEL"
-  env_set "$ENV_FILE" PICASTAI_TTS_MODEL "$TTS_MODEL"
-  env_set "$ENV_FILE" PICASTAI_TTS_VOICE "$TTS_VOICE"
-  # Die drei Zeilen für Kuniberts Stimme setzt erst setup_pocket, wenn der Dienst antwortet. Die Piper-Zeilen
-  # darüber bleiben für einen Rückfall von Hand: Zeile PICASTAI_TTS_PROVIDER löschen, Skript nur mit --skip-pocket.
+  # Stimme im Sprachserver nur mit --piper-fallback oder --tts-model. Eine früher eingetragene Stimme trägt
+  # erst clear_speaches_voice aus, wenn feststeht, wer spricht (Risiko L1). Pocket TTS braucht die Zeilen nicht.
+  if [[ -n "$TTS_MODEL" ]]; then
+    env_set "$ENV_FILE" PICASTAI_TTS_MODEL "$TTS_MODEL"
+    env_set "$ENV_FILE" PICASTAI_TTS_VOICE "$TTS_VOICE"
+  fi
+  # Die drei Zeilen für Kuniberts Stimme setzt erst setup_pocket, wenn der Dienst antwortet. Rückfall von Hand
+  # (EINRICHTUNG.md, Abschnitt 4): Zeile PICASTAI_TTS_PROVIDER löschen, Skript mit --piper-fallback --skip-pocket.
   if env_set_if_empty "$ENV_FILE" PICASTAI_ADMIN_TOKEN "$(openssl rand -hex 32)"; then note "Admin-Token erzeugt (steht nur in der Datei)"; fi
   if env_set_if_empty "$ENV_FILE" PICASTAI_DEVICE_TOKEN "$(openssl rand -hex 32)"; then note "Geräte-Token erzeugt (steht nur in der Datei)"; fi
   # Eltern-Steuerung dauerhaft (Punkt E2). Einen vorhandenen Schlüssel nie überschreiben: Mit einem
@@ -469,6 +598,7 @@ setup_speaches() {
   done
   local model
   for model in "$STT_MODEL" "$TTS_MODEL"; do
+    [[ -n "$model" ]] || continue   # ohne --piper-fallback oder --tts-model keine Stimme
     note "lade Modell $model (kann einige Minuten dauern)"
     curl -fsS -X POST "$SPEACHES_URL/v1/models/$model" >/dev/null || die "Modell $model ließ sich nicht laden"
   done
@@ -570,11 +700,34 @@ setup_caddy() {
   fi
 }
 
+# Stimme im Sprachserver nennen (mit Hinweis zur Lizenz), ebenso eine fehlende Stimme. Den Anbieter liest es
+# wie der Server (server-api/config.ts, resolveTtsProvider): nur google und pocket, alles andere heißt Sprachserver.
+voice_summary() {
+  if [[ -n "$TTS_MODEL" ]]; then
+    note "Rückfall-Stimme im Sprachserver: $TTS_MODEL (Stimme $TTS_VOICE). Sie spricht nur, wenn die Zeile"
+    note "  PICASTAI_TTS_PROVIDER fehlt (Rückfall von Hand, EINRICHTUNG.md, Abschnitt 4)."
+    piper_warning "$TTS_MODEL"
+    return 0
+  fi
+  local provider
+  provider=$(env_get "$ENV_FILE" PICASTAI_TTS_PROVIDER)
+  if (( ${#provider} >= 2 )) && [[ ( "$provider" == \"*\" ) || ( "$provider" == \'*\' ) ]]; then
+    provider=${provider:1:${#provider}-2}
+  fi
+  provider=${provider#"${provider%%[![:space:]]*}"}   # wie trim() im Server: nur vorn und hinten
+  provider=${provider%"${provider##*[![:space:]]}"}
+  case "${provider,,}" in google|pocket) return 0 ;; esac
+  env_empty "$(env_get "$ENV_FILE" PICASTAI_TTS_MODEL)" || return 0
+  note "Achtung: keine Stimme eingerichtet. PICASTAI_TTS_PROVIDER ist weder pocket noch google, und im Sprachserver"
+  note "  ist keine Stimme eingetragen. Kunibert spricht dann nicht. Stimme wählen: EINRICHTUNG.md, Abschnitt 4."
+}
+
 summary() {
   say "Fertig. Was jetzt noch DU tust"
-  if [[ -z "$(env_get "$ENV_FILE" ANTHROPIC_API_KEY)" ]]; then
+  # Leer wie beim Server: auch "" und '' (env_empty), sonst hieße es „gesetzt“ (Punkt N1127-2323-e).
+  if env_empty "$(env_get "$ENV_FILE" ANTHROPIC_API_KEY)"; then
     note "1. Schlüssel eintragen (nur hier, nie in Chat oder Git):"
-    note "     sudoedit $ENV_FILE        # Zeile ANTHROPIC_API_KEY="
+    note "     sudoedit $ENV_FILE        # Zeile ANTHROPIC_API_KEY= (genau so, ohne export davor)"
     note "     sudo systemctl restart kunibert-server"
     note "   Ohne Schlüssel antwortet Kunibert nur mit festen Ersatztexten."
   else
@@ -591,11 +744,13 @@ summary() {
     note "Stimme: Dienst $POCKET_SERVICE (Pocket TTS $POCKET_VERSION, $POCKET_VOICE). Im Journal stehen von ihm nur Start und Ende,"
     note "  denn seine eigenen Meldungen könnten Teile der Antworttexte enthalten. Fehlersuche: EINRICHTUNG.md, Abschnitt 4."
   fi
+  voice_summary
   note "Protokolle bleiben etwa $JOURNAL_RETENTION_TEXT (vorläufig), wenn kein eigener Wert gesetzt ist. Prüfen: systemd-analyze cat-config systemd/journald.conf | grep -E '^(MaxRetentionSec|MaxFileSec)='"
   if [[ -n "${SPEACHES_LOG_DRIVER+x}" ]]; then speaches_log_hint "$SPEACHES_LOG_DRIVER" || true; fi
 }
 
-main() {
+# Optionen lesen (eigene Funktion, damit deploy/setup-server.test.sh sie ohne Einrichtung prüfen kann).
+parse_args() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --hostname) HOSTNAME_ARG=${2:-}; shift 2 ;;
@@ -603,6 +758,7 @@ main() {
       --stt-model) STT_MODEL=${2:-}; shift 2 ;;
       --tts-model) TTS_MODEL=${2:-}; shift 2 ;;
       --tts-voice) TTS_VOICE=${2:-}; shift 2 ;;
+      --piper-fallback) PIPER_FALLBACK=1; shift ;;
       --speaches-image) SPEACHES_IMAGE=${2:-}; shift 2 ;;
       --skip-speaches) SKIP_SPEACHES=1; shift ;;
       --skip-pocket) SKIP_POCKET=1; shift ;;
@@ -611,8 +767,13 @@ main() {
       *) usage >&2; die "Unbekannte Option: $1" ;;
     esac
   done
+}
+
+main() {
+  parse_args "$@"
   [[ -n "$HOSTNAME_ARG" ]] || { usage >&2; die "--hostname fehlt"; }
   valid_hostname "$HOSTNAME_ARG" || die "Kein gültiger Hostname: $HOSTNAME_ARG"
+  resolve_tts_options
   [[ $EUID -eq 0 ]] || die "Bitte mit sudo starten."
   command -v apt-get >/dev/null || die "Nur für Debian/Ubuntu (apt-get fehlt)."
 
@@ -623,6 +784,7 @@ main() {
   write_env
   if [[ "$SKIP_SPEACHES" == 0 ]]; then setup_speaches; fi
   if [[ "$SKIP_POCKET" == 0 ]]; then setup_pocket; fi
+  clear_speaches_voice   # erst hier: Pocket TTS antwortet, oder --skip-pocket
   start_service
   if [[ "$SKIP_CADDY" == 0 ]]; then setup_caddy; fi
   summary

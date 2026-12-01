@@ -1,0 +1,254 @@
+{
+ "id": "003-kiefern-dohlen-und-das-gruene",
+ "titel": "Gerüst Tag 3: Kiefern, Dohlen und das Grüne",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen. Die Schuppe, je nach dem Tag davor grau, im Kasten oder am Schild."
+   ],
+   "weiche": [
+    {
+     "wenn": "gesehen",
+     "ziel": "morgen_versperrt"
+    },
+    {
+     "ziel": "wohin"
+    }
+   ]
+  },
+  "morgen_versperrt": {
+   "text": [
+    "Die Wirtin: In der Nacht hat es am Berg gepoltert. Vom Fenster aus: Felsen liegen vor dem Spalt. Der Drache hat ihn zugemacht."
+   ],
+   "merkt": "versperrt",
+   "weiter": "wohin"
+  },
+  "wohin": {
+   "text": [
+    "Beim Frühstück erzählt die Wirtin: Über dem Berg kreisen Dohlen, immer an derselben Stelle, wo ein Riss im Fels ist. Und vom Fenster sieht Kunibert einen Faden Rauch zwischen zwei krummen Kiefern am Hang (wer rauch hat: genau wie gestern gedacht).",
+    "Drei Stellen kennt Kunibert noch nicht aus der Nähe: die zwei Kiefern, den Riss bei den Dohlen, das Haus der alten Frau von innen. Das Fläschchen: Wer es hat, hat es in der Tasche; sonst steht es noch bei ihr."
+   ],
+   "frage": "Wohin geht Kunibert heute?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zu den zwei krummen Kiefern und das zweite Loch suchen.",
+     "ziel": "kiefern"
+    },
+    "schild": {
+     "sagt": "In den Wald zur alten Frau.",
+     "ziel": "alte_frau"
+    },
+    "laterne": {
+     "sagt": "Hinauf zu den Dohlen und durch den Riss in den Berg schauen.",
+     "ziel": "dohlen"
+    }
+   },
+   "warten": {
+    "ziel": "w_abwarten"
+   }
+  },
+  "w_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt am Fenster und wartet ab, ob sich am Berg etwas tut. Es tut sich nichts. Wer nicht wählt, für den wählt der Tag: Am Nachmittag flickt er der Wirtin die Dachrinne. Sie sagt nur: Wer am Fenster steht, sieht, was am Fenster vorbeikommt. (Kostet: der Tag, nichts Neues. Anders erzählen als den Tag in der Gaststube an Tag zwei.)"
+   ],
+   "weiter": "abend"
+  },
+  "kiefern": {
+   "text": [
+    "Wer den Rauch kennt, findet die Kiefern sofort; sonst sucht Kunibert lange, bis der Drache brüllt und Rauch zwischen den Bäumen aufsteigt.",
+    "Unter den Kiefern rauscht ein Bach, der aus dem Berg kommt."
+   ],
+   "merkt": "rauch",
+   "frage": "Was soll Kunibert tun?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Hineinkriechen, so weit es geht.",
+     "ziel": "kiefern_kriechen",
+     "merkt": "seitengang"
+    },
+    "schild": {
+     "sagt": "Am Bach entlang hinuntergehen und die Hand hineinhalten.",
+     "ziel": "kiefern_bach",
+     "merkt": "bach"
+    },
+    "laterne": {
+     "sagt": "Am Loch liegen bleiben und horchen.",
+     "ziel": "kiefern_horchen",
+     "merkt": "taub"
+    }
+   },
+   "warten": {
+    "ziel": "kiefern_abwarten"
+   }
+  },
+  "kiefern_abwarten": {
+   "text": [
+    "Abwarten: Kunibert setzt sich unter die Kiefern und wartet ab, ohne zu wissen, worauf. Der Rauch kommt und geht, der Bach rauscht. Er döst ein und wacht erst auf, als es kühl wird und ihm ein Kiefernzapfen auf den Helm fällt (heiter). (Kostet: nichts Neues außer den Kiefern.)"
+   ],
+   "weiter": "abend"
+  },
+  "kiefern_kriechen": {
+   "text": [
+    "Eng. Der Helm bleibt stecken, Kunibert nimmt ihn ab (Rückschlag, heiter). Das Loch kommt im Gang heraus, gleich hinter dem Spalt. Ist der Spalt versperrt: Die Felsen liegen außen, hier kommt man trotzdem hinein."
+   ],
+   "weiter": "abend"
+  },
+  "kiefern_bach": {
+   "text": [
+    "Der Bach ist so kalt, dass die Hand wehtut. Er fließt am Fuß des Berges vorbei und weiter bis unter die steinerne Brücke. Seit der Berg warm ist, friert er im Winter nicht mehr zu, früher schon (Spur für die zweite Staffel)."
+   ],
+   "weiter": "abend"
+  },
+  "kiefern_horchen": {
+   "text": [
+    "Durch das Loch hört man den Berg. Beim Brüllen poltert drinnen ein Stein, und der Drache merkt nichts. In der Stille rollt ein Kiesel, und sofort ist es still wie vorher nie."
+   ],
+   "weiter": "abend"
+  },
+  "alte_frau": {
+   "text": [
+    "Mit Fläschchen: Sie fragt, ob er jetzt weiß, was es wert ist. Ohne: Das Fläschchen steht noch auf dem Fensterbrett."
+   ],
+   "frage": "Was soll Kunibert tun?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Preis zahlen, was immer sie verlangt.",
+     "ziel": "af_preis"
+    },
+    "schild": {
+     "sagt": "Ihr beim Kochen helfen und genau zuhören.",
+     "ziel": "af_kochen",
+     "merkt": "trank"
+    },
+    "laterne": {
+     "sagt": "Fragen, was ihr Satz noch bedeutet.",
+     "ziel": "af_satz",
+     "merkt": "waerme"
+    }
+   },
+   "warten": {
+    "ziel": "af_abwarten"
+   }
+  },
+  "af_abwarten": {
+   "text": [
+    "Abwarten: Kunibert sagt nichts und wartet ab. Die alte Frau rührt und rührt. Am Ende sagt sie, was sie vom Warten hält: Klug ist es nur, wenn man weiß, worauf man wartet. Auf ein Geräusch zum Beispiel. Sonst ist es bloß Sitzen. Dann schickt sie ihn heim. (Hinweis für den großen Tag: auf das Brüllen warten. Wer am ersten Tag schon bei ihr gewartet hat, hört es mit anderen Worten und ein Stück deutlicher. Kostet: nichts Neues.)"
+   ],
+   "weiter": "abend"
+  },
+  "af_preis": {
+   "text": [
+    "Sie will Wasser aus dem Bach, wo er aus dem Berg kommt, ganz unten, wo es am kältesten ist. Daraus macht sie das Grüne. Kunibert holt es; der Tag ist fast um."
+   ],
+   "weiche": [
+    {
+     "wenn": "schuppenschild",
+     "ziel": "af_preis_schild"
+    },
+    {
+     "ziel": "af_preis_schuppe"
+    }
+   ]
+  },
+  "af_preis_schild": {
+   "text": [
+    "Sie sieht die Schuppe auf dem Schild an und lässt sie ihm. Er hat das Fläschchen, und es ist bezahlt."
+   ],
+   "merkt": [
+    "flasche",
+    "bach",
+    "bezahlt"
+   ],
+   "weiter": "abend"
+  },
+  "af_preis_schuppe": {
+   "text": [
+    "Sie will auch die graue Schuppe. Was der Drache verliert, vermisst er nicht, aber ich. Kunibert gibt sie her. Er hat das Fläschchen, und es ist bezahlt."
+   ],
+   "merkt": [
+    "flasche",
+    "bach",
+    "bezahlt",
+    "ohne_schuppe"
+   ],
+   "weiter": "abend"
+  },
+  "af_kochen": {
+   "text": [
+    "Beim Rühren erzählt sie: Ein Tropfen macht eine Schuppe kalt. Für etwas, das so groß ist wie ein Laib Brot, braucht es alles, was im Fläschchen ist. Mehr gibt es nicht."
+   ],
+   "weiter": "abend"
+  },
+  "af_satz": {
+   "text": [
+    "Wo er es verliert, da tut es ihm weh: Wo der Drache kalt wird, verliert er seine Schuppen. Weit weg von seinem Feuer."
+   ],
+   "weiter": "abend"
+  },
+  "dohlen": {
+   "text": [
+    "Der Riss ist so schmal, dass kaum eine Hand hineinpasst. Tief unten glüht der Stein, und um ihn herum liegt der Drache."
+   ],
+   "merkt": "glutstein",
+   "frage": "Was soll Kunibert tun?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Ein Steinchen hineinfallen lassen und sehen, was der Drache tut.",
+     "ziel": "dohlen_stein",
+     "merkt": "taub"
+    },
+    "schild": {
+     "sagt": "Sich unter dem Schild verbergen und ausharren, bis es dämmert.",
+     "ziel": "dohlen_warten",
+     "merkt": "ausflug"
+    },
+    "laterne": {
+     "sagt": "Genau hinsehen, wie man vom Vorsprung zum Stein hinunterkommt.",
+     "ziel": "dohlen_rampe",
+     "merkt": "abstieg"
+    }
+   },
+   "warten": {
+    "ziel": "dohlen_abwarten"
+   }
+  },
+  "dohlen_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt offen am Riss liegen und wartet ab, ohne etwas zu tun. Die Dohlen halten ihn für einen Eindringling, zetern und zupfen an seinem Helmbusch, bis er geht, lange vor der Dämmerung (Rückschlag, heiter). (Kostet: nichts Neues außer dem Stein.)"
+   ],
+   "weiter": "abend"
+  },
+  "dohlen_stein": {
+   "text": [
+    "Das erste Steinchen fällt, während er brüllt: nichts. Das zweite fällt in der Stille: Der Drache bläst Feuer zum Riss hinauf. Kunibert rutscht mit rauchendem Helmbusch den Hang hinunter (Rückschlag)."
+   ],
+   "weiter": "abend"
+  },
+  "dohlen_warten": {
+   "text": [
+    "Unter dem Schild sehen ihn weder die Dohlen noch der Drache. In der Dämmerung ist die Höhle leer. Der Drache ist ausgeflogen, nur eine Runde, dann ist er zurück und hat es eilig."
+   ],
+   "weiter": "abend"
+  },
+  "dohlen_rampe": {
+   "text": [
+    "Links vom Vorsprung führt eine Rampe aus Geröll hinunter zum Stein. Von hier oben sieht man sie, ohne gesehen zu werden."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Gerüst: Abend in der Gaststube, Suppe, Dachzimmer. Je Wort ein Satz, was Kunibert heute gelernt hat.",
+    "Dann schlief Ritter Kunibert ein."
+   ],
+   "ende": true
+  }
+ }
+}

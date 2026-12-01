@@ -1,0 +1,503 @@
+// Bedienung des Grundgeräts: Tasten, Lautstärke, Licht, ein Tag mit Tasten. Erklärung in kb_bedienung.h.
+#include "kb_bedienung.h"
+
+#include <string.h>
+
+#define BLITZ_MS        150u
+#define KEIN_BLITZ      0xFFu
+#define PIEPS_RUHE_MS   500u /**< so lange nach einem Pieps bleibt der Verstärker an (für den nächsten Druck) */
+#define ATEM_MS         3000u
+#define LAUT_HOECHSTE   (KB_TON_LAUT_STUFEN - 1)
+
+// --- Tasten ---
+
+void kb_bed_tasten_init(kb_bed_tasten_t *t, uint32_t lang_ms)
+{
+    memset(t, 0, sizeof(*t));
+    t->lang_ms = lang_ms;
+}
+
+static void stelle_an(kb_bed_tasten_t *t, kb_bed_art_t art, uint8_t taste)
+{
+    if (t->n >= KB_BED_SCHLANGE) {
+        return; // voll: Mehr als acht Ereignisse zwischen zwei Abfragen gibt es mit vier Tasten nicht
+    }
+    t->schlange[(t->i + t->n) % KB_BED_SCHLANGE] = (kb_bed_ereignis_t){ art, taste };
+    t->n++;
+}
+
+static void kante(kb_bed_tasten_t *t, unsigned taste, bool unten, uint32_t jetzt)
+{
+    if (taste == KB_BED_ERZAEHL) {
+        if (unten) {
+            t->erzaehl_unten = true;
+            t->erzaehl_benutzt = false;
+            t->erzaehl_seit = jetzt;
+        } else if (t->erzaehl_unten) {
+            t->erzaehl_unten = false;
+            if (!t->erzaehl_benutzt) {
+                stelle_an(t, jetzt - t->erzaehl_seit >= t->lang_ms ? KB_BED_LANG : KB_BED_KURZ, 0);
+            }
+        }
+        return;
+    }
+    if (!unten) {
+        return; // Wahltasten zählen beim Drücken, nicht beim Loslassen
+    }
+    if (t->erzaehl_unten) {
+        // Erzähltaste gehalten: Schwert leiser, Laterne lauter, Schild nichts. Das Loslassen zählt danach nicht.
+        t->erzaehl_benutzt = true;
+        if (taste == KB_BED_SCHWERT) {
+            stelle_an(t, KB_BED_LEISER, 0);
+        } else if (taste == KB_BED_LATERNE) {
+            stelle_an(t, KB_BED_LAUTER, 0);
+        }
+        return;
+    }
+    stelle_an(t, KB_BED_WAHL, (uint8_t)(taste - 1u));
+}
+
+void kb_bed_tasten_abfrage(kb_bed_tasten_t *t, uint8_t roh, uint32_t jetzt)
+{
+    // Die Erzähltaste zuerst: Kommen sie und eine Wahltaste in derselben Abfrage, ist es Lautstärke.
+    for (unsigned i = 0; i < KB_BED_TASTEN; i++) {
+        bool r = ((roh >> i) & 1u) != 0;
+        bool s = ((t->stabil >> i) & 1u) != 0;
+        if (r == s) {
+            t->anders[i] = 0;
+            continue;
+        }
+        if (++t->anders[i] >= KB_BED_ENTPRELL) {
+            t->anders[i] = 0;
+            t->stabil ^= (uint8_t)(1u << i);
+            kante(t, i, r, jetzt);
+        }
+    }
+}
+
+kb_bed_ereignis_t kb_bed_tasten_ereignis(kb_bed_tasten_t *t)
+{
+    kb_bed_ereignis_t e = { KB_BED_NICHTS, 0 };
+    if (t->n > 0) {
+        e = t->schlange[t->i];
+        t->i = (uint8_t)((t->i + 1u) % KB_BED_SCHLANGE);
+        t->n--;
+    }
+    return e;
+}
+
+bool kb_bed_tasten_lang_erreicht(const kb_bed_tasten_t *t, uint32_t jetzt)
+{
+    return t->erzaehl_unten && !t->erzaehl_benutzt && jetzt - t->erzaehl_seit >= t->lang_ms;
+}
+
+// --- Lautstärke ---
+
+bool kb_bed_laut_aendern(kb_bed_laut_t *l, bool lauter)
+{
+    uint8_t vorher = l->stufe;
+    uint8_t max = l->max > LAUT_HOECHSTE ? (uint8_t)LAUT_HOECHSTE : l->max;
+    uint8_t min = l->min > max ? max : l->min;
+    if (lauter && l->stufe < max) {
+        l->stufe++;
+    } else if (!lauter && l->stufe > min) {
+        l->stufe--;
+    }
+    if (l->stufe > max) {
+        l->stufe = max;
+    }
+    if (l->stufe < min) {
+        l->stufe = min;
+    }
+    return l->stufe != vorher;
+}
+
+// --- Licht ---
+
+void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_TASTEN])
+{
+    memset(hell, 0, KB_BED_TASTEN);
+    switch (z->art) {
+    case KB_LICHT_BEREIT:
+    case KB_LICHT_PROBE: {
+        uint32_t p = jetzt % ATEM_MS;
+        uint32_t dreieck = p < ATEM_MS / 2 ? p : ATEM_MS - p; // 0 bis 1500
+        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck * 235u / (ATEM_MS / 2));
+        if (z->art == KB_LICHT_PROBE) {
+            hell[KB_BED_LATERNE] = (jetzt / 500u) % 2u == 0 ? 255 : 0;
+        }
+        break;
+    }
+    case KB_LICHT_KEINE_KARTE:
+        hell[KB_BED_ERZAEHL] = (jetzt / 400u) % 2u == 0 ? 255 : 0;
+        break;
+    case KB_LICHT_NICHTS:
+        hell[KB_BED_ERZAEHL] = 40;
+        break;
+    case KB_LICHT_WAHL:
+        hell[KB_BED_ERZAEHL] = 60; // „Noch einmal“ und „Was Kunibert dabeihat“ gehen
+        for (unsigned i = 0; i < KB_ABT_TASTEN; i++) {
+            if (((z->maske >> i) & 1u) != 0) {
+                bool pulst = z->vorgemerkt == (int8_t)i && (jetzt / 300u) % 2u == 1;
+                hell[i + 1] = pulst ? 50 : 255; // die vorgemerkte pulst: noch einmal drücken
+            }
+        }
+        break;
+    case KB_LICHT_TAKT:
+        hell[KB_BED_SCHWERT] = hell[KB_BED_SCHILD] = hell[KB_BED_LATERNE] = 255;
+        break;
+    case KB_LICHT_AUS:
+    case KB_LICHT_ERZAEHLT:
+    default:
+        break;
+    }
+    if (z->lang) {
+        hell[KB_BED_ERZAEHL] = 255;
+    }
+    if (z->blitz < KB_BED_TASTEN && (int32_t)(z->blitz_bis - jetzt) > 0) {
+        hell[z->blitz] = 255;
+    }
+}
+
+// --- Pieps ---
+
+/** Eine Schwingung bei 1000 Hz sind 24 Abtastwerte; Höhe 8000 (rund −12 dB unter voll). */
+static const int16_t SINUS[24] = { 0,     2071,  4000,  5657,  6928,  7727,  8000,  7727,  6928,  5657,  4000,  2071,
+                                   0,     -2071, -4000, -5657, -6928, -7727, -8000, -7727, -6928, -5657, -4000, -2071 };
+#define PIEPS_RAMPE 240u /**< 10 ms ein- und ausblenden, sonst knackt es */
+
+size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start)
+{
+    size_t k = 0;
+    for (; k < n && start + k < KB_BED_PIEPS_WERTE; k++) {
+        size_t i = start + k;
+        int32_t v = SINUS[i % 24u];
+        size_t rest = KB_BED_PIEPS_WERTE - 1u - i;
+        size_t rand = i < rest ? i : rest;
+        if (rand < PIEPS_RAMPE) {
+            v = v * (int32_t)rand / (int32_t)PIEPS_RAMPE;
+        }
+        werte[k] = (int16_t)v;
+    }
+    return k;
+}
+
+// --- Gerät ---
+
+void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint32_t warte_ms, uint32_t lang_ms,
+                 bool mit_tasten)
+{
+    memset(b, 0, sizeof(*b));
+    b->g = g;
+    b->laut = laut;
+    if (b->laut.max > LAUT_HOECHSTE) {
+        b->laut.max = LAUT_HOECHSTE;
+    }
+    if (b->laut.min > b->laut.max) {
+        b->laut.min = b->laut.max;
+    }
+    if (b->laut.stufe > b->laut.max) {
+        b->laut.stufe = b->laut.max;
+    }
+    if (b->laut.stufe < b->laut.min) {
+        b->laut.stufe = b->laut.min;
+    }
+    b->warte_ms = warte_ms;
+    b->nachfrage_ms = warte_ms;
+    b->mit_tasten = mit_tasten;
+    kb_bed_tasten_init(&b->tasten, lang_ms);
+    b->licht.art = KB_LICHT_AUS;
+    b->licht.vorgemerkt = -1;
+    b->licht.blitz = KEIN_BLITZ;
+}
+
+void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms)
+{
+    b->nachfrage_ms = ms;
+}
+
+uint8_t kb_bed_stufe(const kb_bed_t *b)
+{
+    return b->laut.stufe > b->laut.max ? b->laut.max : b->laut.stufe;
+}
+
+static uint32_t jetzt(const kb_bed_t *b)
+{
+    return b->g->jetzt_ms(b->g->arg);
+}
+
+static void licht_zeigen(kb_bed_t *b)
+{
+    uint32_t t = jetzt(b);
+    b->licht.lang = kb_bed_tasten_lang_erreicht(&b->tasten, t);
+    uint8_t h[KB_BED_TASTEN];
+    kb_licht_berechne(&b->licht, t, h);
+    if (!b->hell_gesendet || memcmp(h, b->hell, sizeof(h)) != 0) {
+        memcpy(b->hell, h, sizeof(h));
+        b->hell_gesendet = true;
+        b->g->licht(b->g->arg, h);
+    }
+}
+
+static void setze_licht(kb_bed_t *b, kb_licht_art_t art, uint8_t maske, int8_t vorgemerkt)
+{
+    b->licht.art = art;
+    b->licht.maske = maske;
+    b->licht.vorgemerkt = vorgemerkt;
+    licht_zeigen(b);
+}
+
+/** Fragt die Tasten ab, aber höchstens alle KB_BED_ABFRAGE_MS (zu Beginn füllt der Verstärker seinen Vorrat schnell). */
+static bool abfragen(kb_bed_t *b, bool immer)
+{
+    uint32_t t = jetzt(b);
+    if (!immer && b->letzte_abfrage != 0 && t - b->letzte_abfrage < KB_BED_ABFRAGE_MS) {
+        return false;
+    }
+    b->letzte_abfrage = t == 0 ? 1 : t;
+    kb_bed_tasten_abfrage(&b->tasten, b->g->tasten(b->g->arg), t);
+    return true;
+}
+
+static void laut_ereignis(kb_bed_t *b, kb_bed_art_t art)
+{
+    kb_bed_laut_aendern(&b->laut, art == KB_BED_LAUTER);
+    b->licht.blitz = art == KB_BED_LAUTER ? KB_BED_LATERNE : KB_BED_SCHWERT;
+    b->licht.blitz_bis = jetzt(b) + BLITZ_MS;
+}
+
+/** Ein Block Ton in der aktuellen Lautstärke. */
+static bool spiele_block(kb_bed_t *b, const int16_t *werte, size_t n)
+{
+    if (n > KB_TON_BLOCK) {
+        n = KB_TON_BLOCK;
+    }
+    memcpy(b->puffer, werte, n * sizeof(werte[0]));
+    kb_ton_stelle_leiser(b->puffer, n, kb_bed_stufe(b));
+    return b->g->ton(b->g->arg, b->puffer, n);
+}
+
+static void pieps(kb_bed_t *b)
+{
+    int16_t block[KB_TON_BLOCK];
+    for (size_t start = 0; start < KB_BED_PIEPS_WERTE;) {
+        size_t n = kb_bed_pieps(block, KB_TON_BLOCK, start);
+        if (n == 0 || !spiele_block(b, block, n)) {
+            return;
+        }
+        start += n;
+    }
+}
+
+kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t max_ms)
+{
+    uint32_t start = jetzt(b);
+    bool ton_offen = false;
+    uint32_t letzter_pieps = 0;
+    setze_licht(b, art, 0, -1);
+    kb_bed_start_t ergebnis = KB_BED_ZEIT;
+    for (;;) {
+        abfragen(b, true);
+        bool los = false;
+        for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten); e.art != KB_BED_NICHTS;
+             e = kb_bed_tasten_ereignis(&b->tasten)) {
+            if (e.art == KB_BED_KURZ || e.art == KB_BED_LANG) {
+                los = true;
+            } else if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
+                laut_ereignis(b, e.art);
+                pieps(b);
+                ton_offen = true;
+                letzter_pieps = jetzt(b);
+            }
+            // Wahltasten leuchten hier nicht und bewirken nichts.
+        }
+        if (los) { // auch ohne Tasten-Platine: Die eingebaute Taste zählt als Erzähltaste
+            ergebnis = KB_BED_START;
+            break;
+        }
+        if (ton_offen && jetzt(b) - letzter_pieps >= PIEPS_RUHE_MS) {
+            b->g->ton_ende(b->g->arg);
+            ton_offen = false;
+        }
+        licht_zeigen(b);
+        if (max_ms != 0 && jetzt(b) - start >= max_ms) {
+            break;
+        }
+        b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
+    }
+    if (ton_offen) {
+        b->g->ton_ende(b->g->arg);
+    }
+    setze_licht(b, KB_LICHT_AUS, 0, -1);
+    return ergebnis;
+}
+
+// --- Ein Tag ---
+
+/** Licht passend zum Stand des Tages: Takt, Wahl (auch während Frage und Ansage) oder aus. */
+static void licht_zum_lauf(kb_bed_t *b)
+{
+    if (b->takt != 0) {
+        setze_licht(b, KB_LICHT_TAKT, 0, -1);
+        return;
+    }
+    uint8_t maske = kb_abt_wahl_tasten(b->lauf);
+    setze_licht(b, maske != 0 ? KB_LICHT_WAHL : KB_LICHT_ERZAEHLT, maske, maske != 0 ? b->lauf->vorgemerkt : -1);
+}
+
+/**
+ * Wertet ein Ereignis aus, während ein Stück spielt oder das Gerät an einer Wahl wartet. true: Die Geschichte hat
+ * sich bewegt (Ansage, Entscheidung, Noch einmal, Dabei, Takt); dann muss das laufende Stück enden.
+ */
+static bool ereignis_im_tag(kb_bed_t *b, kb_bed_ereignis_t e, bool wartet)
+{
+    kb_abt_lauf_t *l = b->lauf;
+    switch (e.art) {
+    case KB_BED_LEISER:
+    case KB_BED_LAUTER:
+        laut_ereignis(b, e.art);
+        if (wartet) {
+            pieps(b); // beim Warten ist sonst nichts zu hören
+        }
+        return false;
+    case KB_BED_WAHL:
+        if (b->takt != 0) {
+            return kb_abt_taste(l, e.taste) != KB_ABT_NICHTS;
+        }
+        if (((kb_abt_wahl_tasten(l) >> e.taste) & 1u) == 0) {
+            return false; // diese Taste leuchtet nicht
+        }
+        return kb_abt_taste(l, e.taste) != KB_ABT_NICHTS;
+    case KB_BED_KURZ:
+        return b->takt == 0 && kb_abt_nochmal(l);
+    case KB_BED_LANG:
+        return b->takt == 0 && kb_abt_dabei(l);
+    case KB_BED_NICHTS:
+    default:
+        return false;
+    }
+}
+
+/** Fragt ab und wertet alle Ereignisse aus. Nach dem ersten, das die Geschichte bewegt, zählen nur noch Lautstärken. */
+static bool abfragen_im_tag(kb_bed_t *b, bool immer, bool wartet)
+{
+    if (!abfragen(b, immer)) {
+        return false;
+    }
+    bool bewegt = false;
+    for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten); e.art != KB_BED_NICHTS; e = kb_bed_tasten_ereignis(&b->tasten)) {
+        if (bewegt && e.art != KB_BED_LEISER && e.art != KB_BED_LAUTER) {
+            continue;
+        }
+        if (ereignis_im_tag(b, e, wartet)) {
+            bewegt = true;
+        }
+    }
+    if (!bewegt) {
+        licht_zum_lauf(b);
+    }
+    return bewegt;
+}
+
+static bool senke_mit_tasten(void *arg, const int16_t *werte, size_t n)
+{
+    kb_bed_t *b = arg;
+    if (!spiele_block(b, werte, n)) {
+        return false;
+    }
+    if (b->mit_tasten && abfragen_im_tag(b, false, false)) {
+        b->unterbrochen = true;
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Wartet an einer Wahl auf eine Taste, höchstens warte_ms (direkt nach der Nachfrage nur nachfrage_ms); dann „niemand
+ * drückt“ (erst die Nachfrage, beim zweiten Mal wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
+ */
+static bool warte_an_wahl(kb_bed_t *b)
+{
+    if (!b->mit_tasten) {
+        kb_abt_niemand(b->lauf);
+        return false;
+    }
+    uint32_t start = jetzt(b);
+    uint32_t dauer = b->nachgefragt ? b->nachfrage_ms : b->warte_ms;
+    for (;;) {
+        b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
+        if (abfragen_im_tag(b, true, true)) {
+            b->nachgefragt = false;
+            return true;
+        }
+        if (jetzt(b) - start >= dauer) {
+            bool erstes_mal = b->lauf->still == 0;
+            kb_abt_niemand(b->lauf);
+            b->nachgefragt = erstes_mal; // beim ersten Mal kommt die Nachfrage, beim zweiten wartet Kunibert ab
+            return false;
+        }
+    }
+}
+
+void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus)
+{
+    memset(aus, 0, sizeof(*aus));
+    b->lauf = l;
+    b->takt = 0;
+    b->nachgefragt = false;
+    // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
+    // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
+    unsigned schritte = 0;
+    for (;;) {
+        if (++schritte > KB_KARTE_TAG_SCHRITTE_MAX) {
+            aus->abgebrochen = true;
+            break;
+        }
+        kb_abt_schritt_t s = kb_abt_naechstes(l);
+        if (l->fehler) {
+            aus->abgebrochen = true;
+            break;
+        }
+        if (s.art == KB_ABT_ENDE) {
+            aus->zu_ende = true;
+            break;
+        }
+        if (s.art == KB_ABT_WARTE) {
+            b->takt = 0;
+            setze_licht(b, KB_LICHT_WAHL, s.tasten, s.vorgemerkt);
+            if (warte_an_wahl(b)) {
+                schritte = 0;
+            }
+            continue;
+        }
+        b->takt = s.takt;
+        b->unterbrochen = false;
+        licht_zum_lauf(b);
+        kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, LAUT_HOECHSTE, senke_mit_tasten, b);
+        if (b->unterbrochen) {
+            schritte = 0;
+            b->nachgefragt = false;
+            if (kb_bed_stufe(b) > 0) {
+                aus->gespielt++; // ein Stück war zu hören, bis jemand gedrückt hat
+            }
+            continue;
+        }
+        if (r == KB_SPIEL_FERTIG) {
+            if (kb_bed_stufe(b) > 0) {
+                aus->gespielt++;
+            }
+        } else if (r == KB_SPIEL_FEHLT || r == KB_SPIEL_FORMAT) {
+            aus->fehlten++;
+        } else if (r == KB_SPIEL_LESEN) {
+            aus->lesefehler = true;
+            break;
+        } else {
+            aus->abgebrochen = true;
+            break;
+        }
+    }
+    b->takt = 0;
+    b->lauf = NULL;
+    setze_licht(b, KB_LICHT_AUS, 0, -1);
+    b->g->ton_ende(b->g->arg);
+}

@@ -1,0 +1,56 @@
+# Die Stimme von Kunibert: wer spricht die Folgen?
+
+**Stand:** 30.11.2026, 14:55, Nachtrag 15:45 (Wort des Betreibers: selbst einsprechen), Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:35): „auch das mit der stimme sollten wir klären. ich überlege es selbst einzusprechen wenn die ki stimme zu kacke ist.“ Grundlage: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Lauf „Recherche“, 30.11.2026). Keine Rechtsberatung.
+
+## Entscheidung (Claude, vorläufig)
+
+1. **Zum Probehören bleibt die künstliche Stimme** (Pocket TTS auf dem eigenen Rechner). Sie kostet nichts, und jede Textänderung ist sofort hörbar. So werden die Folgen fertig.
+2. **Ins Gerät für Kinder kommt eine echte Stimme.** Gründe: Eine Gute-Nacht-Geschichte lebt von Wärme und Pausen; die künstliche Stimme hat offene Fragen bei Lizenz, Einwilligung des Sprechers hinter der Stimme und Kennzeichnung (Recherche, Kurzfassung); und das Versprechen „Es ist ehrlich“ ([`Kunibert-Versprechen.md`](Kunibert-Versprechen.md), Satz 8) ist mit einem Menschen am einfachsten zu halten.
+3. **Erste Wahl: Du sprichst selbst.** Das passt zu deinem Wort vom 29.11.2026, 14:44: eine Stimme, die sich verstellt, wie beim Vorlesen. Es kostet kein Geld und klärt alle Rechte. Zweite Wahl ist ein Sprecher; die Recherche schätzt rund 5.000 € je Staffel (bis rund 9.000 €).
+4. **Aufgenommen wird erst, was freigegeben ist.** Jede Textänderung danach heißt: diese Sätze neu sprechen. Die Dateinamen hängen am Text, darum müssen nur geänderte Sätze neu aufgenommen werden, nie eine ganze Folge.
+
+Ob die künstliche Stimme doch reicht, entscheidest du nach dem Hörtest von Tag 1 (Skript `tag1-mit-ton.ps1`). Klingt sie gut, bleibt Punkt 2 trotzdem, bis Lizenz und Kennzeichnung geklärt sind.
+
+## Wie viel Arbeit das Selbersprechen ist (Einschätzung)
+
+- Staffel 1 hat laut Recherche rund 110 bis 230 Minuten Text, weil alle Wege und alle Absätze, die vom Wissen abhängen, aufgenommen werden müssen. Ein Kind hört davon an einem Abend nur einen Weg (7 bis 11 Minuten).
+- Mit Versprechern und Wiederholungen rechne ich mit dem Zwei- bis Dreifachen: **rund 5 bis 10 Stunden je Staffel**, gut verteilt auf Abende zu je einer Stunde, Tag für Tag.
+- Du nimmst Satz für Satz auf, nicht am Stück. Jeder Satz lässt sich sofort anhören und neu sprechen.
+
+## Was du brauchst
+
+- Einen ruhigen Raum mit viel Stoff (Kleiderschrank, Decken). Kein Hall, kein Kühlschrank im Hintergrund.
+- Ein USB-Mikrofon (rund 50 bis 100 €, Einschätzung, Lieferbarkeit nicht geprüft). Ein Headset geht zum Ausprobieren. Gekauft wird nur mit deinem Okay.
+- Das Aufnahme-Werkzeug im Repo (`npm run abenteuer:aufnehmen`, siehe [`abenteuer/README.md`](../abenteuer/README.md)): Es zeigt Satz für Satz, wer spricht und in welchem Absatz, nimmt im Browser auf, schneidet Stille ab und legt die Datei so ab, dass Karte und Abspieler sie finden. Die Aufnahmen bleiben auf deinem Rechner und kommen nie ins Repo.
+
+## Nachtrag 30.11.2026, 15:45: Hörtest und Wort des Betreibers
+
+- **Hörtest der künstlichen Stimme (Betreiber, 15:40):** „die stimme ist eigentlich ganz gut“.
+- **Wort des Betreibers (15:40):** „aber ich mach es wohl trotzdem selber“. Damit gilt: Du sprichst die freigegebenen Folgen selbst. Zum Probehören bleibt die künstliche Stimme.
+- **Mikrofon (Einschätzung von Claude, vorläufig):** Samson G-Track Pro (Amazon-Nummer B075KL6ZLC), dein Vorschlag. Es ist ein USB-Mikrofon mit eingebautem Audio-Interface und einem 6,3-mm-Eingang für Instrumente, also auch für Gitarre oder Keyboard nutzbar. Einstellungen fürs Einsprechen:
+  - Richtcharakteristik **Niere** (cardioid), nicht Kugel oder Acht: Dann hört es den Raum weniger.
+  - Schalter auf **Mono**, nicht 2-Track: Im 2-Track-Modus liegt die Stimme nur auf einem Kanal, und die Aufnahme-Seite würde sie leiser mischen.
+  - Abstand rund eine Handbreit, mit Poppschutz (Einschätzung: rund 10 bis 15 €).
+  - Ein Kondensatormikrofon hört viel: Ein ruhiger Raum mit viel Stoff ist wichtiger als das Mikrofon.
+- **Erst mit dem Headset probieren (Wort des Betreibers, 15:42).** Das reicht, um Ablauf und eigene Stimme kennenzulernen. Für die Aufnahmen, die ins Gerät kommen, ist das Tischmikrofon besser (Einschätzung).
+- **Die Aufnahme-Seite ist jetzt ein geführtes Studio („Kuniberts Tonstudio“, 15:55):** erst drei Schritte zum Einrichten (Mikrofon wählen, Lautstärke mit Ampel, Stille messen), dann Satz für Satz mit dem Satz davor und danach, wer spricht und wie die Figur klingen soll (aus `abenteuer/stimmen.json`, zum Beispiel „Stimme: deutlich tiefer“). Die Aufnahme stoppt nach einer Pause von selbst, spielt sich vor und prüft Lautstärke und Länge („übersteuert“, „Ist der ganze Satz drauf?“). Fortschritt und Restzeit je Tag, Erinnerung an Pausen, alles mit der Tastatur.
+- Preise schwanken stark, je nach Händler zwischen rund 78 und 220 € (Suchergebnisse vom 30.11.2026, nicht im Shop geprüft). Gekauft wird von dir.
+
+## Nachtrag 30.11.2026, 16:45: die ersten 39 Sätze
+
+Du hast mit dem Headset 39 Sätze von Tag 1 aufgenommen (4 Minuten 45). Claude hat sie mit deinem Okay gelesen und gemessen (nur Zahlen, nichts davon im Repo):
+- **Ruhig genug:** Das Rauschen liegt im Mittel bei -51 dB, die Sprache rund 35 dB darüber. Das reicht gut; ein Studio läge bei 40 bis 50 dB (Einschätzung).
+- **Tempo gut:** rund zwei Wörter je Sekunde, ruhig zum Vorlesen.
+- **Lautstärke sprang:** Kurze Rufe („Na also“) waren bis zu 9 dB lauter als lange Erzählsätze, weil die Seite nur auf die Spitze angeglichen hat. Behoben: Jetzt wird auf den Pegel der Sprache angeglichen. Bei deinen 39 Sätzen liegt die Spanne danach bei 2 dB statt 9.
+
+## Nicht geprüft
+
+- Ob die Aufnahmen aus dem Browser mit dem G-Track Pro gut klingen. Das zeigt der erste Test mit zehn Sätzen.
+- Ob die Aufnahmen aus dem Browser für das Gerät gut genug klingen (24 000 Hz, mono). Das zeigt ein erster Test mit ein paar Sätzen.
+- Rechtliches zur künstlichen Stimme (Recherche, Abschnitt Pocket TTS). Keine Rechtsberatung.
+
+## Nächste Schritte
+
+- **Du, in PowerShell:** `powershell -ExecutionPolicy Bypass -File $HOME\kunibert-test\tag1-mit-ton.ps1`, dann im Chat sagen, wie die künstliche Stimme klingt.
+- **Du, wenn du es ausprobieren willst:** zehn Sätze mit dem Aufnahme-Werkzeug sprechen und mit `--eigene-stimme` anhören. Dann entscheidest du, ob du die Staffel sprichst.
+- **Claude:** das Aufnahme-Werkzeug bauen und testen (gleicher Tag); nach deinem Hörtest diese Entscheidung festmachen.

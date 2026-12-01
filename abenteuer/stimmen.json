@@ -1,0 +1,30 @@
+{
+  "erzaehler": {
+    "hoehe": 1,
+    "tempo": 1
+  },
+  "kunibert": {
+    "hoehe": 1.04,
+    "tempo": 1.03
+  },
+  "wirtin": {
+    "hoehe": 1.14,
+    "tempo": 0.97
+  },
+  "kutscher": {
+    "hoehe": 0.95,
+    "tempo": 1.05
+  },
+  "alte_frau": {
+    "hoehe": 1.1,
+    "tempo": 0.86
+  },
+  "koehler": {
+    "hoehe": 0.88,
+    "tempo": 0.9
+  },
+  "schmied": {
+    "hoehe": 0.84,
+    "tempo": 0.98
+  }
+}

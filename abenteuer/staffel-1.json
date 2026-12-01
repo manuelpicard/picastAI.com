@@ -1,0 +1,63 @@
+{
+  "id": "staffel-1",
+  "titel": "Der Drache am Berg",
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht"],
+  "figuren": {
+    "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
+    "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
+    "kutscher": "Der Kutscher: gutmütig, laut, lacht gern",
+    "alte_frau": "Die alte Frau im Wald: trocken und rätselhaft; man weiß nie, ob sie es freundlich meint",
+    "koehler": "Der Köhler: alt, wortkarg, brummig",
+    "schmied": "Der Schmied: kräftig, tiefe Stimme, geradeheraus"
+  },
+  "klaenge": {
+    "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
+    "kutsche": "Hufe und Räder holpern über Pflastersteine.",
+    "topf": "Etwas blubbert in einem Topf über dem Feuer.",
+    "bruellen": "Der Drache brüllt, tief im Berg und weit weg. Schwillt langsam an, nie plötzlich laut.",
+    "wind": "Ein heißer Windstoß fährt aus dem Fels.",
+    "steinchen": "Ein Steinchen hüpft eine Felswand hinunter: klick, klick, klick.",
+    "fluegel": "Große Flügel schlagen dreimal, dann wird es still.",
+    "knistern": "Es knackt und knistert.",
+    "zischen": "Wasser zischt auf etwas Heißem.",
+    "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
+    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf."
+  },
+  "mitnehmen": ["pferd", "wiedergut", "bezahlt"],
+  "dabei": [
+    { "wenn": "flasche", "text": "Das grüne Fläschchen der alten Frau, eiskalt." },
+    { "wenn": "kreide", "text": "Ein Stück Kreide." },
+    { "wenn": "seil", "text": "Ein langes Seil." },
+    { "wenn": "handschuhe", "text": "Die dicken Handschuhe vom Köhler." },
+    { "wenn": "kasten", "text": "Der Glutkasten aus Eisen." },
+    { "wenn": "schuppenschild", "text": "Und auf dem Schild sitzt die Drachenschuppe." }
+  ],
+  "wissen": {
+    "mut": "Kunibert hat die Schuppe selbst von der Brücke geholt. Der Kutscher erzählt es jedem.",
+    "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
+    "kratzer": "Die Schuppe hat lange, gerade Kratzer an einer Kante.",
+    "flasche": "Kunibert hat das grüne Fläschchen der alten Frau. Es ist eiskalt, und geschenkt ist es nicht.",
+    "zuheiss": "Die alte Frau sagt: Das Grüne ist nicht zum Trinken. Es ist für etwas, das zu heiß ist.",
+    "loch": "Die alte Frau sagt: ein großer Drache und ein enges Loch.",
+    "kreide": "Kunibert hat Kreide in der Tasche. Am zweiten Eingang ist ein weißes Kreuz.",
+    "gezaehlt": "Der Drache brüllt, bis man bis zwölf gezählt hat. Dann ist er still bis dreißig.",
+    "rauch": "Der Rauch aus dem Spalt verschwindet zwischen zwei krummen Kiefern. Dort ist noch ein Loch im Berg.",
+    "gang": "Durch den Spalt geht es zehn Schritte geradeaus, dann nach links. Dahinter glüht es rot.",
+    "glutstein": "Im Berg glüht ein Stein, so groß wie ein Laib Brot. Der Drache hütet ihn.",
+    "waerme": "Der Drache bläst Feuer auf den Stein, und der Stein hält den Drachen warm. Weit weg vom Stein werden seine Schuppen grau.",
+    "taub": "Solange der Drache brüllt, hört er nichts als sich selbst.",
+    "abstieg": "Vom Felsvorsprung führt links eine Rampe aus Geröll hinunter zum Stein.",
+    "gesehen": "Der Drache weiß, dass jemand seinen zweiten Eingang kennt.",
+    "seitengang": "Im Gang, kurz hinter dem Spalt, ist ein niedriges Loch in der Wand: links, wenn man hineingeht. Kühle Luft kommt heraus.",
+    "ausflug": "In der Dämmerung fliegt der Drache eine Runde über das Tal. Dann hat er es eilig, zurück in den Berg zu kommen.",
+    "feuer": "Der Köhler sagt: Kein Feuer brennt von allein. Jedes will gefüttert und gehütet werden.",
+    "luft": "Der Köhler sagt: Zu viel Luft, und ein Feuer brennt durch. Gar keine Luft, und es geht aus.",
+    "handschuhe": "Kunibert hat Köhlerhandschuhe, die Glut aushalten.",
+    "schuld": "Der Meiler des Köhlers ist eingefallen, weil Kunibert ihn weggeholt hat. Das ist noch nicht wiedergutgemacht.",
+    "sproede": "Warm ist eine Drachenschuppe nicht kaputtzukriegen. Kalt zerbröselt sie.",
+    "schuppenschild": "Auf Kuniberts Schild sitzt eine Drachenschuppe. Solange sie warm ist, hält sie Feuer ab.",
+    "kasten": "Kunibert hat einen Glutkasten aus Eisen. Was darin liegt, bleibt heiß, und am Henkel verbrennt man sich nicht.",
+    "wasser": "Ein Trog voll Wasser kühlt eine warme Schuppe nicht.",
+    "trank": "Ein Tropfen aus dem grünen Fläschchen macht eine Schuppe sofort grau und kalt."
+  }
+}

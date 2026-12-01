@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunibert Abenteuer-Probe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Vorlage der Probe-Seite. abenteuer/probe.mjs setzt Staffel und Folgen ein.
+   Layout: eine schmale Lesespalte, darunter drei große Tasten wie am Gerät. */
+:root {
+  --grund: #eef1f4;      /* Morgennebel */
+  --blatt: #ffffff;
+  --tinte: #1c2733;
+  --leise: #5a6877;
+  --linie: #d3dae2;
+  --schwert: #3c5f8a;    /* Stahlblau */
+  --schild: #3f7257;     /* Wappengrün */
+  --laterne: #a8660f;    /* Lampenlicht */
+  --auf-taste: #ffffff;
+  --warn: #8a4a12;
+  --warn-grund: #fbefdc;
+  --erzaehl: "Alegreya", Georgia, "Times New Roman", serif;
+  --bedien: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grund: #141b26; --blatt: #1c2533; --tinte: #e9edf2; --leise: #a3b0bf; --linie: #2f3b4c;
+    --schwert: #7fa6d6; --schild: #7dbb98; --laterne: #e9a94a; --auf-taste: #101721;
+    --warn: #f0c182; --warn-grund: #33281a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --grund: #141b26; --blatt: #1c2533; --tinte: #e9edf2; --leise: #a3b0bf; --linie: #2f3b4c;
+  --schwert: #7fa6d6; --schild: #7dbb98; --laterne: #e9a94a; --auf-taste: #101721;
+  --warn: #f0c182; --warn-grund: #33281a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font-family: var(--bedien); font-size: 17px; line-height: 1.45; }
+main { max-width: 34rem; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.reihe { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--leise); font-weight: 700; }
+h1 { font-family: var(--erzaehl); font-weight: 700; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.hinweis { background: var(--warn-grund); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; }
+.leiste { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); }
+.gruppe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gruppe > span { color: var(--leise); font-size: 0.95rem; }
+.klein { font: inherit; font-weight: 500; color: var(--tinte); background: var(--blatt); border: 1px solid var(--linie); border-radius: 999px; padding: 6px 14px; min-height: 40px; min-width: 40px; cursor: pointer; }
+.klein[aria-pressed="true"] { background: var(--tinte); color: var(--grund); border-color: var(--tinte); }
+button:focus-visible { outline: 3px solid var(--laterne); outline-offset: 2px; }
+#geschichte { background: var(--blatt); border: 1px solid var(--linie); border-radius: 12px; padding: 20px 18px; font-family: var(--erzaehl); font-size: 1.22rem; line-height: 1.55; }
+#geschichte p { margin: 0 0 0.8em; }
+#geschichte p:last-child { margin-bottom: 0; }
+#geschichte .gewaehlt { font-family: var(--bedien); font-size: 0.95rem; font-weight: 700; margin: 1.2em 0; padding-left: 12px; border-left: 4px solid currentColor; }
+#geschichte .klang { font-family: var(--bedien); font-size: 0.9rem; font-style: italic; color: var(--leise); margin: 0 0 0.3em; }
+.gewaehlt.schwert { color: var(--schwert); } .gewaehlt.schild { color: var(--schild); } .gewaehlt.laterne { color: var(--laterne); }
+#wahl { display: flex; flex-direction: column; gap: 10px; }
+#dran { font-weight: 700; margin: 0; }
+#frage { font-family: var(--erzaehl); font-size: 1.3rem; font-weight: 700; margin: 0; }
+.taste { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; align-items: center; text-align: left; width: 100%; min-height: 76px; padding: 12px 16px; border: 0; border-radius: 14px; color: var(--auf-taste); font: inherit; cursor: pointer; }
+.taste svg { grid-row: span 2; width: 44px; height: 44px; }
+.taste b { font-size: 1.15rem; line-height: 1.1; align-self: end; }
+.taste span { font-size: 1rem; line-height: 1.25; align-self: start; }
+.taste span:empty { display: none; }
+.taste.schwert { background: var(--schwert); } .taste.schild { background: var(--schild); } .taste.laterne { background: var(--laterne); }
+.taste.vorgemerkt { outline: 4px solid var(--tinte); outline-offset: 3px; }
+.taste:active { transform: translateY(1px); }
+#wahl-hinweis, #takt-hinweis { margin: 0; color: var(--leise); font-size: 0.95rem; }
+#takt { display: flex; flex-direction: column; gap: 8px; }
+#takt[hidden] { display: none; }
+.still { align-self: flex-start; }
+#ende { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+#ende p { margin: 0; }
+.weg { display: flex; gap: 8px; flex-wrap: wrap; }
+.weg span { font-weight: 700; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; color: var(--auf-taste); }
+.weg .schwert { background: var(--schwert); } .weg .schild { background: var(--schild); } .weg .laterne { background: var(--laterne); }
+.weg .warten { background: transparent; color: inherit; border: 2px dashed currentColor; }
+.tage { display: flex; gap: 8px; flex-wrap: wrap; }
+#wissen { background: var(--blatt); border: 1px solid var(--linie); border-radius: 12px; padding: 14px 18px; }
+#wissen h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--leise); margin: 0 0 8px; }
+#wissen ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+#wissen li.neu-heute { font-weight: 700; }
+#wissen p { margin: 0; color: var(--leise); }
+footer { color: var(--leise); font-size: 0.92rem; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .neu { animation: herein 0.35s ease-out; } }
+@keyframes herein { from { opacity: 0.2; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="reihe">Ritter Kunibert · Staffel 1 · Der Drache am Berg</div>
+    <h1 id="titel"></h1>
+    <div class="hinweis">Entwurf von Claude, nicht freigegeben. Zum Ausprobieren für Erwachsene, noch nicht für Kinder. Fassung: <span id="fassung"></span>.</div>
+  </header>
+
+  <div class="leiste">
+    <div class="gruppe tage" role="group" aria-label="Welcher Tag" id="tage"></div>
+    <div class="gruppe" role="group" aria-label="Wie viele spielen mit">
+      <span>Kinder:</span>
+      <button class="klein" id="s1" aria-pressed="true">1</button>
+      <button class="klein" id="s2" aria-pressed="false">2</button>
+      <button class="klein" id="s3" aria-pressed="false">3</button>
+    </div>
+    <div class="gruppe">
+      <button class="klein" id="vorlesen" aria-pressed="false">Vorlesen: aus</button>
+      <button class="klein" id="neu">Alles von vorn</button>
+    </div>
+  </div>
+
+  <article id="geschichte" aria-live="polite"></article>
+
+  <section id="wahl" aria-label="Entscheidung">
+    <p id="dran" hidden></p>
+    <p id="frage"></p>
+    <p id="wahl-hinweis">Einmal drücken: hören, was die Taste hier bedeutet. Noch einmal dieselbe Taste: entscheiden.</p>
+    <button class="taste schwert" id="t-schwert">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 6 16 23l5 5L38 11V6z"/><path d="m12 22 10 10"/><path d="m15 29-8 8"/></svg>
+      <b>Schwert</b><span></span>
+    </button>
+    <button class="taste schild" id="t-schild">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 5 8 10v11c0 9 6 15 14 18 8-3 14-9 14-18V10z"/><path d="M22 12v20M13 20h18"/></svg>
+      <b>Schild</b><span></span>
+    </button>
+    <button class="taste laterne" id="t-laterne">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8a5 5 0 0 1 10 0"/><path d="M14 14h16l3 6v14H11V20z"/><path d="M22 23c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0c0-1.5 1-3 3-5.5z"/><path d="M9 38h26"/></svg>
+      <b>Laterne</b><span></span>
+    </button>
+    <button class="klein still" id="niemand">Niemand drückt</button>
+    <div id="takt" hidden>
+      <p id="takt-hinweis">Im Takt drücken: Am Gerät zählt, wann eine Taste gedrückt wird. Hier wählt man den Zeitpunkt.</p>
+      <button class="klein" id="takt-frueh">Zu früh drücken (während Frage oder „vorher“)</button>
+      <button class="klein" id="takt-ziel">Im Takt drücken (während des Fensters)</button>
+      <button class="klein" id="takt-weiter">Nicht drücken (abwarten)</button>
+    </div>
+  </section>
+
+  <section id="ende" hidden>
+    <p><b>Der Tag ist aus.</b> So hat sich Kunibert heute entschieden:</p>
+    <div class="weg" id="weg"></div>
+    <div class="gruppe">
+      <button class="klein" id="weiter-tag"></button>
+      <button class="klein" id="nochmal">Diesen Tag noch einmal, anders</button>
+    </div>
+  </section>
+
+  <section id="wissen" aria-label="Was Kunibert weiß">
+    <h2>Was Kunibert weiß</h2>
+    <ul id="wissen-liste"></ul>
+    <p id="wissen-leer">Noch nichts. Das ändert sich im Lauf des Tages.</p>
+  </section>
+
+  <footer>
+    <p>Schwert heißt mutig voran. Schild heißt behutsam sein. Laterne heißt genau hinsehen. Keine Taste ist falsch, aber jede führt woandershin.</p>
+    <p>Kein Tag bringt alles. Wer einen Tag noch einmal erlebt, ersetzt, was Kunibert an diesem Tag herausgefunden hat, und die Tage danach sind wieder offen. Die Tage drei bis sechs gibt es noch nicht.</p>
+    <p>Zeilen mit ♪ sind Stellen für einen Klang. Jeder Tag hört mit denselben leisen Tönen auf.</p>
+    <p>Die Seite merkt sich auf diesem Gerät, welche Tage gespielt sind. „Alles von vorn“ löscht das.</p>
+    <p id="stimme-hinweis" hidden>Vorlesen nutzt die Stimme dieses Geräts, je Figur etwas höher oder tiefer, und einfache Platzhalter-Klänge. So klingt Kunibert später nicht. Es zeigt nur, wer spricht und wo ein Klang sitzt.</p>
+  </footer>
+</main>
+
+<script>
+const FASSUNG = "__FASSUNG__";
+const STAFFEL = __STAFFEL__;
+const FOLGEN = __FOLGEN__;
+const TASTEN = ["schwert", "schild", "laterne"];
+const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
+const GROSS = { schwert: "Schwert", schild: "Schild", laterne: "Laterne", warten: "abgewartet", zu_frueh: "zu früh", im_takt: "im Takt", abgewartet: "abgewartet" };
+const MERKER = "kunibert-probe-stand";
+const el = (id) => document.getElementById(id);
+const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
+
+let spieler = 1, vorlesen = false, letzteAbsaetze = [];
+let stand = { tage: {} };   // je gespieltem Tag, was Kunibert an dem Tag gemerkt hat
+let tag = 0, folge, name, vorher, heute, weg, still = 0, vorgemerkt = null;
+const sprechen = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+
+// Der Stand bleibt auf diesem Gerät, damit ein neu geladenes Fenster bei Tag 2 weitermachen kann.
+// Gilt nur für dieselbe Fassung der Folgen: Mit anderen Folgen passen die gemerkten Wörter nicht mehr.
+function ladeStand() {
+  try {
+    const roh = JSON.parse(localStorage.getItem(MERKER) || "null");
+    if (!roh || roh.fassung !== FASSUNG || typeof roh.tage !== "object") return { tage: {} };
+    const tage = {};
+    for (const f of FOLGEN) if (Array.isArray(roh.tage[f.id])) tage[f.id] = roh.tage[f.id].filter((w) => w in STAFFEL.wissen);
+    return { tage };
+  } catch (e) { return { tage: {} }; }
+}
+function merkeStand() {
+  try { localStorage.setItem(MERKER, JSON.stringify({ fassung: FASSUNG, tage: stand.tage })); } catch (e) { /* ohne Speicher gilt der Stand bis zum Neuladen */ }
+}
+
+function gilt(bed, w) {
+  if (typeof bed === "string") return w.has(bed);
+  if (bed && bed.nicht !== undefined) return !gilt(bed.nicht, w);
+  if (bed && Array.isArray(bed.alle)) return bed.alle.every((b) => gilt(b, w));
+  if (bed && Array.isArray(bed.eins)) return bed.eins.some((b) => gilt(b, w));
+  if (bed && Array.isArray(bed.von)) return bed.von.filter((b) => gilt(b, w)).length >= bed.anzahl;
+  return false;
+}
+const wissen = () => new Set([...vorher, ...heute]);
+function wissenVor(id) {
+  const w = new Set();
+  for (const [k, v] of Object.entries(stand.tage)) if (k < id) for (const x of v) w.add(x);
+  return w;
+}
+// Wie in abenteuer/folge.mjs: Ein Absatz in Teilen. Was eine Figur wörtlich sagt, gehört ihrer Stimme.
+function teile(a) {
+  const text = typeof a === "string" ? a : a.text;
+  const stimmen = typeof a === "string" ? [] : liste(a.stimmen);
+  const aus = [];
+  const erz = (t) => { t = t.replace(/^[\s,;]+/, "").trim(); if (t) aus.push({ stimme: "erzaehler", text: t }); };
+  let pos = 0, i = 0;
+  for (const m of text.matchAll(/„[^“]*“/g)) { erz(text.slice(pos, m.index)); aus.push({ stimme: stimmen[i++] || "erzaehler", text: m[0] }); pos = m.index + m[0].length; }
+  erz(text.slice(pos));
+  return aus;
+}
+function absaetze(k) {
+  const w = wissen();
+  return k.text.filter((a) => typeof a === "string" || a.wenn === undefined || gilt(a.wenn, w))
+    .map((a) => ({ text: typeof a === "string" ? a : a.text, klang: typeof a === "string" ? undefined : a.klang, teile: teile(a) }));
+}
+const erzaehler = (text) => ({ stimme: "erzaehler", text });
+
+// Platzhalter-Klänge aus dem Browser, damit man hört, WO ein Klang sitzt. So klingt Kunibert später nicht.
+// Jeder Klang beginnt leise und schwillt an: nichts erschreckt. Rückgabe: Dauer in Sekunden.
+let klangWerk = null;
+function werk() {
+  try {
+    if (!klangWerk) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; klangWerk = new A(); }
+    if (klangWerk.state === "suspended") klangWerk.resume();
+    return klangWerk;
+  } catch (e) { return null; }
+}
+function rauschen(c, dauer, braun) {
+  const b = c.createBuffer(1, Math.ceil(c.sampleRate * dauer), c.sampleRate), d = b.getChannelData(0);
+  let l = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (braun) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; }
+  return b;
+}
+function huelle(c, t, dauer, laut, an) {
+  const g = c.createGain(), t0 = c.currentTime + t;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(laut, t0 + an);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
+  g.connect(c.destination);
+  return g;
+}
+function ton(c, o) {
+  const q = c.createOscillator(), t0 = c.currentTime + (o.t || 0);
+  q.type = o.typ || "sine"; q.frequency.setValueAtTime(o.f, t0);
+  if (o.f2) q.frequency.exponentialRampToValueAtTime(o.f2, t0 + o.dauer);
+  q.connect(huelle(c, o.t || 0, o.dauer, o.laut || 0.15, o.an || 0.01)); q.start(t0); q.stop(t0 + o.dauer + 0.05);
+}
+function rausch(c, o) {
+  const q = c.createBufferSource(), f = c.createBiquadFilter(), t0 = c.currentTime + (o.t || 0);
+  q.buffer = rauschen(c, o.dauer + 0.1, o.braun); f.type = o.filter; f.frequency.value = o.freq; f.Q.value = o.q || 0.7;
+  q.connect(f); f.connect(huelle(c, o.t || 0, o.dauer, o.laut || 0.2, o.an || 0.02)); q.start(t0); q.stop(t0 + o.dauer + 0.05);
+}
+const KLANG = {
+  bruellen: (c) => { rausch(c, { braun: 1, filter: "lowpass", freq: 340, dauer: 2.6, laut: 0.9, an: 1.0 }); ton(c, { typ: "sawtooth", f: 78, f2: 44, dauer: 2.6, laut: 0.12, an: 0.9 }); return 2.8; },
+  wind: (c) => { rausch(c, { filter: "bandpass", freq: 520, q: 0.5, dauer: 1.7, laut: 0.35, an: 0.6 }); return 1.8; },
+  zischen: (c) => { rausch(c, { filter: "highpass", freq: 3200, dauer: 1.2, laut: 0.18, an: 0.08 }); return 1.3; },
+  knistern: (c) => { for (let i = 0; i < 12; i++) rausch(c, { filter: "highpass", freq: 1800, t: Math.random() * 1.3, dauer: 0.05, laut: 0.25, an: 0.005 }); return 1.5; },
+  steinchen: (c) => { [0, 0.35, 0.7].forEach((t, i) => ton(c, { f: 1500 - i * 200, f2: 900 - i * 100, t, dauer: 0.07, laut: 0.2 })); return 1.0; },
+  hammer: (c) => { for (const t of [0, 0.45, 0.9]) { ton(c, { f: 2100, t, dauer: 0.4, laut: 0.14 }); ton(c, { f: 3150, t, dauer: 0.25, laut: 0.07 }); } return 1.4; },
+  pferd: (c) => { rausch(c, { filter: "bandpass", freq: 700, dauer: 0.6, laut: 0.25, an: 0.1 }); for (const t of [0.8, 1.05]) ton(c, { f: 120, f2: 60, t, dauer: 0.09, laut: 0.3 }); return 1.3; },
+  kutsche: (c) => { for (let i = 0; i < 8; i++) ton(c, { f: 150, f2: 70, t: i * 0.24 + (i % 2) * 0.05, dauer: 0.08, laut: 0.28 }); rausch(c, { braun: 1, filter: "lowpass", freq: 200, dauer: 2.0, laut: 0.3, an: 0.3 }); return 2.1; },
+  topf: (c) => { for (let i = 0; i < 9; i++) ton(c, { f: 170 + Math.random() * 60, f2: 330, t: Math.random() * 1.5, dauer: 0.1, laut: 0.16 }); return 1.7; },
+  fluegel: (c) => { for (const t of [0, 0.6, 1.2]) rausch(c, { braun: 1, filter: "bandpass", freq: 260, t, dauer: 0.5, laut: 0.8, an: 0.2 }); return 1.9; },
+  abendlied: (c) => { [440, 392, 330, 262].forEach((f, i) => ton(c, { f, t: i * 0.5, dauer: 0.9, laut: 0.09, an: 0.06 })); return 2.6; },
+};
+function kling(name) {
+  const c = werk();
+  if (!c || !KLANG[name]) return 0;
+  try { return KLANG[name](c); } catch (e) { return 0; }
+}
+// Jede Figur klingt anders. Mit der Stimme dieses Geräts geht nur höher, tiefer, schneller, langsamer.
+const FIGUR_STIMME = {
+  erzaehler: { hoehe: 1, tempo: 0.92 }, kunibert: { hoehe: 1.12, tempo: 0.98 }, wirtin: { hoehe: 1.45, tempo: 0.9 }, kutscher: { hoehe: 0.82, tempo: 1.02 },
+  alte_frau: { hoehe: 1.6, tempo: 0.78 }, koehler: { hoehe: 0.6, tempo: 0.82 }, schmied: { hoehe: 0.5, tempo: 0.95 },
+};
+function merke(x) { for (const m of liste(x)) heute.add(m); }
+// Spielt Stücke nacheinander: { klang } oder { stimme, text }. Ein neuer Aufruf bricht den alten ab.
+let sprechLauf = 0;
+function sag(stuecke) {
+  schweig();
+  if (!vorlesen) return;
+  const meins = ++sprechLauf;
+  let i = 0;
+  const weiter = () => {
+    if (meins !== sprechLauf || i >= stuecke.length) return;
+    const s = stuecke[i++];
+    if (s.klang) { setTimeout(weiter, kling(s.klang) * 1000); return; }
+    if (!sprechen) { weiter(); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(s.text.replace(/[„“]/g, ""));
+      const f = FIGUR_STIMME[s.stimme] || FIGUR_STIMME.erzaehler;
+      u.lang = "de-DE"; u.rate = f.tempo; u.pitch = f.hoehe; u.onend = weiter; u.onerror = weiter;
+      window.speechSynthesis.speak(u);
+    } catch (e) { weiter(); /* ohne Stimme bleibt der Text */ }
+  };
+  weiter();
+}
+function schweig() { sprechLauf++; if (sprechen) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+function absatz(text, klasse) {
+  const p = document.createElement("p");
+  p.textContent = text; p.className = klasse;
+  el("geschichte").appendChild(p);
+  return p;
+}
+function erzaehle(vorweg) {
+  // Läuft, bis eine Wahl oder das Ende kommt. "weiter" und "weiche" brauchen keine Taste.
+  const neu = vorweg ? [erzaehler(vorweg)] : [];
+  for (;;) {
+    const k = folge.knoten[name];
+    for (const a of absaetze(k)) {
+      if (a.klang) { absatz("♪ " + (STAFFEL.klaenge && STAFFEL.klaenge[a.klang] || a.klang), "klang neu"); neu.push({ klang: a.klang }); }
+      absatz(a.text, "neu");
+      neu.push(...a.teile);
+    }
+    if (k.ende) { zeigeEnde(); break; }
+    if (k.wahl) { zeigeWahl(k, neu); break; }
+    if (k.takt) { zeigeTakt(k, neu); break; }
+    name = k.weiter !== undefined ? k.weiter : k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen())).ziel;
+    merke(folge.knoten[name].merkt);
+  }
+  letzteAbsaetze = neu;
+  zeigeWissen();
+  sag(neu);
+}
+// Im Takt drücken (wie TAKT in abenteuer/folge.mjs): Frage, „vorher“, „Fenster“; drei Ausgänge.
+function zeigeTakt(k, neu) {
+  el("ende").hidden = true; el("wahl").hidden = false; el("takt").hidden = false;
+  el("dran").hidden = true; el("wahl-hinweis").hidden = true; el("niemand").hidden = true;
+  for (const t of TASTEN) el("t-" + t).hidden = true;
+  el("frage").textContent = k.takt.frage;
+  neu.push(erzaehler(k.takt.frage));
+  for (const [a, art] of [[k.takt.vorher, "vorher"], [k.takt.fenster, "Fenster"]]) {
+    const klang = typeof a === "string" ? undefined : a.klang;
+    if (klang) { absatz("♪ " + (STAFFEL.klaenge && STAFFEL.klaenge[klang] || klang) + " (" + art + ")", "klang neu"); neu.push({ klang }); }
+    absatz((typeof a === "string" ? a : a.text) + " (" + art + ")", "neu");
+    neu.push(...teile(a));
+  }
+}
+function taktGewaehlt(ausgang) {
+  const k = folge.knoten[name];
+  if (!k || !k.takt) return;
+  el("takt").hidden = true; el("wahl-hinweis").hidden = false; el("niemand").hidden = false;
+  weg.push(ausgang);
+  absatz(GROSS[ausgang], "gewaehlt");
+  name = ausgang === "zu_frueh" ? k.takt.frueh : ausgang === "im_takt" ? k.takt.ziel : k.weiter;
+  merke(folge.knoten[name].merkt);
+  erzaehle();
+}
+function zeigeWahl(k, neu) {
+  el("ende").hidden = true; el("wahl").hidden = false; still = 0;
+  el("takt").hidden = true;
+  el("frage").textContent = k.frage;
+  const satz = "Jetzt entscheidet, wer " + NAMEN[TASTEN[weg.length % 3]] + " trägt.";
+  el("dran").hidden = spieler === 1; el("dran").textContent = satz;
+  if (spieler > 1) neu.push(erzaehler(satz));
+  neu.push(erzaehler(k.frage));
+  for (const t of TASTEN) {
+    const knopf = el("t-" + t);
+    knopf.hidden = !k.wahl[t];
+    knopf.querySelector("span").textContent = "";
+    knopf.classList.remove("vorgemerkt");
+  }
+  vorgemerkt = null;
+}
+function zeigeEnde() {
+  el("wahl").hidden = true; el("ende").hidden = false;
+  el("weg").replaceChildren(...weg.map((t) => { const s = document.createElement("span"); s.className = t; s.textContent = GROSS[t]; return s; }));
+  // Der Tag ersetzt sein altes Wissen; spätere Tage verfallen.
+  const tage = {};
+  for (const [k, v] of Object.entries(stand.tage)) if (k < folge.id) tage[k] = v;
+  tage[folge.id] = [...heute];
+  stand = { tage };
+  merkeStand();
+  const gibtMorgen = tag + 1 < FOLGEN.length;
+  el("weiter-tag").hidden = !gibtMorgen;
+  if (gibtMorgen) el("weiter-tag").textContent = "Weiter mit Tag " + (tag + 2);
+  zeigeTage();
+}
+function zeigeWissen() {
+  const alles = [...vorher].map((w) => [w, false]).concat([...heute].filter((w) => !vorher.has(w)).map((w) => [w, true]));
+  el("wissen-leer").hidden = alles.length > 0;
+  el("wissen-liste").replaceChildren(...alles.map(([w, neuHeute]) => {
+    const li = document.createElement("li");
+    li.textContent = STAFFEL.wissen[w] + (neuHeute ? " (heute)" : "");
+    if (neuHeute) li.className = "neu-heute";
+    return li;
+  }));
+}
+function zeigeTage() {
+  el("tage").replaceChildren(...FOLGEN.map((f, i) => {
+    const b = document.createElement("button");
+    const offen = i === 0 || FOLGEN[i - 1].id in stand.tage;
+    b.className = "klein"; b.textContent = "Tag " + (i + 1);
+    b.setAttribute("aria-pressed", String(i === tag));
+    b.disabled = !offen;
+    b.title = offen ? f.titel : "Erst den Tag davor zu Ende spielen";
+    b.style.opacity = offen ? "1" : "0.45";
+    b.addEventListener("click", () => beginne(i, true));
+    return b;
+  }));
+}
+function druecke(taste) {
+  // Erster Druck: Ansage. Zweiter Druck auf dieselbe Taste: entscheiden.
+  const k = folge.knoten[name];
+  if (!k || !k.wahl || !k.wahl[taste]) return;
+  if (vorgemerkt === taste) { waehle(taste, false); return; }
+  vorgemerkt = taste;
+  for (const t of TASTEN) {
+    const knopf = el("t-" + t);
+    knopf.classList.toggle("vorgemerkt", t === taste);
+    knopf.querySelector("span").textContent = t === taste ? k.wahl[t].sagt + " Noch einmal drücken: entscheiden." : "";
+  }
+  sag([erzaehler(k.wahl[taste].sagt)]);
+}
+function waehle(taste, selbst) {
+  const k = folge.knoten[name];
+  if (!k || !k.wahl || !k.wahl[taste]) return;
+  vorgemerkt = null;
+  const w = k.wahl[taste];
+  merke(w.merkt);
+  weg.push(taste);
+  const vorweg = selbst ? "Kunibert überlegte einen Moment. Dann entschied er selbst." : null;
+  const p = absatz((selbst ? "Niemand drückt. " : "") + GROSS[taste] + ": " + w.sagt, "gewaehlt " + taste);
+  name = w.ziel;
+  merke(folge.knoten[name].merkt);
+  erzaehle(vorweg);
+  p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+// Abwarten (wie WARTEN in abenteuer/folge.mjs): Niemand drückt, auch nicht nach der Nachfrage. Kein fester Satz:
+// Der Knoten des Abwartens erzählt es.
+function warte() {
+  const k = folge.knoten[name];
+  if (!k || !k.wahl || !k.warten) return;
+  vorgemerkt = null;
+  merke(k.warten.merkt);
+  weg.push("warten");
+  const p = absatz("Niemand drückt. Kunibert wartet ab.", "gewaehlt warten");
+  name = k.warten.ziel;
+  merke(folge.knoten[name].merkt);
+  erzaehle(null);
+  p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+function beginne(i, nachOben) {
+  schweig();
+  tag = i; folge = FOLGEN[i]; name = folge.start;
+  vorher = wissenVor(folge.id); heute = new Set(); weg = [];
+  merke(folge.knoten[name].merkt);
+  el("titel").textContent = "Tag " + (i + 1) + ": " + folge.titel;
+  el("geschichte").replaceChildren();
+  zeigeTage();
+  erzaehle();
+  if (nachOben) window.scrollTo({ top: 0 });
+}
+
+for (const t of TASTEN) el("t-" + t).addEventListener("click", () => druecke(t));
+el("takt-frueh").addEventListener("click", () => taktGewaehlt("zu_frueh"));
+el("takt-ziel").addEventListener("click", () => taktGewaehlt("im_takt"));
+el("takt-weiter").addEventListener("click", () => taktGewaehlt("abgewartet"));
+el("niemand").addEventListener("click", () => {
+  const k = folge.knoten[name];
+  if (!k || !k.wahl) return;
+  if (still === 0) { still = 1; el("frage").textContent = k.frage + (k.warten ? " (Noch einmal: Dann wartet Kunibert ab.)" : " (Noch einmal: Dann entscheidet Kunibert selbst.)"); sag([erzaehler(k.frage)]); return; }
+  if (k.warten) warte(); else waehle(k.ohne_wahl, true);
+});
+for (const n of [1, 2, 3]) el("s" + n).addEventListener("click", () => {
+  spieler = n;
+  for (const m of [1, 2, 3]) el("s" + m).setAttribute("aria-pressed", String(m === n));
+  el("dran").hidden = spieler === 1 || el("wahl").hidden;
+});
+el("neu").addEventListener("click", () => { stand = { tage: {} }; merkeStand(); beginne(0, true); });
+el("nochmal").addEventListener("click", () => beginne(tag, true));
+el("weiter-tag").addEventListener("click", () => beginne(tag + 1, true));
+el("vorlesen").addEventListener("click", () => {
+  vorlesen = !vorlesen;
+  el("vorlesen").setAttribute("aria-pressed", String(vorlesen));
+  el("vorlesen").textContent = "Vorlesen: " + (vorlesen ? "an" : "aus");
+  el("stimme-hinweis").hidden = !vorlesen;
+  if (vorlesen) { werk(); sag(letzteAbsaetze); } else schweig();
+});
+document.addEventListener("keydown", (e) => { const i = ["1", "2", "3"].indexOf(e.key); if (i >= 0 && !el("wahl").hidden) druecke(TASTEN[i]); });
+
+el("fassung").textContent = FASSUNG;
+stand = ladeStand();
+// Weiter beim ersten Tag, der noch nicht gespielt ist; sind alle gespielt, beim letzten.
+const offen = FOLGEN.findIndex((f) => !(f.id in stand.tage));
+beginne(offen < 0 ? FOLGEN.length - 1 : offen, false);
+</script>
+</body>
+</html>

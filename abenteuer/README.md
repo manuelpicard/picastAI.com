@@ -1,0 +1,142 @@
+# Abenteuer-Folgen (Richtung C, Stufe 1)
+
+Hier liegen Kunibert-Folgen, bei denen das Kind mit drei Tasten mitentscheidet. Sie laufen ohne Netz, ohne Mikrofon und ohne Sprachmodell. Was das Produkt sein soll, steht in [`docs/Produkt-Richtung-C.md`](../docs/Produkt-Richtung-C.md).
+
+## Ausprobieren
+
+```bash
+node abenteuer/pruefen.mjs                 # prüft die Staffel und alle Folgen
+node abenteuer/spielen.mjs                 # den nächsten Tag als Text spielen: 1 Schwert, 2 Schild, 3 Laterne
+node abenteuer/spielen.mjs --tag 1         # einen Tag noch einmal erleben (spätere Tage sind danach wieder offen)
+node abenteuer/spielen.mjs --spieler 3     # mehrere Kinder: die Wahl geht reihum
+node abenteuer/spielen.mjs --gute-nacht    # niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst
+node abenteuer/spielen.mjs --neu           # von vorn
+# an einer Wahl: n = noch einmal hören (letzter Absatz und Frage), d = was Kunibert dabeihat
+node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
+node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
+node abenteuer/vorlesen.mjs --tag 2 --tasten schild,warten     # "warten" oder "-": Niemand drückt, Kunibert wartet ab
+node abenteuer/geruest.mjs                 # die ganze Staffel durchrechnen: Sieg, Sackgassen, Wirkung jedes Worts (docs/Abenteuer-Staffel-1-Geruest.md)
+```
+
+Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser.
+
+Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach, dann wartet Kunibert ab (Abschnitt „Abwarten“). Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
+
+## Anhören (Ton am Rechner)
+
+Zum Probehören für Erwachsene. Die Stimme kommt von Pocket TTS auf dem eigenen Rechner; sie ist künstlich, und so muss Kunibert später nicht klingen. In PowerShell im Repo-Ordner, während Pocket TTS läuft (Adresse wie beim Probelauf, im Beispiel Port 8001):
+
+```powershell
+$env:PICASTAI_POCKET_TTS_URL = "http://127.0.0.1:8001"; npm run abenteuer:vertonen
+node abenteuer/spielen.mjs --ton --neu
+```
+
+Die erste Zeile erzeugt zu jedem Absatz, jeder Frage und jeder Ansage eine WAV-Datei in `abenteuer/ton/` (nie im Repo). Das dauert beim ersten Mal lange; was schon da ist, wird nicht neu erzeugt, und nach einer geänderten Folge entstehen nur die geänderten Sätze neu. `-- --tag 1` beschränkt es auf einen Tag, `-- --liste` zeigt nur, wie viel fehlt. Die zweite Zeile spielt wie bisher, nur mit Ton: 1, 2 oder 3 einmal tippen, um die Ansage zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Fehlt eine Tondatei, bleibt es bei diesem Absatz beim Text.
+
+Eine Stimme, die sich verstellt (Wort des Betreibers, 29.11.2026, 14:44): Alle Figuren spricht dieselbe Stimme. In `abenteuer/stimmen.json` steht je Figur `hoehe` (1 = unverändert; 0,8 bis 1,25) und `tempo` (0,8 bis 1,2). Der Schmied spricht tiefer, die Wirtin höher, die alte Frau langsamer. Nach einer Änderung erzeugt `npm run abenteuer:vertonen` nur die Sätze dieser Figur neu. Ob die Werte gut klingen, entscheidet ein Hörtest des Betreibers. Geräusche: Liegt in `abenteuer/klang/` eine Datei `<klang>.wav` (zum Beispiel `bruellen.wav`), spielt `spielen.mjs --ton` sie vor dem Absatz; sonst zeigt es nur die Zeile „(Klang: …)“. Kandidaten mit Lizenz nennt [`docs/recherche/sprecher-und-geraeusche.md`](../docs/recherche/sprecher-und-geraeusche.md); die Dateien selbst kommen nie ins Repo (Punkt N1130-1220-a).
+
+Noch nicht gebaut: die feste Wartezeit an einer Wahl (bisher wartet der Abspieler auf die Eingabetaste), ein eigener Klang je Taste und der Klang zur Bestätigung.
+
+## Speicherkarte für das Gerät
+
+Das Grundgerät liest die Folgen von einer microSD-Karte. `npm run abenteuer:karte` baut ihren Inhalt aus den Folgen und aus den Tondateien in `abenteuer/ton/` (vorher: `npm run abenteuer:vertonen`). In PowerShell im Repo-Ordner:
+
+```powershell
+npm run abenteuer:karte -- --mit-entwuerfen
+```
+
+Das Ergebnis liegt in `abenteuer/karte/` (nie im Repo). Den Ordner `KUNIBERT` daraus auf die oberste Ebene einer microSD-Karte kopieren (FAT32, höchstens 32 GB).
+
+| Auf der Karte | Inhalt |
+| --- | --- |
+| `KUNIBERT/STAFFEL.KB` | alle Folgen in einer kleinen Datei, die die Firmware ohne JSON liest: Knoten, Wahlen, Weichen, Bedingungen. Kein Text, nur Nummern von Tonstücken |
+| `KUNIBERT/T/00000.WAV` … | je gesprochenem Stück eine Tondatei (mono, 16 Bit, 24 000 Hz), auch Fragen, Ansagen der Tasten und die festen Sätze |
+| `KUNIBERT/K/00000.WAV` … | die Klänge aus `staffel.klaenge`, in ihrer Reihenfolge; fehlt eine Datei, bleibt die Stelle still |
+| `KUNIBERT/STAND.TXT` | schreibt das Gerät selbst: je gespieltem Tag eine Zeile `<Folge>: wort wort`, am Ende die Zeile `#ENDE`. Nur die Geschichte, nichts über das Kind. Löschen heißt: von vorn beginnen |
+
+`abenteuer/karte/inhalt.json` bleibt am Rechner: welche Nummer welcher Satz ist und wozu noch Ton fehlt.
+
+- **Freigabe:** Ohne `--mit-entwuerfen` kommen nur Folgen mit `"freigabe": "freigegeben"` auf die Karte, vom ersten Tag an ohne Lücke. Eine Karte mit Entwürfen ist nur für Tests durch Erwachsene.
+- `--nur-daten` schreibt keine Tondateien. `--luecken-erlaubt` meldet keinen Fehler, wenn Tonstücke fehlen (das Gerät überspringt sie dann).
+- Die Logik auf dem Gerät (`firmware/esp32-s3/main/kb_abenteuer.c`) ist dieselbe wie in `folge.mjs`. Der Test `abenteuer/karte.test.mjs` spielt jeden Weg durch jede Folge und dazu zufällige Tasten auf beiden Wegen und vergleicht, was zu hören wäre und was Kunibert danach weiß. Wer `folge.mjs` ändert, ändert auch `kb_abenteuer.c`; sonst schlägt dieser Test fehl.
+- Ändert sich das Format der Datei, steigt `FORMAT` in `karte.mjs` und `KB_ABT_FORMAT` in `kb_abenteuer.h`. Eine Firmware lehnt eine Karte mit fremder Formatnummer ab.
+
+Stand 29.11.2026: Die Karte lässt sich bauen und am Rechner mit der Logik der Firmware durchspielen. Auf einem Gerät ist nichts gelaufen; die Teile der Firmware für Karte, Ton und Tasten gibt es noch nicht (`firmware/esp32-s3/README.md`, Abschnitt „Stufe 1“).
+
+## Die drei Tasten
+
+| Taste | Bedeutung in jeder Folge |
+| --- | --- |
+| Schwert | mutig vorangehen. Nie: zuschlagen oder kämpfen |
+| Schild | behutsam sein, jemanden schützen, mit Bedacht handeln |
+| Laterne | genau hinsehen, nachfragen |
+| keine Taste | abwarten: nichts tun und sehen, was geschieht (seit 30.11.2026) |
+
+**Zweimal drücken (Idee des Betreibers, 29.11.2026, 12:44):** Der Erzähler stellt nur die Frage. Der erste Druck auf eine Taste sagt an, was sie hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet. So kann ein Kind alle drei Wege anhören, bevor es wählt, und ein Versehen entscheidet nichts. In `folge.mjs` ist das die Funktion `druecke`. Die erste Folge erklärt das einmal, direkt vor der ersten Wahl (zwei Absätze im Knoten `bruecke`).
+
+**Eine Ansage nennt die Tat, nicht die Taste.** „Hingehen und die Schuppe aufheben“, nicht „Mutig hingehen …“: Was das Schwert heißt, weiß das Kind schon. Eine Ansage ist ein kurzer Satz (höchstens 110 Zeichen).
+
+Keine Taste ist verboten, und der Erzähler tadelt nie. Aber jede Wahl hat Folgen: Mut kann zu forsch sein, Vorsicht kann etwas verpassen. Den Drachen zu besiegen soll eine echte Herausforderung sein (Wort des Betreibers, 29.11.2026). Wie, steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md).
+
+**Abwarten: die vierte Wahl (Idee des Betreibers, 30.11.2026, 16:24).** Drückt niemand, fragt der Erzähler einmal nach. Drückt wieder niemand, wartet Kunibert ab. Das ist ein eigener Weg mit eigenem Text und eigenen Folgen, keine Notlösung. Die Regeln (Auslegung von Claude, vorläufig):
+
+- **Meist kostet Abwarten etwas Kleines.** Wer nicht wählt, für den wählt ein anderer oder der Tag: Eine Gelegenheit ist vorbei, der halbe Tag ist fort, der Schmied bedient erst die anderen. Nur am großen Tag im Berg kostet Zögern oft die Umkehr. Grund: Oft drückt ein Kind nicht, weil es abgelenkt oder kurz weg ist. Das soll nicht meistens zum Scheitern führen.
+- **An wenigen, festen Stellen ist Abwarten die kluge Wahl** (in der Datei `"gut": true`): zwei bis drei je Staffel, eine davon am großen Tag. Nie zufällig: Der Hinweis steht vorher in der Geschichte. Vorbild ist die erste Geschichte von Kunibert („Dann geh nicht hinein“).
+- **Der Erzähler sagt keinen festen Satz dazu.** Der erste Absatz des Wegs erzählt hörbar, dass Kunibert abwartet. Er tadelt das Abwarten nie und lobt es nie; die Geschichte zeigt, was daraus wird.
+- **Schild ist nicht Abwarten.** Mit dem Schild handelt Kunibert behutsam und mit einem Ziel (zählen, sich verbergen, jemanden schützen). Ohne Taste lässt er geschehen.
+- **Wer nie drückt, gewinnt nie.** `node abenteuer/geruest.mjs` rechnet es nach und zeigt, wo Abwarten etwas bringt.
+- **Gute Nacht** (`--gute-nacht`, am Gerät später ein eigener Modus): Niemand muss drücken. Kunibert entscheidet an jeder Wahl gleich selbst, auf dem ruhigsten Weg (`ohne_wahl`), mit dem festen Satz `KUNIBERT_ENTSCHEIDET`. Abwarten gibt es dort nicht, und ein eingeschlafenes Kind verpasst nichts.
+- Das Gerät misst dabei nichts über das Kind: Es zählt nur die Wartezeit an dieser einen Wahl und vergisst sie wieder.
+
+Tag 1 sagt es einmal, dort, wo die Tasten erklärt werden: „Drückst du gar nichts, wartet Kunibert ab. Auch das ist eine Wahl.“
+
+Spielen mehrere Kinder, bekommt jedes eine Rolle (wer das Schwert, den Schild oder die Laterne trägt). Der Erzähler ruft reihum eine Rolle auf; dieses Kind entscheidet und darf jede Taste drücken.
+
+## Format einer Folge
+
+Eine Folge ist eine JSON-Datei in `folgen/`: `id`, `titel`, `freigabe`, `start` und `knoten`. Jeder Knoten hat `text` (Absätze), wahlweise `merkt`, und genau eins von:
+
+- `"weiter": "<Knoten>"`: Es geht ohne Taste weiter.
+- `"frage"`, `"wahl"`, `"warten"` und `"ohne_wahl"`: je Taste `sagt` (was die Taste hier bedeutet), `ziel` (nächster Knoten) und wahlweise `merkt`. `"warten": { "ziel": "<Knoten>", "merkt": …, "gut": true }` ist der Weg, wenn niemand drückt (Abwarten): ein eigener Knoten, nicht das Ziel einer Taste, ohne `sagt`; `merkt` und `gut` nur, wenn nötig. `ohne_wahl` nennt die Taste, die im Gute-Nacht-Modus gilt: den ruhigsten Weg. Im Lauf steht nach dem Abwarten `warten` in `lauf.tasten` (`WARTEN` in `folge.mjs`). Karte: Format 4.
+- `"weiche": [{ "wenn": <Bedingung>, "ziel": "<Knoten>" }, …, { "ziel": "<Knoten>" }]`: Es geht ohne Taste weiter, je nachdem, was Kunibert weiß. Der letzte Weg hat keine Bedingung.
+- `"ende": true`: Der Tag ist aus.
+
+**Noch einmal und was Kunibert dabeihat (seit 30.11.2026, Vorschläge 1 und 6 aus [`docs/Kunibert-Bogen.md`](../docs/Kunibert-Bogen.md)).** Steht eine Wahl an, wiederholt ein kurzer Druck auf die Erzähltaste den letzten Absatz dieses Knotens und die Frage (`nochmal` in `folge.mjs`, `kb_abt_nochmal` in der Firmware). Ein langer Druck sagt, was Kunibert bei sich trägt: den Satz `DABEI_ANFANG` (`ton.mjs`) und die Dinge aus `staffel.dabei` (`[{ "wenn": Bedingung, "text": "…" }]`, höchstens zwölf, kurze Sätze ohne wörtliche Rede), deren Bedingung gilt (`dabei`, `kb_abt_dabei`). Nur Dinge, nie Wissen: Eine Liste dessen, was Kunibert weiß, wäre ein Knopf für Lösungen. Ein Ding, dessen Wort noch keine Folge merkt (zum Beispiel das Seil von Tag 4), kommt erst mit dieser Folge auf die Karte. Daran hängt das Format 2 der Karte.
+
+**Im Takt drücken (seit 30.11.2026, Vorschlag 3 aus [`docs/Kunibert-Bogen.md`](../docs/Kunibert-Bogen.md)).** Ein Knoten mit `weiter` kann `takt` haben: `{ "frage": "…", "vorher": Absatz, "fenster": Absatz, "frueh": Knoten, "ziel": Knoten }`. Nach dem Text sagt der Erzähler die Frage, dann kommt `vorher` (zum Beispiel der Drache schnuppert), dann `fenster` (zum Beispiel das Brüllen). Wer während Frage oder `vorher` drückt, ist zu früh (`frueh`); wer während `fenster` drückt, ist im Takt (`ziel`); wer nicht drückt, geht nach `weiter`. Welche Taste, ist gleich. Beide Absätze haben keine Bedingung, sonst gelten die Regeln eines Absatzes (Klang, Stimmen). Im Lauf steht der Ausgang als `zu_frueh`, `im_takt` oder `abgewartet` in `lauf.tasten` (`TAKT` in `folge.mjs`). `spielen.mjs` fragt nach jedem Teil („t“ = jetzt drücken), `vorlesen.mjs --tasten …,im_takt` nimmt den Ausgang wie eine Taste, die Probe-Seite zeigt drei Knöpfe. Karte: Format 3 (Knotenart 4). Höchstens eine Stelle je Staffel (Regel 8 im Gerüst).
+
+**Selbst einsprechen (seit 30.11.2026, [`docs/Stimme.md`](../docs/Stimme.md)).** `npm run abenteuer:aufnehmen -- --tag 1` startet eine Seite nur auf diesem Rechner (`http://127.0.0.1:8765/`); ihr kleiner Server nimmt nur Anfragen dieser Seite an und weist andere Webseiten im Browser ab. Sie zeigt Satz für Satz, wer spricht und in welchem Absatz, nimmt im Browser auf, schneidet Stille ab, bringt den Ton auf 24 000 Hz mono und speichert ihn in `abenteuer/ton-eigen/` (nie im Repo). Gespeichert wird nur, was das Gerät spielen kann. Beim Speichern bekommt jede Aufnahme denselben Sprachpegel (rund -18 dB, Spitze höchstens -1 dB), damit kurze Rufe und lange Erzählsätze gleich laut klingen; ältere Aufnahmen gleicht `npm run abenteuer:aufnehmen -- --angleichen` an. Der Dateiname hängt am Text: Ändert sich ein Satz, fehlt nur dieser. Anhören: `node abenteuer/spielen.mjs --ton --eigene-stimme` (eigene Aufnahme, sonst künstliche Stimme). Auf die Karte: `npm run abenteuer:karte -- --eigene-stimme`.
+
+**Beziehungen für die nächste Staffel (seit 30.11.2026).** `staffel.mitnehmen` nennt höchstens drei Wörter, die in die nächste Staffel mitgehen (Vorschlag 4 aus [`docs/Kunibert-Bogen.md`](../docs/Kunibert-Bogen.md)): nur Beziehungen, keine Dinge. `geruest.test.mjs` prüft, dass ein Tag sie merkt. Wie die nächste Staffel sie liest, kommt mit Staffel 2.
+
+**Stimmen und Klänge (seit 29.11.2026).** Ein Absatz kann statt eines Textes ein Objekt sein: `{ "text": "…", "stimmen": ["kutscher", "kunibert"], "klang": "kutsche", "wenn": … }`. `stimmen` nennt für jede wörtliche Rede („…“) im Absatz die Figur, in der Reihenfolge des Textes; alles andere spricht der Erzähler. `klang` ist ein Geräusch, das vor dem Absatz zu hören ist. Figuren und Klänge stehen mit einer kurzen Beschreibung in `staffel-1.json` (`figuren`, `klaenge`). Die Prüfung verlangt für jede Rede eine Figur. Der Drache spricht nie.
+
+`merkt` (an einem Knoten oder an einer Taste) ist ein Wort oder eine Liste von Wörtern. Kunibert weiß es ab dann, auch an den nächsten Tagen. Ein Absatz kann `{ "wenn": <Bedingung>, "text": "…" }` sein; er wird nur erzählt, wenn die Bedingung gilt.
+
+Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] }`, `{ "anzahl": 2, "von": […] }`, `{ "nicht": <Bedingung> }`.
+
+## Staffel und Stand
+
+`staffel-1.json` nennt die Folgen in der Reihenfolge der Tage und zu jedem Wort, das eine Folge merkt, einen Satz („Was Kunibert weiß“). Der Stand ist klein: je gespieltem Tag die Wörter, die Kunibert an diesem Tag gemerkt hat. Erlebt das Kind einen Tag noch einmal, ersetzt das neue Wissen das alte, und die Tage danach sind wieder offen. Im Stand steht nie etwas über das Kind.
+
+## Regeln, die `pruefen.mjs` und die Tests festhalten
+
+- Jeder Weg endet (kein Kreis), jeder Knoten ist erreichbar, jede Wahl hat mindestens zwei Tasten, ein `ohne_wahl` und einen Weg `warten` mit eigenem Knoten.
+- Der erste Absatz jedes Warte-Wegs sagt hörbar, dass Kunibert wartet. Kein Weg mit Abwarten bringt an einem Tag mehr als der beste Weg mit Tasten, und wer an einem Tag nie drückt, erfährt am wenigsten.
+- Eine Folge nutzt nur Wissen, das am selben oder an einem früheren Tag gemerkt werden kann, und sie geht auch ohne jedes Vorwissen zu Ende.
+- Eine Folge ist ein Tag. Das Ende fragt nicht nach ([`docs/Kunibert-Kanon.md`](../docs/Kunibert-Kanon.md), festgelegt am 14.11.2026).
+- Kein Blut, kein Tod, keine Ziffern im Text, in der Frage und in den Ansagen (Zahlen ausschreiben, es wird vorgelesen).
+- Jede Wahl bedeutet etwas: Jede Taste bringt etwas Eigenes (ein Ding, ein Wissen, einen Helfer) oder kostet etwas, und kein Weg ist ein anderer Weg mit Zugabe. Sonst wäre eine Taste einfach die bessere.
+- Hinweise sind fair: Was eine Wahl gefährlich macht, steht vorher in der Geschichte (zum Beispiel der mürbe Fels am Rand).
+- `pruefen.mjs` nennt am Ende die Wörter, die gemerkt werden und nach denen noch keine Folge fragt („noch ohne Wirkung“). Das ist kein Fehler, aber jedes dieser Wörter braucht einen späteren Tag, der es aufgreift (Plan: [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md)).
+- Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
+
+## Wie Folgen entstehen
+
+Für die Tage 3 bis 6 gibt es ein Gerüst: `abenteuer/geruest/` (gleiches Format wie eine Folge, nur kurze Sätze) und [`docs/Abenteuer-Staffel-1-Geruest.md`](../docs/Abenteuer-Staffel-1-Geruest.md). `geruest.mjs` nimmt für jeden Tag die echte Folge, sobald sie in `staffel-1.json` steht, sonst das Gerüst, und spielt alle Wege durch alle Tage. `geruest.test.mjs` hält fest, was das Gerüst verspricht (keine Sackgasse nach Tag 1 bis 3, kein Sieg ohne Drücken, Raten hilft wenig, jedes Wort wirkt).
+
+Woran eine Folge gemessen wird, steht in [`docs/Abenteuer-Messlatte.md`](../docs/Abenteuer-Messlatte.md). Folgen entstehen eine nach der anderen: Entwurf mit Lektorat, dann Hörprobe und Überarbeitung. Der Stand jeder Folge steht in [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md), Tabelle „Die Tage“.
+
+## Freigabe
+
+`"freigabe": "entwurf"` heißt: von Claude geschrieben, von keinem Menschen freigegeben. Auf ein Gerät für Kinder kommen nur Folgen mit `"freigegeben"`. Das setzt nur der Betreiber, nachdem er die Folge gelesen oder gehört hat. Kein Lauf des Autopiloten setzt es.

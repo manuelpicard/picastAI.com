@@ -2,7 +2,36 @@
 
 Angelegt am 17.11.2026 von Claude im Auftrag des Betreibers.
 
-Der Wochen-Autopilot sind geplante Aufgaben in der Cloud (Claude Code). Sie arbeiten ohne Rückfragen die Arbeitsliste in [`backlog.md`](backlog.md) ab. Ziel: Das wöchentliche Claude-Nutzungslimit des Betreibers fließt vollständig in echten Fortschritt für Kunibert. Neustart des Limits: freitags 08:00 (Europe/Berlin).
+Der Wochen-Autopilot sind geplante Aufgaben in der Cloud (Claude Code). Sie arbeiten ohne Rückfragen die Arbeitsliste in [`backlog.md`](backlog.md) ab. Ziel: Das wöchentliche Claude-Nutzungslimit des Betreibers fließt in echten Fortschritt für Kunibert. Neustart des Limits: freitags 08:00 (Europe/Berlin).
+
+## Wofür er arbeitet (seit 29.11.2026: Richtung C)
+
+Am 29.11.2026 hat der Betreiber das Produkt neu ausgerichtet ([`../Produkt-Richtung-C.md`](../Produkt-Richtung-C.md)) und den Autopiloten darauf umstellen lassen („Überarbeite den gesamten Autopiloten, sodass er auf dem neuen Produktdesign beruht“, 13:19). Seitdem gilt Fassung 6, seit 30.11.2026 Fassung 7 (Wort des Betreibers, 11:42: Die Folgen-Werkstatt folgt dem Gerüst der Staffel, `docs/Abenteuer-Staffel-1-Geruest.md`; der Autopilot arbeitet nur an Folgen und Ton, alles andere ruht). Fassung 6 im Kern:
+
+- Gearbeitet wird an **Stufe 1**: dem Grundgerät ohne Netz und ohne Mikrofon mit fertigen Abenteuer-Folgen. Der Live-Modus (Stufe 2) ruht; kein Lauf arbeitet an Server, Sicherheitsweiche, Eltern-Seite oder Pi-Client, außer `main` ist rot oder es geht um ein Geheimnis oder ein Leck von Daten.
+- **Reihenfolge des Betreibers:** 1. Qualität der Abenteuer, 2. Hören können (Ton am Rechner, Sprecher), 3. das Gerät für Stufe 1 (bis zum Kaufsignal, dann Firmware), 4. Recht für Stufe 1, 5. Welt zum Anfassen und Träger.
+- Jeder Baustein wird am [Versprechen](../Kunibert-Versprechen.md) gemessen, jede Folge an der [Messlatte](../Abenteuer-Messlatte.md).
+
+## Auftrag und Kopf
+
+| Datei | Was drin steht | Wer ändert sie |
+|---|---|---|
+| [`kopf.md`](kopf.md) | der Text in den vier geplanten Aufgaben: wer der Lauf ist, wie er startet, die festen Regeln | nur Claude im Chat auf das Wort des Betreibers (in den Aufgaben und hier) |
+| [`auftrag.md`](auftrag.md) | alles andere: Reihenfolge, Fahrplan, Modelle, Folgen-Werkstatt, Rollen, Ablauf, Berichte | nur Claude im Chat auf das Wort des Betreibers |
+| [`backlog.md`](backlog.md), [`fahrplan.md`](fahrplan.md) | welche Arbeit ansteht und wann gearbeitet wird | die Läufe, nach den Regeln im Auftrag |
+
+Bis Fassung 5 stand der ganze Auftrag viermal in den geplanten Aufgaben. Seit Fassung 6 liest jeder Lauf beim Start `auftrag.md` auf dem Stand von `origin/main`. So ändert ein einziger PR den Auftrag aller Läufe, und der Verlauf steht im Repo. Die festen Regeln bleiben im Kopf: `auftrag.md` kann sie nicht lockern. `ap.py mergen` mergt einen PR, der `auftrag.md` oder `kopf.md` ändert, nur mit `--chat`; kein Lauf benutzt diesen Schalter.
+
+## Folgen-Werkstatt
+
+Wort des Betreibers (29.11.2026, 13:01): „Das Wichtigste ist die Qualität der Abenteuer.“ Darum entstehen Folgen eine nach der anderen, in zwei Stationen (Einzelheiten in [`auftrag.md`](auftrag.md), Abschnitt 6):
+
+1. **Entwurf** (Lauf „Bauen“): schreiben, prüfen, vor dem Merge ein Lektorat durch einen unabhängigen Leser gegen die Messlatte.
+2. **Hörprobe und Überarbeitung** (ein anderer Lauf, zuerst „Prüfen“, frühestens 6 Stunden später): Hörer, die nur den erzählten Text bekommen, sagen, was sie verstanden haben. Danach wird überarbeitet.
+
+Der Stand jeder Folge steht in [`../Abenteuer-Staffel-1.md`](../Abenteuer-Staffel-1.md), Tabelle „Die Tage“. Der nächste Tag beginnt erst, wenn alle Tage davor überarbeitet sind. Freigeben kann nur der Betreiber; kein Lauf setzt `"freigabe": "freigegeben"`. Sagt der Betreiber im Chat etwas zu einer Folge, legt Claude im Chat einen Punkt „Rückmeldung des Betreibers: …“ an; er geht allem vor. Die Hörer der Hörprobe sind Claude, keine Kinder.
+
+Arbeitet der Betreiber oder Claude im Chat selbst an den Folgen, steht im Plan der Staffel „Werkstatt: ruht (Grund)“. Dann macht kein Lauf eine Station und kein Lauf ändert eine Folge; `ap.py lage` zeigt es. Auf „offen“ stellt nur Claude im Chat (zum Beispiel beim Abgleich vor „Autopilot an“).
 
 ## Wie eine Woche läuft
 
@@ -10,7 +39,7 @@ Das Wochenlimit reicht nur für einen Teil der Woche (Schätzung nach der Woche 
 
 | Phase | Zeit (Europe/Berlin) | Was ein Lauf tut |
 |---|---|---|
-| Wochenmodus | Fr 08:00 bis Do 06:59 (Neustart des Wochenlimits: Zeile im [Fahrplan](fahrplan.md)) | nur die Termine, die der [Fahrplan](fahrplan.md) auf „arbeiten“ setzt; ein Punkt je Lauf |
+| Wochenmodus | Fr 08:00 bis Do 06:59 (Neustart des Wochenlimits: Zeile im [Fahrplan](fahrplan.md)) | nur die Termine, die der [Fahrplan](fahrplan.md) auf „arbeiten“ setzt; ein Punkt oder ein Bündel kleiner Punkte je Lauf |
 | Endspurt | Do 07:00 bis Fr 07:59 | alle Termine; weiterarbeiten, bis das Limit greift oder nichts Sinnvolles mehr offen ist |
 
 Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei Pause endet er sofort. Im Wochenmodus bremst zusätzlich das Wochenbudget den Lauf „Bauen“: Die erlaubte Laufzeit wächst gleichmäßig bis Donnerstag 07:00; Bauen, Prüfen und Recherche zählen zum Verbrauch, das Programm misst ihn im Laufprotokoll. Höchstens 15 geplante Aufgaben starten am Tag (alle zusammen); der Autopilot hat 7 Termine. Der Lauf „Planen & Bericht“ stellt das Budget freitags nach: Griff das Limit vor dem Endspurt, ein Viertel weniger; griff es gar nicht, ein Viertel mehr (Regeln in [`fahrplan.md`](fahrplan.md)).
@@ -19,22 +48,23 @@ Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei
 
 | Aufgabe | Zeiten (Europe/Berlin) | Modell | Rolle |
 |---|---|---|---|
-| Kunibert Autopilot · Bauen | täglich 00:37, 06:37, 13:37, 19:37 | Claude Opus 5.5 | Punkte mit Rolle „Bauen“ umsetzen, testen, prüfen lassen, mergen |
-| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Opus 5.5 | gemergte PRs unabhängig prüfen, Sicherheit, Datenschutz, Tests; Punkte mit Rolle „Prüfen“ |
-| Kunibert Autopilot · Recherche | täglich 11:53 | Claude Sonnet 5.5 | Recherche mit Quellen; ist keine offen, ein Routine-Punkt (Doku, Tests, Werkzeuge) |
-| Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Sonnet 5.5 | Arbeitsliste pflegen und Tagesbericht; freitags zusätzlich Wochenbericht und Fahrplan |
+| Kunibert Autopilot · Bauen | täglich 00:37, 06:37, 13:37, 19:37 | Claude Fable 5.2 | Folgen schreiben (Station 1); Ton und Abspieler, Firmware für Stufe 1, Druckvorlagen |
+| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Fable 5.2 | Hörprobe und Überarbeitung einer Folge (Station 2); gemergte PRs gegen feste Regeln, Versprechen und Messlatte prüfen |
+| Kunibert Autopilot · Recherche | täglich 11:53 | Claude Sonnet 5.5 | Gerät für Stufe 1 (Datenblätter, Preise, Lieferbarkeit), Recht für Stufe 1, Sprecher und Geräusche; mit Quellen |
+| Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Sonnet 5.5 | Arbeitsliste pflegen; Tagesbericht mit „Zum Lesen oder Anhören“ und „Kaufsignal“; freitags Wochenbericht und Fahrplan |
 
 Die Zeiten sind so gelegt, dass ein 5-Stunden-Fenster des Nutzungslimits mit einem Lauf von Prüfen (23:23), Recherche (11:53) oder Planen & Bericht (18:07) beginnt. „Bauen“ folgt gut eine bis knapp zwei Stunden später und nutzt im Endspurt den Rest des Fensters. Bauen 06:37 beginnt ein Fenster allein. Im Wochenmodus arbeiten alle vier Bauen-Termine; gebremst werden sie nur vom Wochenbudget (siehe oben und [Fahrplan](fahrplan.md)).
 
 ## Welches Modell wofür
 
 Wort des Betreibers vom 20.11.2026, 09:40: Für den Autopiloten gilt immer das am besten passende Modell.
+Wort des Betreibers, 30.11.2026, 17:11: „Der gesamte Bau der Geschichte soll mit Fable gemacht werden.“
 
-- Bauen und Prüfen: Claude Opus 5.5. Diese Läufe schreiben und prüfen Code, der ohne Menschen gemergt wird.
-- Recherche und Planen & Bericht: Claude Sonnet 5.5. Sie lesen, fassen zusammen und pflegen Listen. Sonnet kostet je Token die Hälfte von Opus.
-- Unteragenten bekommen ihr Modell ausdrücklich: unabhängige Prüfung eines Diffs immer Opus; reine Abfragen und Zusammenfassungen Haiku; Teilfragen einer Recherche Sonnet; parallele Bauen-Punkte im Endspurt Opus.
-- Kein Claude Fable: Es verbraucht das Wochenlimit schneller; höchstens die Hälfte des Wochenlimits darf darauf entfallen. Opus reicht für diese Arbeit.
-- Läufe mit Sonnet übernehmen keine verwaisten Code-PRs und schreiben keinen Code für Server, Pi-Client, Firmware, Sicherheitsweiche oder das, was Kinder hören. Sie dürfen Doku, Tests und die Werkzeuge des Autopiloten ändern, Recherche- und Planungs-PRs übernehmen und PRs mit „Status: fertig“ und grünen Checks mergen. Ein verwaister Code-PR bleibt für den nächsten Lauf mit Opus liegen.
+- Bauen und Prüfen: Claude Fable 5.2. Sie schreiben und prüfen die Folgen. Die ganze Geschichte (Folgen, Gerüst, Bogen, Kanon, Ansagen) macht nur Fable, auch in Unteragenten (Lektorat, Hörprobe, Spielprobe).
+- Recherche und Planen & Bericht: Claude Opus 5.5 (seit 30.11.2026, 09:33).
+- Unteragenten bekommen ihr Modell ausdrücklich: alles zur Geschichte Fable; die Prüfung eines Diffs ohne Geschichte Opus; reine Abfragen Haiku; Teilfragen einer Recherche Sonnet.
+- Fable verbraucht das Wochenlimit schneller; höchstens die Hälfte des Wochenlimits darf darauf entfallen. Ist der Fable-Anteil verbraucht, wartet die Geschichte; kein anderes Modell schreibt daran weiter.
+- Läufe mit Sonnet schreiben nichts, was Kinder hören, und keinen Code für Abspieler, Firmware oder die ruhenden Bausteine.
 
 ## Werkzeuge
 
@@ -43,16 +73,29 @@ Sie sparen den Läufen Schritte und Limit. Die Regeln stehen im Auftrag der Läu
 | Aufruf (im Repo-Ordner) | Was er tut |
 |---|---|
 | `python3 docs/autopilot/ap.py fahrplan <Rolle>` | sagt, ob der Lauf laut Fahrplan und Wochenbudget arbeitet (Rückgabe 0) oder Pause hat (10); kann das Programm das Laufprotokoll nicht lesen, arbeitet der Lauf |
-| `python3 docs/autopilot/ap.py lage` | Zeit und Phase, CI auf `main`, offene PRs mit Einstufung (eigen, fremd, verwaist, belegt, fertig), gemergte PRs ohne Prüfung, Überfälliges, freie Punkte je Rolle, Laufprotokoll der letzten 24 Stunden |
+| `python3 docs/autopilot/ap.py lage` | Zeit und Phase, CI auf `main`, offene PRs mit Einstufung (eigen, fremd, verwaist, belegt, fertig), gemergte PRs ohne Prüfung, Überfälliges, Stand der Folgen und nächste Station der Werkstatt, freie Punkte je Rolle, Laufprotokoll der letzten 24 Stunden |
 | `python3 docs/autopilot/ap.py status <PR> in-arbeit` | setzt die Status-Zeile mit der aktuellen Uhrzeit (Lebenszeichen); auch `fertig` oder `"blockiert: <Grund>"` |
-| `AP_PR=<PR> bash docs/autopilot/pruefen.sh` | alle Prüfungen aus `CLAUDE.md`, je eine Zeile; bei Fehlern die letzten 40 Zeilen; setzt dabei das Lebenszeichen. `--schnell`: nur Tests und Lint |
-| `python3 docs/autopilot/ap.py mergen <PR>` | nur eigene PRs mit „Status: fertig“: prüft den Stand von `main`, wartet auf die Checks (höchstens 6 Minuten), mergt nur bei Grün und wartet auf die CI von `main`. Rückgabe 0 gemergt, 1 rot, 2 läuft noch, 3 erst `main` einmergen, 4 nicht erlaubt, 5 `main` danach rot |
+| `AP_PR=<PR> bash docs/autopilot/pruefen.sh` | alle Prüfungen aus `CLAUDE.md`, je eine Zeile; bei Fehlern die letzten 40 Zeilen; setzt dabei das Lebenszeichen. `--schnell`: nur Tests, Folgen und Lint. `--folgen`: nur die Prüfungen für Folgen (für PRs, die nur Folgen und Doku ändern; den Rest prüft die CI) |
+| `node abenteuer/vorlesen.mjs --tag <n> --wege` / `… --tasten schwert,laterne [--nur-gehoert] [--weiss <Wörter>]` | alle Wege einer Folge in der Übersicht, oder ein Weg im Wortlaut, so wie man ihn hört. Für Lektorat und Hörprobe; ohne Eingabe und ohne Stand-Datei. `--nur-gehoert` gibt nur aus, was ein Hörer hört: keine Ansagen der anderen Tasten, kein „(entwurf)“, keine Kennwörter und keine Schlusszeile mit dem, was Kunibert gemerkt hat |
+| `python3 docs/autopilot/ap.py mergen <PR>` | nur eigene PRs mit „Status: fertig“: prüft den Stand von `main`, wartet auf die Checks (höchstens 6 Minuten), mergt nur bei Grün und wartet auf die CI von `main`. Rückgabe 0 gemergt, 1 rot, 2 läuft noch, 3 erst `main` einmergen, 4 nicht erlaubt, 5 `main` danach rot. Ändert der PR `auftrag.md` oder `kopf.md`, mergt es nur mit `--chat` (nur Claude im Chat mit dem Betreiber) |
 | `python3 docs/autopilot/ap.py lauf <Rolle> start` / `… ende "<Ergebnis>"` | eine Zeile im Issue „Wochen-Autopilot: Laufprotokoll“ |
 | `python3 docs/autopilot/ap.py bericht <Datei>` | Bericht ins Issue „Wochen-Autopilot: Berichte“, wenn das Claude-Projekt nicht erreichbar ist |
+| `python3 docs/autopilot/ap.py schalter` / `… schalter aus` / `… schalter abgleich` / `… schalter an` | Stand des Schalters; aus- und anschalten. Nur Claude im Chat auf das Wort des Betreibers, nie ein Lauf (siehe „An und Aus“) |
 
 Abrufe im Lauf Recherche (gelernt am 25.11.2026, PR #118): Läuft die Aufgabe ohne Menschen, verlangt das Abrufwerkzeug für fast jede Adresse, die nicht aus der Websuche stammt, eine Freigabe (Fehler `PROVENANCE_REQUIRED`). Niemand beantwortet sie, der Abruf scheitert nach einigen Minuten. Darum: Seite zuerst über die Websuche holen (bei einem Händler mit `allowed_domains`), danach nur die gelieferten Adressen abrufen. Bei `PROVENANCE_REQUIRED` oder `client_error` nicht wiederholen und keinen Umweg nehmen (kein `curl`, kein Archiv). Die Seite als „nicht gelesen“ notieren. Das Werkzeug liefert nur die ersten etwa 40.000 Zeichen einer Seite wörtlich. Der Rest ist eine maschinelle Zusammenfassung, die sich mehrfach geirrt hat; sie zählt nur als Hinweis und wird so gekennzeichnet.
 
+Stand 28.11.2026 (PR #153, Punkt H1): Das Abrufwerkzeug lieferte bei keiner der 48 Antworten, die ankamen, den Seitentext. Es gab nur die Antwort eines kleinen Modells auf die Frage im Prompt. Auf „den ganzen Text im Wortlaut“ antwortete es mit einer Zusammenfassung und nannte meist keine Zeichenzahl (nur bei zwei Seiten). Wörtliche Zitate (je höchstens 125 Zeichen, in Anführungszeichen) kamen, wenn der Prompt genau das verlangte. Eine Vorlage dafür steht in [`abruf-vorlage.md`](abruf-vorlage.md). Ob die Zitate wirklich auf der Seite stehen, lässt sich nicht prüfen. Werte aus solchen Antworten heißen darum „laut Werkzeugantwort“ und nie „wörtlich gelesen“. Die Angabe „40.000 Zeichen wörtlich“ oben gilt nur, solange das Werkzeug Rohtext liefert; ob es das wieder tut, prüft der Lauf am Anfang an einer Seite. Beschreibt die Antwort eine Kategorieseite statt der Produktseite (Elektor, dreimal), gilt die Seite als nicht gelesen. Von 56 Abrufen scheiterten 8 mit `client_error` (Botland, Conrad, Rasppishop, Reichelt, Elektor); sie wurden nicht wiederholt.
+
 Kommentare im Laufprotokoll und „Autopilot-Prüfung“-Kommentare zählen nur, wenn das Konto des Repo-Eigentümers sie geschrieben hat. Die Tests der Werkzeuge: `python3 -m unittest discover -s docs/autopilot -p "test_*.py"` (läuft in der CI).
+
+## Arbeitsliste mit Maß (seit 29.11.2026)
+
+In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede unabhängige Prüfung brachte zwei bis vier Folgepunkte, viele davon zu seltenen Randfällen. Seitdem gelten die Regeln oben in [`backlog.md`](backlog.md):
+
+- Ein neuer Punkt entsteht nur für Befunde mit echter Wirkung (Kind, Daten, Geheimnis, feste Regel; kaputt im normalen Gebrauch; Rechtsrisiko; hält Stufe 1 auf). Für den Live-Modus entstehen keine neuen Punkte, außer für ein Geheimnis oder ein Leck von Daten. Kleines wird im selben PR behoben oder steht als Zeile im Bericht. Höchstens zwei neue Punkte je PR oder Prüf-Kommentar.
+- Verwandtes kommt an einen offenen Punkt, statt als neuer Punkt. Ein Lauf darf bis zu vier kleine Punkte zum selben Baustein in einem PR erledigen (`[Autopilot <ID1> <ID2>] …`). Folgen werden nie gebündelt.
+- Prio 1 und 2 gehören den Zielen des Betreibers (seit 29.11.2026: Stufe 1 von Richtung C, siehe `docs/Produkt-Richtung-C.md`; Punkte nur für den Live-Modus ruhen) und echten Gefahren. Ziel: höchstens 80 offene Punkte. `ap.py lage` zeigt den Stand und je Rolle, wie viele freie Punkte Prio 1 oder 2 haben.
+- Sicherheitsweiche (ruht mit dem Live-Modus): Die Muster sind die erste von zwei Stufen (die zweite ist die Einordnung durch Claude). Wird der Live-Modus wieder aufgenommen, gilt wie zuvor: ein Sammelpunkt zu den Mustern, höchstens eine Runde je Woche, und die Prüfung eines Muster-PRs erfindet keine neuen Probesätze.
 
 ## Wie die Läufe sich abstimmen
 
@@ -68,26 +111,50 @@ Kommentare im Laufprotokoll und „Autopilot-Prüfung“-Kommentare zählen nur,
 - Sind drei (im Endspurt sechs) Autopilot-PRs offen, macht ein Lauf erst einen davon fertig, bevor er Neues beginnt. Darf er keinen davon anfassen (frisch „in Arbeit“ oder „fertig“ und rot seit weniger als einer Stunde), beginnt er nichts Neues. Er macht dann nur Arbeit ohne eigenen Punkt (zum Beispiel Prüfungen) und berichtet.
 - Erledigt ist ein Punkt, wenn sein PR gemergt ist. Der PR setzt den Status in `backlog.md` selbst.
 - Braucht ein Punkt mehrere PRs, steht „Teil k von n“ im PR-Text. Ein Teil vor dem letzten setzt den Status auf „offen (Teil k von n erledigt, PR #x)“. Erst der letzte Teil setzt „erledigt“. Punkte mit „Nach …“ warten bis dahin.
-- Jeder PR wird vor dem Merge von einem unabhängigen Unteragenten (Opus) geprüft. Gemergt wird nur, wenn alle Checks des letzten Commits fertig und grün sind und mindestens `test`, `pi-audio`, `firestore-emulator`, `pi-installer` (seit PR #108) und `caddy` (seit PR #117) mit Erfolg gelaufen sind. Fehlt ein Check, wird nicht gemergt.
+- Folgen: Es ist höchstens ein PR zu Folgen offen (er belegt den Punkt der Staffel), und ein Lauf macht höchstens eine Station an einer Folge. Im Endspurt laufen Folgen nie parallel.
+- Jeder PR wird vor dem Merge von einem unabhängigen Unteragenten (Opus) geprüft; bei Folgen ist das das Lektorat gegen die Messlatte. Gemergt wird nur, wenn alle Checks des letzten Commits fertig und grün sind und mindestens `test`, `pi-audio`, `firestore-emulator`, `pi-installer` (seit PR #108) und `caddy` (seit PR #117) mit Erfolg gelaufen sind. Fehlt ein Check, wird nicht gemergt.
 - Ist `main` rot, hat die Reparatur Vorrang vor allem anderen.
 - Branches löschen geht aus den Läufen bisher nicht: Die Cloud-Umgebung sperrt es (HTTP 403 am 20. und 21.11.2026). Scheitert das Löschen, keinen Umweg suchen. Der Bericht nennt Branch und letzten Commit-Hash, der Betreiber löscht ihn auf GitHub (Seite „Branches“). Den Branch eines gemergten PRs löscht GitHub selbst.
 
 ## Wo die Ergebnisse stehen
 
+- Folgen: `abenteuer/folgen/`, immer als Entwurf; der Stand in `docs/Abenteuer-Staffel-1.md`. Lesen am Rechner: `node abenteuer/spielen.mjs --tag <n>`.
 - Code und Doku: gemergte PRs mit `[Autopilot` im Titel, je mit Abschnitt „Bericht“.
 - Recherchen: `docs/recherche/`.
-- Tagesbericht und Wochenbericht: im Claude-Projekt des Betreibers (nicht im Repo).
+- Tagesbericht und Wochenbericht: im Claude-Projekt des Betreibers (nicht im Repo). Der Tagesbericht nennt, welche Folgen neu zu lesen sind, und den Stand des Kaufsignals. „Jetzt kaufen“ sagt nur Claude im Chat, nie ein Lauf.
 - Start und Ende jedes Laufs: Issue „Wochen-Autopilot: Laufprotokoll“.
 
 ## Feste Grenzen
 
 - Nie direkt auf `main`, kein Force-Push, kein Merge bei rotem oder fehlendem Check.
 - Nichts bestellen, kaufen oder bezahlen. Keine Nachrichten an Dritte. Kein Deploy, keine DNS-Änderung.
-- Kein Lauf ändert Repo-Einstellungen, Branch-Schutz oder geplante Aufgaben. Kein Lauf löscht Repos, Konten oder Domains.
+- Kein Lauf ändert Repo-Einstellungen, Branch-Schutz oder geplante Aufgaben. Kein Lauf ändert `auftrag.md` oder `kopf.md`. Kein Lauf löscht Repos, Konten oder Domains. Kein Lauf schaltet den Autopiloten an oder aus (siehe „An und Aus“).
 - Keine Schlüssel, Tokens oder Passwörter. Keine personenbezogenen Daten: Das Repo ist öffentlich.
-- Sprachmodell ist Claude. Die Sicherheitsweiche wird nie aufgeweicht. Was Kinder hören, ändert nur ein eigener PR mit „(ändert, was Kinder hören)“ im Titel.
+- Kein Lauf gibt eine Folge frei. Was Kinder hören, ändert nur ein eigener PR mit „(ändert, was Kinder hören)“ im Titel, und nur Claude Fable schreibt daran.
+- Das Versprechen wird nie gebrochen: kein Mikrofon und kein Netz im Grundgerät, nichts über das Kind, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server.
+- Der Live-Modus ruht. Wer dort wegen einer Ausnahme etwas ändert, hält die alten Regeln: Sprachmodell ist Claude, die Sicherheitsweiche wird nie aufgeweicht, nichts von Kindern in Protokollen.
 - Bis zur Rechtsprüfung testen nur Erwachsene.
 
-## Anhalten
+## An und Aus (seit 29.11.2026)
 
-In der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.
+Der Betreiber sagt im Chat „Autopilot aus“ oder „Autopilot an“. Claude im Chat schaltet um, kein Lauf. Der Schalter ist das Issue „Wochen-Autopilot: Schalter“ in diesem Repo; es zählt die erste Zeile (`Autopilot: an` oder `Autopilot: aus · seit <Zeit>`). Er wirkt sofort, ohne PR.
+
+**„Autopilot aus“** (im Repo-Ordner, auf aktuellem `main`):
+
+1. `python3 docs/autopilot/ap.py schalter aus`
+2. Dem Betreiber sagen: Ab jetzt macht jeder Lauf beim Start Pause (`ap.py fahrplan` gibt 10 zurück), und `ap.py mergen` mergt nichts. Ein Lauf, der gerade arbeitet, wird nicht abgebrochen; sein PR bleibt offen. Offene PRs nennen (`ap.py lage`).
+
+Solange der Autopilot aus ist, starten die geplanten Aufgaben weiter, enden aber nach wenigen Schritten. Es gibt dann auch keinen Tagesbericht. Arbeitet Claude im Chat in dieser Zeit mit dem Betreiber, mergt er eigene PRs mit `ap.py mergen <PR> --trotz-aus` oder von Hand.
+
+**„Autopilot an“**: Erst abgleichen, dann anschalten. So arbeitet kein Lauf an etwas, das der Betreiber inzwischen selbst erledigt oder anders entschieden hat.
+
+1. `git switch main && git pull`, dann `python3 docs/autopilot/ap.py schalter abgleich`. Das zeigt, was seit dem Ausschalten geschah: gemergte PRs (mit und ohne Autopilot), geänderte Dateien, offene PRs und Punkte der Arbeitsliste, die ein gemergter PR nennt und die noch „offen“ sind.
+2. Im Claude-Projekt `claude/aufgaben.md` und das neueste Stand-Dokument lesen: Was hat der Betreiber entschieden, gekauft, am Gerät getestet oder selbst erledigt? Im Zweifel den Betreiber im Chat fragen, was er gemacht hat.
+3. [`backlog.md`](backlog.md) anpassen: Erledigtes auf „erledigt (…)“, Überholtes auf „verworfen (…)“, Neues und geänderte Prio nach den Regeln oben in der Datei. Woran der Betreiber selbst weiterarbeitet: „blockiert (Betreiber arbeitet daran, <Datum>)“.
+4. Offene Autopilot-PRs von vor dem Ausschalten: Sind sie überholt, schließen. Sonst bleiben sie; der nächste Lauf mergt erst `main` ein.
+5. Gibt es Änderungen: PR „[Autopilot Schalter] Abgleich <TT.MM.JJJJ>“ auf einem Branch `claude/autopilot-schalter-…`, erste Zeile „Status: fertig“, dann `ap.py mergen <PR>` (PRs mit diesem Titel mergt das Werkzeug auch, wenn der Autopilot aus ist).
+6. `python3 docs/autopilot/ap.py schalter an`. Dem Betreiber in wenigen Zeilen sagen, was abgeglichen wurde.
+
+Stand ansehen: `python3 docs/autopilot/ap.py schalter`. Jedes Umschalten steht als Kommentar im Issue. War der Autopilot in einer Woche zusammen länger als sechs Stunden aus, stellt „Planen & Bericht“ das Wochenbudget für diese Woche nicht nach (siehe [Fahrplan](fahrplan.md)).
+
+Ganz ohne Starts: in der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.

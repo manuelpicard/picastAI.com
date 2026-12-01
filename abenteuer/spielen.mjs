@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Die Staffel am Rechner durchspielen: als Text, mit --ton auch zum Anhören.
+// Aufruf: node abenteuer/spielen.mjs [--tag 2] [--spieler 1..3] [--gute-nacht] [--neu] [--stand <Datei>] [--ton]
+// --ton spielt zu jedem Absatz die Tondatei aus abenteuer/ton/, wenn es sie gibt (erzeugen: npm run abenteuer:vertonen).
+// --eigene-stimme (mit --ton): erst die eigene Aufnahme aus abenteuer/ton-eigen/ (npm run abenteuer:aufnehmen), sonst die künstliche Stimme.
+// Fehlt eine Datei, bleibt es bei diesem Absatz beim Text.
+// Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
+// der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
+// Der Erzähler fragt einmal nach, dann wartet Kunibert ab (Abwarten ist die vierte Wahl). Mit --gute-nacht entscheidet
+// er an jeder Wahl sofort selbst (ohne_wahl, der ruhigste Weg).
+// Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
+// Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
+import { createInterface } from "node:readline";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { eigeneDatei } from "./aufnehmen.mjs";
+import { sprecher, abspieler, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+
+const args = process.argv.slice(2);
+const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
+const guteNacht = args.includes("--gute-nacht");
+const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), "stand.json");
+
+const staffel = ladeStaffel();
+const folgen = alleFolgen().map(ladeFolge);
+const fehler = pruefeStaffel(staffel, folgen);
+if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+
+let stand = !args.includes("--neu") && existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, "utf8")) : leererStand();
+const tag = Number(wert("--tag"));
+const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
+if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
+const folge = folgen.find((f) => f.id === id);
+
+// Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
+const stimmenDatei = join(TON_ORDNER, "stimmen.json");
+const mitTon = args.includes("--ton");
+const kuenstlich = mitTon && existsSync(stimmenDatei) ? sprecher(JSON.parse(readFileSync(stimmenDatei, "utf8"))) : () => false;
+const spieleEigen = mitTon && args.includes("--eigene-stimme") ? abspieler() : () => false;
+const sprich = (stimme, text) => spieleEigen(eigeneDatei(text)) || kuenstlich(stimme, text);
+const kling = mitTon ? geraeusch() : () => false;
+if (mitTon && !existsSync(stimmenDatei) && !args.includes("--eigene-stimme")) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
+const sag = (text, zeile = text) => { console.log(zeile); sprich(ERZAEHLER, text); };
+// Ein Absatz: erst das Geräusch, dann der Text, dann Stück für Stück mit der Stimme der Figur.
+const erzaehle = (absatz, klaenge) => {
+  if (absatz.klang) { console.log(`  (Klang: ${klaenge[absatz.klang] ?? absatz.klang})`); kling(absatz.klang); }
+  console.log(`${absatz.text}\n`);
+  for (const t of absatz.teile) sprich(t.stimme, t.text);
+};
+const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
+const rl = createInterface({ input: process.stdin });
+const zeilen = rl[Symbol.asyncIterator](); // puffert auch Zeilen, die schon da sind (Eingabe aus einer Datei)
+const frage = async () => {
+  process.stdout.write("> ");
+  const { value, done } = await zeilen.next();
+  if (done) { console.log("\n(Eingabe zu Ende, der Tag ist nicht gespeichert.)"); process.exit(0); }
+  return value.trim();
+};
+
+const lauf = beginne(folge, wissenVor(stand, folge.id));
+console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
+for (;;) {
+  const k = folge.knoten[lauf.name];
+  for (const a of absaetzeMitTon(k, wissen(lauf))) erzaehle(a, staffel.klaenge ?? {});
+  if (k.ende) break;
+  if (k.takt) {
+    // Im Takt drücken: Am Gerät zählt, wann gedrückt wird. Hier: nach jedem Teil Enter = weiterhören, t = jetzt drücken.
+    let ausgang = TAKT.weiter;
+    sag(k.takt.frage);
+    for (const [a, stufe] of [[absatzMitTon(k.takt.vorher), TAKT.frueh], [absatzMitTon(k.takt.fenster), TAKT.ziel]]) {
+      erzaehle(a, staffel.klaenge ?? {});
+      if (guteNacht) continue;
+      console.log("  (t = jetzt drücken, Enter = weiterhören)");
+      if ((await frage()) === "t") { ausgang = stufe; break; }
+    }
+    console.log(`  → ${ausgang === TAKT.frueh ? "zu früh" : ausgang === TAKT.ziel ? "im Takt" : "abgewartet"}\n`);
+    schritt(lauf, ausgang);
+    continue;
+  }
+  if (!k.wahl) { schritt(lauf); continue; }
+  const stelleFrage = () => {
+    if (spieler > 1) sag(werEntscheidet(werIstDran(lauf.tasten.length)));
+    sag(k.frage);
+  };
+  stelleFrage();
+  console.log(`  Tasten: ${TASTEN.filter((t) => k.wahl[t]).map((t) => `${TASTEN.indexOf(t) + 1} ${GROSS(t)}`).join(", ")}. Einmal drücken: hören, was die Taste hier bedeutet. Noch einmal: entscheiden. n: noch einmal hören, d: was Kunibert dabeihat.`);
+  let ziel;
+  let still = guteNacht ? 1 : 0;
+  while (ziel === undefined) {
+    const eingabe = guteNacht ? "" : await frage();
+    if (!guteNacht && eingabe === "n") {
+      const a = nochmal(lauf);
+      if (a) erzaehle(a, staffel.klaenge ?? {});
+      stelleFrage();
+      continue;
+    }
+    if (!guteNacht && eingabe === "d") {
+      sag(DABEI_ANFANG);
+      for (const t of dabei(lauf, staffel)) sag(t, `  ${t}`);
+      stelleFrage();
+      continue;
+    }
+    if (eingabe === "") {
+      if (still === 0) { still = 1; sag(k.frage, `${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)`); continue; }
+      // Abwarten: Der Knoten des Abwartens erzählt es. Im Gute-Nacht-Modus entscheidet Kunibert selbst.
+      if (ohneDruck(k, { guteNacht }) !== WARTEN) sag(KUNIBERT_ENTSCHEIDET);
+      else console.log("  (Niemand drückt: Kunibert wartet ab.)");
+      ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
+    } else {
+      const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
+      if (druck.art === "ansage") sag(druck.sagt, `  ${GROSS(druck.taste)}: ${druck.sagt}`);
+      if (druck.art === "entschieden") ziel = druck.ziel;
+    }
+  }
+  console.log("");
+}
+rl.close();
+stand = tagBeenden(stand, lauf);
+writeFileSync(standDatei, `${JSON.stringify(stand, null, 2)}\n`);
+const alles = [...wissenVor(stand, "999"), ...lauf.heute];
+console.log("Was Kunibert jetzt weiß:");
+for (const w of new Set(alles)) console.log(`  - ${staffel.wissen[w]}`);

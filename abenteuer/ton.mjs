@@ -1,0 +1,150 @@
+// Ton für die Abenteuer-Folgen am Rechner: welche Sätze gesprochen werden, wie ihre Tondatei heißt
+// und wie man eine Tondatei abspielt. Ohne Netz und ohne Sprachdienst; das Erzeugen der Dateien
+// steht in vertonen.mjs. Nur zum Probehören für Erwachsene: Die Stimme ist künstlich (Pocket TTS).
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { TASTEN, ERZAEHLER, teile } from "./folge.mjs";
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+export const TON_ORDNER = join(HIER, "ton");
+/** Geräusche als WAV-Dateien, eine je Klang aus staffel.klaenge (zum Beispiel klang/bruellen.wav). Noch leer. */
+export const KLANG_ORDNER = join(HIER, "klang");
+/**
+ * Eine Stimme, die sich verstellt (Wort des Betreibers, 29.11.2026, 14:44): Alle Figuren spricht dieselbe Stimme.
+ * Je Figur stehen hier "hoehe" (1 = unverändert, darunter tiefer, darüber höher) und "tempo" (1 = wie der Erzähler).
+ */
+export const STIMMEN_DATEI = join(HIER, "stimmen.json");
+export const ladeStimmen = (datei = STIMMEN_DATEI) => (existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : {});
+
+export const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
+export const werEntscheidet = (taste) => `Jetzt entscheidet, wer ${NAMEN[taste]} trägt.`;
+export const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann entschied er selbst.";
+/** Anfang von „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste an einer Wahl). Danach folgen die Dinge aus staffel.dabei. */
+export const DABEI_ANFANG = "Kunibert schaut nach, was er dabeihat. Sein Schwert, sein Schild und seine Laterne.";
+/** Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. */
+export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG];
+
+/**
+ * Der Dateiname hängt nur vom Text und von der Stimme ab. Ändert sich ein Absatz, bekommt er eine
+ * neue Datei; alle anderen bleiben. "stimme" ist eine Kennung wie "stuart_bell-0.92-450".
+ */
+export function tonName(text, stimme) {
+  return `${createHash("sha256").update(`${stimme}\n${text}`).digest("hex").slice(0, 20)}.wav`;
+}
+
+/**
+ * Alles, was in diesen Folgen je gesprochen wird, jedes Stück einmal: [{ stimme, text }].
+ * Absätze sind in Teile zerlegt: Was eine Figur wörtlich sagt, gehört ihrer Stimme, alles andere dem Erzähler.
+ * Fragen, Ansagen der Tasten, die festen Sätze und die Dinge aus staffel.dabei spricht der Erzähler.
+ */
+export function alleTeile(folgen, staffel = {}) {
+  const gesehen = new Map();
+  const nimm = (stimme, text) => gesehen.set(`${stimme}\n${text}`, { stimme, text });
+  for (const folge of folgen) {
+    for (const k of Object.values(folge.knoten)) {
+      for (const a of k.text) for (const t of teile(a)) nimm(t.stimme, t.text);
+      if (k.wahl) {
+        nimm(ERZAEHLER, k.frage);
+        for (const w of Object.values(k.wahl)) nimm(ERZAEHLER, w.sagt);
+      }
+      if (k.takt) {
+        nimm(ERZAEHLER, k.takt.frage);
+        for (const t of [...teile(k.takt.vorher), ...teile(k.takt.fenster)]) nimm(t.stimme, t.text);
+      }
+    }
+  }
+  for (const s of FESTE_SAETZE) nimm(ERZAEHLER, s);
+  for (const d of staffel.dabei ?? []) nimm(ERZAEHLER, d.text);
+  return [...gesehen.values()];
+}
+
+/** Unter diesem Namen bekommt PowerShell den Pfad der Tondatei, über die Umgebung des Abspielprogramms. */
+const TON_VARIABLE = "KUNIBERT_TON_DATEI";
+
+/**
+ * Das Programm, das auf diesem Rechner eine WAV-Datei abspielt und wartet, bis sie zu Ende ist:
+ * [Programm, Argumente, zusätzliche Umgebung].
+ */
+export function spielBefehl(datei, plattform = process.platform) {
+  if (plattform === "win32") {
+    // PowerShell hängt alles, was nach -Command steht, an den Befehlstext an und füllt $args nicht: Ein Pfad dahinter
+    // wäre ein Syntaxfehler, und es käme nie Ton. Darum steht der Pfad weder im Befehlstext noch dahinter. Er kommt über
+    // die Umgebung; so kann ein Pfad auch nie als Befehl gelesen werden. -NonInteractive: PowerShell wartet nie auf eine Eingabe.
+    return ["powershell", ["-NoProfile", "-NonInteractive", "-Command", `(New-Object Media.SoundPlayer $env:${TON_VARIABLE}).PlaySync()`], { [TON_VARIABLE]: datei }];
+  }
+  if (plattform === "darwin") return ["afplay", [datei], {}];
+  return ["aplay", ["-q", datei], {}];
+}
+
+/**
+ * Gibt eine Funktion zurück, die eine Datei abspielt, wenn es sie gibt, und wartet, bis sie zu Ende ist.
+ * Rückgabe der Funktion: true, wenn gespielt wurde. Fehlt die Datei oder das Abspielprogramm, bleibt es beim Text.
+ */
+export function abspieler({ gibt = existsSync, starte = spawnSync, plattform = process.platform } = {}) {
+  let kaputt = false;
+  return (datei) => {
+    if (kaputt || !gibt(datei)) return false;
+    const [programm, args, umgebung] = spielBefehl(datei, plattform);
+    const lauf = starte(programm, args, { stdio: "ignore", env: { ...process.env, ...umgebung } });
+    if (lauf.error) { kaputt = true; return false; } // Abspielprogramm fehlt: nicht bei jedem Absatz neu versuchen
+    return lauf.status === 0;
+  };
+}
+
+/**
+ * Spricht ein Stück mit der Stimme seiner Figur. "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu
+ * (geschrieben von vertonen.mjs); eine Figur ohne Eintrag spricht mit der Stimme des Erzählers.
+ */
+export function sprecher(kennungen, { ordner = TON_ORDNER, spiele = abspieler() } = {}) {
+  return (stimme, text) => {
+    const kennung = kennungen[stimme] ?? kennungen[ERZAEHLER];
+    return kennung ? spiele(join(ordner, tonName(text, kennung))) : false;
+  };
+}
+
+/** Spielt das Geräusch zu einem Klang, wenn es seine Datei gibt (klang/<name>.wav). */
+export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler() } = {}) {
+  return (klang) => (/^[a-z0-9_]+$/.test(klang ?? "") ? spiele(join(ordner, `${klang}.wav`)) : false);
+}
+
+/** Kennung der Stimme für die Dateinamen: Stimme, Tempo und Pause; für eine verstellte Stimme dazu Höhe und Tempo der Figur. */
+export const stimmeKennung = ({ voice, tempo, pauseMs }, figur = {}) => {
+  const { hoehe = 1, tempo: eigenes = 1 } = figur;
+  return `${voice}-${tempo}-${pauseMs}${hoehe === 1 && eigenes === 1 ? "" : `-h${hoehe}-t${eigenes}`}`;
+};
+
+export const HOEHE = [0.8, 1.25];
+export const TEMPO = [0.8, 1.2];
+const zahlIn = (x, [von, bis]) => typeof x === "number" && x >= von && x <= bis;
+/** Fehler in stimmen.json (leer = in Ordnung): jede Figur mit hoehe und tempo in engen Grenzen, damit es nach derselben Stimme klingt. */
+export function pruefeStimmen(stimmen, figuren) {
+  const fehler = [];
+  for (const f of figuren) {
+    const s = stimmen[f];
+    if (!s || !zahlIn(s.hoehe, HOEHE) || !zahlIn(s.tempo, TEMPO)) fehler.push(`stimmen.json: „${f}“ braucht hoehe (${HOEHE.join(" bis ")}) und tempo (${TEMPO.join(" bis ")})`);
+  }
+  for (const f of Object.keys(stimmen)) if (!figuren.includes(f)) fehler.push(`stimmen.json: „${f}“ ist keine Figur der Staffel`);
+  return fehler;
+}
+
+/**
+ * Wie eine Figur aus der einen Stimme entsteht. Pocket TTS kennt keine Tonhöhe. Darum wird langsamer oder
+ * schneller erzeugt (das Tempo ändert die Höhe nicht) und in einer anderen Abtastrate; danach bekommt die Datei
+ * die Rate 24 000 Hz eingetragen. Abgespielt klingt sie dann höher oder tiefer, im gewünschten Tempo.
+ * Rückgabe: { tempo, rate } für die Sprachausgabe.
+ */
+export function verstellung({ tempo }, { hoehe = 1, tempo: eigenes = 1 } = {}) {
+  return { tempo: Math.min(1.6, Math.max(0.55, (tempo * eigenes) / hoehe)), rate: Math.round(ZIEL_RATE / hoehe) };
+}
+export const ZIEL_RATE = 24000;
+/** Trägt in den Kopf einer WAV-Datei (44 Byte, Mono, 16 Bit) die Zielrate ein. Die Töne selbst bleiben. */
+export function alsZielRate(wav) {
+  if (wav.length < 44 || wav.toString("latin1", 0, 4) !== "RIFF" || wav.toString("latin1", 36, 40) !== "data") throw new Error("WAV-Kopf hat nicht die erwartete Form");
+  const aus = Buffer.from(wav);
+  aus.writeUInt32LE(ZIEL_RATE, 24);
+  aus.writeUInt32LE(ZIEL_RATE * 2, 28);
+  return aus;
+}
