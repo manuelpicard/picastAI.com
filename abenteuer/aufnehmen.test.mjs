@@ -3,10 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { request } from "node:http";
 import { join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName } from "./aufnehmen.mjs";
+import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
 const staffel = ladeStaffel();
@@ -59,6 +60,49 @@ test("Aufnahme-Server: Seite, Liste, Speichern nur als WAV f체rs Ger채t, nie au�
   } finally {
     server.close();
   }
+});
+
+/** Eine Anfrage mit frei gew채hlten Kopfzeilen (fetch setzt Host und Origin selbst). R체ckgabe: der Status. */
+const anfrage = (port, pfad, { method = "GET", headers = {}, body } = {}) => new Promise((fertig, fehler) => {
+  const r = request({ host: "127.0.0.1", port, path: pfad, method, headers }, (res) => { res.resume(); res.on("end", () => fertig(res.statusCode)); });
+  r.on("error", fehler);
+  r.end(body);
+});
+
+test("Aufnahme-Server weist fremde Webseiten ab: Ein fremder Origin schreibt nichts, ein fremder Host liest nichts", async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-fremd-"));
+  const liste = aufnahmeListe(staffel, folgen, { tag: 1 }).slice(0, 3);
+  const server = aufnahmeServer({ liste, ordner, seite: "<p>Seite</p>" });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const port = server.address().port;
+  const datei = eigeneDatei(liste[1].text, ordner);
+  try {
+    // Eine fremde Seite im selben Browser: Ihr POST kommt ohne Vorabfrage an, tr채gt aber ihren Origin.
+    for (const origin of ["https://boese.example", "http://boese.example", "null", `http://localhost:${port + 1}`, `https://127.0.0.1:${port}`]) {
+      assert.equal(await anfrage(port, "/ton/1", { method: "POST", headers: { origin, "content-type": "text/plain" }, body: wav() }), 403, origin);
+      assert.ok(!existsSync(datei), `${origin} hat geschrieben`);
+    }
+    assert.equal(await anfrage(port, "/liste", { headers: { origin: "https://boese.example" } }), 403);
+    // Ein fremder Name, der auf 127.0.0.1 zeigt (DNS-Rebinding): Der Host stimmt nicht.
+    for (const host of [`boese.example:${port}`, "boese.example", `127.0.0.1.boese.example:${port}`]) {
+      for (const pfad of ["/", "/liste", "/ton/1"]) assert.equal(await anfrage(port, pfad, { headers: { host } }), 403, `${host} ${pfad}`);
+      assert.equal(await anfrage(port, "/ton/1", { method: "POST", headers: { host }, body: wav() }), 403, host);
+    }
+    assert.ok(!existsSync(datei));
+    // Die Seite selbst, unter beiden Namen dieses Rechners, mit und ohne Origin.
+    assert.equal(await anfrage(port, "/", { headers: { host: `localhost:${port}` } }), 200);
+    assert.equal(await anfrage(port, "/liste", { headers: { host: `LOCALHOST:${port}`, origin: `http://localhost:${port}` } }), 200);
+    assert.equal(await anfrage(port, "/ton/1", { method: "POST", headers: { origin: `http://127.0.0.1:${port}` }, body: wav() }), 200);
+    assert.ok(existsSync(datei) && passtZumGeraet(readFileSync(datei)));
+  } finally {
+    server.close();
+  }
+  assert.equal(vonHier({ host: "127.0.0.1:8765" }), true);
+  assert.equal(vonHier({ host: "127.0.0.1" , origin: "http://127.0.0.1" }), true);
+  assert.equal(vonHier({ host: "127.0.0.1:8765", origin: "http://127.0.0.1:8766" }), false);
+  assert.equal(vonHier({ host: "[::1]:8765" }), false);
+  assert.equal(vonHier({}), false);
+  assert.equal(vonHier({ host: "" }), false);
 });
 
 test("Angleichen: kurzer lauter Ruf und langer leiser Satz haben danach denselben Sprachpegel", () => {
