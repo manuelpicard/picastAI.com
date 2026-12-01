@@ -38,7 +38,7 @@ export function tonName(text, stimme) {
 /**
  * Alles, was in diesen Folgen je gesprochen wird, jedes Stück einmal: [{ stimme, text }].
  * Absätze sind in Teile zerlegt: Was eine Figur wörtlich sagt, gehört ihrer Stimme, alles andere dem Erzähler.
- * Fragen, Ansagen der Tasten, die festen Sätze und die Dinge aus staffel.dabei spricht der Erzähler.
+ * Fragen, Nachfragen, Ansagen der Tasten, die festen Sätze und die Dinge aus staffel.dabei spricht der Erzähler.
  */
 export function alleTeile(folgen, staffel = {}) {
   const gesehen = new Map();
@@ -49,6 +49,7 @@ export function alleTeile(folgen, staffel = {}) {
       if (k.wahl) {
         nimm(ERZAEHLER, k.frage);
         for (const w of Object.values(k.wahl)) nimm(ERZAEHLER, w.sagt);
+        if (k.nachfrage !== undefined) nimm(ERZAEHLER, k.nachfrage);
       }
       if (k.takt) {
         nimm(ERZAEHLER, k.takt.frage);

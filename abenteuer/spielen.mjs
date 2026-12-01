@@ -6,8 +6,9 @@
 // Fehlt eine Datei, bleibt es bei diesem Absatz beim Text.
 // Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
 // der zweite Druck auf dieselbe Taste entscheidet. Leere Eingabe = niemand drückt:
-// Der Erzähler fragt einmal nach, dann wartet Kunibert ab (Abwarten ist die vierte Wahl). Mit --gute-nacht entscheidet
-// er an jeder Wahl sofort selbst (ohne_wahl, der ruhigste Weg).
+// Der Erzähler fragt einmal nach (mit der "nachfrage" der Wahl, sonst mit der Frage), dann wartet Kunibert ab
+// (Abwarten ist die vierte Wahl). Mit --gute-nacht entscheidet er an jeder Wahl sofort selbst (ohne_wahl, der ruhigste
+// Weg), ohne Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich danach.
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
 import { createInterface } from "node:readline";
@@ -16,7 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTon, ERZAEHLER, beginne, schritt, druecke, nochmal, dabei, mitTon as absatzMitTon, TAKT, wissen, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -60,11 +61,11 @@ const frage = async () => {
   return value.trim();
 };
 
-const lauf = beginne(folge, wissenVor(stand, folge.id));
+const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
 for (;;) {
   const k = folge.knoten[lauf.name];
-  for (const a of absaetzeMitTon(k, wissen(lauf))) erzaehle(a, staffel.klaenge ?? {});
+  for (const a of absaetzeMitTonImLauf(lauf)) erzaehle(a, staffel.klaenge ?? {});
   if (k.ende) break;
   if (k.takt) {
     // Im Takt drücken: Am Gerät zählt, wann gedrückt wird. Hier: nach jedem Teil Enter = weiterhören, t = jetzt drücken.
@@ -104,7 +105,8 @@ for (;;) {
       continue;
     }
     if (eingabe === "") {
-      if (still === 0) { still = 1; sag(k.frage, `${k.frage} (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)`); continue; }
+      // Beim ersten Mal fragt der Erzähler nach: mit der Nachfrage dieser Wahl, sonst mit der Frage.
+      if (still === 0) { still = 1; sag(nachfrage(k), `${nachfrage(k)} (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)`); continue; }
       // Abwarten: Der Knoten des Abwartens erzählt es. Im Gute-Nacht-Modus entscheidet Kunibert selbst.
       if (ohneDruck(k, { guteNacht }) !== WARTEN) sag(KUNIBERT_ENTSCHEIDET);
       else console.log("  (Niemand drückt: Kunibert wartet ab.)");

@@ -4,7 +4,9 @@
 //   cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I main -o /tmp/kb_bed
 //     test/test_bedienung.c main/kb_bedienung.c main/kb_seesaw.c main/kb_karte.c main/kb_abenteuer.c
 //   /tmp/kb_bed /tmp/kb_karte3 /tmp/kb_takt
-// Der Test schreibt kurze Tondateien in beide Karten-Ordner (je Stück 0,2 s mit einer Kennung darin). Ein Gerät-Ersatz
+// takt-karte.mjs legt neben die Takt-Karte eine zweite: /tmp/kb_takt/format5 (Nachfrage je Wahl und Gute Nacht als
+// Bedingung, Karte Format 5). Der Test findet sie selbst.
+// Der Test schreibt kurze Tondateien in die Karten-Ordner (je Stück 0,2 s mit einer Kennung darin). Ein Gerät-Ersatz
 // mit simulierter Uhr spielt sie ab, und ein „Spieler“ drückt Tasten, wenn das Licht es zeigt. Was dabei herauskommt,
 // muss genau dem entsprechen, was die Logik (kb_abenteuer.c) mit denselben Eingaben tut, wie abenteuer_spur.c sie gibt.
 #define _POSIX_C_SOURCE 200809L
@@ -593,11 +595,11 @@ static int ref_spur[4096];
 static unsigned ref_n;
 
 /** Eingaben wie bei abenteuer_spur.c; takt_ziel: beim wievielten Stück eines Takts gedrückt wird (sonst nie). */
-static void referenz(const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher, const char *eingaben,
-                     int takt_ziel, kb_abt_lauf_t *l)
+static void referenz_modus(const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher, const char *eingaben,
+                           int takt_ziel, kb_abt_lauf_t *l, bool gute_nacht)
 {
     ref_n = 0;
-    kb_abt_beginne(l, k, folge, vorher, 1, false);
+    kb_abt_beginne(l, k, folge, vorher, 1, gute_nacht);
     unsigned takt_i = 0;
     for (unsigned schritt = 0; schritt < 5000; schritt++) {
         kb_abt_schritt_t s = kb_abt_naechstes(l);
@@ -623,6 +625,12 @@ static void referenz(const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wisse
             return;
         }
     }
+}
+
+static void referenz(const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher, const char *eingaben,
+                     int takt_ziel, kb_abt_lauf_t *l)
+{
+    referenz_modus(k, folge, vorher, eingaben, takt_ziel, l, false);
 }
 
 static bool gleicher_weg(const kb_abt_lauf_t *a, const kb_abt_lauf_t *b)
@@ -652,13 +660,19 @@ static unsigned unterbrochene(void)
 static kb_bed_t bed;
 static kb_abt_lauf_t lauf, ref;
 
-static void spiele(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
-                   kb_bed_laut_t laut, bool mit_tasten, kb_karte_tag_t *tag)
+static void spiele_modus(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
+                         kb_bed_laut_t laut, bool mit_tasten, kb_karte_tag_t *tag, bool gute_nacht)
 {
     kb_bed_init(&bed, &GERAET, laut, 3000, 1000, mit_tasten);
     kb_bed_nachfrage_ms(&bed, 2000);
-    kb_abt_beginne(&lauf, k, folge, vorher, 1, false);
+    kb_abt_beginne(&lauf, k, folge, vorher, 1, gute_nacht);
     kb_bed_spiele_tag(&bed, wurzel, &lauf, tag);
+}
+
+static void spiele(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
+                   kb_bed_laut_t laut, bool mit_tasten, kb_karte_tag_t *tag)
+{
+    spiele_modus(wurzel, k, folge, vorher, laut, mit_tasten, tag, false);
 }
 
 static const kb_bed_laut_t LAUT_VOLL = { 10, 1, 10 };
@@ -867,6 +881,141 @@ static void teste_takt(const char *wurzel)
     free(daten);
 }
 
+/** Wie oft die Kennung in der Spur des Geräts steht. */
+static unsigned in_spur(int kennung)
+{
+    unsigned n = 0;
+    for (unsigned i = 0; i < fx.n_spur; i++) {
+        n += fx.spur[i] == kennung;
+    }
+    return n;
+}
+
+/**
+ * Karte Format 5 am Gerät-Ersatz: Nach der Wartezeit kommt die Nachfrage der Wahl (nicht noch einmal die Frage), und
+ * im Gute-Nacht-Modus richten sich die Absätze nach dem Modus. Die Karte liegt in <Takt-Ordner>/format5.
+ */
+static void teste_format5(const char *takt_wurzel)
+{
+    static char wurzel[600];
+    snprintf(wurzel, sizeof(wurzel), "%s/format5", takt_wurzel);
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    if (kb_abt_oeffne(&k, daten, len) != KB_ABT_OK) {
+        fprintf(stderr, "%s: STAFFEL.KB lässt sich nicht öffnen (erst node test/takt-karte.mjs)\n", wurzel);
+        fehler++;
+        return;
+    }
+    schreibe_toene(wurzel, &k);
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+
+    // Was die Logik an den beiden Wahlen sagt: die Frage, und nach dem ersten „niemand drückt“ die Nachfrage.
+    // Die erste Wahl hat eine eigene Nachfrage, die zweite nicht (dort kommt die Frage noch einmal).
+    int frage[2] = { 0, 0 }, nach[2] = { 0, 0 }, letztes = 0;
+    unsigned wahlen = 0;
+    kb_abt_beginne(&ref, &k, 0, &nichts, 1, false);
+    for (unsigned schritt = 0; schritt < 500; schritt++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&ref);
+        if (s.art == KB_ABT_ENDE) {
+            break;
+        }
+        if (s.art == KB_ABT_TON) {
+            letztes = (int)s.nummer + 1;
+        } else if (s.art == KB_ABT_WARTE) {
+            bool erstes_mal = ref.still == 0;
+            if (erstes_mal && wahlen < 2) {
+                frage[wahlen] = letztes;
+            }
+            kb_abt_niemand(&ref);
+            if (erstes_mal && wahlen < 2) {
+                nach[wahlen] = (int)kb_abt_naechstes(&ref).nummer + 1;
+                letztes = nach[wahlen];
+            } else {
+                wahlen++;
+            }
+        }
+    }
+    PRUEFE(wahlen == 2 && frage[0] != 0 && frage[1] != 0);
+    PRUEFE(nach[0] != frage[0]); // eigene Nachfrage
+    PRUEFE(nach[1] == frage[1]); // keine eigene: die Frage noch einmal
+
+    // 1. Niemand drückt: Nach 3 s kommt die Nachfrage, nach weiteren 2 s wartet Kunibert ab.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    PRUEFE(ref.n_entscheidungen == 2 && ref.weg[0] == KB_ABT_WEG_WARTEN && ref.weg[1] == KB_ABT_WEG_WARTEN);
+    PRUEFE(in_spur(nach[0]) == 1 && in_spur(frage[0]) == 1); // am Tor: die Frage einmal, die Nachfrage einmal
+    PRUEFE(in_spur(frage[1]) == 2);                          // am Brunnen: die Frage zweimal
+    PRUEFE(fx.luecken_n == 4 && fx.luecken_kurz == 2);       // je Wahl zweimal gewartet, nach der Nachfrage kürzer
+    PRUEFE(in_spur(-1) == 0);                                // der Klang gehört zu einem Absatz nur bei Gute Nacht
+    static int tags[4096];
+    unsigned tags_n = fx.n_spur;
+    memcpy(tags, fx.spur, tags_n * sizeof(tags[0]));
+
+    // 2. Ein Spieler drückt, auch erst nach der Nachfrage, auch die Erzähltaste: Gerät und Logik gehen denselben Weg.
+    unsigned mit_nachfrage = 0;
+    for (const char *const *e = (const char *const[]){ "011", "0220", "04", "05", "40", "1010", "033011", "22", "0455", NULL }; *e != NULL; e++) {
+        fx_neu(SPIELER_WARTE, *e);
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, 0, &nichts, *e, -1, &ref);
+        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref) || !kb_karte_tag_zaehlt(&tag, &lauf)) {
+            fprintf(stderr, "Format 5 mit Eingaben „%s“: Gerät und Logik gehen verschiedene Wege (%u gegen %u Stücke)\n",
+                    *e, fx.n_spur, ref_n);
+            fehler++;
+        }
+        PRUEFE(in_spur(nach[0]) <= 1); // die Nachfrage kommt höchstens einmal, auch nach „Noch einmal“
+        mit_nachfrage += in_spur(nach[0]);
+    }
+    PRUEFE(mit_nachfrage == 8); // überall außer bei "22": Dort entscheidet am Tor gleich jemand
+
+    // 3. Gute Nacht mit Tasten-Platine: Das Gerät wartet nie, es gibt keine Nachfrage, Kunibert entscheidet selbst,
+    //    und die Absätze sind die für die Nacht (mit ihrem Klang).
+    fx_neu(SPIELER_KEINER, "");
+    spiele_modus(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag, true);
+    referenz_modus(&k, 0, &nichts, "", -1, &ref, true);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    PRUEFE(fx.luecken_n == 0);
+    PRUEFE(in_spur(nach[0]) == 0 && in_spur(frage[0]) == 1 && in_spur(frage[1]) == 1);
+    PRUEFE(lauf.n_entscheidungen == 2 && lauf.weg[0] == KB_ABT_SCHILD && lauf.weg[1] == KB_ABT_LATERNE);
+    PRUEFE(in_spur(-1) == 1);
+    unsigned nur_nachts = 0, nur_tags = 0;
+    for (unsigned i = 0; i < fx.n_spur; i++) {
+        bool auch_tags = false;
+        for (unsigned j = 0; j < tags_n; j++) {
+            auch_tags = auch_tags || tags[j] == fx.spur[i];
+        }
+        nur_nachts += !auch_tags;
+    }
+    for (unsigned j = 0; j < tags_n; j++) {
+        nur_tags += in_spur(tags[j]) == 0;
+    }
+    // Nur nachts: Klang, „niemand muss drücken“, der feste Satz (zweimal), der Mond, das dunkle Dorf, und der Weg über
+    // das Ducken (zwei Stücke, einmal Kunibert) mit dem Staub am Abend. Nur tags: der Hinweis aufs Abwarten, die
+    // Nachfrage, die Sonne, das Tor knarrt und die beiden Absätze des Abwartens.
+    PRUEFE(nur_nachts >= 6 && nur_tags >= 5);
+
+    // 4. Gute Nacht, und jemand drückt trotzdem immer wieder das Schwert: Es bewirkt nichts und bricht nichts ab.
+    static int nachts[4096];
+    unsigned nachts_n = fx.n_spur;
+    memcpy(nachts, fx.spur, nachts_n * sizeof(nachts[0]));
+    fx_neu(SPIELER_SKRIPT, "");
+    for (unsigned i = 0; i < 16; i++) {
+        fx.skript[i].von = 5100u + 300u * i;
+        fx.skript[i].bis = fx.skript[i].von + 120u;
+        fx.skript[i].maske = 1u << KB_BED_SCHWERT;
+    }
+    fx.skript_n = 16;
+    spiele_modus(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag, true);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    PRUEFE(fx.n_spur == nachts_n && memcmp(fx.spur, nachts, nachts_n * sizeof(nachts[0])) == 0);
+    free(daten);
+}
+
 static void teste_start(void)
 {
     // Ohne Druck: Die Zeit läuft ab, die Erzähltaste atmet.
@@ -929,6 +1078,7 @@ int main(int argc, char **argv)
     teste_start();
     teste_tage(argv[1]);
     teste_takt(argv[2]);
+    teste_format5(argv[2]);
     if (fehler != 0) {
         fprintf(stderr, "%d Prüfungen gescheitert\n", fehler);
         return 1;

@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      4
+#define KB_ABT_FORMAT      5
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -18,8 +18,11 @@
 #define KB_ABT_TASTEN      3
 /**
  * Abwarten (seit Format 4): Drückt niemand, auch nicht nach der Nachfrage, geht die Geschichte den Weg "warten"
- * (wie eine vierte Taste ohne Ansage). Im Lauf steht dafür KB_ABT_WEG_WARTEN in "weg". Nur im Gute-Nacht-Modus
+ * (wie eine vierte Taste). Im Lauf steht dafür KB_ABT_WEG_WARTEN in "weg". Nur im Gute-Nacht-Modus
  * oder an einer Wahl ohne diesen Weg entscheidet Kunibert selbst (die Taste für "niemand drückt").
+ * Seit Format 5 kann jede Wahl eine eigene Nachfrage haben (auf der Karte die „Ansage“ dieser vierten Taste); ohne sie
+ * kommt die Frage noch einmal. Und ein Absatz kann am Gute-Nacht-Modus hängen (Bedingung mit dem Code 6): So sagt
+ * eine Folge etwas nur bei Gute Nacht oder nur ohne. Weichen und „Was Kunibert dabeihat“ fragen nie nach dem Modus.
  */
 #define KB_ABT_WARTEN      3
 #define KB_ABT_WEG_WARTEN  6
@@ -112,7 +115,7 @@ typedef struct {
     int8_t vorgemerkt;
     uint8_t still;      /**< wie oft an dieser Wahl schon niemand gedrückt hat */
     uint8_t spieler;    /**< 1 bis 3; ab 2 sagt der Erzähler, wer entscheidet */
-    bool gute_nacht;    /**< niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst */
+    bool gute_nacht;    /**< niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst; Absätze können danach fragen */
     bool fehler;        /**< die Karte hat einen Kreis (sollte nach kb_abt_oeffne und pruefen.mjs nie vorkommen) */
     bool an_wahl;       /**< dieser Knoten ist eine Wahl, und ihre Frage hat begonnen: Tasten und Erzähltaste gelten */
     uint8_t phase;
@@ -145,13 +148,14 @@ kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
 
 /**
  * Die Wartezeit ist um, niemand hat gedrückt: einmal nachfragen, beim zweiten Mal wartet Kunibert ab (Weg "warten").
- * Hat die Wahl keinen solchen Weg, entscheidet er selbst (wie im Gute-Nacht-Modus).
+ * Nachgefragt wird mit der Nachfrage dieser Wahl; hat sie keine, kommt die Frage noch einmal.
+ * Hat die Wahl keinen Weg "warten", entscheidet er selbst (wie im Gute-Nacht-Modus).
  */
 void kb_abt_niemand(kb_abt_lauf_t *l);
 
 /**
  * „Noch einmal“ (kurzer Druck auf die Erzähltaste): Steht eine Wahl an, kommt der letzte Absatz dieses Knotens noch
- * einmal (mit seinem Klang), danach wieder die Frage. Der erste Druck auf eine Wahltaste sagt danach wieder nur an.
+ * einmal (mit seinem Klang), danach wieder die Frage (nie die Nachfrage). Der erste Druck auf eine Wahltaste sagt danach wieder nur an.
  * Gilt wie kb_abt_taste auch, während Frage oder Ansage noch laufen. false: Es steht keine Wahl an.
  */
 bool kb_abt_nochmal(kb_abt_lauf_t *l);

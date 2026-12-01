@@ -17,6 +17,7 @@
 #include <unistd.h>
 
 #include "kb_karte.h"
+#include "karte_format5.h"
 
 static int fehler;
 #define PRUEFE(bedingung)                                                  \
@@ -891,6 +892,38 @@ int main(int argc, char **argv)
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag); // Tonstück 0 gibt es im Ordner
     PRUEFE(tag.abgebrochen && !tag.zu_ende && tag.gespielt == KB_KARTE_TAG_SCHRITTE_MAX && !kb_karte_tag_zaehlt(&tag, &lauf));
     free(kreis_daten);
+
+    // Karte Format 5 (von Hand gebaut, karte_format5.h): Ein Tag ohne Tasten spielt die Nachfrage als eigenes Stück,
+    // im Gute-Nacht-Modus kommt sie nie, und dort gelten die Absätze für die Nacht mit ihrem Klang. Die Tondateien
+    // dazu liegen schon im Ordner (je Tonstück 5 Werte, je Klang 3): Die Zahl der Werte zeigt, was kam.
+    static f5_karte_t f5;
+    static kb_abt_karte_t karte5;
+    f5_baue(&f5);
+    PRUEFE(kb_abt_oeffne(&karte5, f5.d, f5.len) == KB_ABT_OK);
+    PRUEFE(karte.n_stuecke >= F5_STUECKE && karte.n_klaenge >= 1);
+    // Ohne Gute Nacht: Anfang, „nicht bei Gute Nacht“, Frage, Nachfrage, gewartet, spät, Abend. Kein Klang.
+    z = sammler(0, 10);
+    z.vergleiche = false;
+    PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, false));
+    kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+    PRUEFE(tag.zu_ende && tag.gespielt == 7 && tag.fehlten == 0 && z.n == 7 * 5);
+    PRUEFE(lauf.n_entscheidungen == 1 && lauf.weg[0] == KB_ABT_WEG_WARTEN);
+    // Gute Nacht: Anfang, Klang, „nur bei Gute Nacht“, Frage, fester Satz, spät, „nur bei Gute Nacht“, Abend.
+    z = sammler(0, 10);
+    z.vergleiche = false;
+    PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, true));
+    kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+    PRUEFE(tag.zu_ende && tag.gespielt == 8 && tag.fehlten == 0 && z.n == 7 * 5 + 3);
+    PRUEFE(lauf.n_entscheidungen == 1 && lauf.weg[0] == KB_ABT_SCHILD);
+    // Fehlt genau die Tondatei der Nachfrage, fehlt ohne Gute Nacht genau ein Stück, bei Gute Nacht keins.
+    remove(ton_name(false, F5_NACHFRAGE));
+    PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, false));
+    kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+    PRUEFE(tag.zu_ende && tag.gespielt == 6 && tag.fehlten == 1);
+    PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, true));
+    kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+    PRUEFE(tag.zu_ende && tag.gespielt == 8 && tag.fehlten == 0);
+    wav_datei(ton_name(false, F5_NACHFRAGE), 10, 5, F5_NACHFRAGE, KB_ABT_TON_RATE, 1, false);
 
     // Wie viele Schritte brauchen die echten Folgen höchstens? Kein Weg darf die Hälfte der Grenze brauchen.
     miss_schritte(&karte);

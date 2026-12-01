@@ -468,7 +468,10 @@ function zeigeWeg(e) {
   box.classList.remove("wechsel"); if (neu) { void box.offsetWidth; box.classList.add("wechsel"); }
   const kopf = [teil("span", "marke " + (k.alle ? "haupt" : "zweig"), k.alle ? "Hauptweg · alle hören das" : "Zweig · nur auf diesem Weg")];
   kopf.push(teil("span", "", "Abschnitt „" + k.name + "“" + (k.art === "ende" ? " · letzter Abschnitt des Tages" : ART[k.art] ? " · endet mit " + ART[k.art] : "")));
-  if (e.wenn) kopf.push(teil("span", "marke bedingt", "nur wenn Kunibert " + e.wenn + " weiß"));
+  // Gute Nacht ist kein Wissen: Der Modus bekommt eine eigene Marke („nur bei Gute Nacht“, „nicht bei Gute Nacht“).
+  if (e.nacht) kopf.push(teil("span", "marke bedingt", e.nacht));
+  if (e.wenn) kopf.push(teil("span", "marke bedingt", e.nacht && e.nacht.startsWith("je nach") ? "Bedingung: " + e.wenn : "nur wenn Kunibert " + e.wenn + " weiß"));
+  if (e.art === "Nachfrage, wenn niemand drückt") kopf.push(teil("span", "marke bedingt", "nur wenn niemand drückt"));
   if (neu) kopf.push(teil("span", "marke neu", "neuer Abschnitt"));
   el("weg-kopf").replaceChildren(...kopf);
   // Pfad: wie man hierher kommt
@@ -488,6 +491,10 @@ function zeigeWeg(e) {
   if (k.alle && k.eingaenge.length > 1) zusatz.push(teil("p", "weg-zusatz", "Hier kommen " + k.eingaenge.length + " Wege wieder zusammen. Der Satz muss nach jedem davon passen."));
   else if (!k.alle && andere.length) zusatz.push(teil("p", "weg-zusatz", "Auch erreichbar über: " + andere.map((g) => w.knoten[g.von].name + ": " + schrittText(g)).join(" · ")));
   if (e.woerter && e.woerter.length) zusatz.push(teil("p", "weg-zusatz achtung", "Diesen Absatz hört nur, wer vorher erlebt hat: " + e.woerter.map(herkunftText).join(", ")));
+  if (e.nacht === "nur bei Gute Nacht") zusatz.push(teil("p", "weg-zusatz achtung", "Diesen Absatz hört man nur im Gute-Nacht-Modus: Dort drückt niemand, Kunibert entscheidet an jeder Wahl selbst."));
+  else if (e.nacht === "nicht bei Gute Nacht") zusatz.push(teil("p", "weg-zusatz achtung", "Diesen Absatz hört man nur ohne Gute Nacht. Im Gute-Nacht-Modus fällt er weg."));
+  else if (e.nacht) zusatz.push(teil("p", "weg-zusatz achtung", "Ob man diesen Absatz hört, hängt auch am Gute-Nacht-Modus."));
+  if (e.art === "Nachfrage, wenn niemand drückt") zusatz.push(teil("p", "weg-zusatz", "Nachfrage, wenn niemand drückt: Der Erzähler sagt sie einmal, nachdem die Wartezeit um ist. Nicht bei Gute Nacht. „Noch einmal“ wiederholt die Frage, nicht die Nachfrage."));
   if (e.art === "Ansage einer Taste" && e.ziel && w.knoten[e.ziel]) zusatz.push(teil("p", "weg-zusatz", "Diese Ansage führt in den Abschnitt „" + w.knoten[e.ziel].name + "“."));
   if (e.orte && e.orte.length > 1) zusatz.push(teil("p", "weg-zusatz", "Derselbe Wortlaut kommt an " + e.orte.length + " Stellen vor (" + e.orte.map((o) => w.knoten[o] ? w.knoten[o].name : o).join(", ") + "). Eine Aufnahme gilt für alle."));
   el("weg-zusatz").replaceChildren(...zusatz);
