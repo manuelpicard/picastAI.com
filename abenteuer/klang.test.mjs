@@ -1,0 +1,345 @@
+// Tests für das Schneiden geladener Klänge (abenteuer/klang.mjs): jede übliche WAV-Datei wird zur Datei fürs Gerät,
+// Geräusche schwellen an (mindestens 0,3 s, außer hammer und steinchen), die Spitze bleibt unter der lautesten Stimme.
+// Alle Töne hier sind gerechnet; im Repo liegt keine Tondatei.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  KlangFehler, EIN_MIN, OHNE_ANSCHWELLEN, KLANG_NAMEN, SELBST_ERZEUGT, LAENGE_GELADEN, QUELLE_MAX_SEKUNDEN,
+  klangRegeln, leseWavKopf, leseMono, aufRate, klangSchneiden, lautesteStimme, spitzenGrenze, schneideDatei, pruefeKlang, klangListe, leseAngaben,
+} from "./klang.mjs";
+import { KLANG_PEGEL, KLANG_MAX_SPITZE, ZIEL_SPRACHE_DB, MAX_SPITZE, klangAufbereiten, sprachPegel } from "./aufnehmen.mjs";
+import { passtZumGeraet } from "./karte.mjs";
+import { ladeStaffel } from "./folge.mjs";
+import { ZIEL_RATE } from "./ton.mjs";
+import { wavKopf } from "./wind.mjs";
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+
+/** Ein gleichmäßiger Ton als Zahlenreihe (−1 bis 1). */
+const ton = (sek, hz, laut = 0.4, rate = ZIEL_RATE) => Float64Array.from({ length: Math.round(sek * rate) }, (_, i) => laut * Math.sin((2 * Math.PI * hz * i) / rate));
+const stille = (sek, rate = ZIEL_RATE) => new Float64Array(Math.round(sek * rate));
+const reihe = (...teile) => { const aus = new Float64Array(teile.reduce((s, t) => s + t.length, 0)); let o = 0; for (const t of teile) { aus.set(t, o); o += t.length; } return aus; };
+
+/**
+ * Eine WAV-Datei, wie sie aus dem Netz kommt: beliebige Rate, 8 bis 32 Bit oder Gleitkomma, ein oder mehrere Kanäle
+ * (alle mit demselben Ton), wahlweise mit erweitertem Kopf und einem Abschnitt ungerader Länge vor den Tönen.
+ */
+function wavDatei(werte, { rate = 44100, kanaele = 2, bits = 16, gleitkomma = false, erweitert = false, davor = false, art } = {}) {
+  const bytes = bits / 8, block = kanaele * bytes, daten = Buffer.alloc(werte.length * block);
+  for (let i = 0; i < werte.length; i++) for (let c = 0; c < kanaele; c++) {
+    const o = i * block + c * bytes, v = Math.max(-1, Math.min(1, werte[i]));
+    if (gleitkomma) { if (bits === 32) daten.writeFloatLE(v, o); else daten.writeDoubleLE(v, o); }
+    else if (bits === 8) daten[o] = Math.round(v * 127) + 128;
+    else if (bits === 16) daten.writeInt16LE(Math.round(v * 32767), o);
+    else if (bits === 24) daten.writeIntLE(Math.round(v * 8388607), o, 3);
+    else daten.writeInt32LE(Math.round(v * 2147483647), o);
+  }
+  const zahlArt = art ?? (gleitkomma ? 3 : 1), fmt = Buffer.alloc(erweitert ? 40 : 16);
+  fmt.writeUInt16LE(erweitert ? 0xfffe : zahlArt, 0); fmt.writeUInt16LE(kanaele, 2); fmt.writeUInt32LE(rate, 4);
+  fmt.writeUInt32LE(rate * block, 8); fmt.writeUInt16LE(block, 12); fmt.writeUInt16LE(bits, 14);
+  if (erweitert) { fmt.writeUInt16LE(22, 16); fmt.writeUInt16LE(bits, 18); fmt.writeUInt32LE(3, 20); fmt.writeUInt16LE(zahlArt, 24); Buffer.from("000000001000800000aa00389b71", "hex").copy(fmt, 26); }
+  const stueck = (id, inhalt) => { const k = Buffer.alloc(8); k.write(id, 0, "latin1"); k.writeUInt32LE(inhalt.length, 4); return Buffer.concat([k, inhalt, Buffer.alloc(inhalt.length & 1)]); };
+  const rumpf = Buffer.concat([Buffer.from("WAVE", "latin1"), stueck("fmt ", fmt), ...(davor ? [stueck("LIST", Buffer.from("INFOISFT\x05\x00\x00\x00Lavf\x00", "latin1"))] : []), stueck("data", daten)]);
+  const kopf = Buffer.alloc(8); kopf.write("RIFF", 0, "latin1"); kopf.writeUInt32LE(rumpf.length, 4);
+  return Buffer.concat([kopf, rumpf]);
+}
+/** Eine Datei im Format des Geräts (mono, 16 Bit, 24 000 Hz), zum Beispiel ein Satz der Stimme. */
+const geraeteWav = (werte) => { const b = Buffer.concat([wavKopf(werte.length), Buffer.alloc(2 * werte.length)]); werte.forEach((v, i) => b.writeInt16LE(Math.round(v * 32767), 44 + 2 * i)); return b; };
+
+const werte = (wav) => Float64Array.from({ length: (wav.length - 44) / 2 }, (_, i) => wav.readInt16LE(44 + 2 * i) / 32768);
+const rms = (x, von, bis) => { let s = 0; for (let i = von; i < bis; i++) s += x[i] * x[i]; return Math.sqrt(s / (bis - von)); };
+/** Tonhöhe eines Stücks über seine Nulldurchgänge. */
+const hertz = (x, vonSek, bisSek) => { const a = Math.round(vonSek * ZIEL_RATE), b = Math.round(bisSek * ZIEL_RATE); let z = 0; for (let i = a + 1; i < b; i++) if ((x[i - 1] < 0) !== (x[i] < 0)) z++; return z / 2 / (bisSek - vonSek); };
+/** Wie laut die Datei in Stücken von 10 ms ist. */
+const stuecke = (wav) => { const x = werte(wav), f = ZIEL_RATE / 100; return Array.from({ length: Math.floor(x.length / f) }, (_, i) => rms(x, i * f, (i + 1) * f)); };
+/** Nach wie vielen Sekunden ein gleichmäßiger Ton zum ersten Mal 90 % seiner vollen Lautstärke hat. */
+const zeitBisVoll = (wav) => { const s = stuecke(wav), voll = Math.max(...s); return s.findIndex((v) => v >= 0.9 * voll) / 100; };
+const fehler = (tu, ...muster) => assert.throws(tu, (e) => { assert.ok(e instanceof KlangFehler, `KlangFehler erwartet, bekam: ${e}`); for (const m of muster) assert.match(e.message, m); return true; });
+
+// ---------- Format ----------
+
+const FORMATE = [
+  ["44,1 kHz, 16 Bit, Stereo", { rate: 44100, bits: 16 }],
+  ["48 kHz, 24 Bit, Stereo", { rate: 48000, bits: 24 }],
+  ["96 kHz, 24 Bit, Stereo", { rate: 96000, bits: 24 }],
+  ["48 kHz, 32 Bit Gleitkomma, Stereo", { rate: 48000, bits: 32, gleitkomma: true }],
+  ["48 kHz, 32 Bit ganze Zahlen, Stereo", { rate: 48000, bits: 32 }],
+  ["64 kHz, 16 Bit, Stereo", { rate: 64000, bits: 16 }],
+  ["22,05 kHz, 8 Bit, Mono", { rate: 22050, bits: 8, kanaele: 1 }],
+  ["24 kHz, 16 Bit, Mono (passt schon)", { rate: 24000, bits: 16, kanaele: 1 }],
+  ["44,1 kHz, 64 Bit Gleitkomma, Mono", { rate: 44100, bits: 64, gleitkomma: true, kanaele: 1 }],
+  ["48 kHz, 24 Bit, erweiterter Kopf, Abschnitt vor den Tönen", { rate: 48000, bits: 24, erweitert: true, davor: true }],
+];
+for (const [titel, format] of FORMATE) {
+  test(`Format: ${titel} wird zur Datei fürs Gerät, Länge und Tonhöhe bleiben`, () => {
+    const e = klangSchneiden(wavDatei(ton(3, 440, 0.4, format.rate), format), { name: "bach", von: 0.5, bis: 2.5 });
+    assert.ok(passtZumGeraet(e.wav), "mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte");
+    assert.equal(e.wav.readUInt32LE(40), e.wav.length - 44);
+    assert.ok(Math.abs(e.sekunden - 2) < 0.002, `Länge ${e.sekunden}`);
+    assert.ok(Math.abs(hertz(werte(e.wav), 0.5, 1.5) - 440) < 3, `Tonhöhe ${hertz(werte(e.wav), 0.5, 1.5)}`);
+    assert.ok(Math.abs(e.pegelDb - KLANG_PEGEL.geraeusch) < 0.7, `Pegel ${e.pegelDb}`);
+  });
+}
+
+test("WAV-Kopf: Kanäle, Rate und Zahl der Töne stimmen; eine abgebrochene Datei zählt, soweit sie reicht", () => {
+  const roh = wavDatei(ton(1, 440, 0.4, 48000), { rate: 48000, bits: 24, erweitert: true, davor: true });
+  const k = leseWavKopf(roh);
+  assert.deepEqual([k.art, k.kanaele, k.rate, k.bits, k.block, k.frames], [1, 2, 48000, 24, 6, 48000]);
+  assert.ok(Math.abs(Math.max(...leseMono(roh, k, 0, 1000)) - 0.4) < 0.01, "Mittel beider Kanäle");
+  const halb = leseWavKopf(roh.subarray(0, roh.length - 24000 * 6));
+  assert.equal(halb.frames, 24000, "Der Kopf nennt mehr Töne, als da sind");
+  assert.equal(leseMono(roh, k, 10, 5).length, 0);
+});
+
+test("Abtastrate: Hohe Töne spiegeln nicht ins Hörbare, tiefe bleiben gleich laut", () => {
+  const mitte = (x) => rms(x, Math.floor(x.length * 0.25), Math.floor(x.length * 0.75));
+  const voll = 0.5 / Math.SQRT2;
+  for (const rate of [44100, 48000, 64000, 96000]) {
+    for (const hz of [13000, 15000]) assert.ok(mitte(aufRate(ton(0.4, hz, 0.5, rate), rate)) < voll * 0.01, `${hz} Hz bei ${rate} Hz muss mindestens 40 dB leiser werden`);
+    for (const hz of [200, 1000, 8000]) assert.ok(Math.abs(mitte(aufRate(ton(0.4, hz, 0.5, rate), rate)) / voll - 1) < 0.02, `${hz} Hz bei ${rate} Hz bleibt gleich laut`);
+    assert.ok(Math.abs(aufRate(ton(0.4, 1000, 0.5, rate), rate).length - 0.4 * ZIEL_RATE) <= 1);
+  }
+  const hoch = aufRate(ton(0.4, 1000, 0.5, 22050), 22050);
+  assert.ok(Math.abs(mitte(hoch) / voll - 1) < 0.02 && Math.abs(hoch.length - 0.4 * ZIEL_RATE) <= 1, "auch von einer kleineren Rate hinauf");
+  const gleich = ton(0.1, 1000);
+  assert.deepEqual(aufRate(gleich, ZIEL_RATE), gleich);
+});
+
+// ---------- Schneiden ----------
+
+test("Ausschnitt: --von und --bis nehmen genau dieses Stück", () => {
+  const roh = wavDatei(reihe(ton(1, 300, 0.4, 44100), ton(1, 1200, 0.4, 44100), ton(1, 300, 0.4, 44100)));
+  const e = klangSchneiden(roh, { name: "knistern", von: 1.1, bis: 1.9, aus: 0.2 });
+  assert.ok(Math.abs(e.sekunden - 0.8) < 0.002);
+  assert.ok(Math.abs(hertz(werte(e.wav), 0.35, 0.55) - 1200) < 10, "das mittlere Stück, nicht der Anfang");
+  assert.ok(e.hinweise.some((h) => /geplant sind 3 bis 5 s/.test(h)), "sagt, wie lang der Klang sein soll");
+});
+
+test("Ohne Ausschnitt fällt die Stille vorn und hinten weg; hinten bleibt der Nachklang", () => {
+  const roh = wavDatei(reihe(stille(1, 44100), ton(3, 500, 0.4, 44100), stille(1, 44100)));
+  const e = klangSchneiden(roh, { name: "knistern" });
+  assert.ok(Math.abs(e.sekunden - 3.2) < 0.01, `Länge ${e.sekunden}`);
+  const schlag = klangSchneiden(roh, { name: "hammer" });
+  assert.ok(Math.abs(schlag.sekunden - 3.205) < 0.01, "vor einem Schlag bleibt so viel stehen, wie die Blende lang ist");
+});
+
+test("Derselbe Aufruf ergibt dieselbe Datei", () => {
+  const roh = wavDatei(ton(3, 700, 0.3, 48000), { rate: 48000, bits: 24 });
+  assert.ok(klangSchneiden(roh, { name: "zischen" }).wav.equals(klangSchneiden(roh, { name: "zischen" }).wav));
+});
+
+// ---------- Anschwellen ----------
+
+const staffel = ladeStaffel();
+const ZUM_LADEN = [...new Set([...Object.keys(staffel.klaenge), ...KLANG_NAMEN])].filter((n) => !SELBST_ERZEUGT[n]);
+
+test("Jeder Klang der Staffel hat Regeln; nur hammer und steinchen dürfen hart beginnen", () => {
+  assert.ok(ZUM_LADEN.length >= 14);
+  for (const name of [...ZUM_LADEN, ...Object.keys(SELBST_ERZEUGT)]) {
+    const r = klangRegeln(name);
+    assert.ok(r.pegelDb < ZIEL_SPRACHE_DB, `${name}: leiser als die Sprache`);
+    assert.ok(r.ein >= r.einMin && r.aus >= r.ausMin && r.stille >= 0.1);
+    if (r.art === "geraeusch") assert.equal(r.einMin, OHNE_ANSCHWELLEN.has(name) ? 0.005 : EIN_MIN, name);
+    else assert.ok(r.ein >= 1.5 && r.aus >= 2 && r.stille >= 0.4 && r.pegelDb <= KLANG_PEGEL.musik, `${name}: Musik nach dem Musik-Plan`);
+  }
+  assert.equal(EIN_MIN, 0.3);
+  assert.deepEqual([...OHNE_ANSCHWELLEN].sort(), ["hammer", "steinchen"]);
+  assert.equal(klangRegeln("abendlied").aus, 4);
+  assert.equal(klangRegeln("abendlied").pegelDb, KLANG_PEGEL.abendlied);
+  for (const name of Object.keys(LAENGE_GELADEN)) assert.ok(KLANG_NAMEN.includes(name) && klangRegeln(name).laenge[0] < klangRegeln(name).laenge[1]);
+});
+
+for (const name of ZUM_LADEN) {
+  test(`Einblenden: „${name}“ ${OHNE_ANSCHWELLEN.has(name) ? "behält seinen Anschlag" : "schwillt an"}, beginnt und endet bei null`, () => {
+    const r = klangRegeln(name);
+    const e = klangSchneiden(geraeteWav(ton(r.art === "musik" ? 12 : 3, 1000)), { name });
+    const s = stuecke(e.wav), n = Math.round(e.sekunden * ZIEL_RATE), voll = Math.max(...s);
+    assert.equal(e.wav.readInt16LE(44), 0, "erster Wert ist null");
+    assert.equal(e.wav.readInt16LE(44 + 2 * (n - 1)), 0, "letzter Wert vor der Stille ist null");
+    assert.equal(e.wav.length, 44 + 2 * (n + Math.round(r.stille * ZIEL_RATE)), "dahinter steht Stille");
+    assert.ok(werte(e.wav).subarray(n).every((v) => v === 0));
+    assert.ok(s[Math.round(e.sekunden * 100) - 1] < 0.2 * voll, "klingt aus");
+    const t = zeitBisVoll(e.wav);
+    if (OHNE_ANSCHWELLEN.has(name)) {
+      assert.ok(t <= 0.01, `Anschlag nach ${t} s`);
+    } else {
+      assert.ok(t >= (r.art === "musik" ? 1.1 : 0.2), `volle Lautstärke schon nach ${t} s`);
+      for (let i = 1; i < 20; i++) assert.ok(s[i] > s[i - 1], `wird in den ersten 0,2 s stetig lauter (Stück ${i})`);
+      assert.ok(s[0] < 0.02 * voll, "die ersten 10 ms sind fast still");
+    }
+  });
+}
+
+test("Einblenden: Wer bei einem Geräusch weniger als 0,3 s verlangt, bekommt 0,3 s und einen Hinweis", () => {
+  const roh = geraeteWav(ton(3, 1000));
+  for (const name of ZUM_LADEN.filter((n) => klangRegeln(n).art === "geraeusch" && !OHNE_ANSCHWELLEN.has(n))) {
+    const e = klangSchneiden(roh, { name, ein: 0.01, aus: 0.001 });
+    assert.equal(e.ein, EIN_MIN, name);
+    assert.ok(zeitBisVoll(e.wav) >= 0.2, name);
+    assert.ok(e.hinweise.some((h) => /Einblenden auf 0,3 s gesetzt/.test(h)) && e.hinweise.some((h) => /Ausblenden auf 0,05 s gesetzt/.test(h)), name);
+  }
+  assert.ok(zeitBisVoll(klangSchneiden(roh, { name: "bach", ein: 1.2 }).wav) >= 0.9, "länger geht immer");
+  const musik = klangSchneiden(geraeteWav(ton(8, 1000)), { name: "morgenlied", ein: 0.03, aus: 0.03 });
+  assert.ok(zeitBisVoll(musik.wav) <= 0.03 && musik.hinweise.length === 0, "Musik, die ihre Blenden schon mitbringt, darf kürzer geblendet werden");
+});
+
+// ---------- Neben der Stimme ----------
+
+/** Wenige laute Schläge über einem leisen Grund: Der Pegel hängt am Grund, die Spitze an den Schlägen. */
+const schlaege = () => { const x = ton(3, 1000, 0.02); for (const t of [0.5, 1.5, 2.5]) for (let i = 0; i < 120; i++) x[Math.round(t * ZIEL_RATE) + i] = 0.9 * Math.sin((2 * Math.PI * i) / 12); return x; };
+
+test("Die Spitze bleibt unter der lautesten Stimme, der Pegel unter dem der Sprache", () => {
+  const kuenstlich = mkdtempSync(join(tmpdir(), "kunibert-ton-")), eigen = mkdtempSync(join(tmpdir(), "kunibert-ton-eigen-")), leer = mkdtempSync(join(tmpdir(), "kunibert-leer-")), arbeit = mkdtempSync(join(tmpdir(), "kunibert-klang-arbeit-"));
+  writeFileSync(join(kuenstlich, "a.wav"), geraeteWav(ton(1, 200, 0.3)));
+  writeFileSync(join(kuenstlich, "b.wav"), geraeteWav(ton(1, 200, 0.6)));
+  writeFileSync(join(eigen, "c.wav"), geraeteWav(ton(1, 200, 0.45)));
+  writeFileSync(join(eigen, "d.wav"), geraeteWav(ton(1, 200, 0.2)));
+  writeFileSync(join(eigen, "kein-ton.wav"), Buffer.from("das ist keine Tondatei"));
+  writeFileSync(join(eigen, "notiz.txt"), "zählt nicht");
+  assert.ok(Math.abs(lautesteStimme([kuenstlich]) - 0.6) < 0.001);
+  assert.ok(Math.abs(lautesteStimme([kuenstlich, eigen, join(leer, "gibt-es-nicht")]) - 0.45) < 0.001, "bei zwei Stimmen zählt die leisere");
+  assert.equal(lautesteStimme([leer]), null);
+  assert.equal(spitzenGrenze(null), KLANG_MAX_SPITZE);
+  assert.ok(spitzenGrenze(0.45) < 0.45 && spitzenGrenze(0.95) === KLANG_MAX_SPITZE);
+  assert.ok(KLANG_MAX_SPITZE < MAX_SPITZE, "auch ohne Vergleich liegt die Grenze unter der höchsten Spitze der Sprache");
+
+  const quelle = join(arbeit, "schlaege.wav"), ziel = join(arbeit, "klang", "hammer.wav");
+  writeFileSync(quelle, wavDatei(schlaege(), { rate: ZIEL_RATE, kanaele: 1 }));
+  const neben = schneideDatei({ name: "hammer", quelle, ziel, stimmOrdner: [kuenstlich, eigen] });
+  assert.ok(Math.abs(neben.lauteste - 0.45) < 0.001);
+  assert.ok(neben.spitze < 0.45 && neben.spitze > 0.43, `Spitze ${neben.spitze} liegt knapp unter der lautesten Stimme`);
+  assert.ok(sprachPegel(readFileSync(ziel)).spitze < 0.45 && passtZumGeraet(readFileSync(ziel)));
+  assert.ok(!existsSync(`${ziel}.teil`));
+  const allein = schneideDatei({ name: "hammer", quelle, ziel, stimmOrdner: [leer] });
+  assert.equal(allein.lauteste, null);
+  assert.ok(allein.spitze <= KLANG_MAX_SPITZE + 1e-4 && allein.spitze > KLANG_MAX_SPITZE - 0.02, `Spitze ${allein.spitze}`);
+
+  // Auch aus einer übersteuerten, sehr lauten Quelle wird kein lauter Klang.
+  for (const name of ["bach", "topf", "morgenlied", "abendlied"]) {
+    const r = klangRegeln(name), laut = klangSchneiden(geraeteWav(ton(r.art === "musik" ? 10 : 4, 300, 1).map((v) => Math.max(-0.99, Math.min(0.99, v * 3)))), { name });
+    assert.ok(laut.pegelDb <= r.pegelDb + 0.5 && laut.pegelDb < ZIEL_SPRACHE_DB - 1.5, `${name}: Pegel ${laut.pegelDb}`);
+    assert.ok(laut.spitze <= KLANG_MAX_SPITZE + 1e-4, `${name}: Spitze ${laut.spitze}`);
+  }
+});
+
+// ---------- Fehler, die der Mensch beheben kann ----------
+
+test("Keine WAV-Datei: Die Meldung nennt das Format und sagt, was zu tun ist", () => {
+  const kopf = (text, ab = 0) => { const b = Buffer.alloc(64); b.write(text, ab, "latin1"); return b; };
+  fehler(() => klangSchneiden(kopf("fLaC"), { name: "bach" }), /keine WAV-Datei \(sondern FLAC\)/, /als WAV exportieren/);
+  fehler(() => klangSchneiden(kopf("OggS"), { name: "bach" }), /sondern Ogg/);
+  fehler(() => klangSchneiden(kopf("FORM"), { name: "bach" }), /sondern AIFF/);
+  fehler(() => klangSchneiden(kopf("ID3"), { name: "bach" }), /sondern MP3/);
+  fehler(() => klangSchneiden(Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0x00]), Buffer.alloc(60)]), { name: "bach" }), /sondern MP3/);
+  fehler(() => klangSchneiden(kopf("ftypM4A ", 4), { name: "bach" }), /sondern M4A oder MP4/);
+  fehler(() => klangSchneiden(Buffer.from("irgendetwas anderes, das kein Ton ist"), { name: "bach" }), /^Das ist keine WAV-Datei\. /);
+  fehler(() => klangSchneiden(Buffer.alloc(3), { name: "bach" }), /keine WAV-Datei/);
+  fehler(() => klangSchneiden(wavDatei(ton(1, 440), { art: 2 }), { name: "bach" }), /gepackt \(Format 2\)/);
+  fehler(() => klangSchneiden(wavDatei(ton(1, 440), { rate: 1000 }), { name: "bach" }), /Format, das der Befehl nicht kennt/);
+  fehler(() => klangSchneiden(wavDatei(new Float64Array(0)), { name: "bach" }), /enthält keine Töne/);
+  fehler(() => klangSchneiden(Buffer.concat([Buffer.from("RIFF\x04\x00\x00\x00WAVE", "latin1")]), { name: "bach" }), /fehlen die Angaben/);
+});
+
+test("Falscher Name, falscher Ausschnitt, zu lang, zu kurz, zu leise: jedes Mal eine Meldung, nie eine Datei", () => {
+  const roh = wavDatei(ton(3, 440), { rate: ZIEL_RATE, kanaele: 1 });
+  fehler(() => klangSchneiden(roh, { name: "donner" }), /Den Klang „donner“ gibt es nicht/, /bach/, /hammer/);
+  fehler(() => klangSchneiden(roh, { name: "wind" }), /npm run abenteuer:wind/);
+  fehler(() => klangSchneiden(roh, { name: "bach", von: 2, bis: 1 }), /--von muss vor --bis liegen/);
+  fehler(() => klangSchneiden(roh, { name: "bach", von: 1, bis: 9 }), /nur 3,0 s lang/);
+  fehler(() => klangSchneiden(roh, { name: "bach", von: 5 }), /nur 3,0 s lang/);
+  fehler(() => klangSchneiden(roh, { name: "bach", von: 1, bis: 1.5 }), /braucht „bach“ mindestens 0,8 s/);
+  fehler(() => klangSchneiden(wavDatei(ton(3, 440, 0.005), { rate: ZIEL_RATE, kanaele: 1 }), { name: "bach" }), /nichts zu hören/);
+  fehler(() => klangSchneiden(wavDatei(ton(13, 440), { rate: ZIEL_RATE, kanaele: 1 }), { name: "bach" }), /13,0 s sind zu lang für „bach“ \(geplant sind 4 bis 6 s\)/, /--von und --bis/);
+  const lang = wavDatei(ton(QUELLE_MAX_SEKUNDEN + 10, 440, 0.4, 8000), { rate: 8000, kanaele: 1, bits: 8 });
+  fehler(() => klangSchneiden(lang, { name: "knistern" }), /Das sind 70 s\. Nimm einen Ausschnitt mit --von und --bis \(geplant sind 3 bis 5 s\)/);
+  assert.ok(Math.abs(klangSchneiden(lang, { name: "knistern", von: 30, bis: 34 }).sekunden - 4) < 0.002, "mit Ausschnitt geht auch eine lange Datei");
+
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-fehler-")), quelle = join(ordner, "bach.wav");
+  writeFileSync(quelle, roh);
+  fehler(() => schneideDatei({ name: "bach", quelle: join(ordner, "fehlt.wav"), ziel: join(ordner, "aus.wav"), stimmOrdner: [] }), /gibt es unter diesem Pfad nicht/);
+  fehler(() => schneideDatei({ name: "bach", quelle, ziel: quelle, stimmOrdner: [] }), /Quelle und Ziel sind dieselbe Datei/);
+  fehler(() => schneideDatei({ name: "bahc", quelle, ziel: join(ordner, "aus.wav"), stimmOrdner: [] }), /gibt es nicht/);
+  fehler(() => schneideDatei({ name: "bach", quelle, ziel: join(ordner, "aus.wav"), von: 1, bis: 1.2, stimmOrdner: [] }), /mindestens/);
+  assert.deepEqual(readdirSync(ordner), ["bach.wav"], "nach einem Fehler liegt nichts Neues im Ordner");
+  assert.ok(readFileSync(quelle).equals(roh), "die geladene Datei bleibt, wie sie ist");
+});
+
+// ---------- Was da ist ----------
+
+test("Fertige Klänge prüfen: in Ordnung, zu laut, plötzlich laut, falsches Format", () => {
+  const gut = klangSchneiden(geraeteWav(ton(5, 800)), { name: "bach" });
+  assert.deepEqual(gut.hinweise, []);
+  assert.deepEqual(pruefeKlang("bach", gut.wav).hinweise, []);
+  const laut = pruefeKlang("bach", geraeteWav(ton(5, 800, 0.95)));
+  assert.ok(laut.hinweise.some((h) => /zu laut: Spitze 0,9\d, höchstens 0,70/.test(h)) && laut.hinweise.some((h) => /zu laut: Pegel/.test(h)) && laut.hinweise.some((h) => /beginnt plötzlich laut/.test(h)), laut.hinweise.join("; "));
+  assert.ok(!pruefeKlang("hammer", geraeteWav(ton(3, 800, 0.1))).hinweise.some((h) => /plötzlich/.test(h)), "ein Schlag darf hart beginnen");
+  assert.ok(pruefeKlang("bach", gut.wav, { maxSpitze: 0.05 }).hinweise.some((h) => /höchstens 0,05/.test(h)), "auch hier zählt die lauteste Stimme");
+  assert.ok(pruefeKlang("bach", geraeteWav(ton(15, 800, 0.1))).hinweise.some((h) => /Länge 15,0 s, geplant 4 bis 6 s/.test(h)));
+  assert.deepEqual(pruefeKlang("bach", wavDatei(ton(1, 800))), { passt: false, hinweise: ["falsches Format: Das Gerät spielt nur WAV, mono, 16 Bit, 24 000 Hz"] });
+  // Was das Tonstudio beim Wählen einer Aufnahme macht, besteht dieselbe Prüfung.
+  const studio = klangAufbereiten(geraeteWav(reihe(stille(0.5), ton(5, 300, 0.8), stille(0.5))), { pegelDb: KLANG_PEGEL.geraeusch });
+  assert.deepEqual(pruefeKlang("topf", studio.wav).hinweise, []);
+});
+
+test("Liste: zeigt für jeden Klang, ob er da ist und wie er entsteht", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-liste-"));
+  writeFileSync(join(ordner, "bach.wav"), klangSchneiden(geraeteWav(ton(5, 800)), { name: "bach" }).wav);
+  writeFileSync(join(ordner, "hahn.wav"), geraeteWav(ton(2.5, 800, 0.95)));
+  const liste = klangListe({ ordner, stimmOrdner: [] });
+  assert.deepEqual(liste.map((k) => k.name), KLANG_NAMEN);
+  const von = (name) => liste.find((k) => k.name === name);
+  assert.deepEqual([von("bach").da, von("bach").hinweise, Math.round(von("bach").sekunden * 10)], [true, [], 50]);
+  assert.ok(von("hahn").da && von("hahn").hinweise.length >= 2);
+  assert.deepEqual([von("bruellen").da, von("bruellen").weg, von("bruellen").laenge], [false, "im Tonstudio aufnehmen oder eine Datei laden", null]);
+  assert.deepEqual([von("hammer").weg, von("hammer").laenge, von("wind").weg], ["Datei laden", [2, 4], "npm run abenteuer:wind"]);
+});
+
+// ---------- Der Befehl ----------
+
+test("Angaben der Befehlszeile: Zahlen mit Punkt oder Komma, unbekannte Schalter fallen auf", () => {
+  assert.deepEqual(leseAngaben(["bach", "datei.wav", "--von", "0,5", "--bis", "5.5", "--ziel", "aus.wav"]), { frei: ["bach", "datei.wav"], schalter: { von: 0.5, bis: 5.5, ziel: "aus.wav" } });
+  assert.deepEqual(leseAngaben([]), { frei: [], schalter: {} });
+  fehler(() => leseAngaben(["bach", "datei.wav", "--lauter", "3"]), /Den Schalter --lauter gibt es nicht/);
+  fehler(() => leseAngaben(["bach", "datei.wav", "--von"]), /Hinter --von fehlt der Wert/);
+  fehler(() => leseAngaben(["bach", "datei.wav", "--von", "bald"]), /--von braucht eine Zahl in Sekunden/);
+  fehler(() => leseAngaben(["bach", "datei.wav", "--bis", "-2"]), /--bis braucht eine Zahl/);
+});
+
+test("Befehl: schneidet eine Datei, nennt nur Zahlen und nie den Namen der geladenen Datei", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-befehl-")), quelle = join(ordner, "123456__jemand__ein bach.wav"), ziel = join(ordner, "klang", "bach.wav");
+  writeFileSync(quelle, wavDatei(ton(8, 600, 0.5, 48000), { rate: 48000, bits: 24 }));
+  const lauf = (...args) => spawnSync(process.execPath, [join(HIER, "klang.mjs"), ...args], { encoding: "utf8" });
+  const gut = lauf("bach", quelle, "--von", "0,5", "--bis", "5.5", "--ziel", ziel);
+  assert.equal(gut.status, 0, gut.stderr);
+  assert.match(gut.stdout, /^bach: 5,0 s, Pegel −\d+,\d dB, Spitze 0,\d\d /);
+  assert.match(gut.stdout, /eingeblendet 0,3 s, ausgeblendet 0,5 s/);
+  assert.ok(!/jemand|123456/.test(gut.stdout + gut.stderr), "der Name der geladenen Datei steht nirgends");
+  assert.ok(passtZumGeraet(readFileSync(ziel)));
+  assert.deepEqual(pruefeKlang("bach", readFileSync(ziel)).hinweise, []);
+
+  writeFileSync(quelle, Buffer.concat([Buffer.from("ID3"), Buffer.alloc(100)]));
+  const kaputt = lauf("knistern", quelle, "--ziel", join(ordner, "klang", "knistern.wav"));
+  assert.equal(kaputt.status, 1);
+  assert.match(kaputt.stderr, /keine WAV-Datei \(sondern MP3\)/);
+  assert.equal(kaputt.stdout, "");
+  assert.deepEqual(readdirSync(join(ordner, "klang")), ["bach.wav"]);
+  assert.equal(lauf("bach").status, 1, "ein Name ohne Datei ist ein Fehler");
+  assert.equal(lauf("bach", quelle, "--schneller", "2").status, 1);
+
+  const liste = lauf("--ordner", join(ordner, "klang"));
+  assert.equal(liste.status, 0, liste.stderr);
+  assert.match(liste.stdout, /^Klänge: 1 von 16 sind da\./);
+  assert.match(liste.stdout, /\n {2}bach +5,0 s, Pegel/);
+  assert.match(liste.stdout, /\n {2}bruellen +fehlt/);
+  assert.match(liste.stdout, /\n {2}wind +fehlt +npm run abenteuer:wind/);
+});
+
+test("npm test führt jede Testdatei in abenteuer/ aus", () => {
+  const laeuft = JSON.parse(readFileSync(join(HIER, "..", "package.json"), "utf8")).scripts.test.split(/\s+/);
+  for (const datei of readdirSync(HIER).filter((n) => n.endsWith(".test.mjs"))) assert.ok(laeuft.includes(`abenteuer/${datei}`), `abenteuer/${datei} fehlt im Skript „test“ in package.json`);
+});

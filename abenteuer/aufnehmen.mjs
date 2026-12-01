@@ -334,13 +334,15 @@ export const KLANG_AUFGABEN = [
   { name: "berg_kalt", art: "musik", titel: "Der Berg ist kalt (Tag 6 und 7, nach dem Sieg)", wichtig: "mittel", versuche: 3, laenge: [23, 27],
     wie: "Dasselbe Motiv, weit und erleichtert, rund 76, Flöte über gezupften Saiten. Hell, ohne Fanfare, kein großes Ende." },
 ];
+/** Eine geladene Datei wird mit klang.mjs geschnitten und fürs Gerät aufbereitet (abenteuer/README.md, „Geladene Klänge schneiden“). */
+const schneiden = (name) => `Laden, dann schneiden: node abenteuer/klang.mjs ${name} DATEI --von SEKUNDE --bis SEKUNDE`;
 /** Klänge, die du nicht aufnimmst, und woher sie kommen. */
 export const KLANG_ANDERE = [
   { name: "wind", quelle: "Claude erzeugt: node abenteuer/wind.mjs (kein Aufnehmen nötig)" },
-  { name: "hammer", quelle: "CC0 von Freesound, Kandidaten in claude/nachtrag-2026-12-01-musik-geraeusche-vorbereitung.md" },
-  { name: "knistern", quelle: "CC0 von Freesound, Kandidaten wie oben" },
-  { name: "bach", quelle: "CC0 von Freesound, Kandidaten wie oben" },
-  { name: "hahn", quelle: "CC0 von Freesound, Kandidaten wie oben" },
+  { name: "hammer", quelle: `CC0 von Freesound, Kandidaten in claude/nachtrag-2026-12-01-musik-geraeusche-vorbereitung.md. ${schneiden("hammer")}` },
+  { name: "knistern", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("knistern")}` },
+  { name: "bach", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("bach")}` },
+  { name: "hahn", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("hahn")}` },
 ];
 
 export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, `versuch-${n}.wav`);

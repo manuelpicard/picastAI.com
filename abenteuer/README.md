@@ -38,6 +38,24 @@ Eine Stimme, die sich verstellt (Wort des Betreibers, 29.11.2026, 14:44): Alle F
 
 **Geräusche und Musik aufnehmen (seit 01.12.2026, Punkt N1201-1130-a).** Im Tonstudio (`npm run abenteuer:aufnehmen`) öffnet der Knopf „Geräusche und Musik“ eine zweite Ansicht: je Klang die Beschreibung, die Länge, die er haben soll, und mehrere Versuche (Brüllen fünf, sonst drei). Jeder Versuch liegt roh in `abenteuer/klang-eigen/<name>/versuch-<n>.wav`; „Diesen nehmen“ schneidet die Stille ab, blendet kurz ein und aus und bringt den Klang auf den Pegel seiner Art (Geräusch −20 dB, Musik −25 dB, `abendlied` −28 dB; die Sprache steht bei −18 dB), Spitze höchstens 0,7. Das Ergebnis ist `abenteuer/klang/<name>.wav`; beide Ordner stehen in `.gitignore`. `wind` nimmt niemand auf: `npm run abenteuer:wind` erzeugt ihn (`abenteuer/wind.mjs`, immer gleich, hoch und wehend, damit er sich vom tiefen Brüllen unterscheidet). Wo die Klänge in Tag 1 und 2 stehen: [`docs/Musik-Geraeusche-Stellen.md`](../docs/Musik-Geraeusche-Stellen.md).
 
+**Geladene Klänge schneiden (seit 01.12.2026, Punkt N1130-1220-a).** Für Klänge, die niemand aufnimmt (`hammer`, `knistern`, `bach`, `hahn` von Freesound unter CC0; Kandidaten in [`docs/recherche/sprecher-und-geraeusche.md`](../docs/recherche/sprecher-und-geraeusche.md), Nachtrag vom 01.12.2026), und für eigene Musik aus einem anderen Programm. Die geladene Datei bleibt außerhalb des Repos, zum Beispiel im Ordner Downloads. In PowerShell im Repo-Ordner:
+
+```powershell
+node abenteuer/klang.mjs
+node abenteuer/klang.mjs bach "$HOME\Downloads\bach.wav" --von 12 --bis 17
+```
+
+Die erste Zeile zeigt, welche Klänge in `abenteuer/klang/` liegen, welche fehlen und ob einer zu laut ist, zu lang ist oder plötzlich laut beginnt. Die zweite nimmt aus der geladenen Datei das Stück von Sekunde 12 bis 17 und schreibt `abenteuer/klang/bach.wav` (nie im Repo). Der Befehl macht aus allen Kanälen einen, rechnet auf 24 000 Hz um, blendet ein und aus, bringt den Klang auf den Pegel seiner Art wie das Tonstudio (Geräusch −20 dB, Musik −25 dB, `abendlied` −28 dB) und hängt kurze Stille an. Derselbe Aufruf ergibt dieselbe Datei. Die Konsole nennt nur Zahlen, nie den Namen der geladenen Datei.
+
+Regeln, die der Befehl festhält (Tests in `abenteuer/klang.test.mjs`):
+
+- Ein Geräusch wird mindestens 0,3 s eingeblendet: Klänge schwellen an und erschrecken nie. Ausnahme sind `hammer` und `steinchen`; dort ist der Anschlag der Klang. Länger geht mit `--ein`, das Ausblenden stellt `--aus` (sonst 0,5 s).
+- Die Spitze bleibt unter der lautesten Stimme in `abenteuer/ton/` und `abenteuer/ton-eigen/` (gibt es beide, zählt die leisere) und nie über 0,7. Das Gerät macht Ton nur leiser: Wie laut ein Klang neben der Stimme ist, legt die Datei fest.
+- Ein Klang ist höchstens doppelt so lang wie geplant und nie länger als 30 s. Sonst verlangt der Befehl einen Ausschnitt, denn die Geschichte wartet, solange ein Klang spielt. Geplant sind für `hammer` 2 bis 4 s, `knistern` 3 bis 5 s, `bach` 4 bis 6 s, `hahn` 2 bis 3 s (Einschätzung von Claude, vorläufig); für die übrigen gilt die Länge aus dem Tonstudio.
+- Musik blendet er nach dem Musik-Plan: 1,5 s ein, 2 s aus (`abendlied` 4 s), danach 0,4 s Stille. Bringt ein Stück seine Blenden schon mit, geht es kürzer: `--ein 0.03 --aus 0.03`.
+
+Die Quelle muss eine WAV-Datei sein (jede Abtastrate, 8 bis 32 Bit, auch Stereo). FLAC oder MP3 vorher in WAV umwandeln, zum Beispiel mit Audacity; die Fehlermeldung sagt, was die Datei ist. `wind` lädt niemand (`npm run abenteuer:wind`); Aufnahmen mit dem Mikrofon gehen über das Tonstudio. Das Brüllen tiefer und langsamer machen kann der Befehl nicht (Punkt N1201-1130-a, Teil 2). Lizenz, Kurzadresse und Abrufdatum eines geladenen Klangs notierst du selbst (Recherche, Abschnitt 3.2). Wie ein Klang klingt, kann nur ein Mensch hören: Der Befehl misst Länge, Pegel und Spitze.
+
 Noch nicht gebaut: die feste Wartezeit an einer Wahl (bisher wartet der Abspieler auf die Eingabetaste), ein eigener Klang je Taste und der Klang zur Bestätigung.
 
 ## Speicherkarte für das Gerät
