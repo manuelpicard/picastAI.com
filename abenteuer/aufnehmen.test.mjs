@@ -323,9 +323,12 @@ test("Tonstudio: Die Nachfrage ist ein eigener Satz zum Aufnehmen, mit dem Hinwe
   assert.equal(laterne.danach, "(Das Kind wählt.)");
   // Eine Wahl ohne Nachfrage bekommt keinen Satz dazu: Dort kommt die Frage noch einmal.
   assert.ok(!liste.some((x) => x.art === NACHFRAGE_ART && x.knoten === "brunnen"));
-  // Die echten Folgen bleiben, wie sie waren: Solange keine eine Nachfrage hat, steht keine in der Liste.
+  // Die echten Folgen: je verschiedener Nachfrage genau ein Satz. Haben zwei Wahlen denselben Wortlaut, nimmt man
+  // ihn einmal auf (wie jeden Satz der Karte); eine Wahl ohne Nachfrage bringt keinen Satz dazu.
   const echt = aufnahmeListe(staffel, folgen);
-  assert.equal(echt.filter((x) => x.art === NACHFRAGE_ART).length, folgen.flatMap((f) => Object.values(f.knoten)).filter((k) => k.nachfrage !== undefined).length);
+  const echteNachfragen = new Set(folgen.flatMap((f) => Object.values(f.knoten)).map((k) => k.nachfrage).filter((n) => n !== undefined));
+  assert.deepEqual(new Set(echt.filter((x) => x.art === NACHFRAGE_ART).map((x) => x.text)), echteNachfragen);
+  assert.equal(echt.filter((x) => x.art === NACHFRAGE_ART).length, echteNachfragen.size);
 });
 
 test("Tonstudio: Absätze mit gute_nacht zeigen „nur bei Gute Nacht“ oder „nicht bei Gute Nacht“", () => {

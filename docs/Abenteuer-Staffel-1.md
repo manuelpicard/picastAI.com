@@ -102,6 +102,7 @@ Sechs Hörer (Claude Fable, keine Kinder) haben je einen Weg von Tag 1 gehört, 
 - **Aus dem Lektorat:** Der Klang der Flügel kommt erst vor dem Rauschen, nicht schon vor der Stille. Mit den Kratzern sagt Kunibert jetzt selbst, was zusammenpasst. Am Abend ist der Drache „noch immer da, oben in seinem Berg“.
 - **Bewusst gelassen:** Die Frage heißt an allen drei Wahlen gleich; sie ist das Zeichen zum Drücken. Wer nie drückt, hört keine Ansage und weiß nicht, was zur Wahl stand; das gehört zum doppelten Drücken. Der Satz der alten Frau bleibt dunkel. Die Sätze, die das Gerüst wörtlich nennt (Bach, leere Halle), bleiben.
 - **Offen:** Im Gute-Nacht-Modus passt die Erklärung der Tasten nicht: „Drückst du gar nichts, wartet Kunibert ab“, und gleich danach entscheidet er selbst. Das löst kein Text allein (Punkt N1130-2323-a der Arbeitsliste).
+- **Nachtrag 01.12.2026 (Chat, Text von Claude Fable):** Das Format kann es seit PR #215 (Karte Format 5). Tag 1 hat jetzt an jeder Wahl eine eigene Nachfrage („Na? Was soll Kunibert tun?“, an der ersten Wahl mit „Drückst du nichts, wartet er ab.“). Die Erklärung der Tasten kommt nur noch ohne Gute Nacht; bei Gute Nacht heißt es stattdessen: „Heute musst du nichts drücken. Hör einfach zu. Wenn Kunibert sich entscheiden muss, entscheidet er selbst.“ Ohne Gute Nacht ist der erzählte Text Wort für Wort die freigegebene Fassung. Die Kopie der freigegebenen Datei liegt in `abenteuer/freigaben/`.
 
 ## Vorrang
 
@@ -126,5 +127,5 @@ Sechs Hörer (Claude Fable, keine Kinder) haben je einen Weg von Tag 1 gehört, 
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 1 ist freigegeben (01.12.2026, 12:19) und kann eingesprochen werden; die Erklärung der Tasten erst, wenn Punkt N1130-2323-a (Nachfrage und Gute Nacht) fertig ist. Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 als Text: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 seit 01.12.2026, 11:30 in dieser Fassung (neu gebaut mit `node abenteuer/probe.mjs`, im Chat veröffentlicht); dort führt zweimal „Niemand drückt“ auf den Weg des Abwartens.
+- **Betreiber:** Tag 1 ist freigegeben (01.12.2026, 12:19) und kann eingesprochen werden; mit den neuen Sätzen für Nachfrage und Gute Nacht (N1130-2323-a, freigegeben mit dem Merge dieses PRs auf sein Wort). Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 als Text: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 seit 01.12.2026, 11:30 in dieser Fassung (neu gebaut mit `node abenteuer/probe.mjs`, im Chat veröffentlicht); dort führt zweimal „Niemand drückt“ auf den Weg des Abwartens.
 - **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 7 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
