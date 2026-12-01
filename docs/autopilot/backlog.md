@@ -354,6 +354,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Offene PRs von `dependabot[bot]` sichten, zum Beispiel PR #72 (firebase-admin 14.5.0 auf 14.5.1, seit 20.11.). Nur, wenn ein solcher PR offen ist; sonst überspringen. Die Änderungsliste des Pakets lesen (nur Originalquellen). Gemergt wird nach denselben Regeln wie jeder PR (`docs/autopilot/README.md`: Prüfung durch einen Unteragenten; alle Checks grün, mindestens die Pflicht-Jobs aus `PFLICHT_CHECKS` in `docs/autopilot/ap.py` gelaufen, heute `test`, `pi-audio`, `firestore-emulator` und `pi-installer`; Prüfung von PR #108, Befund 2). Patch- und Minor-Updates dürfen so gemergt werden. Major-Updates (für npm abgeschaltet mit PR #52, für GitHub Actions nicht) nicht mergen, sondern im Bericht für den Betreiber nennen. Nichts an den Einstellungen von Dependabot ändern. Andere PRs ohne „[Autopilot“ im Titel fasst dieser Punkt nicht an.
 - Fertig, wenn (je Lauf mit offenem Dependabot-PR): Dependabot-PRs gemergt oder mit Grund offen gelassen. Ein kleiner PR „[Autopilot N1120-2214-c] …“ ergänzt hier „zuletzt TT.MM.JJJJ, PR #n“ und nennt die Dependabot-PRs.
 - Dazu (24.11.2026, Planung): PR #72 ist offen und ohne Konflikt. Seine drei Checks (`test`, `pi-audio`, `firestore-emulator`) stammen vom 20.11.; `pi-installer` fehlt, weil der Job erst seit PR #108 besteht, und ohne ihn mergt kein Lauf. Der Zweig muss erst auf den heutigen `main` kommen (Einschätzung: Dependabot kann ihn auf Zuruf neu aufsetzen; wie, entscheidet der Lauf „Prüfen“; an den Einstellungen von Dependabot ändert sich nichts). Bisher ist er nicht gemergt: Dieser Punkt steht in Prio 3, und der Lauf „Prüfen“ prüft zuerst die gemergten PRs.
+- Dazu (01.12.2026, 12:05, Planung im Lauf „Recherche“, vorläufig): zuletzt 01.12.2026, PR #72 (firebase-admin 14.5.0 auf 14.5.1, gemergt im Chat „Aufräumen“). Seitdem ist kein Dependabot-PR offen.
 
 ### N1120-2300-a · Sprechtaste: ersten Absatz schon vor der Einordnung vertonen (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: blockiert (ruht bis Stufe 2, Richtung C, 29.11.2026) · Bezug: B1, PR #73
@@ -1489,12 +1490,14 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 ### N1130-1220-a · Klänge: Wind und Abendlied selbst erzeugen, geladene Klänge schneiden (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/sprecher-und-geraeusche.md`
 - Ziel: (1) Ein Skript erzeugt `wind` (Rauschen, schwillt an und ab) und `abendlied` (wenige eigene, leise Töne, keine bekannte Melodie) als `abenteuer/klang/<name>.wav`. (2) Ein Befehl schneidet vom Betreiber geladene Klänge, blendet ein und aus und bringt sie ins Format der Karte. Tondateien nie ins Repo.
+- Dazu (01.12.2026, 12:05, Planung im Lauf „Recherche“, vorläufig): Bis PR #210 gemergt ist, nimmt kein Lauf diesen Punkt. PR #210 (Chat, „Musik und Geräusche vorbereiten“) erzeugt `wind` und lässt das Tonstudio eigene Aufnahmen schneiden; er wartet auf das Wort des Betreibers zum Merge. `abendlied` erzeugt kein Lauf: Die Musik macht der Betreiber selbst (Wort des Betreibers, 30.11.2026, 19:51).
 - Fertig, wenn: gemergt; ein Test prüft Einblenden (mindestens 0,3 s, außer `hammer` und `steinchen`) und dass die Spitze unter der lautesten Stimme bleibt; Anleitung in `abenteuer/README.md`.
 - Angelegt (30.11.2026, 12:20, Lauf Recherche, vorläufig).
 
 ### N1130-1220-b · Pferd und Kutsche: Klänge mit klarer Lizenz finden
-- Rolle: Recherche · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1; `docs/recherche/sprecher-und-geraeusche.md`, Abschnitt 3.1
+- Rolle: Recherche · Prio: 3 · Status: verworfen (der Betreiber nimmt `pferd` und `kutsche` selbst auf, 30.11.2026, 20:00; siehe N1201-1130-a) · Bezug: Richtung C, Stufe 1; `docs/recherche/sprecher-und-geraeusche.md`, Abschnitt 3.1
 - Ziel: Für `pferd` und `kutsche` gibt es bei Freesound kein brauchbares CC0. Prüfen, ob die Pakete von Sonniss (Lizenz ohne Namensnennung) passende Klänge enthalten, und weiter nach CC0 suchen. Ergebnis als Nachtrag in der Recherche-Datei, nur Kurzadressen, keine Namen.
+- Dazu (01.12.2026, 12:05, Planung im Lauf „Recherche“, vorläufig): Status wie in PR #210, damit kein Lauf den Punkt nimmt, bevor #210 gemergt ist; N1201-1130-a kommt mit #210. Grundlage ist der Plan vom 30.11.2026, 20:00 (`claude/nachtrag-2026-11-30-musik-flow-music.md` im Claude-Projekt): Pferd und Kutsche nimmt der Betreiber selbst auf; als Rückfall nennt der Plan je einen Klang unter CC BY.
 - Fertig, wenn: je Klang ein Kandidat mit gelesener Lizenz oder „nichts gefunden“ mit den Suchwegen.
 - Angelegt (30.11.2026, 12:20, Lauf Recherche, vorläufig).
 
