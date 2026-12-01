@@ -8,12 +8,14 @@
 // Jede Aufnahme wird beim Speichern auf denselben Sprachpegel gebracht. Ältere: npm run abenteuer:aufnehmen -- --angleichen
 // Über jedem Satz steht, wo er in der Geschichte liegt: Hauptweg oder Zweig, über welche Taste, Weiche oder welchen
 // Takt man hinkommt, und ob er nur erzählt wird, wenn Kunibert etwas weiß. Die Wegkarte zeigt den ganzen Tag.
+// Die Nachfrage einer Wahl ist ein eigener Satz („Nachfrage, wenn niemand drückt“). Ein Absatz, der am Gute-Nacht-Modus
+// hängt, zeigt „nur bei Gute Nacht“ oder „nicht bei Gute Nacht“.
 // Die Konsole zeigt nur Zahlen, keine Texte.
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus } from "./folge.mjs";
 import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
@@ -73,23 +75,55 @@ export function angleichen(wav) {
 /** Lesbarer Name eines Knotens: "bruecke_schwert" → "Bruecke Schwert". */
 export const knotenName = (id) => String(id).split("_").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-/** Alle Wörter, die eine Bedingung nennt, in der Reihenfolge der Bedingung. */
+/** Alle Wörter, die eine Bedingung nennt, in der Reihenfolge der Bedingung. Der Gute-Nacht-Modus ist kein Wort. */
 export function bedingungsWoerter(bed) {
+  if (bed === GUTE_NACHT) return [];
   if (typeof bed === "string") return [bed];
   if (bed?.nicht !== undefined) return bedingungsWoerter(bed.nicht);
   const teil = bed?.alle ?? bed?.eins ?? bed?.von;
   return Array.isArray(teil) ? [...new Set(teil.flatMap(bedingungsWoerter))] : [];
 }
 
-/** Eine Bedingung in Worten: „kreide“ · „a“ und „b“ · „a“ oder „b“ · mindestens 2 von „a“, „b“, „c“ · nicht „a“. */
+/**
+ * Eine Bedingung in Worten: „kreide“ · „a“ und „b“ · „a“ oder „b“ · mindestens 2 von „a“, „b“, „c“ · nicht „a“.
+ * Der Gute-Nacht-Modus heißt darin „Gute Nacht ist an“ oder „Gute Nacht ist aus“.
+ */
 export function bedingungInWorten(bed) {
   const und = (xs, w) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${w} ${xs[xs.length - 1]}`);
+  if (bed === GUTE_NACHT) return "Gute Nacht ist an";
+  if (bed?.nicht === GUTE_NACHT) return "Gute Nacht ist aus";
   if (typeof bed === "string") return `„${bed}“`;
   if (bed?.nicht !== undefined) return `nicht ${bedingungInWorten(bed.nicht)}`;
   if (Array.isArray(bed?.alle)) return und(bed.alle.map(bedingungInWorten), "und");
   if (Array.isArray(bed?.eins)) return und(bed.eins.map(bedingungInWorten), "oder");
   if (Array.isArray(bed?.von) && Number.isInteger(bed.anzahl)) return `mindestens ${bed.anzahl} von ${bed.von.map(bedingungInWorten).join(", ")}`;
   return "(unbekannte Bedingung)";
+}
+
+const NUR_NACHT = "nur bei Gute Nacht";
+const NICHT_NACHT = "nicht bei Gute Nacht";
+const istNacht = (b) => b === GUTE_NACHT;
+const istNichtNacht = (b) => b?.nicht === GUTE_NACHT;
+
+/**
+ * Hängt ein Absatz am Gute-Nacht-Modus? Rückgabe: { nacht?, rest? }.
+ * nacht: „nur bei Gute Nacht“, „nicht bei Gute Nacht“ oder „je nach Gute Nacht“ (wenn der Modus tiefer in der Bedingung
+ * steckt). rest: was von der Bedingung übrig bleibt und nach Wissen fragt (undefined: nichts).
+ * "gute_nacht" → nur · { nicht: "gute_nacht" } → nicht · { alle: ["gute_nacht", "kreide"] } → nur, rest "kreide".
+ */
+export function nachtUndRest(bed) {
+  if (bed === undefined || !fragtNachModus(bed)) return { rest: bed };
+  if (istNacht(bed)) return { nacht: NUR_NACHT };
+  if (istNichtNacht(bed)) return { nacht: NICHT_NACHT };
+  if (Array.isArray(bed.alle)) {
+    const modus = bed.alle.filter((b) => istNacht(b) || istNichtNacht(b));
+    const rest = bed.alle.filter((b) => !istNacht(b) && !istNichtNacht(b));
+    const einig = modus.length > 0 && (modus.every(istNacht) || modus.every(istNichtNacht));
+    if (einig && !rest.some(fragtNachModus)) {
+      return { nacht: istNacht(modus[0]) ? NUR_NACHT : NICHT_NACHT, ...(rest.length ? { rest: rest.length === 1 ? rest[0] : { alle: rest } } : {}) };
+    }
+  }
+  return { nacht: "je nach Gute Nacht", rest: bed };
 }
 
 /** Die Ausgänge eines Knotens: [{ ziel, art: "weiter"|"wahl"|"weiche"|"takt", … }]. */
@@ -177,20 +211,26 @@ export function wissenMitHerkunft(staffel, folgen) {
   return aus;
 }
 
+/** So heißt die Nachfrage einer Wahl in der Liste: Der Name sagt, wann man sie hört. */
+export const NACHFRAGE_ART = "Nachfrage, wenn niemand drückt";
+
 /** Was in einem Knoten gesprochen wird, in dieser Reihenfolge (wie es das Gerät abspielt). */
 function stueckeImKnoten(k) {
   const aus = [];
   const absatz = (a, art) => {
     if (a === undefined) return;
     const ganz = typeof a === "string" ? a : a.text;
-    const bed = typeof a === "string" ? undefined : a.wenn;
-    const wenn = bed === undefined ? {} : { wenn: bedingungInWorten(bed), woerter: bedingungsWoerter(bed) };
+    // Der Gute-Nacht-Modus steht für sich ("nacht"); was nach Wissen fragt, steht in "wenn" und "woerter".
+    const { nacht, rest: bed } = nachtUndRest(typeof a === "string" ? undefined : a.wenn);
+    const wenn = { ...(nacht ? { nacht } : {}), ...(bed === undefined ? {} : { wenn: bedingungInWorten(bed), woerter: bedingungsWoerter(bed) }) };
     for (const t of teile(a)) aus.push({ stimme: t.stimme, text: t.text, absatz: ganz, art, ...wenn });
   };
   for (const a of k.text) absatz(a, "Text");
   if (k.wahl) {
     aus.push({ stimme: ERZAEHLER, text: k.frage, absatz: k.frage, art: "Frage" });
     for (const [taste, w] of Object.entries(k.wahl)) aus.push({ stimme: ERZAEHLER, text: w.sagt, absatz: `${k.frage} … ${w.sagt}`, art: "Ansage einer Taste", taste, ziel: w.ziel });
+    // Die Nachfrage steht hinter den Ansagen: Man hört sie erst, wenn die Wartezeit um ist und niemand gedrückt hat.
+    if (k.nachfrage !== undefined) aus.push({ stimme: ERZAEHLER, text: k.nachfrage, absatz: `${k.frage} … ${k.nachfrage}`, art: NACHFRAGE_ART });
   }
   if (k.takt) {
     aus.push({ stimme: ERZAEHLER, text: k.takt.frage, absatz: k.takt.frage, art: "Takt" });
@@ -202,7 +242,9 @@ function stueckeImKnoten(k) {
 
 /**
  * Alles, was gesprochen wird, in der Reihenfolge der Geschichte, jedes Stück einmal:
- * [{ nr, tag, stimme, text, absatz, art, knoten, orte, davor, danach, wenn?, woerter?, taste?, ziel? }].
+ * [{ nr, tag, stimme, text, absatz, art, knoten, orte, davor, danach, wenn?, woerter?, nacht?, taste?, ziel? }].
+ * "nacht": Der Absatz hängt am Gute-Nacht-Modus („nur bei Gute Nacht“, „nicht bei Gute Nacht“). art „Nachfrage, wenn
+ * niemand drückt“: die Nachfrage einer Wahl; davor steht die Frage, danach wählt das Kind (oder Kunibert wartet ab).
  * "absatz" ist der ganze Absatz, damit man weiß, wie der Satz klingen soll. "knoten" ist die Stelle in der Geschichte,
  * "orte" alle Stellen mit diesem Wortlaut. "davor" und "danach" sind die Sätze, die das Kind dort davor und danach hört
  * ("" am Anfang eines Abschnitts, der über eine Wahl oder Weiche erreicht wird; dann zeigt der Weg, wie man hinkommt).
@@ -235,8 +277,11 @@ export function aufnahmeListe(staffel, folgen, { tag } = {}) {
         : (stuecke[k.weiter]?.[0]?.text ?? "");
       s.forEach((st, j) => nimm({
         tag: i + 1, ...st, knoten: kid,
-        davor: j > 0 ? s[j - 1].text : ersterDavor,
-        danach: j < s.length - 1 ? s[j + 1].text : letzterDanach,
+        // Vor der Nachfrage hört das Kind die Frage (und dann lange nichts), nicht die Ansage einer Taste.
+        davor: st.art === NACHFRAGE_ART ? k.frage : j > 0 ? s[j - 1].text : ersterDavor,
+        // Nach der letzten Ansage wählt das Kind: Die Nachfrage dahinter hört nur, wer gar nicht drückt.
+        danach: st.art === NACHFRAGE_ART ? "(Das Kind wählt. Drückt wieder niemand, wartet Kunibert ab.)"
+          : j < s.length - 1 && s[j + 1].art !== NACHFRAGE_ART ? s[j + 1].text : letzterDanach,
       }));
     }
   });

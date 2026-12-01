@@ -7,9 +7,10 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, ZIEL_RATE } from "./ton.mjs";
-import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN } from "./karte.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
+import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
+import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const FIRMWARE = join(HIER, "..", "firmware", "esp32-s3");
@@ -154,11 +155,11 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
   const staffel = st;
   const standText = standTextVon(karte, staffel);
   const aus = [];
-  const lauf = beginne(folge, wissenVor(stand, folge.id));
+  const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
   let i = 0;
   for (;;) {
     const k = folge.knoten[lauf.name];
-    for (const a of absaetzeMitTon(k, wissen(lauf))) {
+    for (const a of absaetzeMitTon(k, wissen(lauf), lauf)) {
       if (a.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
       for (const t of a.teile) aus.push(ton(t.stimme, t.text));
     }
@@ -204,7 +205,8 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
         for (const t of dabei(lauf, staffel)) aus.push(ton(ERZAEHLER, t));
         frage();
       } else if (eingabe === "0") {
-        if (still === 0) { still = 1; aus.push(ton(ERZAEHLER, k.frage)); continue; }
+        // Beim ersten Mal die Nachfrage der Wahl; hat sie keine, die Frage noch einmal.
+        if (still === 0) { still = 1; aus.push(ton(ERZAEHLER, nachfrage(k))); continue; }
         // Abwarten: ohne festen Satz, der Knoten des Abwartens erzählt es. Gute Nacht: Kunibert entscheidet selbst.
         if (ohneDruck(k, { guteNacht }) !== WARTEN) aus.push(ton(ERZAEHLER, KUNIBERT_ENTSCHEIDET));
         ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
@@ -358,4 +360,199 @@ test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-N
   assert.ok(wege.has("mit nacht schild,laterne geduckt"));
   assert.ok(wege.has(`ohne tag schild,${WARTEN} geduckt,nochmal_gewartet`));
   assert.ok(wege.has(`mit tag schwert,${WARTEN} nochmal_gewartet`));
+});
+
+// --- Karte Format 5: Nachfrage je Wahl und Gute Nacht als Bedingung ---
+
+const kopie = (o) => JSON.parse(JSON.stringify(o));
+
+test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.json; Folgen ohne Nachfrage behalten ihre Stücke", () => {
+  assert.equal(FORMAT, 5);
+  assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
+  const kt = packe(staffel5, [folge5]);
+  assert.equal(kt.daten.readUInt16LE(4), 5);
+  const nr = kt.stuecke.findIndex((s) => s.text === NACHFRAGE);
+  assert.ok(nr >= 0, "die Nachfrage hat eine Nummer");
+  assert.deepEqual(kt.stuecke[nr], { stimme: ERZAEHLER, text: NACHFRAGE });
+  // Die Nachfrage bekommt ihre Nummer nach den Ansagen ihrer Wahl.
+  const tor = folge5.knoten.tor;
+  assert.equal(nr, kt.stuecke.findIndex((s) => s.text === tor.wahl.laterne.sagt) + 1);
+  // Alles, was vertont und aufgenommen wird, steht auch auf der Karte, und umgekehrt (alleTeile in ton.mjs).
+  assert.deepEqual(alleTeile([folge5], staffel5).map((t) => `${t.stimme}\n${t.text}`).sort(), kt.stuecke.map((t) => `${t.stimme}\n${t.text}`).sort());
+
+  // Der Schluss der Wahl "tor": Frage, ohne_wahl, Maske, drei Tasten, dann der Eintrag für „niemand drückt“ mit der
+  // Nachfrage als Ansage. Der Knoten "brunnen" hat keine Nachfrage: Dort steht KEIN.
+  const d = kt.daten;
+  const folgeOrt = d.readUInt32LE(26);
+  const namen = kt.knoten[folge5.id];
+  const eintragNiemand = (name) => {
+    let p = d.readUInt32LE(folgeOrt + 56 + 4 * namen.indexOf(name));
+    assert.equal(d[p], 1, "Knotenart Wahl");
+    const absaetze = d[p + 1];
+    p += 4 + 2 * d[p + 2];
+    for (let a = 0; a < absaetze; a++) { p += 1 + d[p]; p += 3 + 2 * d[p + 2]; }
+    p += 4; // Frage, ohne_wahl, Maske
+    for (let t = 0; t < 3; t++) p += 5 + 2 * d[p + 4];
+    return { sagt: d.readUInt16LE(p), ziel: d.readUInt16LE(p + 2) };
+  };
+  assert.deepEqual(eintragNiemand("tor"), { sagt: nr, ziel: namen.indexOf("gewartet") });
+  assert.deepEqual(eintragNiemand("brunnen"), { sagt: KEIN, ziel: namen.indexOf("wieder") });
+
+  // Ohne die Nachfrage: dieselben Stücke in derselben Reihenfolge, nur das eine fehlt. Eine Folge, die das Feld nicht
+  // nutzt, bekommt also dieselben Nummern wie vor Format 5.
+  const ohne = kopie(folge5);
+  delete ohne.knoten.tor.nachfrage;
+  const ktOhne = packe(staffel5, [ohne]);
+  assert.deepEqual(ktOhne.stuecke, kt.stuecke.filter((s) => s.text !== NACHFRAGE));
+  assert.equal(ktOhne.daten.length, kt.daten.length, "die Nachfrage braucht kein Byte mehr: Ihr Platz war schon da");
+
+  // inhalt.json nennt die Nachfrage mit ihrer Nummer und ihrer Datei; mit Tondatei kommt sie auf die Karte.
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-format5-"));
+  const tonOrdner = join(ordner, "ton");
+  mkdirSync(tonOrdner);
+  writeFileSync(join(tonOrdner, tonName(NACHFRAGE, "stimme-a")), wav());
+  const ziel = join(ordner, "karte");
+  const e = schreibeKarte({ staffel: staffel5, folgen: [folge5], ziel, kennungen: { [ERZAEHLER]: "stimme-a" }, tonOrdner, klangOrdner: join(ordner, "klang") });
+  assert.equal(e.mitTon, 1);
+  assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(nr))));
+  const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
+  assert.deepEqual(inhalt.stuecke[nr], { nummer: nr, datei: `T/${dateiName(nr)}`, stimme: ERZAEHLER, text: NACHFRAGE, ton: true });
+});
+
+test("Format 5: Gute Nacht hat einen eigenen Code in der Bedingung eines Absatzes und ist nirgends sonst erlaubt", () => {
+  assert.equal(BED.gute_nacht, 6);
+  const st = { wissen: { a: "x" }, klaenge: {}, dabei: [] };
+  const mini = (knoten, staffelDazu = {}) => packe({ ...st, ...staffelDazu }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
+  // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (10), einem Folgen-Ort (4), einem Wort (24), "dabei" (2),
+  // Kopf der Folge (56) und einem Knoten-Ort (4). Dann: Art, Absätze, Wörter, Wege; je Absatz zuerst Länge und Bedingung.
+  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(121, 121 + d[120])]; };
+  assert.deepEqual(bedingung("gute_nacht"), [6]);
+  assert.deepEqual(bedingung({ nicht: "gute_nacht" }), [2, 6]);
+  assert.deepEqual(bedingung({ alle: ["a", "gute_nacht"] }), [3, 2, 1, 0, 0, 6]);
+  assert.deepEqual(bedingung({ eins: [{ nicht: "gute_nacht" }, "a"] }), [4, 2, 2, 6, 1, 0, 0]);
+  assert.deepEqual(bedingung({ anzahl: 2, von: ["gute_nacht", "a", { nicht: "a" }] }), [5, 2, 3, 6, 1, 0, 0, 2, 1, 0, 0]);
+  assert.deepEqual(bedingung("a"), [1, 0, 0], "ein Wort bleibt ein Wort");
+  // "gute_nacht" ist kein Wort der Karte, auch wenn staffel.wissen es (gegen die Prüfung) nennt.
+  assert.equal(packe(staffel5, [folge5]).woerter.includes("gute_nacht"), false);
+  // In einer Weiche und in staffel.dabei packt karte.mjs es nicht (die Prüfung lehnt es vorher schon ab).
+  const weiche = (wenn) => ({ s: { text: ["Hallo."], weiche: [{ wenn, ziel: "e" }, { ziel: "e" }] }, e: { text: ["Ende."], ende: true } });
+  assert.ok(mini(weiche("a")).daten.length > 0);
+  assert.throws(() => mini(weiche("gute_nacht")), /nur in der Bedingung eines Absatzes/);
+  assert.throws(() => mini(weiche({ alle: ["a", { nicht: "gute_nacht" }] })), /nur in der Bedingung eines Absatzes/);
+  assert.throws(() => mini({ s: { text: ["Hallo."], ende: true } }, { wissen: { a: "x", gute_nacht: "y" }, dabei: [{ wenn: "gute_nacht", text: "Ding." }] }), /nur in der Bedingung eines Absatzes/);
+});
+
+test("Format 5: Firmware-Logik und folge.mjs sagen dieselbe Nachfrage und wählen dieselben Absätze, mit und ohne Gute Nacht", { skip: ohneCompiler }, () => {
+  const kt = packe(staffel5, [folge5]);
+  const tonNr = (text) => `T ${kt.stuecke.findIndex((s) => s.text === text)}`;
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-format5-"));
+  const datei = join(ordner, "STAFFEL.KB");
+  writeFileSync(datei, kt.daten);
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  const gesehen = new Set();
+  let laeufe = 0;
+  const vergleiche = (eingaben, spieler, guteNacht) => {
+    const soll = spurNachFolge(folge5, leererStand(), eingaben, { spieler, guteNacht, k: kt, s: staffel5 });
+    const ist = spawnSync(programm, [datei, "0", String(spieler), guteNacht ? "1" : "0", "-", eingaben], { encoding: "utf8" });
+    assert.equal(ist.status, 0, ist.stderr);
+    assert.equal(ist.stdout, soll.text, `Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+    laeufe++;
+    gesehen.add(`${guteNacht ? "nacht" : "tag"} ${soll.lauf.tasten.join()}`);
+    return ist.stdout.split("\n");
+  };
+
+  // Niemand drückt, ohne Gute Nacht: am Tor die Nachfrage, am Brunnen (ohne eigene Nachfrage) die Frage noch einmal.
+  const still = vergleiche("", 1, false);
+  assert.equal(still.filter((z) => z === tonNr(NACHFRAGE)).length, 1, "die Nachfrage kommt genau einmal");
+  assert.equal(still.filter((z) => z === tonNr(folge5.knoten.tor.frage)).length, 1, "am Tor kommt die Frage nur einmal");
+  assert.equal(still.filter((z) => z === tonNr(folge5.knoten.brunnen.frage)).length, 2, "am Brunnen kommt die Frage zweimal");
+  assert.ok(still.includes(tonNr(NICHT_NACHT)) && !still.includes(tonNr(NUR_NACHT)));
+  assert.ok(still.includes(tonNr("Die Sonne stand hoch über dem Hof.")) && !still.includes(tonNr("Der Mond stand schon über dem Hof.")));
+  assert.ok(!still.includes(tonNr(KUNIBERT_ENTSCHEIDET)), "Kunibert wartet ab: kein fester Satz");
+
+  // Gute Nacht: keine Nachfrage, Kunibert entscheidet selbst, und die Absätze richten sich nach dem Modus.
+  const nacht = vergleiche("", 1, true);
+  assert.ok(!nacht.includes(tonNr(NACHFRAGE)), "bei Gute Nacht fragt niemand nach");
+  assert.ok(nacht.includes(tonNr(NUR_NACHT)) && !nacht.includes(tonNr(NICHT_NACHT)));
+  assert.ok(nacht.includes("K 0"), "der Klang des Absatzes, der nur bei Gute Nacht kommt");
+  assert.ok(!still.includes("K 0"));
+  assert.ok(nacht.includes(tonNr("Der Mond stand schon über dem Hof.")) && !nacht.includes(tonNr("Die Sonne stand hoch über dem Hof.")));
+  assert.ok(nacht.includes(tonNr("Im Dorf brannte kein Licht mehr.")) && !still.includes(tonNr("Im Dorf brannte kein Licht mehr.")));
+  assert.equal(nacht.filter((z) => z === tonNr(KUNIBERT_ENTSCHEIDET)).length, 2);
+  assert.ok(!nacht.some((z) => z.startsWith("W ")), "bei Gute Nacht wartet das Gerät nie auf eine Taste");
+  // Der Modus ist kein Wissen: Im Stand steht nur, was Kunibert gemerkt hat.
+  assert.equal(nacht.at(-2), `${folge5.id}: geduckt`);
+  assert.equal(nacht.at(-3), "H geduckt");
+
+  // „Noch einmal“ (4) nach der Nachfrage: letzter Absatz und die Frage, nicht die Nachfrage. Danach gilt wieder:
+  // Niemand drückt heißt abwarten (die Nachfrage kam schon).
+  const nochmalZeilen = vergleiche("04", 1, false);
+  const nachNachfrage = nochmalZeilen.slice(nochmalZeilen.indexOf(tonNr(NACHFRAGE)) + 1);
+  assert.deepEqual(nachNachfrage.slice(0, 4), ["W 7 -1", tonNr("Das Tor knarrte leise."), tonNr(folge5.knoten.tor.frage), "W 7 -1"]);
+  assert.equal(nochmalZeilen.filter((z) => z === tonNr(NACHFRAGE)).length, 1);
+  // „Noch einmal“ am Brunnen wiederholt den Absatz, der ohne Gute Nacht erzählt wurde.
+  const amBrunnen = vergleiche("114", 1, false);
+  assert.equal(amBrunnen.filter((z) => z === tonNr("Die Sonne stand hoch über dem Hof.")).length, 2);
+
+  // Viele Eingaben, mehrere Kinder, beide Modi: herumprobieren, niemand drückt, Erzähltaste kurz und lang.
+  for (const eingaben of ["0", "00", "000", "0000", "011", "0110", "1001", "0220", "0330033", "0401", "0500", "40", "50", "0455011", "3305", "33050", "10203", "2211", "1133", "02", "0303", "00011", "004", "0054"]) {
+    for (const spieler of [1, 2, 3]) for (const guteNacht of [false, true]) vergleiche(eingaben, spieler, guteNacht);
+  }
+  let zufall = 20261201;
+  const wuerfel = (n) => { zufall = (Math.imul(zufall, 1103515245) + 12345) >>> 0; return (zufall >>> 16) % n; };
+  for (let n = 0; n < 120; n++) {
+    const eingaben = Array.from({ length: wuerfel(24) }, () => "0011223345"[wuerfel(10)]).join("");
+    vergleiche(eingaben, 1 + wuerfel(3), n % 4 === 3);
+  }
+  assert.ok(laeufe > 250);
+  // Bei Gute Nacht gibt es genau einen Weg (ohne_wahl), ohne Gute Nacht viele, auch das Abwarten.
+  assert.deepEqual([...gesehen].filter((x) => x.startsWith("nacht")), ["nacht schild,laterne"]);
+  assert.ok(gesehen.has(`tag ${WARTEN},${WARTEN}`) && gesehen.has("tag schwert,schwert") && gesehen.has(`tag laterne,${WARTEN}`));
+});
+
+test("Format 5: verschachtelte Bedingungen mit Gute Nacht und Wissen gelten in Firmware-Logik und folge.mjs gleich", { skip: ohneCompiler }, () => {
+  // Zwei Tage: Am ersten merkt Kunibert (oder nicht), am zweiten fragen Absätze nach Wissen und Modus zugleich.
+  const st = { folgen: ["001-a", "002-b"], figuren: {}, klaenge: {}, wissen: { a: "x", b: "y" }, dabei: [{ wenn: "a", text: "Ding A." }] };
+  const wahl = (ziel) => ({ frage: "Was nun?", nachfrage: "Na? Was nun?", ohne_wahl: "schild", wahl: { schwert: { sagt: "Los.", ziel, merkt: "a" }, schild: { sagt: "Sacht.", ziel, merkt: "b" } }, warten: { ziel: "w" } });
+  const tag1 = { id: "001-a", titel: "A", freigabe: "entwurf", start: "s", knoten: { s: { text: ["Morgen."], ...wahl("e") }, w: { text: ["Er wartete ab."], weiter: "e" }, e: { text: ["Abend."], ende: true } } };
+  const faelle = ["gute_nacht", { nicht: "gute_nacht" }, { alle: ["a", "gute_nacht"] }, { alle: ["a", { nicht: "gute_nacht" }] }, { eins: ["b", "gute_nacht"] }, { anzahl: 2, von: ["a", "b", "gute_nacht"] }, { nicht: { eins: [{ alle: ["gute_nacht", "a"] }, "b"] } }, { anzahl: 3, von: ["a", { nicht: "b" }, "gute_nacht", { nicht: "gute_nacht" }] }];
+  const tag2 = { id: "002-b", titel: "B", freigabe: "entwurf", start: "s", knoten: {
+    s: { text: ["Zweiter Morgen.", ...faelle.map((wenn, i) => ({ wenn, text: `Fall ${"abcdefgh"[i]}.` }))], ...wahl("e") },
+    w: { text: ["Er wartete wieder ab."], weiter: "e" },
+    e: { text: ["Zweiter Abend.", { wenn: { alle: ["gute_nacht", { nicht: "a" }] }, text: "Schlaf gut." }], weiter: "z" },
+    z: { text: ["Schluss."], ende: true } } };
+  assert.deepEqual(pruefeStaffel(st, [tag1, tag2]), []);
+  const kt = packe(st, [tag1, tag2]);
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-format5b-"));
+  const datei = join(ordner, "STAFFEL.KB");
+  writeFileSync(datei, kt.daten);
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  const standText2 = standTextVon(kt, st);
+  const erzaehlt = new Map();
+  for (const ersterTag of ["11", "22", "00", ""]) {
+    for (const nachtAmErstenTag of [false, true]) {
+      const tagEins = spurNachFolge(tag1, leererStand(), ersterTag, { guteNacht: nachtAmErstenTag, k: kt, s: st });
+      const stand = tagBeenden(leererStand(), tagEins.lauf);
+      const standDatei = join(ordner, "stand.txt");
+      writeFileSync(standDatei, standText2(stand));
+      for (const eingaben of ["", "0", "11", "0422", "0500"]) for (const guteNacht of [false, true]) {
+        const soll = spurNachFolge(tag2, stand, eingaben, { guteNacht, k: kt, s: st });
+        const ist = spawnSync(programm, [datei, "1", "1", guteNacht ? "1" : "0", standDatei, eingaben], { encoding: "utf8" });
+        assert.equal(ist.status, 0, ist.stderr);
+        assert.equal(ist.stdout, soll.text, `Stand „${standText2(stand).trim()}“, Eingaben „${eingaben}“, Gute Nacht ${guteNacht}`);
+        const faelleHier = faelle.map((_, i) => ist.stdout.split("\n").includes(`T ${kt.stuecke.findIndex((x) => x.text === `Fall ${"abcdefgh"[i]}.`)}`) ? "abcdefgh"[i] : "").join("");
+        erzaehlt.set(`${[...wissenVor(stand, tag2.id)].sort().join("+") || "nichts"} ${guteNacht ? "nacht" : "tag"}`, faelleHier);
+      }
+    }
+  }
+  // Von Hand nachgerechnet: welche der acht Absätze je Wissen und Modus zu hören sind.
+  assert.deepEqual(Object.fromEntries([...erzaehlt].sort()), {
+    "a nacht": "acefh", "a tag": "bdgh",
+    "b nacht": "aef", "b tag": "be",
+    "nichts nacht": "aeg", "nichts tag": "bg",
+  });
 });

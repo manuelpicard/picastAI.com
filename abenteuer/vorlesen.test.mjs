@@ -1,9 +1,12 @@
 // Tests für vorlesen.mjs: Der ausgegebene Weg ist derselbe, den folge.mjs geht.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alleFolgen, ladeFolge, ladeStaffel, wege, WARTEN } from "./folge.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { alleFolgen, ladeFolge, ladeStaffel, wege, beginne, schritt, WARTEN } from "./folge.mjs";
 import { vorlese, ausgabe } from "./vorlesen.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
+import { folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const staffel = ladeStaffel();
 const folgen = alleFolgen().map(ladeFolge);
@@ -69,4 +72,74 @@ test("vorlesen: --nur-gehoert verrät nichts, was ein Hörer nicht hört", () =>
       }
     }
   });
+});
+
+// --- Karte Format 5: Nachfrage je Wahl und Gute Nacht als Bedingung ---
+
+test("vorlesen: niemand drückt zeigt die Nachfrage der Wahl, ohne eigene Nachfrage die Frage", () => {
+  for (const nurGehoert of [false, true]) {
+    const z = vorlese(folge5, [], [], { nurGehoert }).zeilen;
+    assert.ok(z.includes(`→ Niemand drückt. Der Erzähler fragt nach: ${NACHFRAGE}`), "am Tor die eigene Nachfrage");
+    assert.ok(z.includes(`→ Niemand drückt. Der Erzähler fragt noch einmal: ${folge5.knoten.brunnen.frage}`), "am Brunnen die Frage noch einmal");
+    assert.ok(!z.some((x) => x.includes(`fragt noch einmal: ${folge5.knoten.tor.frage}`)));
+    // Ohne Gute Nacht: der Absatz für den Tag, nicht der für die Nacht.
+    assert.ok(z.includes(NICHT_NACHT) && !z.includes(NUR_NACHT));
+  }
+  // Wer drückt, hört keine Nachfrage.
+  assert.ok(!vorlese(folge5, ["schwert", "laterne"]).zeilen.some((x) => x.includes(NACHFRAGE)));
+});
+
+test("vorlesen: --gute-nacht zeigt den Tag, wie er im Gute-Nacht-Modus klingt", () => {
+  const nacht = vorlese(folge5, [], [], { guteNacht: true });
+  assert.deepEqual(nacht.tasten, ["schild", "laterne"], "Kunibert entscheidet an jeder Wahl selbst (ohne_wahl)");
+  assert.deepEqual(nacht.heute, ["geduckt"], "der Modus ist kein Wissen");
+  assert.ok(nacht.zeilen.includes(NUR_NACHT) && !nacht.zeilen.includes(NICHT_NACHT));
+  assert.ok(nacht.zeilen.includes("Der Mond stand schon über dem Hof.") && !nacht.zeilen.includes("Die Sonne stand hoch über dem Hof."));
+  assert.ok(nacht.zeilen.includes("Im Dorf brannte kein Licht mehr."));
+  assert.equal(nacht.zeilen.filter((z) => z.includes(KUNIBERT_ENTSCHEIDET)).length, 2, "nach jeder Frage der feste Satz");
+  assert.ok(!nacht.zeilen.some((z) => z.includes(NACHFRAGE) || z.includes("fragt noch einmal") || z.includes("wartet ab.")), "keine Nachfrage, kein Abwarten");
+  assert.ok(nacht.zeilen.includes(`FRAGE: ${folge5.knoten.tor.frage}`));
+  assert.ok(nacht.zeilen.some((z) => z.endsWith("(Schild)")) && nacht.zeilen.includes("  Schild: Sich hinter dem Tor ducken."));
+  // Der ganze Tag bei Gute Nacht, Absatz für Absatz: was erzählt wird, und nur das zählt als Wörter.
+  const erzaehlt = [
+    "Kunibert stand vor dem alten Tor.", NUR_NACHT, "Über dem Tor hing ein Wappen.",
+    "Er duckte sich. „Leise“, dachte Kunibert.",
+    "Im Hof stand ein Brunnen.", "Der Mond stand schon über dem Hof.",
+    "Es wurde spät.", "Er klopfte sich den Staub ab.",
+    "Kunibert ging nach Hause.", "Im Dorf brannte kein Licht mehr.", "Der Tag war aus.",
+  ];
+  assert.deepEqual(nacht.zeilen.filter((z) => !/^(FRAGE: |→ | {2})/.test(z)), erzaehlt);
+  assert.equal(nacht.woerter, erzaehlt.join(" ").split(/\s+/).length);
+  // Bei Gute Nacht drückt niemand: Tasten sind ein Fehler.
+  assert.throws(() => vorlese(folge5, ["schwert"], [], { guteNacht: true }), /Gute-Nacht-Modus/);
+
+  // --nur-gehoert bei Gute Nacht: der feste Satz ja, aber nicht, welche Taste gilt, und keine Ansage.
+  const gehoert = vorlese(folge5, [], [], { guteNacht: true, nurGehoert: true }).zeilen;
+  assert.equal(gehoert.filter((z) => z.includes(KUNIBERT_ENTSCHEIDET)).length, 2);
+  assert.ok(!gehoert.some((z) => /\((Schwert|Schild|Laterne)\)/.test(z) || /^ {2}(Schwert|Schild|Laterne): /.test(z)));
+
+  // Kopfzeile nennt den Modus (nicht bei --nur-gehoert: Dort steht nur der Titel).
+  assert.match(ausgabe(1, folge5, [], [], { guteNacht: true }).split("\n")[0], / · Gute Nacht$/);
+  assert.equal(ausgabe(1, folge5, [], [], { guteNacht: true, nurGehoert: true }).split("\n")[0], `Tag 1: ${folge5.titel}`);
+  assert.doesNotMatch(ausgabe(1, folge5, [], []).split("\n")[0], /Gute Nacht/);
+});
+
+test("vorlesen: die echten Folgen im Gute-Nacht-Modus gehen an jeder Wahl den Weg ohne_wahl; der Schalter wirkt im Aufruf", () => {
+  for (const folge of folgen) {
+    const nacht = vorlese(folge, [], [], { guteNacht: true });
+    const lauf = beginne(folge, [], { guteNacht: true });
+    while (!folge.knoten[lauf.name].ende) schritt(lauf, undefined, { ohneWahl: true });
+    assert.deepEqual(nacht.tasten, lauf.tasten, folge.id);
+    assert.ok(!nacht.tasten.includes(WARTEN), "bei Gute Nacht gibt es kein Abwarten");
+    assert.deepEqual(nacht.heute, [...lauf.heute].sort());
+  }
+  const skript = fileURLToPath(new URL("./vorlesen.mjs", import.meta.url));
+  const lauf = spawnSync(process.execPath, [skript, "--tag", "1", "--gute-nacht"], { encoding: "utf8" });
+  assert.equal(lauf.status, 0, lauf.stderr);
+  assert.match(lauf.stdout.split("\n")[0], / · Gute Nacht$/);
+  assert.ok(lauf.stdout.includes(KUNIBERT_ENTSCHEIDET));
+  assert.ok(!lauf.stdout.includes("→ Niemand drückt.") && !lauf.stdout.includes("→ Wieder drückt niemand"), "keine Nachfrage und kein Abwarten im Gute-Nacht-Modus");
+  const mitTasten = spawnSync(process.execPath, [skript, "--tag", "1", "--gute-nacht", "--tasten", "schwert"], { encoding: "utf8" });
+  assert.equal(mitTasten.status, 1);
+  assert.match(mitTasten.stderr, /Gute-Nacht-Modus/);
 });

@@ -1,10 +1,14 @@
-// Schreibt eine kleine Karte mit einem Takt (Im Takt drücken) für test/test_bedienung.c:
-//   node firmware/esp32-s3/test/takt-karte.mjs <Ordner>   →   <Ordner>/KUNIBERT/STAFFEL.KB
-// Dieselbe Folge wie im Test „Im Takt drücken“ in abenteuer/karte.test.mjs. Tondateien schreibt der C-Test selbst.
+// Schreibt zwei kleine Karten für test/test_bedienung.c:
+//   node firmware/esp32-s3/test/takt-karte.mjs <Ordner>
+//   →   <Ordner>/KUNIBERT/STAFFEL.KB           ein Takt (Im Takt drücken)
+//   →   <Ordner>/format5/KUNIBERT/STAFFEL.KB   Nachfrage je Wahl und Gute Nacht als Bedingung (Karte Format 5)
+// Die erste ist dieselbe Folge wie im Test „Im Takt drücken“ in abenteuer/karte.test.mjs, die zweite die Test-Folge
+// abenteuer/test-folge-format-5.mjs. Tondateien schreibt der C-Test selbst.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { packe } from "../../../abenteuer/karte.mjs";
+import { staffel as staffel5, folge as folge5 } from "../../../abenteuer/test-folge-format-5.mjs";
 
 const ziel = process.argv[2];
 if (!ziel) {
@@ -25,3 +29,8 @@ const folge = {
 const ordner = join(ziel, "KUNIBERT");
 mkdirSync(ordner, { recursive: true });
 writeFileSync(join(ordner, "STAFFEL.KB"), packe(staffel, [folge]).daten);
+
+// Die zweite Karte: In den echten Folgen gibt es Nachfrage und Gute Nacht als Bedingung noch nicht.
+const ordner5 = join(ziel, "format5", "KUNIBERT");
+mkdirSync(ordner5, { recursive: true });
+writeFileSync(join(ordner5, "STAFFEL.KB"), packe(staffel5, [folge5]).daten);

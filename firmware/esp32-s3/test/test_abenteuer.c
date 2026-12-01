@@ -4,11 +4,14 @@
 //   /tmp/kb_abt /tmp/karte/KUNIBERT/STAFFEL.KB
 // Prüft vor allem, dass eine beschädigte Karte nie zu einem Lesen außerhalb der Datei führt: Jede Kürzung und
 // jedes verfälschte Byte wird entweder abgelehnt, oder die Karte lässt sich danach gefahrlos durchspielen.
+// Dazu eine kleine Karte, im Test von Hand gebaut (karte_format5.h): die Nachfrage je Wahl und Gute Nacht als
+// Bedingung eines Absatzes (Format 5), auch beschädigt.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "kb_abenteuer.h"
+#include "karte_format5.h"
 
 static int fails;
 #define CHECK(cond)                                                    \
@@ -68,40 +71,12 @@ static unsigned spiele_alles(const kb_abt_karte_t *k, unsigned muster)
     return schritte;
 }
 
-int main(int argc, char **argv)
+/**
+ * Beschädigt die Karte auf jede einfache Art: jede Kürzung, jedes Byte einmal verfälscht (bei großen Karten in
+ * Schritten). Jede beschädigte Karte wird abgelehnt oder lässt sich gefahrlos spielen.
+ */
+static void beschaedige(const uint8_t *gut, size_t len, unsigned *abgelehnt_aus, unsigned *angenommen_aus)
 {
-    if (argc != 2) {
-        fprintf(stderr, "Aufruf: %s <STAFFEL.KB>\n", argv[0]);
-        return 2;
-    }
-    FILE *f = fopen(argv[1], "rb");
-    if (f == NULL) {
-        fprintf(stderr, "Karte fehlt: %s\n", argv[1]);
-        return 2;
-    }
-    static uint8_t gut[1u << 20];
-    size_t len = fread(gut, 1, sizeof(gut), f);
-    fclose(f);
-
-    static kb_abt_karte_t karte;
-    CHECK(kb_abt_oeffne(&karte, gut, len) == KB_ABT_OK);
-    CHECK(karte.n_folgen >= 1 && karte.n_stuecke > 0);
-    CHECK(strlen(kb_abt_folge_id(&karte, 0)) > 4);
-    CHECK(kb_abt_folge_id(&karte, karte.n_folgen)[0] == '\0');
-    CHECK(kb_abt_wort(&karte, karte.n_woerter)[0] == '\0');
-    for (unsigned muster = 0; muster < 28; muster++) {
-        CHECK(spiele_alles(&karte, muster) > 0);
-    }
-
-    // Keine Karte, falsches Format
-    CHECK(kb_abt_oeffne(&karte, NULL, 0) == KB_ABT_KEINE_KARTE);
-    CHECK(kb_abt_oeffne(&karte, (const uint8_t *)"KBA", 3) == KB_ABT_KEINE_KARTE);
-    static kb_abt_lauf_t leer;
-    CHECK(!kb_abt_beginne(&leer, &karte, 0, NULL, 1, false)); // abgelehnte Karte: kein Lauf
-    CHECK(kb_abt_naechstes(&leer).art == KB_ABT_ENDE);
-    CHECK(kb_abt_taste(&leer, 0) == KB_ABT_NICHTS);
-    kb_abt_niemand(&leer);
-
     // Jede Kürzung: eine eigene Kopie in genau passendem Speicher, damit der Speicherwächter jedes Überlesen sieht.
     unsigned abgelehnt = 0;
     unsigned angenommen = 0;
@@ -138,6 +113,244 @@ int main(int argc, char **argv)
     }
     free(kopie);
     CHECK(abgelehnt > 0);
+    *abgelehnt_aus = abgelehnt;
+    *angenommen_aus = angenommen;
+}
+
+// --- Format 5: Nachfrage je Wahl und Gute Nacht als Bedingung, mit einer von Hand gebauten Karte ---
+
+#define T(stueck) ((int)(stueck) + 1)  /**< in einer Spur: Tonstück */
+#define K(klang)  (-((int)(klang) + 1)) /**< in einer Spur: Klang */
+#define W         0                     /**< in einer Spur: Das Gerät wartet auf eine Taste */
+#define SPUR_MAX  64
+
+/**
+ * Spielt den Tag und schreibt auf, was das Gerät täte. Eingaben wie bei abenteuer_spur.c: je Warten ein Zeichen,
+ * 1 bis 3 = Taste, 4 = „Noch einmal“, 5 = „Was Kunibert dabeihat“, sonst (und wenn die Eingaben aus sind) drückt niemand.
+ */
+static unsigned spur(const kb_abt_karte_t *k, const kb_abt_wissen_t *vorher, bool gute_nacht, const char *eingaben,
+                     int *aus, kb_abt_lauf_t *l)
+{
+    unsigned n = 0;
+    kb_abt_beginne(l, k, 0, vorher, 1, gute_nacht);
+    for (unsigned schritt = 0; schritt < 1000; schritt++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(l);
+        if (s.art == KB_ABT_ENDE) {
+            break;
+        }
+        if (n < SPUR_MAX) {
+            aus[n++] = s.art == KB_ABT_TON ? T(s.nummer) : s.art == KB_ABT_KLANG ? K(s.nummer) : W;
+        }
+        if (s.art != KB_ABT_WARTE) {
+            continue;
+        }
+        char c = *eingaben != '\0' ? *eingaben++ : '0';
+        if (c >= '1' && c <= '3') {
+            kb_abt_taste(l, (uint8_t)(c - '1'));
+        } else if (c == '4') {
+            kb_abt_nochmal(l);
+        } else if (c == '5') {
+            kb_abt_dabei(l);
+        } else {
+            kb_abt_niemand(l);
+        }
+    }
+    return n;
+}
+
+static bool spur_gleich(const int *ist, unsigned n, const int *soll, unsigned soll_n, int zeile)
+{
+    bool gleich = n == soll_n && memcmp(ist, soll, n * sizeof(ist[0])) == 0;
+    if (!gleich) {
+        printf("Spur in Zeile %d:", zeile);
+        for (unsigned i = 0; i < n; i++) {
+            printf(" %d", ist[i]);
+        }
+        printf(" / erwartet:");
+        for (unsigned i = 0; i < soll_n; i++) {
+            printf(" %d", soll[i]);
+        }
+        printf("\n");
+    }
+    return gleich;
+}
+
+/** Prüft die Spur eines Tages auf der Karte k gegen die erwarteten Stücke (Liste in Klammern). */
+#define SPUR(k, vorher, nacht, eingaben, ...)                                                           \
+    do {                                                                                                \
+        static const int soll_[] = { __VA_ARGS__ };                                                     \
+        int ist_[SPUR_MAX];                                                                             \
+        unsigned n_ = spur((k), (vorher), (nacht), (eingaben), ist_, &f5_lauf);                         \
+        CHECK(spur_gleich(ist_, n_, soll_, (unsigned)(sizeof(soll_) / sizeof(soll_[0])), __LINE__));    \
+    } while (0)
+
+static kb_abt_lauf_t f5_lauf;
+
+static kb_abt_fehler_t oeffne_mit(const f5_karte_t *gut, size_t ort, const uint8_t *neu, size_t n, kb_abt_karte_t *k,
+                                  uint8_t *kopie)
+{
+    memcpy(kopie, gut->d, gut->len);
+    memcpy(kopie + ort, neu, n);
+    return kb_abt_oeffne(k, kopie, gut->len);
+}
+
+static void teste_format5(void)
+{
+    static f5_karte_t f5;
+    static kb_abt_karte_t k;
+    static uint8_t kopie[sizeof(f5.d)];
+    f5_baue(&f5);
+    CHECK(kb_abt_oeffne(&k, f5.d, f5.len) == KB_ABT_OK);
+    CHECK(k.n_folgen == 1 && k.n_woerter == 1 && k.n_stuecke == F5_STUECKE && k.n_klaenge == 1 && k.n_dabei == 1);
+    kb_abt_wissen_t geduckt;
+    memset(&geduckt, 0, sizeof(geduckt));
+    kb_abt_merke(&geduckt, 0);
+
+    // --- Nachfrage ---
+    // Niemand drückt: erst die Nachfrage (nicht die Frage), dann wartet Kunibert ab.
+    SPUR(&k, NULL, false, "", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_GEWARTET),
+         T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.n_entscheidungen == 1 && f5_lauf.weg[0] == KB_ABT_WEG_WARTEN && !kb_abt_weiss(&f5_lauf.heute, 0));
+    // „Noch einmal“ nach der Nachfrage: der letzte erzählte Absatz und die Frage, nie die Nachfrage. Danach gilt
+    // weiter: Die Nachfrage kam schon, beim nächsten Mal wartet Kunibert ab.
+    SPUR(&k, NULL, false, "04", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_NICHT_NACHT),
+         T(F5_FRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
+    // „Noch einmal“ vor der Nachfrage: Sie kommt danach trotzdem, genau einmal.
+    SPUR(&k, NULL, false, "40", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NICHT_NACHT), T(F5_FRAGE), W,
+         T(F5_NACHFRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
+    // „Was Kunibert dabeihat“ nach der Nachfrage: Anfang, dann wieder die Frage.
+    SPUR(&k, NULL, false, "05", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_DABEI),
+         T(F5_FRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
+    // Nach der Nachfrage drückt doch jemand: Ansage, dann entschieden. Kein Abwarten.
+    SPUR(&k, NULL, false, "022", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_ANSAGE), W,
+         T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_SCHILD && kb_abt_weiss(&f5_lauf.heute, 0));
+    // Wer gleich drückt, hört keine Nachfrage.
+    SPUR(&k, NULL, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), W, T(F5_SPAET),
+         T(F5_ABEND));
+
+    // --- Gute Nacht ---
+    // Kunibert entscheidet selbst (Schild), ohne Warten und ohne Nachfrage; die Absätze richten sich nach dem Modus,
+    // auch ihr Klang. Der Absatz „Gute Nacht und geduckt“ kommt am Anfang noch nicht: Das Wort merkt erst die Wahl.
+    SPUR(&k, NULL, true, "", T(F5_ANFANG), K(0), T(F5_NUR_NACHT), T(F5_FRAGE), T(F5_KUNIBERT), T(F5_SPAET),
+         T(F5_NUR_NACHT), T(F5_ABEND));
+    CHECK(f5_lauf.n_entscheidungen == 1 && f5_lauf.weg[0] == KB_ABT_SCHILD && kb_abt_weiss(&f5_lauf.heute, 0));
+    // Der Modus ist kein Wissen: Im Stand steht nur das Wort, das Kunibert gemerkt hat.
+    static kb_abt_stand_t stand;
+    kb_abt_stand_leer(&stand);
+    kb_abt_tag_beenden(&stand, &f5_lauf);
+    char text[128];
+    CHECK(kb_abt_stand_schreibe(&stand, &k, text, sizeof(text)) > 0 && strcmp(text, "001-format-fuenf: geduckt\n") == 0);
+    // Mit Wissen aus einem früheren Tag: Wissen und Modus zusammen (alle), und das Wissen allein.
+    SPUR(&k, &geduckt, true, "", T(F5_ANFANG), K(0), T(F5_NUR_NACHT), T(F5_NACHT_UND_WORT), T(F5_MIT_WORT),
+         T(F5_FRAGE), T(F5_KUNIBERT), T(F5_SPAET), T(F5_NUR_NACHT), T(F5_ABEND));
+    SPUR(&k, &geduckt, false, "5", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_MIT_WORT), T(F5_FRAGE), W, T(F5_DABEI),
+         T(F5_DING), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
+    // Im Gute-Nacht-Modus bewirken Tasten und Erzähltaste an der Wahl nichts.
+    kb_abt_beginne(&f5_lauf, &k, 0, NULL, 1, true);
+    for (int i = 0; i < 4; i++) {
+        kb_abt_naechstes(&f5_lauf); // Anfang, Klang, nur bei Gute Nacht, Frage
+    }
+    CHECK(kb_abt_taste(&f5_lauf, KB_ABT_SCHWERT) == KB_ABT_NICHTS && !kb_abt_nochmal(&f5_lauf) && !kb_abt_dabei(&f5_lauf));
+    CHECK(kb_abt_wahl_tasten(&f5_lauf) == 0);
+    kb_abt_niemand(&f5_lauf); // gilt nur beim Warten: ändert hier nichts
+    CHECK(kb_abt_naechstes(&f5_lauf).nummer == F5_KUNIBERT);
+
+    // --- Dieselbe Karte, verändert ---
+    static kb_abt_karte_t v;
+    const uint8_t kein[] = { 0xFF, 0xFF };
+    const uint8_t zu_gross[] = { F5_STUECKE, 0 };
+    const uint8_t fast_kein[] = { 0xFE, 0xFF };
+    // Ohne eigene Nachfrage (KB_ABT_KEIN) kommt die Frage noch einmal, wie vor Format 5.
+    CHECK(oeffne_mit(&f5, f5.nachfrage, kein, 2, &v, kopie) == KB_ABT_OK);
+    SPUR(&v, NULL, false, "", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_FRAGE), W, T(F5_GEWARTET),
+         T(F5_SPAET), T(F5_ABEND));
+    // Eine Nachfrage, die auf kein Tonstück zeigt: Die Karte ist kaputt.
+    CHECK(oeffne_mit(&f5, f5.nachfrage, zu_gross, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&f5, f5.nachfrage, fast_kein, 2, &v, kopie) == KB_ABT_KAPUTT);
+    // Auch an einer Wahl ohne Weg des Abwartens gilt die Nachfrage; beim zweiten Mal entscheidet Kunibert dann selbst.
+    const uint8_t ohne_warten[] = { F5_NACHFRAGE, 0, 0xFF, 0xFF };
+    CHECK(oeffne_mit(&f5, f5.nachfrage, ohne_warten, 4, &v, kopie) == KB_ABT_OK);
+    SPUR(&v, NULL, false, "", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_KUNIBERT),
+         T(F5_SPAET), T(F5_ABEND));
+
+    // Gute Nacht, verschachtelt, in einem Absatz: erlaubt. Drei Byte an der Stelle von „nur mit geduckt“.
+    const uint8_t doppelt_nicht[] = { F5_BED_NICHT, F5_BED_NICHT, F5_BED_GUTE_NACHT };
+    const uint8_t alle_eins[] = { F5_BED_ALLE, 1, F5_BED_GUTE_NACHT };
+    const uint8_t *const verschachtelt[] = { doppelt_nicht, alle_eins };
+    for (unsigned i = 0; i < 2; i++) {
+        CHECK(oeffne_mit(&f5, f5.wort_bed, verschachtelt[i], 3, &v, kopie) == KB_ABT_OK);
+        SPUR(&v, &geduckt, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), W, T(F5_SPAET),
+             T(F5_ABEND));
+        SPUR(&v, NULL, true, "", T(F5_ANFANG), K(0), T(F5_NUR_NACHT), T(F5_MIT_WORT), T(F5_FRAGE), T(F5_KUNIBERT),
+             T(F5_SPAET), T(F5_NUR_NACHT), T(F5_ABEND));
+    }
+    // In einer Weiche und bei „Was Kunibert dabeihat“ ist dieselbe Bedingung ein Fehler der Karte: Die Wege und die
+    // Dinge hängen nie am Modus.
+    for (unsigned i = 0; i < 2; i++) {
+        CHECK(oeffne_mit(&f5, f5.weiche_bed, verschachtelt[i], 3, &v, kopie) == KB_ABT_KAPUTT);
+        CHECK(oeffne_mit(&f5, f5.dabei_bed, verschachtelt[i], 3, &v, kopie) == KB_ABT_KAPUTT);
+    }
+    // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
+    const uint8_t fremd[] = { 7 };
+    CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
+    // Eine Karte im alten Format 4 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { 4, 0 };
+    const uint8_t format_neu[] = { 6, 0 };
+    CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
+    CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
+
+    // Jede Kürzung und jedes verfälschte Byte auch bei dieser Karte.
+    unsigned abgelehnt = 0;
+    unsigned angenommen = 0;
+    beschaedige(f5.d, f5.len, &abgelehnt, &angenommen);
+    CHECK(abgelehnt > f5.len);
+    CHECK(kb_abt_oeffne(&k, f5.d, f5.len) == KB_ABT_OK);
+    for (unsigned muster = 0; muster < 28; muster++) {
+        CHECK(spiele_alles(&k, muster) > 0);
+    }
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != 2) {
+        fprintf(stderr, "Aufruf: %s <STAFFEL.KB>\n", argv[0]);
+        return 2;
+    }
+    FILE *f = fopen(argv[1], "rb");
+    if (f == NULL) {
+        fprintf(stderr, "Karte fehlt: %s\n", argv[1]);
+        return 2;
+    }
+    static uint8_t gut[1u << 20];
+    size_t len = fread(gut, 1, sizeof(gut), f);
+    fclose(f);
+
+    static kb_abt_karte_t karte;
+    CHECK(kb_abt_oeffne(&karte, gut, len) == KB_ABT_OK);
+    CHECK(karte.n_folgen >= 1 && karte.n_stuecke > 0);
+    CHECK(strlen(kb_abt_folge_id(&karte, 0)) > 4);
+    CHECK(kb_abt_folge_id(&karte, karte.n_folgen)[0] == '\0');
+    CHECK(kb_abt_wort(&karte, karte.n_woerter)[0] == '\0');
+    for (unsigned muster = 0; muster < 28; muster++) {
+        CHECK(spiele_alles(&karte, muster) > 0);
+    }
+
+    // Keine Karte, falsches Format
+    CHECK(kb_abt_oeffne(&karte, NULL, 0) == KB_ABT_KEINE_KARTE);
+    CHECK(kb_abt_oeffne(&karte, (const uint8_t *)"KBA", 3) == KB_ABT_KEINE_KARTE);
+    static kb_abt_lauf_t leer;
+    CHECK(!kb_abt_beginne(&leer, &karte, 0, NULL, 1, false)); // abgelehnte Karte: kein Lauf
+    CHECK(kb_abt_naechstes(&leer).art == KB_ABT_ENDE);
+    CHECK(kb_abt_taste(&leer, 0) == KB_ABT_NICHTS);
+    kb_abt_niemand(&leer);
+
+    unsigned abgelehnt = 0;
+    unsigned angenommen = 0;
+    beschaedige(gut, len, &abgelehnt, &angenommen);
+
+    // Format 5 mit einer Karte, die es in den echten Folgen noch nicht gibt: Nachfrage und Gute Nacht.
+    teste_format5();
 
     // Stand: schreiben, lesen, zu kleiner Puffer, Unsinn
     CHECK(kb_abt_oeffne(&karte, gut, len) == KB_ABT_OK);

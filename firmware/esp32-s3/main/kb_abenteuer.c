@@ -5,7 +5,8 @@
 #include <string.h>
 
 enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3, ART_TAKT = 4 };
-enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5 };
+// BED_GUTE_NACHT (seit Format 5): gilt genau dann, wenn der Tag im Gute-Nacht-Modus läuft. Ohne weitere Bytes.
+enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5, BED_GUTE_NACHT = 6 };
 enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
 enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 5 };
@@ -70,7 +71,11 @@ static void verlange(leser_t *r, bool bedingung)
     }
 }
 
-static void pruefe_bedingung(leser_t *r, uint16_t n_woerter, int tiefe)
+/**
+ * mit_modus: Darf diese Bedingung nach dem Gute-Nacht-Modus fragen (BED_GUTE_NACHT)? Nur die Bedingung eines Absatzes
+ * darf es. In einer Weiche und bei „Was Kunibert dabeihat“ ist es ein Fehler der Karte: Die Wege hängen nie vom Modus ab.
+ */
+static void pruefe_bedingung(leser_t *r, uint16_t n_woerter, int tiefe, bool mit_modus)
 {
     if (tiefe > MAX_TIEFE) {
         r->ok = false;
@@ -79,8 +84,10 @@ static void pruefe_bedingung(leser_t *r, uint16_t n_woerter, int tiefe)
     uint32_t code = lies(r, 1);
     if (code == BED_WORT) {
         verlange(r, lies(r, 2) < n_woerter);
+    } else if (code == BED_GUTE_NACHT) {
+        verlange(r, mit_modus);
     } else if (code == BED_NICHT) {
-        pruefe_bedingung(r, n_woerter, tiefe + 1);
+        pruefe_bedingung(r, n_woerter, tiefe + 1, mit_modus);
     } else if (code == BED_ALLE || code == BED_EINS || code == BED_ANZAHL) {
         if (code == BED_ANZAHL) {
             lies(r, 1);
@@ -88,7 +95,7 @@ static void pruefe_bedingung(leser_t *r, uint16_t n_woerter, int tiefe)
         uint32_t n = lies(r, 1);
         verlange(r, n > 0);
         for (uint32_t i = 0; i < n && r->ok; i++) {
-            pruefe_bedingung(r, n_woerter, tiefe + 1);
+            pruefe_bedingung(r, n_woerter, tiefe + 1, mit_modus);
         }
     } else {
         r->ok = false;
@@ -96,12 +103,12 @@ static void pruefe_bedingung(leser_t *r, uint16_t n_woerter, int tiefe)
 }
 
 /** Eine Bedingung mit Längenangabe davor. Rückgabe: ihre Länge (0 = keine Bedingung). */
-static uint32_t pruefe_mit_laenge(leser_t *r, uint16_t n_woerter)
+static uint32_t pruefe_mit_laenge(leser_t *r, uint16_t n_woerter, bool mit_modus)
 {
     uint32_t laenge = lies(r, 1);
     size_t anfang = r->pos;
     if (laenge > 0) {
-        pruefe_bedingung(r, n_woerter, 0);
+        pruefe_bedingung(r, n_woerter, 0, mit_modus);
         verlange(r, r->pos - anfang == laenge);
     }
     return laenge;
@@ -122,7 +129,7 @@ static void pruefe_knoten(leser_t *r, const kb_abt_karte_t *k, uint16_t n_knoten
     uint32_t n_wege = lies(r, 1);
     pruefe_woerter(r, n_merkt, k->n_woerter);
     for (uint32_t a = 0; a < n_absaetze && r->ok; a++) {
-        pruefe_mit_laenge(r, k->n_woerter);
+        pruefe_mit_laenge(r, k->n_woerter, true); // nur hier darf eine Bedingung nach dem Gute-Nacht-Modus fragen
         uint32_t klang = lies(r, 2);
         verlange(r, klang == KB_ABT_KEIN || klang < k->n_klaenge);
         uint32_t n = lies(r, 1);
@@ -149,17 +156,18 @@ static void pruefe_knoten(leser_t *r, const kb_abt_karte_t *k, uint16_t n_knoten
             }
             pruefe_woerter(r, n, k->n_woerter);
         }
-        // Abwarten (Format 4): wie eine vierte Taste ohne Ansage. Ziel KB_ABT_KEIN heißt: diese Wahl hat keinen solchen Weg.
+        // Niemand drückt: wie eine vierte Taste. Ihre „Ansage“ ist seit Format 5 die Nachfrage (KB_ABT_KEIN: Die Frage
+        // kommt noch einmal). Ziel KB_ABT_KEIN heißt: Diese Wahl hat keinen Weg des Abwartens.
         uint32_t sagt = lies(r, 2);
         uint32_t ziel = lies(r, 2);
         uint32_t n = lies(r, 1);
-        verlange(r, sagt == KB_ABT_KEIN && (ziel == KB_ABT_KEIN ? n == 0 : ziel < n_knoten));
+        verlange(r, (sagt == KB_ABT_KEIN || sagt < k->n_stuecke) && (ziel == KB_ABT_KEIN ? n == 0 : ziel < n_knoten));
         pruefe_woerter(r, n, k->n_woerter);
     } else if (art == ART_TAKT) {
         // Frage, zwei Absätze ohne Bedingung (vorher, Fenster), drei verschiedene Ziele.
         verlange(r, n_wege == 3 && lies(r, 2) < k->n_stuecke);
         for (int a = 0; a < 2 && r->ok; a++) {
-            verlange(r, pruefe_mit_laenge(r, k->n_woerter) == 0);
+            verlange(r, pruefe_mit_laenge(r, k->n_woerter, false) == 0);
             uint32_t klang = lies(r, 2);
             verlange(r, klang == KB_ABT_KEIN || klang < k->n_klaenge);
             uint32_t n = lies(r, 1);
@@ -172,7 +180,7 @@ static void pruefe_knoten(leser_t *r, const kb_abt_karte_t *k, uint16_t n_knoten
     } else if (art == ART_WEICHE) {
         verlange(r, n_wege >= 2);
         for (uint32_t w = 0; w < n_wege && r->ok; w++) {
-            uint32_t laenge = pruefe_mit_laenge(r, k->n_woerter);
+            uint32_t laenge = pruefe_mit_laenge(r, k->n_woerter, false);
             // Der letzte Weg gilt immer, alle davor haben eine Bedingung.
             verlange(r, (laenge == 0) == (w == n_wege - 1) && lies(r, 2) < n_knoten);
         }
@@ -238,7 +246,7 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
         k->n_dabei = (uint16_t)lies(&r, 2);
         verlange(&r, k->n_dabei <= KB_ABT_MAX_DABEI);
         for (uint16_t i = 0; i < k->n_dabei && r.ok; i++) {
-            verlange(&r, pruefe_mit_laenge(&r, k->n_woerter) > 0 && lies(&r, 2) < k->n_stuecke);
+            verlange(&r, pruefe_mit_laenge(&r, k->n_woerter, false) > 0 && lies(&r, 2) < k->n_stuecke);
         }
     }
     size_t nach_tabellen = r.pos;
@@ -281,8 +289,11 @@ const char *kb_abt_wort(const kb_abt_karte_t *k, uint16_t wort)
 
 // --- Laufen: Die Karte ist geprüft, darum wird hier ohne Grenzprüfung gelesen. ---
 
-/** Wertet eine Bedingung aus und rückt *pos hinter sie. Liest immer alle Teile, damit *pos stimmt. */
-static bool gilt(const uint8_t *d, size_t *pos, const kb_abt_wissen_t *w)
+/**
+ * Wertet eine Bedingung aus und rückt *pos hinter sie. Liest immer alle Teile, damit *pos stimmt.
+ * gute_nacht: Läuft der Tag im Gute-Nacht-Modus? Danach fragt BED_GUTE_NACHT (wie "gute_nacht" in folge.mjs).
+ */
+static bool gilt(const uint8_t *d, size_t *pos, const kb_abt_wissen_t *w, bool gute_nacht)
 {
     uint8_t code = d[(*pos)++];
     if (code == BED_WORT) {
@@ -290,25 +301,28 @@ static bool gilt(const uint8_t *d, size_t *pos, const kb_abt_wissen_t *w)
         *pos += 2;
         return kb_abt_weiss(w, wort);
     }
+    if (code == BED_GUTE_NACHT) {
+        return gute_nacht;
+    }
     if (code == BED_NICHT) {
-        return !gilt(d, pos, w);
+        return !gilt(d, pos, w, gute_nacht);
     }
     unsigned noetig = code == BED_ANZAHL ? d[(*pos)++] : 0;
     unsigned n = d[(*pos)++];
     unsigned wahr = 0;
     for (unsigned i = 0; i < n; i++) {
-        wahr += gilt(d, pos, w) ? 1u : 0u;
+        wahr += gilt(d, pos, w, gute_nacht) ? 1u : 0u;
     }
     return code == BED_ALLE ? wahr == n : code == BED_EINS ? wahr > 0 : wahr >= noetig;
 }
 
 /** Eine Bedingung mit Längenangabe davor; ohne Bedingung gilt sie. Rückt *pos hinter sie. */
-static bool gilt_mit_laenge(const uint8_t *d, size_t *pos, const kb_abt_wissen_t *w)
+static bool gilt_mit_laenge(const uint8_t *d, size_t *pos, const kb_abt_wissen_t *w, bool gute_nacht)
 {
     uint8_t laenge = d[(*pos)++];
     size_t p = *pos;
     *pos += laenge;
-    return laenge == 0 || gilt(d, &p, w);
+    return laenge == 0 || gilt(d, &p, w, gute_nacht);
 }
 
 void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus)
@@ -447,7 +461,7 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
             kb_abt_wissen_t w;
             kb_abt_wissen(l, &w);
             size_t p = l->pos;
-            bool erzaehlt = gilt_mit_laenge(d, &p, &w);
+            bool erzaehlt = gilt_mit_laenge(d, &p, &w, l->gute_nacht); // ein Absatz kann am Gute-Nacht-Modus hängen
             uint16_t klang = rd16(d, p);
             uint8_t n = d[p + 2];
             l->pos = (uint32_t)(p + 3 + 2u * n);
@@ -498,8 +512,9 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
             if (art == ART_WEICHE) {
                 kb_abt_wissen_t w;
                 kb_abt_wissen(l, &w);
-                // Der erste Weg, dessen Bedingung gilt; der letzte hat keine und gilt sonst.
-                while (!gilt_mit_laenge(d, &p, &w)) {
+                // Der erste Weg, dessen Bedingung gilt; der letzte hat keine und gilt sonst. Der Weg hängt nie am
+                // Gute-Nacht-Modus (kb_abt_oeffne lehnt eine solche Karte ab), darum hier immer "false".
+                while (!gilt_mit_laenge(d, &p, &w, false)) {
                     p += 2;
                 }
             }
@@ -617,15 +632,16 @@ void kb_abt_niemand(kb_abt_lauf_t *l)
     if (l->k == NULL || l->phase != PH_WARTE) {
         return;
     }
-    if (l->still == 0) {
-        l->still = 1;
-        sage(l, rd16(l->k->d, l->pos), DANACH_WARTE);
-        return;
-    }
     uint16_t sagt, ziel;
     size_t merkt;
     uint8_t n_merkt;
     wahl_taste(l->k->d, l->pos, KB_ABT_WARTEN, &sagt, &ziel, &merkt, &n_merkt);
+    if (l->still == 0) {
+        // Beim ersten Mal: die Nachfrage dieser Wahl; hat sie keine, die Frage noch einmal (wie nachfrage() in folge.mjs).
+        l->still = 1;
+        sage(l, sagt != KB_ABT_KEIN ? sagt : rd16(l->k->d, l->pos), DANACH_WARTE);
+        return;
+    }
     if (ziel != KB_ABT_KEIN) {
         entscheide(l, KB_ABT_WARTEN); // Kunibert wartet ab: Der Knoten des Abwartens erzählt es
     } else {
@@ -664,7 +680,7 @@ bool kb_abt_dabei(kb_abt_lauf_t *l)
     l->schlange[l->schlange_n++] = rd16(d, KOPF + 2u * FEST_DABEI);
     size_t p = dabei_ort(l->k) + 2;
     for (uint16_t i = 0; i < l->k->n_dabei; i++) {
-        bool gilt_hier = gilt_mit_laenge(d, &p, &w);
+        bool gilt_hier = gilt_mit_laenge(d, &p, &w, false); // Dinge hängen nie am Gute-Nacht-Modus
         if (gilt_hier) {
             l->schlange[l->schlange_n++] = rd16(d, p);
         }

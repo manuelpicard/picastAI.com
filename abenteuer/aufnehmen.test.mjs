@@ -7,8 +7,9 @@ import { request } from "node:http";
 import { join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName } from "./aufnehmen.mjs";
+import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
+import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const staffel = ladeStaffel();
 const folgen = alleFolgen().map(ladeFolge);
@@ -296,4 +297,83 @@ test("Klang-Server: Versuche speichern, anhören, wählen; nur bekannte Klänge 
   } finally {
     server.close();
   }
+});
+
+// --- Karte Format 5: Nachfrage je Wahl und Gute Nacht als Bedingung ---
+
+test("Tonstudio: Die Nachfrage ist ein eigener Satz zum Aufnehmen, mit dem Hinweis, wann man sie hört", () => {
+  const liste = aufnahmeListe(staffel5, [folge5]);
+  // Jeder Satz der Karte genau einmal, auch die Nachfrage.
+  assert.deepEqual(liste.map((e) => e.text).sort(), [...new Set(alleTeile([folge5], staffel5).map((t) => t.text))].sort());
+  const nach = liste.filter((e) => e.art === NACHFRAGE_ART);
+  assert.equal(NACHFRAGE_ART, "Nachfrage, wenn niemand drückt");
+  assert.equal(nach.length, 1, "nur die Wahl am Tor hat eine eigene Nachfrage");
+  const [e] = nach;
+  assert.equal(e.text, NACHFRAGE);
+  assert.equal(e.stimme, "erzaehler");
+  assert.equal(e.knoten, "tor");
+  assert.equal(e.tag, 1);
+  assert.equal(e.davor, folge5.knoten.tor.frage, "vor der Nachfrage hört das Kind die Frage");
+  assert.equal(e.danach, "(Das Kind wählt. Drückt wieder niemand, wartet Kunibert ab.)");
+  assert.ok(e.absatz.includes(folge5.knoten.tor.frage) && e.absatz.includes(NACHFRAGE));
+  assert.equal(e.nacht, undefined);
+  // Die Nachfrage steht hinter den Ansagen ihrer Wahl; nach der letzten Ansage wählt das Kind (nicht: die Nachfrage).
+  const laterne = liste.find((x) => x.text === folge5.knoten.tor.wahl.laterne.sagt);
+  assert.equal(e.nr, laterne.nr + 1);
+  assert.equal(laterne.danach, "(Das Kind wählt.)");
+  // Eine Wahl ohne Nachfrage bekommt keinen Satz dazu: Dort kommt die Frage noch einmal.
+  assert.ok(!liste.some((x) => x.art === NACHFRAGE_ART && x.knoten === "brunnen"));
+  // Die echten Folgen bleiben, wie sie waren: Solange keine eine Nachfrage hat, steht keine in der Liste.
+  const echt = aufnahmeListe(staffel, folgen);
+  assert.equal(echt.filter((x) => x.art === NACHFRAGE_ART).length, folgen.flatMap((f) => Object.values(f.knoten)).filter((k) => k.nachfrage !== undefined).length);
+});
+
+test("Tonstudio: Absätze mit gute_nacht zeigen „nur bei Gute Nacht“ oder „nicht bei Gute Nacht“", () => {
+  assert.deepEqual(nachtUndRest(undefined), { rest: undefined });
+  assert.deepEqual(nachtUndRest("kreide"), { rest: "kreide" });
+  assert.deepEqual(nachtUndRest({ alle: ["a", { nicht: "b" }] }), { rest: { alle: ["a", { nicht: "b" }] } });
+  assert.deepEqual(nachtUndRest("gute_nacht"), { nacht: "nur bei Gute Nacht" });
+  assert.deepEqual(nachtUndRest({ nicht: "gute_nacht" }), { nacht: "nicht bei Gute Nacht" });
+  assert.deepEqual(nachtUndRest({ alle: ["gute_nacht", "kreide"] }), { nacht: "nur bei Gute Nacht", rest: "kreide" });
+  assert.deepEqual(nachtUndRest({ alle: ["a", { nicht: "gute_nacht" }, "b"] }), { nacht: "nicht bei Gute Nacht", rest: { alle: ["a", "b"] } });
+  assert.deepEqual(nachtUndRest({ alle: ["gute_nacht"] }), { nacht: "nur bei Gute Nacht" });
+  // Steckt der Modus tiefer in der Bedingung, bleibt sie ganz, und die Marke sagt nur: Es hängt am Modus.
+  assert.deepEqual(nachtUndRest({ eins: ["gute_nacht", "a"] }), { nacht: "je nach Gute Nacht", rest: { eins: ["gute_nacht", "a"] } });
+  assert.deepEqual(nachtUndRest({ alle: ["gute_nacht", { nicht: "gute_nacht" }] }).nacht, "je nach Gute Nacht");
+  assert.equal(bedingungInWorten({ eins: ["gute_nacht", "a"] }), "Gute Nacht ist an oder „a“");
+  assert.equal(bedingungInWorten({ alle: [{ nicht: "gute_nacht" }, "a"] }), "Gute Nacht ist aus und „a“");
+  // Der Modus ist kein Wort: Er hat keine Herkunft und keinen Satz in staffel.wissen.
+  assert.deepEqual(bedingungsWoerter({ alle: ["a", { nicht: "gute_nacht" }, { eins: ["gute_nacht", "b"] }] }), ["a", "b"]);
+
+  const liste = aufnahmeListe(staffel5, [folge5], { tag: 1 });
+  const satz = (t) => liste.find((e) => e.text === t);
+  assert.equal(satz(NUR_NACHT).nacht, "nur bei Gute Nacht");
+  assert.equal(satz(NUR_NACHT).wenn, undefined, "kein „nur wenn Kunibert … weiß“: Der Modus ist kein Wissen");
+  assert.equal(satz(NUR_NACHT).woerter, undefined);
+  assert.equal(satz(NICHT_NACHT).nacht, "nicht bei Gute Nacht");
+  assert.equal(satz(NICHT_NACHT).wenn, undefined);
+  assert.equal(satz("Der Mond stand schon über dem Hof.").nacht, "nur bei Gute Nacht");
+  assert.equal(satz("Die Sonne stand hoch über dem Hof.").nacht, "nicht bei Gute Nacht");
+  // Modus und Wissen zusammen: beides steht da, jedes für sich.
+  const kreide = satz("Die Kreide blieb heute in der Tasche.");
+  assert.equal(kreide.nacht, "nur bei Gute Nacht");
+  assert.equal(kreide.wenn, "„kreide“");
+  assert.deepEqual(kreide.woerter, ["kreide"]);
+  assert.equal(satz("Das Tor knarrte leise.").nacht, "je nach Gute Nacht");
+  assert.equal(satz("Das Tor knarrte leise.").wenn, "Gute Nacht ist aus oder „kreide“");
+  assert.deepEqual(satz("Das Tor knarrte leise.").woerter, ["kreide"]);
+  // Ohne Bedingung: keine Marke.
+  assert.equal(satz("Kunibert stand vor dem alten Tor.").nacht, undefined);
+  // Jedes Wort, das die Liste nennt, hat eine Herkunft; "gute_nacht" ist nie darunter.
+  const wissen = wissenMitHerkunft(staffel5, [folge5]);
+  for (const e of liste) for (const wort of e.woerter ?? []) { assert.notEqual(wort, "gute_nacht"); assert.ok(wissen[wort]?.her.length, wort); }
+  assert.equal("gute_nacht" in wissen, false);
+});
+
+test("Tonstudio: Die Seite zeigt beide Hinweise", () => {
+  const seite = readFileSync(new URL("./aufnehmen.html", import.meta.url), "utf8");
+  assert.ok(seite.includes(`e.art === "${NACHFRAGE_ART}"`), "die Seite erkennt die Nachfrage an ihrer Art");
+  assert.match(seite, /if \(e\.nacht\) kopf\.push\(teil\("span", "marke bedingt", e\.nacht\)\)/);
+  assert.match(seite, /e\.nacht === "nur bei Gute Nacht"/);
+  assert.match(seite, /e\.nacht === "nicht bei Gute Nacht"/);
 });

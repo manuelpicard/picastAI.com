@@ -16,17 +16,19 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
 
-export const FORMAT = 4;
+// Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
+// stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
+export const FORMAT = 5;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
 export const MAX_WOERTER = 256;
 export const MAX_FOLGEN = 32;
 export const ART = { weiter: 0, wahl: 1, weiche: 2, ende: 3, takt: 4 };
-const BED = { wort: 1, nicht: 2, alle: 3, eins: 4, anzahl: 5 };
+export const BED = { wort: 1, nicht: 2, alle: 3, eins: 4, anzahl: 5, gute_nacht: 6 };
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const KARTE_ORDNER = join(HIER, "karte");
 
@@ -71,16 +73,22 @@ export function packe(staffel, folgen) {
     return stueckIndex.get(schluessel);
   };
 
-  const bedingung = (bed) => {
+  // mitModus: Nur die Bedingung eines Absatzes darf nach dem Gute-Nacht-Modus fragen (ein Byte, kein Wort).
+  // In einer Weiche und in staffel.dabei lehnt auch die Firmware es ab.
+  const bedingung = (bed, mitModus) => {
+    if (bed === GUTE_NACHT) {
+      if (!mitModus) throw new Error(`„${GUTE_NACHT}“ gilt nur in der Bedingung eines Absatzes`);
+      return u8(BED.gute_nacht);
+    }
     if (typeof bed === "string") return Buffer.concat([u8(BED.wort), u16(wortNr(bed))]);
-    if (bed?.nicht !== undefined) return Buffer.concat([u8(BED.nicht), bedingung(bed.nicht)]);
-    const viele = (code, teileDerBedingung, davor = []) => Buffer.concat([u8(code), ...davor, u8(klein(teileDerBedingung.length, "Teile einer Bedingung")), ...teileDerBedingung.map(bedingung)]);
+    if (bed?.nicht !== undefined) return Buffer.concat([u8(BED.nicht), bedingung(bed.nicht, mitModus)]);
+    const viele = (code, teileDerBedingung, davor = []) => Buffer.concat([u8(code), ...davor, u8(klein(teileDerBedingung.length, "Teile einer Bedingung")), ...teileDerBedingung.map((b) => bedingung(b, mitModus))]);
     if (Array.isArray(bed?.alle)) return viele(BED.alle, bed.alle);
     if (Array.isArray(bed?.eins)) return viele(BED.eins, bed.eins);
     if (Array.isArray(bed?.von) && Number.isInteger(bed.anzahl)) return viele(BED.anzahl, bed.von, [u8(klein(bed.anzahl, "anzahl"))]);
     throw new Error("Bedingung hat eine unbekannte Form");
   };
-  const mitLaenge = (bed) => { const b = bed === undefined ? Buffer.alloc(0) : bedingung(bed); return Buffer.concat([u8(klein(b.length, "Länge einer Bedingung")), b]); };
+  const mitLaenge = (bed, { mitModus = false } = {}) => { const b = bed === undefined ? Buffer.alloc(0) : bedingung(bed, mitModus); return Buffer.concat([u8(klein(b.length, "Länge einer Bedingung")), b]); };
   const merkt = (m) => liste(m).map((w) => u16(wortNr(w)));
 
   const knotenNamen = {};
@@ -93,7 +101,7 @@ export function packe(staffel, folgen) {
       const art = k.ende === true ? ART.ende : k.takt !== undefined ? ART.takt : k.weiter !== undefined ? ART.weiter : k.wahl !== undefined ? ART.wahl : ART.weiche;
       const absatz = (a) => {
         const nummern = teile(a).map((t) => u16(stueckNr(t.stimme, t.text)));
-        return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn), u16(klangNr(typeof a === "string" ? undefined : a.klang)), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
+        return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn, { mitModus: true }), u16(klangNr(typeof a === "string" ? undefined : a.klang)), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
       };
       const absaetze = k.text.map(absatz);
       let schluss = [];
@@ -111,10 +119,13 @@ export function packe(staffel, folgen) {
           const gemerkt = w ? merkt(w.merkt) : [];
           schluss.push(u16(w ? stueckNr(ERZAEHLER, w.sagt) : KEIN), u16(w ? nr(w.ziel) : KEIN), u8(klein(gemerkt.length, "Wörter einer Taste")), ...gemerkt);
         }
-        // Abwarten (Format 4): wie eine vierte Taste ohne Ansage. Ohne "warten": Ziel KEIN, dann gilt ohne_wahl.
+        // Niemand drückt (Format 4 und 5): wie eine vierte Taste. Ihre „Ansage“ ist die Nachfrage, die der Erzähler
+        // beim ersten Mal sagt (KEIN: die Frage noch einmal); ihr Ziel ist der Weg des Abwartens beim zweiten Mal
+        // (ohne "warten": Ziel KEIN, dann gilt ohne_wahl). Die Nachfrage bekommt ihre Nummer nach den Ansagen:
+        // Folgen ohne Nachfrage behalten so alle Nummern.
         const wa = k.warten;
         const gewartet = wa ? merkt(wa.merkt) : [];
-        schluss.push(u16(KEIN), u16(wa ? nr(wa.ziel) : KEIN), u8(klein(gewartet.length, "Wörter beim Abwarten")), ...gewartet);
+        schluss.push(u16(k.nachfrage !== undefined ? stueckNr(ERZAEHLER, k.nachfrage) : KEIN), u16(wa ? nr(wa.ziel) : KEIN), u8(klein(gewartet.length, "Wörter beim Abwarten")), ...gewartet);
         wege = TASTEN.length;
       }
       const gemerkt = merkt(k.merkt);

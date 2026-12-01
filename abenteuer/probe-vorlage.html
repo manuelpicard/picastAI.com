@@ -56,6 +56,7 @@ button:focus-visible { outline: 3px solid var(--laterne); outline-offset: 2px; }
 #geschichte p:last-child { margin-bottom: 0; }
 #geschichte .gewaehlt { font-family: var(--bedien); font-size: 0.95rem; font-weight: 700; margin: 1.2em 0; padding-left: 12px; border-left: 4px solid currentColor; }
 #geschichte .klang { font-family: var(--bedien); font-size: 0.9rem; font-style: italic; color: var(--leise); margin: 0 0 0.3em; }
+#geschichte .frage-im-text { font-weight: 700; }
 .gewaehlt.schwert { color: var(--schwert); } .gewaehlt.schild { color: var(--schild); } .gewaehlt.laterne { color: var(--laterne); }
 #wahl { display: flex; flex-direction: column; gap: 10px; }
 #dran { font-weight: 700; margin: 0; }
@@ -108,6 +109,7 @@ footer { color: var(--leise); font-size: 0.92rem; }
     </div>
     <div class="gruppe">
       <button class="klein" id="vorlesen" aria-pressed="false">Vorlesen: aus</button>
+      <button class="klein" id="gute-nacht" aria-pressed="false" title="Gute Nacht: Niemand muss drücken, Kunibert entscheidet an jeder Wahl selbst. Der Tag beginnt neu.">Gute Nacht: aus</button>
       <button class="klein" id="neu">Alles von vorn</button>
     </div>
   </div>
@@ -158,6 +160,7 @@ footer { color: var(--leise); font-size: 0.92rem; }
     <p>Schwert heißt mutig voran. Schild heißt behutsam sein. Laterne heißt genau hinsehen. Keine Taste ist falsch, aber jede führt woandershin.</p>
     <p>Kein Tag bringt alles. Wer einen Tag noch einmal erlebt, ersetzt, was Kunibert an diesem Tag herausgefunden hat, und die Tage danach sind wieder offen. Die Tage drei bis sechs gibt es noch nicht.</p>
     <p>Zeilen mit ♪ sind Stellen für einen Klang. Jeder Tag hört mit denselben leisen Tönen auf.</p>
+    <p>„Gute Nacht: an“ zeigt den Tag so, wie er im Gute-Nacht-Modus klingt: Niemand muss drücken, Kunibert entscheidet an jeder Wahl selbst. Der Tag beginnt dann neu.</p>
     <p>Die Seite merkt sich auf diesem Gerät, welche Tage gespielt sind. „Alles von vorn“ löscht das.</p>
     <p id="stimme-hinweis" hidden>Vorlesen nutzt die Stimme dieses Geräts, je Figur etwas höher oder tiefer, und einfache Platzhalter-Klänge. So klingt Kunibert später nicht. Es zeigt nur, wer spricht und wo ein Klang sitzt.</p>
   </footer>
@@ -171,10 +174,15 @@ const TASTEN = ["schwert", "schild", "laterne"];
 const NAMEN = { schwert: "das Schwert", schild: "den Schild", laterne: "die Laterne" };
 const GROSS = { schwert: "Schwert", schild: "Schild", laterne: "Laterne", warten: "abgewartet", zu_frueh: "zu früh", im_takt: "im Takt", abgewartet: "abgewartet" };
 const MERKER = "kunibert-probe-stand";
+// Der feste Satz des Erzählers, wenn Kunibert selbst entscheidet (wie KUNIBERT_ENTSCHEIDET in abenteuer/ton.mjs).
+const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann entschied er selbst.";
 const el = (id) => document.getElementById(id);
 const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
 
 let spieler = 1, vorlesen = false, letzteAbsaetze = [];
+// Gute Nacht (wie --gute-nacht in abenteuer/spielen.mjs): Kunibert entscheidet an jeder Wahl selbst (ohne_wahl),
+// und Absätze mit der Bedingung "gute_nacht" richten sich danach.
+let guteNacht = false;
 let stand = { tage: {} };   // je gespieltem Tag, was Kunibert an dem Tag gemerkt hat
 let tag = 0, folge, name, vorher, heute, weg, still = 0, vorgemerkt = null;
 const sprechen = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -194,8 +202,9 @@ function merkeStand() {
   try { localStorage.setItem(MERKER, JSON.stringify({ fassung: FASSUNG, tage: stand.tage })); } catch (e) { /* ohne Speicher gilt der Stand bis zum Neuladen */ }
 }
 
+// Wie gilt in abenteuer/folge.mjs: "gute_nacht" ist kein Wissen, sondern fragt nach dem Modus.
 function gilt(bed, w) {
-  if (typeof bed === "string") return w.has(bed);
+  if (typeof bed === "string") return bed === "gute_nacht" ? guteNacht : w.has(bed);
   if (bed && bed.nicht !== undefined) return !gilt(bed.nicht, w);
   if (bed && Array.isArray(bed.alle)) return bed.alle.every((b) => gilt(b, w));
   if (bed && Array.isArray(bed.eins)) return bed.eins.some((b) => gilt(b, w));
@@ -324,6 +333,9 @@ function erzaehle(vorweg) {
       neu.push(...a.teile);
     }
     if (k.ende) { zeigeEnde(); break; }
+    // Gute Nacht: Niemand drückt. Der Tag läuft ohne Halt bis zum Ende.
+    if (guteNacht && k.wahl) { entscheideSelbst(k, neu); continue; }
+    if (guteNacht && k.takt) { taktText(k, neu); taktWeiter(k, "abgewartet"); continue; }
     if (k.wahl) { zeigeWahl(k, neu); break; }
     if (k.takt) { zeigeTakt(k, neu); break; }
     name = k.weiter !== undefined ? k.weiter : k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen())).ziel;
@@ -339,6 +351,10 @@ function zeigeTakt(k, neu) {
   el("dran").hidden = true; el("wahl-hinweis").hidden = true; el("niemand").hidden = true;
   for (const t of TASTEN) el("t-" + t).hidden = true;
   el("frage").textContent = k.takt.frage;
+  taktText(k, neu);
+}
+// Was bei einem Takt zu hören ist: die Frage, dann „vorher“ und „Fenster“.
+function taktText(k, neu) {
   neu.push(erzaehler(k.takt.frage));
   for (const [a, art] of [[k.takt.vorher, "vorher"], [k.takt.fenster, "Fenster"]]) {
     const klang = typeof a === "string" ? undefined : a.klang;
@@ -347,15 +363,34 @@ function zeigeTakt(k, neu) {
     neu.push(...teile(a));
   }
 }
-function taktGewaehlt(ausgang) {
-  const k = folge.knoten[name];
-  if (!k || !k.takt) return;
-  el("takt").hidden = true; el("wahl-hinweis").hidden = false; el("niemand").hidden = false;
+function taktWeiter(k, ausgang) {
   weg.push(ausgang);
   absatz(GROSS[ausgang], "gewaehlt");
   name = ausgang === "zu_frueh" ? k.takt.frueh : ausgang === "im_takt" ? k.takt.ziel : k.weiter;
   merke(folge.knoten[name].merkt);
+}
+function taktGewaehlt(ausgang) {
+  const k = folge.knoten[name];
+  if (!k || !k.takt) return;
+  el("takt").hidden = true; el("wahl-hinweis").hidden = false; el("niemand").hidden = false;
+  taktWeiter(k, ausgang);
   erzaehle();
+}
+// Gute Nacht an einer Wahl (wie in abenteuer/spielen.mjs und in der Firmware): wer entscheidet (bei mehreren Kindern),
+// die Frage, der feste Satz, dann der Weg "ohne_wahl". Keine Nachfrage, kein Abwarten.
+function entscheideSelbst(k, neu) {
+  const satz = "Jetzt entscheidet, wer " + NAMEN[TASTEN[weg.length % 3]] + " trägt.";
+  if (spieler > 1) { absatz(satz, "neu"); neu.push(erzaehler(satz)); }
+  absatz(k.frage, "frage-im-text neu");
+  neu.push(erzaehler(k.frage));
+  const taste = k.ohne_wahl, w = k.wahl[taste];
+  absatz("Gute Nacht: Niemand muss drücken. Kunibert entscheidet selbst. " + GROSS[taste] + ": " + w.sagt, "gewaehlt " + taste);
+  absatz(KUNIBERT_ENTSCHEIDET, "neu");
+  neu.push(erzaehler(KUNIBERT_ENTSCHEIDET));
+  merke(w.merkt);
+  weg.push(taste);
+  name = w.ziel;
+  merke(folge.knoten[name].merkt);
 }
 function zeigeWahl(k, neu) {
   el("ende").hidden = true; el("wahl").hidden = false; still = 0;
@@ -430,7 +465,7 @@ function waehle(taste, selbst) {
   const w = k.wahl[taste];
   merke(w.merkt);
   weg.push(taste);
-  const vorweg = selbst ? "Kunibert überlegte einen Moment. Dann entschied er selbst." : null;
+  const vorweg = selbst ? KUNIBERT_ENTSCHEIDET : null;
   const p = absatz((selbst ? "Niemand drückt. " : "") + GROSS[taste] + ": " + w.sagt, "gewaehlt " + taste);
   name = w.ziel;
   merke(folge.knoten[name].merkt);
@@ -470,7 +505,14 @@ el("takt-weiter").addEventListener("click", () => taktGewaehlt("abgewartet"));
 el("niemand").addEventListener("click", () => {
   const k = folge.knoten[name];
   if (!k || !k.wahl) return;
-  if (still === 0) { still = 1; el("frage").textContent = k.frage + (k.warten ? " (Noch einmal: Dann wartet Kunibert ab.)" : " (Noch einmal: Dann entscheidet Kunibert selbst.)"); sag([erzaehler(k.frage)]); return; }
+  // Beim ersten Mal fragt der Erzähler nach: mit der Nachfrage dieser Wahl, sonst mit der Frage (wie nachfrage in folge.mjs).
+  if (still === 0) {
+    still = 1;
+    const nach = k.nachfrage !== undefined ? k.nachfrage : k.frage;
+    el("frage").textContent = nach + (k.warten ? " (Noch einmal: Dann wartet Kunibert ab.)" : " (Noch einmal: Dann entscheidet Kunibert selbst.)");
+    sag([erzaehler(nach)]);
+    return;
+  }
   if (k.warten) warte(); else waehle(k.ohne_wahl, true);
 });
 for (const n of [1, 2, 3]) el("s" + n).addEventListener("click", () => {
@@ -479,6 +521,12 @@ for (const n of [1, 2, 3]) el("s" + n).addEventListener("click", () => {
   el("dran").hidden = spieler === 1 || el("wahl").hidden;
 });
 el("neu").addEventListener("click", () => { stand = { tage: {} }; merkeStand(); beginne(0, true); });
+el("gute-nacht").addEventListener("click", () => {
+  guteNacht = !guteNacht;
+  el("gute-nacht").setAttribute("aria-pressed", String(guteNacht));
+  el("gute-nacht").textContent = "Gute Nacht: " + (guteNacht ? "an" : "aus");
+  beginne(tag, true); // der Tag beginnt neu: Der Modus gilt für den ganzen Tag
+});
 el("nochmal").addEventListener("click", () => beginne(tag, true));
 el("weiter-tag").addEventListener("click", () => beginne(tag + 1, true));
 el("vorlesen").addEventListener("click", () => {

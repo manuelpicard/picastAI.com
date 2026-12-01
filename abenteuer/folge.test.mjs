@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
   merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
+  nachfrage, GUTE_NACHT, MAX_NACHFRAGE, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
 } from "./folge.mjs";
+import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const folgen = () => alleFolgen().map(ladeFolge);
@@ -457,4 +459,148 @@ test("Im Takt drücken: drei Ausgänge, und die Prüfung verlangt Frage, zwei Ab
   assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, frage: "" } }), /takt.frage fehlt/);
   assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, fenster: { text: "Brüllt.", wenn: "x" } } }), /keine Bedingung/);
   assert.match(fehler({ text: ["A."], weiter: "w", takt: { ...takt, vorher: { text: "Es dröhnt.", klang: "donner" } } }), /Klang "donner"/);
+});
+
+// --- Karte Format 5: Nachfrage je Wahl und Gute Nacht als Bedingung (Punkt N1130-2323-a) ---
+
+test("Nachfrage: eigener Text je Wahl, sonst die Frage; die Prüfung behandelt sie wie die Frage", () => {
+  assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
+  assert.equal(nachfrage(folge5.knoten.tor), NACHFRAGE);
+  assert.equal(nachfrage(folge5.knoten.brunnen), folge5.knoten.brunnen.frage, "ohne eigene Nachfrage kommt die Frage noch einmal");
+  // „Noch einmal“ bleibt beim letzten Absatz (danach sagt der Abspieler die Frage, nie die Nachfrage).
+  const lauf = beginne(folge5);
+  assert.equal(nochmal(lauf).text, "Das Tor knarrte leise.");
+  // Die Nachfrage ändert keinen Weg: Mit und ohne sie gibt es dieselben Wege mit denselben Wörtern.
+  const ohne = kopie(folge5);
+  delete ohne.knoten.tor.nachfrage;
+  assert.deepEqual(wege(ohne), wege(folge5));
+  const fehler = (aendere) => { const f = kopie(folge5); aendere(f.knoten); return pruefeFolge(f, new Set(["kreide"]), { figuren: ["kunibert"], klaenge: ["wind"] }).join("\n"); };
+  assert.equal(fehler(() => {}), "");
+  assert.match(fehler((k) => { k.hof.nachfrage = "Na?"; }), /Knoten hof: nachfrage gibt es nur an einer Wahl/);
+  assert.match(fehler((k) => { k.abend.nachfrage = "Na?"; }), /Knoten abend: nachfrage gibt es nur an einer Wahl/);
+  assert.match(fehler((k) => { k.tor.nachfrage = "Na? Zum 2. Mal: Was tut er?"; }), /Knoten tor, nachfrage: Ziffern/);
+  assert.match(fehler((k) => { k.tor.nachfrage = "Na? Oder ist er tot?"; }), /Knoten tor, nachfrage: Wort "tot" passt nicht zum Kanon/);
+  assert.match(fehler((k) => { k.tor.nachfrage = "Na? ".repeat(41); }), new RegExp(`Nachfrage länger als ${MAX_NACHFRAGE} Zeichen`));
+  assert.equal(fehler((k) => { k.tor.nachfrage = "x".repeat(MAX_NACHFRAGE); }), "");
+  assert.match(fehler((k) => { k.tor.nachfrage = "  "; }), /nachfrage ist leer/);
+  assert.match(fehler((k) => { k.tor.nachfrage = 7; }), /nachfrage ist leer/);
+});
+
+test("Gute Nacht als Bedingung: gilt genau im Gute-Nacht-Modus, auch verschachtelt", () => {
+  const w = new Set(["a"]);
+  const tag = {}, nacht = { guteNacht: true };
+  assert.equal(GUTE_NACHT, "gute_nacht");
+  assert.equal(gilt("gute_nacht", w), false, "ohne Angabe läuft der Tag ohne Gute Nacht");
+  assert.equal(gilt("gute_nacht", w, tag), false);
+  assert.equal(gilt("gute_nacht", w, nacht), true);
+  assert.equal(gilt("gute_nacht", new Set(["gute_nacht"])), false, "es ist kein Wissen: Ein Wort dieses Namens zählt nicht");
+  assert.equal(gilt({ nicht: "gute_nacht" }, w), true);
+  assert.equal(gilt({ nicht: "gute_nacht" }, w, nacht), false);
+  assert.equal(gilt({ alle: ["a", "gute_nacht"] }, w, nacht), true);
+  assert.equal(gilt({ alle: ["a", "gute_nacht"] }, w, tag), false);
+  assert.equal(gilt({ alle: ["b", "gute_nacht"] }, w, nacht), false);
+  assert.equal(gilt({ eins: ["b", "gute_nacht"] }, w, nacht), true);
+  assert.equal(gilt({ eins: ["b", "gute_nacht"] }, w, tag), false);
+  assert.equal(gilt({ anzahl: 2, von: ["a", "b", "gute_nacht"] }, w, nacht), true);
+  assert.equal(gilt({ anzahl: 2, von: ["a", "b", "gute_nacht"] }, w, tag), false);
+  assert.equal(gilt({ nicht: { eins: ["b", { nicht: "gute_nacht" }] } }, w, nacht), true);
+  assert.equal(gilt({ alle: ["a", "gute_nacht"] }, w, { guteNacht: "ja" }), false, "nur true schaltet den Modus ein");
+  assert.equal(fragtNachModus({ alle: ["a", { nicht: "gute_nacht" }] }), true);
+  assert.equal(fragtNachModus({ alle: ["a", { nicht: "b" }] }), false);
+});
+
+test("Gute Nacht im Lauf: Absätze richten sich nach dem Modus, die Wege und das Wissen nie", () => {
+  const tor = folge5.knoten.tor;
+  // Ohne Modus (bestehende Aufrufe): wie ohne Gute Nacht.
+  assert.deepEqual(absaetze(tor), ["Kunibert stand vor dem alten Tor.", NICHT_NACHT, "Das Tor knarrte leise."]);
+  assert.deepEqual(absaetze(tor, new Set(), { guteNacht: true }), ["Kunibert stand vor dem alten Tor.", NUR_NACHT, "Über dem Tor hing ein Wappen."]);
+  assert.deepEqual(absaetze(tor, new Set(["kreide"])), ["Kunibert stand vor dem alten Tor.", NICHT_NACHT, "Das Tor knarrte leise."]);
+  assert.deepEqual(absaetze(tor, new Set(["kreide"]), { guteNacht: true }),
+    ["Kunibert stand vor dem alten Tor.", NUR_NACHT, "Die Kreide blieb heute in der Tasche.", "Das Tor knarrte leise.", "Über dem Tor hing ein Wappen."]);
+  assert.deepEqual(absaetzeMitTon(tor, new Set(), { guteNacht: true }).map((a) => a.klang), [undefined, "wind", undefined]);
+  assert.deepEqual(absaetzeMitTon(tor).map((a) => a.text), absaetze(tor));
+
+  // Der Lauf kennt den Modus. Bestehende Aufrufe ohne Modus bleiben gültig.
+  const tags = beginne(folge5, ["kreide"]);
+  const nachts = beginne(folge5, ["kreide"], { guteNacht: true });
+  assert.equal(tags.guteNacht, false);
+  assert.equal(nachts.guteNacht, true);
+  assert.equal(beginne(folge5, [], {}).guteNacht, false);
+  assert.ok(absaetzeImLauf(tags).includes(NICHT_NACHT) && !absaetzeImLauf(tags).includes(NUR_NACHT));
+  assert.ok(absaetzeImLauf(nachts).includes(NUR_NACHT) && !absaetzeImLauf(nachts).includes(NICHT_NACHT));
+  assert.deepEqual(absaetzeMitTonImLauf(nachts).map((a) => a.text), absaetzeImLauf(nachts));
+
+  // Niemand drückt: tags wartet Kunibert ab, nachts entscheidet er selbst (ohne_wahl), ohne dass jemand den Modus mitgibt.
+  assert.equal(schritt(tags, undefined, { ohneWahl: true }), "gewartet");
+  assert.equal(schritt(nachts, undefined, { ohneWahl: true }), "geduckt");
+  schritt(tags); schritt(nachts);
+  assert.equal(tags.name, "brunnen");
+  assert.equal(nachts.name, "brunnen");
+  // „Noch einmal“ wiederholt den Absatz, der in diesem Modus erzählt wurde.
+  assert.equal(nochmal(tags).text, "Die Sonne stand hoch über dem Hof.");
+  assert.equal(nochmal(nachts).text, "Der Mond stand schon über dem Hof.");
+  schritt(tags, undefined, { ohneWahl: true }); schritt(nachts, undefined, { ohneWahl: true });
+  while (!folge5.knoten[tags.name].ende) schritt(tags);
+  while (!folge5.knoten[nachts.name].ende) schritt(nachts);
+  assert.deepEqual(tags.tasten, [WARTEN, WARTEN]);
+  assert.deepEqual(nachts.tasten, ["schild", "laterne"]);
+  assert.deepEqual(absaetzeImLauf(nachts), ["Kunibert ging nach Hause.", "Im Dorf brannte kein Licht mehr.", "Der Tag war aus."]);
+  assert.deepEqual(absaetzeImLauf(tags), ["Kunibert ging nach Hause.", "Der Tag war aus."]);
+
+  // Kein Wissen: nicht in dem, was Kunibert weiß, nicht im Stand, nicht in "gefragt" und nicht in „noch ohne Wirkung“.
+  assert.ok(!wissen(nachts).has(GUTE_NACHT) && !nachts.heute.has(GUTE_NACHT));
+  assert.deepEqual([...nachts.heute].sort(), ["geduckt"]);
+  assert.deepEqual(tagBeenden(leererStand(), nachts), { tage: { [folge5.id]: ["geduckt"] } });
+  assert.ok(!gefragt(folge5).has(GUTE_NACHT));
+  assert.deepEqual([...gefragt(folge5)].sort(), ["geduckt", "hinueber", "kreide"]);
+  assert.ok(!merkbar(folge5).has(GUTE_NACHT));
+  assert.deepEqual(ohneWirkung(staffel5, [folge5]), ["gewartet"]);
+  assert.deepEqual(dabei(beginne(folge5, ["kreide"], { guteNacht: true }), staffel5), ["Ein Stück Kreide."]);
+
+  // wege() und die Wortzahlen rechnen ohne Gute Nacht: Kein Weg zählt einen Absatz mit, der nur bei Gute Nacht kommt.
+  const alle = wege(folge5);
+  assert.equal(alle.length, 12); // 4 am Tor (drei Tasten, Abwarten) mal 3 am Brunnen
+  const still = alle.find((x) => x.tasten.join() === `${WARTEN},${WARTEN}`);
+  const zaehle = (lauf) => { let n = 0; const l = beginne(folge5, [], { guteNacht: lauf }); for (;;) { n += absaetzeImLauf(l).join(" ").split(/\s+/).length; if (folge5.knoten[l.name].ende) return n; schritt(l, folge5.knoten[l.name].wahl ? WARTEN : undefined); } };
+  assert.equal(still.woerter, zaehle(false));
+  assert.notEqual(zaehle(true), zaehle(false), "bei Gute Nacht klingt derselbe Weg anders");
+});
+
+test("Gute Nacht als Bedingung: nur in Absätzen; Weiche, dabei, wissen und merkt lehnt die Prüfung ab", () => {
+  const namen = { figuren: ["kunibert"], klaenge: ["wind"] };
+  const fehler = (aendere) => { const f = kopie(folge5); aendere(f.knoten); return pruefeFolge(f, new Set(["kreide"]), namen).join("\n"); };
+  // Im Absatz erlaubt, auch allein und ohne dass jemand das Wort merkt.
+  assert.equal(fehler((k) => { k.hof.text.push({ wenn: "gute_nacht", text: "Still war es." }); }), "");
+  assert.equal(fehler((k) => { k.hof.text.push({ wenn: { nicht: { eins: ["gute_nacht", "geduckt"] } }, text: "Still war es." }); }), "");
+  // In einer Weiche nie, auch nicht verschachtelt: Die Wege hängen nicht vom Modus ab.
+  assert.match(fehler((k) => { k.weiche.weiche[0].wenn = "gute_nacht"; }), /Knoten weiche, Weiche 1: "gute_nacht" gilt nur in der Bedingung eines Absatzes/);
+  assert.match(fehler((k) => { k.weiche.weiche[0].wenn = { alle: ["geduckt", { nicht: "gute_nacht" }] }; }), /Weiche 1: "gute_nacht" gilt nur/);
+  // In den Absätzen eines Takts gibt es gar keine Bedingung.
+  // Kein Wissen: merken kann man es nicht (Knoten, Taste, Abwarten).
+  assert.match(fehler((k) => { k.hof.merkt = "gute_nacht"; }), /merkt: "gute_nacht" ist kein Wissen/);
+  assert.match(fehler((k) => { k.tor.wahl.schwert.merkt = ["gute_nacht"]; }), /merkt: "gute_nacht" ist kein Wissen/);
+  assert.match(fehler((k) => { k.tor.warten.merkt = ["gewartet", "gute_nacht"]; }), /merkt: "gute_nacht" ist kein Wissen/);
+  // Staffel: nicht in dabei, nicht als Wort in wissen.
+  const staffelFehler = (aendere) => { const s = kopie(staffel5); aendere(s); return pruefeStaffel(s, [folge5]).join("\n"); };
+  assert.equal(staffelFehler(() => {}), "");
+  assert.match(staffelFehler((s) => { s.dabei[0].wenn = "gute_nacht"; }), /staffel.dabei 1: "gute_nacht" gilt nur in der Bedingung eines Absatzes/);
+  assert.match(staffelFehler((s) => { s.dabei[1].wenn = { alle: ["geduckt", { nicht: "gute_nacht" }] }; }), /staffel.dabei 2: "gute_nacht" gilt nur/);
+  assert.match(staffelFehler((s) => { s.wissen.gute_nacht = "Es ist Nacht."; }), /staffel.wissen: "gute_nacht" ist kein Wissen/);
+});
+
+test("Probe-Seite: Nachfrage beim ersten „Niemand drückt“ und ein Knopf für Gute Nacht, ohne neue fremde Quellen", async () => {
+  const { baueProbe } = await import("./probe.mjs");
+  const { readFileSync } = await import("node:fs");
+  const vorlage = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
+  const seite = baueProbe({ vorlage, staffel: staffel5, folgen: [folge5], fassung: "Test" });
+  assert.ok(seite.includes(JSON.stringify(NACHFRAGE)), "die Nachfrage steht in den Daten der Seite");
+  assert.match(vorlage, /id="gute-nacht" aria-pressed="false"[^>]*>Gute Nacht: aus</);
+  assert.match(vorlage, /k\.nachfrage !== undefined \? k\.nachfrage : k\.frage/);
+  assert.match(vorlage, /bed === "gute_nacht" \? guteNacht : w\.has\(bed\)/);
+  // Der feste Satz ist derselbe wie am Gerät; die Seite erfindet keinen neuen.
+  const { KUNIBERT_ENTSCHEIDET } = await import("./ton.mjs");
+  assert.ok(vorlage.includes(`const KUNIBERT_ENTSCHEIDET = ${JSON.stringify(KUNIBERT_ENTSCHEIDET)};`));
+  // Fremde Quellen: nur die beiden Adressen für die Schrift, die es schon gab.
+  const fremd = [...vorlage.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => new URL(m[0]).host);
+  assert.deepEqual([...new Set(fremd)].sort(), ["fonts.googleapis.com"]);
 });
