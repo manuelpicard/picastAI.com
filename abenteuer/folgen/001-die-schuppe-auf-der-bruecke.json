@@ -21,10 +21,12 @@
         { "text": "„Da vorn liegt was“, sagte er. „Schon seit heute früh. Mein Pferd mag es nicht. Nicht wahr, Brauner?“", "stimmen": ["kutscher", "kutscher"] },
         "Mitten auf der Brücke lag etwas, so groß wie ein Teller. Es schimmerte rot wie Kupfer. Die Pflastersteine ringsum waren schwarz angesengt, und die Luft darüber flimmerte vor Hitze. Unter der Brücke rauschte der Bach vorbei, eiskalt, so wie er vom Berg herunterkommt.",
         "Kunibert schluckte. Das war eine Schuppe. Eine Schuppe vom Drachen.",
-        "Jetzt darfst du mitentscheiden. Es gibt drei Tasten. Das Schwert heißt: mutig voran. Der Schild heißt: behutsam sein. Die Laterne heißt: genau hinsehen.",
-        "Drück eine Taste, dann hörst du, was Kunibert vorhat. Drück dieselbe Taste noch einmal, dann tut er es. Drückst du gar nichts, wartet Kunibert ab. Auch das ist eine Wahl. Falsch ist keine. Aber jede führt woandershin."
+        { "wenn": { "nicht": "gute_nacht" }, "text": "Jetzt darfst du mitentscheiden. Es gibt drei Tasten. Das Schwert heißt: mutig voran. Der Schild heißt: behutsam sein. Die Laterne heißt: genau hinsehen." },
+        { "wenn": { "nicht": "gute_nacht" }, "text": "Drück eine Taste, dann hörst du, was Kunibert vorhat. Drück dieselbe Taste noch einmal, dann tut er es. Drückst du gar nichts, wartet Kunibert ab. Auch das ist eine Wahl. Falsch ist keine. Aber jede führt woandershin." },
+        { "wenn": "gute_nacht", "text": "Heute musst du nichts drücken. Hör einfach zu. Wenn Kunibert sich entscheiden muss, entscheidet er selbst." }
       ],
       "frage": "Was soll Kunibert tun?",
+      "nachfrage": "Na? Was soll Kunibert tun? Drückst du nichts, wartet er ab.",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
@@ -94,6 +96,7 @@
         "Sie füllte etwas aus dem Topf in ein kleines Fläschchen und hielt es ihm hin. Darin schwappte etwas Grünes. Sonst gab die alte Frau nie etwas umsonst her."
       ],
       "frage": "Was soll Kunibert tun?",
+      "nachfrage": "Na? Was soll Kunibert tun?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
@@ -185,6 +188,7 @@
         { "text": "Da brüllte tief im Berg der Drache. Der Boden zitterte, und kleine Steine rollten den Hang hinunter. Kunibert sprang hinter einen großen Felsen. Sein Herz klopfte bis in den Helm.", "klang": "bruellen" }
       ],
       "frage": "Was soll Kunibert tun?",
+      "nachfrage": "Na? Was soll Kunibert tun?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
