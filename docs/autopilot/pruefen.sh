@@ -74,7 +74,7 @@ lebenszeichen
 # Jede Folge: kein Kreis, jeder Weg endet, Regeln des Kanons, Wörter je Weg (abenteuer/README.md).
 pruefe folgen node abenteuer/pruefen.mjs
 if [ "$modus" = "--folgen" ]; then
-  pruefe folgen-tests node --test abenteuer/folge.test.mjs abenteuer/vorlesen.test.mjs abenteuer/geruest.test.mjs
+  pruefe folgen-tests node --test abenteuer/folge.test.mjs abenteuer/vorlesen.test.mjs abenteuer/spielen.test.mjs abenteuer/geruest.test.mjs
   [ "$fehler" -eq 0 ] && sed -n 's/^OK /    /p' "$protokolle/folgen.log"
 else
   pruefe npm-test npm test

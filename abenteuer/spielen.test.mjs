@@ -1,0 +1,350 @@
+// Tests für spielen.mjs, den Abspieler am Rechner. Mit ihm liest der Betreiber eine Folge, bevor er sie freigibt.
+// Darum startet jeder Test das Programm so wie er: als eigenen Prozess, mit Eingaben über die Tastatur
+// (1 bis 3 = Taste, leer = niemand drückt, n = „Noch einmal“, d = „Was Kunibert dabeihat“, t = im Takt drücken).
+// Was der Abspieler erzählt, muss dasselbe sein, was vorlesen.mjs --nur-gehoert für denselben Weg zeigt: Das eine liest
+// der Betreiber, das andere hören Lektorat und Hörprobe. vorlesen.mjs ist seinerseits gegen wege() geprüft
+// (vorlesen.test.mjs), und die Firmware gegen folge.mjs (karte.test.mjs).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { vorlese } from "./vorlesen.mjs";
+import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
+import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
+
+const SPIELEN = fileURLToPath(new URL("./spielen.mjs", import.meta.url));
+const kopie = (o) => JSON.parse(JSON.stringify(o));
+const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
+const ordner = mkdtempSync(join(tmpdir(), "kunibert-spielen-"));
+test.after(() => rmSync(ordner, { recursive: true, force: true }));
+
+// --- Die Staffeln, die gespielt werden ---
+
+/** Die echte Staffel: ohne Schalter, so wie der Betreiber sie spielt. Jede neue Folge läuft hier von selbst mit. */
+const echt = (() => {
+  const staffel = ladeStaffel();
+  const alle = alleFolgen().map(ladeFolge);
+  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: [] };
+})();
+
+/** Eine Test-Staffel als Dateien, für die Schalter --staffel und --folgen. */
+function alsDateien(staffel, folgen) {
+  const basis = mkdtempSync(join(ordner, "staffel-"));
+  mkdirSync(join(basis, "folgen"));
+  writeFileSync(join(basis, "staffel.json"), JSON.stringify(staffel));
+  for (const f of folgen) writeFileSync(join(basis, "folgen", `${f.id}.json`), JSON.stringify(f));
+  return { staffel, folgen, schalter: ["--staffel", join(basis, "staffel.json"), "--folgen", join(basis, "folgen")] };
+}
+
+/** Karte Format 5: Wahl mit und ohne eigene Nachfrage, Absätze nur bei Gute Nacht, Weiche, ein Ding zum Dabeihaben. */
+const format5 = alsDateien(staffel5, [folge5]);
+
+// Im Takt drücken gibt es in den echten Folgen erst an Tag 6. Diese kleine Folge hat einen Takt, danach eine Wahl mit
+// zwei Tasten, deren letzter Absatz einen Klang hat. Nur für diesen Test; die Sätze sind Platzhalter.
+const STAFFEL_TAKT = {
+  id: "test-takt",
+  titel: "Test für den Takt im Abspieler",
+  folgen: ["001-takt"],
+  figuren: { kunibert: "Kunibert" },
+  klaenge: { wind: "Wind", bruellen: "Brüllen" },
+  wissen: { frueh: "Kunibert ist zu früh gerannt.", genau: "Kunibert ist im richtigen Moment gerannt.", spaet: "Kunibert hat zu lange gewartet.", stein: "Kunibert hat einen Stein eingesteckt." },
+  dabei: [{ wenn: "stein", text: "Ein Stein." }],
+};
+const FOLGE_TAKT = {
+  id: "001-takt", titel: "Der richtige Moment", freigabe: "entwurf", start: "fels",
+  knoten: {
+    fels: {
+      text: ["Kunibert hockte hinter dem Felsen."],
+      weiter: "spaet",
+      takt: {
+        frage: "Wann rennt Kunibert los? Drück, wenn es so weit ist.",
+        vorher: { text: "Der Wind pfiff. „Noch nicht“, dachte Kunibert.", stimmen: ["kunibert"], klang: "wind" },
+        fenster: { text: "Jetzt brüllte der Drache.", klang: "bruellen" },
+        frueh: "frueh",
+        ziel: "genau",
+      },
+    },
+    frueh: { text: ["Er rannte zu früh los."], merkt: "frueh", weiter: "hang" },
+    genau: { text: ["Er rannte mitten im Brüllen los."], merkt: "genau", weiter: "hang" },
+    spaet: { text: ["Er wartete zu lange."], merkt: "spaet", weiter: "hang" },
+    hang: {
+      text: ["Am Hang lag ein Stein.", { text: "Der Wind pfiff wieder.", klang: "wind" }],
+      frage: "Was soll Kunibert tun?",
+      ohne_wahl: "schild",
+      wahl: { schwert: { sagt: "Den Stein einstecken.", ziel: "abend", merkt: "stein" }, schild: { sagt: "Den Stein liegen lassen.", ziel: "abend" } },
+      warten: { ziel: "gewartet" },
+    },
+    gewartet: { text: ["Kunibert wartete ab. Der Stein blieb liegen."], weiter: "abend" },
+    abend: { text: ["Am Abend schlief Kunibert ein."], ende: true },
+  },
+};
+const takt = alsDateien(STAFFEL_TAKT, [FOLGE_TAKT]);
+
+// --- Starten, eingeben, lesen ---
+
+let nummer = 0;
+/** Eine neue Stand-Datei; mit "stand" schon geschrieben, sonst gibt es sie noch nicht. */
+function standDatei(stand) {
+  const datei = join(ordner, `stand-${nummer++}.json`);
+  if (stand) writeFileSync(datei, JSON.stringify(stand));
+  return datei;
+}
+
+/** Startet spielen.mjs, tippt die Eingabe und wartet auf das Ende: { status, stdout, stderr }. */
+function starte(args, eingabe = "") {
+  return new Promise((fertig, fehler) => {
+    const kind = spawn(process.execPath, [SPIELEN, ...args]);
+    let stdout = "";
+    let stderr = "";
+    kind.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
+    kind.stderr.setEncoding("utf8").on("data", (d) => { stderr += d; });
+    kind.on("error", fehler);
+    kind.on("close", (status) => fertig({ status, stdout, stderr }));
+    kind.stdin.on("error", () => {}); // das Programm darf enden, bevor alles getippt ist (zum Beispiel bei einem Fehler)
+    kind.stdin.end(eingabe);
+  });
+}
+
+/** Viele Läufe, aber nie mehr als acht Prozesse zugleich. */
+async function nacheinander(aufgaben, tu) {
+  for (let i = 0; i < aufgaben.length; i += 8) await Promise.all(aufgaben.slice(i, i + 8).map(tu));
+}
+
+// So tippt man einen Weg: Eine Taste zweimal (ansagen, entscheiden), zweimal leer fürs Abwarten (Nachfrage, abwarten).
+// Beim Takt: t nach dem ersten Stück ist zu früh, t nach dem zweiten ist im Takt, zweimal leer ist abgewartet.
+const DRUCK = { [WARTEN]: "\n\n", [TAKT.frueh]: "t\n", [TAKT.ziel]: "\nt\n", [TAKT.weiter]: "\n\n" };
+TASTEN.forEach((t, i) => { DRUCK[t] = `${i + 1}\n${i + 1}\n`; });
+const tippe = (tasten) => tasten.map((t) => DRUCK[t]).join("");
+
+const ANSAGE = new RegExp(`^  (${TASTEN.map(GROSS).join("|")}): `);
+const NIEMAND = " (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)";
+
+/**
+ * Was spielen.mjs ausgegeben hat, als Spur: ["T", Text] (Absatz, Frage oder fester Satz des Erzählers),
+ * ["A", Ansage], ["N", Nachfrage], ["W"] (Kunibert wartet ab), ["X", Ausgang im Takt], ["K", Klang], ["D", ein Ding].
+ * Bedienhinweise (welche Tasten es gibt) gehören nicht dazu.
+ */
+function lies(stdout) {
+  const zeilen = stdout.split("\n").map((z) => z.replace(/^(> )+/, "")); // "> " ist die Eingabezeile
+  const kopf = zeilen.findIndex((z) => /^Tag [0-9]+: /.test(z));
+  const schluss = zeilen.indexOf("Was Kunibert jetzt weiß:");
+  const spur = [];
+  for (const z of zeilen.slice(kopf + 1, schluss < 0 ? undefined : schluss)) {
+    if (!z.trim() || z.startsWith("  Tasten: ") || z.startsWith("  (t = jetzt drücken")) continue;
+    if (z.startsWith("  (Klang: ")) spur.push(["K", z.slice("  (Klang: ".length, -1)]);
+    else if (z.startsWith("  → ")) spur.push(["X", z.slice(4)]);
+    else if (z === "  (Niemand drückt: Kunibert wartet ab.)") spur.push(["W"]);
+    else if (ANSAGE.test(z)) spur.push(["A", z.trim()]);
+    else if (z.startsWith("  ")) spur.push(["D", z.trim()]);
+    else if (z.endsWith(NIEMAND)) spur.push(["N", z.slice(0, -NIEMAND.length)]);
+    else spur.push(["T", z]);
+  }
+  return { kopf: zeilen[kopf], spur, weiss: schluss < 0 ? null : zeilen.slice(schluss + 1).filter((z) => z.startsWith("  - ")).map((z) => z.slice(4)) };
+}
+
+/** Dieselbe Spur aus den Zeilen von vorlese(…, { nurGehoert: true }). Klänge und Dinge zeigt vorlesen.mjs nicht. */
+function spurVon(zeilen) {
+  const spur = [];
+  for (const z of zeilen) {
+    let m;
+    if ((m = /^(?:FRAGE|TAKT): (.*)$/.exec(z)) || (m = /^ {2}\((?:vorher|Fenster)\) (.*)$/.exec(z))) spur.push(["T", m[1]]);
+    else if (ANSAGE.test(z)) spur.push(["A", z.trim()]);
+    else if ((m = /^→ Niemand drückt\. Der Erzähler fragt (?:nach|noch einmal): (.*)$/.exec(z))) spur.push(["N", m[1]]);
+    else if (z === "→ Wieder drückt niemand.") spur.push(["W"]);
+    else if ((m = /^→ (?:Wieder drückt niemand|Gute Nacht: Niemand muss drücken)\. Der Erzähler sagt: (.*)$/.exec(z))) spur.push(["T", m[1]]);
+    else if ((m = /^→ (zu früh|im Takt) gedrückt$/.exec(z))) spur.push(["X", m[1]]);
+    else if (z === "→ niemand drückt, abgewartet") spur.push(["X", "abgewartet"]);
+    else if (z.startsWith("→ gedrückt: ")) continue;
+    else if (z.startsWith("→ ")) assert.fail(`Diese Zeile von vorlesen.mjs kennt der Test nicht: ${z}`);
+    else spur.push(["T", z]);
+  }
+  return spur;
+}
+
+const ohne = (spur, ...arten) => spur.filter(([art]) => !arten.includes(art));
+const kopfzeile = (tag, folge) => `Tag ${tag}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}`;
+
+/**
+ * Spielt einen Weg in spielen.mjs und vergleicht ihn mit vorlesen.mjs: was erzählt wird, was im Stand steht und was
+ * Kunibert am Ende weiß. "davor" ist der Stand der Tage davor.
+ */
+async function vergleiche(quelle, tag, tasten, davor, { guteNacht = false, mehr = [] } = {}) {
+  const folge = quelle.folgen[tag - 1];
+  const vorher = [...wissenVor(davor, folge.id)];
+  const wo = `${folge.id} [${tasten.join(",")}] nach [${vorher.join(",")}]${guteNacht ? ", Gute Nacht" : ""}`;
+  const datei = standDatei(davor);
+  const lauf = await starte([...quelle.schalter, "--tag", String(tag), "--stand", datei, ...(guteNacht ? ["--gute-nacht"] : []), ...mehr], guteNacht ? "" : tippe(tasten));
+  assert.equal(lauf.status, 0, `${wo}: ${lauf.stderr}`);
+  const gelesen = lies(lauf.stdout);
+  const weg = vorlese(folge, guteNacht ? [] : tasten, vorher, { nurGehoert: true, guteNacht });
+  assert.equal(gelesen.kopf, kopfzeile(tag, folge), wo);
+  assert.deepEqual(ohne(gelesen.spur, "K"), spurVon(weg.zeilen), wo);
+  // Der Stand: die Tage davor wie vorher, dieser Tag mit dem, was Kunibert heute gemerkt hat. Nichts sonst.
+  const stand = JSON.parse(readFileSync(datei, "utf8"));
+  assert.deepEqual(stand, { tage: { ...davor.tage, [folge.id]: weg.heute } }, wo);
+  assert.deepEqual([...gelesen.weiss].sort(), [...new Set([...vorher, ...weg.heute])].map((w) => quelle.staffel.wissen[w]).sort(), wo);
+  return { gelesen, weg };
+}
+
+/** Die Tage davor: einmal hat Kunibert nichts gemerkt, einmal alles, was diese Tage hergeben. */
+function staendeDavor(quelle, tag) {
+  const davor = quelle.folgen.slice(0, tag - 1);
+  const nichts = { tage: Object.fromEntries(davor.map((f) => [f.id, []])) };
+  const alles = { tage: Object.fromEntries(davor.map((f) => [f.id, [...merkbar(f)].sort()])) };
+  return davor.some((f) => merkbar(f).size) ? [nichts, alles] : [nichts];
+}
+
+/** Alle Wege; bei sehr vielen jeder k-te, damit der Test auch mit den großen Tagen kurz bleibt. */
+const auswahl = (alle, hoechstens = 80) => (alle.length <= hoechstens ? alle : alle.filter((_, i) => i % Math.ceil(alle.length / hoechstens) === 0));
+
+async function alleWege(quelle) {
+  assert.deepEqual(pruefeStaffel(quelle.staffel, quelle.folgen), []);
+  const aufgaben = [];
+  quelle.folgen.forEach((folge, i) => {
+    for (const davor of staendeDavor(quelle, i + 1)) {
+      const wegeHier = wege(folge, [...wissenVor(davor, folge.id)]);
+      assert.ok(wegeHier.length > 0, folge.id);
+      for (const w of auswahl(wegeHier)) aufgaben.push({ tag: i + 1, tasten: w.tasten, davor });
+    }
+  });
+  await nacheinander(aufgaben, (a) => vergleiche(quelle, a.tag, a.tasten, a.davor));
+  return aufgaben.length;
+}
+
+// --- Die Tests ---
+
+test("spielen.mjs erzählt jeden Weg der echten Folgen wie vorlesen.mjs --nur-gehoert: mit Tasten, mit Abwarten, mit und ohne Vorwissen", async () => {
+  const zahl = await alleWege(echt);
+  assert.ok(zahl >= echt.folgen.length);
+});
+
+test("spielen.mjs mit einer anderen Staffel: Nachfrage je Wahl, Weiche, und im Takt zu früh, im Takt, abgewartet", async () => {
+  await alleWege(format5);
+  assert.equal(await alleWege(takt), 9, "drei Ausgänge im Takt mal Schwert, Schild und Abwarten");
+  // Was man im Takt liest: die Frage, das erste Stück, nur ohne frühen Druck das Fenster, dann der Ausgang.
+  const k = FOLGE_TAKT.knoten.fels.takt;
+  const frueh = await vergleiche(takt, 1, [TAKT.frueh, "schild"], leererStand());
+  assert.deepEqual(frueh.gelesen.spur.slice(1, 5), [["T", k.frage], ["K", "Wind"], ["T", k.vorher.text], ["X", "zu früh"]], "wer zu früh drückt, hört das Fenster nicht mehr");
+  const genau = await vergleiche(takt, 1, [TAKT.ziel, "schild"], leererStand());
+  assert.deepEqual(genau.gelesen.spur.slice(1, 7), [["T", k.frage], ["K", "Wind"], ["T", k.vorher.text], ["K", "Brüllen"], ["T", k.fenster.text], ["X", "im Takt"]]);
+  assert.deepEqual(genau.weg.heute, ["genau"]);
+});
+
+test("spielen.mjs --gute-nacht: niemand tippt, Kunibert entscheidet selbst, und der Tag klingt wie bei vorlesen.mjs --gute-nacht", async () => {
+  const aufgaben = [];
+  for (const quelle of [echt, format5, takt]) quelle.folgen.forEach((_, i) => { for (const davor of staendeDavor(quelle, i + 1)) aufgaben.push({ quelle, tag: i + 1, davor }); });
+  await nacheinander(aufgaben, async ({ quelle, tag, davor }) => {
+    const { gelesen } = await vergleiche(quelle, tag, [], davor, { guteNacht: true });
+    assert.ok(!gelesen.spur.some(([art]) => art === "N" || art === "W" || art === "A"), "bei Gute Nacht fragt niemand nach, und niemand wartet ab");
+  });
+});
+
+test("spielen.mjs: n wiederholt den letzten Absatz mit seinem Klang und die Frage, d nennt, was Kunibert dabeihat; danach sagt die Taste wieder nur an", async () => {
+  // Am Hang: n, d (nichts dabei), 1 (Ansage), n, 1 (wieder nur Ansage), 1 (entschieden: Stein), und der Tag geht zu Ende.
+  const hang = FOLGE_TAKT.knoten.hang;
+  const lauf = await starte([...takt.schalter, "--neu", "--stand", standDatei()], `${tippe([TAKT.ziel])}n\nd\n1\nn\n1\n1\n`);
+  assert.equal(lauf.status, 0, lauf.stderr);
+  const nochEinmal = [["K", "Wind"], ["T", hang.text[1].text], ["T", hang.frage]];
+  const ansage = ["A", `Schwert: ${hang.wahl.schwert.sagt}`];
+  const spur = lies(lauf.stdout).spur;
+  const abHang = spur.slice(spur.findIndex(([, text]) => text === hang.text[0]));
+  assert.deepEqual(abHang, [
+    ["T", hang.text[0]], ...nochEinmal, // der Knoten selbst
+    ...nochEinmal, // n
+    ["T", DABEI_ANFANG], ["T", hang.frage], // d: Kunibert hat noch nichts gefunden
+    ansage,
+    ...nochEinmal, // n
+    ansage, // nach n zählt der erste Druck wieder als Ansage
+    ["T", FOLGE_TAKT.knoten.abend.text[0]],
+  ]);
+  // Mit der Kreide vom Tor (Laterne) nennt d am Brunnen ein Ding, und n wiederholt dort den letzten erzählten Absatz.
+  const brunnen = folge5.knoten.brunnen;
+  const f5 = await starte([...format5.schalter, "--neu", "--stand", standDatei()], `${tippe(["laterne"])}d\nn\n${tippe(["laterne"])}`);
+  assert.equal(f5.status, 0, f5.stderr);
+  const spur5 = lies(f5.stdout).spur;
+  const abFrage = spur5.slice(spur5.findIndex(([, text]) => text === brunnen.frage) + 1);
+  assert.deepEqual(abFrage.slice(0, 5), [["T", DABEI_ANFANG], ["D", staffel5.dabei[0].text], ["T", brunnen.frage], ["T", brunnen.text[2].text], ["T", brunnen.frage]]);
+});
+
+test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird nicht gespeichert; ein alter Tag lässt die späteren verfallen", async () => {
+  const datei = standDatei();
+  let stand = leererStand();
+  for (const [i, folge] of echt.folgen.entries()) {
+    // Ohne --tag kommt die nächste Folge, mit dem Wissen aus der Datei. Gespielt wird der Weg, der am meisten bringt.
+    const vorher = [...wissenVor(stand, folge.id)];
+    const weg = wege(folge, vorher).reduce((a, b) => (b.heute.length > a.heute.length ? b : a));
+    const lauf = await starte(["--stand", datei, ...(i === 0 ? ["--neu"] : [])], tippe(weg.tasten));
+    assert.equal(lauf.status, 0, lauf.stderr);
+    const gelesen = lies(lauf.stdout);
+    assert.equal(gelesen.kopf, kopfzeile(i + 1, folge));
+    assert.deepEqual(ohne(gelesen.spur, "K"), spurVon(vorlese(folge, weg.tasten, vorher, { nurGehoert: true }).zeilen), `Tag ${i + 1} mit dem Wissen der Tage davor`);
+    stand = JSON.parse(readFileSync(datei, "utf8"));
+    assert.deepEqual(Object.keys(stand.tage), echt.staffel.folgen.slice(0, i + 1));
+    assert.deepEqual(stand.tage[folge.id], weg.heute);
+  }
+  const gespeichert = readFileSync(datei, "utf8");
+  const fertig = await starte(["--stand", datei]);
+  assert.equal(fertig.status, 0, fertig.stderr);
+  assert.match(fertig.stdout, /Alle Folgen sind gespielt/);
+  // Mitten im Tag ist die Eingabe zu Ende: Der Tag zählt nicht, die Datei bleibt, wie sie war.
+  const abgebrochen = await starte(["--stand", datei, "--tag", "1"], "1\n");
+  assert.equal(abgebrochen.status, 0, abgebrochen.stderr);
+  assert.match(abgebrochen.stdout, /Eingabe zu Ende, der Tag ist nicht gespeichert/);
+  assert.equal(readFileSync(datei, "utf8"), gespeichert);
+  // Tag 1 noch einmal, diesmal drückt niemand: Sein Wissen ersetzt das alte, und die späteren Tage verfallen.
+  const still = wege(echt.folgen[0], []).find((w) => w.tasten.every((t) => t === WARTEN || t === TAKT.weiter));
+  const wieder = await starte(["--stand", datei, "--tag", "1"], tippe(still.tasten));
+  assert.equal(wieder.status, 0, wieder.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(datei, "utf8")), { tage: { [echt.folgen[0].id]: still.heute } });
+});
+
+test("spielen.mjs: vertippte Eingaben und Windows-Zeilenenden ändern nichts; mit --spieler sagt der Erzähler vor jeder Frage, wer entscheidet", async () => {
+  const folge = echt.folgen[0];
+  const weg = wege(folge, []).find((w) => w.tasten.includes(WARTEN) && w.tasten.some((t) => TASTEN.includes(t)));
+  const soll = spurVon(vorlese(folge, weg.tasten, [], { nurGehoert: true }).zeilen);
+  // Vor jeder Zeile etwas, das an einer Wahl nichts bedeutet. Zwischen zwei Drücken derselben Taste bleibt die Ansage gemerkt.
+  const vertippt = tippe(weg.tasten).split("\n").slice(0, -1).map((z) => `x\n4\n0\nt\n${z}\n`).join("");
+  for (const [name, eingabe] of [["vertippt", vertippt], ["Windows", tippe(weg.tasten).replaceAll("\n", "\r\n")]]) {
+    const lauf = await starte(["--tag", "1", "--neu", "--stand", standDatei()], eingabe);
+    assert.equal(lauf.status, 0, `${name}: ${lauf.stderr}`);
+    assert.deepEqual(ohne(lies(lauf.stdout).spur, "K"), soll, name);
+  }
+  const { gelesen } = await vergleicheMitSpielern(folge, weg.tasten, soll);
+  const wer = TASTEN.map(werEntscheidet);
+  assert.deepEqual(gelesen.filter(([, text]) => wer.includes(text)).map(([, text]) => text), weg.tasten.map((_, i) => werEntscheidet(werIstDran(i))));
+});
+
+/** Drei Spieler: dieselbe Spur, dazu vor jeder Frage ein Satz, wer entscheidet. */
+async function vergleicheMitSpielern(folge, tasten, soll) {
+  const lauf = await starte(["--tag", "1", "--neu", "--spieler", "3", "--stand", standDatei()], tippe(tasten));
+  assert.equal(lauf.status, 0, lauf.stderr);
+  const gelesen = ohne(lies(lauf.stdout).spur, "K");
+  const wer = TASTEN.map(werEntscheidet);
+  assert.deepEqual(gelesen.filter(([, text]) => !wer.includes(text)), soll, folge.id);
+  return { gelesen };
+}
+
+test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, wenn es einen Tag nicht gibt", async () => {
+  const kaputt = kopie(FOLGE_TAKT);
+  kaputt.knoten.abend.text = ["Und was passiert wohl morgen?"];
+  const datei = standDatei();
+  const lauf = await starte([...alsDateien(STAFFEL_TAKT, [kaputt]).schalter, "--neu", "--stand", datei], tippe([TAKT.ziel, "schild"]));
+  assert.equal(lauf.status, 1);
+  assert.match(lauf.stderr, /das Ende fragt nicht nach/);
+  assert.equal(lauf.stdout, "", "kein Satz der Folge wird erzählt");
+  assert.ok(!existsSync(datei), "und kein Stand geschrieben");
+  for (const tag of [String(echt.folgen.length + 1), "0", "morgen"]) {
+    const fremd = await starte(["--tag", tag, "--neu", "--stand", datei]);
+    assert.equal(fremd.status, 1, tag);
+    assert.match(fremd.stderr, new RegExp(`Tag ${tag} gibt es nicht \\(Tage 1 bis ${echt.folgen.length}\\)`));
+    assert.equal(fremd.stdout, "");
+  }
+  assert.ok(!existsSync(datei));
+  // Die Nachfrage der Test-Folge ist eine eigene; so sieht der Betreiber sie, wenn er einmal nichts tippt.
+  const f5 = await starte([...format5.schalter, "--neu", "--stand", standDatei()], "\n");
+  assert.ok(lies(f5.stdout).spur.some(([art, text]) => art === "N" && text === NACHFRAGE));
+});

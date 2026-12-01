@@ -45,7 +45,9 @@ export function vorlese(folge, tasten = [], vorher = [], { nurGehoert = false, g
       const ausgang = Object.values(TAKT).includes(wunsch) ? wunsch : TAKT.weiter;
       if (wunsch !== undefined && wunsch !== "-" && wunsch !== ausgang) throw new Error(`Takt ${wahl} (Knoten ${lauf.name}): „${wunsch}“ gilt hier nicht (zu_frueh, im_takt, abgewartet).`);
       const text = (a) => (typeof a === "string" ? a : a.text);
-      zeilen.push(`TAKT: ${k.takt.frage}`, `  (vorher) ${text(k.takt.vorher)}`, `  (Fenster) ${text(k.takt.fenster)}`, `→ ${ausgang === TAKT.frueh ? "zu früh gedrückt" : ausgang === TAKT.ziel ? "im Takt gedrückt" : "niemand drückt, abgewartet"}`);
+      // Wer zu früh drückt, hört das Fenster nicht mehr: Mit nurGehoert fehlt es dann (so macht es spielen.mjs).
+      const fenster = nurGehoert && ausgang === TAKT.frueh ? [] : [`  (Fenster) ${text(k.takt.fenster)}`];
+      zeilen.push(`TAKT: ${k.takt.frage}`, `  (vorher) ${text(k.takt.vorher)}`, ...fenster, `→ ${ausgang === TAKT.frueh ? "zu früh gedrückt" : ausgang === TAKT.ziel ? "im Takt gedrückt" : "niemand drückt, abgewartet"}`);
       schritt(lauf, ausgang);
       continue;
     }
