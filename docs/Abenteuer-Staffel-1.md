@@ -43,7 +43,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206), **freigegeben** (Wort des Betreibers, 01.12.2026, 12:19) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206), **freigegeben** (Wort des Betreibers, 01.12.2026, 12:19; Sätze für Nachfrage und Gute Nacht mit PR #216, freigegeben 13:53) |
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #203) |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | offen |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | offen |
