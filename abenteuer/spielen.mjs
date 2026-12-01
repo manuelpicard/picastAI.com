@@ -33,8 +33,13 @@ const fehler = pruefeStaffel(staffel, folgen);
 if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
 
 let stand = !args.includes("--neu") && existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, "utf8")) : leererStand();
-const tag = wert("--tag") === undefined ? 0 : Number(wert("--tag"));
-if (wert("--tag") !== undefined && !staffel.folgen[tag - 1]) { console.error(`Tag ${wert("--tag")} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`); process.exit(1); }
+// --tag ohne Nummer oder mit einem Tag, den es nicht gibt: sagen und enden, statt still einen anderen Tag zu spielen.
+const wunsch = args.includes("--tag") ? wert("--tag") ?? "" : undefined;
+const tag = wunsch === undefined ? 0 : Number(wunsch);
+if (wunsch !== undefined && !staffel.folgen[tag - 1]) {
+  console.error(wunsch === "" || wunsch.startsWith("--") ? `Nach --tag fehlt die Nummer des Tages (1 bis ${staffel.folgen.length}).` : `Tag ${wunsch} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`);
+  process.exit(1);
+}
 const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
 if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
 const folge = folgen.find((f) => f.id === id);

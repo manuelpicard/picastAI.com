@@ -7,7 +7,8 @@
 //         node abenteuer/vorlesen.mjs --tag 1 --gute-nacht [--nur-gehoert]                der Tag im Gute-Nacht-Modus
 // --nur-gehoert lässt alles weg, was ein Hörer nicht hört: die Ansagen der anderen Tasten, „(entwurf)“, das Vorwissen
 // als Kennwörter, die Taste, die ohne Druck gilt, und die Schlusszeile mit dem, was Kunibert gemerkt hat. Sonst stünde
-// in der Ausgabe schon die Antwort auf die Frage der Hörprobe: „Was weiß Kunibert jetzt?“
+// in der Ausgabe schon die Antwort auf die Frage der Hörprobe: „Was weiß Kunibert jetzt?“ Beim Takt fehlt nach einem
+// zu frühen Druck das Fenster: Wer zu früh drückt, hört es nicht mehr.
 // Je Wahl eine Taste. "-", "warten" oder eine fehlende Taste heißt: Niemand drückt, Kunibert wartet ab (Weg "warten").
 // Vorher fragt der Erzähler einmal nach: mit der "nachfrage" der Wahl, sonst mit der Frage.
 // --gute-nacht: der Tag, wie er im Gute-Nacht-Modus klingt. Niemand drückt, Kunibert entscheidet an jeder Wahl selbst
@@ -23,7 +24,8 @@ const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
  * Der Weg mit diesen Tasten als Zeilen. nurGehoert: nur, was ein Hörer auf diesem Weg hört
  * (die Frage, die Ansage der gedrückten Taste), ohne die Ansagen der anderen Tasten. Drückt niemand, hört er die
  * Nachfrage der Wahl (ohne eigene Nachfrage: die Frage noch einmal), dann wartet Kunibert ab (der Weg "warten"; eine
- * Folge ohne ihn: der feste Satz des Erzählers, aber nicht, welche Taste gilt). So macht es spielen.mjs.
+ * Folge ohne ihn: der feste Satz des Erzählers, aber nicht, welche Taste gilt). Beim Takt fehlt nach einem zu frühen
+ * Druck das Fenster. So macht es spielen.mjs (abenteuer/spielen.test.mjs vergleicht beide).
  * guteNacht: der Tag im Gute-Nacht-Modus. Niemand drückt (Tasten gelten nicht), nach jeder Frage sagt der Erzähler den
  * festen Satz, und Kunibert geht den Weg "ohne_wahl". Keine Nachfrage. Beim Takt drückt niemand: abgewartet.
  * Es ist der Weg für einen Hörer allein: Bei mehreren Spielern sagt spielen.mjs vor jeder Frage noch, wer entscheidet.

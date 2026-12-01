@@ -11,7 +11,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
 import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
@@ -160,7 +160,7 @@ function spurVon(zeilen) {
     else if (z === "→ niemand drückt, abgewartet") spur.push(["X", "abgewartet"]);
     else if (z.startsWith("→ gedrückt: ")) continue;
     else if (z.startsWith("→ ")) assert.fail(`Diese Zeile von vorlesen.mjs kennt der Test nicht: ${z}`);
-    else spur.push(["T", z]);
+    else for (const teil of z.split("\n")) if (teil.trim()) spur.push(["T", teil]); // lies() liest zeilenweise
   }
   return spur;
 }
@@ -198,17 +198,50 @@ function staendeDavor(quelle, tag) {
   return davor.some((f) => merkbar(f).size) ? [nichts, alles] : [nichts];
 }
 
-/** Alle Wege; bei sehr vielen jeder k-te, damit der Test auch mit den großen Tagen kurz bleibt. */
-const auswahl = (alle, hoechstens = 80) => (alle.length <= hoechstens ? alle : alle.filter((_, i) => i % Math.ceil(alle.length / hoechstens) === 0));
+/** Wo ein Weg entlangführt: je Knoten "<Knoten>:<Taste oder Ausgang>", mit folge.mjs nachgegangen. */
+function schritte(folge, tasten, vorher) {
+  const lauf = beginne(folge, vorher);
+  const rest = [...tasten];
+  const aus = [];
+  while (!folge.knoten[lauf.name].ende) {
+    const k = folge.knoten[lauf.name];
+    const taste = k.wahl || k.takt ? rest.shift() : undefined;
+    aus.push(`${lauf.name}:${taste ?? ""}`);
+    schritt(lauf, taste);
+  }
+  return aus;
+}
+
+/**
+ * Welche Wege gespielt werden. Bis 24 alle. Bei mehr (jeder Start von spielen.mjs kostet Zeit): zuerst so viele, dass
+ * jeder Knoten mit jeder Taste, mit dem Abwarten und mit jedem Ausgang im Takt mindestens einmal dran ist, dann
+ * aufgefüllt bis 24, verteilt über alle Wege. Immer dieselben, damit ein roter Test rot bleibt.
+ */
+function auswahl(folge, alle, vorher, hoechstens = 24) {
+  if (alle.length <= hoechstens) return alle;
+  const gesehen = new Set();
+  const dabei = new Set();
+  alle.forEach((w, i) => {
+    const neu = schritte(folge, w.tasten, vorher).filter((s) => !gesehen.has(s));
+    if (neu.length) dabei.add(i);
+    for (const s of neu) gesehen.add(s);
+  });
+  for (let i = 0; i < alle.length && dabei.size < hoechstens; i++) dabei.add((i * 7919) % alle.length);
+  return [...dabei].sort((a, b) => a - b).map((i) => alle[i]);
+}
 
 async function alleWege(quelle) {
   assert.deepEqual(pruefeStaffel(quelle.staffel, quelle.folgen), []);
   const aufgaben = [];
   quelle.folgen.forEach((folge, i) => {
     for (const davor of staendeDavor(quelle, i + 1)) {
-      const wegeHier = wege(folge, [...wissenVor(davor, folge.id)]);
+      const vorher = [...wissenVor(davor, folge.id)];
+      const wegeHier = wege(folge, vorher);
       assert.ok(wegeHier.length > 0, folge.id);
-      for (const w of auswahl(wegeHier)) aufgaben.push({ tag: i + 1, tasten: w.tasten, davor });
+      const gewaehlt = auswahl(folge, wegeHier, vorher);
+      const ueberall = (liste) => new Set(liste.flatMap((w) => schritte(folge, w.tasten, vorher)));
+      assert.deepEqual(ueberall(gewaehlt), ueberall(wegeHier), `${folge.id}: Die Auswahl lässt keinen Knoten, keine Taste und kein Abwarten aus`);
+      for (const w of gewaehlt) aufgaben.push({ tag: i + 1, tasten: w.tasten, davor });
     }
   });
   await nacheinander(aufgaben, (a) => vergleiche(quelle, a.tag, a.tasten, a.davor));
@@ -303,30 +336,29 @@ test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird
 });
 
 test("spielen.mjs: vertippte Eingaben und Windows-Zeilenenden ändern nichts; mit --spieler sagt der Erzähler vor jeder Frage, wer entscheidet", async () => {
-  const folge = echt.folgen[0];
-  const weg = wege(folge, []).find((w) => w.tasten.includes(WARTEN) && w.tasten.some((t) => TASTEN.includes(t)));
-  const soll = spurVon(vorlese(folge, weg.tasten, [], { nurGehoert: true }).zeilen);
+  // Die Test-Folge hat keinen Takt: Dort bedeutet auch ein t an keiner Stelle etwas.
+  const tasten = ["schild", WARTEN];
+  const soll = spurVon(vorlese(folge5, tasten, [], { nurGehoert: true }).zeilen);
   // Vor jeder Zeile etwas, das an einer Wahl nichts bedeutet. Zwischen zwei Drücken derselben Taste bleibt die Ansage gemerkt.
-  const vertippt = tippe(weg.tasten).split("\n").slice(0, -1).map((z) => `x\n4\n0\nt\n${z}\n`).join("");
-  for (const [name, eingabe] of [["vertippt", vertippt], ["Windows", tippe(weg.tasten).replaceAll("\n", "\r\n")]]) {
-    const lauf = await starte(["--tag", "1", "--neu", "--stand", standDatei()], eingabe);
+  const vertippt = tippe(tasten).split("\n").slice(0, -1).map((z) => `x\n4\n0\nt\n${z}\n`).join("");
+  for (const [name, eingabe] of [["vertippt", vertippt], ["Windows", tippe(tasten).replaceAll("\n", "\r\n")]]) {
+    const lauf = await starte([...format5.schalter, "--neu", "--stand", standDatei()], eingabe);
     assert.equal(lauf.status, 0, `${name}: ${lauf.stderr}`);
     assert.deepEqual(ohne(lies(lauf.stdout).spur, "K"), soll, name);
   }
-  const { gelesen } = await vergleicheMitSpielern(folge, weg.tasten, soll);
+  // Drei Spieler am ersten echten Tag: dieselbe Spur, dazu vor jeder Frage der Satz, wer entscheidet, reihum.
+  const tag1 = echt.folgen[0];
+  const weg = wege(tag1, []).find((w) => w.tasten.includes(WARTEN) && w.tasten.some((t) => TASTEN.includes(t)));
+  const zuDritt = await starte(["--tag", "1", "--neu", "--spieler", "3", "--stand", standDatei()], tippe(weg.tasten));
+  assert.equal(zuDritt.status, 0, zuDritt.stderr);
+  const gelesen = ohne(lies(zuDritt.stdout).spur, "K");
   const wer = TASTEN.map(werEntscheidet);
-  assert.deepEqual(gelesen.filter(([, text]) => wer.includes(text)).map(([, text]) => text), weg.tasten.map((_, i) => werEntscheidet(werIstDran(i))));
+  assert.deepEqual(gelesen.filter(([, text]) => !wer.includes(text)), spurVon(vorlese(tag1, weg.tasten, [], { nurGehoert: true }).zeilen));
+  // Ein Ausgang im Takt zählt beim Reihum mit, hat aber keine Frage an einen Träger.
+  const soll3 = weg.tasten.flatMap((t, i) => (Object.values(TAKT).includes(t) ? [] : [werEntscheidet(werIstDran(i))]));
+  assert.deepEqual(gelesen.filter(([, text]) => wer.includes(text)).map(([, text]) => text), soll3);
+  assert.ok(new Set(soll3).size > 1, "der Weg hat mehr als eine Wahl, sonst zeigt er kein Reihum");
 });
-
-/** Drei Spieler: dieselbe Spur, dazu vor jeder Frage ein Satz, wer entscheidet. */
-async function vergleicheMitSpielern(folge, tasten, soll) {
-  const lauf = await starte(["--tag", "1", "--neu", "--spieler", "3", "--stand", standDatei()], tippe(tasten));
-  assert.equal(lauf.status, 0, lauf.stderr);
-  const gelesen = ohne(lies(lauf.stdout).spur, "K");
-  const wer = TASTEN.map(werEntscheidet);
-  assert.deepEqual(gelesen.filter(([, text]) => !wer.includes(text)), soll, folge.id);
-  return { gelesen };
-}
 
 test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, wenn es einen Tag nicht gibt", async () => {
   const kaputt = kopie(FOLGE_TAKT);
@@ -342,6 +374,12 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
     assert.equal(fremd.status, 1, tag);
     assert.match(fremd.stderr, new RegExp(`Tag ${tag} gibt es nicht \\(Tage 1 bis ${echt.folgen.length}\\)`));
     assert.equal(fremd.stdout, "");
+  }
+  for (const args of [["--tag", "--neu"], ["--neu", "--tag"]]) {
+    const ohneNummer = await starte([...args, "--stand", datei]);
+    assert.equal(ohneNummer.status, 1, args.join(" "));
+    assert.match(ohneNummer.stderr, /Nach --tag fehlt die Nummer des Tages/);
+    assert.equal(ohneNummer.stdout, "");
   }
   assert.ok(!existsSync(datei));
   // Die Nachfrage der Test-Folge ist eine eigene; so sieht der Betreiber sie, wenn er einmal nichts tippt.
