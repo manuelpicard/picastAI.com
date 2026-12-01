@@ -36,10 +36,10 @@ Steckplan: AtomS3 Lite (seitlicher Anschluss) → Kabel 4528 → Tasten-Platine 
 - **Keine Schrauben an den Platinen.** Dein Freund druckt Halter zum Einklipsen. Nur der Deckel unten wird geschraubt, damit Kinder nicht an die Technik kommen.
 - **Fühlringe** sind auf den Sockel abgestimmt und etwas kleiner als am Vormittag ([`../hardware/fuehlringe/`](../hardware/fuehlringe/README.md)).
 
-## Bestellt (30.11.2026, 16:55, Wort des Betreibers: „ok habs bestellt“)
+## Bestellt (30.11.2026, Wort des Betreibers: „ok habs bestellt“)
 
-- DigiKey: zwei Sätze laut Einkaufsliste, 75,18 € ohne Mehrwertsteuer.
-- Amazon: zwei microSD-Karten mit 16 GB, Class 10 (Intenso), 13,28 €. DigiKey hat nur Industrie-Karten ab 42,25 € pro Stück.
+- Zwei Sätze laut Einkaufsliste ([`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md)).
+- Dazu zwei microSD-Karten mit 16 GB, Class 10, aus einem anderen Laden. Der Laden der Einkaufsliste führt nur Industrie-Karten, die ein Vielfaches kosten.
 
 ## Nachmessen, sobald die Teile da sind (offen)
 
