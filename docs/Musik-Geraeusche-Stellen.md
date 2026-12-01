@@ -86,7 +86,10 @@ Kürzester Weg 3, längster 5.
 
 ## Nächste Schritte
 
-- **Claude, Lauf „Bauen“, nach dem Merge des PR zu Tag 1:** `morgenlied` in `abenteuer/staffel-1.json` unter `klaenge` ans Ende setzen (so bleiben die Nummern auf der Karte gleich), dann die Zeilen „neu“ und „streichen“ in beide Folgen eintragen. Danach `bash docs/autopilot/pruefen.sh --folgen`.
-- **Claude, derselbe Lauf:** einen Test ergänzen, der je Weg höchstens sieben Klänge erlaubt.
+Stand 01.12.2026, 18:40 (Planung des Autopiloten, vorläufig). Bis dahin stand hier, dass der Lauf „Bauen“ nach dem Merge des PR zu Tag 1 die Zeilen in beide Folgen einträgt. Das gilt nicht mehr: Tag 1 ist seit 01.12.2026, 12:19 freigegeben, und Tag 2 wird bei seiner Hörprobe neu gefasst. Einzelheiten: Punkt N1201-1130-a in [`autopilot/backlog.md`](autopilot/backlog.md).
+
+- **Tag 1 (freigegeben):** Die Zeilen „neu“ und „streichen“ trägt kein Lauf ein. Der PR dafür wartet auf das Wort des Betreibers; Claude macht ihn im Chat mit Fable und kopiert vorher die Fassung von PR #216 nach `abenteuer/freigaben/`.
+- **Tag 2:** erst nach seiner Hörprobe und Überarbeitung (Punkt N1130-1750-a). Tag 2 wird dabei länger; Claude Fable prüft die Stellen oben danach neu.
+- **Claude, Lauf „Bauen“, danach:** zuerst die Prüfung der Folgen (höchstens sieben Klänge je Weg; Musik nie im Absatz direkt vor einer Wahl, nie im Takt) mit Tests, und `morgenlied` in `abenteuer/staffel-1.json` unter `klaenge` ans Ende setzen (so bleiben die Nummern auf der Karte gleich). Danach `bash docs/autopilot/pruefen.sh --folgen`.
 - **Claude Fable, Hörprobe:** Tag 1 und 2 mit Klängen hören, sobald die Dateien da sind; dabei das Abendlied und „Noch einmal“ prüfen.
 - **Betreiber:** nichts zu tun. Wer anders entscheiden will, sagt es im Chat.
