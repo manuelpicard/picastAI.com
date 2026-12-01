@@ -43,7 +43,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206) |
+| 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206), **freigegeben** (Wort des Betreibers, 01.12.2026, 12:19) |
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | Entwurf (PR #203) |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | offen |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | offen |
@@ -53,7 +53,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 
 Für die Tage 3 bis 6 gilt das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)). Wer beim Schreiben davon abweichen will, ändert zuerst das Gerüst und zeigt mit `node abenteuer/geruest.mjs`, dass die Zahlen halten.
 
-**Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
+**Spalte „Stand“ (seit 29.11.2026, Folgen-Werkstatt des Wochen-Autopiloten, [`autopilot/auftrag.md`](autopilot/auftrag.md), Abschnitt 6):** `offen` → `Entwurf (PR #n)` → `überarbeitet (PR #n)`. Ein Entwurf ist geschrieben und vor dem Merge lektoriert. Überarbeitet ist eine Folge nach der Hörprobe eines anderen Laufs, gemessen an [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Der nächste Tag entsteht erst, wenn alle Tage davor überarbeitet sind. Auch eine überarbeitete Folge bleibt in ihrer Datei ein Entwurf (`"freigabe": "entwurf"`): Freigeben kann nur der Betreiber. Gibt er eine Folge frei, steht es hinter ihrem Stand („…, freigegeben (Wort des Betreibers, Datum)“), und Claude setzt im Chat `"freigabe": "freigegeben"`. Eine freigegebene Folge ändert danach niemand nebenbei: Jede Änderung an dem, was Kinder hören, ist ein eigener PR, der auf das Wort des Betreibers wartet. Die Zeilen fangen mit der Nummer des Tages an; `ap.py lage` liest die Tabelle.
 
 Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunibert-Bogen.md).
 
@@ -126,5 +126,5 @@ Sechs Hörer (Claude Fable, keine Kinder) haben je einen Weg von Tag 1 gehört, 
 
 ## Nächste Schritte
 
-- **Betreiber:** Tag 1 und Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 in der überarbeiteten Fassung: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 seit 01.12.2026, 11:30 in dieser Fassung (neu gebaut mit `node abenteuer/probe.mjs`, im Chat veröffentlicht); dort führt zweimal „Niemand drückt“ auf den Weg des Abwartens.
+- **Betreiber:** Tag 1 ist freigegeben (01.12.2026, 12:19) und kann eingesprochen werden; die Erklärung der Tasten erst, wenn Punkt N1130-2323-a (Nachfrage und Gute Nacht) fertig ist. Tag 2 durchspielen und sagen, was nicht nach Kunibert klingt und ob die Schwierigkeit stimmt. Tag 1 als Text: in PowerShell im Repo-Ordner nach `git pull` mit `node abenteuer/spielen.mjs --tag 1`. Die Probe-Seite zeigt Tag 1 seit 01.12.2026, 11:30 in dieser Fassung (neu gebaut mit `node abenteuer/probe.mjs`, im Chat veröffentlicht); dort führt zweimal „Niemand drückt“ auf den Weg des Abwartens.
 - **Claude:** erst die Hörprobe von Tag 2 durch einen anderen Lauf, dann die Tage 3 bis 7 schreiben, einen nach dem anderen (Punkt N1129-1150-b der Arbeitsliste).
