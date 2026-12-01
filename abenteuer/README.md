@@ -165,7 +165,7 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - Hinweise sind fair: Was eine Wahl gefährlich macht, steht vorher in der Geschichte (zum Beispiel der mürbe Fels am Rand).
 - `pruefen.mjs` nennt am Ende die Wörter, die gemerkt werden und nach denen noch keine Folge fragt („noch ohne Wirkung“). Das ist kein Fehler, aber jedes dieser Wörter braucht einen späteren Tag, der es aufgreift (Plan: [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md)).
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
-- Der Abspieler am Rechner erzählt jeden Weg so, wie `vorlesen.mjs --nur-gehoert` ihn zeigt: `abenteuer/spielen.test.mjs` startet `spielen.mjs` wie am Rechner des Betreibers und tippt Tasten, Abwarten, „Noch einmal“, „Was Kunibert dabeihat“ und den Takt; der Stand geht dabei von Tag zu Tag mit. Jede neue Folge läuft dort von selbst mit. Für die Test-Folgen hat `spielen.mjs` die Schalter `--staffel <Datei>` und `--folgen <Ordner>`.
+- Der Abspieler am Rechner erzählt einen Weg so, wie `vorlesen.mjs --nur-gehoert` ihn zeigt: `abenteuer/spielen.test.mjs` startet `spielen.mjs` wie am Rechner des Betreibers und tippt Tasten, Abwarten, „Noch einmal“, „Was Kunibert dabeihat“ und den Takt; der Stand geht dabei von Tag zu Tag mit. Jede neue Folge läuft dort von selbst mit: bis 24 Wege alle, sonst eine feste Auswahl, die jeden Knoten mit jeder Taste, jedem Abwarten und jedem Ausgang im Takt spielt und jede Zeile erzählt, die man an dem Tag hören kann. Für die Test-Folgen hat `spielen.mjs` die Schalter `--staffel <Datei>` und `--folgen <Ordner>`.
 
 ## Wie Folgen entstehen
 

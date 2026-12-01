@@ -198,7 +198,10 @@ function staendeDavor(quelle, tag) {
   return davor.some((f) => merkbar(f).size) ? [nichts, alles] : [nichts];
 }
 
-/** Wo ein Weg entlangführt: je Knoten "<Knoten>:<Taste oder Ausgang>", mit folge.mjs nachgegangen. */
+/**
+ * Was ein Weg berührt: je Knoten "<Knoten>:<Taste oder Ausgang>" (mit folge.mjs nachgegangen) und jede Zeile, die man
+ * auf ihm hört. So zählt auch ein Absatz mit, den nur hört, wer am selben Tag vorher etwas Bestimmtes gemerkt hat.
+ */
 function schritte(folge, tasten, vorher) {
   const lauf = beginne(folge, vorher);
   const rest = [...tasten];
@@ -209,13 +212,14 @@ function schritte(folge, tasten, vorher) {
     aus.push(`${lauf.name}:${taste ?? ""}`);
     schritt(lauf, taste);
   }
-  return aus;
+  return [...aus, ...vorlese(folge, tasten, vorher, { nurGehoert: true }).zeilen];
 }
 
 /**
  * Welche Wege gespielt werden. Bis 24 alle. Bei mehr (jeder Start von spielen.mjs kostet Zeit): zuerst so viele, dass
- * jeder Knoten mit jeder Taste, mit dem Abwarten und mit jedem Ausgang im Takt mindestens einmal dran ist, dann
- * aufgefüllt bis 24, verteilt über alle Wege. Immer dieselben, damit ein roter Test rot bleibt.
+ * jeder Knoten mit jeder Taste, mit dem Abwarten und mit jedem Ausgang im Takt mindestens einmal dran ist und jede
+ * Zeile, die man an diesem Tag hören kann, mindestens einmal erzählt wird; dann aufgefüllt bis 24, verteilt über alle
+ * Wege. Immer dieselben, damit ein roter Test rot bleibt.
  */
 function auswahl(folge, alle, vorher, hoechstens = 24) {
   if (alle.length <= hoechstens) return alle;
@@ -240,7 +244,7 @@ async function alleWege(quelle) {
       assert.ok(wegeHier.length > 0, folge.id);
       const gewaehlt = auswahl(folge, wegeHier, vorher);
       const ueberall = (liste) => new Set(liste.flatMap((w) => schritte(folge, w.tasten, vorher)));
-      assert.deepEqual(ueberall(gewaehlt), ueberall(wegeHier), `${folge.id}: Die Auswahl lässt keinen Knoten, keine Taste und kein Abwarten aus`);
+      assert.deepEqual(ueberall(gewaehlt), ueberall(wegeHier), `${folge.id}: Die Auswahl lässt keinen Knoten, keine Taste, kein Abwarten und keine hörbare Zeile aus`);
       for (const w of gewaehlt) aufgaben.push({ tag: i + 1, tasten: w.tasten, davor });
     }
   });
@@ -375,8 +379,8 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
     assert.match(fremd.stderr, new RegExp(`Tag ${tag} gibt es nicht \\(Tage 1 bis ${echt.folgen.length}\\)`));
     assert.equal(fremd.stdout, "");
   }
-  for (const args of [["--tag", "--neu"], ["--neu", "--tag"]]) {
-    const ohneNummer = await starte([...args, "--stand", datei]);
+  for (const args of [["--tag", "--neu", "--stand", datei], ["--neu", "--stand", datei, "--tag"]]) {
+    const ohneNummer = await starte(args);
     assert.equal(ohneNummer.status, 1, args.join(" "));
     assert.match(ohneNummer.stderr, /Nach --tag fehlt die Nummer des Tages/);
     assert.equal(ohneNummer.stdout, "");
