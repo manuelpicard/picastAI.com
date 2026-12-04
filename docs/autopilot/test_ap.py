@@ -502,6 +502,11 @@ class PrueflisteTest(unittest.TestCase):
         self.assertEqual(ap.risiko("Tonstudio", ["abenteuer/aufnehmen.mjs", "abenteuer/README.md"], 309), "ohne")
         self.assertEqual(ap.risiko("Tonstudio", ["abenteuer/aufnehmen.mjs"], 310), "stichprobe", "jeder fünfte")
         self.assertEqual(ap.risiko(None, [], 311), "ohne")
+        # Der Autopilot selbst: Werkzeuge, Auftrag und Kopf sind Logik; Arbeitsliste und Tests nicht.
+        self.assertEqual(ap.risiko("[Autopilot Fassung 9] Limit", ["docs/autopilot/auftrag.md"], 312), "logik")
+        self.assertEqual(ap.risiko("Kopf", ["docs/autopilot/kopf.md"], 313), "logik")
+        self.assertEqual(ap.risiko("Werkzeug", ["docs/autopilot/ap.py", "docs/autopilot/test_ap.py"], 314), "logik")
+        self.assertEqual(ap.risiko("[Autopilot Planung] x", ["docs/autopilot/backlog.md", "docs/autopilot/test_ap.py"], 316), "ohne")
 
     def test_pruefliste_nach_risiko(self):
         prs = [self.gemergt(215, 10), self.gemergt(216, 40), self.gemergt(217, 40), self.gemergt(220, 60),

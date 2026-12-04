@@ -838,7 +838,8 @@ KINDER_TITEL = "ändert, was kinder hören"
 KINDER_PFADE = ("abenteuer/folgen/", "abenteuer/staffel-1.json", "abenteuer/geruest/")
 # Logik dessen, was das Gerät spielt, die Prüfer davor, die ruhenden Bausteine mit Kinderdaten und die CI.
 LOGIK_PFADE = ("firmware/esp32-s3/main/", "abenteuer/folge.mjs", "abenteuer/karte.mjs", "abenteuer/pruefen.mjs",
-               "abenteuer/geruest.mjs", "server.ts", "server-api/", "pi-client/", "deploy/", ".github/")
+               "abenteuer/geruest.mjs", "server.ts", "server-api/", "pi-client/", "deploy/", ".github/",
+               "docs/autopilot/ap.py", "docs/autopilot/pruefen.sh")
 STICHPROBE_JEDER = 5
 RISIKO_OFFEN = ("kinder", "logik", "stichprobe")   # diese Klassen brauchen eine „Autopilot-Prüfung“
 RISIKO_TEXT = ("kinder: Lauf „Prüfen“ mit Fable, höchstens einer je Lauf · logik und stichprobe: "
@@ -854,7 +855,8 @@ def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
     """Wie ein gemergter PR nach dem Merge geprüft wird:
 
     - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt nur Fable (Lauf „Prüfen“).
-    - logik: Der PR ändert, was das Gerät spielt, einen Prüfer, die ruhenden Bausteine oder die CI (Opus).
+    - logik: Der PR ändert, was das Gerät spielt, einen Prüfer, die ruhenden Bausteine, die CI oder den
+      Autopiloten selbst (ap.py, pruefen.sh, Auftrag, Kopf) (Opus).
     - werkstatt: eine Station der Folgen-Werkstatt. Lektorat, Hörprobe und die Freigabe des Betreibers
       prüfen die Geschichte; es gibt keine zweite Prüfung.
     - stichprobe: jeder fünfte der übrigen PRs (Opus). ohne: keine zweite Prüfung.
@@ -862,7 +864,8 @@ def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
     kinder = KINDER_TITEL in (titel or "").lower() or any(d.startswith(KINDER_PFADE) for d in dateien)
     if kinder and not ist_autopilot_titel(titel):
         return "kinder"
-    if any(d.startswith(LOGIK_PFADE) and not ist_test_datei(d) for d in dateien):
+    # Auftrag und Kopf steuern jeden Lauf: Wer sie ändert, ändert Logik, auch wenn es Text ist.
+    if any(d in NUR_IM_CHAT or (d.startswith(LOGIK_PFADE) and not ist_test_datei(d)) for d in dateien):
         return "logik"
     if kinder:
         return "werkstatt"
