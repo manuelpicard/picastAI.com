@@ -180,6 +180,7 @@ Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man
 8. **Gute Nacht:** Niemand muss drücken, Kunibert entscheidet gleich selbst (`ohne_wahl`), Abwarten gibt es dort nicht. Ein eingeschlafenes Kind verliert nichts.
 9. **Mehrere Kinder:** Drückt das Kind nicht, das dran ist, wartet Kunibert ab. Der Erzähler nennt niemanden und macht niemandem einen Vorwurf.
 10. **Am Gerät:** Die Firmware wartet 10 Sekunden bis zur Nachfrage und dann 6 bis zum Abwarten (`KB_S1_WARTE_S`, `KB_S1_NACHFRAGE_S`; vorher zweimal 15, gekürzt auf die Rückmeldung des Betreibers vom 30.11.2026; am Gerät zu erproben). Das Gerät merkt sich davon nichts. Wie man am Gerät „Gute Nacht“ einschaltet, ist offen; ohne Tasten-Platine gilt es von selbst.
+11. **Ein Tag ganz ohne Druck zählt nicht** (Rückmeldung des Betreibers, 04.12.2026: Mit dem Abwarten kann ein Tag vorübergehen, ohne dass jemand drückt). Hat Kunibert abgewartet und den ganzen Tag kam kein einziger Druck, beginnt derselbe Tag beim nächsten Mal von vorn. Ein Druck genügt. Am Gerät geprüft in `firmware/esp32-s3/test/test_bedienung.c`. An den Wegen und Zahlen oben ändert das nichts; es entscheidet nur, ob der Tag gespeichert wird.
 
 ## Was das Skript zeigt
 
