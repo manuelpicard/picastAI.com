@@ -151,6 +151,8 @@ typedef struct {
     kb_abt_lauf_t *lauf;
     uint8_t takt;
     bool unterbrochen;
+    bool gedrueckt;      /**< an diesem Tag kam irgendein Druck (auch Lautstärke): Jemand ist da */
+    uint16_t abgewartet; /**< so oft hat Kunibert an diesem Tag abgewartet, weil niemand drückte */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
 

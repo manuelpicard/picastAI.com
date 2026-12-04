@@ -403,5 +403,6 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
 
 bool kb_karte_tag_zaehlt(const kb_karte_tag_t *t, const kb_abt_lauf_t *l)
 {
-    return t->zu_ende && t->gespielt > 0 && !t->lesefehler && !t->abgebrochen && l->k != NULL && !l->fehler;
+    return t->zu_ende && t->gespielt > 0 && !t->lesefehler && !t->abgebrochen && !t->niemand_da && l->k != NULL
+           && !l->fehler;
 }
