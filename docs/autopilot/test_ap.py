@@ -185,6 +185,31 @@ class ArbeitslisteTest(unittest.TestCase):
         self.assertEqual([p.id for p in ap.freie_punkte(punkte, set())], ["N1121-0607-a", "H5", "B1"])
         self.assertEqual([p.id for p in ap.freie_punkte(punkte, {"H5"})], ["N1121-0607-a", "B1"])
 
+    def test_nach_zaehlt_auch_das_archiv(self):
+        # Fassung 9: Erledigte Punkte stehen im Archiv. „Nach A1“ bleibt erfüllt, „Nach X9“ (nirgends) nicht.
+        liste = ARBEITSLISTE.replace("### A1 · Erster Punkt\n- Rolle: Bauen · Prio: 1 · Status: erledigt (PR #63, 20.11.2026)\n", "")
+        archiv = ap.lies_arbeitsliste("### A1 · Erster Punkt\n- Rolle: Bauen · Prio: 1 · Status: erledigt (PR #63, 20.11.2026)\n"
+                                      "### N1121-0607-a · Alt\n- Rolle: Prüfen · Prio: 1 · Status: erledigt (PR #1, 01.11.2026)\n")
+        punkte = ap.lies_arbeitsliste(liste)
+        self.assertNotIn("A1", [p.id for p in punkte])
+        self.assertEqual([p.id for p in ap.freie_punkte(punkte, set())], ["N1121-0607-a", "H5"], "ohne Archiv fehlt B1")
+        # Steht eine ID in beiden Dateien, gilt die Arbeitsliste: N1121-0607-a ist dort offen, C1 wartet weiter.
+        self.assertEqual([p.id for p in ap.freie_punkte(punkte, set(), archiv)], ["N1121-0607-a", "H5", "B1"])
+
+    def test_listen_im_repo(self):
+        punkte = ap.lies_arbeitsliste(ap.ARBEITSLISTE.read_text(encoding="utf-8"))
+        archiv = ap.lies_arbeitsliste(ap.ARCHIV.read_text(encoding="utf-8"))
+        self.assertTrue(punkte and archiv)
+        self.assertFalse({p.id for p in punkte} & {p.id for p in archiv}, "eine ID steht nur in einer der beiden Dateien")
+        for punkt in punkte + archiv:
+            self.assertTrue(punkt.rolle and punkt.status, punkt.id)
+        self.assertFalse([p.id for p in punkte if p.erledigt or p.status.startswith("blockiert (ruht")],
+                         "Erledigtes, Verworfenes und Ruhendes gehört ins Archiv")
+        self.assertFalse([p.id for p in archiv if p.offen], "im Archiv steht nichts Offenes")
+        bekannt = {p.id for p in punkte + archiv}
+        self.assertFalse([p.id for p in punkte if p.offen and any(n not in bekannt for n in p.nach)],
+                         "„Nach …“ nennt nur Punkte, die es gibt")
+
 
 FAHRPLAN = """| Rolle | Zeit | Wochenmodus | Endspurt |
 |---|---|---|---|
@@ -249,17 +274,37 @@ class WochenbudgetTest(unittest.TestCase):
             eintrag(b(2026, 11, 27, 6, 40), "Start · Bauen · Fr 27.11. 06:40"),             # vor Wochenbeginn
             eintrag(b(2026, 11, 27, 9, 0), "Ende · Bauen · Fr 27.11. 09:00 · fertig"),
             eintrag(b(2026, 11, 27, 11, 55), "Start · Recherche · Fr 27.11. 11:55"),
-            eintrag(b(2026, 11, 27, 12, 35), "Ende · Recherche · Fr 27.11. 12:35 · R3"),    # 40 × 0,5 = 20
+            eintrag(b(2026, 11, 27, 12, 35), "Ende · Recherche · Fr 27.11. 12:35 · R3"),    # 40 × 1 (Opus)
             eintrag(b(2026, 11, 27, 18, 8), "Start · Planen & Bericht · Fr 27.11. 18:08"),  # zählt nicht
-            eintrag(b(2026, 11, 27, 23, 25), "Start · Prüfen · Fr 27.11. 23:25"),           # ohne Ende: 45
+            eintrag(b(2026, 11, 27, 23, 25), "Start · Prüfen · Fr 27.11. 23:25"),           # ohne Ende: 45 × 2 (Fable)
             eintrag(b(2026, 11, 28, 6, 38), "Start · Bauen · Sa 28.11. 06:38"),
-            eintrag(b(2026, 11, 28, 7, 8), "Ende · Bauen · Sa 28.11. 07:08 · B4 gemergt"),  # 30
-            eintrag(b(2026, 11, 29, 6, 38), "Start · Bauen · So 29.11. 06:38"),             # läuft seit 10 min
+            eintrag(b(2026, 11, 28, 7, 8), "Ende · Bauen · Sa 28.11. 07:08 · B4 gemergt"),  # 30 × 2
+            eintrag(b(2026, 11, 29, 6, 38), "Start · Bauen · So 29.11. 06:38"),             # läuft seit 10 min: × 2
             eintrag(b(2026, 11, 29, 6, 39), "Kein Laufeintrag"),
         ]
         verbrauch = ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 29, 6, 48))
-        self.assertAlmostEqual(verbrauch, 20 + 45 + 30 + 10)
+        self.assertAlmostEqual(verbrauch, 40 + 2 * (45 + 30 + 10))
         self.assertEqual(ap.wochenverbrauch([], self.beginn, self.bis, b(2026, 11, 29, 6, 48)), 0)
+        with mock.patch.object(ap, "GEWICHT", {"bauen": 1.0, "prüfen": 1.0, "recherche": 0.5}):   # wie bis Fassung 8
+            self.assertAlmostEqual(ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 29, 6, 48)),
+                                   20 + 45 + 30 + 10)
+
+    def test_gewichte_lesen(self):
+        zeile = "Gewichte im Wochenbudget: Bauen 2 · Prüfen 2,5 · Recherche 1"
+        self.assertEqual(ap.lies_gewichte("x\n" + zeile + "\n"), {"bauen": 2.0, "prüfen": 2.5, "recherche": 1.0})
+        self.assertEqual(ap.lies_gewichte("**Gewichte im Wochenbudget:** Bauen 1 · Prüfen 1 · Recherche 0.5"),
+                         {"bauen": 1.0, "prüfen": 1.0, "recherche": 0.5})
+        self.assertIsNone(ap.lies_gewichte("Gewichte im Wochenbudget: Bauen 2 · Prüfen 2"), "unvollständig")
+        self.assertIsNone(ap.lies_gewichte("Gewichte im Wochenbudget: Bauen 0 · Prüfen 2 · Recherche 1"), "null bremst nie")
+        self.assertIsNone(ap.lies_gewichte("Gewichte im Wochenbudget: Bauen 99 · Prüfen 2 · Recherche 1"))
+        self.assertIsNone(ap.lies_gewichte("- 04.12.2026: Gewichte geändert, Bauen 2"))
+        self.assertIsNone(ap.lies_gewichte(""))
+
+    def test_fahrplan_im_repo_nennt_budget_und_gewichte(self):
+        text = ap.FAHRPLAN.read_text(encoding="utf-8")
+        self.assertIsNotNone(ap.lies_wochenbudget(text))
+        self.assertEqual(ap.lies_gewichte(text), ap.GEWICHT, "Zeile in fahrplan.md und Standard in ap.py sind gleich")
+        self.assertEqual(ap.lies_neustart(text), ap.NEUSTART)
 
     def test_zweiter_start_ohne_ende(self):
         eintraege = [
@@ -267,7 +312,70 @@ class WochenbudgetTest(unittest.TestCase):
             eintrag(b(2026, 11, 29, 6, 38), "Start · Bauen · So 29.11. 06:38"),
             eintrag(b(2026, 11, 29, 7, 0), "Ende · Bauen · So 29.11. 07:00"),
         ]
-        self.assertAlmostEqual(ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 30, 8)), 45 + 22)
+        self.assertAlmostEqual(ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 30, 8)), 2 * (45 + 22))
+
+
+class NotbremseTest(unittest.TestCase):
+    """Fassung 9: Bricht ein Lauf vor dem Endspurt ab, arbeitet bis zum Neustart nur die Folgen-Werkstatt."""
+    # 27.11.2026 ist ein Freitag, 01.12. ein Dienstag, 03.12. ein Donnerstag.
+    beginn, bis = b(2026, 11, 27, 8), b(2026, 12, 3, 7)
+
+    def test_woche_bis_04_12(self):
+        # Das Laufprotokoll der Woche, in der das Limit am Dienstag griff (gelesen am 04.12.2026).
+        eintraege = [
+            eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23"),
+            eintrag(b(2026, 12, 1, 11, 54), "Start · Recherche · Di 01.12. 11:54"),
+            eintrag(b(2026, 12, 1, 12, 15), "Ende · Recherche · Di 01.12. 12:15 · Kein Punkt frei"),
+            eintrag(b(2026, 12, 1, 13, 38), "Start · Bauen · Di 01.12. 13:37"),
+            eintrag(b(2026, 12, 1, 18, 9), "Start · Planen & Bericht · Di 01.12. 18:09"),
+            eintrag(b(2026, 12, 1, 18, 42), "Ende · Planen & Bericht · Di 01.12. 18:42 · Planung #218"),
+            eintrag(b(2026, 12, 1, 19, 38), "Start · Bauen · Di 01.12. 19:38"),
+            eintrag(b(2026, 12, 1, 20, 31), "Ende · Bauen · Di 01.12. 20:31 · PR #219 gemergt"),
+            eintrag(b(2026, 12, 1, 23, 23), "Start · Prüfen · Di 01.12. 23:23"),
+        ]
+        finde = lambda zeit: ap.abbrueche([e for e in eintraege if ap.iso(e["created_at"]) <= zeit], self.beginn, self.bis, zeit)
+        self.assertEqual(finde(b(2026, 12, 1, 1, 0)), [], "nach 97 Minuten ist ein Lauf noch nicht abgebrochen")
+        self.assertEqual(finde(b(2026, 12, 1, 6, 37)), [(b(2026, 11, 30, 23, 23), "Prüfen")], "schon am Dienstagmorgen")
+        # Der zweite Start von Bauen zeigt: Der erste hat nie ein Ende gemeldet.
+        self.assertEqual([name for _, name in finde(b(2026, 12, 1, 19, 40))], ["Prüfen", "Bauen"])
+        self.assertEqual([name for _, name in finde(b(2026, 12, 2, 6, 37))], ["Prüfen", "Bauen", "Prüfen"])
+
+    def test_ende_und_laufender_lauf(self):
+        eintraege = [
+            eintrag(b(2026, 11, 28, 6, 38), "Start · Bauen · Sa 28.11. 06:38"),
+            eintrag(b(2026, 11, 28, 8, 20), "Ende · Bauen · Sa 28.11. 08:20 · Tag 3"),
+            eintrag(b(2026, 11, 28, 23, 23), "Start · Prüfen · Sa 28.11. 23:23"),
+        ]
+        self.assertEqual(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 1, 50)), [], "läuft noch")
+        self.assertEqual(len(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 1, 54))), 1)
+
+    def test_nur_starts_im_wochenmodus(self):
+        eintraege = [
+            eintrag(b(2026, 11, 27, 6, 40), "Start · Bauen · Fr 27.11. 06:40"),   # vor dem Neustart: Endspurt der Vorwoche
+            eintrag(b(2026, 12, 3, 13, 37), "Start · Bauen · Do 03.12. 13:37"),   # im Endspurt: dort ist der Abbruch das Ziel
+        ]
+        self.assertEqual(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 12, 4, 7, 0)), [])
+
+    def test_loesen_hebt_fruehere_abbrueche_auf(self):
+        eintraege = [
+            eintrag(b(2026, 11, 28, 6, 38), "Start · Bauen · Sa 28.11. 06:38"),
+            eintrag(b(2026, 11, 28, 12, 0), "Notbremse · gelöst · Sa 28.11. 12:00 · Absturz, nicht das Limit"),
+        ]
+        self.assertEqual(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 28, 20, 0)), [])
+        spaeter = eintraege + [eintrag(b(2026, 11, 29, 23, 23), "Start · Prüfen · So 29.11. 23:23")]
+        self.assertEqual([name for _, name in ap.abbrueche(spaeter, self.beginn, self.bis, b(2026, 11, 30, 8, 0))], ["Prüfen"])
+
+    def test_meldung_je_rolle(self):
+        gefunden = [(b(2026, 11, 30, 23, 23), "Prüfen")]
+        self.assertEqual(ap.notbremse_text(gefunden, "Recherche")[0], False)
+        for rolle in ("Bauen", "Prüfen", "Planen & Bericht"):
+            arbeiten, text = ap.notbremse_text(gefunden, rolle)
+            self.assertTrue(arbeiten, rolle)
+            self.assertIn("NOTBREMSE: Der Lauf „Prüfen“ von Mo 30.11. 23:23", text)
+            self.assertIn("Prüfung gemergter PRs", text)
+        self.assertIn("höchstens eine Station", ap.notbremse_text(gefunden, "Bauen")[1])
+        self.assertIn("frei", ap.notbremse_zeile([]))
+        self.assertIn("Prüfen Mo 30.11. 23:23", ap.notbremse_zeile(gefunden))
 
     def test_taktung(self):
         frei, erlaubt = ap.taktung(0, 150, self.beginn, self.bis, b(2026, 11, 27, 11, 53))
@@ -287,7 +395,7 @@ class FahrplanMitBudgetTest(unittest.TestCase):
     def tearDown(self):
         self.ordner.cleanup()
 
-    def rufe(self, rolle, zeit, verbrauch=0.0, fehler=None, schalter=None):
+    def rufe(self, rolle, zeit, verbrauch=0.0, fehler=None, schalter=None, abbrueche=None, ausgabe=None):
         def verbrauch_der_woche(zeitpunkt):
             if fehler:
                 raise fehler
@@ -296,8 +404,9 @@ class FahrplanMitBudgetTest(unittest.TestCase):
 
         with mock.patch.object(ap, "FAHRPLAN", self.datei), mock.patch.object(ap, "jetzt", return_value=zeit), \
                 mock.patch.object(ap, "verbrauch_der_woche", side_effect=verbrauch_der_woche), \
+                mock.patch.object(ap, "abbrueche_der_woche", return_value=abbrueche or []), \
                 mock.patch.object(ap, "schalter_stand", return_value=schalter or ap.Schalter()), \
-                contextlib.redirect_stdout(io.StringIO()):
+                contextlib.redirect_stdout(ausgabe if ausgabe is not None else io.StringIO()):
             return ap.befehl_fahrplan(rolle)
 
     def test_budget_bremst_nur_im_wochenmodus(self):
@@ -305,9 +414,33 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Bauen", montag_frueh, verbrauch=60), 0)
         self.assertEqual(self.rufe("Bauen", montag_frueh, verbrauch=80), 10)
         self.assertEqual(self.rufe("Planen & Bericht", b(2026, 11, 30, 18, 10), verbrauch=500), 0)
-        self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=500), 0)  # nur Bauen gebremst
+        self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=500), 10)  # Fassung 9: auch Prüfen (Fable)
+        self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=60), 0)
+        self.assertEqual(self.rufe("Recherche", b(2026, 11, 30, 11, 55), verbrauch=500), 0)  # Opus: nicht gebremst
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 0)  # Fr 00:40: Endspurt
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 0, 40)), 10)               # Tabelle: Pause
+
+    def test_notbremse(self):
+        gefunden = [(b(2026, 11, 30, 23, 23), "Prüfen")]
+        dienstag = b(2026, 12, 1, 6, 40)
+        self.assertEqual(self.rufe("Recherche", b(2026, 12, 1, 11, 55), abbrueche=gefunden), 10)
+        ausgabe = io.StringIO()
+        self.assertEqual(self.rufe("Bauen", dienstag, verbrauch=60, abbrueche=gefunden, ausgabe=ausgabe), 0)
+        self.assertIn("NOTBREMSE", ausgabe.getvalue())
+        self.assertIn("höchstens eine Station", ausgabe.getvalue())
+        self.assertEqual(self.rufe("Bauen", dienstag, verbrauch=500, abbrueche=gefunden), 10, "das Budget bremst weiter")
+        self.assertEqual(self.rufe("Planen & Bericht", b(2026, 12, 1, 18, 10), abbrueche=gefunden), 0)
+        ausgabe = io.StringIO()
+        self.assertEqual(self.rufe("Bauen", dienstag, verbrauch=60, ausgabe=ausgabe), 0)
+        self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
+
+    def test_notbremse_gilt_nicht_im_endspurt(self):
+        eintraege = [eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23")]
+        with mock.patch.object(ap, "protokoll_der_woche",
+                               return_value=(eintraege, b(2026, 11, 27, 8), b(2026, 12, 3, 7))):
+            with mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 2, 6, 40)):
+                self.assertEqual(len(ap.abbrueche_der_woche(b(2026, 12, 2, 6, 40))), 1)
+            self.assertEqual(ap.abbrueche_der_woche(b(2026, 12, 3, 13, 40)), [], "Do 13:40 ist Endspurt")
 
     def test_fehler_heisst_arbeiten(self):
         self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), fehler=ap.GhFehler("kein Netz")), 0)
@@ -351,6 +484,42 @@ class PrueflisteTest(unittest.TestCase):
         ohne, ueberfaellig = ap.pruefliste(prs, self.jetzt, geprueft={})
         self.assertEqual(len(ohne), 30, "früher nur die 20 jüngsten")
         self.assertEqual(len(ueberfaellig), 30)
+
+    def test_risiko_klassen(self):
+        folge = ["abenteuer/folgen/002-was-im-berg-glueht.json", "docs/Abenteuer-Staffel-1.md"]
+        self.assertEqual(ap.risiko("[Autopilot N1129-1150-b] Tag 2: Hörprobe (ändert, was Kinder hören)", folge, 221),
+                         "werkstatt", "Lektorat, Hörprobe und Freigabe prüfen die Geschichte")
+        self.assertEqual(ap.risiko("Tag 1: Nachfrage und Gute Nacht (ändert, was Kinder hören)", folge, 216), "kinder")
+        self.assertEqual(ap.risiko("Sätze der Staffel", ["abenteuer/staffel-1.json"], 301), "kinder", "auch ohne den Titel")
+        self.assertEqual(ap.risiko("[Autopilot X] Format 6", ["abenteuer/folge.mjs", "abenteuer/folgen/001-a.json"], 302), "logik")
+        self.assertEqual(ap.risiko("Format 6 (ändert, was Kinder hören)", ["abenteuer/folge.mjs"], 303), "kinder",
+                         "ein Chat-PR mit Text für Kinder geht an Fable, auch wenn er Logik ändert")
+        self.assertEqual(ap.risiko("Firmware", ["firmware/esp32-s3/main/kb_bedienung.c"], 304), "logik")
+        self.assertEqual(ap.risiko("CI", [".github/workflows/tests.yml"], 306), "logik")
+        self.assertEqual(ap.risiko("Weiche", ["server-api/safety.ts", "server-api/safety.test.ts"], 307), "logik")
+        self.assertEqual(ap.risiko("Nur Tests", ["server-api/safety.test.ts", "firmware/esp32-s3/test/test_logic.c",
+                                                 "pi-client/test_kunibert_client.py", "deploy/CHECKLISTE.md"], 308), "ohne")
+        self.assertEqual(ap.risiko("Tonstudio", ["abenteuer/aufnehmen.mjs", "abenteuer/README.md"], 309), "ohne")
+        self.assertEqual(ap.risiko("Tonstudio", ["abenteuer/aufnehmen.mjs"], 310), "stichprobe", "jeder fünfte")
+        self.assertEqual(ap.risiko(None, [], 311), "ohne")
+
+    def test_pruefliste_nach_risiko(self):
+        prs = [self.gemergt(215, 10), self.gemergt(216, 40), self.gemergt(217, 40), self.gemergt(220, 60),
+               self.gemergt(221, 60), self.gemergt(222, 60)]
+        klassen = {215: "logik", 216: "kinder", 217: "ohne", 220: "stichprobe", 221: "werkstatt", 222: "logik"}
+        gefragt = []
+
+        def klasse(pr):
+            gefragt.append(pr["number"])
+            return klassen[pr["number"]]
+
+        nach_dem_merge = self.jetzt - timedelta(hours=59)
+        ohne, ueberfaellig = ap.pruefliste(prs, self.jetzt, geprueft={222: nach_dem_merge}, klasse=klasse)
+        self.assertEqual([e.split(" (")[0] for e in ohne], ["#215 logik", "#216 kinder", "#220 stichprobe"])
+        self.assertEqual(ueberfaellig, ["#216 kinder", "#220 stichprobe"])
+        self.assertNotIn(222, gefragt, "für geprüfte PRs werden keine Dateien geholt")
+        alle, _ = ap.pruefliste(prs, self.jetzt, geprueft={222: nach_dem_merge})
+        self.assertEqual(len(alle), 5, "ohne Klasse wie bisher: alle ohne Kommentar")
 
     def test_zeile_nennt_die_grenze(self):
         self.assertEqual(ap.zeile_ohne_pruefung([]), "Gemergt in 7 Tagen ohne „Autopilot-Prüfung“: keine")
@@ -428,6 +597,8 @@ class FolgenTest(unittest.TestCase):
         self.assertEqual([t[0] for t in tage], [1, 2, 3])
         self.assertEqual(tage[1][2], "Entwurf (PR #162)")
         self.assertIn("Tag 2: Hörprobe", ap.naechste_station(tage))                # erst überarbeiten …
+        self.assertIn("der nächste Lauf mit Fable", ap.naechste_station(tage))     # Fassung 9: nicht nur „Prüfen“
+        self.assertNotIn("zuerst der Lauf Prüfen", ap.naechste_station(tage))
         fertig = [(1, "a", "überarbeitet (PR #170)"), (2, "b", "überarbeitet (PR #171)"), (3, "c", "offen")]
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig))              # … dann der nächste Tag
         self.assertIn("keine", ap.naechste_station([(1, "a", "überarbeitet (PR #170)")]))

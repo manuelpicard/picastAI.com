@@ -13,6 +13,7 @@ Aufrufe im Repo-Ordner:
   python3 docs/autopilot/ap.py lauf <Rolle> start|ende ["<Ergebnis>"]
   python3 docs/autopilot/ap.py bericht <Datei>             Bericht ins Issue (ohne Projects)
   python3 docs/autopilot/ap.py schalter [aus|abgleich|an]  Autopilot aus- und anschalten (nur im Chat mit dem Betreiber)
+  python3 docs/autopilot/ap.py notbremse [stand|loesen]    Notbremse ansehen oder lösen (lösen nur im Chat mit dem Betreiber)
 
 Rückgabe von `fahrplan`: 0 arbeiten, 10 Pause (auch wenn der Autopilot aus ist).
 Rückgabe von `mergen`: 0 gemergt, 1 rot, 2 läuft noch, 3 erst main einmergen,
@@ -58,6 +59,8 @@ ISSUE_SCHALTER = "Wochen-Autopilot: Schalter"
 SCHALTER_TITEL = "[Autopilot Schalter"   # PRs mit diesem Titelanfang darf `mergen` auch mergen, wenn der Autopilot aus ist
 ORDNER = Path(__file__).resolve().parent
 ARBEITSLISTE = ORDNER / "backlog.md"
+# Erledigte, verworfene und ruhende Punkte (seit Fassung 9). `lage` liest sie nur für „Nach …“.
+ARCHIV = ORDNER / "backlog-archiv.md"
 STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
 # Auftrag und Kopf der Läufe ändert nur Claude im Chat auf das Wort des Betreibers. `mergen` mergt einen PR,
 # der eine dieser Dateien ändert, nur mit --chat. So schreibt sich kein Lauf seinen Auftrag selbst um.
@@ -312,9 +315,11 @@ def listen_hinweis(offen: int) -> str:
     return f"im Ziel (höchstens {LISTE_ZIEL})"
 
 
-def freie_punkte(punkte: list[Punkt], belegt: set[str]) -> list[Punkt]:
-    """Offen, nicht belegt, „Nach …“ erfüllt; sortiert nach Prio, dann Position."""
-    nach_id = {p.id: p for p in punkte}
+def freie_punkte(punkte: list[Punkt], belegt: set[str], archiv: list[Punkt] | None = None) -> list[Punkt]:
+    """Offen, nicht belegt, „Nach …“ erfüllt; sortiert nach Prio, dann Position. Für „Nach …“ zählen auch
+    die Punkte im Archiv (backlog-archiv.md); steht eine ID in beiden Dateien, gilt die Arbeitsliste."""
+    nach_id = {p.id: p for p in (archiv or [])}
+    nach_id.update({p.id: p for p in punkte})
     frei = []
     for punkt in punkte:
         if not punkt.offen or punkt.id in belegt:
@@ -350,10 +355,11 @@ def naechste_station(tage: list[tuple[int, str, str]]) -> str:
     """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben."""
     for tag, _, stand in tage:
         if stand.lower().startswith("entwurf"):
-            return f"Tag {tag}: Hörprobe und Überarbeitung (Station 2, zuerst der Lauf Prüfen)"
+            return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
+                    "Prüfen, frühestens 6 Stunden nach dem Merge des Entwurfs und nie der Lauf, der ihn schrieb)")
     for tag, _, stand in tage:
         if stand.lower().startswith("offen"):
-            return f"Tag {tag}: Entwurf (Station 1, Lauf Bauen)"
+            return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
     return "keine: alle Tage sind überarbeitet (Durchlauf über die ganze Staffel als Punkt anlegen)"
 
 
@@ -420,13 +426,34 @@ def entscheide_fahrplan(zeilen, rolle: str, zeitpunkt: datetime) -> tuple[bool, 
 
 WOCHENBUDGET_RE = re.compile(r"^[ \t>*_-]*Wochenbudget\b[^:\n]*:[ \t*_]*(\d+)\s*Minuten", re.IGNORECASE | re.MULTILINE)
 LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·")
-# Diese Rollen zählen zum Verbrauch. Recherche läuft mit Sonnet (je Token die Hälfte).
-# Planen & Bericht zählt nicht mit. Gebremst wird nur Bauen; Prüfen, Recherche und Planen & Bericht
-# laufen immer, wenn die Tabelle „arbeiten“ sagt.
-GEWICHT = {"bauen": 1.0, "prüfen": 1.0, "recherche": 0.5}
-GEBREMST = {"bauen"}
+# Diese Rollen zählen zum Verbrauch, je Minute mit dem Gewicht ihres Modells (Fassung 9, 04.12.2026):
+# Bauen und Prüfen laufen mit Fable und zählen doppelt (Schätzwert), Recherche läuft mit Opus und zählt
+# einfach. Planen & Bericht zählt nicht mit. main() liest die Zeile „Gewichte im Wochenbudget: Bauen 2 ·
+# Prüfen 2 · Recherche 1“ aus fahrplan.md; wechselt eine Rolle das Modell, ändert sich nur diese Zeile.
+# Gebremst werden Bauen und Prüfen (die Läufe mit Fable); Recherche und Planen & Bericht laufen, wenn die
+# Tabelle „arbeiten“ sagt.
+GEWICHT = {"bauen": 2.0, "prüfen": 2.0, "recherche": 1.0}
+GEBREMST = {"bauen", "prüfen"}
 ABGEBROCHEN_MIN = 45       # ein Start ohne Ende zählt so viele Minuten
 LAUF_HOECHSTENS_MIN = 240  # mehr zählt ein einzelner Lauf nicht
+# Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen (der längste Lauf bisher: 110 Minuten).
+ABBRUCH_NACH = timedelta(minutes=150)
+NOTBREMSE_GELOEST_RE = re.compile(r"^\s*Notbremse\s*·\s*gelöst\b", re.IGNORECASE)
+GEWICHTE_RE = re.compile(r"^[ \t>*_-]*Gewichte im Wochenbudget\b[^:\n]*:[ \t*_]*(.+)$", re.IGNORECASE | re.MULTILINE)
+
+
+def lies_gewichte(text: str) -> dict[str, float] | None:
+    """Gewichte aus der Zeile „Gewichte im Wochenbudget: Bauen 2 · Prüfen 2 · Recherche 1“ in fahrplan.md.
+    Nur vollständige, sinnvolle Zeilen zählen (alle drei Rollen, Werte von 0,1 bis 10); sonst None."""
+    treffer = GEWICHTE_RE.search(text or "")
+    if not treffer:
+        return None
+    gewichte: dict[str, float] = {}
+    for rolle, zahl in re.findall(r"(Bauen|Prüfen|Recherche)\s+(\d+(?:[.,]\d+)?)", treffer.group(1), re.IGNORECASE):
+        gewichte[rolle.lower()] = float(zahl.replace(",", "."))
+    if set(gewichte) != {"bauen", "prüfen", "recherche"} or not all(0.1 <= g <= 10 for g in gewichte.values()):
+        return None
+    return gewichte
 
 
 def lies_wochenbudget(text: str) -> int | None:
@@ -510,6 +537,58 @@ def taktung(verbrauch: float, budget: int, beginn: datetime, bis: datetime,
     anteil = min(1.0, max(0.0, vergangen / gesamt)) if gesamt > 0 else 1.0
     erlaubt = budget * anteil
     return verbrauch < erlaubt, erlaubt
+
+
+def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt: datetime) -> list[tuple[datetime, str]]:
+    """Läufe, die zwischen `beginn` und `bis` (Wochenmodus) gestartet sind und kein Ende gemeldet haben:
+    (Startzeit, Rolle), der älteste zuerst. Meist hat das Nutzungslimit sie abgebrochen.
+
+    Ein Start gilt als abgebrochen, wenn dieselbe Rolle danach neu startet oder wenn er älter als
+    ABBRUCH_NACH ist. Ein Eintrag „Notbremse · gelöst“ (nur Claude im Chat) hebt alle Abbrüche davor auf.
+    """
+    zeilen = []
+    for eintrag in eintraege:
+        erste = (eintrag.get("body") or "").split("\n", 1)[0]
+        zeit = iso(eintrag.get("created_at"))
+        if not zeit:
+            continue
+        if NOTBREMSE_GELOEST_RE.match(erste):
+            zeilen.append((zeit, "gelöst", "", ""))
+            continue
+        treffer = LAUF_ZEILE_RE.match(erste)
+        if treffer:
+            zeilen.append((zeit, treffer.group(1).lower(), normale_rolle(treffer.group(2)), treffer.group(2).strip()))
+    zeilen.sort(key=lambda z: z[0])
+    offen: dict[str, tuple[datetime, str]] = {}
+    gefunden: list[tuple[datetime, str]] = []
+    for zeit, art, rolle, name in zeilen:
+        if art == "gelöst":
+            gefunden.clear()
+            offen.clear()
+        elif art == "start":
+            if rolle in offen:
+                gefunden.append(offen.pop(rolle))
+            if beginn <= zeit < bis:
+                offen[rolle] = (zeit, name)
+        else:
+            offen.pop(rolle, None)
+    gefunden += [eintrag for eintrag in offen.values() if zeitpunkt - eintrag[0] > ABBRUCH_NACH]
+    return sorted(gefunden, key=lambda e: e[0])
+
+
+def notbremse_text(gefunden: list[tuple[datetime, str]], rolle: str) -> tuple[bool, str]:
+    """(arbeiten, Meldung) für `fahrplan`, wenn die Notbremse greift."""
+    zeit, name = gefunden[0]
+    kopf = (f"NOTBREMSE: Der Lauf „{name}“ von {berlin(zeit)} hat kein Ende gemeldet (meist: Nutzungslimit). "
+            "Bis zum Neustart des Wochenlimits arbeitet nur noch die Folgen-Werkstatt.")
+    r = normale_rolle(rolle)
+    if r == "recherche":
+        return False, kopf + " Recherche: Pause. Lauf beenden."
+    if r in ("bauen", "prüfen"):
+        return True, kopf + (" Dieser Lauf: höchstens eine Station der Folgen-Werkstatt. Ist keine frei, Lauf beenden. "
+                             "Keine anderen Punkte, keine Prüfung gemergter PRs.")
+    return True, kopf + (" Planen & Bericht: nur fertige PRs mergen, Arbeitsliste kurz, Tagesbericht mit der "
+                         "Notbremse unter „Für dich wichtig“. Keine Prüfung gemergter PRs.")
 
 
 # ---------------------------------------------------------------- Schalter (an und aus)
@@ -638,18 +717,35 @@ def main_ci() -> tuple[str, str, str]:
 
 # ---------------------------------------------------------------- Befehle
 
+def protokoll_der_woche(zeitpunkt: datetime) -> tuple[list[dict], datetime, datetime]:
+    """Einträge des Laufprotokolls seit dem Neustart des Wochenlimits, dazu Wochenbeginn und Endspurt-Beginn."""
+    beginn = wochenbeginn(zeitpunkt)
+    eintraege = [k for n in finde_issues(ISSUE_LAEUFE) for k in eigene_kommentare(n, seit=beginn, seiten=3)]
+    return eintraege, beginn, endspurt_beginn(beginn)
+
+
 def verbrauch_der_woche(zeitpunkt: datetime) -> tuple[float, datetime, datetime]:
     """Verbrauch im Wochenmodus dieser Woche laut Laufprotokoll, dazu Wochenbeginn und Endspurt-Beginn."""
-    beginn = wochenbeginn(zeitpunkt)
-    bis = endspurt_beginn(beginn)
-    eintraege = [k for n in finde_issues(ISSUE_LAEUFE) for k in eigene_kommentare(n, seit=beginn, seiten=3)]
+    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
     return wochenverbrauch(eintraege, beginn, bis, zeitpunkt), beginn, bis
+
+
+def abbrueche_der_woche(zeitpunkt: datetime) -> list[tuple[datetime, str]]:
+    """Abgebrochene Läufe im Wochenmodus dieser Woche (Notbremse). Im Endspurt gilt die Notbremse nicht."""
+    if phase(zeitpunkt)[0] != "Wochenmodus":
+        return []
+    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
+    return abbrueche(eintraege, beginn, bis, zeitpunkt)
+
+
+def gewichte_text() -> str:
+    return ", ".join(f"{rolle.capitalize()} ×{gewicht:g}" for rolle, gewicht in GEWICHT.items())
 
 
 def wochenbudget_zeile(budget: int, zeitpunkt: datetime) -> tuple[bool, str]:
     verbrauch, beginn, bis = verbrauch_der_woche(zeitpunkt)
     frei, erlaubt = taktung(verbrauch, budget, beginn, bis, zeitpunkt)
-    return frei, (f"Wochenbudget (Bauen, Prüfen, Recherche): {verbrauch:.0f} Minuten verbraucht, "
+    return frei, (f"Wochenbudget ({gewichte_text()}): {verbrauch:.0f} Minuten verbraucht, "
                   f"bis jetzt erlaubt {erlaubt:.0f} von {budget} (wächst gleichmäßig bis zum Endspurt)")
 
 
@@ -665,6 +761,17 @@ def befehl_fahrplan(rolle: str) -> int:
     zeitpunkt = jetzt()
     arbeiten, meldung = entscheide_fahrplan(lies_fahrplan(text), rolle, zeitpunkt)
     print(meldung)
+    if arbeiten:
+        try:
+            gefunden = abbrueche_der_woche(zeitpunkt)
+        except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
+            print(f"Notbremse: Laufprotokoll nicht lesbar ({fehler}); es gilt der Fahrplan.")
+            gefunden = []
+        if gefunden:
+            arbeiten, meldung = notbremse_text(gefunden, rolle)
+            print(meldung)
+            if not arbeiten:
+                return 10
     budget = lies_wochenbudget(text)
     if arbeiten and budget and phase(zeitpunkt)[0] == "Wochenmodus" and normale_rolle(rolle) in GEBREMST:
         try:
@@ -725,10 +832,51 @@ def gemergte_prs_seit(seit: datetime, seiten: int = 5) -> list[dict]:
     return [p for p in ergebnis if p.get("merged_at")]
 
 
-def pruefliste(gemergt: list[dict], zeitpunkt: datetime, geprueft: dict[int, datetime]) -> tuple[list[str], list[str]]:
+# Prüfen nach Risiko (Fassung 9, 04.12.2026): Nach dem Merge wird nur geprüft, wo ein Fehler ein Kind, Daten
+# oder das Versprechen treffen kann. Alles andere bekommt eine Stichprobe oder keine zweite Prüfung.
+KINDER_TITEL = "ändert, was kinder hören"
+KINDER_PFADE = ("abenteuer/folgen/", "abenteuer/staffel-1.json", "abenteuer/geruest/")
+# Logik dessen, was das Gerät spielt, die Prüfer davor, die ruhenden Bausteine mit Kinderdaten und die CI.
+LOGIK_PFADE = ("firmware/esp32-s3/main/", "abenteuer/folge.mjs", "abenteuer/karte.mjs", "abenteuer/pruefen.mjs",
+               "abenteuer/geruest.mjs", "server.ts", "server-api/", "pi-client/", "deploy/", ".github/")
+STICHPROBE_JEDER = 5
+RISIKO_OFFEN = ("kinder", "logik", "stichprobe")   # diese Klassen brauchen eine „Autopilot-Prüfung“
+RISIKO_TEXT = ("kinder: Lauf „Prüfen“ mit Fable, höchstens einer je Lauf · logik und stichprobe: "
+               "„Planen & Bericht“ mit einem Unteragenten Opus je PR, höchstens zwei je Lauf, die ältesten zuerst")
+
+
+def ist_test_datei(name: str) -> bool:
+    letzter = name.rsplit("/", 1)[-1]
+    return ".test." in letzter or letzter.startswith("test_") or "/test/" in name or name.endswith(".md")
+
+
+def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
+    """Wie ein gemergter PR nach dem Merge geprüft wird:
+
+    - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt nur Fable (Lauf „Prüfen“).
+    - logik: Der PR ändert, was das Gerät spielt, einen Prüfer, die ruhenden Bausteine oder die CI (Opus).
+    - werkstatt: eine Station der Folgen-Werkstatt. Lektorat, Hörprobe und die Freigabe des Betreibers
+      prüfen die Geschichte; es gibt keine zweite Prüfung.
+    - stichprobe: jeder fünfte der übrigen PRs (Opus). ohne: keine zweite Prüfung.
+    """
+    kinder = KINDER_TITEL in (titel or "").lower() or any(d.startswith(KINDER_PFADE) for d in dateien)
+    if kinder and not ist_autopilot_titel(titel):
+        return "kinder"
+    if any(d.startswith(LOGIK_PFADE) and not ist_test_datei(d) for d in dateien):
+        return "logik"
+    if kinder:
+        return "werkstatt"
+    return "stichprobe" if nummer % STICHPROBE_JEDER == 0 else "ohne"
+
+
+def pruefliste(gemergt: list[dict], zeitpunkt: datetime, geprueft: dict[int, datetime],
+               klasse=None) -> tuple[list[str], list[str]]:
     """Gemergte PRs ohne „Autopilot-Prüfung“ (bis PRUEFUNG_ZEITRAUM zurück) und davon die überfälligen
     (älter als PRUEFUNG_UEBERFAELLIG). Als Prüfung zählt nur ein Kommentar nach dem Merge. Planungs-PRs
-    brauchen keine zweite Prüfung."""
+    brauchen keine zweite Prüfung.
+
+    Mit `klasse` (eine Funktion PR → Risiko-Klasse) bleiben nur die PRs, die nach ihrem Risiko eine
+    Prüfung brauchen (RISIKO_OFFEN); die Klasse steht dann hinter der Nummer."""
     ohne_pruefung, ueberfaellig = [], []
     for pr in sorted(gemergt, key=lambda p: p["merged_at"], reverse=True):
         gemergt_um = iso(pr["merged_at"])
@@ -738,9 +886,15 @@ def pruefliste(gemergt: list[dict], zeitpunkt: datetime, geprueft: dict[int, dat
             continue
         if pr["number"] in geprueft and geprueft[pr["number"]] >= gemergt_um:
             continue
-        ohne_pruefung.append(f"#{pr['number']} ({berlin(gemergt_um)})")
+        name = f"#{pr['number']}"
+        if klasse is not None:
+            art = klasse(pr)
+            if art not in RISIKO_OFFEN:
+                continue
+            name += f" {art}"
+        ohne_pruefung.append(f"{name} ({berlin(gemergt_um)})")
         if zeitpunkt - gemergt_um > PRUEFUNG_UEBERFAELLIG:
-            ueberfaellig.append(f"#{pr['number']}")
+            ueberfaellig.append(name)
     return ohne_pruefung, ueberfaellig
 
 
@@ -784,8 +938,14 @@ def befehl_lage() -> int:
     letzte_planung = max((iso(p["merged_at"]) for p in gemergt if (p.get("title") or "").startswith("[Autopilot Planung]")),
                          default=None)
     geprueft = gepruefte_prs(kommentare_seit(zeitpunkt - PRUEFUNG_ZEITRAUM))
-    ohne_pruefung, ueberfaellig = pruefliste(gemergt, zeitpunkt, geprueft)
-    print(zeile_ohne_pruefung(ohne_pruefung))
+    alle_ohne, _ = pruefliste(gemergt, zeitpunkt, geprueft)
+    ohne_pruefung, ueberfaellig = pruefliste(
+        gemergt, zeitpunkt, geprueft,
+        klasse=lambda p: risiko(p.get("title"), geaenderte_dateien(p["number"]), p["number"]))
+    print(zeile_ohne_pruefung(ohne_pruefung)
+          + f" · nach Risiko ohne zweite Prüfung: {len(alle_ohne) - len(ohne_pruefung)}")
+    if ohne_pruefung:
+        print(f"  Wer prüft: {RISIKO_TEXT}.")
     punkte_ueberfaellig = []
     if letzte_planung is None or zeitpunkt - letzte_planung > PLANUNG_UEBERFAELLIG:
         seit = berlin(letzte_planung) if letzte_planung else f"nicht in den letzten {PRUEFUNG_ZEITRAUM.days} Tagen"
@@ -800,7 +960,8 @@ def befehl_lage() -> int:
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
-        frei = freie_punkte(punkte, belegt)
+        archiv = lies_arbeitsliste(ARCHIV.read_text(encoding="utf-8")) if ARCHIV.exists() else []
+        frei = freie_punkte(punkte, belegt, archiv)
         offen = [p for p in punkte if p.offen]
         print(f"Arbeitsliste: {len(offen)} offen, {len(frei)} frei ({listen_hinweis(len(offen))}). "
               "Freie Punkte (Bedingungen im Punkt lesen):")
@@ -832,6 +993,40 @@ def befehl_lage() -> int:
             print(wochenbudget_zeile(budget, zeitpunkt)[1] + ".")
         except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
             print(f"Wochenbudget: nicht lesbar ({fehler}).")
+    try:
+        gefunden = abbrueche_der_woche(zeitpunkt)
+    except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
+        print(f"Notbremse: nicht lesbar ({fehler}).")
+        return 0
+    print(notbremse_zeile(gefunden))
+    return 0
+
+
+def notbremse_zeile(gefunden: list[tuple[datetime, str]]) -> str:
+    if not gefunden:
+        return "Notbremse: frei (kein Lauf dieser Woche ohne Ende-Zeile)."
+    liste = ", ".join(f"{name} {berlin(zeit)}" for zeit, name in gefunden)
+    return (f"NOTBREMSE: Läufe ohne Ende-Zeile: {liste}. Bis zum Neustart nur die Folgen-Werkstatt: keine "
+            "anderen Punkte, keine Prüfung gemergter PRs, Recherche hat Pause. Lösen kann sie nur Claude im Chat.")
+
+
+def befehl_notbremse(wert: str, grund: str) -> int:
+    zeitpunkt = jetzt()
+    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
+    gefunden = abbrueche(eintraege, beginn, bis, zeitpunkt) if phase(zeitpunkt)[0] == "Wochenmodus" else []
+    print(notbremse_zeile(gefunden))
+    if wert != "loesen":
+        return 0
+    if not gefunden:
+        print("Es gibt nichts zu lösen.")
+        return 0
+    nummer = finde_issue(ISSUE_LAEUFE, anlegen=False)
+    if nummer is None:
+        print("Laufprotokoll nicht gefunden. Nichts gelöst.")
+        return 1
+    zeile = f"Notbremse · gelöst · {berlin(zeitpunkt)}" + (f" · {kurz(grund, 200)}" if grund else "")
+    gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    print(zeile + f" (Issue #{nummer}). Die Läufe arbeiten wieder nach Fahrplan und Wochenbudget.")
     return 0
 
 
@@ -1101,10 +1296,15 @@ def main(argumente: list[str] | None = None) -> int:
     p = befehle.add_parser("schalter")
     p.add_argument("wert", nargs="?", default="stand", choices=["stand", "aus", "abgleich", "an"])
     p.add_argument("grund", nargs="?", default="")
+    p = befehle.add_parser("notbremse")
+    p.add_argument("wert", nargs="?", default="stand", choices=["stand", "loesen"])
+    p.add_argument("grund", nargs="?", default="")
     a = parser.parse_args(argumente)
-    global NEUSTART
+    global NEUSTART, GEWICHT
     if FAHRPLAN.exists():
-        NEUSTART = lies_neustart(FAHRPLAN.read_text(encoding="utf-8")) or NEUSTART
+        fahrplan_text = FAHRPLAN.read_text(encoding="utf-8")
+        NEUSTART = lies_neustart(fahrplan_text) or NEUSTART
+        GEWICHT = lies_gewichte(fahrplan_text) or GEWICHT
     try:
         if a.befehl == "lage":
             return befehl_lage()
@@ -1118,6 +1318,8 @@ def main(argumente: list[str] | None = None) -> int:
             return befehl_lauf(a.rolle, a.art, a.ergebnis)
         if a.befehl == "schalter":
             return befehl_schalter(a.wert, a.grund)
+        if a.befehl == "notbremse":
+            return befehl_notbremse(a.wert, a.grund)
         return befehl_bericht(a.datei)
     except GhFehler as fehler:
         print(f"Fehler: {fehler}. Von Hand mit `gh api` weitermachen.", file=sys.stderr)
