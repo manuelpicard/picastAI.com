@@ -57,7 +57,7 @@ Für die Tage 3 bis 6 gilt das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abent
 
 Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunibert-Bogen.md).
 
-**Werkstatt:** offen (seit 30.11.2026, 11:45: Der Betreiber hat Gerüst und Auftrag Fassung 7 gutgeheißen. Davor ruhte sie am 30.11.2026, während Claude im Chat das Gerüst baute.)
+**Werkstatt:** ruht (Chat arbeitet an Tag 2, 04.12.2026)
 
 In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
 
