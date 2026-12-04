@@ -1,7 +1,7 @@
 {
   "id": "staffel-1",
   "titel": "Der Drache am Berg",
-  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht"],
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene"],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
@@ -21,7 +21,8 @@
     "knistern": "Es knackt und knistert.",
     "zischen": "Wasser zischt auf etwas Heißem.",
     "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
-    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf."
+    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf.",
+    "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig."
   },
   "mitnehmen": ["pferd", "wiedergut", "bezahlt"],
   "dabei": [
@@ -58,6 +59,10 @@
     "schuppenschild": "Auf Kuniberts Schild sitzt eine Drachenschuppe. Solange sie warm ist, hält sie Feuer ab.",
     "kasten": "Kunibert hat einen Glutkasten aus Eisen. Was darin liegt, bleibt heiß, und am Henkel verbrennt man sich nicht.",
     "wasser": "Ein Trog voll Wasser kühlt eine warme Schuppe nicht.",
-    "trank": "Ein Tropfen aus dem grünen Fläschchen macht eine Schuppe sofort grau und kalt."
+    "trank": "Ein Tropfen aus dem grünen Fläschchen macht eine Schuppe sofort grau und kalt.",
+    "versperrt": "Der Drache hat Felsen vor den Spalt gewälzt.",
+    "bach": "Unter den zwei Kiefern kommt ein eiskalter Bach aus dem Berg. Darin geht jede Glut aus.",
+    "bezahlt": "Kunibert hat der alten Frau ihren Preis bezahlt. Er weiß jetzt, wofür das Grüne ist.",
+    "ohne_schuppe": "Die Drachenschuppe von der Brücke hat jetzt die alte Frau."
   }
 }
