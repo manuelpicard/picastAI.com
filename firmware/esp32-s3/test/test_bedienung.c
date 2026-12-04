@@ -707,7 +707,10 @@ static void teste_tage(const char *wurzel)
         fx_neu(SPIELER_KEINER, "");
         spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
         referenz(&k, folge, &nichts, "", -1, &ref);
-        PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf));
+        // Den ganzen Tag hat niemand gedrückt, und Kunibert hat abgewartet: Vermutlich ist niemand da. Der Tag läuft
+        // zu Ende, zählt aber nicht und beginnt beim nächsten Mal von vorn (Rückmeldung des Betreibers, 04.12.2026).
+        PRUEFE(tag.zu_ende && tag.niemand_da == (ref.n_entscheidungen > 0));
+        PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) == (ref.n_entscheidungen == 0));
         PRUEFE(gleiche_spur());
         PRUEFE(gleicher_weg(&lauf, &ref));
         PRUEFE(unterbrochene() == 0);
@@ -718,6 +721,17 @@ static void teste_tage(const char *wurzel)
         PRUEFE(fx.ton_ende_n == 1);
         PRUEFE(tag.gespielt == fx.n_spur && tag.fehlten == 0);
     }
+
+    // 1b. Ein einziger Druck genügt: Jemand drückt einmal leiser, sonst nichts. Der Tag zählt (auch ein Kind, das mit
+    //     Absicht abwartet, kommt weiter, sobald es einmal irgendeine Taste gedrückt hat).
+    fx_neu(SPIELER_SKRIPT, "");
+    fx.skript[0].von = 5500; fx.skript[0].bis = 6500; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript[1].von = 5700; fx.skript[1].bis = 5800; fx.skript[1].maske = 1u << KB_BED_SCHWERT;
+    fx.skript_n = 2;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(ref.n_entscheidungen > 0 && gleicher_weg(&lauf, &ref));
+    PRUEFE(!tag.niemand_da && kb_karte_tag_zaehlt(&tag, &lauf));
 
     // 2. Ohne Tasten-Platine: kein Warten, Kunibert entscheidet sofort selbst (Gute Nacht; mit Tasten wartet er ab).
     fx_neu(SPIELER_KEINER, "");
@@ -740,7 +754,10 @@ static void teste_tage(const char *wurzel)
         fx_neu(SPIELER_WARTE, eingaben);
         spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
         referenz(&k, folge, &nichts, eingaben, -1, &ref);
-        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref) || !kb_karte_tag_zaehlt(&tag, &lauf)) {
+        // Der Tag zählt, außer es kam bis zum Ende kein einziger Druck (nur „0“ verbraucht): dann ist niemand da.
+        bool nur_still = strspn(eingaben, "0") >= fx.eingabe_i;
+        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref)
+            || kb_karte_tag_zaehlt(&tag, &lauf) == (nur_still && ref.n_entscheidungen > 0)) {
             fprintf(stderr, "Tag %u mit Eingaben „%s“: Gerät und Logik gehen verschiedene Wege (%u gegen %u Stücke)\n",
                     folge + 1u, eingaben, fx.n_spur, ref_n);
             fehler++;
@@ -947,7 +964,8 @@ static void teste_format5(const char *takt_wurzel)
     fx_neu(SPIELER_KEINER, "");
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
     referenz(&k, 0, &nichts, "", -1, &ref);
-    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    PRUEFE(gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    PRUEFE(tag.niemand_da && !kb_karte_tag_zaehlt(&tag, &lauf)); // niemand hat gedrückt: Der Tag zählt nicht
     PRUEFE(ref.n_entscheidungen == 2 && ref.weg[0] == KB_ABT_WEG_WARTEN && ref.weg[1] == KB_ABT_WEG_WARTEN);
     PRUEFE(in_spur(nach[0]) == 1 && in_spur(frage[0]) == 1); // am Tor: die Frage einmal, die Nachfrage einmal
     PRUEFE(in_spur(frage[1]) == 2);                          // am Brunnen: die Frage zweimal
@@ -963,7 +981,10 @@ static void teste_format5(const char *takt_wurzel)
         fx_neu(SPIELER_WARTE, *e);
         spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
         referenz(&k, 0, &nichts, *e, -1, &ref);
-        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref) || !kb_karte_tag_zaehlt(&tag, &lauf)) {
+        // Der Tag zählt, außer es kam bis zum Ende kein einziger Druck (nur „0“ verbraucht): dann ist niemand da.
+        bool nur_still = strspn(*e, "0") >= fx.eingabe_i;
+        if (!gleiche_spur() || !gleicher_weg(&lauf, &ref)
+            || kb_karte_tag_zaehlt(&tag, &lauf) == (nur_still && ref.n_entscheidungen > 0)) {
             fprintf(stderr, "Format 5 mit Eingaben „%s“: Gerät und Logik gehen verschiedene Wege (%u gegen %u Stücke)\n",
                     *e, fx.n_spur, ref_n);
             fehler++;

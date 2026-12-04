@@ -141,6 +141,7 @@ typedef struct {
     bool lesefehler;   /**< die Karte ließ sich nicht lesen */
     bool abgebrochen;  /**< die Senke hat abgebrochen, oder der Tag fand kein Ende */
     bool zu_ende;      /**< der Tag hat sein Ende erreicht (KB_ABT_ENDE ohne Fehler der Karte) */
+    bool niemand_da;   /**< mit Tasten: Kunibert hat abgewartet, und den ganzen Tag hat niemand eine Taste gedrückt */
 } kb_karte_tag_t;
 
 /**
@@ -154,6 +155,8 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
 /**
  * Zählt der Tag als gespielt? Nur wenn er zu Ende lief, etwas zu hören war und die Karte lesbar blieb.
  * Eine Karte ohne Tondateien verbraucht so keine Tage, und ein Tag mit Lautstärke 0 auch nicht: Dreht ein
- * Kind den Knopf ganz herunter, geht kein Tag der Geschichte verloren.
+ * Kind den Knopf ganz herunter, geht kein Tag der Geschichte verloren. Ebenso zählt ein Tag nicht, an dem Kunibert
+ * abgewartet hat und niemand eine einzige Taste gedrückt hat (niemand_da): Ist das Kind eingeschlafen oder
+ * weggegangen, geht der Tag nicht verloren (Rückmeldung des Betreibers, 04.12.2026).
  */
 bool kb_karte_tag_zaehlt(const kb_karte_tag_t *t, const kb_abt_lauf_t *l);

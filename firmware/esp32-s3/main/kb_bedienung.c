@@ -386,6 +386,7 @@ static bool abfragen_im_tag(kb_bed_t *b, bool immer, bool wartet)
     }
     bool bewegt = false;
     for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten); e.art != KB_BED_NICHTS; e = kb_bed_tasten_ereignis(&b->tasten)) {
+        b->gedrueckt = true; // jeder Druck zählt als Zeichen, dass jemand da ist
         if (bewegt && e.art != KB_BED_LEISER && e.art != KB_BED_LAUTER) {
             continue;
         }
@@ -432,6 +433,9 @@ static bool warte_an_wahl(kb_bed_t *b)
         }
         if (jetzt(b) - start >= dauer) {
             bool erstes_mal = b->lauf->still == 0;
+            if (!erstes_mal) {
+                b->abgewartet++;
+            }
             kb_abt_niemand(b->lauf);
             b->nachgefragt = erstes_mal; // beim ersten Mal kommt die Nachfrage, beim zweiten wartet Kunibert ab
             return false;
@@ -445,6 +449,8 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     b->lauf = l;
     b->takt = 0;
     b->nachgefragt = false;
+    b->gedrueckt = false;
+    b->abgewartet = 0;
     // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
     // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
     unsigned schritte = 0;
@@ -496,6 +502,9 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
             break;
         }
     }
+    // Hat Kunibert abgewartet und den ganzen Tag niemand gedrückt, ist vermutlich niemand da (eingeschlafen, weggegangen):
+    // Der Tag zählt dann nicht und beginnt beim nächsten Mal von vorn (kb_karte_tag_zaehlt). Ohne Tasten-Platine nie.
+    aus->niemand_da = b->mit_tasten && b->abgewartet > 0 && !b->gedrueckt;
     b->takt = 0;
     b->lauf = NULL;
     setze_licht(b, KB_LICHT_AUS, 0, -1);
