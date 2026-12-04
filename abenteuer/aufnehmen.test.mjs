@@ -7,7 +7,7 @@ import { request } from "node:http";
 import { join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART } from "./aufnehmen.mjs";
+import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, begrenzerHuelle, MAX_BEGRENZEN_DB, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
@@ -120,6 +120,60 @@ test("Angleichen: kurzer lauter Ruf und langer leiser Satz haben danach denselbe
   const spitz = angleichen(ton(24000, 0.02)); // leise mit einer lauten Spitze: Spitze begrenzt
   assert.ok(sprachPegel(spitz).spitze <= MAX_SPITZE + 1e-3);
   assert.ok(angleichen(wav(240)).equals(wav(240)), "Stille bleibt Stille");
+});
+
+test("Angleichen: einzelne laute Spitzen (Ploppen) halten die Sprache nicht leise", () => {
+  // 3 s Sprache auf -26 dB (Sinus 0,07) und ein Plopp von 5 ms auf 0,95. Ohne Begrenzer bliebe die Sprache
+  // rund 8 dB unter dem Ziel (Rückmeldung des Betreibers, 04.12.2026).
+  const n = 72000;
+  const b = wav(n);
+  for (let i = 0; i < n; i++) {
+    const plopp = i >= 30000 && i < 30120 ? 0.95 * Math.sign(Math.sin(i / 3) || 1) : 0;
+    b.writeInt16LE(Math.round((plopp || Math.sin(i / 9) * 0.07) * 32767), 44 + 2 * i);
+  }
+  const aus = angleichen(b);
+  const { db, spitze } = sprachPegel(aus);
+  assert.ok(Math.abs(db - ZIEL_SPRACHE_DB) < 1, `Pegel ${db}`);
+  assert.ok(spitze <= MAX_SPITZE + 1e-3, `Spitze ${spitze}`);
+  assert.ok(Math.abs(sprachPegel(angleichen(aus)).db - db) < 0.2, "zweimal wie einmal");
+  // Sehr leise mit riesiger Spitze: höchstens MAX_BEGRENZEN_DB gedrückt, der Rest bleibt leiser statt verzerrt.
+  const leise = wav(n);
+  for (let i = 0; i < n; i++) leise.writeInt16LE(Math.round((i === 100 ? 0.99 : Math.sin(i / 9) * 0.003) * 32767), 44 + 2 * i);
+  const ohne = 20 * Math.log10(MAX_SPITZE / 0.99);
+  assert.ok(sprachPegel(angleichen(leise)).db < sprachPegel(leise).db + ohne + MAX_BEGRENZEN_DB + 0.5);
+});
+
+test("Begrenzer: nie über der Grenze, weich, und ohne Spitze ganz offen", () => {
+  let s = 7;
+  const zufall = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 * 2 - 1; };
+  const x = Float64Array.from({ length: 48000 }, (_, i) => zufall() * (i % 5000 < 50 ? 3 : 0.3));
+  const h = begrenzerHuelle(x, 24000, 0.89);
+  for (let i = 0; i < x.length; i++) assert.ok(Math.abs(x[i] * h[i]) <= 0.89 + 1e-12 && h[i] > 0 && h[i] <= 1);
+  for (let i = 1; i < x.length; i++) assert.ok(h[i] - h[i - 1] < 0.01, "lässt langsam los");
+  assert.ok(begrenzerHuelle(Float64Array.from({ length: 1000 }, () => 0.5), 24000, 0.89).every((v) => v === 1));
+});
+
+test("Tonstudio: Schneiden lässt leise Satzenden dran", () => {
+  // Die Funktionen stehen in der Seite (Abschnitt „Zahlen rund um den Ton“) und laufen dort im Browser.
+  const seite = readFileSync(new URL("./aufnehmen.html", import.meta.url), "utf8");
+  const code = seite.slice(seite.indexOf("function spitzeVon"), seite.indexOf("/** WAV wie das Gerät"));
+  const { schneide, normiere } = new Function("const ZIEL_RATE = 24000;\n" + code + "\nreturn { schneide, normiere };")();
+  const rate = 48000;
+  let s = 3;
+  const rauschen = () => { s = (s * 1103515245 + 12345) % 2147483648; return (s / 2147483648 - 0.5) * 0.002; };
+  // 0,5 s Stille, 1 s laut (0,5), 0,5 s leises Ende (0,01, rund -34 dB unter der Spitze), 1,3 s Stille.
+  const x = Float32Array.from({ length: Math.round(rate * 3.3) }, (_, i) => {
+    const t = i / rate;
+    return rauschen() + (t >= 0.5 && t < 1.5 ? Math.sin(i / 11) * 0.5 : t >= 1.5 && t < 2 ? Math.sin(i / 11) * 0.01 : 0);
+  });
+  const y = schneide(x, rate, 0.0006);
+  assert.ok(y, "etwas zu hören");
+  const dauer = y.length / rate;
+  assert.ok(dauer >= 1.5 + 0.3 && dauer <= 1.5 + 0.2 + 0.4 + 0.02, `leises Ende behalten, Stille ab: ${dauer} s`);
+  assert.equal(schneide(Float32Array.from({ length: rate }, () => rauschen()), rate, 0.0006), null, "nur Rauschen: nichts");
+  const z = normiere(Float32Array.from({ length: 24000 }, (_, i) => Math.sin(i / 7) * 0.4));
+  assert.ok(Math.abs(z[z.length - 1]) < 1e-6 && Math.abs(z[0]) < 1e-6, "blendet ein und aus");
+  assert.ok(Math.abs(z[z.length - 720]) < 0.45, "blendet hinten weich aus");
 });
 
 // ---------- Wege: Hauptweg oder Zweig, und wie man hinkommt ----------
