@@ -1422,7 +1422,7 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
 - Rolle: Bauen oder Prüfen (Folgen-Werkstatt) · Prio: 1 · Status: erledigt (PR #226, 04.12.2026) · Bezug: N1129-1150-b; `docs/Abenteuer-Messlatte.md`, Abschnitt 6
 - Ziel: Wort des Betreibers (30.11.2026, 14:31): „entscheide was das beste für die geschichte ist. für eine solide spielzeit“. Richtwert seitdem: 1100 bis 1600 Wörter je Weg (Tag 6 und 7 bis 1800). Tag 1 liegt bei 1115 bis 1217 und bleibt. Tag 2 hat 514 bis 667 Wörter und wird bei seiner Überarbeitung nach der Hörprobe in den Richtwert gebracht, mit mehr Geschichte (Köhler, Schmied, Weg zum Spalt), nicht mit Füllsätzen. Tage 3 bis 7 werden gleich im Richtwert geschrieben.
 - Fertig, wenn: Tag 2 überarbeitet und alle Wege im Richtwert (`node abenteuer/pruefen.mjs`); danach gilt der Richtwert für jeden neuen Tag (Lektorat prüft ihn).
-- Dazu (04.12.2026, 11:00, Chat): Tag 2 hat jetzt 1117 bis 1315 Wörter je Weg (`node abenteuer/pruefen.mjs`; über alle Stände aus Tag 1 gemessen). Der Richtwert gilt für jeden neuen Tag.
+- Dazu (04.12.2026, 11:00, Chat): Tag 2 hat jetzt 1106 bis 1311 Wörter je Weg (`node abenteuer/pruefen.mjs`; über alle Stände aus Tag 1 gemessen). Der Richtwert gilt für jeden neuen Tag.
 - Angelegt (30.11.2026, 14:50, Chat).
 
 ### N1130-1750-a · Idee des Betreibers: Abwarten als vierte Wahl (Kinder)
