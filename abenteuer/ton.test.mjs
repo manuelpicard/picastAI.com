@@ -55,7 +55,7 @@ test("jede Rede in den Folgen hat eine Figur aus der Staffel, und der Erzähler 
   assert.deepEqual(tag1.morgen.text.at(-1).stimmen, ["kunibert"]);
   assert.deepEqual(tag1.wald_schwert.text[0].stimmen, ["kunibert", "kunibert"]);
   assert.deepEqual(tag1.wald_schwert.text[1].stimmen, ["alte_frau", "alte_frau"]);
-  assert.deepEqual(folgen[1].knoten.schmiede_trank.text[2].stimmen, ["schmied", "kunibert"]);
+  assert.deepEqual(folgen[1].knoten.schmiede_trank.text.find((a) => a.text?.startsWith("Der Schmied trat einen Schritt zurück")).stimmen, ["schmied", "kunibert"]);
 });
 
 test("die Prüfung verlangt je Rede eine Figur und kennt nur Figuren und Klänge der Staffel", () => {

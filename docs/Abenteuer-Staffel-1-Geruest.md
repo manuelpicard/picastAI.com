@@ -60,7 +60,7 @@ Ort: Dachzimmer, Brücke, Wald, Berg. Drei Wahlen, jede bringt ein Wort. **Neu:*
 
 **Abwarten (Folge, geschrieben):** Brücke: Kunibert wartet, bis die Schuppe gegen Mittag nicht mehr so heiß ist; der halbe Tag ist fort, und weder Kutscher noch Pferd noch die Kratzer kommen dazu. Alte Frau: Sie wartet länger als er, stellt das Fläschchen weg und sagt: „Klug ist Warten nur, wenn man weiß, worauf.“ **Berg (klug):** Kunibert bleibt hinter dem Felsen, bis es dämmert, und sieht den Drachen ausfliegen (`ausflug`); gezählt hat er dabei nicht. Hinweise vorher: Die Wirtin erzählt am Morgen, dass der Drache im Dämmerlicht über das Dorf geflogen ist, und die Ränder des Spalts sind blank gerieben.
 
-### Tag 2: Was im Berg glüht (Folge, Entwurf)
+### Tag 2: Was im Berg glüht (Folge, überarbeitet)
 
 Ort nach Wahl: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege. **Neu:** Am Löschtrog sagt der Schmied auf beiden Wegen, dass es einen ganzen Bach bräuchte (bisher nur ohne Fläschchen).
 
