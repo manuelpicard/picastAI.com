@@ -54,3 +54,10 @@ Du hast mit dem Headset 39 Sätze von Tag 1 aufgenommen (4 Minuten 45). Claude h
 - **Du, in PowerShell:** `powershell -ExecutionPolicy Bypass -File $HOME\kunibert-test\tag1-mit-ton.ps1`, dann im Chat sagen, wie die künstliche Stimme klingt.
 - **Du, wenn du es ausprobieren willst:** zehn Sätze mit dem Aufnahme-Werkzeug sprechen und mit `--eigene-stimme` anhören. Dann entscheidest du, ob du die Staffel sprichst.
 - **Claude:** das Aufnahme-Werkzeug bauen und testen (gleicher Tag); nach deinem Hörtest diese Entscheidung festmachen.
+
+## Nachtrag 04.12.2026, 15:45: Satzenden und Lautstärke im Tonstudio
+
+- **Rückmeldung des Betreibers (15:22):** Beim Anhören fehlt am Ende ein Stück; ist es zu leise? Gemessen an den ersten Aufnahmen mit dem Samson G-Track Pro: Am Schnitt war noch Stimme, rund 25 dB über der Stille. Die Sprache lag bei −24 bis −29 dB statt −18 dB, weil einzelne Spitzen (Ploppen von nahem) das Anheben bremsten. Rauschen sehr gering (−66 dB).
+- **Geändert (`abenteuer/aufnehmen.html`, `abenteuer/aufnehmen.mjs`):** Das Studio schneidet die Stille jetzt gegen das gemessene Rauschen des Raums ab, nicht mehr bei 6 % der Spitze; Luft 0,2 s vorn und 0,4 s hinten, Ausblenden 60 ms. Beim Speichern drückt ein Begrenzer nur die Spitzen, höchstens um 12 dB, damit die Sprache −18 dB erreicht. „Zurück“ zeigt auch schon Aufgenommenes (der Filter „nur Fehlendes“ geht dabei aus).
+- Mit den drei Probe-Aufnahmen gerechnet: danach −18,0 bis −18,3 dB, Spitze 0,89; der Begrenzer greift in 2 bis 4 % der Zeit um mehr als 1 dB.
+- Sätze, die vorher aufgenommen wurden, haben ihr Ende verloren: neu aufnehmen.

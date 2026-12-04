@@ -62,10 +62,36 @@ export function sprachPegel(wav) {
 export function angleichen(wav) {
   const { db, spitze } = sprachPegel(wav);
   if (spitze === 0) return Buffer.from(wav);
-  const faktor = Math.min(10 ** ((ZIEL_SPRACHE_DB - db) / 20), MAX_SPITZE / spitze);
+  // Einzelne Spitzen (Ploppen bei P und B von nahem) sollen die ganze Aufnahme nicht leise halten: Ein Begrenzer
+  // drückt nur sie, um höchstens MAX_BEGRENZEN_DB (Rückmeldung des Betreibers, 04.12.2026: Sprache lag 7 bis 11 dB
+  // unter dem Ziel). Was darüber hinaus fehlt, bleibt leiser, statt verzerrt zu klingen.
+  const faktor = Math.min(10 ** ((ZIEL_SPRACHE_DB - db) / 20), (MAX_SPITZE / spitze) * 10 ** (MAX_BEGRENZEN_DB / 20));
+  const rate = wav.readUInt32LE(24);
+  const n = Math.floor((wav.length - 44) / 2);
+  const x = new Float64Array(n);
+  for (let i = 0; i < n; i++) x[i] = (wav.readInt16LE(44 + 2 * i) / 32768) * faktor;
+  const huelle = begrenzerHuelle(x, rate, MAX_SPITZE);
   const aus = Buffer.from(wav);
-  for (let o = 44; o + 1 < aus.length; o += 2) aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(aus.readInt16LE(o) * faktor))), o);
+  for (let i = 0; i < n; i++) aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * huelle[i] * 32768))), 44 + 2 * i);
   return aus;
+}
+
+/** So weit darf der Begrenzer Spitzen drücken, in dB. */
+export const MAX_BEGRENZEN_DB = 12;
+
+/**
+ * Hülle eines Begrenzers ohne Verzerrung: je Abtastwert ein Faktor zwischen 0 und 1, sodass |x · Hülle| nie über
+ * `grenze` liegt. Setzt 5 ms vor einer Spitze ein und lässt sie über 80 ms wieder los (beides weich), sonst 1.
+ */
+export function begrenzerHuelle(x, rate, grenze) {
+  const n = x.length;
+  const h = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const a = Math.abs(x[i]); h[i] = a > grenze ? grenze / a : 1; }
+  const los = 1 - Math.exp(-1 / Math.max(1, rate * 0.08));
+  const an = 1 - Math.exp(-1 / Math.max(1, rate * 0.005));
+  for (let i = 1; i < n; i++) h[i] = Math.min(h[i], h[i - 1] + (1 - h[i - 1]) * los);
+  for (let i = n - 2; i >= 0; i--) h[i] = Math.min(h[i], h[i + 1] + (1 - h[i + 1]) * an);
+  return h;
 }
 
 // ---------- Wege: Wo steht ein Satz in der Geschichte? ----------
