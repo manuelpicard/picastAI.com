@@ -166,7 +166,7 @@ test("Tag 2: wer am Vortag gezählt hat, kommt in den Berg", () => {
   assert.deepEqual([...forsch.heute].sort(), ["abstieg", "gang", "gesehen", "glutstein"]);
   assert.match(absaetze(tag2().knoten.abend, wissen(forsch)).join(" "), /Helmbusch/);
   // Der Hinweis auf die Gefahr steht vor der Wahl in der Geschichte.
-  assert.match(absaetze(tag2().knoten.spalt_takt, wissen(forsch)).join(" "), /mürbe und voller loser Steinchen/);
+  assert.match(absaetze(tag2().knoten.spalt_takt, wissen(forsch)).join(" "), /bröckelig und voller loser Steinchen/);
 });
 
 test("Tag 2: wer nicht gezählt hat, scheitert, lernt das Zählen und hat danach drei Wege", () => {
@@ -197,7 +197,7 @@ test("Tag 2: das Fläschchen von Tag 1 zeigt beim Schmied, was es kann", () => {
   assert.ok(ohne.heute.has("wasser"));
   const wasser = (vorher) => absaetze(tag2().knoten.schmiede_wasser, new Set(vorher)).join(" ");
   assert.match(wasser(["zuheiss"]), /Für etwas, das zu heiß ist/);
-  assert.match(wasser([]), /Wenn jemand so etwas kannte, dann sie/);
+  assert.match(wasser([]), /Wer kennt so etwas/);
 });
 
 test("Tag 2: beim Köhler kostet der schnelle Blick den Meiler", () => {

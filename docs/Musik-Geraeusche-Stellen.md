@@ -76,6 +76,16 @@ Kürzester Weg 3, längster 5.
 - **Rums, Balken, Suppe, Amsel, Hummel, Eidechse.** Kleine Bilder, die die Stimme allein besser erzählt.
 - **Keine Musik außer Morgen- und Abendlied.** `aufbruch` und `berg_kalt` gehören zu Tag 6 und 7.
 
+## Nachtrag 04.12.2026 (Chat, Claude Fable): Tag 2 ist überarbeitet
+
+Mit PR #226 ist der Text von Tag 2 neu. Die Knoten heißen wie vorher, und jeder Klang sitzt noch an seinem Ereignis. Drei Absätze fangen anders an als in der Tabelle oben:
+
+- `spalt_blind`, `bruellen`: jetzt vor „Da fing es an. Erst war es nur ein Grollen“ (das Brüllen schwillt im Text an).
+- `spalt_blind_warten`, `fluegel`: jetzt vor „Als er aufwachte, dämmerte es, und sein Nacken war steif.“
+- `spalt_takt_warten`, `bruellen`: jetzt vor „Bei dreißig hob der Drache den Kopf.“
+
+Neu sind Stellen, an denen ein Klang passen könnte und keiner steht: der Bach unter der Brücke auf dem Weg zum Spalt (`spalt`), das Zischen im Löschtrog beim Schmied (`schmiede`, dritter Absatz). Wer die Stellen einträgt, zählt je Weg neu (höchstens sieben).
+
 ## Nicht geprüft
 
 - Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.
