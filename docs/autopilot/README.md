@@ -42,18 +42,20 @@ Das Wochenlimit reicht nur für einen Teil der Woche (Schätzung nach der Woche 
 | Wochenmodus | Fr 08:00 bis Do 06:59 (Neustart des Wochenlimits: Zeile im [Fahrplan](fahrplan.md)) | nur die Termine, die der [Fahrplan](fahrplan.md) auf „arbeiten“ setzt; ein Punkt oder ein Bündel kleiner Punkte je Lauf |
 | Endspurt | Do 07:00 bis Fr 07:59 | alle Termine; weiterarbeiten, bis das Limit greift oder nichts Sinnvolles mehr offen ist |
 
-Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei Pause endet er sofort. Im Wochenmodus bremst zusätzlich das Wochenbudget den Lauf „Bauen“: Die erlaubte Laufzeit wächst gleichmäßig bis Donnerstag 07:00; Bauen, Prüfen und Recherche zählen zum Verbrauch, das Programm misst ihn im Laufprotokoll. Höchstens 15 geplante Aufgaben starten am Tag (alle zusammen); der Autopilot hat 7 Termine. Der Lauf „Planen & Bericht“ stellt das Budget freitags nach: Griff das Limit vor dem Endspurt, ein Viertel weniger; griff es gar nicht, ein Viertel mehr (Regeln in [`fahrplan.md`](fahrplan.md)).
+Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei Pause endet er sofort. Im Wochenmodus bremst zusätzlich das Wochenbudget die Läufe mit Fable („Bauen“ und „Prüfen“; bis 04.12.2026 nur „Bauen“): Die erlaubte Laufzeit wächst gleichmäßig bis Donnerstag 07:00; Bauen, Prüfen und Recherche zählen zum Verbrauch, eine Minute mit Fable doppelt (Zeile „Gewichte im Wochenbudget“ im Fahrplan). Das Programm misst den Verbrauch im Laufprotokoll. Höchstens 15 geplante Aufgaben starten am Tag (alle zusammen); der Autopilot hat vier Termine, samstags fünf. Der Lauf „Planen & Bericht“ stellt das Budget freitags nach: Griff das Limit vor dem Endspurt, ein Viertel weniger; griff es gar nicht, ein Viertel mehr (Regeln in [`fahrplan.md`](fahrplan.md)).
+
+**Notbremse (seit 04.12.2026, Fassung 9).** In der Woche bis 04.12.2026 war das Wochenlimit am Dienstagabend verbraucht; bis Freitag 08:00 lief nichts mehr, und die Hörprobe von Tag 2 blieb liegen. Das Budget hatte nicht gewarnt. Darum: Meldet ein Lauf im Wochenmodus kein Ende, arbeitet bis zum Neustart nur noch die Folgen-Werkstatt. `ap.py fahrplan` und `ap.py lage` melden dann „NOTBREMSE“. War es ein Absturz und nicht das Limit, löst Claude im Chat sie mit `python3 docs/autopilot/ap.py notbremse loesen "<Grund>"`. Kein Lauf löst sie.
 
 ## Die Aufgaben
 
 | Aufgabe | Zeiten (Europe/Berlin) | Modell | Rolle |
 |---|---|---|---|
-| Kunibert Autopilot · Bauen | täglich 00:37, 06:37, 13:37, 19:37 | Claude Fable 5.2 | Folgen schreiben (Station 1); Ton und Abspieler, Firmware für Stufe 1, Druckvorlagen |
-| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Fable 5.2 | Hörprobe und Überarbeitung einer Folge (Station 2); gemergte PRs gegen feste Regeln, Versprechen und Messlatte prüfen |
-| Kunibert Autopilot · Recherche | täglich 11:53 | Claude Sonnet 5.5 | Gerät für Stufe 1 (Datenblätter, Preise, Lieferbarkeit), Recht für Stufe 1, Sprecher und Geräusche; mit Quellen |
-| Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Sonnet 5.5 | Arbeitsliste pflegen; Tagesbericht mit „Zum Lesen oder Anhören“ und „Kaufsignal“; freitags Wochenbericht und Fahrplan |
+| Kunibert Autopilot · Bauen | täglich 06:37 und 15:37 (bis 04.12.2026: 00:37, 06:37, 13:37, 19:37) | Claude Fable 5.2 | eine Station der Folgen-Werkstatt je Lauf (Entwurf oder Hörprobe); sonst Ende. Kein Code, keine Tests |
+| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Fable 5.2 | eine Station der Folgen-Werkstatt je Lauf; danach höchstens ein gemergter Chat-PR, der ändert, was Kinder hören (Klasse „kinder“) |
+| Kunibert Autopilot · Recherche | samstags 11:53 (bis 04.12.2026: täglich) | Claude Opus 5.5 | Sprecher und Geräusche mit Quellen; Code, Tests und Werkzeuge für den Ton und den Abspieler; main reparieren |
+| Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Opus 5.5 | Arbeitsliste pflegen; gemergte PRs nach Risiko prüfen (höchstens zwei je Lauf); Tagesbericht mit „Zum Lesen oder Anhören“; freitags Wochenbericht, Fahrplan und Archiv |
 
-Die Zeiten sind so gelegt, dass ein 5-Stunden-Fenster des Nutzungslimits mit einem Lauf von Prüfen (23:23), Recherche (11:53) oder Planen & Bericht (18:07) beginnt. „Bauen“ folgt gut eine bis knapp zwei Stunden später und nutzt im Endspurt den Rest des Fensters. Bauen 06:37 beginnt ein Fenster allein. Im Wochenmodus arbeiten alle vier Bauen-Termine; gebremst werden sie nur vom Wochenbudget (siehe oben und [Fahrplan](fahrplan.md)).
+Die drei Läufe mit Fable liegen rund acht Stunden auseinander (06:37, 15:37, 23:23). So passt nach jedem Entwurf der Abstand von sechs Stunden bis zur Hörprobe, und der nächste Lauf mit Fable kann sie machen. Gebremst werden sie vom Wochenbudget (siehe oben und [Fahrplan](fahrplan.md)). Ändern kann die Zeiten nur der Betreiber oder Claude im Chat.
 
 ## Welches Modell wofür
 
@@ -72,7 +74,8 @@ Sie sparen den Läufen Schritte und Limit. Die Regeln stehen im Auftrag der Läu
 
 | Aufruf (im Repo-Ordner) | Was er tut |
 |---|---|
-| `python3 docs/autopilot/ap.py fahrplan <Rolle>` | sagt, ob der Lauf laut Fahrplan und Wochenbudget arbeitet (Rückgabe 0) oder Pause hat (10); kann das Programm das Laufprotokoll nicht lesen, arbeitet der Lauf |
+| `python3 docs/autopilot/ap.py fahrplan <Rolle>` | sagt, ob der Lauf laut Fahrplan, Wochenbudget und Notbremse arbeitet (Rückgabe 0) oder Pause hat (10); kann das Programm das Laufprotokoll nicht lesen, arbeitet der Lauf |
+| `python3 docs/autopilot/ap.py notbremse` | zeigt, ob die Notbremse greift; `notbremse loesen "<Grund>"` löst sie (nur Claude im Chat mit dem Betreiber) |
 | `python3 docs/autopilot/ap.py lage` | Zeit und Phase, CI auf `main`, offene PRs mit Einstufung (eigen, fremd, verwaist, belegt, fertig), gemergte PRs ohne Prüfung, Überfälliges, Stand der Folgen und nächste Station der Werkstatt, freie Punkte je Rolle, Laufprotokoll der letzten 24 Stunden |
 | `python3 docs/autopilot/ap.py status <PR> in-arbeit` | setzt die Status-Zeile mit der aktuellen Uhrzeit (Lebenszeichen); auch `fertig` oder `"blockiert: <Grund>"` |
 | `AP_PR=<PR> bash docs/autopilot/pruefen.sh` | alle Prüfungen aus `CLAUDE.md`, je eine Zeile; bei Fehlern die letzten 40 Zeilen; setzt dabei das Lebenszeichen. `--schnell`: nur Tests, Folgen und Lint. `--folgen`: nur die Prüfungen für Folgen (für PRs, die nur Folgen und Doku ändern; den Rest prüft die CI) |
@@ -90,6 +93,8 @@ Kommentare im Laufprotokoll und „Autopilot-Prüfung“-Kommentare zählen nur,
 
 ## Arbeitsliste mit Maß (seit 29.11.2026)
 
+Seit 04.12.2026 (Fassung 9) stehen erledigte, verworfene und ruhende Punkte in [`backlog-archiv.md`](backlog-archiv.md); in [`backlog.md`](backlog.md) bleibt, woran gearbeitet werden kann. Kein Lauf liest das Archiv ganz. `ap.py lage` liest es für „Nach …“. Die Regeln stehen oben in `backlog.md`.
+
 In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede unabhängige Prüfung brachte zwei bis vier Folgepunkte, viele davon zu seltenen Randfällen. Seitdem gelten die Regeln oben in [`backlog.md`](backlog.md):
 
 - Ein neuer Punkt entsteht nur für Befunde mit echter Wirkung (Kind, Daten, Geheimnis, feste Regel; kaputt im normalen Gebrauch; Rechtsrisiko; hält Stufe 1 auf). Für den Live-Modus entstehen keine neuen Punkte, außer für ein Geheimnis oder ein Leck von Daten. Kleines wird im selben PR behoben oder steht als Zeile im Bericht. Höchstens zwei neue Punkte je PR oder Prüf-Kommentar.
@@ -105,7 +110,7 @@ In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede u
 - Lebenszeichen: Wer an einem PR „in Arbeit“ arbeitet, setzt die Uhrzeit in dessen Status-Zeile spätestens alle 20 Minuten neu (bei jedem Push und beim Warten auf die CI). Form: „Status: in Arbeit (TT.MM. HH:MM)“, Uhrzeit in Europe/Berlin (nicht UTC).
 - Ein PR „in Arbeit“ gilt als verwaist, wenn diese Uhrzeit mehr als 60 Minuten alt ist. Meist hat dann das Nutzungslimit den Lauf abgebrochen. Der nächste passende Lauf übernimmt ihn zuerst. Fehlt die Uhrzeit, zählt die Zeit des letzten Commits.
 - Das Limit kann jederzeit greifen, auch das 5-Stunden-Fenster. Deshalb schneiden die Läufe große Punkte in Teile, die in rund 30 Minuten fertig sind, und pushen spätestens alle 20 Minuten.
-- Überfälliges zuerst: Wurde seit über 30 Stunden keine Planung gemergt, pflegt der nächste Lauf kurz die Arbeitsliste. Gemergte PRs, die älter als 36 Stunden sind und keine „Autopilot-Prüfung“ haben, prüft der nächste Lauf mit Opus zuerst. Planungs-PRs brauchen keine zweite Prüfung. `ap.py lage` sucht solche PRs bis 7 Tage zurück (`PRUEFUNG_ZEITRAUM`); fällt der Lauf „Prüfen“ einige Tage aus, gehen sie so nicht verloren.
+- Überfälliges zuerst: Wurde seit über 30 Stunden keine Planung gemergt, pflegt der nächste Lauf mit Opus kurz die Arbeitsliste. **Prüfen nach Risiko (seit 04.12.2026):** Nach dem Merge wird nicht mehr jeder PR geprüft. `ap.py lage` holt für jeden gemergten PR ohne „Autopilot-Prüfung“ die geänderten Dateien und nennt nur die, die eine Prüfung brauchen, mit ihrer Klasse: „kinder“ (ein PR aus einem Chat ändert, was Kinder hören: Lauf „Prüfen“ mit Fable, höchstens einer je Lauf), „logik“ (Firmware, `abenteuer/folge.mjs`, `karte.mjs`, `pruefen.mjs`, `geruest.mjs`, die ruhenden Bausteine, die CI) und „stichprobe“ (jeder fünfte der übrigen): „Planen & Bericht“ mit einem Unteragenten Opus je PR, höchstens zwei je Lauf. Stationen der Werkstatt brauchen keine zweite Prüfung; das sind Lektorat, Hörprobe und die Freigabe des Betreibers. Planungs-PRs auch nicht. Ein Chat, der einen PR vor dem Merge unabhängig prüfen ließ, kommentiert nach dem Merge „Autopilot-Prüfung: im Chat geprüft (wie, Ergebnis)“; dann gilt der PR als geprüft. `ap.py lage` sucht bis 7 Tage zurück (`PRUEFUNG_ZEITRAUM`).
 - Ein PR „fertig“ mit rotem Check: Ein anderer Lauf repariert ihn erst, wenn der letzte Push mehr als eine Stunde her ist. Vorher repariert ihn der Lauf, der ihn auf „fertig“ gesetzt hat.
 - Ein PR „blockiert“ wird nicht angefasst und zählt bei der Höchstzahl unten nicht mit. Der Lauf „Planen & Bericht“ setzt den Punkt in der Arbeitsliste auf „blockiert (Grund)“, nennt ihn im Bericht und schließt den PR. Der Branch bleibt.
 - Sind drei (im Endspurt sechs) Autopilot-PRs offen, macht ein Lauf erst einen davon fertig, bevor er Neues beginnt. Darf er keinen davon anfassen (frisch „in Arbeit“ oder „fertig“ und rot seit weniger als einer Stunde), beginnt er nichts Neues. Er macht dann nur Arbeit ohne eigenen Punkt (zum Beispiel Prüfungen) und berichtet.
