@@ -287,7 +287,9 @@ test("Stand: ein Tag ersetzt sein altes Wissen, spätere Tage verfallen", () => 
   assert.deepEqual([...wissenVor(stand, tag2().id)].sort(), ["flasche", "gezaehlt", "kratzer"]);
   assert.equal(wissenVor(stand, tag1().id).size, 0);
   stand = tagBeenden(stand, spiele(tag2(), ["schwert", "schild"], wissenVor(stand, tag2().id)));
-  assert.equal(naechsteFolge(staffel, stand), null);
+  // Nach Tag 2 ist der nächste Tag der Staffel dran (seit 04.12.2026 Tag 3). Sind alle Tage gespielt, gibt es keinen mehr.
+  assert.equal(naechsteFolge(staffel, stand), staffel.folgen[2] ?? null);
+  assert.equal(naechsteFolge({ folgen: [tag1().id, tag2().id] }, stand), null);
   assert.deepEqual(stand.tage[tag2().id], ["gang", "glutstein", "seitengang"]);
   // Tag 1 noch einmal erleben, anders: Sein Wissen wird ersetzt, Tag 2 ist danach wieder offen.
   stand = tagBeenden(stand, spiele(tag1(), ["schwert", "schild", "laterne"]));
