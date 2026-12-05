@@ -8,7 +8,7 @@
       "text": [
         "Ritter Kunibert wachte auf, weil jemand an sein Fenster klopfte. Tock. Tock, tock.",
         "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert.",
-        "Draußen vor der Scheibe saß ein schwarzer Vogel mit grauem Nacken. Eine Dohle. Dohlen tragen fort, was blank ist. Sie legte den Kopf schief und klopfte noch einmal mit dem Schnabel an das Glas.",
+        "Draußen vor der Scheibe saß ein schwarzer Vogel mit grauem Nacken. Eine Dohle. Dohlen tragen fort, was blank ist. Diese hier legte den Kopf schief und klopfte noch einmal mit dem Schnabel an das Glas.",
         { "wenn": {"nicht": {"eins": ["schuppenschild", "kasten"]}}, "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett die Schuppe lag. Dabei glänzte die seit gestern nicht mehr. Sie war grau und kalt wie ein Kieselstein." },
         { "wenn": "kasten", "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett der Glutkasten stand. Durch die Ritze am Deckel schimmerte es rot. Die Schuppe darin war die ganze Nacht warm geblieben." },
         { "wenn": "schuppenschild", "text": "Sie äugte an Kunibert vorbei ins Zimmer. Dort lehnte der Schild an der Wand, und mitten darauf saß die Drachenschuppe. Kalt war sie und grau, aber sie saß fest." },
@@ -47,8 +47,8 @@
         { "wenn": {"nicht": "versperrt"}, "text": "Vor dem Fenster schimpfte es. Tschack, tschack! Auf dem Brunnenrand zankten sich zwei Dohlen um eine Brotrinde." },
         { "text": "„Die Dohlen geben seit Tagen keine Ruhe“, sagte die Wirtin leise. „Sonst sitzen sie oben in der grauen Wand, über dem Köhler. Der Köhler sagt, dort ist ein Riss im Fels. Durch den hat er das rote Licht gesehen.“", "stimmen": ["wirtin", "wirtin"] },
         { "wenn": "schuld", "text": "Den Riss kannte Kunibert. Gestern hatte er hindurchgesehen, nur einen Augenblick lang. Dann war der Meiler eingefallen." },
-        { "wenn": {"alle": ["feuer", {"nicht": "schuld"}]}, "text": "Das wusste Kunibert schon. Der Köhler hatte es ihm gestern selbst erzählt. Nur oben am Riss war er noch nie gewesen." },
-        { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Kunibert wusste, was dort leuchtete. Es war der Stein. Aber von oben hatte er noch nie in die Höhle hinuntergesehen." },
+        { "wenn": {"alle": ["feuer", {"nicht": "schuld"}]}, "text": "Das wusste Kunibert schon, vom Köhler selbst. Gesehen hatte er den Riss noch nicht." },
+        { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Kunibert wusste, was dort leuchtete. Es war der Stein. Aber von oben in die Höhle sehen, das war etwas Neues." },
         "Kunibert kaute und dachte an die alte Frau im Wald. Was der Drache verliert, das vermisst er nicht, hatte sie gesagt. Aber wo er es verliert, da tut es ihm weh. Ob sie damit nur den engen Spalt meinte, an dem seine Schuppen hängen bleiben? In ihrem Haus war er noch nie gewesen.",
         { "text": "Die zwei Kiefern mit dem Rauch. Der Riss bei den Dohlen. Das Haus der alten Frau. „Drei Wege“, sagte Kunibert zu seinen Stiefeln. „Und ihr seid nur ein Paar.“", "stimmen": ["kunibert", "kunibert"] }
       ],
