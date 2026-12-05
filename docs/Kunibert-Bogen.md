@@ -2,7 +2,7 @@
 
 **Stand:** 30.11.2026. **Wort des Betreibers (13:21):** vier Staffeln, „aber es soll halt eine geile kohärente Geschichte werden“. Dazu (13:22): Vorschläge, wie Claude alles besser machen würde, besonders bei Design und Spielidee. Inhalt: Entwurf von Claude, vorläufig, bis der Betreiber ihn ändert. Gegengelesen von einem Spielbuch- und Hörspielautor (Claude Opus, ohne Kenntnis der Absichten); was daraus wurde, steht am Ende.
 
-Dieses Dokument legt fest, worauf die vier Staffeln zulaufen, damit jede Staffel schon die Spuren für die späteren legt. Für Staffel 1 gilt außerdem das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)); die Spuren dafür stehen unten im Abschnitt „Was Staffel 1 dafür säen muss“. Für die Staffeln 2 bis 4 entsteht je ein eigenes Gerüst, erst wenn die Staffel davor fertig ist.
+Dieses Dokument legt fest, worauf die vier Staffeln zulaufen, damit jede Staffel schon die Spuren für die späteren legt. Für Staffel 1 gilt außerdem das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)); die Spuren dafür stehen unten im Abschnitt „Was Staffel 1 dafür säen muss“. Für die Staffeln 2 bis 4 entsteht je ein eigenes Gerüst, sobald die Staffel davor fertig geschrieben ist (nach ihrer Spielprobe; Autopilot, Station 4, seit 05.12.2026).
 
 ## Die Geschichte in einem Satz
 
@@ -113,4 +113,4 @@ Was ich **nicht** machen würde: Punkte, Sterne, Ränge oder Belohnungen fürs W
 
 - **Betreiber, im Chat:** sagen, was am Bogen nicht nach Kunibert ist und ob das Ende nach Staffel 4 so bleiben soll.
 - **Claude (Folgen-Werkstatt):** beim Schreiben von Staffel 1 die Spuren aus der Tabelle oben legen.
-- **Claude im Chat, wenn Staffel 1 freigegeben ist:** Gerüst für Staffel 2 bauen und durchrechnen.
+- **Claude (Autopilot, Station 4, seit 05.12.2026):** nach der Spielprobe von Staffel 1 das Gerüst für Staffel 2 bauen und durchrechnen, ebenso danach für Staffel 3 und 4 (Wort des Betreibers, 05.12.2026, 12:52: „Autopilot nur Geschichte“). Die Freigaben des Betreibers laufen nebenher.

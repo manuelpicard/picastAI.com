@@ -142,3 +142,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Fertig, wenn: Teil 3 gemergt, CI grün, und der Betreiber hat jede Musik an ihrer Stelle gehört.
 - Nicht zu tun: Musik aus KI-Diensten; Tondateien im Repo.
 - Angelegt (01.12.2026, 11:40, Chat).
+
+### N1205-1300-a · Werkzeuge für Staffel 2 bis 4
+- Rolle: Planen & Bericht · Prio: 1 · Status: offen · Bezug: Auftrag Fassung 10, Station 4; `docs/Kunibert-Bogen.md`, Vorschlag 4 (Teil 2)
+- Ziel: Die Werkstatt kann nach Staffel 1 weitermachen. Heute steht Staffel 1 fest im Code: `abenteuer/folge.mjs` (`staffel-1.json`), `geruest.mjs`, `vorlesen.mjs`, `spielen.mjs`, `probe.mjs`, `karte.mjs` und `docs/autopilot/ap.py` (`Abenteuer-Staffel-1.md`, `KINDER_PFADE`). Alle bekommen einen Schalter `--staffel <n>` (Vorgabe: die Staffel, an der die Werkstatt gerade arbeitet; `ap.py lage` nennt sie). Dazu Teil 2 von „Beziehungen wandern mit“: Am Morgen von Tag 1 einer neuen Staffel weiß Kunibert aus den Staffeln davor nur die Wörter aus `staffel.mitnehmen`. Firmware und Karte nur so weit, dass die Tests grün bleiben (Gerät ruht). Ändert nichts, was Kinder in Staffel 1 hören.
+- Fertig, wenn: gemergt, CI grün; `ap.py lage` nennt nach der Spielprobe von Staffel 1 „Station 4: Gerüst Staffel 2“; `abenteuer/README.md` angepasst. Spätestens fertig, bevor Tag 7 von Staffel 1 überarbeitet ist.
+- Angelegt (05.12.2026, 13:10, Chat, vorläufig): Code, nicht Geschichte. Macht „Planen & Bericht“ (Auftrag Fassung 10) oder ein Chat.
