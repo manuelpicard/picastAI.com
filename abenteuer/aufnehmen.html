@@ -270,6 +270,22 @@ async function umrechnen(x, rate) {
   const q = off.createBufferSource(); q.buffer = puffer; q.connect(off.destination); q.start();
   return (await off.startRendering()).getChannelData(0);
 }
+/** So lange Stille (in Sekunden), dann hört die Aufnahme von selbst auf. */
+const STILLE_BIS_STOPP = 1.5;
+/**
+ * Ist dieses Stück still? Still heißt: kaum über dem Rauschen des Raums und weit unter dem Lautesten dieser Aufnahme.
+ * Bis 05.12.2026 galt eine feste Schwelle (RMS 0,02). Leise gesprochene Satzenden lagen darunter, die Aufnahme hörte
+ * mitten im letzten Wort auf (Rückmeldung des Betreibers, Tag 2, Satz 2). Jetzt gilt dieselbe Schwelle wie beim Schneiden.
+ */
+function istStill(pegel, rauschen = 0.004, lautest = 0) {
+  return pegel < Math.max(rauschen * 3, lautest * 0.03, 0.002);
+}
+/** Endet die Aufnahme, während noch etwas zu hören ist? Dann fehlt vermutlich das Ende des letzten Worts. */
+function endeAbgeschnitten(x, rate, rauschen = 0.004) {
+  const n = Math.round(rate * 0.1);
+  if (x.length < n * 3) return false;
+  return rmsVon(x.subarray(x.length - n)) >= Math.max(rauschen * 3, rmsVon(x) * 0.1);
+}
 /** Spitze auf rund -2 dB, kurzes Einblenden (10 ms) und weiches Ausblenden (60 ms) gegen Knacken. */
 function normiere(x) {
   const spitze = spitzeVon(x); const f = spitze > 0 ? 0.8 / spitze : 1;
@@ -301,6 +317,7 @@ function urteile(roh, geschnitten, rate, text, rauschBoden) {
   if (sekunden < erwartet * 0.45) aus.push({ art: "warn", text: `Kurz für ${woerter} Wörter (${zahl(sekunden)} s). Ist der ganze Satz drauf?` });
   else if (sekunden > erwartet * 2.6 + 1) aus.push({ art: "warn", text: `Lang für ${woerter} Wörter (${zahl(sekunden)} s). Versprecher oder lange Pause?` });
   else aus.push({ art: "gut", text: `Länge passt (${zahl(sekunden)} s).` });
+  if (endeAbgeschnitten(geschnitten, rate, rauschBoden)) aus.push({ art: "warn", text: "Das Ende klingt abgeschnitten. Anhören (A), sonst neu (R)." });
   if (rauschBoden > 0.02) aus.push({ art: "warn", text: "Im Hintergrund rauscht es hörbar." });
   return aus;
 }
@@ -395,11 +412,12 @@ function nimmAuf(d) {
   aufnahme.dauer += d.length / aufnahme.rate;
   const jetzt = aufnahme.dauer;
   zeigePegel(el("pegel-studio"), spitzeVon(d));
-  const sprache = Math.max(0.02, rauschen * 5);
-  if (rmsVon(d) > sprache) { if (aufnahme.sprachSeit === null) aufnahme.sprachSeit = jetzt; aufnahme.stilleSeit = null; }
+  const pegel = rmsVon(d);
+  aufnahme.lautest = Math.max(aufnahme.lautest || 0, pegel);
+  if (!istStill(pegel, rauschen, aufnahme.lautest)) { if (aufnahme.sprachSeit === null) aufnahme.sprachSeit = jetzt; aufnahme.stilleSeit = null; }
   else if (aufnahme.sprachSeit !== null && aufnahme.stilleSeit === null) aufnahme.stilleSeit = jetzt;
   el("status").textContent = "Aufnahme läuft · " + zahl(jetzt) + " s";
-  if (el("auto-stopp").checked && aufnahme.stilleSeit !== null && jetzt - aufnahme.stilleSeit > 1.3) stoppe();
+  if (el("auto-stopp").checked && aufnahme.stilleSeit !== null && jetzt - aufnahme.stilleSeit > STILLE_BIS_STOPP) stoppe();
   else if (jetzt > 60) stoppe(); // kein Satz ist länger als eine Minute
 }
 async function starte() {

@@ -176,6 +176,24 @@ test("Tonstudio: Schneiden lässt leise Satzenden dran", () => {
   assert.ok(Math.abs(z[z.length - 720]) < 0.45, "blendet hinten weich aus");
 });
 
+test("Tonstudio: leise Satzenden zählen als Sprache, abgeschnittene Enden fallen auf", () => {
+  const seite = readFileSync(new URL("./aufnehmen.html", import.meta.url), "utf8");
+  const code = seite.slice(seite.indexOf("function spitzeVon"), seite.indexOf("/** WAV wie das Gerät"));
+  const { istStill, endeAbgeschnitten, STILLE_BIS_STOPP } = new Function("const ZIEL_RATE = 24000;\n" + code + "\nreturn { istStill, endeAbgeschnitten, STILLE_BIS_STOPP };")();
+  // Tag 2, Satz 2: Sprache bei RMS 0,05, das letzte Wort leise bei 0,014. Die alte feste Schwelle (0,02) nannte das still.
+  assert.equal(istStill(0.014, 0.0008, 0.05), false, "leises letztes Wort ist Sprache");
+  assert.equal(istStill(0.001, 0.0008, 0.05), true, "Raumrauschen ist still");
+  assert.equal(istStill(0.0012, 0.0008, 0.3), true, "weit unter dem Lautesten ist still");
+  assert.ok(STILLE_BIS_STOPP >= 1.3);
+  const rate = 48000;
+  const satz = (endeLaut) => Float32Array.from({ length: rate * 3 }, (_, i) => {
+    const t = i / rate;
+    return Math.sin(i / 9) * (t < 2.5 ? 0.2 : endeLaut ? 0.05 : 0.0005);
+  });
+  assert.equal(endeAbgeschnitten(satz(true), rate, 0.0008), true, "endet mitten im Wort");
+  assert.equal(endeAbgeschnitten(satz(false), rate, 0.0008), false, "endet in der Stille");
+});
+
 // ---------- Wege: Hauptweg oder Zweig, und wie man hinkommt ----------
 
 const mini = {

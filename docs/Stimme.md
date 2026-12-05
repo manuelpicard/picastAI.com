@@ -61,3 +61,9 @@ Du hast mit dem Headset 39 Sätze von Tag 1 aufgenommen (4 Minuten 45). Claude h
 - **Geändert (`abenteuer/aufnehmen.html`, `abenteuer/aufnehmen.mjs`):** Das Studio schneidet die Stille jetzt gegen das gemessene Rauschen des Raums ab, nicht mehr bei 6 % der Spitze; Luft 0,2 s vorn und 0,4 s hinten, Ausblenden 60 ms. Beim Speichern drückt ein Begrenzer nur die Spitzen, höchstens um 12 dB, damit die Sprache −18 dB erreicht. „Zurück“ zeigt auch schon Aufgenommenes (der Filter „nur Fehlendes“ geht dabei aus).
 - Mit den drei Probe-Aufnahmen gerechnet: danach −18,0 bis −18,3 dB, Spitze 0,89; der Begrenzer greift in 2 bis 4 % der Zeit um mehr als 1 dB.
 - Sätze, die vorher aufgenommen wurden, haben ihr Ende verloren: neu aufnehmen.
+
+## Nachtrag 05.12.2026, 18:30: Leise Satzenden nicht mehr abschneiden
+
+- **Rückmeldung des Betreibers (18:13):** Tag 2, Satz 2 endet zu früh. Gemessen: Die Aufnahme endet, während noch Stimme zu hören ist; das letzte Stück des Satzes war leise gesprochen.
+- **Grund:** Das Tonstudio hielt alles unter einer festen Schwelle (RMS 0,02) für Stille und hörte nach 1,3 s davon auf. Seit der Regler am Mikrofon zurückgedreht ist (weniger Rauschen), lagen leise Satzenden darunter.
+- **Geändert (`abenteuer/aufnehmen.html`):** Still ist nur noch, was kaum über dem gemessenen Raumrauschen und weit unter dem Lautesten der Aufnahme liegt (dieselbe Schwelle wie beim Schneiden). Aufhören nach 1,5 s Stille. Neuer Hinweis „Das Ende klingt abgeschnitten“, wenn die Aufnahme endet, während noch etwas zu hören ist.
