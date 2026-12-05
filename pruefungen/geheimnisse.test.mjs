@@ -131,6 +131,19 @@ function beispiele() {
   dazu(`-H "Authorization: Bearer ${bearer}"`, bearer, BEARER);
   const basic = zeichen(30, B64, 57) + "==";
   dazu(`Authorization: Basic ${basic}`, basic, BEARER);
+
+  // Nachträge aus den Probefällen der Prüfung von PR #234
+  const curlPw = zeichen(24, B62, 58);
+  dazu(`curl -u admin:${curlPw} https://beispiel.invalid/`, curlPw, "Passwort bei curl -u");
+  dazu(`PICASTAI_GOOGLE_TTS_KEY=${h[9].slice(0, 32)}`, h[9].slice(0, 32), LANG);
+  const geteilt = zeichen(32, B62, 59);
+  dazu(`SHARED_SECRET=${geteilt}`, geteilt, LANG);
+  const ya29 = "ya" + "29." + zeichen(80, B64URL, 60);
+  dazu(`access_token=${ya29}`, ya29, "Google-Zugangstoken");
+  const gocspx = "GOC" + "SPX-" + zeichen(28, B64URL, 61);
+  dazu(`"client_secret": "${gocspx}"`, gocspx, "Google-Client-Secret");
+  const putty = "PuTTY-" + "User-Key-File-3:";
+  dazu(`${putty} ssh-ed25519`, putty, "privater Schlüssel");
   return b;
 }
 
@@ -156,7 +169,7 @@ test("Gegenprobe: jede Regel schlägt an", () => {
   });
   // Jedes Muster aus MUSTER und jede Regel hat mindestens ein Beispiel.
   const geprueft = new Set(alle.map((b) => b.muster));
-  for (const name of [...MUSTER.map((m) => m.name), LANG, PW, BEARER, "Passwort in einer Adresse"]) {
+  for (const name of [...MUSTER.map((m) => m.name), LANG, PW, BEARER, "Passwort in einer Adresse", "Passwort bei curl -u"]) {
     assert.ok(geprueft.has(name), `kein Beispiel für ${name}`);
   }
 });
@@ -252,6 +265,16 @@ test("kurze Nennungen, Platzhalter, Attrappen und Code schlagen nicht an", () =>
     "Das ist die basic usage der Schnittstelle.",
     "git clone https://github.com/manuelpicard/picastAI.com.git",
     "https://x-access-token:${GITHUB_TOKEN}@github.com/beispiel/repo.git",
+    "curl -u admin:$PICASTAI_ADMIN_TOKEN https://beispiel.invalid/",
+    "git push -u origin claude/autopilot-n1121-1808-a-geheimnis-test",
+    // Prüfsummen hinter Namen mit Geheimnis-Wort: kein Geheimnis.
+    `token_sha256=${zeichen(64, HEX, 104)}`,
+    `  tokenSha256: '${zeichen(64, HEX, 105)}',`,
+    `sha256_token: ${zeichen(64, HEX, 106)}`,
+    `PASSWORD_HASH=${zeichen(64, HEX, 107)}`,
+    `schluessel_pruefsumme = "${zeichen(64, HEX, 108)}"`,
+    // Firmware: NVS-Schlüssel sind Namen, keine Geheimnisse.
+    '    err = nvs_get_str(handle, nvs_key, "kunibert_geraete_token", &laenge);',
   ];
   for (const zeile of harmlos) {
     assert.deepEqual(pruefeText("doku.md", zeile).map((b) => b.muster), [], `schlägt an: ${zeile.slice(0, 50)}`);
@@ -272,7 +295,12 @@ test("lange Zeilen bleiben schnell (zum Beispiel ein eingebettetes Bild)", () =>
     "psk=".repeat(50000),
     "https://nutzer:".repeat(15000),
     "eyJ".repeat(60000),
+    "eyJ".repeat(30000) + "." + "eyJ".repeat(30000),
     "-----BEGIN A ".repeat(15000),
+    "ya29.".repeat(40000),
+    "curl -u a:b ".repeat(15000),
+    "_key=".repeat(40000),
+    "sha256_".repeat(30000) + "token=" + "ab12".repeat(10),
   ];
   for (const zeile of zeilen) assert.deepEqual(pruefeText("lang.txt", zeile), [], zeile.slice(0, 12));
   // Hex: Ein so langer Wert aus B62 enthielte zufällig ein Platzhalter-Wort wie „test“ und gälte als Attrappe.

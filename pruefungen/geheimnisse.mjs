@@ -56,9 +56,15 @@ export const MUSTER = [
   { name: "GitHub-Token", re: /gh[pousr]_[A-Za-z0-9]{36}/g },
   { name: "GitHub-Token (fein)", re: /github_pat_[A-Za-z0-9_]{50,}/g },
   { name: "privater Schlüssel", re: /-{5}BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-{5}/g },
+  // Schlüsseldatei von PuTTY (.ppk): Kopfzeile mit Versionsnummer und Doppelpunkt.
+  { name: "privater Schlüssel", re: /PuTTY-User-Key-File-\d+:/g },
+  // Wortgrenze davor: In Bezeichnern wie max_tok_count_… steht "tok_" mitten im Wort.
   // So erzeugt der Server Geräte-Tokens (server-api/devices.ts): "tok_" und 32 Zeichen base64url.
   { name: "Geräte-Token", re: /\btok_[A-Za-z0-9_-]{30,}/g },
   { name: "JSON Web Token", finde: jwtStellen },
+  // Zugangstoken und Client-Secret von Google (OAuth).
+  { name: "Google-Zugangstoken", re: /ya29\.[0-9A-Za-z_-]{20,}/g },
+  { name: "Google-Client-Secret", re: /GOCSPX-[0-9A-Za-z_-]{20,}/g },
 ];
 
 // Zwischen Name und Wert: = : := , | oder Leerzeichen. So stehen Werte in .env-Dateien, JSON, YAML, Code,
@@ -70,11 +76,20 @@ const TRENNER = String.raw`(?:\s*(?::=|=|:|,|\|)\s*|\s+)`;
 // Der Ausdruck beginnt mit dem Namen selbst, nicht mit dem Anfang des Bezeichners (ADMIN_ in ADMIN_TOKEN):
 // Ein Vorspann wie [A-Za-z0-9_]* machte lange Zeilen quadratisch langsam (160 000 Zeichen: 16 Sekunden); darum
 // ist auch der Rest des Namens nach dem Wort auf 64 Zeichen begrenzt.
-const NAMEN = String.raw`(?:token|secret|passwor[dt]|passwd|kennwort|api[_-]?key|access[_-]?key|private[_-]?key|credential|schl(?:ue|ü)ssel)`;
+// Dazu Namen, die auf _KEY oder -key enden (PICASTAI_GOOGLE_TTS_KEY, DEPLOY_KEY).
+const NAMEN = String.raw`(?:token|secret|passwor[dt]|passwd|kennwort|api[_-]?key|access[_-]?key|private[_-]?key|credential|schl(?:ue|ü)ssel|[_-]key)`;
 const ZUWEISUNG = new RegExp(
   String.raw`${NAMEN}[A-Za-z0-9_.-]{0,64}["'\x60]?${TRENNER}["'\x60]?([A-Za-z0-9+/_~-]{20,}={0,2})`,
   "gi",
 );
+// Prüfsummen sind kein Geheimnis: token_sha256, tokenHash, schluessel_pruefsumme. Der ganze Bezeichner zählt,
+// auch der Teil vor dem Namen (sha256_token).
+const PRUEFSUMMEN_NAME = /sha\d+|hash|digest|checksum|pr(?:ue|ü)fsumme|fingerprint|fingerabdruck/i;
+function bezeichnerUm(zeile, anfang, ende) {
+  let a = anfang;
+  while (a > 0 && a > anfang - 64 && /[A-Za-z0-9_.-]/.test(zeile[a - 1])) a--;
+  return zeile.slice(a, ende);
+}
 
 // Passwörter haben oft Sonderzeichen oder sind nur Ziffern (WLAN-Schlüssel). Darum eine eigene Regel nur
 // hinter Passwort-Namen: Wert ab 12 Zeichen, in Anführungszeichen oder bis zum nächsten Leerzeichen.
@@ -89,6 +104,8 @@ const BEARER = /\b(?:bearer|basic)\s+([A-Za-z0-9+/_~.-]{20,}={0,2})/gi;
 
 // Zugangsdaten in einer Adresse: https://name:passwort@host
 const URL_ZUGANG = /[a-z][a-z0-9+.-]{1,20}:\/\/[^\s:@/]{1,100}:([^\s@/]{8,200})@/gi;
+// Zugangsdaten bei curl: curl -u name:passwort, curl --user name:passwort
+const CURL_ZUGANG = /(?:^|\s)(?:-u|--user)[\s=]+["']?[^\s:@"']{1,100}:([^\s@"']{8,200})/g;
 
 // Platzhalter und Attrappen, die wie Werte aussehen. Echte Zufallswerte enthalten diese Wörter praktisch nie.
 const PLATZHALTER =
@@ -182,6 +199,8 @@ export function pruefeText(datei, text, ausnahmen = AUSNAHMEN, { nurFesteFormen 
       // Ein Punkt am Satzende gehört nicht zum Code.
       const danach = zeile[ende] ?? "";
       if (danach === "(" || danach === "[" || (danach === "." && /[A-Za-z_$]/.test(zeile[ende + 1] ?? ""))) continue;
+      const nameLaenge = /^[A-Za-zÄÖÜäöüß0-9_.-]*/.exec(m[0])[0].length;
+      if (PRUEFSUMMEN_NAME.test(bezeichnerUm(zeile, m.index, m.index + nameLaenge))) continue;
       if (siehtZufaelligAus(wert)) melde(LANGER_WERT, wert, ende - wert.length);
     }
     for (const m of zeile.matchAll(PASSWORT)) {
@@ -197,6 +216,10 @@ export function pruefeText(datei, text, ausnahmen = AUSNAHMEN, { nurFesteFormen 
     for (const m of zeile.matchAll(URL_ZUGANG)) {
       const ende = m.index + m[0].length - 1;
       if (siehtWiePasswortAus(m[1]) || siehtZufaelligAus(m[1])) melde("Passwort in einer Adresse", m[1], ende - m[1].length);
+    }
+    for (const m of zeile.matchAll(CURL_ZUGANG)) {
+      const anfang = m.index + m[0].lastIndexOf(m[1]);
+      if (siehtWiePasswortAus(m[1]) || siehtZufaelligAus(m[1])) melde("Passwort bei curl -u", m[1], anfang);
     }
   });
   return befunde;
