@@ -19,7 +19,7 @@
         { "wenn": {"alle": ["rauch", {"nicht": "seitengang"}]}, "text": "Zwei krumme Kiefern. Die hatte Kunibert nicht vergessen. Am ersten Tag war der Rauch aus dem Spalt genau dorthin gezogen. Bei den Kiefern musste der Berg noch ein Loch haben." },
         { "wenn": {"alle": ["seitengang", {"nicht": "rauch"}]}, "text": "Kunibert dachte an das niedrige Loch im Gang, aus dem es gestern so kühl gezogen hatte. Irgendwo am Berg musste diese Luft hineinkommen. Vielleicht dort, bei den zwei Kiefern?" },
         { "wenn": {"alle": ["rauch", "seitengang"]}, "text": "Zwei krumme Kiefern. Und gestern im Gang das niedrige Loch, aus dem es kühl zog. Das gehörte zusammen, da war sich Kunibert fast sicher: ein Loch mit zwei Enden." },
-        { "wenn": {"nicht": {"eins": ["rauch", "seitengang"]}}, "text": "Rauch, wo kein Feuer ist, dachte Kunibert. Und das am Berg des Drachen. Wo kam dieser Rauch wohl her?" },
+        { "wenn": {"nicht": {"eins": ["rauch", "seitengang"]}}, "text": "Rauch, wo kein Feuer ist, dachte Kunibert. Wo kam der wohl her?" },
         { "wenn": "flasche", "text": "Er zog seine Rüstung an und steckte das grüne Fläschchen in die Tasche. Es war eiskalt wie am ersten Tag. Und bezahlt war es immer noch nicht." },
         { "wenn": {"nicht": "flasche"}, "text": "Er zog seine Rüstung an. Dabei fiel ihm das grüne Fläschchen ein. Das stand wohl noch immer im Wald, auf dem Fensterbrett der alten Frau." },
         "Die Treppe knarrte auf jeder Stufe. Unten in der Gaststube roch es nach frischem Brot, und die Wirtin stellte ihm einen Becher heiße Milch hin."
@@ -37,8 +37,7 @@
     "morgen_versperrt": {
       "merkt": "versperrt",
       "text": [
-        { "text": "„In der Nacht hat es am Berg gepoltert“, sagte die Wirtin leise. „Als ob jemand Fässer rollt, nur viel größere.“", "stimmen": ["wirtin", "wirtin"] },
-        { "text": "„Der Kutscher kam heute früh aus dem Nachbartal zurück. Von dort sieht man den Berg von hinten. Er sagt, oben am Hang liegen jetzt Felsen, jeder so groß wie seine Kutsche. Gestern lagen sie noch nicht da.“", "stimmen": ["wirtin"] },
+        { "text": "„In der Nacht hat es am Berg gepoltert“, sagte die Wirtin leise. „Als ob jemand Fässer rollt, nur viel größere. Der Kutscher kam heute früh aus dem Nachbartal. Von dort sieht man den Berg von hinten. Er sagt, oben am Hang liegen jetzt Felsen, jeder so groß wie seine Kutsche.“", "stimmen": ["wirtin", "wirtin"] },
         "Kunibert ließ sein Brot sinken. Dort hinten am Hang war der Spalt.",
         "Gestern hatte der Drache Kunibert gesehen, mit seinem großen gelben Auge. Und in der Nacht hatte er seinen zweiten Eingang zugemacht, mit Felsen, die kein Ritter von der Stelle schiebt."
       ],
@@ -47,7 +46,7 @@
     "wohin": {
       "text": [
         "Vor dem Fenster schimpfte es. Tschack, tschack! Auf dem Brunnenrand zankten sich zwei Dohlen um eine Brotrinde.",
-        { "text": "„Die sind seit Tagen so“, sagte die Wirtin leise. „Sonst sitzen sie oben in der grauen Wand, über dem Köhler. Jetzt kreisen sie immer um dieselbe Stelle. Der Köhler sagt, dort ist ein Riss im Fels. Durch den hat er das rote Licht gesehen.“", "stimmen": ["wirtin", "wirtin"] },
+        { "text": "„Die sind seit Tagen so“, sagte die Wirtin leise. „Sonst sitzen sie oben in der grauen Wand, über dem Köhler. Der Köhler sagt, dort ist ein Riss im Fels. Durch den hat er das rote Licht gesehen.“", "stimmen": ["wirtin", "wirtin"] },
         { "wenn": "schuld", "text": "Den Riss kannte Kunibert. Gestern hatte er hindurchgesehen, nur einen Augenblick lang. Dann war der Meiler eingefallen." },
         { "wenn": {"alle": ["feuer", {"nicht": "schuld"}]}, "text": "Kunibert nickte. Das hatte ihm der Köhler gestern selbst erzählt. Nur oben am Riss war er noch nie gewesen." },
         { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Kunibert wusste, was dort leuchtete. Es war der Stein. Aber von oben hatte er noch nie in die Höhle hinuntergesehen." },
@@ -338,7 +337,7 @@
         "Kunibert steckte das Fläschchen ein, ganz unten in die Tasche. Es war eiskalt. Und es gehörte ihm.",
         { "wenn": {"alle": ["kasten", "ohne_schuppe"]}, "text": "Den leeren Glutkasten nahm er am Henkel. Er war leichter als am Morgen." },
         "Im Wald war es schon fast dunkel, als er heimging. Einmal drehte er sich um. Hinter dem Fenster der alten Frau brannte Licht.",
-        "Am Abend in der Gaststube stand das grüne Fläschchen neben seinem Teller. Es roch nach Pfefferminze und nach nassem Hund, sogar durch den Korken. Die Wirtin sagte nichts dazu. Aber sie machte das Fenster ein Stück weit auf."
+        "Am Abend in der Gaststube stand das grüne Fläschchen neben seinem Teller. Es roch nach Pfefferminze und nach nassem Hund, sogar durch den Korken. Die Wirtin schnupperte einmal. Dann machte sie das Fenster ein Stück weit auf."
       ],
       "weiter": "abend"
     },
@@ -407,7 +406,7 @@
         { "wenn": "schuld", "text": "Dann, tief unten, das Rote. Da war er wieder, der Stein, nicht größer als ein Laib Brot. Gestern hatte Kunibert nur einen Augenblick hingesehen. Heute hatte er Zeit." },
         { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Dann, tief unten, das Rote. Da war er, der Stein, nicht größer als ein Laib Brot. Gestern hatte Kunibert ihn vom Felsvorsprung aus gesehen. Von hier oben sah er aus wie ein Funke in einem Brunnen." },
         "Und um den Stein herum lag der Drache, wie einer, der etwas hütet. Kunibert sah nur ein Stück von ihm: einen Rücken, breit wie ein Scheunendach, der sich langsam hob und senkte. Durch den schmalen Riss sah man in die Höhle wie durch ein Schlüsselloch.",
-        { "wenn": {"nicht": "glutstein"}, "text": "So sitzt eine Henne auf ihrem Ei, dachte Kunibert. An diesem Stein lag dem Drachen viel." }
+        { "wenn": {"nicht": "glutstein"}, "text": "So sitzt eine Henne auf ihrem Ei, dachte Kunibert. Dieser Stein war dem Drachen wichtig." }
       ],
       "weiter": "dohlen_riss"
     },
@@ -478,7 +477,7 @@
       "text": [
         { "wenn": {"nicht": "schuld"}, "text": "Auf dem Heimweg kam er wieder am Meiler vorbei. Der Köhler sah den angesengten Helmbusch an, dann den Berg, dann wieder den Helmbusch. Dann hielt er Kunibert seinen Wasserkrug hin." },
         { "wenn": "schuld", "text": "Auf dem Heimweg kam er wieder am Meiler vorbei. Der Köhler schichtete noch immer Holz. Diesmal sah er auf, nur kurz, und sein Blick blieb am Helmbusch hängen." },
-        "Am Abend in der Gaststube roch es ein wenig angebrannt, und das kam nicht vom Herd. Die Wirtin schnupperte. Dann holte sie die Schere und schnitt die schwarzen Spitzen vom Helmbusch. Viel blieb nicht übrig. Kunibert hielt still und grinste. Ein halber Helmbusch für das, was er jetzt wusste: Er fand, das war ein guter Tausch."
+        "Am Abend in der Gaststube roch es ein wenig angebrannt, und das kam nicht vom Herd. Die Wirtin schnupperte. Dann holte sie die Schere und schnitt die schwarzen Spitzen vom Helmbusch. Viel blieb nicht übrig. Kunibert hielt still und grinste. Ein halber Helmbusch. Das war es ihm wert gewesen."
       ],
       "weiter": "abend"
     },
