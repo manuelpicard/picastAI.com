@@ -24,6 +24,7 @@ Erzähl-Spielzeug für Jungen, ohne Altersgrenze (Wort des Betreibers, 29.11.202
 | `deploy/` | Einrichtung des Servers (Caddy, systemd, Skripte), Checkliste, Trockenlauf und Ende-zu-Ende-Test |
 | `src/` | Web-Simulator und Dashboard (Entwicklungshilfe, im Betrieb von außen gesperrt) |
 | `docs/` | Schnittstelle, Kanon, Anbieter, Zeitmessung, ältere Konzepte |
+| `pruefungen/` | Prüfungen für das ganze Repo: Geheimnis-Prüfung (`geheimnisse.mjs`, Test in `npm test`) |
 
 ## Prüfen vor jedem Commit
 
@@ -75,7 +76,7 @@ node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte
 - `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c` sind dieselbe Logik: Wer das eine ändert, ändert das andere (`abenteuer/karte.test.mjs` vergleicht beide). Ändert sich das Format der Karte, steigt die Formatnummer in `abenteuer/karte.mjs` und `kb_abenteuer.h`.
 - Server, Pi-Client und Firmware müssen zur Schnittstellen-Doku passen; Zeitkette Server 120 s, Caddy 130 s, Gerät 140 s.
 - Was auf Pi oder Server läuft oder dort gelesen wird (Skripte, Python, systemd, Umgebungsvorlagen, HTML), hat LF. Neue Dateiarten in `.gitattributes` eintragen; `server-api/zeilenenden.test.ts` prüft es.
-- Keine Schlüssel, Tokens oder Passwörter in Code, Tests, Doku oder Commits. Nie danach fragen.
+- Keine Schlüssel, Tokens oder Passwörter in Code, Tests, Doku oder Commits. Nie danach fragen. `pruefungen/geheimnisse.test.mjs` (in `npm test`, seit 05.12.2026) sucht in allen verfolgten Dateien nach Schlüsseln und meldet nur Datei und Zeile, nie den Wert; von Hand: `node pruefungen/geheimnisse.mjs`. Attrappen in Tests so schreiben, dass sie nicht zufällig aussehen (zum Beispiel `test-admin-token-1234`). Schlägt der Test bei einem echten Schlüssel an: Wert nirgends hinkopieren, der Betreiber sperrt ihn beim Anbieter.
 - Arbeit nur auf einem eigenen Branch mit Pull Request. Nie direkt auf `main` pushen, kein Force-Push. Seit 14.11.2026, 10:51 (Wort des Betreibers) mergt Claude PRs selbst, sobald die CI grün ist; Schließen und Löschen ebenso. Bestellen und Bezahlen nur nach Bestätigung des einzelnen Kaufs.
 - Seit 14.11.2026, 10:51 ist nichts mehr geparkt (Wort des Betreibers); auch Stimme, Recht und die PRs dazu dürfen bearbeitet werden. Offene Punkte stehen in `claude/aufgaben.md`.
 - Bis zur Rechtsprüfung testen nur Erwachsene. Vor dem ersten Kind: „Freigabe-Checkliste vor dem ersten Kind“ im Doc „Datenschutz-Folgenabschätzung“.
