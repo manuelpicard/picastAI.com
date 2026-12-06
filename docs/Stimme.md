@@ -109,3 +109,115 @@ Dieser Nachtrag ersetzt die Punkte 2 und 3 der Entscheidung oben und den Nachtra
 - **Geändert:** `vertonen-ki.mjs` schneidet jetzt an der leisesten Stelle nahe den Marken (Buchstaben-Zeiten, bis 0,5 s daneben, in der Mitte der Pause) und hebt jede Antwort auf (`abenteuer/ton-ki-roh/`, nie im Repo). `--neu` schneidet neu und überschreibt; Aufgehobenes kostet dabei nichts. Tag 1 vom 06.12. war noch nicht aufgehoben: Neu schneiden heißt dort einmal neu sprechen (rund 14.700 Credits).
 - **Geräusche mit ElevenLabs (Wort des Betreibers, 20:57: „mit eleven labs kann man ja auch soundeffekte machen. mach das doch darüber“):** `npm run abenteuer:klang-ki` erzeugt Versuche für die sieben Geräusche des Tonstudios (Brüllen, Topf, Zischen, Steinchen, Flügel, Kutsche, Pferd); Auswahl im Tonstudio. Die Musik bleibt beim Betreiber (Entscheidung vom 30.11.2026). Die vier Geräusche von Freesound (Hammer, Knistern, Bach, Hahn) bleiben vorerst (Einschätzung, vorläufig).
 - **Nicht geprüft:** ob die neuen Schnitte an echten Antworten sauber sind (getestet mit nachgebauten Antworten, deren Marken 0,4 s danebenliegen); was Soundeffekte kosten und ob das Modell `eleven_text_to_sound_v3` mit `pcm_24000` antwortet; Nutzungsrechte an Soundeffekten im Tarif „Creator“. Keine Rechtsberatung.
+
+## Nachtrag 06.12.2026, 21:35: Nutzungsrechte bei ElevenLabs und Kennzeichnung als KI (Vorschlag)
+
+Auf das Wort des Betreibers (06.12.2026, 21:24): klären, ob die Tondateien auf einem verkauften Gerät liegen dürfen, was die KI-Verordnung (Art. 50) verlangt und ob das zu Satz 8 des Versprechens passt. Entwurf von Claude, vorläufig. **Keine Rechtsberatung.** Gelesen am 06.12.2026; ElevenLabs-Bedingungen in der Fassung vom 09.10.2026.
+
+### Kurz
+
+1. **Verkaufen geht grundsätzlich**, aber ElevenLabs verlangt für Produkte, die sich an Kinder richten, **vorher eine schriftliche Erlaubnis**. Die haben wir nicht. Bis sie da ist, kommt kein ElevenLabs-Ton auf ein verkauftes Gerät und zu keinem Kind.
+2. **Geräusche von ElevenLabs** dürfen nicht als einzelne Tondateien weitergegeben werden. Auf unserer Speicherkarte liegen sie genau so (`KUNIBERT/K/00000.WAV …`). Das muss sich ändern, bevor sie auf ein Gerät kommen.
+3. **KI-Verordnung, Art. 50 Abs. 4:** gilt seit 02.08.2026. Der Erzähler (Klon deiner Stimme) ist sehr wahrscheinlich ein „Deepfake“ im Sinn des Gesetzes. Weil Kunibert erkennbar eine erfundene Geschichte ist, reicht ein Hinweis, der das Hören nicht stört. Er muss spätestens beim ersten Hören kommen und für Kinder verständlich sein: ein kurzer gesprochener Satz am Anfang, dazu Packung und Anleitung.
+4. **Satz 8 („Es ist ehrlich“) verlangt mehr als das Gesetz:** alle KI-Anteile nennen, auch die Figurenstimmen, die Geräusche und die Entwürfe der Folgen. Der Vorschlag unten erfüllt beides.
+
+### 1. ElevenLabs: was die Bedingungen sagen
+
+Quellen: [Terms of Service (EWR)](https://elevenlabs.io/terms-of-use-eu), [Prohibited Use Policy](https://elevenlabs.io/use-policy), [ElevenCreative Terms, Exhibit 4 Sound Effects](https://elevenlabs.io/creative-terms) (alle „Last Updated 09 October 2026“), [Hilfe-Artikel „Can I publish the content I generate?“](https://help.elevenlabs.io/hc/en-us/articles/13313564601361) (ohne Datum).
+
+| Punkt | Was dort steht (sinngemäß) | Folge für Kunibert |
+|---|---|---|
+| Rechte am Ton | Die Rechte an der Ausgabe liegen bei dir (ToS §4(c)). | Gut. |
+| Gewerbliche Nutzung | Bezahlte Tarife dürfen gewerblich nutzen (ToS §1(c)); alle bezahlten Tarife haben eine kommerzielle Lizenz, außer bei Beta-Diensten; was in einem bezahlten Abo entstanden ist, darf dauerhaft genutzt werden (Hilfe-Artikel). | Creator reicht. Eleven v4 und SFX v3 sind laut Doku freigegeben, nicht Beta (Stand 06.12.2026). Rechnungen und Erzeugungsdatum aufheben. |
+| **Produkte für Kinder** | Apps, Produkte oder Angebote, die sich an Menschen unter 18 richten, sind verboten, **außer ElevenLabs hat sie geprüft und schriftlich erlaubt**; dann ist eine gesetzlich nötige Einwilligung der Eltern einzuholen und zu belegen (Use Policy, Abschnitt 1 „Use by and for Minors“). Die Policy gilt auch für die Nutzung der Ausgabe. | **Neues Risiko, hoch.** Ohne Erlaubnis: Verstoß, Sperre des Kontos möglich, Ton nicht nutzbar. Das Gerät sammelt keine Daten; eine Einwilligung der Eltern ist dann nach meiner Einschätzung nicht nötig. |
+| Stimmen von Kindern | Keine Aufnahmen von unter 18-Jährigen für Stimmmodelle; keine Stimme, die wie ein bestimmtes echtes Kind klingen soll (Use Policy, Abschnitt 1). | Unsere Stimmen sind erwachsen und erfunden. So bleiben. |
+| Klon der eigenen Stimme | Nur eigene Stimme oder mit ausdrücklicher, informierter Einwilligung (ToS §4(b); Use Policy, Abschnitt 3). Du gibst ElevenLabs eine dauerhafte, unwiderrufliche Lizenz an deinen Inhalten, auch an deiner Stimme; ElevenLabs verkauft deine Stimme nicht für sich allein ohne deine Erlaubnis (ToS §4(d)–(e)). | Erlaubt. **Neues Risiko, mittel:** Die Lizenz an deiner Stimme lässt sich nicht zurücknehmen. Den Klon nie in der öffentlichen Stimmen-Bibliothek teilen. |
+| Stimmendesign | Keine eigenen Bedingungen gefunden; es gelten ToS und Use Policy. | Figuren dürfen gewerblich genutzt werden (Einschätzung). |
+| **Geräusche** | Nutzung nur zusammen mit anderem Material; nicht einzeln verkaufen oder weitergeben, nicht „als einzelne Tondateien oder Samples“, nicht in einer Geräusch-Sammlung (Exhibit 4, Abschnitt 2). | **Neues Risiko, mittel.** Die Karte liegt offen (Versprechen, Satz 7); jeder kann `K/*.WAV` herauskopieren. |
+| KI-Transparenz | Hinweis auf KI, wo das Gesetz es verlangt oder wo sonst jemand wesentlich getäuscht würde; Wasserzeichen, Metadaten und Herkunftssignale nicht entfernen, um KI-Inhalt zu verbergen (Use Policy, Abschnitt 10). Die Einordnung nach der KI-Verordnung ist deine Sache (Abschnitt 9). | Deckt sich mit Teil 2. Unser Umwandeln in WAV 24 kHz verbirgt nichts absichtlich; trotzdem selbst kennzeichnen (Teil 3). |
+| Bedingungen ändern sich | ElevenLabs kann die Bedingungen ändern; wer weiter nutzt, stimmt zu (ToS). | Vor jedem großen Vertonungslauf und vor dem Verkauf neu lesen. |
+
+**Entscheidungen (Claude, vorläufig, 06.12.2026, 21:35):**
+
+- **Erlaubnis bei ElevenLabs anfragen.** Das ist eine Nachricht an Dritte; sie geht nur mit deinem Okay raus (Entwurf unten). Bis zur schriftlichen Antwort: weiter vertonen zum Probehören durch Erwachsene, aber kein ElevenLabs-Ton auf ein verkauftes Gerät oder zu einem Kind. Begründung: Probehören richtet sich nicht an Kinder; das Risiko ist klein (Einschätzung). Plan B bei Absage: eigene Aufnahmen (Tonstudio ist da) oder ein anderer Anbieter, vorher dessen Bedingungen prüfen.
+- **Geräusche von ElevenLabs nicht als eigene Datei auf die Karte.** Beim Bau der Karte wird jedes ElevenLabs-Geräusch in das Sprachstück gemischt, zu dem es gehört; `K/` enthält dann nur noch eigene oder freie Geräusche (Freesound: Lizenz je Geräusch, offen). Das ist eine Änderung an `abenteuer/karte.mjs` und vielleicht am Format der Karte (Aufgabe für Claude, eigener PR). Wer es einfacher will: Erlaubnis für Einzeldateien in derselben Anfrage miterbitten.
+- **Deine Einwilligung schriftlich festhalten:** ein Satz mit Datum, dass du, Manuel Picard, dem Klon deiner Stimme für Kunibert zustimmst. Das hilft, wenn später eine Firma die Rechte braucht.
+
+**Entwurf der Anfrage an ElevenLabs (englisch, geht nur mit deinem Okay raus; Weg: Support oder Vertrieb, offen):**
+
+> Subject: Request for written approval – offline children's audio-story device (Prohibited Use Policy, "Use by and for Minors")
+>
+> Hello ElevenLabs team,
+>
+> I run picastAI (Germany) and am building "Ritter Kunibert", an offline audio-story player for children. The device has no microphone, no internet connection and collects no data. It plays pre-produced German story episodes from an SD card; the child chooses how the story continues with three buttons. Children never use ElevenLabs services or any account themselves.
+>
+> I produce the episodes on the Creator plan: narration with my own Professional Voice Clone, characters from Voice Design voices (all adult, fictional), and some sound effects (SFX v3), via the Text to Dialogue API (eleven_v4). Every episode is reviewed and approved by an adult before it goes on a device. Each episode starts with a short spoken notice that the voices were made by a computer, and the packaging says so too (EU AI Act, Art. 50).
+>
+> Under your Prohibited Use Policy, products directed at individuals under 18 need your assessment and written approval. Could you please assess this use and confirm in writing that I may sell devices containing this audio? Please also confirm whether sound effects may be stored on the card as separate audio files that are only played as part of the story, or whether they must be mixed into the narration.
+>
+> Thank you,
+> Manuel Picard, picastAI
+
+### 2. KI-Verordnung, Art. 50: was gilt und ab wann
+
+Quellen: [Art. 50 im Service Desk der Kommission](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50), [Leitlinien der Kommission zu Art. 50, C/2026/6005](https://eur-lex.europa.eu/eli/C/2026/6005), [FAQ der Kommission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act), [Bundesnetzagentur](https://bundesnetzagentur.de/EN/Areas/Digitalisation/AI/04_Transparency/start.html), [Orrick zu Leitlinien und Verhaltenskodex, 14.08.2026](https://www.orrick.com/en/Insights/2026/08/EU-AI-Act-Transparency-OBLIGATIONS-for-AI-Generated-Content-Article-50), [White & Case zum Omnibus](https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act).
+
+- **Wer bist du?** „Betreiber“ (deployer): Du nutzt ElevenLabs beruflich und entscheidest, was erzeugt wird. ElevenLabs ist „Anbieter“ (provider).
+- **Ab wann?** Art. 50 gilt seit **02.08.2026**. Der Omnibus (Verordnung (EU) 2026/1744, in Kraft seit 27.07.2026) hat nur die Pflicht der Anbieter zur maschinenlesbaren Markierung (Abs. 2) auf **02.12.2026** geschoben. Deine Pflicht aus Abs. 4 gilt also schon; sie greift, sobald Menschen außerhalb des Projekts den Ton hören (Verkauf, Tests mit Dritten).
+- **Abs. 4, Deepfake:** Wer Ton erzeugt, der einen Deepfake darstellt, muss offenlegen, dass er künstlich erzeugt ist. Deepfake heißt nach den Leitlinien (Rn. 112–116): ähnelt deutlich einer existierenden Person, einem Ort, einer Sache oder einem Ereignis und wirkt fälschlich echt. Täuschungsabsicht ist nicht nötig. Es zählt auch, ob Kinder im erwartbaren Publikum getäuscht werden könnten.
+  - **Erzähler (Klon deiner Stimme): wahrscheinlich Deepfake.** Die Leitlinien nennen den Stimmklon eines echten Sprechers als Beispiel. Hörer halten ihn für eine echte Lesung.
+  - **Figuren (Stimmendesign):** wahrscheinlich kein Deepfake. Stimmen erfundener Figuren sind es nicht, wenn niemand über die Sprecher getäuscht wird; Hörbücher und Spiele stehen bei den Beispielen ohne Deepfake.
+  - **Geräusche:** kein Deepfake (Einschätzung): Niemand hält das Brüllen eines Drachen für eine echte Aufnahme.
+- **Ausnahme für erfundene Werke:** Bei erkennbar künstlerischen oder erfundenen Werken bleibt die Pflicht, aber nur „in geeigneter Weise, die die Darstellung oder den Genuss des Werks nicht beeinträchtigt“ (Abs. 4; Leitlinien Rn. 119–123). Das gilt für Kunibert.
+- **Abs. 5, wie und wann:** klar und erkennbar, **spätestens beim ersten Hören**, barrierefrei; wenn Kinder zum Publikum gehören, so, dass Kinder es verstehen (Leitlinien Rn. 142). Ein Hinweis am Anfang reicht, soll aber wiederholt werden, wenn man den Anfang verpassen kann (Rn. 143).
+- **Verhaltenskodex für reinen Ton (freiwillig):** kurzer gesprochener Hinweis in einfacher Sprache am Anfang; bei langem Ton Erinnerungen nach Unterbrechungen; wo ein Bildschirm ist, zusätzlich sichtbar. Ein EU-Symbol für Ton gibt es noch nicht.
+- **Abs. 1 (Gespräch mit einer KI)** gilt für Stufe 1 nicht: Das Gerät hat keine KI, es spielt Dateien. Für den Live-Modus (Stufe 2) gilt Abs. 1 später zusätzlich: Das Kind muss erfahren, dass es mit einer KI spricht (offen, ruht).
+- **Strafen:** Verstöße gegen Art. 50 können nach meinem Wissen bis 15 Mio. € oder 3 % des Jahresumsatzes kosten (Art. 99 Abs. 4; für kleine Firmen der niedrigere Wert). Zuständig in Deutschland ist nach Seite der Bundesnetzagentur sie selbst (nicht geprüft, ob schon per Gesetz bestimmt).
+
+### 3. Umsetzung (Vorschlag)
+
+| Wo | Was | Wer |
+|---|---|---|
+| **Gerät: gesprochener Hinweis** | Am Anfang **jedes Tages** ein kurzer Satz des Erzählers, vor der Geschichte (jeder Abend ist ein neues erstes Hören). Inhalt: Die Stimmen hat ein Computer gemacht. Am ersten Tag etwas länger: Die Erzählerstimme klingt wie ein echter Mensch (Manuel), ist aber vom Computer gemacht; die Figuren-Stimmen sind erfunden; ein Mensch hat jede Geschichte gehört, bevor sie auf das Gerät kam. Höchstens rund 6 s (jeder Tag) und 15 s (Tag 1), ruhig, ohne Werbeton, nicht in der Ich-Form eines Freundes (Satz 4). | **Wortlaut: Fable** (Ansagen sind Geschichte). Der Auftrag lief am 06.12.2026 an, brach aber ab: Fable-Limit bis 11.12.2026, 8:00. Danach neu. Einbau als fester Satz auf der Karte und im Abspieler: Claude (Code, eigener PR; vermutlich neue Formatnummer). |
+| **Packung** | Gut sichtbar, vor dem Kauf lesbar, Vorschlag: „Mit KI gemacht: Alle Stimmen in den Geschichten sind mit künstlicher Intelligenz erzeugt (ElevenLabs). Die Erzählerstimme ist ein KI-Klon der Stimme von Manuel Picard, mit seiner Zustimmung. Figurenstimmen und einige Geräusche sind am Computer erfunden. Die Geschichten hat eine KI mit entworfen; jede Folge hat ein Mensch gehört und freigegeben. Das Gerät selbst hat keine KI, kein Mikrofon und kein Internet.“ Das EU-Symbol für KI-Inhalte dazu, sobald es feststeht (offen). | Claude (Text), du (Freigabe, Druck). |
+| **Anleitung** | Abschnitt „Wie Kunibert entsteht“ mit demselben Inhalt, dazu für Eltern: Der Hinweis kommt jeden Abend; so können Sie mit Ihrem Kind darüber reden. | Claude (Text), du (Freigabe). |
+| **Speicherkarte** | Eine Textdatei `KI-HINWEIS.TXT` im Hauptordner mit dem Text der Packung. Grund: Die Karte ist offen (Satz 7), Dateien werden kopiert. Eine Markierung in den WAV-Dateien selbst geht nicht ohne Firmware-Änderung: `kb_karte.c` erwartet den Datenteil fest an Byte 36. | Claude (Code). |
+| **Shop und Webseite** | Derselbe Hinweis auf der Produktseite. Einschätzung: Ein verschwiegener KI-Klon könnte auch nach Wettbewerbsrecht als irreführend gelten (neues Risiko, klein, nicht geprüft). | Claude (Text), wenn es einen Shop gibt. |
+| **Original-Antworten** | `abenteuer/ton-ki-roh/` auf deinem PC behalten (nie im Repo): Sie zeigen Herkunft und Datum. | Du (nichts löschen). |
+
+### 4. Passt das zu Satz 8 („Es ist ehrlich“)?
+
+Ja, mit dem Vorschlag oben. Satz 8 sagt: Wo eine KI mitgearbeitet hat (Entwurf einer Folge, eine künstliche Stimme), wird es gesagt; und das Gerät ersetzt keinen Menschen und behauptet das nicht.
+
+- Das Gesetz verlangt den Hinweis sicher nur für den Erzähler. Satz 8 verlangt ihn für alles: Figuren, Geräusche, Entwürfe. Darum nennt der Vorschlag alles.
+- Der Klon klingt wie du. Ehrlich heißt: nie so tun, als läsest du selbst vor („Manuel liest dir vor“ wäre falsch). Der Hinweis sagt, dass die Stimme vom Computer kommt.
+- Die alte Begründung in Punkt 2 der Entscheidung oben („mit einem Menschen am einfachsten zu halten“) ist damit erledigt: Satz 8 hält auch mit KI-Stimme, wenn der Hinweis jeden Tag kommt und auf der Packung steht.
+- Der Wortlaut von Satz 8 muss sich nicht ändern (Einschätzung). Die Frage in `Kunibert-Versprechen.md` unter „Nicht geprüft“ („ob Satz 8 mehr verlangt als einen Hinweis auf der Packung“) ist damit beantwortet: ja, einen gesprochenen Hinweis.
+
+### Neue Risiken (zusammen)
+
+1. **Hoch:** Ohne schriftliche Erlaubnis von ElevenLabs verstößt ein Kindergerät gegen deren Use Policy.
+2. **Mittel:** ElevenLabs-Geräusche als Einzeldateien auf der offenen Karte.
+3. **Mittel:** unwiderrufliche Lizenz an deiner Stimme bei ElevenLabs.
+4. **Mittel:** Bedingungen von ElevenLabs können sich vor dem Verkauf ändern.
+5. **Klein:** Irreführung nach Wettbewerbsrecht, wenn der KI-Klon nicht genannt wird.
+6. Bleibt: kein Anwalt (vom Betreiber so festgehalten).
+
+### Nicht geprüft
+
+- Ob ElevenLabs die Erlaubnis gibt und unter welchen Bedingungen; über welchen Weg man sie beantragt.
+- Ob Freesound-Geräusche (Hammer, Knistern, Bach, Hahn) für den Verkauf lizenziert sind (Lizenz je Geräusch).
+- Ob die Kurzfassungen der Leitlinien und des Verhaltenskodex (Orrick) den Wortlaut genau treffen; die Leitlinien habe ich nur in Teilen gelesen.
+- Höhe der Strafen und die zuständige Behörde in Deutschland (nach meinem Wissen).
+- Ob ElevenLabs-Ton ein hörbares Wasserzeichen trägt, das beim Umwandeln bleibt.
+- Ob ein Hinweis von 6 s die Stimmung stört (Hörprobe nach dem Wortlaut von Fable).
+
+### Nächste Schritte
+
+| Wer und wo | Was |
+|---|---|
+| **Du, im Chat** | Okay für die Anfrage an ElevenLabs geben (oder sie selbst schicken). Bis zur Antwort: kein ElevenLabs-Ton auf ein verkauftes Gerät. |
+| **Du, im Chat** | Einen Satz zu deiner Einwilligung in den Klon schreiben (mit Datum); Claude legt ihn im Projekt ab. |
+| **Claude, ab 11.12.2026** | Fable schreibt den Wortlaut der beiden Hinweise; danach Hörprobe durch dich. |
+| **Claude, eigener PR** | Hinweis als fester Satz auf Karte und Abspieler; ElevenLabs-Geräusche in die Sprachstücke mischen; `KI-HINWEIS.TXT` auf die Karte. |
+| **Claude, vor dem Verkauf** | Bedingungen von ElevenLabs neu lesen; Texte für Packung, Anleitung und Shop fertig machen. |
