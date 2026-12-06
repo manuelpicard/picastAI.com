@@ -37,7 +37,7 @@ Zeigt ein Test mehr Warnzeichen als gute Zeichen, wird das Produkt geändert, ni
 ## Nicht geprüft
 
 - Ob diese Zeichen bei jüngeren und bei älteren Hörern die richtigen sind (es gibt kein Alterslimit, Wort des Betreibers, 29.11.2026, 13:00). Das ist eine Einschätzung ohne Fachperson; ein Gespräch mit einer Pädagogin oder einem Pädagogen steht aus ([`Gespraechsleitfaden-Traeger.md`](Gespraechsleitfaden-Traeger.md)).
-- Ob Satz 8 für eine künstliche Stimme mehr verlangt als einen Hinweis auf der Packung (Kennzeichnung, Punkt N1129-1150-f der Arbeitsliste). Keine Rechtsberatung.
+- Ob Satz 8 für eine künstliche Stimme mehr verlangt als einen Hinweis auf der Packung (Kennzeichnung, Punkt N1129-1150-f der Arbeitsliste). Keine Rechtsberatung. Vorschlag vom 06.12.2026 (Claude, vorläufig): ja, zusätzlich ein gesprochener Hinweis am Anfang jedes Tages; siehe [`Stimme.md`](Stimme.md), Nachtrag 06.12.2026, 21:35.
 
 ## Nächste Schritte
 
