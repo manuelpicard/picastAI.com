@@ -43,8 +43,15 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
   const dabeiOrt = 26 + 4 * folgen.length + 24 * karte.woerter.length;
   const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
-  assert.ok(dinge.length >= 4 && dinge.length < staffel.dabei.length, "seil kommt erst mit Tag 4");
+  assert.ok(dinge.length >= 4, "mindestens vier Dinge auf der Karte");
   assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
+  // Seit Tag 4 stehen die Wörter aller Dinge in staffel.wissen. Dass ein Ding ohne sein Wort fehlt, zeigt eine Staffel
+  // ohne „seil“ mit den Tagen 1 bis 3 (dort kommt „seil“ nicht vor).
+  const ohneSeil = { ...staffel, wissen: Object.fromEntries(Object.entries(staffel.wissen).filter(([w]) => w !== "seil")) };
+  const bisTag3 = folgen.slice(0, 3);
+  const k3 = packe(ohneSeil, bisTag3);
+  assert.ok(!k3.woerter.includes("seil") && staffel.dabei.some((x) => x.wenn === "seil"));
+  assert.equal(k3.daten.readUInt16LE(26 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
