@@ -94,3 +94,10 @@ Dieser Nachtrag ersetzt die Punkte 2 und 3 der Entscheidung oben und den Nachtra
 
 - **Betreiber, im Chat:** Köhler und Schmied anhören und sagen, ob sie passen.
 - **Claude:** Werkzeug für das Vertonen ganzer Folgen bauen; Bedingungen von ElevenLabs prüfen; Vorschlag zur Kennzeichnung.
+
+## Nachtrag 06.12.2026, 21:00: alle Figuren bestätigt, Werkzeug zum Vertonen
+
+- **Wort des Betreibers (20:27):** „ja, passt alles so“ zu Kutscher, Alter Frau, Köhler und Schmied. Damit stehen alle Stimmen: Erzähler = Klon des Betreibers, Kunibert, Wirtin neu, Kutscher, Alte Frau, Köhler, Schmied (Zuordnung: [`abenteuer/stimmen-ki.json`](../abenteuer/stimmen-ki.json)).
+- **Werkzeug:** `npm run abenteuer:vertonen-ki` ([`abenteuer/vertonen-ki.mjs`](../abenteuer/vertonen-ki.mjs), Beschreibung in [`abenteuer/README.md`](../abenteuer/README.md)). Es spricht Abschnitt für Abschnitt über die Dialog-Schnittstelle von ElevenLabs (Modell `eleven_v4`) und schneidet an den Zeitmarken in Sätze, die Karte und Abspieler wie bisher finden. Den Schlüssel setzt der Betreiber selbst als Umgebungsvariable `ELEVENLABS_API_KEY`; er kommt nie ins Repo.
+- **Kosten (gerechnet mit `vertoneKi`, nur Zählen):** Tag 1 und 2 (freigegeben) sind 515 Sätze in 53 Abschnitten, rund 58.400 Zeichen, also rund 58.400 Credits. Mit dem Entwurf von Tag 3: 889 Sätze, rund 106.400 Zeichen. Das Konto hatte am 06.12.2026, 20:25 rund 109.600 Credits (Einschätzung: Tag 1 und 2 passen, Tag 3 erst nach dem nächsten Monatsguthaben).
+- **Nicht geprüft:** ein echter Lauf gegen ElevenLabs (das Werkzeug ist nur mit nachgebauten Antworten getestet); ob die Dialog-Schnittstelle mit `pcm_24000` im Tarif „Creator“ antwortet; wie die geschnittenen Sätze am Übergang klingen.
