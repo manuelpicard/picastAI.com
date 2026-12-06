@@ -1,0 +1,14 @@
+{
+  "dienst": "ElevenLabs",
+  "modell": "eleven_v4",
+  "sprache": "de",
+  "stimmen": {
+    "erzaehler": "Manuel – Erzähler Kunibert (Profi)",
+    "kunibert": "Kunibert",
+    "wirtin": "Wirtin neu",
+    "kutscher": "Kutscher",
+    "alte_frau": "Alte Frau",
+    "koehler": "Köhler",
+    "schmied": "Schmied"
+  }
+}
