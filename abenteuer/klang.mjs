@@ -29,6 +29,7 @@ import { KLANG_ORDNER, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
 import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, KLANG_MAX_STUECK_DB, abschnitte, lautestesStueck, sprachPegel } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { wavKopf } from "./wind.mjs";
+import { ladeKlangKi } from "./klang-ki.mjs";
 
 /** Ein Fehler, den der Mensch am Rechner beheben kann (falsche Datei, falscher Ausschnitt). Die Meldung sagt, wie. */
 export class KlangFehler extends Error {}
@@ -56,6 +57,8 @@ export const QUELLE_MAX_BYTES = 1024 ** 3;
  * abweicht (Einschätzung von Claude, 01.12.2026, vorläufig). Das Brüllen wird nach der Aufnahme noch gedehnt.
  */
 export const KLANG_LAENGE = { hammer: [2, 4], knistern: [3, 5], bach: [4, 6], hahn: [2, 3], bruellen: [6, 14] };
+/** Geräusche, die ElevenLabs als Versuche erzeugt (abenteuer/klang-ki.json). */
+const KLANG_KI = new Set(Object.keys(ladeKlangKi().klaenge ?? {}));
 /** Klänge, die niemand lädt, und der Befehl, der sie erzeugt. */
 export const SELBST_ERZEUGT = { wind: "npm run abenteuer:wind" };
 /** Alle Klänge, die es gibt: die aus dem Tonstudio und die mit anderer Quelle. */
@@ -354,7 +357,7 @@ export function klangListe({ ordner = KLANG_ORDNER, stimmOrdner = [TON_ORDNER, E
   const maxSpitze = spitzenGrenze(lautesteStimme(stimmOrdner));
   return KLANG_NAMEN.map((name) => {
     const datei = join(ordner, `${name}.wav`), r = klangRegeln(name);
-    const weg = SELBST_ERZEUGT[name] ?? (KLANG_AUFGABEN.some((k) => k.name === name) ? "im Tonstudio aufnehmen oder eine Datei laden" : "Datei laden");
+    const weg = SELBST_ERZEUGT[name] ?? (KLANG_KI.has(name) ? "npm run abenteuer:klang-ki, dann im Tonstudio wählen (oder eine Datei laden)" : KLANG_AUFGABEN.some((k) => k.name === name) ? "im Tonstudio aufnehmen oder eine Datei laden" : "Datei laden");
     if (!existsSync(datei)) return { name, da: false, weg, laenge: r.laenge, hinweise: [] };
     return { name, da: true, weg, laenge: r.laenge, ...pruefeKlang(name, readFileSync(datei), { maxSpitze }) };
   });

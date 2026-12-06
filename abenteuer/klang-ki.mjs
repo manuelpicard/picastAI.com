@@ -15,6 +15,21 @@ import { KLANG_AUFGABEN, KLANG_EIGEN_ORDNER, versuchDatei } from "./aufnehmen.mj
 import { ZIEL_RATE } from "./ton.mjs";
 import { alsWav, API, DienstFehler } from "./vertonen-ki.mjs";
 
+/** Bei diesen Antworten hilft kein weiterer Versuch: Schlüssel falsch oder ohne Recht für Soundeffekte, Guthaben leer. */
+export const ABBRECHEN_BEI = new Set([401, 402, 403]);
+
+/** Kurzer Grund eines Fehlers für die Konsole: nur Status oder Art, nie Fließtext des Dienstes. */
+export const fehlerGrund = (e) => (e instanceof DienstFehler ? `Status ${e.status}` : e?.message === "leer" ? "leere Antwort" : "keine Verbindung");
+
+/** Was der Betreiber bei einem Status tun kann. */
+export function fehlerHilfe(status) {
+  if (status === 401 || status === 403) return "Der Schlüssel darf wohl keine Soundeffekte. Auf elevenlabs.io unter Developers, API Keys beim Schlüssel „Sound Effects“ erlauben (oder einen neuen Schlüssel mit diesem Recht anlegen und mit setx setzen), dann denselben Befehl noch einmal.";
+  if (status === 402) return "Das Guthaben reicht nicht.";
+  if (status === 400 || status === 422) return "ElevenLabs lehnt die Anfrage ab (Modell, Länge oder Format). Claude im Chat Bescheid geben.";
+  if (status === 429) return "Zu viele Anfragen auf einmal. Später denselben Befehl noch einmal.";
+  return "";
+}
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const KLANG_KI_DATEI = join(HIER, "klang-ki.json");
 /** So viele Versuche hat ein Geräusch höchstens (versuch-1 bis versuch-9, wie im Tonstudio). */
@@ -63,11 +78,13 @@ export function freieNummern(name, anzahl, ordner = KLANG_EIGEN_ORDNER) {
 
 /**
  * Erzeugt für jedes Geräusch in "klaenge" so viele Versuche, wie noch fehlen ("anzahl" minus vorhandene Versuche).
- * Rückgabe: { erzeugt, fehler, kosten, sekunden, fehlen }. Ein Fehler hält die anderen nicht auf.
+ * Rückgabe: { erzeugt, fehler, kosten, sekunden, fehlen, gruende, abgebrochen }. Ein Fehler hält die anderen nicht auf,
+ * außer der Schlüssel taugt nicht oder das Guthaben ist leer (ABBRECHEN_BEI): Dann hört der Lauf gleich auf.
  */
 export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_ORDNER, nurZaehlen = false, melde = () => undefined }) {
-  const ergebnis = { erzeugt: 0, fehler: 0, kosten: 0, sekunden: 0, fehlen: 0 };
+  const ergebnis = { erzeugt: 0, fehler: 0, kosten: 0, sekunden: 0, fehlen: 0, gruende: {}, abgebrochen: false };
   for (const [name, k] of Object.entries(klaenge)) {
+    if (ergebnis.abgebrochen) break;
     const da = MAX_VERSUCHE - freieNummern(name, MAX_VERSUCHE, ordner).length;
     const nummern = freieNummern(name, Math.max(0, k.anzahl - da), ordner);
     ergebnis.fehlen += nummern.length;
@@ -83,8 +100,11 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
         renameSync(`${datei}.teil`, datei);
         ergebnis.erzeugt++;
         ergebnis.kosten += kosten;
-      } catch {
+      } catch (e) {
         ergebnis.fehler++;
+        const grund = fehlerGrund(e);
+        ergebnis.gruende[grund] = (ergebnis.gruende[grund] ?? 0) + 1;
+        if (e instanceof DienstFehler && ABBRECHEN_BEI.has(e.status)) { ergebnis.abgebrochen = true; ergebnis.abbruchStatus = e.status; break; }
       }
       melde(`${name} ${n}`);
     }
@@ -113,6 +133,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     melde: (z) => process.stdout.write(`\r${z}   `),
   });
   if (nurZaehlen) console.log(`Fehlen: ${e.fehlen} Versuche, zusammen ${e.sekunden} s Geräusch.`);
-  else console.log(`\rNeue Versuche: ${e.erzeugt}${e.fehler ? ` · ${e.fehler} mit Fehler` : ""} · Kosten laut ElevenLabs: ${e.kosten} Credits. Anhören und auswählen: npm run abenteuer:aufnehmen (Geräusche und Musik)`);
+  else {
+    const gruende = Object.entries(e.gruende).map(([g, z]) => `${g} (${z}×)`).join(", ");
+    console.log(`\rNeue Versuche: ${e.erzeugt}${e.fehler ? ` · ${e.fehler} mit Fehler: ${gruende}` : ""}${e.abgebrochen ? " · abgebrochen" : ""} · Kosten laut ElevenLabs: ${e.kosten} Credits. Anhören und auswählen: npm run abenteuer:aufnehmen (Geräusche und Musik)`);
+    const status = e.abbruchStatus ?? Number(Object.keys(e.gruende).find((g) => g.startsWith("Status "))?.slice(7));
+    const hilfe = fehlerHilfe(status);
+    if (hilfe) console.log(hilfe);
+  }
   process.exit(e.fehler ? 1 : 0);
 }

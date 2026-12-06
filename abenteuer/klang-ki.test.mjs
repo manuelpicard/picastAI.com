@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { erzeugeKlaenge, freieNummern, ladeKlangKi, pruefeKlangKi, soundeffekt } from "./klang-ki.mjs";
+import { erzeugeKlaenge, fehlerHilfe, freieNummern, ladeKlangKi, pruefeKlangKi, soundeffekt } from "./klang-ki.mjs";
 import { klangAufbereiten, KLANG_PEGEL, klangStand, versuchDatei } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { DienstFehler } from "./vertonen-ki.mjs";
@@ -68,4 +68,24 @@ test("soundeffekt fragt rohen Ton in der Rate des Geräts an; Fehler nur mit Sta
   assert.deepEqual([r.pcm.length, r.kosten], [4, 120]);
   const kaputt = async () => ({ ok: false, status: 401 });
   await assert.rejects(soundeffekt({ schluessel: "x", modell: "m", einfluss: 0.3, holen: kaputt })({ text: "a", sekunden: 1 }), (e) => e instanceof DienstFehler && e.status === 401);
+});
+
+test("erzeugeKlaenge: Fehler mit Grund; bei falschem Schlüssel hört der Lauf gleich auf", async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-ki-"));
+  let aufrufe = 0;
+  const gesperrt = async () => { aufrufe++; throw new DienstFehler(401); };
+  const klaenge = { pferd: { sekunden: 1, anzahl: 3, text: "horse" }, topf: { sekunden: 1, anzahl: 3, text: "pot" } };
+  const e = await erzeugeKlaenge({ klaenge, erzeuge: gesperrt, ordner });
+  assert.deepEqual([e.erzeugt, e.fehler, e.abgebrochen, aufrufe, e.gruende], [0, 1, true, 1, { "Status 401": 1 }]);
+  let n = 0;
+  const wackelig = async (k) => { if (n++ < 2) throw n === 1 ? new DienstFehler(500) : new TypeError("fetch failed"); return falsch([])(k); };
+  const w = await erzeugeKlaenge({ klaenge: { pferd: klaenge.pferd }, erzeuge: wackelig, ordner: mkdtempSync(join(tmpdir(), "kunibert-klang-ki-")) });
+  assert.deepEqual([w.erzeugt, w.fehler, w.abgebrochen, w.gruende], [1, 2, false, { "Status 500": 1, "keine Verbindung": 1 }]);
+  assert.match(fehlerHilfe(401), /Sound Effects/);
+  assert.equal(fehlerHilfe(500), "");
+});
+
+test("klang-ki.json: alle Geräusche des Tonstudios, auch die vier früheren von Freesound", () => {
+  const ki = ladeKlangKi();
+  for (const name of ["bruellen", "topf", "zischen", "steinchen", "fluegel", "kutsche", "pferd", "hammer", "knistern", "bach", "hahn"]) assert.ok(ki.klaenge[name], name);
 });

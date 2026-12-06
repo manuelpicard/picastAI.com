@@ -37,6 +37,26 @@
       "sekunden": 4,
       "anzahl": 3,
       "text": "A calm horse close up: one soft snort, then a hoof scraping twice on cobblestones. No music, no voices."
+    },
+    "hammer": {
+      "sekunden": 3.5,
+      "anzahl": 3,
+      "text": "A blacksmith's hammer strikes an iron anvil three times at a steady, unhurried pace: three bright metallic clangs, each one ringing out briefly, then quiet. Village forge, no music, no voices."
+    },
+    "knistern": {
+      "sekunden": 4,
+      "anzahl": 3,
+      "text": "Glowing embers and a small wood fire crackle softly, then one clear wooden snap, then gentle crackling again. Warm and calm, nothing loud. No music, no voices."
+    },
+    "bach": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "A small, clear mountain stream rippling over stones: bright, steady, gentle flowing water. No birds, no wind, no music, no voices."
+    },
+    "hahn": {
+      "sekunden": 3,
+      "anzahl": 3,
+      "text": "Early morning in a quiet village: a rooster crows once, far away in the distance, soft and natural with a little room echo. Not close, not loud. No music, no voices."
     }
   }
 }

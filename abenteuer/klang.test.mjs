@@ -370,8 +370,8 @@ test("Liste: zeigt für jeden Klang, ob er da ist und wie er entsteht", () => {
   const von = (name) => liste.find((k) => k.name === name);
   assert.deepEqual([von("bach").da, von("bach").hinweise, Math.round(von("bach").sekunden * 10)], [true, [], 50]);
   assert.ok(von("hahn").da && von("hahn").hinweise.length >= 2);
-  assert.deepEqual([von("bruellen").da, von("bruellen").weg, von("bruellen").laenge], [false, "im Tonstudio aufnehmen oder eine Datei laden", [6, 14]]);
-  assert.deepEqual([von("hammer").weg, von("hammer").laenge, von("wind").weg, von("wind").laenge], ["Datei laden", [2, 4], "npm run abenteuer:wind", null]);
+  assert.deepEqual([von("bruellen").da, von("bruellen").weg, von("bruellen").laenge], [false, "npm run abenteuer:klang-ki, dann im Tonstudio wählen (oder eine Datei laden)", [6, 14]]);
+  assert.deepEqual([von("hammer").weg, von("hammer").laenge, von("wind").weg, von("wind").laenge], ["npm run abenteuer:klang-ki, dann im Tonstudio wählen (oder eine Datei laden)", [2, 4], "npm run abenteuer:wind", null]);
 });
 
 // ---------- Der Befehl ----------

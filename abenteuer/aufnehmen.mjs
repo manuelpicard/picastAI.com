@@ -378,6 +378,16 @@ export const KLANG_AUFGABEN = [
     wie: "Kokosnusshälften auf Holz oder Pflaster für die Hufe, dazu eine Holzkiste über den Boden ruckeln für die Räder. Gleichmäßiger Trab." },
   { name: "pferd", art: "geraeusch", titel: "Pferd schnaubt und scharrt", wichtig: "gering", versuche: 3, laenge: [3, 5],
     wie: "Im Reitstall mit dem Handy, mit Erlaubnis des Stalls. Schnauben, dann Scharren mit dem Huf." },
+  // Seit 06.12.2026 (Vorschlag von Claude, vorläufig): diese vier kommen von ElevenLabs (npm run abenteuer:klang-ki) statt
+  // von Freesound. Selbst aufnehmen oder eine geladene Datei schneiden (klang.mjs) geht weiter.
+  { name: "hammer", art: "geraeusch", titel: "Hammer auf dem Amboss", wichtig: "mittel", versuche: 3, laenge: [2, 4],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Drei helle Schläge auf einen Amboss, gleichmäßig, jeder klingt aus. Selbst: Hammer auf ein Stück Eisen, nicht zu nah am Mikrofon." },
+  { name: "knistern", art: "geraeusch", titel: "Glut knistert und knackt", wichtig: "mittel", versuche: 3, laenge: [3, 5],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein kleines Holzfeuer knistert leise, dazu ein deutliches Knacken. Selbst: Kaminfeuer oder Zellophan langsam knüllen." },
+  { name: "bach", art: "geraeusch", titel: "Bach über Steine", wichtig: "mittel", versuche: 3, laenge: [4, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein kleiner, klarer Bach rauscht über Steine, hell und gleichmäßig, ohne Vögel." },
+  { name: "hahn", art: "geraeusch", titel: "Hahn kräht in der Ferne", wichtig: "gering", versuche: 3, laenge: [2, 3],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein Hahn kräht einmal, weit weg im Dorf, früh am Morgen. Leise und fern, nie plötzlich laut." },
   { name: "morgenlied", art: "musik", titel: "Morgenlied (jeder Tag, ganz am Anfang)", wichtig: "sehr", versuche: 3, laenge: [7, 9],
     wie: "Dein Motiv aus sechs Tönen, Laute oder Gitarre, dazu Blockflöte. Wach und warm, rund 84 Schläge pro Minute, ein kleiner Schritt nach oben, endet offen. Kein Schlagzeug. Keine bekannte Melodie, keine Spieluhr." },
   { name: "abendlied", art: "musik", titel: "Abendlied (jeder Tag, letzter Absatz)", wichtig: "sehr", versuche: 3, laenge: [18, 22],
@@ -387,15 +397,9 @@ export const KLANG_AUFGABEN = [
   { name: "berg_kalt", art: "musik", titel: "Der Berg ist kalt (Tag 6 und 7, nach dem Sieg)", wichtig: "mittel", versuche: 3, laenge: [23, 27],
     wie: "Dasselbe Motiv, weit und erleichtert, rund 76, Flöte über gezupften Saiten. Hell, ohne Fanfare, kein großes Ende." },
 ];
-/** Eine geladene Datei wird mit klang.mjs geschnitten und fürs Gerät aufbereitet (abenteuer/README.md, „Geladene Klänge schneiden“). */
-const schneiden = (name) => `Laden, dann schneiden: node abenteuer/klang.mjs ${name} DATEI --von SEKUNDE --bis SEKUNDE`;
 /** Klänge, die du nicht aufnimmst, und woher sie kommen. */
 export const KLANG_ANDERE = [
   { name: "wind", quelle: "Claude erzeugt: node abenteuer/wind.mjs (kein Aufnehmen nötig)" },
-  { name: "hammer", quelle: `CC0 von Freesound, Kandidaten in claude/nachtrag-2026-12-01-musik-geraeusche-vorbereitung.md. ${schneiden("hammer")}` },
-  { name: "knistern", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("knistern")}` },
-  { name: "bach", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("bach")}` },
-  { name: "hahn", quelle: `CC0 von Freesound, Kandidaten wie oben. ${schneiden("hahn")}` },
 ];
 
 export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, `versuch-${n}.wav`);
