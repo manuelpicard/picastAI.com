@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { abschnitte, alsWav, dialog, DienstFehler, kiKennung, ladeKiStimmen, mitSpeicher, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
+import { abschnitte, alsWav, amRand, dialog, DienstFehler, kiKennung, ladeKiStimmen, mitSpeicher, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
 import { alleFolgen, ERZAEHLER, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, tonName, ZIEL_RATE } from "./ton.mjs";
 import { aufnahmeListe } from "./aufnehmen.mjs";
@@ -11,14 +11,14 @@ import { passtZumGeraet } from "./karte.mjs";
 
 const RATE = ZIEL_RATE;
 
-/** Ein Ton je Satz (verschiedene Höhen), dazwischen 0,4 s Stille, und die passenden Zeitmarken. */
-function falscherDialog({ dauer = 0.8, pause = 0.4 } = {}) {
+/** Ein Ton je Satz (verschiedene Höhen), vorn 0,1 s und zwischen den Sätzen 0,4 s Stille, und die passenden Zeitmarken. */
+function falscherDialog({ dauer = 0.8, pause = 0.4, vorn = 0.1 } = {}) {
   const aufrufe = [];
   const sprich = async (inputs) => {
     aufrufe.push(inputs);
-    const teile = [];
+    const teile = [Buffer.alloc(Math.round(vorn * RATE) * 2)];
     const segmente = [];
-    let t = 0;
+    let t = vorn;
     inputs.forEach((_, i) => {
       const n = Math.round(dauer * RATE);
       const ton = Buffer.alloc(n * 2);
@@ -118,7 +118,7 @@ test("vertoneKi schreibt je Satz eine Datei für das Gerät, mit dem Namen, den 
   const { sprich, aufrufe } = falscherDialog();
   const meldungen = [];
   const e = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich, ordner, melde: (m) => meldungen.push(m) });
-  assert.deepEqual(e, { gesamt: 3, vorhanden: 0, erzeugt: 3, fehler: 0, zeichen: liste.reduce((z, s) => z + s.text.length, 0) });
+  assert.deepEqual(e, { gesamt: 3, vorhanden: 0, erzeugt: 3, fehler: 0, zeichen: liste.reduce((z, s) => z + s.text.length, 0), nochmal: 0, rand: 0 });
   assert.equal(aufrufe.length, 1);
   // Die Wirtin hat keine eigene Stimme in diesem Test: Sie spricht wie der Erzähler.
   assert.deepEqual(aufrufe[0].map((i) => i.voice_id), ["idErz", "idKun", "idErz"]);
@@ -233,4 +233,53 @@ test("mitSpeicher hebt Antworten auf; --neu schneidet aus dem Speicher ohne neue
   const neu = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
   assert.deepEqual([neu.erzeugt, neu.zeichen, aufrufe.length], [2, 0, 1]);
   assert.equal(passtZumGeraet(readFileSync(datei)), true);
+});
+
+test("amRand erkennt eine Antwort, die mitten in der Sprache anfängt oder aufhört (Tag 1, 06.12.2026)", () => {
+  assert.deepEqual(amRand(toene([{ von: 0.2, bis: 1.0, hz: 200 }], 1.4)), { vorn: false, hinten: false });
+  assert.deepEqual(amRand(toene([{ von: 0.2, bis: 1.4, hz: 200 }], 1.4)), { vorn: false, hinten: true });
+  assert.deepEqual(amRand(toene([{ von: 0, bis: 1.0, hz: 200 }], 1.4)), { vorn: true, hinten: false });
+  assert.deepEqual(amRand(Buffer.alloc(0)), { vorn: false, hinten: false });
+});
+
+test("schneide gibt dem ersten und letzten Satz Luft, wenn die Antwort keine hat, und blendet dort länger", () => {
+  const pcm = toene([{ von: 0, bis: 1.0, hz: 200 }, { von: 1.4, bis: 2.4, hz: 300 }], 2.4);
+  const segmente = [
+    { dialogue_input_index: 0, start_time_seconds: 0, end_time_seconds: 1.0 },
+    { dialogue_input_index: 1, start_time_seconds: 1.4, end_time_seconds: 2.4 },
+  ];
+  const [a, b] = schneide(pcm, segmente, 2);
+  const stille = (t, von, bis) => { for (let j = Math.round(von * RATE); j < Math.round(bis * RATE); j++) if (t.readInt16LE(2 * j) !== 0) return false; return true; };
+  assert.equal(stille(a, 0, 0.1), true, "vor dem ersten Satz Stille");
+  const nb = b.length / 2 / RATE;
+  assert.equal(stille(b, nb - 0.2, nb), true, "nach dem letzten Satz Stille");
+  // Kein harter Sprung, wo die Antwort mitten im Ton aufhört: die letzten Werte vor der Stille sind leise.
+  const ende = Math.round((nb - 0.3) * RATE);
+  let lautste = 0; for (let j = ende - Math.round(0.003 * RATE); j < ende; j++) lautste = Math.max(lautste, Math.abs(b.readInt16LE(2 * j)));
+  assert.ok(lautste < 2000, `am Ende ausgeblendet (${lautste})`);
+  assert.equal(leiseAmRand(a) && leiseAmRand(b), true);
+});
+
+test("vertoneKi spricht einen am Rand abgeschnittenen Abschnitt einmal neu, auch aus dem Speicher, und nimmt den besseren", async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-ki-"));
+  const roh = mkdtempSync(join(tmpdir(), "kunibert-ki-roh-"));
+  const liste = [{ tag: 1, knoten: "a", stimme: "erzaehler", text: "Eins." }, { tag: 1, knoten: "a", stimme: "kunibert", text: "„Zwei.“" }];
+  const { sprich } = falscherDialog();
+  let aufrufe = 0;
+  // Die erste Antwort hört mitten im letzten Ton auf (wie Abschnitt 2 von Tag 1), jede weitere ist sauber.
+  const dienst = async (inputs) => {
+    const r = await sprich(inputs);
+    const pcm = aufrufe++ === 0 ? r.pcm.subarray(0, r.pcm.length - Math.round(0.6 * RATE) * 2) : r.pcm;
+    return { pcm, segmente: r.segmente, roh: { audio_base64: pcm.toString("base64"), voice_segments: r.segmente } };
+  };
+  const gespeichert = mitSpeicher(dienst, { ordner: roh, modell: "eleven_v4", sprache: "de" });
+  const erst = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, nochmal: false });
+  assert.deepEqual([erst.erzeugt, erst.nochmal, erst.rand, aufrufe], [2, 0, 1, 1]);
+  // --neu: Der abgeschnittene Abschnitt kommt aus dem Speicher und wird noch einmal gesprochen (kostet seine Zeichen).
+  const neu = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
+  assert.deepEqual([neu.erzeugt, neu.nochmal, neu.rand, neu.zeichen, aufrufe], [2, 1, 0, 12, 2]);
+  assert.equal(leiseAmRand(readFileSync(join(ordner, tonName("„Zwei.“", kennungen.kunibert))).subarray(44)), true);
+  // Die saubere Antwort liegt jetzt im Speicher: Noch einmal --neu kostet nichts.
+  const wieder = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
+  assert.deepEqual([wieder.nochmal, wieder.zeichen, aufrufe], [0, 0, 2]);
 });

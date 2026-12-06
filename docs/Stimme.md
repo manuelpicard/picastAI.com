@@ -109,3 +109,25 @@ Dieser Nachtrag ersetzt die Punkte 2 und 3 der Entscheidung oben und den Nachtra
 - **Geändert:** `vertonen-ki.mjs` schneidet jetzt an der leisesten Stelle nahe den Marken (Buchstaben-Zeiten, bis 0,5 s daneben, in der Mitte der Pause) und hebt jede Antwort auf (`abenteuer/ton-ki-roh/`, nie im Repo). `--neu` schneidet neu und überschreibt; Aufgehobenes kostet dabei nichts. Tag 1 vom 06.12. war noch nicht aufgehoben: Neu schneiden heißt dort einmal neu sprechen (rund 14.700 Credits).
 - **Geräusche mit ElevenLabs (Wort des Betreibers, 20:57: „mit eleven labs kann man ja auch soundeffekte machen. mach das doch darüber“):** `npm run abenteuer:klang-ki` erzeugt Versuche für die sieben Geräusche des Tonstudios (Brüllen, Topf, Zischen, Steinchen, Flügel, Kutsche, Pferd); Auswahl im Tonstudio. Die Musik bleibt beim Betreiber (Entscheidung vom 30.11.2026). Die vier Geräusche von Freesound (Hammer, Knistern, Bach, Hahn) bleiben vorerst (Einschätzung, vorläufig).
 - **Nicht geprüft:** ob die neuen Schnitte an echten Antworten sauber sind (getestet mit nachgebauten Antworten, deren Marken 0,4 s danebenliegen); was Soundeffekte kosten und ob das Modell `eleven_text_to_sound_v3` mit `pcm_24000` antwortet; Nutzungsrechte an Soundeffekten im Tarif „Creator“. Keine Rechtsberatung.
+
+## Nachtrag 06.12.2026, 22:00: Tag 1 nach dem Neu-Schneiden geprüft
+
+- **Lauf des Betreibers (21:23 bis 21:27):** `npm run abenteuer:vertonen-ki -- --tag 1 --neu`. 159 Sätze in 18 Abschnitten, alle 18 Antworten in `abenteuer/ton-ki-roh/` aufgehoben.
+- **Gemessen von Claude an den Dateien auf dem PC des Betreibers (über die Geräte-Verbindung):**
+  - Fehlende Sätze: keine. Alle 159 Dateien da, alle vom neuen Lauf.
+  - Lautstärke: Jeder Satz hat −18 dB Sprachpegel. Lautheit je Stimme (Sätze ab 1,5 s, Median): Erzähler −23,0, Kunibert −22,6, Kutscher −22,1, Alte Frau −22,8, Wirtin −22,4 LUFS. Die Figuren sind also gleich laut wie der Erzähler. Einziger Ausreißer: „flüsterte Kunibert.“ (−28,6 LUFS); der Erzähler flüstert dort, das passt zum Text und bleibt (Einschätzung).
+  - Übergänge: 316 von 318 Satzrändern beginnen und enden in der Stille (vorher: an gut der Hälfte Sprache am Rand). Der neue Schnitt an der Pause wirkt.
+  - Zwei Fehler, beide in der Antwort von ElevenLabs selbst, nicht im Schnitt: Abschnitt 2 hört mitten im letzten Wort auf (Nachfrage an der Brücke: „…wartet er ab.“). Abschnitt 18 beginnt ohne Luft („Jetzt entscheidet, wer das Schwert trägt.“).
+- **Geändert (`abenteuer/vertonen-ki.mjs`):** Das Werkzeug erkennt eine Antwort, die mitten in der Sprache anfängt oder aufhört (erste oder letzte 30 ms weniger als 40 dB unter dem Lautesten; an Tag 1 lagen saubere Ränder 59 bis 85 dB darunter, der abgeschnittene 31 dB). Dann spricht es den Abschnitt einmal neu, auch aus dem Speicher, und hebt die bessere Antwort auf. Am Anfang und Ende einer Antwort bekommt der Satz fehlende Luft als Stille; bleibt ein Rand abgeschnitten, blendet es dort 30 ms aus. An den 18 echten Antworten erkennt es genau die Abschnitte 2 und 18, keinen anderen.
+- **Kosten der Korrektur (Schätzung):** einmal `--tag 1 --neu` spricht nur die Abschnitte 2 und 18 neu, rund 1.530 Credits; der Rest kommt aus dem Speicher.
+- **Hörprobe:** Sätze 1 bis 24 (Anfang bis zur ersten Wahl, mit Nachfrage), 2:48, so aneinandergehängt wie auf dem Gerät, ohne Musik und Geräusche. Im Chat vom 06.12.2026 verschickt.
+
+### Nicht geprüft
+
+- Wie die Übergänge klingen: Claude kann nicht hören, gemessen ist nur die Lautstärke am Rand. Knapp, aber vermutlich unhörbar: nach „Aha“ und zwischen den beiden Gedanken „Zwölf laut, dreißig leise“ und „Zwei krumme Kiefern“ (Einschätzung).
+- Ob eine neue Antwort für Abschnitt 2 sauber endet (ElevenLabs kann wieder abschneiden; dann zeigt die letzte Zeile „noch abgeschnitten“).
+
+### Nächste Schritte
+
+- **Betreiber, PowerShell im Repo-Ordner:** `git pull`, dann `npm run abenteuer:vertonen-ki -- --tag 1 --neu` (rund 1.530 Credits), dann `npm run abenteuer:vertonen-ki` für Tag 2 und die festen Sätze (rund 43.700 Credits).
+- **Claude, im Chat:** Tag 2 genauso prüfen, dann die Speicherkarte bauen (`npm run abenteuer:karte`).

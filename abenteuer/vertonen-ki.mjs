@@ -5,6 +5,9 @@
 //   --mit-entwuerfen   auch Folgen, die noch nicht freigegeben sind (zum Probehören für Erwachsene)
 //   --neu              auch Vorhandenes neu schneiden und überschreiben. Aufgehobene Antworten (abenteuer/ton-ki-roh/)
 //                      kosten dabei nichts; was vor dem 07.12.2026 vertont wurde, wird noch einmal gesprochen.
+// Beginnt oder endet die Antwort eines Abschnitts mitten in der Sprache (gemessen an Tag 1, 06.12.2026: ElevenLabs
+// hört manchmal mitten im letzten Wort auf), wird der Abschnitt einmal neu gesprochen, auch wenn die Antwort aus dem
+// Speicher kommt. Das kostet nur die Zeichen dieses Abschnitts. Die letzte Zeile nennt, wie oft das nötig war.
 // Braucht den Schlüssel von ElevenLabs in der Umgebungsvariablen ELEVENLABS_API_KEY. Der Schlüssel steht nie im Repo,
 // nie in einer Datei dieses Werkzeugs und nie in der Konsole.
 // Welche Figur welche Stimme hat, steht in abenteuer/stimmen-ki.json (Namen der Stimmen im Konto, keine Geheimnisse).
@@ -33,6 +36,14 @@ export const LUFT_VORN = 0.12;
 export const LUFT_HINTEN = 0.3;
 /** Ein- und Ausblenden an den Schnitten, in Sekunden (gegen Knacken). */
 export const BLENDE = 0.01;
+/** Länger ausblenden, wo die Antwort mitten in der Sprache anfängt oder aufhört (sonst knackt es hart). */
+export const BLENDE_RAND = 0.03;
+/**
+ * Sprache am Rand einer Antwort: Die ersten oder letzten 30 ms sind weniger als RAND_DB unter dem Lautesten. Gemessen an
+ * Tag 1 (06.12.2026, 18 Antworten): sauber enden sie 59 bis 85 dB darunter, die abgeschnittene lag 31 dB darunter.
+ */
+export const RAND_DB = 40;
+export const RAND_SEK = 0.03;
 
 export const ladeKiStimmen = (datei = KI_DATEI) => JSON.parse(readFileSync(datei, "utf8"));
 
@@ -108,15 +119,24 @@ export function ausAntwort(daten) {
  */
 export const ROH_ORDNER = join(HIER, "ton-ki-roh");
 export function mitSpeicher(sprich, { ordner = ROH_ORDNER, modell, sprache }) {
-  return async (inputs) => {
-    const datei = join(ordner, `${createHash("sha256").update(JSON.stringify({ modell, sprache, inputs })).digest("hex").slice(0, 24)}.json`);
-    if (existsSync(datei)) return { ...ausAntwort(JSON.parse(readFileSync(datei, "utf8"))), ausSpeicher: true };
-    const r = await sprich(inputs);
+  const name = (inputs) => join(ordner, `${createHash("sha256").update(JSON.stringify({ modell, sprache, inputs })).digest("hex").slice(0, 24)}.json`);
+  const merke = (inputs, roh) => {
+    const datei = name(inputs);
     mkdirSync(ordner, { recursive: true });
-    writeFileSync(`${datei}.teil`, JSON.stringify(r.roh));
+    writeFileSync(`${datei}.teil`, JSON.stringify(roh));
     renameSync(`${datei}.teil`, datei);
+  };
+  // neu: am Speicher vorbei neu sprechen (für eine Antwort, die am Rand abgeschnitten ist).
+  const gespeichert = async (inputs, { neu = false } = {}) => {
+    const datei = name(inputs);
+    if (!neu && existsSync(datei)) return { ...ausAntwort(JSON.parse(readFileSync(datei, "utf8"))), ausSpeicher: true };
+    const r = await sprich(inputs);
+    merke(inputs, r.roh);
     return r;
   };
+  // Ist die neue Antwort nicht besser, kommt die alte wieder in den Speicher.
+  gespeichert.merke = merke;
+  return gespeichert;
 }
 
 /** WAV-Kopf (44 Byte, PCM, mono, 16 Bit) um rohe Abtastwerte. */
@@ -151,6 +171,18 @@ function energie(pcm, rate) {
   return aus;
 }
 const db = (p) => 10 * Math.log10(Math.max(p, 1e-12));
+
+/** Beginnt oder endet die Antwort mitten in der Sprache? { vorn, hinten } (siehe RAND_DB). */
+export function amRand(pcm, rate = ZIEL_RATE) {
+  const n = Math.floor(pcm.length / 2);
+  const r = Math.min(n, Math.max(1, Math.round(RAND_SEK * rate)));
+  if (!n) return { vorn: false, hinten: false };
+  const e = energie(pcm, rate);
+  const laut = e.length ? Math.max(...e.map(db)) : -120;
+  const stueck = (a, b) => { let s = 0; for (let j = a; j < b; j++) { const x = pcm.readInt16LE(2 * j) / 32768; s += x * x; } return db(s / Math.max(1, b - a)); };
+  return { vorn: stueck(0, r) > laut - RAND_DB, hinten: stueck(n - r, n) > laut - RAND_DB };
+}
+const randZahl = (r) => Number(r.vorn) + Number(r.hinten);
 
 /**
  * Wo jeder Satz laut ElevenLabs anfängt und aufhört, in Sekunden: [{ von, bis }]. Am genauesten sind die Zeitmarken der
@@ -194,6 +226,7 @@ export const SUCHE = 0.5;
  */
 export function schneide(pcm, segmente, anzahl, rate = ZIEL_RATE, { alignment } = {}) {
   const zeiten = zeitenDerSaetze(segmente, anzahl, alignment);
+  const rand = amRand(pcm, rate);
   const e = energie(pcm, rate);
   const glatt = e.map((_, k) => { let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < e.length) { s += e[j]; m++; } return s / m; });
   const frames = e.length;
@@ -229,25 +262,29 @@ export function schneide(pcm, segmente, anzahl, rate = ZIEL_RATE, { alignment } 
     let x = a, y = b - 1;
     while (x < y && db(glatt[x]) < laut - 35) x++;
     while (y > x && db(glatt[y]) < laut - 35) y--;
-    const s0 = Math.max(a * f, Math.round((x * FENSTER - LUFT_VORN) * rate));
-    const s1 = Math.min(i === anzahl - 1 ? n : b * f, Math.round(((y + 1) * FENSTER + LUFT_HINTEN) * rate), n);
+    const wunsch0 = Math.round((x * FENSTER - LUFT_VORN) * rate);
+    const wunsch1 = Math.round(((y + 1) * FENSTER + LUFT_HINTEN) * rate);
+    const s0 = Math.max(a * f, wunsch0);
+    const s1 = Math.min(i === anzahl - 1 ? n : b * f, wunsch1, n);
+    // Am Anfang und am Ende der Antwort fehlt die Luft, wenn die Sprache gleich beginnt oder bis zum Schluss geht:
+    // Dort kommt Stille dazu, damit der Satz nicht ohne Atem an den nächsten Abschnitt stößt. Zwischen zwei Sätzen
+    // bleibt die Pause, wie ElevenLabs sie gesprochen hat.
+    const vorStille = i === 0 ? Math.max(0, -wunsch0) : 0;
+    const nachStille = i === anzahl - 1 ? Math.max(0, wunsch1 - n) : 0;
     const teil = Buffer.from(pcm.subarray(s0 * 2, Math.max(s0 + 1, s1) * 2));
-    blende(teil, rate);
-    stuecke.push(teil);
+    blende(teil, rate, { vorn: i === 0 && rand.vorn ? BLENDE_RAND : BLENDE, hinten: i === anzahl - 1 && rand.hinten ? BLENDE_RAND : BLENDE });
+    stuecke.push(vorStille || nachStille ? Buffer.concat([Buffer.alloc(vorStille * 2), teil, Buffer.alloc(nachStille * 2)]) : teil);
   }
   return stuecke;
 }
 
-/** Blendet die ersten und letzten BLENDE Sekunden weich ein und aus (gegen Knacken am Schnitt). */
-function blende(teil, rate) {
+/** Blendet am Anfang und am Ende weich ein und aus (gegen Knacken am Schnitt); Längen in Sekunden. */
+function blende(teil, rate, { vorn = BLENDE, hinten = BLENDE } = {}) {
   const n = Math.floor(teil.length / 2);
-  const b = Math.min(Math.round(BLENDE * rate), Math.floor(n / 2));
-  for (let j = 0; j < b; j++) {
-    const f = j / b;
-    teil.writeInt16LE(Math.round(teil.readInt16LE(2 * j) * f), 2 * j);
-    const k = n - 1 - j;
-    teil.writeInt16LE(Math.round(teil.readInt16LE(2 * k) * f), 2 * k);
-  }
+  const bv = Math.min(Math.round(vorn * rate), Math.floor(n / 2));
+  const bh = Math.min(Math.round(hinten * rate), Math.floor(n / 2));
+  for (let j = 0; j < bv; j++) teil.writeInt16LE(Math.round(teil.readInt16LE(2 * j) * (j / bv)), 2 * j);
+  for (let j = 0; j < bh; j++) { const k = n - 1 - j; teil.writeInt16LE(Math.round(teil.readInt16LE(2 * k) * (j / bh)), 2 * k); }
 }
 
 /**
@@ -277,11 +314,14 @@ export function abschnitte(eintraege, { maxZeichen = MAX_ZEICHEN, maxStimmen = M
  * - sprich(inputs) → { pcm, segmente } (dialog oben)
  * - ersetzen: auch vorhandene Dateien neu schneiden und überschreiben (mit mitSpeicher ohne neue Kosten, wenn die Antwort
  *   aufgehoben ist)
- * Rückgabe: { gesamt, vorhanden, erzeugt, fehler, zeichen }. "zeichen" sind die Zeichen, die an ElevenLabs gehen
+ * - nochmal: Beginnt oder endet eine Antwort mitten in der Sprache (amRand), wird der Abschnitt einmal neu gesprochen
+ *   (sprich(inputs, { neu: true })); genommen wird die Antwort mit weniger abgeschnittenen Rändern.
+ * Rückgabe: { gesamt, vorhanden, erzeugt, fehler, zeichen, nochmal, rand }. "nochmal": so viele Abschnitte wurden neu
+ * gesprochen; "rand": so viele sind danach noch am Rand abgeschnitten. "zeichen" sind die Zeichen, die an ElevenLabs gehen
  * (oder gingen); Antworten aus dem Speicher zählen nicht. Ein Fehler in einem Abschnitt hält die anderen nicht auf;
  * ohne "ersetzen" bleiben vorhandene Dateien unberührt.
  */
-export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner = TON_ORDNER, nurZaehlen = false, ersetzen = false, melde = () => undefined }) {
+export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner = TON_ORDNER, nurZaehlen = false, ersetzen = false, nochmal = true, melde = () => undefined }) {
   mkdirSync(ordner, { recursive: true });
   const figur = (stimme) => (kennungen[stimme] ? stimme : ERZAEHLER);
   const datei = (s) => join(ordner, tonName(s.text, kennungen[figur(s.stimme)]));
@@ -296,7 +336,7 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
     drin.add(d);
     reihe.push({ ...s, stimme: figur(s.stimme), datei: d });
   }
-  const ergebnis = { gesamt: gebraucht.size, vorhanden: 0, erzeugt: 0, fehler: 0, zeichen: 0 };
+  const ergebnis = { gesamt: gebraucht.size, vorhanden: 0, erzeugt: 0, fehler: 0, zeichen: 0, nochmal: 0, rand: 0 };
   const teile = abschnitte(reihe);
   let i = 0;
   for (const abschnitt of teile) {
@@ -308,8 +348,19 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
     const zeichen = abschnitt.reduce((z, s) => z + s.text.length, 0);
     if (nurZaehlen) { ergebnis.zeichen += zeichen; continue; }
     try {
-      const { pcm, segmente, alignment, ausSpeicher } = await sprich(abschnitt.map((s) => ({ text: s.text, voice_id: ids[s.stimme] })));
-      if (!ausSpeicher) ergebnis.zeichen += zeichen;
+      const inputs = abschnitt.map((s) => ({ text: s.text, voice_id: ids[s.stimme] }));
+      let antwort = await sprich(inputs);
+      if (!antwort.ausSpeicher) ergebnis.zeichen += zeichen;
+      let rand = randZahl(amRand(antwort.pcm));
+      if (rand && nochmal) {
+        ergebnis.nochmal++;
+        const zweite = await sprich(inputs, { neu: true });
+        ergebnis.zeichen += zeichen;
+        const rand2 = randZahl(amRand(zweite.pcm));
+        if (rand2 <= rand) { antwort = zweite; rand = rand2; } else if (antwort.roh) sprich.merke?.(inputs, antwort.roh);
+      }
+      if (rand) ergebnis.rand++;
+      const { pcm, segmente, alignment } = antwort;
       const roh = schneide(pcm, segmente, abschnitt.length, ZIEL_RATE, { alignment });
       abschnitt.forEach((s, j) => {
         if (!ersetzen && existsSync(s.datei)) return;
@@ -373,6 +424,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!nurZaehlen) writeFileSync(join(TON_ORDNER, "stimmen.json"), `${JSON.stringify(kennungen, null, 2)}\n`);
   const fehlt = e.gesamt - e.vorhanden - e.erzeugt;
   console.log(`\rSätze: ${e.gesamt} · schon da: ${e.vorhanden} · neu erzeugt: ${e.erzeugt} · fehlen: ${fehlt}${e.fehler ? ` (${e.fehler} mit Fehler)` : ""} · ${nurZaehlen ? "würde senden" : "gesendet"}: ${e.zeichen} Zeichen (rund so viele Credits) · ${Math.round((Date.now() - start) / 1000)} s`);
+  if (e.nochmal || e.rand) console.log(`Am Rand abgeschnitten: ${e.nochmal} Abschnitt(e) neu gesprochen${e.rand ? ` · noch abgeschnitten: ${e.rand} (später noch einmal mit --neu)` : ""}`);
   if (!nurZaehlen) console.log(`Anhören: node abenteuer/spielen.mjs --ton${tag ? ` --tag ${tag}` : ""}. Auf die Karte: npm run abenteuer:karte`);
   process.exit(e.fehler ? 1 : 0);
 }
