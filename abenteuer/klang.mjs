@@ -57,8 +57,8 @@ export const QUELLE_MAX_BYTES = 1024 ** 3;
  * abweicht (Einschätzung von Claude, 01.12.2026, vorläufig). Das Brüllen wird nach der Aufnahme noch gedehnt.
  */
 export const KLANG_LAENGE = { hammer: [2, 4], knistern: [3, 5], bach: [4, 6], hahn: [2, 3], bruellen: [6, 14] };
-/** Geräusche, die ElevenLabs als Versuche erzeugt (abenteuer/klang-ki.json). */
-const KLANG_KI = new Set(Object.keys(ladeKlangKi().klaenge ?? {}));
+/** Geräusche und Musik, die ElevenLabs als Versuche erzeugt (abenteuer/klang-ki.json). */
+const KLANG_KI = (() => { const ki = ladeKlangKi(); return new Set([...Object.keys(ki.klaenge ?? {}), ...Object.keys(ki.musik?.stuecke ?? {})]); })();
 /** Klänge, die niemand lädt, und der Befehl, der sie erzeugt. */
 export const SELBST_ERZEUGT = { wind: "npm run abenteuer:wind" };
 /** Alle Klänge, die es gibt: die aus dem Tonstudio und die mit anderer Quelle. */

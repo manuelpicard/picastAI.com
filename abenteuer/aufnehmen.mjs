@@ -334,6 +334,8 @@ export function wegeJeTag(staffel, folgen, { tag } = {}) {
 /** Pegel der lautesten 10 % in dB unter Vollaussteuerung; die Sprache steht bei −18 (ZIEL_SPRACHE_DB). Musik 6 bis 8 LU leiser, Abendlied 10 LU (Musik-Plan). */
 export const KLANG_PEGEL = { geraeusch: -20, musik: -25, abendlied: -28 };
 export const KLANG_MAX_SPITZE = 0.7; // rund −3 dBTP (Musik-Plan)
+/** Blenden in Sekunden [ein, aus] für Musik im Tonstudio, wie im Musik-Plan (und wie klang.mjs): 1,5 s ein, 2 s aus, Abendlied 4 s aus. */
+export const KLANG_BLENDE = { musik: [1.5, 2], abendlied: [1.5, 4] };
 /**
  * Kein 30-ms-Stück eines Klangs ist lauter als die laute Sprache (dB). Der Pegel oben misst die lautesten 10 %: Ein
  * kurzer Schlag über leisem Grund fiele dabei nicht auf und würde bis zur Spitze hochgezogen. Das erschreckt.
@@ -389,13 +391,13 @@ export const KLANG_AUFGABEN = [
   { name: "hahn", art: "geraeusch", titel: "Hahn kräht in der Ferne", wichtig: "gering", versuche: 3, laenge: [2, 3],
     wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein Hahn kräht einmal, weit weg im Dorf, früh am Morgen. Leise und fern, nie plötzlich laut." },
   { name: "morgenlied", art: "musik", titel: "Morgenlied (jeder Tag, ganz am Anfang)", wichtig: "sehr", versuche: 3, laenge: [7, 9],
-    wie: "Dein Motiv aus sechs Tönen, Laute oder Gitarre, dazu Blockflöte. Wach und warm, rund 84 Schläge pro Minute, ein kleiner Schritt nach oben, endet offen. Kein Schlagzeug. Keine bekannte Melodie, keine Spieluhr." },
+    wie: "Kommt von ElevenLabs (Eleven Music): npm run abenteuer:klang-ki. Ein eigenes Motiv aus sechs Tönen, Laute oder Gitarre, dazu Blockflöte. Wach und warm, rund 84 Schläge pro Minute, ein kleiner Schritt nach oben, endet offen. Kein Schlagzeug. Keine bekannte Melodie, keine Spieluhr. Zuerst dieses wählen: Die anderen Stücke sollen dazu passen." },
   { name: "abendlied", art: "musik", titel: "Abendlied (jeder Tag, letzter Absatz)", wichtig: "sehr", versuche: 3, laenge: [18, 22],
-    wie: "Dasselbe Motiv, halb so schnell (rund 56), Harfe oder gezupft, fallend, verklingt. Das letzte Stück vom Tag, es darf langsam verschwinden." },
+    wie: "Kommt von ElevenLabs (Eleven Music): npm run abenteuer:klang-ki. Dasselbe Motiv, halb so schnell (rund 56), Harfe oder gezupft, fallend, verklingt. Das letzte Stück vom Tag, es darf langsam verschwinden." },
   { name: "aufbruch", art: "musik", titel: "Aufbruch (Tag 6 und 7, wenn Kunibert das Dorf verlässt)", wichtig: "mittel", versuche: 3, laenge: [11, 13],
-    wie: "Dasselbe Motiv, ruhig schreitend, rund 92, höchstens eine sehr leise Rahmentrommel. Entschlossen, aber kein Marsch." },
+    wie: "Kommt von ElevenLabs (Eleven Music): npm run abenteuer:klang-ki. Dasselbe Motiv, ruhig schreitend, rund 92, höchstens eine sehr leise Rahmentrommel. Entschlossen, aber kein Marsch." },
   { name: "berg_kalt", art: "musik", titel: "Der Berg ist kalt (Tag 6 und 7, nach dem Sieg)", wichtig: "mittel", versuche: 3, laenge: [23, 27],
-    wie: "Dasselbe Motiv, weit und erleichtert, rund 76, Flöte über gezupften Saiten. Hell, ohne Fanfare, kein großes Ende." },
+    wie: "Kommt von ElevenLabs (Eleven Music): npm run abenteuer:klang-ki. Dasselbe Motiv, weit und erleichtert, rund 76, Flöte über gezupften Saiten. Hell, ohne Fanfare, kein großes Ende." },
 ];
 /** Klänge, die du nicht aufnimmst, und woher sie kommen. */
 export const KLANG_ANDERE = [
@@ -406,11 +408,12 @@ export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordne
 export const gewaehlteDatei = (name, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, "gewaehlt.txt");
 
 /**
- * Macht aus einem Versuch die Datei fürs Gerät: Stille vorn und hinten weg (0,1 s Luft), 30 ms ein- und ausblenden,
+ * Macht aus einem Versuch die Datei fürs Gerät: Stille vorn und hinten weg (0,1 s Luft), ein- und ausblenden (ein, aus
+ * in Sekunden; Geräusche 30 ms, Musik nach KLANG_BLENDE),
  * auf den Pegel der Art (KLANG_PEGEL) bringen, Spitze höchstens KLANG_MAX_SPITZE, kein 30-ms-Stück lauter als
  * KLANG_MAX_STUECK_DB. Gibt { wav, sekunden } zurück, oder null, wenn nichts zu hören ist.
  */
-export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, maxStueckDb = KLANG_MAX_STUECK_DB }) {
+export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, maxStueckDb = KLANG_MAX_STUECK_DB, ein = 0.03, aus: ausSek = 0.03 }) {
   const rate = wav.readUInt32LE(24);
   const n = Math.floor((wav.length - 44) / 2);
   let spitze = 0;
@@ -426,9 +429,10 @@ export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, m
   for (let i = 0; i < len; i++) aus.writeInt16LE(wav.readInt16LE(44 + 2 * (von + i)), 44 + 2 * i);
   const { db, spitze: sp } = sprachPegel(aus);
   const faktor = Math.min(10 ** ((pegelDb - db) / 20), 10 ** ((maxStueckDb - lautestesStueck(aus).db) / 20), maxSpitze / Math.max(sp, 1e-6));
-  const blende = Math.min(Math.round(rate * 0.03), Math.floor(len / 4));
+  const blendeEin = Math.max(1, Math.min(Math.round(rate * ein), Math.floor(len / 4)));
+  const blendeAus = Math.max(1, Math.min(Math.round(rate * ausSek), Math.floor(len / 3)));
   for (let i = 0; i < len; i++) {
-    const h = Math.min(1, i / blende, (len - 1 - i) / blende);
+    const h = Math.min(1, i / blendeEin, (len - 1 - i) / blendeAus);
     aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(wav.readInt16LE(44 + 2 * (von + i)) * faktor * h))), 44 + 2 * i);
   }
   return { wav: aus, sekunden: len / rate };
@@ -487,7 +491,8 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
       if (req.method === "POST" && waehle) {
         if (!existsSync(datei)) return antwort(res, 404, "text/plain", "noch nicht aufgenommen");
         const a = aufgabe(name);
-        const fertig = klangAufbereiten(readFileSync(datei), { pegelDb: name === "abendlied" ? KLANG_PEGEL.abendlied : KLANG_PEGEL[a.art] });
+        const [ein, aus] = KLANG_BLENDE[name] ?? KLANG_BLENDE[a.art] ?? [0.03, 0.03];
+        const fertig = klangAufbereiten(readFileSync(datei), { pegelDb: name === "abendlied" ? KLANG_PEGEL.abendlied : KLANG_PEGEL[a.art], ein, aus });
         if (!fertig) return antwort(res, 422, "text/plain", "in diesem Versuch ist nichts zu hören");
         mkdirSync(klangOrdner, { recursive: true });
         const ziel = join(klangOrdner, `${name}.wav`);
