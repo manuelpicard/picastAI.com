@@ -1,0 +1,42 @@
+{
+  "dienst": "ElevenLabs",
+  "modell": "eleven_text_to_sound_v3",
+  "einfluss": 0.5,
+  "klaenge": {
+    "bruellen": {
+      "sekunden": 12,
+      "anzahl": 5,
+      "text": "A huge old dragon deep inside a mountain cave: a low growl that slowly swells into one long, deep roar, then fades out with a rumbling echo. Slow build, no sudden loud attack. Cinematic, not horror. No music, no voices."
+    },
+    "topf": {
+      "sekunden": 6,
+      "anzahl": 3,
+      "text": "A pot of soup simmering over a small wood fire, gentle bubbling, a wooden spoon slowly stirring. Calm and steady, nothing loud. No music, no voices."
+    },
+    "zischen": {
+      "sekunden": 2.5,
+      "anzahl": 3,
+      "text": "A few drops of water fall onto a hot iron surface: one short hiss, then quiet. No music, no voices."
+    },
+    "steinchen": {
+      "sekunden": 3.5,
+      "anzahl": 3,
+      "text": "A small pebble bounces down a steep rock wall in the mountains: click, click, click, each bounce quieter and farther away. No music, no voices."
+    },
+    "fluegel": {
+      "sekunden": 3.5,
+      "anzahl": 3,
+      "text": "Three slow, heavy wing beats of a very large creature passing high overhead, deep whooshing leathery wings, then silence. No roar, no music, no voices."
+    },
+    "kutsche": {
+      "sekunden": 7,
+      "anzahl": 3,
+      "text": "A horse-drawn wooden carriage on village cobblestones at a steady, calm trot: hooves clopping, wooden wheels rattling. Morning, no music, no voices."
+    },
+    "pferd": {
+      "sekunden": 4,
+      "anzahl": 3,
+      "text": "A calm horse close up: one soft snort, then a hoof scraping twice on cobblestones. No music, no voices."
+    }
+  }
+}
