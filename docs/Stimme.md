@@ -67,3 +67,30 @@ Du hast mit dem Headset 39 Sätze von Tag 1 aufgenommen (4 Minuten 45). Claude h
 - **Rückmeldung des Betreibers (18:13):** Tag 2, Satz 2 endet zu früh. Gemessen: Die Aufnahme endet, während noch Stimme zu hören ist; das letzte Stück des Satzes war leise gesprochen.
 - **Grund:** Das Tonstudio hielt alles unter einer festen Schwelle (RMS 0,02) für Stille und hörte nach 1,3 s davon auf. Seit der Regler am Mikrofon zurückgedreht ist (weniger Rauschen), lagen leise Satzenden darunter.
 - **Geändert (`abenteuer/aufnehmen.html`):** Still ist nur noch, was kaum über dem gemessenen Raumrauschen und weit unter dem Lautesten der Aufnahme liegt (dieselbe Schwelle wie beim Schneiden). Aufhören nach 1,5 s Stille. Neuer Hinweis „Das Ende klingt abgeschnitten“, wenn die Aufnahme endet, während noch etwas zu hören ist.
+
+## Nachtrag 06.12.2026, 20:25: KI-Stimme mit ElevenLabs
+
+Dieser Nachtrag ersetzt die Punkte 2 und 3 der Entscheidung oben und den Nachtrag vom 30.11.2026, 15:45 („ich mach es wohl trotzdem selber“).
+
+- **Wort des Betreibers (06.12.2026, 18:49):** „ki stimme ja auf jeden fall“. Die Folgen werden mit einer KI-Stimme vertont, nicht mehr selbst eingesprochen.
+- **Dienst:** ElevenLabs, Modell Eleven v4, Tarif „Creator“ (vom Betreiber abgeschlossen). Der Text-zu-Sprache-Editor kann mehrere Sprecher in einem Stück.
+- **Erzähler: der Stimmklon des Betreibers (Wort des Betreibers, 06.12.2026, 20:21: „erzähler wird mein klon“).** In ElevenLabs heißt er „Manuel – Erzähler Kunibert (Profi)“: ein professioneller Stimmklon, trainiert mit rund 33 Minuten seiner eigenen Aufnahmen von Tag 1 und Tag 2. Verglichen wurden dabei seine Originalaufnahme, der Klon und die fertige Bibliotheksstimme „KonradKlar – Deep, Warm and Storytelling“.
+- **Figuren: eigene Stimmen aus dem Stimmendesign** (aus einer Beschreibung erzeugt, ohne fremde Aufnahme): Kunibert (neu, Mann um 25, Hochdeutsch, natürlich; vom Betreiber für besser befunden, 06.12.2026), Wirtin („Wirtin neu“, Frau um 55, warm, mütterlich; Wort des Betreibers 20:21: „wirtin passt besser“), Kutscher, Alte Frau, Köhler, Schmied (Proben gehört bzw. verschickt; noch nicht einzeln bestätigt).
+- **Text bleibt Wort für Wort, ohne Regieanweisungen in Klammern.** Regie-Tags wären Teil der Geschichte und gehören zu Fable; bis dahin klingt die Probe ohne sie gut genug (Einschätzung, vorläufig).
+- **Aufnahme-Werkzeug und Tonstudio bleiben im Repo.** Die eigenen Aufnahmen waren das Material für den Klon. Neue Aufnahmen sind nicht mehr nötig.
+
+## Offen nach dem 06.12.2026
+
+- Ganze Folgen vertonen: über die ElevenLabs-Schnittstelle mit einem Werkzeug im Repo. Den Schlüssel setzt der Betreiber selbst in seiner Umgebung; er kommt nie ins Repo (offen).
+- Kennzeichnung als KI-Stimme (KI-Verordnung, Art. 50) und Versprechen „Es ist ehrlich“ (`Kunibert-Versprechen.md`, Satz 8): wo und wie das Gerät oder die Verpackung es sagt (offen). Keine Rechtsberatung.
+- Nutzungsrechte am Ton im Tarif „Creator“ für ein verkauftes Gerät: in den Bedingungen von ElevenLabs nachlesen (offen, nicht geprüft).
+
+## Nicht geprüft (06.12.2026)
+
+- Wie der Klon über eine ganze Folge klingt (geprüft ist nur der Anfang von Tag 1).
+- Die Bedingungen von ElevenLabs zu Nutzungsrechten und Kennzeichnung.
+
+## Nächste Schritte (06.12.2026)
+
+- **Betreiber, im Chat:** Köhler und Schmied anhören und sagen, ob sie passen.
+- **Claude:** Werkzeug für das Vertonen ganzer Folgen bauen; Bedingungen von ElevenLabs prüfen; Vorschlag zur Kennzeichnung.
