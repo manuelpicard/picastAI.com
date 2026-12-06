@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { abschnitte, alsWav, dialog, DienstFehler, kiKennung, ladeKiStimmen, pruefeKiStimmen, schneide, stimmenIds, vertoneKi } from "./vertonen-ki.mjs";
+import { abschnitte, alsWav, dialog, DienstFehler, kiKennung, ladeKiStimmen, mitSpeicher, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
 import { alleFolgen, ERZAEHLER, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, tonName, ZIEL_RATE } from "./ton.mjs";
 import { aufnahmeListe } from "./aufnehmen.mjs";
@@ -51,26 +51,49 @@ test("alsWav ergibt eine Datei, die das Gerät spielen kann", () => {
   assert.equal(passtZumGeraet(alsWav(Buffer.alloc(4800))), true);
 });
 
-test("schneide trennt Sätze in der Mitte der Pause und lässt etwas Luft", () => {
-  const pcm = Buffer.alloc(Math.round(3 * RATE) * 2);
+/** Töne mit Pausen dazwischen: [{ von, bis, hz }] in Sekunden. */
+function toene(liste, dauer) {
+  const pcm = Buffer.alloc(Math.round(dauer * RATE) * 2);
+  for (const { von, bis, hz } of liste) for (let j = Math.round(von * RATE); j < Math.round(bis * RATE); j++) pcm.writeInt16LE(Math.round(Math.sin((2 * Math.PI * hz * j) / RATE) * 8000), 2 * j);
+  return pcm;
+}
+const leiseAmRand = (teil) => {
+  const n = teil.length / 2, f = Math.round(0.03 * RATE);
+  const rms = (a, b) => { let s = 0; for (let j = a; j < b; j++) s += (teil.readInt16LE(2 * j) / 32768) ** 2; return Math.sqrt(s / (b - a)); };
+  return rms(0, f) < 0.01 && rms(n - f, n) < 0.01;
+};
+/** Wie viele Abtastwerte eines Stücks zum Ton des Nachbarn gehören (Nulldurchgänge zählen die Höhe). */
+const hoehe = (teil) => { let z = 0; for (let j = 1; j < teil.length / 2; j++) if ((teil.readInt16LE(2 * j - 2) < 0) !== (teil.readInt16LE(2 * j) < 0)) z++; return z; };
+
+test("schneide findet die Pause, auch wenn die Zeitmarken eine halbe Sekunde danebenliegen", () => {
+  const saetze = [{ von: 0.2, bis: 1.4, hz: 200 }, { von: 1.8, bis: 3.0, hz: 400 }, { von: 3.25, bis: 4.2, hz: 300 }];
+  const pcm = toene(saetze, 4.6);
+  // So lagen die Marken an Tag 1: mal zu früh, mal zu spät.
   const segmente = [
-    { dialogue_input_index: 0, start_time_seconds: 0.1, end_time_seconds: 1.0 },
-    { dialogue_input_index: 1, start_time_seconds: 1.2, end_time_seconds: 2.5 },
+    { dialogue_input_index: 0, start_time_seconds: 0.2, end_time_seconds: 1.0 },
+    { dialogue_input_index: 1, start_time_seconds: 1.4, end_time_seconds: 3.3 },
+    { dialogue_input_index: 2, start_time_seconds: 3.6, end_time_seconds: 4.2 },
   ];
-  const [a, b] = schneide(pcm, segmente, 2);
-  // Satz 1: von 0 (0,1 − 0,12 < 0) bis zur Mitte der Pause (1,1), nicht bis 1,3.
-  assert.equal(a.length / 2, Math.round(1.1 * RATE));
-  // Satz 2: von der Mitte der Pause (1,1) bis 2,5 + 0,3 = 2,8.
-  assert.equal(b.length / 2, Math.round(2.8 * RATE) - Math.round(1.1 * RATE));
+  const teile = schneide(pcm, segmente, 3);
+  teile.forEach((t, i) => {
+    assert.equal(leiseAmRand(t), true, `Satz ${i + 1} beginnt und endet in der Stille`);
+    const sek = t.length / 2 / RATE;
+    const ton = saetze[i].bis - saetze[i].von;
+    assert.ok(sek >= ton && sek <= ton + 0.45, `Satz ${i + 1}: ${sek.toFixed(2)} s, Ton ${ton.toFixed(2)} s`);
+    // Ganzer Ton drin, nichts vom Nachbarn: so viele Nulldurchgänge wie der eigene Ton hat.
+    assert.ok(Math.abs(hoehe(t) - 2 * saetze[i].hz * ton) < 6, `Satz ${i + 1} hat nur seinen eigenen Ton`);
+  });
 });
 
-test("schneide: mehrere Stücke je Satz zählen zusammen, eine fehlende Zeitmarke ist ein Fehler", () => {
+test("schneide nimmt die Zeiten der Buchstaben, wenn es sie gibt; eine fehlende Zeitmarke ist ein Fehler", () => {
+  const z = zeitenDerSaetze(
+    [{ dialogue_input_index: 0, start_time_seconds: 0, end_time_seconds: 9, character_start_index: 0, character_end_index: 4 },
+      { dialogue_input_index: 1, start_time_seconds: 0, end_time_seconds: 9, character_start_index: 4, character_end_index: 7 }],
+    2,
+    { characters: ["A", "b", ".", " ", "C", "d", "."], character_start_times_seconds: [0.1, 0.2, 0.3, 0.4, 1.0, 1.1, 1.2], character_end_times_seconds: [0.2, 0.3, 0.35, 0.9, 1.1, 1.2, 1.3] },
+  );
+  assert.deepEqual(z, [{ von: 0.1, bis: 0.35 }, { von: 1.0, bis: 1.3 }]);
   const pcm = Buffer.alloc(RATE * 2 * 2);
-  const [a] = schneide(pcm, [
-    { dialogue_input_index: 0, start_time_seconds: 0.5, end_time_seconds: 0.7 },
-    { dialogue_input_index: 0, start_time_seconds: 0.8, end_time_seconds: 1.2 },
-  ], 1);
-  assert.equal(a.length / 2, Math.round(1.5 * RATE) - Math.round(0.38 * RATE));
   assert.throws(() => schneide(pcm, [{ dialogue_input_index: 0, start_time_seconds: 0, end_time_seconds: 1 }], 2), /Satz 2/);
 });
 
@@ -194,4 +217,20 @@ test("dialog fragt rohen Ton in der Rate des Geräts an und gibt ihn mit den Zei
   assert.equal(r.pcm.length, 4);
   const kaputt = async () => ({ ok: false, status: 422, json: async () => ({ detail: "Text" }) });
   await assert.rejects(dialog({ schluessel: "x", modell: "m", sprache: "de", holen: kaputt })([]), (e) => e instanceof DienstFehler && e.status === 422);
+});
+
+test("mitSpeicher hebt Antworten auf; --neu schneidet aus dem Speicher ohne neue Kosten", async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-ki-"));
+  const roh = mkdtempSync(join(tmpdir(), "kunibert-ki-roh-"));
+  const liste = [{ tag: 1, knoten: "a", stimme: "erzaehler", text: "Eins." }, { tag: 1, knoten: "a", stimme: "kunibert", text: "„Zwei.“" }];
+  const { sprich, aufrufe } = falscherDialog();
+  const mitRoh = async (inputs) => { const r = await sprich(inputs); return { ...r, roh: { audio_base64: r.pcm.toString("base64"), voice_segments: r.segmente } }; };
+  const gespeichert = mitSpeicher(mitRoh, { ordner: roh, modell: "eleven_v4", sprache: "de" });
+  const erst = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner });
+  assert.deepEqual([erst.erzeugt, erst.zeichen, aufrufe.length], [2, 12, 1]);
+  const datei = join(ordner, tonName("Eins.", kennungen.erzaehler));
+  writeFileSync(datei, "alt");
+  const neu = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
+  assert.deepEqual([neu.erzeugt, neu.zeichen, aufrufe.length], [2, 0, 1]);
+  assert.equal(passtZumGeraet(readFileSync(datei)), true);
 });

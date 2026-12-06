@@ -47,3 +47,5 @@ abenteuer/klang-eigen/
 hardware/fuehlringe/stl/
 # Burgsockel: erzeugte STL-Dateien (python3 hardware/sockel/sockel.py)
 hardware/sockel/stl/
+# Aufgehobene Antworten von ElevenLabs (npm run abenteuer:vertonen-ki)
+abenteuer/ton-ki-roh/
