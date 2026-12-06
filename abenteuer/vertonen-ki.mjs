@@ -3,6 +3,8 @@
 //   --tag <n>          nur die Sätze dieses Tages (ohne die festen Sätze)
 //   --liste            nichts erzeugen, nur zeigen, wie viele Dateien fehlen und wie viele Zeichen das kostet
 //   --mit-entwuerfen   auch Folgen, die noch nicht freigegeben sind (zum Probehören für Erwachsene)
+//   --neu              auch Vorhandenes neu schneiden und überschreiben. Aufgehobene Antworten (abenteuer/ton-ki-roh/)
+//                      kosten dabei nichts; was vor dem 07.12.2026 vertont wurde, wird noch einmal gesprochen.
 // Braucht den Schlüssel von ElevenLabs in der Umgebungsvariablen ELEVENLABS_API_KEY. Der Schlüssel steht nie im Repo,
 // nie in einer Datei dieses Werkzeugs und nie in der Konsole.
 // Welche Figur welche Stimme hat, steht in abenteuer/stimmen-ki.json (Namen der Stimmen im Konto, keine Geheimnisse).
@@ -10,6 +12,7 @@
 // Sätze im Zusammenhang klingen. Danach wird jeder Abschnitt an den Zeitmarken in einzelne Sätze geschnitten.
 // Die Dateien liegen in abenteuer/ton/ (nie im Repo), mit denselben Namen, die spielen.mjs und karte.mjs erwarten.
 // Was schon da ist, wird nicht neu erzeugt und nicht überschrieben. Die Konsole zeigt nur Zahlen, keine Texte.
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,9 +92,30 @@ export function dialog({ schluessel, modell, sprache, holen = fetch }) {
       body: JSON.stringify({ inputs, model_id: modell, language_code: sprache }),
     });
     if (!antwort.ok) throw new DienstFehler(antwort.status);
-    const daten = await antwort.json();
-    if (typeof daten.audio_base64 !== "string" || !Array.isArray(daten.voice_segments)) throw new Error("Antwort hat nicht die erwartete Form");
-    return { pcm: Buffer.from(daten.audio_base64, "base64"), segmente: daten.voice_segments };
+    return ausAntwort(await antwort.json());
+  };
+}
+
+/** Liest eine Antwort des Dialogs: { pcm, segmente, alignment, roh }. */
+export function ausAntwort(daten) {
+  if (typeof daten?.audio_base64 !== "string" || !Array.isArray(daten.voice_segments)) throw new Error("Antwort hat nicht die erwartete Form");
+  return { pcm: Buffer.from(daten.audio_base64, "base64"), segmente: daten.voice_segments, alignment: daten.alignment, roh: daten };
+}
+
+/**
+ * Hebt jede Antwort von ElevenLabs auf (abenteuer/ton-ki-roh/, nie im Repo). Wird neu geschnitten (--neu), kostet das
+ * dann nichts: Dieselbe Anfrage (Modell, Sprache, Sätze, Stimmen) kommt aus dem Speicher.
+ */
+export const ROH_ORDNER = join(HIER, "ton-ki-roh");
+export function mitSpeicher(sprich, { ordner = ROH_ORDNER, modell, sprache }) {
+  return async (inputs) => {
+    const datei = join(ordner, `${createHash("sha256").update(JSON.stringify({ modell, sprache, inputs })).digest("hex").slice(0, 24)}.json`);
+    if (existsSync(datei)) return { ...ausAntwort(JSON.parse(readFileSync(datei, "utf8"))), ausSpeicher: true };
+    const r = await sprich(inputs);
+    mkdirSync(ordner, { recursive: true });
+    writeFileSync(`${datei}.teil`, JSON.stringify(r.roh));
+    renameSync(`${datei}.teil`, datei);
+    return r;
   };
 }
 
@@ -113,32 +137,101 @@ export function alsWav(pcm, rate = ZIEL_RATE) {
   return Buffer.concat([kopf, pcm]);
 }
 
-/**
- * Schneidet die Antwort eines Dialogs in die einzelnen Sätze: [Buffer mit rohen Abtastwerten] in der Reihenfolge der
- * inputs. Jeder Satz reicht von seinem Anfang bis zu seinem Ende laut Zeitmarken, mit etwas Luft, aber nie über die
- * Mitte der Pause zum Nachbarn hinaus. Fehlt eine Zeitmarke, ist der ganze Abschnitt unbrauchbar (Fehler).
- */
-export function schneide(pcm, segmente, anzahl, rate = ZIEL_RATE) {
+/** Energie in Fenstern von 10 ms, in dB (für die Suche nach Pausen). */
+export const FENSTER = 0.01;
+function energie(pcm, rate) {
   const n = Math.floor(pcm.length / 2);
-  const dauer = n / rate;
+  const f = Math.max(1, Math.round(FENSTER * rate));
+  const aus = [];
+  for (let i = 0; i + f <= n; i += f) {
+    let s = 0;
+    for (let j = i; j < i + f; j++) { const x = pcm.readInt16LE(2 * j) / 32768; s += x * x; }
+    aus.push(s / f);
+  }
+  return aus;
+}
+const db = (p) => 10 * Math.log10(Math.max(p, 1e-12));
+
+/**
+ * Wo jeder Satz laut ElevenLabs anfängt und aufhört, in Sekunden: [{ von, bis }]. Am genauesten sind die Zeitmarken der
+ * einzelnen Buchstaben (alignment); die Stücke der Stimmen (voice_segments) sagen, welche Buchstaben zu welchem Satz
+ * gehören. Ohne Buchstaben gelten die Zeiten der Stücke. Fehlt für einen Satz beides, ist das ein Fehler.
+ */
+export function zeitenDerSaetze(segmente, anzahl, alignment) {
   const von = new Array(anzahl).fill(Infinity);
   const bis = new Array(anzahl).fill(-Infinity);
+  const start = alignment?.character_start_times_seconds;
+  const ende = alignment?.character_end_times_seconds;
   for (const s of segmente) {
     const i = s.dialogue_input_index;
     if (!Number.isInteger(i) || i < 0 || i >= anzahl) continue;
-    von[i] = Math.min(von[i], s.start_time_seconds);
-    bis[i] = Math.max(bis[i], s.end_time_seconds);
+    const a = s.character_start_index, e = s.character_end_index;
+    if (Array.isArray(start) && Array.isArray(ende) && Number.isInteger(a) && Number.isInteger(e) && a >= 0 && e > a && e <= start.length) {
+      // Leerzeichen am Rand tragen keine Sprache.
+      let x = a, y = e - 1;
+      const z = alignment.characters;
+      while (Array.isArray(z) && x < y && /\s/.test(z[x] ?? "")) x++;
+      while (Array.isArray(z) && y > x && /\s/.test(z[y] ?? "")) y--;
+      von[i] = Math.min(von[i], start[x]);
+      bis[i] = Math.max(bis[i], ende[y]);
+    } else {
+      von[i] = Math.min(von[i], s.start_time_seconds);
+      bis[i] = Math.max(bis[i], s.end_time_seconds);
+    }
   }
   for (let i = 0; i < anzahl; i++) if (!(von[i] < bis[i])) throw new Error(`keine Zeitmarke für Satz ${i + 1}`);
+  return von.map((v, i) => ({ von: v, bis: bis[i] }));
+}
+
+/** So weit um die Zeitmarken herum wird die Pause zwischen zwei Sätzen gesucht, in Sekunden. */
+export const SUCHE = 0.5;
+
+/**
+ * Schneidet die Antwort eines Dialogs in die einzelnen Sätze: [Buffer mit rohen Abtastwerten] in der Reihenfolge der
+ * inputs. Die Zeitmarken von ElevenLabs liegen oft ein paar Zehntelsekunden daneben (gemessen an Tag 1, 06.12.2026).
+ * Darum wird zwischen zwei Sätzen in der Nähe der Zeitmarken die leiseste Stelle gesucht (geglättet über 50 ms) und
+ * dort geschnitten. Danach bekommt jeder Satz vorn und hinten nur etwas Luft, Stille darüber hinaus fällt weg.
+ */
+export function schneide(pcm, segmente, anzahl, rate = ZIEL_RATE, { alignment } = {}) {
+  const zeiten = zeitenDerSaetze(segmente, anzahl, alignment);
+  const e = energie(pcm, rate);
+  const glatt = e.map((_, k) => { let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < e.length) { s += e[j]; m++; } return s / m; });
+  const frames = e.length;
+  const zuFrame = (t) => Math.max(0, Math.min(frames, Math.round(t / FENSTER)));
+  // Schnitte zwischen Satz i und i+1, in Frames.
+  const schnitte = [];
+  for (let i = 0; i < anzahl - 1; i++) {
+    const a = Math.min(zeiten[i].bis, zeiten[i + 1].von), b = Math.max(zeiten[i].bis, zeiten[i + 1].von);
+    const links = Math.max(zuFrame(a - SUCHE), schnitte.at(-1) ?? 0, zuFrame(zeiten[i].von));
+    const rechts = Math.max(links, Math.min(zuFrame(b + SUCHE), zuFrame(zeiten[i + 1].bis) - 1, frames - 1));
+    const mitte = (a + b) / 2 / FENSTER;
+    let leise = Infinity;
+    for (let k = links; k <= rechts; k++) leise = Math.min(leise, db(glatt[k] ?? 0));
+    // Unter den fast gleich leisen Stellen (3 dB) die, die der Mitte der Zeitmarken am nächsten liegt.
+    let best = -1;
+    for (let k = links; k <= rechts; k++) if (db(glatt[k] ?? 0) <= leise + 3 && (best < 0 || Math.abs(k - mitte) < Math.abs(best - mitte))) best = k;
+    // In der Mitte der leisen Stelle schneiden, nicht an ihrem Rand: Dort klingt der Satz gerade aus.
+    best = Math.max(best, links);
+    let l = best, r = best;
+    while (l > links && db(glatt[l - 1] ?? 0) <= leise + 6) l--;
+    while (r < rechts && db(glatt[r + 1] ?? 0) <= leise + 6) r++;
+    schnitte.push(Math.round((l + r) / 2));
+  }
+  const n = Math.floor(pcm.length / 2);
+  const f = Math.max(1, Math.round(FENSTER * rate));
   const stuecke = [];
   for (let i = 0; i < anzahl; i++) {
-    const links = i === 0 ? 0 : Math.max((bis[i - 1] + von[i]) / 2, Math.min(von[i], bis[i - 1]));
-    const rechts = i === anzahl - 1 ? dauer : Math.min((bis[i] + von[i + 1]) / 2, Math.max(bis[i], von[i + 1]));
-    const a = Math.max(links, von[i] - LUFT_VORN, 0);
-    const e = Math.min(rechts, bis[i] + LUFT_HINTEN, dauer);
-    const s0 = Math.round(a * rate);
-    const s1 = Math.max(s0 + 1, Math.round(e * rate));
-    const teil = Buffer.from(pcm.subarray(s0 * 2, Math.min(n, s1) * 2));
+    const a = i === 0 ? 0 : schnitte[i - 1];
+    const b = i === anzahl - 1 ? frames : schnitte[i];
+    // Sprache im Stück: was weniger als 35 dB unter seinem Lautesten liegt.
+    let laut = -Infinity;
+    for (let k = a; k < b; k++) laut = Math.max(laut, db(glatt[k] ?? 0));
+    let x = a, y = b - 1;
+    while (x < y && db(glatt[x]) < laut - 35) x++;
+    while (y > x && db(glatt[y]) < laut - 35) y--;
+    const s0 = Math.max(a * f, Math.round((x * FENSTER - LUFT_VORN) * rate));
+    const s1 = Math.min(i === anzahl - 1 ? n : b * f, Math.round(((y + 1) * FENSTER + LUFT_HINTEN) * rate), n);
+    const teil = Buffer.from(pcm.subarray(s0 * 2, Math.max(s0 + 1, s1) * 2));
     blende(teil, rate);
     stuecke.push(teil);
   }
@@ -182,10 +275,13 @@ export function abschnitte(eintraege, { maxZeichen = MAX_ZEICHEN, maxStimmen = M
  * - stuecke: alles, was gebraucht wird [{ stimme, text }] (alleTeile); was nicht in "liste" steht, kommt am Ende dazu
  * - kennungen: Figur → Kennung im Dateinamen; ids: Figur → voice_id. Eine Figur ohne Eintrag spricht wie der Erzähler.
  * - sprich(inputs) → { pcm, segmente } (dialog oben)
+ * - ersetzen: auch vorhandene Dateien neu schneiden und überschreiben (mit mitSpeicher ohne neue Kosten, wenn die Antwort
+ *   aufgehoben ist)
  * Rückgabe: { gesamt, vorhanden, erzeugt, fehler, zeichen }. "zeichen" sind die Zeichen, die an ElevenLabs gehen
- * (oder gingen). Ein Fehler in einem Abschnitt hält die anderen nicht auf; vorhandene Dateien bleiben unberührt.
+ * (oder gingen); Antworten aus dem Speicher zählen nicht. Ein Fehler in einem Abschnitt hält die anderen nicht auf;
+ * ohne "ersetzen" bleiben vorhandene Dateien unberührt.
  */
-export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner = TON_ORDNER, nurZaehlen = false, melde = () => undefined }) {
+export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner = TON_ORDNER, nurZaehlen = false, ersetzen = false, melde = () => undefined }) {
   mkdirSync(ordner, { recursive: true });
   const figur = (stimme) => (kennungen[stimme] ? stimme : ERZAEHLER);
   const datei = (s) => join(ordner, tonName(s.text, kennungen[figur(s.stimme)]));
@@ -205,17 +301,18 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
   let i = 0;
   for (const abschnitt of teile) {
     i++;
-    const fehlt = abschnitt.filter((s) => !existsSync(s.datei));
+    const fehlt = abschnitt.filter((s) => ersetzen || !existsSync(s.datei));
     ergebnis.vorhanden += abschnitt.length - fehlt.length;
     if (!fehlt.length) continue;
     // Fehlt nur ein Teil, wird der ganze Abschnitt gesprochen (Zusammenhang), aber nur das Fehlende geschrieben.
-    ergebnis.zeichen += abschnitt.reduce((z, s) => z + s.text.length, 0);
-    if (nurZaehlen) continue;
+    const zeichen = abschnitt.reduce((z, s) => z + s.text.length, 0);
+    if (nurZaehlen) { ergebnis.zeichen += zeichen; continue; }
     try {
-      const { pcm, segmente } = await sprich(abschnitt.map((s) => ({ text: s.text, voice_id: ids[s.stimme] })));
-      const roh = schneide(pcm, segmente, abschnitt.length);
+      const { pcm, segmente, alignment, ausSpeicher } = await sprich(abschnitt.map((s) => ({ text: s.text, voice_id: ids[s.stimme] })));
+      if (!ausSpeicher) ergebnis.zeichen += zeichen;
+      const roh = schneide(pcm, segmente, abschnitt.length, ZIEL_RATE, { alignment });
       abschnitt.forEach((s, j) => {
-        if (existsSync(s.datei)) return;
+        if (!ersetzen && existsSync(s.datei)) return;
         // Erst unter anderem Namen schreiben: Ein abgebrochener Lauf hinterlässt keine halbe Datei, die als fertig gilt.
         writeFileSync(`${s.datei}.teil`, angleichen(alsWav(roh[j])));
         renameSync(`${s.datei}.teil`, s.datei);
@@ -265,10 +362,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const liste = aufnahmeListe(staffel, folgen, { tag: tag || undefined });
   const stuecke = alleTeile(folgen, tag ? {} : staffel);
   const nurZaehlen = args.includes("--liste");
+  const ersetzen = args.includes("--neu");
   const start = Date.now();
   const e = await vertoneKi({
-    liste, stuecke, kennungen, ids, nurZaehlen,
-    sprich: dialog({ schluessel, modell: ki.modell, sprache: ki.sprache }),
+    liste, stuecke, kennungen, ids, nurZaehlen, ersetzen,
+    sprich: mitSpeicher(dialog({ schluessel, modell: ki.modell, sprache: ki.sprache }), { modell: ki.modell, sprache: ki.sprache }),
     melde: (z) => process.stdout.write(`\r${z}   `),
   });
   // spielen.mjs --ton und karte.mjs lesen hier, zu welcher Stimme die Dateinamen jeder Figur gehören.
