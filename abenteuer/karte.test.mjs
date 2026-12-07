@@ -392,7 +392,9 @@ test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.js
   const tor = folge5.knoten.tor;
   assert.equal(nr, kt.stuecke.findIndex((s) => s.text === tor.wahl.laterne.sagt) + 1);
   // Alles, was vertont und aufgenommen wird, steht auch auf der Karte, und umgekehrt (alleTeile in ton.mjs).
-  assert.deepEqual(alleTeile([folge5], staffel5).map((t) => `${t.stimme}\n${t.text}`).sort(), kt.stuecke.map((t) => `${t.stimme}\n${t.text}`).sort());
+  // Die KI-Hinweise werden schon vertont, stehen aber erst ab Format 6 auf der Karte.
+  const nochNichtAufKarte = new Set([KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG]);
+  assert.deepEqual(alleTeile([folge5], staffel5).filter((t) => !nochNichtAufKarte.has(t.text)).map((t) => `${t.stimme}\n${t.text}`).sort(), kt.stuecke.map((t) => `${t.stimme}\n${t.text}`).sort());
 
   // Der Schluss der Wahl "tor": Frage, ohne_wahl, Maske, drei Tasten, dann der Eintrag für „niemand drückt“ mit der
   // Nachfrage als Ansage. Der Knoten "brunnen" hat keine Nachfrage: Dort steht KEIN.

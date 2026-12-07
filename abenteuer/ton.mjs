@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, ERZAEHLER, teile } from "./folge.mjs";
+import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const TON_ORDNER = join(HIER, "ton");
@@ -24,8 +25,11 @@ export const werEntscheidet = (taste) => `Jetzt entscheidet, wer ${NAMEN[taste]}
 export const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann entschied er selbst.";
 /** Anfang von „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste an einer Wahl). Danach folgen die Dinge aus staffel.dabei. */
 export const DABEI_ANFANG = "Kunibert schaut nach, was er dabeihat. Sein Schwert, sein Schild und seine Laterne.";
-/** Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. */
-export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG];
+/**
+ * Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. Seit 07.12.2026 gehören die beiden KI-Hinweise
+ * dazu (abenteuer/ki-hinweis.mjs), damit `npm run abenteuer:vertonen-ki` sie mitspricht.
+ */
+export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG];
 
 /**
  * Der Dateiname hängt nur vom Text und von der Stimme ab. Ändert sich ein Absatz, bekommt er eine

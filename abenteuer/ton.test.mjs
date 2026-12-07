@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetze, absaetzeMitTon, teile, reden, beginne, schritt, wissen, wege, ERZAEHLER } from "./folge.mjs";
 import { alleTeile, tonName, abspieler, sprecher, geraeusch, klangVarianten, varianteDatei, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
+import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { vertone } from "./vertonen.mjs";
 
 const staffel = ladeStaffel();
@@ -101,6 +102,8 @@ test("alleTeile: jedes Stück jedes Weges ist dabei, mit seiner Stimme, und kein
   for (const s of FESTE_SAETZE) assert.ok(dabei.has(schluessel({ stimme: ERZAEHLER, text: s })));
   assert.equal(werEntscheidet("schild"), "Jetzt entscheidet, wer den Schild trägt.");
   assert.ok(FESTE_SAETZE.includes(KUNIBERT_ENTSCHEIDET));
+  // Die KI-Hinweise werden mitvertont (seit 07.12.2026).
+  assert.ok(FESTE_SAETZE.includes(KI_HINWEIS_TAG_1) && FESTE_SAETZE.includes(KI_HINWEIS_JEDER_TAG));
   assert.ok(stuecke.some((s) => s.stimme === "alte_frau") && stuecke.some((s) => s.stimme === "schmied"));
 });
 
