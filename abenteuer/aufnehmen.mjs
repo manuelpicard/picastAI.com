@@ -12,11 +12,11 @@
 // hängt, zeigt „nur bei Gute Nacht“ oder „nicht bei Gute Nacht“.
 // Die Konsole zeigt nur Zahlen, keine Texte.
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus } from "./folge.mjs";
-import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER } from "./ton.mjs";
+import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER, MAX_VARIANTEN, varianteDatei } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -415,7 +415,9 @@ export const gewaehlteDatei = (name, ordner = KLANG_EIGEN_ORDNER) => join(ordner
  */
 export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, maxStueckDb = KLANG_MAX_STUECK_DB, ein = 0.03, aus: ausSek = 0.03 }) {
   const rate = wav.readUInt32LE(24);
-  const n = Math.floor((wav.length - 44) / 2);
+  // Nur der data-Block zählt: Hinter ihm können weitere Blöcke stehen (zum Beispiel ein C2PA-Herkunftsnachweis, den
+  // eine Ablage anhängt; gefunden am 07.12.2026). Als Ton gelesen wären sie lautes Rauschen am Ende.
+  const n = Math.floor(Math.min(wav.length - 44, wav.readUInt32LE(40)) / 2);
   let spitze = 0;
   for (let i = 0; i < n; i++) spitze = Math.max(spitze, Math.abs(wav.readInt16LE(44 + 2 * i)));
   if (spitze < 0.02 * 32768) return null;
@@ -436,6 +438,30 @@ export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, m
     aus.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(wav.readInt16LE(44 + 2 * (von + i)) * faktor * h))), 44 + 2 * i);
   }
   return { wav: aus, sekunden: len / rate };
+}
+
+/**
+ * Alle Versuche eines Klangs nehmen (Wort des Betreibers, 07.12.2026, 11:22): Jeder Versuch mit hörbarem Inhalt wird
+ * aufbereitet wie bei „Diesen nehmen“ und wird eine Variante: der erste klang/<name>.wav, die weiteren klang/<name>.2.wav,
+ * .3.wav usw. Ältere Varianten darüber hinaus fallen weg. Rückgabe: [{ versuch, variante, sekunden }].
+ */
+export function alleNehmen(name, { aufgaben = KLANG_AUFGABEN, klangEigen = KLANG_EIGEN_ORDNER, klangOrdner = KLANG_ORDNER } = {}) {
+  const a = aufgaben.find((k) => k.name === name);
+  if (!a) throw new Error(`„${name}“ gibt es im Tonstudio nicht`);
+  const versuche = klangStand([a], klangEigen)[name].versuche;
+  const [ein, aus] = KLANG_BLENDE[name] ?? KLANG_BLENDE[a.art] ?? [0.03, 0.03];
+  const pegelDb = name === "abendlied" ? KLANG_PEGEL.abendlied : KLANG_PEGEL[a.art];
+  const fertig = [];
+  for (const versuch of versuche) {
+    const f = klangAufbereiten(readFileSync(versuchDatei(name, versuch, klangEigen)), { pegelDb, ein, aus });
+    if (f && fertig.length < MAX_VARIANTEN) fertig.push({ versuch, wav: f.wav, sekunden: Math.round(f.sekunden * 10) / 10 });
+  }
+  if (fertig.length === 0) return [];
+  mkdirSync(klangOrdner, { recursive: true });
+  fertig.forEach((f, i) => { const ziel = varianteDatei(name, i + 1, klangOrdner); writeFileSync(`${ziel}.teil`, f.wav); renameSync(`${ziel}.teil`, ziel); });
+  for (let v = fertig.length + 1; v <= MAX_VARIANTEN; v++) rmSync(varianteDatei(name, v, klangOrdner), { force: true });
+  writeFileSync(gewaehlteDatei(name, klangEigen), String(fertig[0].versuch));
+  return fertig.map((f, i) => ({ versuch: f.versuch, variante: i + 1, sekunden: f.sekunden }));
 }
 
 /** Was in klang-eigen/ liegt: { name: { versuche: [1, 2, …], gewaehlt: n | null } }. */
@@ -497,6 +523,8 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
         mkdirSync(klangOrdner, { recursive: true });
         const ziel = join(klangOrdner, `${name}.wav`);
         writeFileSync(`${ziel}.teil`, fertig.wav); renameSync(`${ziel}.teil`, ziel);
+        // Ein gewählter Versuch heißt: nur diese eine Fassung, keine Varianten mehr.
+        for (let v = 2; v <= MAX_VARIANTEN; v++) rmSync(varianteDatei(name, v, klangOrdner), { force: true });
         writeFileSync(gewaehlteDatei(name, klangEigen), String(nr));
         return antwort(res, 200, "application/json", JSON.stringify({ ok: true, sekunden: Math.round(fertig.sekunden * 10) / 10 }));
       }
@@ -548,6 +576,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const folgen = alleFolgen().map(ladeFolge);
   const fehler = pruefeStaffel(staffel, folgen);
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+  if (args.includes("--alle-nehmen")) {
+    // Alle Versuche jedes Klangs (oder nur der genannten) als Varianten nehmen: npm run abenteuer:klang-alle [-- topf hammer]
+    const namen = args.filter((a) => !a.startsWith("--"));
+    const stand = klangStand(KLANG_AUFGABEN);
+    for (const { name } of KLANG_AUFGABEN.filter((k) => (namen.length ? namen.includes(k.name) : stand[k.name].versuche.length > 0))) {
+      const v = alleNehmen(name);
+      console.log(`${name}: ${v.length ? v.map((x) => `${x.variante} (Versuch ${x.versuch}, ${String(x.sekunden).replace(".", ",")} s)`).join(", ") : "keine Versuche"}`);
+    }
+    process.exit(0);
+  }
   if (args.includes("--angleichen")) {
     // Ältere Aufnahmen (vor dem 30.11.2026, 16:40) auf denselben Sprachpegel bringen.
     const dateien = existsSync(EIGEN_ORDNER) ? readdirSync(EIGEN_ORDNER).filter((n) => n.endsWith(".wav")) : [];

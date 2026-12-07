@@ -19,6 +19,7 @@
     "abenteuer:klang-ki": "node abenteuer/klang-ki.mjs",
     "abenteuer:karte": "node abenteuer/karte.mjs",
     "abenteuer:aufnehmen": "node abenteuer/aufnehmen.mjs",
+    "abenteuer:klang-alle": "node abenteuer/aufnehmen.mjs --alle-nehmen",
     "abenteuer:wind": "node abenteuer/wind.mjs",
     "abenteuer:klang": "node abenteuer/klang.mjs",
     "eval:llm": "tsx server-api/eval-llm.ts",

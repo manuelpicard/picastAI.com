@@ -1,13 +1,13 @@
 // Tests für das Aufnahme-Werkzeug (abenteuer/aufnehmen.mjs): Liste der Sätze und der kleine Server.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { request } from "node:http";
 import { join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, begrenzerHuelle, MAX_BEGRENZEN_DB, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART } from "./aufnehmen.mjs";
+import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, begrenzerHuelle, MAX_BEGRENZEN_DB, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART, alleNehmen } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
@@ -451,4 +451,33 @@ test("Tonstudio: Die Seite zeigt beide Hinweise", () => {
   assert.match(seite, /if \(e\.nacht\) kopf\.push\(teil\("span", "marke bedingt", e\.nacht\)\)/);
   assert.match(seite, /e\.nacht === "nur bei Gute Nacht"/);
   assert.match(seite, /e\.nacht === "nicht bei Gute Nacht"/);
+});
+
+test("alleNehmen: jeder hörbare Versuch wird eine Variante (klang/<name>.wav, .2.wav, …), alte Varianten darüber fallen weg", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-alle-"));
+  const klangEigen = join(ordner, "klang-eigen"), klangOrdner = join(ordner, "klang");
+  mkdirSync(join(klangEigen, "topf"), { recursive: true });
+  mkdirSync(klangOrdner);
+  const wav = (laut) => { const n = ZIEL_RATE, b = Buffer.alloc(44 + 2 * n); b.write("RIFF", 0, "latin1"); b.writeUInt32LE(36 + 2 * n, 4); b.write("WAVEfmt ", 8, "latin1"); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(ZIEL_RATE, 24); b.writeUInt32LE(2 * ZIEL_RATE, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(2 * n, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 7) * laut), 44 + 2 * i); return b; };
+  writeFileSync(versuchDatei("topf", 1, klangEigen), wav(6000));
+  writeFileSync(versuchDatei("topf", 2, klangEigen), wav(0));
+  writeFileSync(versuchDatei("topf", 3, klangEigen), wav(9000));
+  writeFileSync(join(klangOrdner, "topf.4.wav"), wav(1));
+  const v = alleNehmen("topf", { klangEigen, klangOrdner });
+  assert.deepEqual(v.map((x) => [x.versuch, x.variante]), [[1, 1], [3, 2]], "der stille Versuch 2 fällt weg");
+  assert.ok(existsSync(join(klangOrdner, "topf.wav")) && existsSync(join(klangOrdner, "topf.2.wav")));
+  assert.equal(existsSync(join(klangOrdner, "topf.3.wav")) || existsSync(join(klangOrdner, "topf.4.wav")), false);
+  assert.throws(() => alleNehmen("gibtsnicht", { klangEigen, klangOrdner }), /Tonstudio/);
+});
+
+test("klangAufbereiten liest nur den data-Block, nicht angehängte Blöcke (C2PA)", () => {
+  const n = ZIEL_RATE, b = Buffer.alloc(44 + 2 * n);
+  b.write("RIFF", 0, "latin1"); b.write("WAVEfmt ", 8, "latin1"); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(ZIEL_RATE, 24); b.writeUInt32LE(2 * ZIEL_RATE, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(2 * n, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 7) * 8000), 44 + 2 * i);
+  const anhang = Buffer.alloc(6000, 0x7f); anhang.write("C2PA", 0, "latin1");
+  const mit = Buffer.concat([b, anhang]); mit.writeUInt32LE(mit.length - 8, 4);
+  const ohne = klangAufbereiten(b, { pegelDb: KLANG_PEGEL.geraeusch });
+  const r = klangAufbereiten(mit, { pegelDb: KLANG_PEGEL.geraeusch });
+  assert.equal(r.sekunden, ohne.sekunden);
+  assert.deepEqual(r.wav, ohne.wav);
 });

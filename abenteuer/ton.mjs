@@ -106,9 +106,30 @@ export function sprecher(kennungen, { ordner = TON_ORDNER, spiele = abspieler() 
   };
 }
 
-/** Spielt das Geräusch zu einem Klang, wenn es seine Datei gibt (klang/<name>.wav). */
-export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler() } = {}) {
-  return (klang) => (/^[a-z0-9_]+$/.test(klang ?? "") ? spiele(join(ordner, `${klang}.wav`)) : false);
+/**
+ * Varianten eines Klangs (Wort des Betreibers, 07.12.2026, 11:22: „nimm für jedes mal, wenn das geräusch wieder vorkommt,
+ * eine andere variante“): klang/<name>.wav ist Variante 1, klang/<name>.2.wav bis klang/<name>.9.wav die weiteren,
+ * ohne Lücke. Rückgabe: wie viele es gibt (0, wenn nicht einmal klang/<name>.wav da ist).
+ */
+export const MAX_VARIANTEN = 9;
+export const varianteDatei = (name, v, ordner = KLANG_ORDNER) => join(ordner, v <= 1 ? `${name}.wav` : `${name}.${v}.wav`);
+export function klangVarianten(name, { ordner = KLANG_ORDNER, gibt = existsSync } = {}) {
+  if (!/^[a-z0-9_]+$/.test(name ?? "") || !gibt(varianteDatei(name, 1, ordner))) return 0;
+  let n = 1;
+  while (n < MAX_VARIANTEN && gibt(varianteDatei(name, n + 1, ordner))) n++;
+  return n;
+}
+
+/** Spielt das Geräusch zu einem Klang, wenn es seine Datei gibt; bei jedem Vorkommen die nächste Variante (1, 2, …, 1, …). */
+export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler(), gibt = existsSync } = {}) {
+  const schon = new Map();
+  return (klang) => {
+    const anzahl = klangVarianten(klang, { ordner, gibt });
+    if (anzahl === 0) return false;
+    const i = schon.get(klang) ?? 0;
+    schon.set(klang, i + 1);
+    return spiele(varianteDatei(klang, (i % anzahl) + 1, ordner));
+  };
 }
 
 /** Kennung der Stimme für die Dateinamen: Stimme, Tempo und Pause; für eine verstellte Stimme dazu Höhe und Tempo der Figur. */
