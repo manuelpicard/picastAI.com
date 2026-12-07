@@ -119,6 +119,7 @@ void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_
     memset(hell, 0, KB_BED_TASTEN);
     switch (z->art) {
     case KB_LICHT_BEREIT:
+    case KB_LICHT_PAUSE:
     case KB_LICHT_PROBE: {
         uint32_t p = jetzt % ATEM_MS;
         uint32_t dreieck = p < ATEM_MS / 2 ? p : ATEM_MS - p; // 0 bis 1500
@@ -369,7 +370,19 @@ static bool ereignis_im_tag(kb_bed_t *b, kb_bed_ereignis_t e, bool wartet)
         }
         return kb_abt_taste(l, e.taste) != KB_ABT_NICHTS;
     case KB_BED_KURZ:
-        return b->takt == 0 && kb_abt_nochmal(l);
+        if (b->takt != 0) {
+            return false; // im Takt zählt die Erzähltaste nicht
+        }
+        if (kb_abt_nochmal(l)) {
+            return true; // an einer Frage: der letzte Absatz noch einmal
+        }
+        if (!wartet) {
+            // Während erzählt wird (keine Frage offen): Pause (Betreiber, 07.12.2026: „kann man das erzählen eigentlich
+            // pausieren?“; Erzähltaste „Start und Pause“ in docs/Produkt-Richtung-C.md). Das laufende Stück endet.
+            b->pause_gewuenscht = true;
+            return true;
+        }
+        return false;
     case KB_BED_LANG:
         return b->takt == 0 && kb_abt_dabei(l);
     case KB_BED_NICHTS:
@@ -414,6 +427,48 @@ static bool senke_mit_tasten(void *arg, const int16_t *werte, size_t n)
 }
 
 /**
+ * Pause: Der Verstärker schweigt, die Erzähltaste atmet. Ein Druck auf die Erzähltaste (kurz oder lang) geht weiter;
+ * Lautstärke geht auch hier, mit Pieps. Wahltasten bewirken nichts. Die Pause hat kein Ende von selbst: Das Gerät
+ * spielt nichts, bis jemand drückt.
+ */
+static void pausiere(kb_bed_t *b)
+{
+    b->g->ton_ende(b->g->arg);
+    b->pausen++;
+    setze_licht(b, KB_LICHT_PAUSE, 0, -1);
+    bool ton_offen = false;
+    uint32_t letzter_pieps = 0;
+    for (;;) {
+        b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
+        abfragen(b, true);
+        bool weiter = false;
+        for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten); e.art != KB_BED_NICHTS;
+             e = kb_bed_tasten_ereignis(&b->tasten)) {
+            b->gedrueckt = true;
+            if (e.art == KB_BED_KURZ || e.art == KB_BED_LANG) {
+                weiter = true;
+            } else if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
+                laut_ereignis(b, e.art);
+                pieps(b);
+                ton_offen = true;
+                letzter_pieps = jetzt(b);
+            }
+        }
+        if (weiter) {
+            break;
+        }
+        if (ton_offen && jetzt(b) - letzter_pieps >= PIEPS_RUHE_MS) {
+            b->g->ton_ende(b->g->arg);
+            ton_offen = false;
+        }
+        licht_zeigen(b);
+    }
+    if (ton_offen) {
+        b->g->ton_ende(b->g->arg);
+    }
+}
+
+/**
  * Wartet an einer Wahl auf eine Taste, höchstens warte_ms (direkt nach der Nachfrage nur nachfrage_ms); dann „niemand
  * drückt“ (erst die Nachfrage, beim zweiten Mal wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
  */
@@ -451,6 +506,8 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     b->nachgefragt = false;
     b->gedrueckt = false;
     b->abgewartet = 0;
+    b->pausen = 0;
+    b->pause_gewuenscht = false;
     // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
     // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
     unsigned schritte = 0;
@@ -477,9 +534,19 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
             continue;
         }
         b->takt = s.takt;
-        b->unterbrochen = false;
-        licht_zum_lauf(b);
-        kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, LAUT_HOECHSTE, senke_mit_tasten, b);
+        kb_spiel_t r;
+        for (;;) {
+            b->unterbrochen = false;
+            b->pause_gewuenscht = false;
+            licht_zum_lauf(b);
+            r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, LAUT_HOECHSTE, senke_mit_tasten, b);
+            if (!b->pause_gewuenscht) {
+                break;
+            }
+            // Nach der Pause beginnt dasselbe Stück von vorn: Kein halber Satz geht verloren.
+            pausiere(b);
+            schritte = 0;
+        }
         if (b->unterbrochen) {
             schritte = 0;
             b->nachgefragt = false;

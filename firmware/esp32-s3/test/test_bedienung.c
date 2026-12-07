@@ -287,6 +287,16 @@ static void teste_licht(void)
         hoechst = h[0] > hoechst ? h[0] : hoechst;
     }
     PRUEFE(tiefst == 20 && hoechst >= 250); // atmet, geht aber nie ganz aus
+    // Pause atmet genauso: drück mich, dann geht es weiter.
+    for (uint32_t t = 0; t < 3000; t += 10) {
+        uint8_t p[4];
+        z.art = KB_LICHT_BEREIT;
+        kb_licht_berechne(&z, t, h);
+        z.art = KB_LICHT_PAUSE;
+        kb_licht_berechne(&z, t, p);
+        PRUEFE(memcmp(h, p, 4) == 0);
+    }
+    z.art = KB_LICHT_BEREIT;
 
     z.art = KB_LICHT_PROBE;
     kb_licht_berechne(&z, 100, h);
@@ -732,6 +742,23 @@ static void teste_tage(const char *wurzel)
     referenz(&k, 0, &nichts, "", -1, &ref);
     PRUEFE(ref.n_entscheidungen > 0 && gleicher_weg(&lauf, &ref));
     PRUEFE(!tag.niemand_da && kb_karte_tag_zaehlt(&tag, &lauf));
+
+    // 1c. Pause (07.12.2026): Erzähltaste kurz, während erzählt wird. Das Gerät schweigt, die Erzähltaste atmet; ein
+    //     zweiter Druck geht weiter, und dasselbe Stück beginnt von vorn. Der Weg der Geschichte ändert sich nicht.
+    fx_neu(SPIELER_SKRIPT, "");
+    fx.skript[0].von = 5040; fx.skript[0].bis = 5120; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript[1].von = 9000; fx.skript[1].bis = 9080; fx.skript[1].maske = 1u << KB_BED_ERZAEHL;
+    fx.skript_n = 2;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", -1, &ref);
+    PRUEFE(bed.pausen == 1);
+    PRUEFE(gleicher_weg(&lauf, &ref));
+    PRUEFE(fx.n_spur == ref_n + 1 && fx.spur[0] == fx.spur[1]); // das erste Stück zweimal begonnen
+    for (unsigned i = 1; i < fx.n_spur && i <= ref_n; i++) {
+        PRUEFE(fx.spur[i] == ref_spur[i - 1]);
+    }
+    PRUEFE(fx.luecke_max_us >= 3500000u); // gut 3,8 s still: von der Pause bis zum zweiten Druck
+    PRUEFE(tag.zu_ende && kb_karte_tag_zaehlt(&tag, &lauf));
 
     // 2. Ohne Tasten-Platine: kein Warten, Kunibert entscheidet sofort selbst (Gute Nacht; mit Tasten wartet er ab).
     fx_neu(SPIELER_KEINER, "");
