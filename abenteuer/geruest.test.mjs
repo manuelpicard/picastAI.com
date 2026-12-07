@@ -1,15 +1,44 @@
-// Hält fest, was das Gerüst der Staffel verspricht (docs/Abenteuer-Staffel-1-Geruest.md).
-// Rechnet alle Wege durch alle Tage: echte Folgen, wo es sie gibt, sonst das Gerüst aus abenteuer/geruest/.
-import test from "node:test";
+// Hält fest, was das Gerüst jeder Staffel verspricht (docs/Abenteuer-Staffel-1-Geruest.md; Staffel n:
+// docs/Abenteuer-Staffel-<n>-Geruest.md). Rechnet alle Wege durch alle Tage: echte Folgen, wo es sie gibt, sonst das
+// Gerüst (Staffel 1: abenteuer/geruest/, Staffel n: abenteuer/geruest-<n>/). Für jede Staffel gelten dieselben Grenzen
+// (Auftrag des Autopiloten, Station 4); ändern darf sie nur Claude im Chat auf das Wort des Betreibers.
+import testeStaffel from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { ladeTage, pruefeTage, rechne, tagWege } from "./geruest.mjs";
-import { ladeStaffel, merkbar } from "./folge.mjs";
+import { ladeStaffel, merkbar, staffeln, staffelOrte } from "./folge.mjs";
 
-const tage = ladeTage();
+/** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
+const LETZTE_STAFFEL = 4;
+// Das Durchrechnen einer Staffel braucht viel Speicher (bis gegen 2 GB). Gibt es mehrere Staffeln, rechnet darum jede
+// in einem eigenen Prozess (dieselbe Datei mit GERUEST_STAFFEL=<n>); mit nur einer Staffel bleibt alles hier.
+const NUR = process.env.GERUEST_STAFFEL;
+const ALLE = staffeln();
+
+if (NUR === undefined) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
+  assert.deepEqual(ALLE, ALLE.map((_, i) => i + 1));
+});
+
+if (NUR === undefined && ALLE.length > 1) {
+  for (const n of ALLE) testeStaffel(`Staffel ${n}: alle Prüfungen des Gerüsts (eigener Prozess)`, () => {
+    // Ohne NODE_TEST_CONTEXT: Sonst hält sich der Prozess für einen Teil dieses Laufs und rechnet nichts.
+    const { NODE_TEST_CONTEXT: _, ...umgebung } = process.env;
+    const r = spawnSync(process.execPath, ["--test-reporter=tap", fileURLToPath(import.meta.url)],
+      { env: { ...umgebung, GERUEST_STAFFEL: String(n) }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    const ausgabe = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+    assert.equal(r.status, 0, ausgabe.slice(-4000));
+    assert.match(ausgabe, /^# fail 0$/m);
+  });
+} else for (const nummer of NUR === undefined ? ALLE : [Number(NUR)]) {
+const orte = staffelOrte(nummer);
+const staffel = ladeStaffel(orte.staffel);
+const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
 const z = rechne(tage);
+const test = (name, f) => testeStaffel(`Staffel ${nummer}: ${name}`, f);
 
 test("Gerüst und Folgen sind gültige Folgen (kein Kreis, alles erreichbar, jede Wahl mit ohne_wahl)", () => {
-  assert.deepEqual(pruefeTage(tage), []);
+  assert.deepEqual(pruefeTage(tage, staffel), []);
   assert.equal(tage.length, 7);
   assert.deepEqual(tage.map((t) => t.nr), [1, 2, 3, 4, 5, 6, 7]);
 });
@@ -94,9 +123,11 @@ test("Jeder Tag endet auf jedem Weg, auch ohne Vorwissen", () => {
   for (const t of tage) assert.ok(tagWege(t.folge, []).length > 0, `Tag ${t.nr}`);
 });
 
-test("Beziehungen für die nächste Staffel (staffel.mitnehmen) kann man in Staffel 1 gewinnen", () => {
-  const mit = ladeStaffel().mitnehmen ?? [];
-  assert.ok(mit.length >= 2 && mit.length <= 3);
+test("Beziehungen für die nächste Staffel (staffel.mitnehmen) kann man in dieser Staffel gewinnen", () => {
+  const mit = staffel.mitnehmen ?? [];
+  // Zwei bis drei Wörter je Staffel (docs/Kunibert-Bogen.md, Vorschlag 4); nach der letzten Staffel keine Pflicht.
+  if (nummer < LETZTE_STAFFEL) assert.ok(mit.length >= 2 && mit.length <= 3, `${mit.length} Wörter`);
   const alle = new Set(tage.flatMap((t) => [...merkbar(t.folge)]));
   for (const w of mit) assert.ok(alle.has(w), `„${w}“ merkt kein Tag`);
 });
+}

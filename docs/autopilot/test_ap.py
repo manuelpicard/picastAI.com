@@ -491,6 +491,13 @@ class PrueflisteTest(unittest.TestCase):
                          "werkstatt", "Lektorat, Hörprobe und Freigabe prüfen die Geschichte")
         self.assertEqual(ap.risiko("Tag 1: Nachfrage und Gute Nacht (ändert, was Kinder hören)", folge, 216), "kinder")
         self.assertEqual(ap.risiko("Sätze der Staffel", ["abenteuer/staffel-1.json"], 301), "kinder", "auch ohne den Titel")
+        # Spätere Staffeln (seit 07.12.2026): folgen-<n>/, staffel-<n>.json und geruest-<n>/ gehören dazu.
+        for datei in ("abenteuer/staffel-2.json", "abenteuer/folgen-2/001-a.json", "abenteuer/geruest-3/001-a.json"):
+            self.assertEqual(ap.risiko("Staffel 2", [datei], 321), "kinder", datei)
+            self.assertEqual(ap.risiko("[Autopilot N1129-1150-b] Staffel 2 (ändert, was Kinder hören)", [datei], 322),
+                             "werkstatt", datei)
+        self.assertEqual(ap.risiko("Gerüst rechnen", ["abenteuer/geruest.mjs"], 323), "logik", "Werkzeug, kein Text")
+        self.assertEqual(ap.risiko("Staffeln", ["abenteuer/staffel-2.json.bak", "abenteuer/README.md"], 324), "ohne")
         self.assertEqual(ap.risiko("[Autopilot X] Format 6", ["abenteuer/folge.mjs", "abenteuer/folgen/001-a.json"], 302), "logik")
         self.assertEqual(ap.risiko("Format 6 (ändert, was Kinder hören)", ["abenteuer/folge.mjs"], 303), "kinder",
                          "ein Chat-PR mit Text für Kinder geht an Fable, auch wenn er Logik ändert")
@@ -606,7 +613,45 @@ class FolgenTest(unittest.TestCase):
         self.assertNotIn("zuerst der Lauf Prüfen", ap.naechste_station(tage))
         fertig = [(1, "a", "überarbeitet (PR #170)"), (2, "b", "überarbeitet (PR #171)"), (3, "c", "offen")]
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig))              # … dann der nächste Tag
-        self.assertIn("keine", ap.naechste_station([(1, "a", "überarbeitet (PR #170)")]))
+        # Alle Tage überarbeitet: erst die Spielprobe der ganzen Staffel (Station 3), dann das Gerüst der nächsten.
+        alle = [(1, "a", "überarbeitet (PR #170)")]
+        self.assertIn("Station 3: Spielprobe der ganzen Staffel 1", ap.naechste_station(alle))
+        self.assertIn("Spielprobe: erledigt (PR #n", ap.naechste_station(alle))
+        self.assertIn("Station 4: Gerüst Staffel 2", ap.naechste_station(alle, 1, spielprobe=True))
+        self.assertIn("geruest.mjs --staffel 2", ap.naechste_station(alle, 1, spielprobe=True))
+        wartet = ap.naechste_station(alle, 1, spielprobe=True, werkzeuge=False)
+        self.assertIn("N1205-1300-a", wartet)
+        self.assertIn("keine Station", wartet)
+        self.assertIn("Station 4: Gerüst Staffel 4", ap.naechste_station(alle, 3, spielprobe=True))
+        ende = ap.naechste_station(alle, 4, spielprobe=True)
+        self.assertTrue(ende.startswith("keine: Staffel 4 ist fertig geschrieben"), ende)
+        # Die Tage einer späteren Staffel gehen genauso wie in Staffel 1.
+        self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig, 2))
+
+    def test_spielprobe_und_staffel_in_der_zeile(self):
+        fertig = self.PLAN.replace("Entwurf (PR #162)", "überarbeitet (PR #171)").replace("| offen |", "| überarbeitet (PR #172) |")
+        self.assertFalse(ap.lies_spielprobe(fertig))
+        self.assertFalse(ap.lies_spielprobe(fertig + "\n**Spielprobe:** offen\n"))
+        self.assertIn("Station 3", ap.folgen_zeile(fertig))
+        erledigt = fertig + "\n**Spielprobe:** erledigt (PR #301, 12.12.2026)\n"
+        self.assertTrue(ap.lies_spielprobe(erledigt))
+        self.assertIn("Nächste Station: Station 4: Gerüst Staffel 2", ap.folgen_zeile(erledigt))
+        self.assertIn("N1205-1300-a", ap.folgen_zeile(erledigt, 1, werkzeuge=False))
+        zwei = ap.folgen_zeile(self.PLAN, 2)
+        self.assertTrue(zwei.startswith("Folgen (Staffel 2): Tag 1"), zwei)
+        self.assertIn("docs/Abenteuer-Staffel-3.md", ap.folgen_zeile("kein Plan", 3))
+
+    def test_plaene_der_staffeln(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+            self.assertEqual(ap.staffel_plaene(wurzel), [])
+            for name in ("Abenteuer-Staffel-1.md", "Abenteuer-Staffel-1-Geruest.md", "Abenteuer-Staffel-2.md",
+                         "Abenteuer-Staffel-10.md", "Abenteuer-Messlatte.md"):
+                (wurzel / name).write_text("x", encoding="utf-8")
+            self.assertEqual([n for n, _ in ap.staffel_plaene(wurzel)], [1, 2, 10])
+            self.assertEqual(ap.staffel_plaene(wurzel)[0][1].name, "Abenteuer-Staffel-1.md")
+        self.assertEqual(ap.staffel_plaene(Path("/gibt/es/nicht")), [])
+        self.assertEqual(ap.staffel_plaene()[0], (1, ap.STAFFEL_PLAN))
 
     def test_zeile_fuer_die_lage(self):
         zeile = ap.folgen_zeile(self.PLAN)
@@ -626,10 +671,12 @@ class FolgenTest(unittest.TestCase):
         self.assertIn("Nächste Station", ap.folgen_zeile(self.PLAN))
 
     def test_plan_im_repo_ist_lesbar(self):
-        tage = ap.lies_tage(ap.STAFFEL_PLAN.read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(tage), 2)
-        for _, _, stand in tage:
-            self.assertRegex(stand.lower(), r"^(offen|entwurf|überarbeitet)")
+        for nummer, plan in ap.staffel_plaene():
+            tage = ap.lies_tage(plan.read_text(encoding="utf-8"))
+            self.assertEqual([t[0] for t in tage], list(range(1, len(tage) + 1)), f"Staffel {nummer}")
+            self.assertGreaterEqual(len(tage), 2)
+            for _, _, stand in tage:
+                self.assertRegex(stand.lower(), r"^(offen|entwurf|überarbeitet)")
 
 
 class ListenHinweisTest(unittest.TestCase):
