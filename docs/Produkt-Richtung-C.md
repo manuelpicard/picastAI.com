@@ -21,7 +21,7 @@ Ein gutes, hilfreiches Spielzeug für Jungen, ohne Altersgrenze. Besonders für 
 | Was es tut | erzählt fertige Abenteuer-Folgen; das Kind entscheidet mit drei Tasten mit | erzählt neue Geschichten nach Wunsch und geht auf Ideen des Kindes ein |
 | Netz | keins im Alltag | WLAN und der eigene Server |
 | Mikrofon | keins im Gerät | als Steckmodul |
-| Sprachmodell | nur in der Werkstatt: Claude entwirft, ein Mensch gibt frei | Claude, live, hinter Sicherheitsweiche und Ausgabe-Check |
+| Sprachmodell | nur in der Werkstatt: Claude entwirft, Lektorat und Hörprobe geben frei (seit 07.12.2026 ohne Pflicht, dass ein Mensch hört) | Claude, live, hinter Sicherheitsweiche und Ausgabe-Check |
 | Wer schaltet es ein | jedes Kind, ohne Hilfe | nur ein Erwachsener, mit Einwilligung |
 | Laufende Kosten | keine | Claude und Server |
 
