@@ -656,11 +656,12 @@ int main(int argc, char **argv)
 
     // --- Lautstärke ---
     PRUEFE(kb_ton_laut_faktor(10) == 32768 && kb_ton_laut_faktor(0) == 0);
+    PRUEFE(kb_ton_laut_faktor(5) == 16423); // Stufe 5 = −6 dB, so laut wie bis 07.12.2026 Stufe 8
     PRUEFE(kb_ton_laut_faktor(11) == 32768 && kb_ton_laut_faktor(255) == 32768);
     for (uint8_t s = 0; s < 10; s++) {
         PRUEFE(kb_ton_laut_faktor(s) < kb_ton_laut_faktor((uint8_t)(s + 1)));
-        // je Stufe 3 dB: mal 1,4125 (auf ein paar Einheiten genau, wegen des Rundens)
-        uint32_t naechste = kb_ton_laut_faktor(s) * 14125u / 10000u;
+        // bis Stufe 5 je 3 dB (mal 1,4125), darüber je 1,2 dB (mal 1,1482); auf ein paar Einheiten genau, wegen des Rundens
+        uint32_t naechste = kb_ton_laut_faktor(s) * (s < 5 ? 14125u : 11482u) / 10000u;
         PRUEFE(s == 0 || (naechste + 3 >= kb_ton_laut_faktor((uint8_t)(s + 1)) && naechste <= kb_ton_laut_faktor((uint8_t)(s + 1)) + 3));
     }
     const int16_t proben[] = { -32768, -32767, -1000, -2, -1, 0, 1, 2, 1000, 32766, 32767 };
@@ -687,7 +688,7 @@ int main(int argc, char **argv)
     }
     int16_t rand_werte[2] = { -32768, 32767 };
     kb_ton_stelle_leiser(rand_werte, 2, 9);
-    PRUEFE(rand_werte[0] == -23198 && rand_werte[1] == 23197);
+    PRUEFE(rand_werte[0] == -28540 && rand_werte[1] == 28539);
 
     // --- Spielen ---
     sammler_t z = sammler(5, 10);

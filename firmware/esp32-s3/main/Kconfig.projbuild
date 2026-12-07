@@ -26,14 +26,16 @@ menu "Ritter Kunibert"
                 Build-Ordner (README.md, Abschnitt "Stufe 1"). Sonst bricht das Bauen ab.
 
         config KB_S1_LAUT_START
-            int "Lautstärke nach dem Einschalten (0 = stumm bis 10 = unverändert, je Stufe 3 dB)"
-            default 8
+            int "Lautstärke nach dem Einschalten (0 = stumm bis 10 = unverändert; bis 5 je 3 dB, darüber je 1,2 dB)"
+            default 5
             range 0 10
             help
                 Das Gerät merkt sich die Lautstärke nicht: Nach jedem Einschalten gilt
                 dieser Wert. Vorläufig. Am 07.12.2026 war Stufe 5 mit dem kleinen
                 Lautsprecher der SPK Base „recht leise“ (Betreiber am Gerät); die
                 Tondateien liegen im Mittel bei rund -23 dBFS RMS, Spitzen um -4 dBFS.
+                Seit 07.12.2026, 15:30: Start Stufe 5 = -6 dB (so laut wie vorher Stufe 8),
+                Wort des Betreibers; die Karte ist seit PR #261 lauter gebaut.
 
         config KB_S1_LAUT_MAX
             int "Lauteste erlaubte Stufe (0 bis 10)"
