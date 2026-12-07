@@ -120,15 +120,23 @@ export function klangVarianten(name, { ordner = KLANG_ORDNER, gibt = existsSync 
   return n;
 }
 
-/** Spielt das Geräusch zu einem Klang, wenn es seine Datei gibt; bei jedem Vorkommen die nächste Variante (1, 2, …, 1, …). */
-export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler(), gibt = existsSync } = {}) {
+/** Gibt zu einem Klang die Datei der nächsten Variante (1, 2, …, 1, …), oder null, wenn es keine gibt. */
+export function klangWahl({ ordner = KLANG_ORDNER, gibt = existsSync } = {}) {
   const schon = new Map();
   return (klang) => {
     const anzahl = klangVarianten(klang, { ordner, gibt });
-    if (anzahl === 0) return false;
+    if (anzahl === 0) return null;
     const i = schon.get(klang) ?? 0;
     schon.set(klang, i + 1);
-    return spiele(varianteDatei(klang, (i % anzahl) + 1, ordner));
+    return varianteDatei(klang, (i % anzahl) + 1, ordner);
+  };
+}
+
+/** Spielt das Geräusch zu einem Klang, wenn es seine Datei gibt; bei jedem Vorkommen die nächste Variante (1, 2, …, 1, …). */
+export function geraeusch({ ordner = KLANG_ORDNER, spiele = abspieler(), gibt = existsSync, waehle = klangWahl({ ordner, gibt }) } = {}) {
+  return (klang) => {
+    const datei = waehle(klang);
+    return datei ? spiele(datei) : false;
   };
 }
 

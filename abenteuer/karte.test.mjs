@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
+import { mischungVon } from "./mischen.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,17 @@ const FIRMWARE = join(HIER, "..", "firmware", "esp32-s3");
 const staffel = ladeStaffel();
 const folgen = fuerKarte(staffel, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
 const karte = packe(staffel, folgen);
-const tonVon = (k) => { const nr = new Map(k.stuecke.map((s, i) => [`${s.stimme}\n${s.text}`, i])); return (stimme, text) => `T ${nr.get(`${stimme}\n${text}`)}`; };
+const tonVon = (k) => {
+  const nr = new Map(k.stuecke.map((s, i) => [s.klang ? `${s.stimme}\n${s.text}\n${s.klang}\n${s.mischung}` : `${s.stimme}\n${s.text}`, i]));
+  return (stimme, text, gemischt) => `T ${nr.get(gemischt ? `${stimme}\n${text}\n${gemischt.klang}\n${gemischt.mischung}` : `${stimme}\n${text}`)}`;
+};
+/** Was ein Absatz außerhalb des Takts auf der Karte spielt (mischen.mjs): ein eigener Klang nur bei "allein". */
+const absatzSpur = (a, ton, kt) => {
+  if (!a) return [];
+  const m = a.klang ? mischungVon(a.klang) : "allein";
+  const wo = m === "unter" ? 0 : a.teile.length - 1;
+  return [...(a.klang && m === "allein" ? [`K ${kt.klaenge.indexOf(a.klang)}`] : []), ...a.teile.map((t, i) => (m !== "allein" && i === wo ? ton(t.stimme, t.text, { klang: a.klang, mischung: m }) : ton(t.stimme, t.text)))];
+};
 const ton = tonVon(karte);
 
 const wav = (rate = ZIEL_RATE, kanaele = 1) => {
@@ -99,7 +110,7 @@ test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate
   writeFileSync(join(klangOrdner, `${karte.klaenge[3]}.wav`), wav(ZIEL_RATE, 2)); // Stereo
   const ziel = join(ordner, "karte");
   const e = schreibeKarte({ staffel, folgen, ziel, kennungen, tonOrdner, klangOrdner });
-  assert.deepEqual(e, { stuecke: karte.stuecke.length, mitTon: 2, fehlen: karte.stuecke.length - 2, klaenge: karte.klaenge.length, mitKlang: 1, falschesFormat: 2 });
+  assert.deepEqual(e, { stuecke: karte.stuecke.length, mitTon: 2, fehlen: karte.stuecke.length - 2, klaenge: karte.klaenge.length, mitKlang: 1, falschesFormat: 2, gemischt: 0 });
   assert.ok(readFileSync(join(ziel, "KUNIBERT", "STAFFEL.KB")).equals(karte.daten));
   assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(0))));
   assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(schmied))));
@@ -166,10 +177,7 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
   let i = 0;
   for (;;) {
     const k = folge.knoten[lauf.name];
-    for (const a of absaetzeMitTon(k, wissen(lauf), lauf)) {
-      if (a.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
-      for (const t of a.teile) aus.push(ton(t.stimme, t.text));
-    }
+    for (const a of absaetzeMitTon(k, wissen(lauf), lauf)) aus.push(...absatzSpur(a, ton, karte));
     if (k.ende) break;
     if (k.takt) {
       // Im Takt drücken: An jedem Stück, das zählt, wird ein Zeichen gelesen; "t" drückt.
@@ -203,9 +211,7 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
         eingabe = i < eingaben.length ? eingaben[i++] : "0";
       }
       if (eingabe === "4") {
-        const a = nochmal(lauf);
-        if (a?.klang) aus.push(`K ${karte.klaenge.indexOf(a.klang)}`);
-        for (const t of a?.teile ?? []) aus.push(ton(t.stimme, t.text));
+        aus.push(...absatzSpur(nochmal(lauf), ton, karte));
         frage();
       } else if (eingabe === "5") {
         aus.push(ton(ERZAEHLER, DABEI_ANFANG));
@@ -599,4 +605,45 @@ test("schreibeKarte: Varianten aus klang/<name>.<v>.wav landen als eigene Klang-
   assert.ok(k2?.ton, "Variante 2 ist auf der Karte");
   assert.equal(readFileSync(join(ziel, "KUNIBERT", k2.datei)).at(-1), 2);
   assert.equal(e.klaenge, Object.keys(staffel.klaenge).length + 1);
+});
+
+test("Mischen: Geräusche kommen ins erste Tonstück, das Abendlied ins letzte; Brüllen, Wind und der Takt bleiben eigene Klänge", () => {
+  const st = ladeStaffel();
+  const fs = fuerKarte(st, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
+  const k = packe(st, fs);
+  const gemischt = k.stuecke.filter((s) => s.klang);
+  assert.ok(gemischt.some((s) => s.mischung === "unter"), "es gibt Geräusche unter der Stimme");
+  assert.ok(gemischt.every((s) => !["bruellen", "wind"].includes(s.klang.split(".")[0])), "Brüllen und Wind werden nie gemischt");
+  assert.ok(gemischt.filter((s) => s.klang === "abendlied").every((s) => s.mischung === "ausklang"));
+  // Die Karte spielt Brüllen weiter als eigenen Klang.
+  const nrBruellen = k.klaenge.indexOf("bruellen");
+  assert.ok(k.klangFolge.some((x) => x.nummer === nrBruellen));
+});
+
+test("schreibeKarte: Klang und Stimme werden zu einem Tonstück gemischt, die Stimme setzt nach dem Vorlauf ein", () => {
+  const st = ladeStaffel();
+  const fs = fuerKarte(st, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
+  const k = packe(st, fs);
+  const nr = k.stuecke.findIndex((s) => s.klang === "topf");
+  assert.ok(nr >= 0);
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-mischen-"));
+  const tonOrdner = join(ordner, "ton"), klangOrdner = join(ordner, "klang");
+  mkdirSync(tonOrdner); mkdirSync(klangOrdner);
+  const ton = (sek, wert) => { const n = Math.round(sek * ZIEL_RATE), b = Buffer.alloc(44 + 2 * n); b.write("RIFF", 0, "latin1"); b.writeUInt32LE(36 + 2 * n, 4); b.write("WAVEfmt ", 8, "latin1"); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(ZIEL_RATE, 24); b.writeUInt32LE(2 * ZIEL_RATE, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(2 * n, 40); for (let i = 0; i < n; i++) b.writeInt16LE(wert, 44 + 2 * i); return b; };
+  writeFileSync(join(tonOrdner, tonName(k.stuecke[nr].text, "stimme-a")), ton(2, 8000));
+  writeFileSync(join(klangOrdner, "topf.wav"), ton(6, 4000));
+  const ziel = join(ordner, "karte");
+  const e = schreibeKarte({ staffel: st, folgen: fs, ziel, kennungen: { [ERZAEHLER]: "stimme-a" }, tonOrdner, klangOrdner });
+  assert.equal(e.gemischt, 1);
+  const w = readFileSync(join(ziel, "KUNIBERT", "T", dateiName(nr)));
+  assert.ok(passtZumGeraet(w));
+  const wert = (sek) => w.readInt16LE(44 + 2 * Math.round(sek * ZIEL_RATE));
+  assert.equal(wert(0.2), 4000, "am Anfang nur der Klang, voll");
+  assert.ok(Math.abs(wert(2) - (8000 + 4000 * 10 ** (-12 / 20))) < 3, "unter der Stimme 12 dB leiser");
+  // Der Klang (6 s) ist länger als Vorlauf und Stimme (1,2 + 2 s): Er wird ausgeblendet, das Stück endet bald danach.
+  const sek = (w.length - 44) / 2 / ZIEL_RATE;
+  assert.ok(Math.abs(sek - (1.2 + 2 + 0.8)) < 0.01, `Länge ${sek}`);
+  assert.ok(Math.abs(w.readInt16LE(w.length - 2)) < 50, "leise am Ende");
+  const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
+  assert.equal(inhalt.stuecke[nr].gemischt, true);
 });
