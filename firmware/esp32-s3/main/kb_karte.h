@@ -95,7 +95,7 @@ typedef enum {
  */
 kb_ton_kopf_t kb_ton_pruefe_kopf(const uint8_t *kopf, size_t len, uint32_t *daten_bytes);
 
-/** Faktor einer Lautstärke-Stufe, 32768 = unverändert. Je Stufe 3 dB leiser; Stufe 0 ist stumm. */
+/** Faktor einer Lautstärke-Stufe, 32768 = unverändert. Stufe 1 bis 5 je 3 dB, darüber je 1,2 dB; Stufe 0 ist stumm. */
 uint32_t kb_ton_laut_faktor(uint8_t stufe);
 
 /** Macht n Abtastwerte so leise, wie die Stufe sagt. Nie lauter als das Original, also nie übersteuert. */

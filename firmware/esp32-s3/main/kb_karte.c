@@ -283,8 +283,13 @@ kb_ton_kopf_t kb_ton_pruefe_kopf(const uint8_t *kopf, size_t len, uint32_t *date
     return KB_TON_OK;
 }
 
-/** 32768 · 10^(−3·(10 − Stufe)/20), gerundet; Stufe 0 ist stumm. Feste Werte, keine Gleitkommazahlen. */
-static const uint16_t LAUT[KB_TON_LAUT_STUFEN] = { 0, 1464, 2068, 2920, 4125, 5827, 8231, 11627, 16423, 23198, 32768 };
+/**
+ * 32768 · 10^(dB/20), gerundet; Stufe 0 ist stumm. Feste Werte, keine Gleitkommazahlen.
+ * Stufe 1 bis 5 je 3 dB (−18 bis −6 dB), Stufe 5 bis 10 je 1,2 dB (−6 dB bis unverändert).
+ * Seit 07.12.2026 (Wort des Betreibers: „dass die jetzige stufe 8 die neue stufe 5 wird“): Stufe 5 ist so laut wie
+ * vorher Stufe 8 (−6 dB), und nach oben bleibt Luft in kleineren Schritten.
+ */
+static const uint16_t LAUT[KB_TON_LAUT_STUFEN] = { 0, 4125, 5827, 8231, 11627, 16423, 18856, 21650, 24857, 28540, 32768 };
 
 uint32_t kb_ton_laut_faktor(uint8_t stufe)
 {
