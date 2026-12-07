@@ -50,8 +50,8 @@ Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei
 
 | Aufgabe | Zeiten (Europe/Berlin) | Modell | Rolle |
 |---|---|---|---|
-| Kunibert Autopilot · Bauen | täglich 06:37 und 15:37 (bis 04.12.2026: 00:37, 06:37, 13:37, 19:37) | Claude Fable 5.2 | eine Station der Folgen-Werkstatt je Lauf (Entwurf oder Hörprobe); sonst Ende. Kein Code, keine Tests |
-| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Fable 5.2 | eine Station der Folgen-Werkstatt je Lauf; danach höchstens ein gemergter Chat-PR, der ändert, was Kinder hören (Klasse „kinder“) |
+| Kunibert Autopilot · Bauen | täglich 06:37 und 15:37 (bis 04.12.2026: 00:37, 06:37, 13:37, 19:37) | Claude Opus 5.5 (bis 06.12.2026 Fable 5.2) | eine Station der Folgen-Werkstatt je Lauf (Entwurf oder Hörprobe); sonst Ende. Kein Code, keine Tests |
+| Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Opus 5.5 (bis 06.12.2026 Fable 5.2) | eine Station der Folgen-Werkstatt je Lauf; danach höchstens ein gemergter Chat-PR, der ändert, was Kinder hören (Klasse „kinder“) |
 | Kunibert Autopilot · Recherche | samstags 11:53 (bis 04.12.2026: täglich) | Claude Opus 5.5 | Sprecher und Geräusche mit Quellen; Code, Tests und Werkzeuge für den Ton und den Abspieler; main reparieren |
 | Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Opus 5.5 | Arbeitsliste pflegen; gemergte PRs nach Risiko prüfen (höchstens zwei je Lauf); Tagesbericht mit „Zum Lesen oder Anhören“; freitags Wochenbericht, Fahrplan und Archiv |
 
@@ -60,12 +60,12 @@ Die drei Läufe mit Fable liegen rund acht Stunden auseinander (06:37, 15:37, 23
 ## Welches Modell wofür
 
 Wort des Betreibers vom 20.11.2026, 09:40: Für den Autopiloten gilt immer das am besten passende Modell.
-Wort des Betreibers, 30.11.2026, 17:11: „Der gesamte Bau der Geschichte soll mit Fable gemacht werden.“
+Wort des Betreibers, 06.12.2026, 21:44: „die regeln dass die geschichte nur mit fable geschrieben werden soll ist nichtig. wenn möglich mit fable, ansonsten mit opus“ (ersetzt „nur Fable“ vom 30.11.2026, 17:11).
 
-- Bauen und Prüfen: Claude Fable 5.2. Sie schreiben und prüfen die Folgen. Die ganze Geschichte (Folgen, Gerüst, Bogen, Kanon, Ansagen) macht nur Fable, auch in Unteragenten (Lektorat, Hörprobe, Spielprobe).
-- Recherche und Planen & Bericht: Claude Opus 5.5 (seit 30.11.2026, 09:33).
-- Unteragenten bekommen ihr Modell ausdrücklich: alles zur Geschichte Fable; die Prüfung eines Diffs ohne Geschichte Opus; reine Abfragen Haiku; Teilfragen einer Recherche Sonnet.
-- Fable verbraucht das Wochenlimit schneller; höchstens die Hälfte des Wochenlimits darf darauf entfallen. Ist der Fable-Anteil verbraucht, wartet die Geschichte; kein anderes Modell schreibt daran weiter.
+- Alle vier Aufgaben: Claude Opus 5.5 (Bauen und Prüfen seit 06.12.2026, vorher Fable 5.2).
+- Die Geschichte (Folgen, Gerüst, Bogen, Kanon, Ansagen, dazu Lektorat, Hörprobe, Spielprobe) schreiben und beurteilen wenn möglich Unteragenten mit `model: fable`. Lehnt das System Fable ab, macht Opus die Arbeit; die Geschichte wartet nicht.
+- Übrige Unteragenten: die Prüfung eines Diffs ohne Geschichte Opus; reine Abfragen Haiku; Teilfragen einer Recherche Sonnet.
+- Fable verbraucht das Wochenlimit schneller; höchstens die Hälfte des Wochenlimits darf darauf entfallen.
 - Läufe mit Sonnet schreiben nichts, was Kinder hören, und keinen Code für Abspieler, Firmware oder die ruhenden Bausteine.
 
 ## Werkzeuge
@@ -135,7 +135,7 @@ In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede u
 - Nichts bestellen, kaufen oder bezahlen. Keine Nachrichten an Dritte. Kein Deploy, keine DNS-Änderung.
 - Kein Lauf ändert Repo-Einstellungen, Branch-Schutz oder geplante Aufgaben. Kein Lauf ändert `auftrag.md` oder `kopf.md`. Kein Lauf löscht Repos, Konten oder Domains. Kein Lauf schaltet den Autopiloten an oder aus (siehe „An und Aus“).
 - Keine Schlüssel, Tokens oder Passwörter. Keine personenbezogenen Daten: Das Repo ist öffentlich.
-- Kein Lauf gibt eine Folge frei. Was Kinder hören, ändert nur ein eigener PR mit „(ändert, was Kinder hören)“ im Titel, und nur Claude Fable schreibt daran.
+- Kein Lauf gibt eine Folge frei. Was Kinder hören, ändert nur ein eigener PR mit „(ändert, was Kinder hören)“ im Titel, und daran schreibt wenn möglich Claude Fable, sonst Claude Opus.
 - Das Versprechen wird nie gebrochen: kein Mikrofon und kein Netz im Grundgerät, nichts über das Kind, hört von selbst auf, spielt nie den Freund, kein Kaufdruck, läuft ohne Server.
 - Der Live-Modus ruht. Wer dort wegen einer Ausnahme etwas ändert, hält die alten Regeln: Sprachmodell ist Claude, die Sicherheitsweiche wird nie aufgeweicht, nichts von Kindern in Protokollen.
 - Bis zur Rechtsprüfung testen nur Erwachsene.
