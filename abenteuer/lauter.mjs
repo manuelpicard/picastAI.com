@@ -11,7 +11,7 @@
 //    weich abgesenkt und danach langsam wieder angehoben. Nichts wird abgeschnitten.
 // Reine Rechnung in JavaScript, ohne ffmpeg. Erwartet das Format des Geräts (mono, 16 Bit, Kopf mit 44 Byte).
 
-export const LAUTER_ZIEL_DB = -16; // mittlere Lautheit der Sprachstücke danach (RMS der hörbaren Teile, dBFS)
+export const LAUTER_ZIEL_DB = -13; // mittlere Lautheit der Sprachstücke danach (RMS der hörbaren Teile, dBFS)
 export const LAUTER_MAX_DB = 12; // nie mehr als so viel lauter
 export const LAUTER_DECKEL = 0.89; // höchster Abtastwert danach, rund −1 dBFS
 const KOPF = 44;

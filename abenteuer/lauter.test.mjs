@@ -22,7 +22,7 @@ test("lauter: Lautheit zählt nur hörbare Teile, Stille ist null", () => {
 });
 
 test("lauter: ein Gewinn für die Karte aus dem Median, nie leiser, nie über 12 dB", () => {
-  assert.equal(gewinnFuerKarte([-23, -25, -21]), 7);
+  assert.equal(gewinnFuerKarte([-23, -25, -21]), 10);
   assert.equal(gewinnFuerKarte([-10]), 0);
   assert.equal(gewinnFuerKarte([-60]), 12);
   assert.equal(gewinnFuerKarte([null, undefined]), 0);
