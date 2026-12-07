@@ -8,7 +8,8 @@
 //   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
-// und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner).
+// und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT
+// (Hinweis zu KI für Erwachsene, abenteuer/ki-hinweis.mjs; die Firmware liest sie nicht).
 // Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND.TXT und STAND.NEU)
 // bleibt liegen, auch wenn --ziel direkt auf die Speicherkarte zeigt. inhalt.json liegt dann auch dort; das Gerät
 // liest sie nicht, und sie enthält nur Sätze und Nummern.
@@ -19,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
+import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME } from "./ki-hinweis.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -221,6 +223,7 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
   mkdirSync(join(wurzel, "T"), { recursive: true });
   mkdirSync(join(wurzel, "K"), { recursive: true });
   writeFileSync(join(wurzel, "STAFFEL.KB"), karte.daten);
+  writeFileSync(join(wurzel, KI_HINWEIS_DATEINAME), KI_HINWEIS_DATEI, "utf8");
   const ergebnis = { stuecke: karte.stuecke.length, mitTon: 0, fehlen: 0, klaenge: karte.klaenge.length, mitKlang: 0, falschesFormat: 0 };
   if (eigen) ergebnis.eigen = 0;
   const kopiere = (quelle, nach) => {
