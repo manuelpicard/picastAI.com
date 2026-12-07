@@ -46,4 +46,5 @@ idf_component_register(
 # Manche microSD-Karten lehnen im SPI-Betrieb CMD59 (Prüfsumme an) ab. ESP-IDF bricht dann das Einbinden ab
 # (sdmmc_init_spi_crc meldet 0x106). Am AtomS3 Lite mit Atomic SPK Base am 07.12.2026 mit einer 16-GB-Karte
 # von Intenso so passiert. kb_sd_crc.c ersetzt diesen einen Schritt: noch einmal versuchen, sonst ohne Prüfsumme.
-target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=sdmmc_init_spi_crc")
+# "-u" holt kb_sd_crc.c aus libmain.a, auch wenn sonst nichts darauf verweist (sonst fehlt __wrap_… beim Linken).
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=sdmmc_init_spi_crc" "-u __wrap_sdmmc_init_spi_crc")
