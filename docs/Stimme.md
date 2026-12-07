@@ -193,8 +193,8 @@ Geschrieben von Claude Opus 5.5 (Fable war bis 11.12.2026, 08:00 gesperrt; Proje
 
 | Wo | Wortlaut | Stand |
 |---|---|---|
-| Anfang Tag 1 (Erzähler, rund 15 s) | „Bevor es losgeht: Die Stimme, die erzählt, hat ein Computer gemacht. Auch alle anderen Stimmen, die Geräusche und die Musik. Das nennt man KI. Die Geschichte hat ein Computer mit ausgedacht. Und nun zu Kunibert.“ | nicht vertont, nicht eingebaut |
-| Anfang jedes weiteren Tages (Erzähler, rund 6 s) | „Die Stimmen, Geräusche und Musik hat ein Computer gemacht, die Geschichte hat er mit ausgedacht.“ | nicht vertont, nicht eingebaut |
+| Anfang Tag 1 (Erzähler, rund 15 s) | „Bevor es losgeht: Die Stimme, die erzählt, hat ein Computer gemacht. Auch alle anderen Stimmen, die Geräusche und die Musik. Das nennt man KI. Die Geschichte hat ein Computer mit ausgedacht. Und nun zu Kunibert.“ | eingebaut (Karte Format 6, 07.12.2026); vertont mit Jones über die festen Sätze (`npm run abenteuer:vertonen-ki`) |
+| Anfang jedes weiteren Tages (Erzähler, rund 6 s) | „Die Stimmen, Geräusche und Musik hat ein Computer gemacht, die Geschichte hat er mit ausgedacht.“ | wie oben |
 | Speicherkarte `KUNIBERT/KI-HINWEIS.TXT` | Sechs Sätze für Erwachsene: Stimmen, Geräusche und Musik mit KI von ElevenLabs (einzelne Geräusche aus eigenem Programm), Geschichten mit Claude, Gerät ohne KI, Mikrofon und Internet | `npm run abenteuer:karte` legt sie an |
 
 Warum so:
@@ -206,7 +206,7 @@ Warum so:
 
 Offen:
 
-- **Einbau in Karte und Gerät:** eigener PR, sobald Tag 1 auf dem Gerät läuft. Er braucht eine neue Formatnummer (zwei neue feste Sätze im Kopf von `STAFFEL.KB`) und dieselbe Änderung in `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c`. Nicht jetzt, damit die Karte von heute zur Firmware von heute passt.
+- ~~**Einbau in Karte und Gerät:** eigener PR, sobald Tag 1 auf dem Gerät läuft.~~ Erledigt mit Karte Format 6 (07.12.2026). Er braucht eine neue Formatnummer (zwei neue feste Sätze im Kopf von `STAFFEL.KB`) und dieselbe Änderung in `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c`. Nicht jetzt, damit die Karte von heute zur Firmware von heute passt.
 - **Vertonen** mit Jones: braucht den PC mit dem Schlüssel für ElevenLabs.
 - ~~Versprechen Satz 2 passt nicht zur automatischen Freigabe~~ Erledigt: Satz 2 ist gestrichen (Wort des Betreibers, 07.12.2026, 13:44). Der Hinweis behauptet trotzdem nicht, dass ein Mensch die Folgen gehört hat, weil das nicht sicher stimmt.
 - Ob „Jones“ auf der Aufnahme eines echten Sprechers beruht: nicht geprüft. Der Hinweis nennt die Stimme darum nicht „erfunden“.

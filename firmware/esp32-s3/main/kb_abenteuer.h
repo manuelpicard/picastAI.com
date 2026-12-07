@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      5
+#define KB_ABT_FORMAT      6
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -33,6 +33,8 @@
 #define KB_ABT_SCHLANGE    (KB_ABT_MAX_DABEI + 3)
 /** So viele Entscheidungen eines Tages merkt sich der Lauf als Weg (gezählt wird weiter). */
 #define KB_ABT_MAX_WEG     64
+/** So viele Sätze hat ein Rückblick höchstens (seit Format 6; wie MAX_RUECKBLICK in abenteuer/folge.mjs). */
+#define KB_ABT_MAX_RUECKBLICK 8
 /** Tondateien der Karte: PCM, mono, 16 Bit, 24 000 Hz (wie abenteuer/ton.mjs sie erzeugt). */
 #define KB_ABT_TON_RATE    24000
 
@@ -132,7 +134,11 @@ typedef struct {
     uint32_t stueck_pos;
 } kb_abt_lauf_t;
 
-/** Beginnt einen Tag. vorher darf NULL sein (Kunibert weiß noch nichts). false, wenn es die Folge nicht gibt. */
+/**
+ * Beginnt einen Tag. vorher darf NULL sein (Kunibert weiß noch nichts). false, wenn es die Folge nicht gibt.
+ * Seit Format 6 kommt zuerst der KI-Hinweis (Art. 50 KI-Verordnung): bei Folge 0 der lange, sonst der kurze. Wie
+ * kiHinweis in abenteuer/folge.mjs. Er gehört zum Tag und kommt auch, wenn ein alter Tag noch einmal gespielt wird.
+ */
 bool kb_abt_beginne(kb_abt_lauf_t *l, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
                     uint8_t spieler, bool gute_nacht);
 
@@ -176,6 +182,20 @@ uint8_t kb_abt_wahl_tasten(const kb_abt_lauf_t *l);
 /** Was Kunibert jetzt weiß: vorher und heute zusammen. */
 void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus);
 
+// --- Am Anfang (seit Format 6): Titel einer Folge und Rückblick ---
+
+/**
+ * Das Tonstück mit dem Titel der Folge („Tag zwei: Was im Berg glüht.“), für „Alte Tage noch einmal“.
+ * KB_ABT_KEIN, wenn es die Folge nicht gibt.
+ */
+uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge);
+
+/**
+ * Die Tonstücke des Rückblicks einer Folge („Was bisher geschah“), höchstens KB_ABT_MAX_RUECKBLICK, in ihrer
+ * Reihenfolge. Rückgabe: wie viele (0, wenn die Folge keinen Rückblick hat oder es sie nicht gibt).
+ */
+uint8_t kb_abt_rueckblick(const kb_abt_karte_t *k, uint16_t folge, uint16_t aus[KB_ABT_MAX_RUECKBLICK]);
+
 // --- Stand: was das Gerät sich über Tage merkt. Je gespieltem Tag die Wörter dieses Tages. ---
 
 typedef struct {
@@ -190,6 +210,16 @@ void kb_abt_wissen_vor(const kb_abt_stand_t *s, uint16_t folge, kb_abt_wissen_t 
 void kb_abt_tag_beenden(kb_abt_stand_t *s, const kb_abt_lauf_t *l);
 /** Die nächste Folge, die noch nicht gespielt ist; -1, wenn alle gespielt sind. */
 int kb_abt_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k);
+/**
+ * Der zuletzt gespielte Tag: die späteste gespielte Folge der Karte; -1, wenn noch keiner gespielt ist.
+ * Wie zuletztGespielt in abenteuer/folge.mjs. Von ihm erzählt der Rückblick.
+ */
+int kb_abt_zuletzt_gespielt(const kb_abt_stand_t *s, const kb_abt_karte_t *k);
+/**
+ * Für „Alte Tage noch einmal“: der gespielte Tag vor "von" (von = -1: der zuletzt gespielte). Vor dem ersten
+ * gespielten geht es wieder beim zuletzt gespielten weiter. -1, wenn noch keiner gespielt ist.
+ */
+int kb_abt_frueherer_tag(const kb_abt_stand_t *s, const kb_abt_karte_t *k, int von);
 
 /**
  * Der Stand als Text für die Speicherkarte: je gespieltem Tag eine Zeile "<Folge>: wort wort".

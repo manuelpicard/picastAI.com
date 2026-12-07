@@ -176,9 +176,10 @@ static bool spur_gleich(const int *ist, unsigned n, const int *soll, unsigned so
 }
 
 /** Prüft die Spur eines Tages auf der Karte k gegen die erwarteten Stücke (Liste in Klammern). */
+// Jeder Tag der kleinen Karte (Folge 0) beginnt seit Format 6 mit dem KI-Hinweis des ersten Tages.
 #define SPUR(k, vorher, nacht, eingaben, ...)                                                           \
     do {                                                                                                \
-        static const int soll_[] = { __VA_ARGS__ };                                                     \
+        static const int soll_[] = { T(F5_KI_TAG_1), __VA_ARGS__ };                                                     \
         int ist_[SPUR_MAX];                                                                             \
         unsigned n_ = spur((k), (vorher), (nacht), (eingaben), ist_, &f5_lauf);                         \
         CHECK(spur_gleich(ist_, n_, soll_, (unsigned)(sizeof(soll_) / sizeof(soll_[0])), __LINE__));    \
@@ -248,8 +249,8 @@ static void teste_format5(void)
          T(F5_DING), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
     // Im Gute-Nacht-Modus bewirken Tasten und Erzähltaste an der Wahl nichts.
     kb_abt_beginne(&f5_lauf, &k, 0, NULL, 1, true);
-    for (int i = 0; i < 4; i++) {
-        kb_abt_naechstes(&f5_lauf); // Anfang, Klang, nur bei Gute Nacht, Frage
+    for (int i = 0; i < 5; i++) {
+        kb_abt_naechstes(&f5_lauf); // KI-Hinweis, Anfang, Klang, nur bei Gute Nacht, Frage
     }
     CHECK(kb_abt_taste(&f5_lauf, KB_ABT_SCHWERT) == KB_ABT_NICHTS && !kb_abt_nochmal(&f5_lauf) && !kb_abt_dabei(&f5_lauf));
     CHECK(kb_abt_wahl_tasten(&f5_lauf) == 0);
@@ -294,9 +295,9 @@ static void teste_format5(void)
     // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
     const uint8_t fremd[] = { 7 };
     CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
-    // Eine Karte im alten Format 4 oder in einem neueren lehnt diese Firmware ab.
-    const uint8_t format_alt[] = { 4, 0 };
-    const uint8_t format_neu[] = { 6, 0 };
+    // Eine Karte im alten Format 5 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { 5, 0 };
+    const uint8_t format_neu[] = { 7, 0 };
     CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
     CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
 

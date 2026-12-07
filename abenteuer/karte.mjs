@@ -18,15 +18,19 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
-import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME } from "./ki-hinweis.mjs";
+import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
-export const FORMAT = 5;
+// Format 6 (07.12.2026): zwei neue feste Sätze im Kopf (KI-Hinweis für Tag 1 und für jeden anderen Tag; die Firmware
+// sagt ihn am Anfang jedes Tages), und je Folge ein Titel-Satz (für „Alte Tage noch einmal“) und ein Rückblick (Schild
+// beim Start halten). Titel und Zahl der Rückblick-Sätze stehen in den bisher freien Bytes des Folgen-Kopfs, die Sätze
+// des Rückblicks hinter der Tabelle der Knoten. Die Tabelle bleibt an ihrem Ort.
+export const FORMAT = 6;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -61,6 +65,7 @@ export function fuerKarte(staffel, folgen, { mitEntwuerfen = false } = {}) {
 /**
  * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten, klangFolge }.
  * klangFolge: jedes Vorkommen eines Klangs in der gepackten Reihenfolge mit der Nummer, die es bekam (für Tests und Bericht).
+ * titel[i] und rueckblick[i] sind die Nummern des Titel-Satzes und der Rückblick-Sätze der Folge i (Format 6).
  * stuecke[n] = { stimme, text } ist das Tonstück Nummer n (mit gemischtem Klang dazu { klang, mischung }, siehe unten), klaenge[n] der Name des Klangs Nummer n,
  * woerter[n] das Wort Nummer n, knoten[folgeId] die Namen der Knoten in der Reihenfolge ihrer Nummern.
  */
@@ -173,30 +178,42 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   });
 
   // Die festen Sätze des Abspielers kommen nach allen Folgen: Ihre Nummern stehen im Kopf der Datei.
-  const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET), stueckNr(ERZAEHLER, DABEI_ANFANG)];
+  // Seit Format 6 dazu die beiden KI-Hinweise (Nummer 5: Tag 1, Nummer 6: jeder andere Tag).
+  const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET), stueckNr(ERZAEHLER, DABEI_ANFANG),
+    stueckNr(ERZAEHLER, KI_HINWEIS_TAG_1), stueckNr(ERZAEHLER, KI_HINWEIS_JEDER_TAG)];
   // Was Kunibert dabeihat: je Ding die Bedingung und das Tonstück. Steht hinter den Wörtern (Format 2).
   const dinge = dabeiAufKarte(staffel);
   if (dinge.length > MAX_DABEI) throw new Error(`Höchstens ${MAX_DABEI} Dinge in staffel.dabei`);
   const dabei = Buffer.concat([u16(dinge.length), ...dinge.map((d) => Buffer.concat([mitLaenge(d.wenn), u16(stueckNr(ERZAEHLER, d.text))]))]);
+  // Format 6: je Folge der Titel-Satz und der Rückblick. Ihre Nummern kommen nach allem anderen: So behalten alle
+  // bisherigen Stücke ihre Nummern.
+  const titelNr = folgen.map((f) => { const t = titelSatz(staffel, f); return t ? stueckNr(ERZAEHLER, t) : KEIN; });
+  const rueckNr = folgen.map((f) => {
+    const saetze = rueckblick(staffel, f.id);
+    if (saetze.length > MAX_RUECKBLICK) throw new Error(`${f.id}: höchstens ${MAX_RUECKBLICK} Sätze im Rückblick`);
+    return saetze.map((t) => stueckNr(ERZAEHLER, t));
+  });
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
   const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;
   let ort = kopfLaenge;
   const folgenOrte = [];
   const koerper = [];
-  for (const { folge, namen, knoten } of folgenTeile) {
+  for (const [i, { folge, namen, knoten }] of folgenTeile.entries()) {
     folgenOrte.push(ort);
     const tabelle = ort + ID_LAENGE + 8;
-    let knotenOrt = tabelle + 4 * knoten.length;
+    const rueck = rueckNr[i];
+    let knotenOrt = tabelle + 4 * knoten.length + 2 * rueck.length;
     const orte = knoten.map((b) => { const o = knotenOrt; knotenOrt += b.length; return o; });
-    koerper.push(fest(folge.id, ID_LAENGE, "Folge"), u16(knoten.length), u16(namen.indexOf(folge.start)), u8(folge.freigabe === "freigegeben" ? 1 : 0), u8(0), u16(0), ...orte.map(u32), ...knoten);
+    // Kopf der Folge: Kennung, Zahl der Knoten, Start, freigegeben, Zahl der Rückblick-Sätze, Titel-Satz (Format 6).
+    koerper.push(fest(folge.id, ID_LAENGE, "Folge"), u16(knoten.length), u16(namen.indexOf(folge.start)), u8(folge.freigabe === "freigegeben" ? 1 : 0), u8(rueck.length), u16(titelNr[i]), ...orte.map(u32), ...rueck.map(u16), ...knoten);
     ort = knotenOrt;
   }
   const daten = Buffer.concat([
     Buffer.from("KBA1", "latin1"), u16(FORMAT), u16(folgen.length), u16(woerter.length), u16(stuecke.length), u16(klaenge.length), u16(feste.length),
     ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), dabei, ...koerper,
   ]);
-  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge };
+  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge, titel: titelNr, rueckblick: rueckNr };
 }
 
 export const dateiName = (nummer) => `${String(nummer).padStart(5, "0")}.WAV`;

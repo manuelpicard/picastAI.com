@@ -222,7 +222,7 @@ static void w32(uint8_t *d, size_t o, uint32_t v)
 static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *frei, bool kreis, size_t *len)
 {
     const size_t knoten = kreis ? 12 : 4;
-    size_t woerter = 16 + 10 + 4u * n_folgen;
+    size_t woerter = 16 + 14 + 4u * n_folgen; // seit Format 6 sieben feste Sätze
     size_t anfang = woerter + 24u * n_woerter + 2; // dahinter 2 Byte: keine Dinge für „dabei“
     size_t je_folge = 56 + 4 + knoten;
     *len = anfang + je_folge * n_folgen;
@@ -233,17 +233,17 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
     w16(d, 8, n_woerter);
     w16(d, 10, 1); // ein Tonstück
     w16(d, 12, 0);
-    w16(d, 14, 5);
+    w16(d, 14, 7); // alle sieben festen Sätze sind Tonstück 0
     for (uint16_t w = 0; w < n_woerter; w++) {
         snprintf((char *)d + woerter + 24u * w, 24, "wort-%03u-abcdefghijklmn", (unsigned)(w % 1000u));
     }
     for (uint16_t f = 0; f < n_folgen; f++) {
         size_t o = anfang + je_folge * f;
-        w32(d, 26 + 4u * f, (uint32_t)o);
+        w32(d, 30 + 4u * f, (uint32_t)o);
         snprintf((char *)d + o, 48, "%03u-eine-sehr-lange-kennung-fuer-den-test-xxxxx", (unsigned)(f % 1000u));
         w16(d, o + 48, 1);
         w16(d, o + 50, 0);
-        d[o + 52] = frei[f] ? 1 : 0;
+        d[o + 52] = frei[f] ? 1 : 0; // dahinter (Format 6): kein Rückblick, Titel = Tonstück 0
         w32(d, o + 56, (uint32_t)(o + 60));
         uint8_t *k = d + o + 60;
         if (kreis && f == 0) {
@@ -902,28 +902,28 @@ int main(int argc, char **argv)
     f5_baue(&f5);
     PRUEFE(kb_abt_oeffne(&karte5, f5.d, f5.len) == KB_ABT_OK);
     PRUEFE(karte.n_stuecke >= F5_STUECKE && karte.n_klaenge >= 1);
-    // Ohne Gute Nacht: Anfang, „nicht bei Gute Nacht“, Frage, Nachfrage, gewartet, spät, Abend. Kein Klang.
+    // Ohne Gute Nacht: KI-Hinweis, Anfang, „nicht bei Gute Nacht“, Frage, Nachfrage, gewartet, spät, Abend. Kein Klang.
     z = sammler(0, 10);
     z.vergleiche = false;
     PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, false));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.zu_ende && tag.gespielt == 7 && tag.fehlten == 0 && z.n == 7 * 5);
+    PRUEFE(tag.zu_ende && tag.gespielt == 8 && tag.fehlten == 0 && z.n == 8 * 5); // mit dem KI-Hinweis (Format 6)
     PRUEFE(lauf.n_entscheidungen == 1 && lauf.weg[0] == KB_ABT_WEG_WARTEN);
-    // Gute Nacht: Anfang, Klang, „nur bei Gute Nacht“, Frage, fester Satz, spät, „nur bei Gute Nacht“, Abend.
+    // Gute Nacht: KI-Hinweis, Anfang, Klang, „nur bei Gute Nacht“, Frage, fester Satz, spät, „nur bei Gute Nacht“, Abend.
     z = sammler(0, 10);
     z.vergleiche = false;
     PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, true));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.zu_ende && tag.gespielt == 8 && tag.fehlten == 0 && z.n == 7 * 5 + 3);
+    PRUEFE(tag.zu_ende && tag.gespielt == 9 && tag.fehlten == 0 && z.n == 8 * 5 + 3);
     PRUEFE(lauf.n_entscheidungen == 1 && lauf.weg[0] == KB_ABT_SCHILD);
     // Fehlt genau die Tondatei der Nachfrage, fehlt ohne Gute Nacht genau ein Stück, bei Gute Nacht keins.
     remove(ton_name(false, F5_NACHFRAGE));
     PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, false));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.zu_ende && tag.gespielt == 6 && tag.fehlten == 1);
+    PRUEFE(tag.zu_ende && tag.gespielt == 7 && tag.fehlten == 1);
     PRUEFE(kb_abt_beginne(&lauf, &karte5, 0, NULL, 1, true));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.zu_ende && tag.gespielt == 8 && tag.fehlten == 0);
+    PRUEFE(tag.zu_ende && tag.gespielt == 9 && tag.fehlten == 0);
     wav_datei(ton_name(false, F5_NACHFRAGE), 10, 5, F5_NACHFRAGE, KB_ABT_TON_RATE, 1, false);
 
     // Wie viele Schritte brauchen die echten Folgen höchstens? Kein Weg darf die Hälfte der Grenze brauchen.

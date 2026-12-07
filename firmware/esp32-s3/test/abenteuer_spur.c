@@ -7,7 +7,8 @@
 // Sind die Eingaben aus, drückt niemand mehr. Bei einem Takt (Im Takt drücken) wird an jedem Stück, das zählt,
 // ein Zeichen gelesen: t = jetzt drücken, alles andere = nicht drücken. Solche Stücke tragen hinten "~1" (zu früh)
 // oder "~2" (im Takt).
-// Ausgabe je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
+// Erste Zeile (seit Format 6): "A <Titel-Stück dieser Folge> R <Rückblick-Stücke des zuletzt gespielten Tages>"
+// (ohne Rückblick: "R -"). Danach je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
 // und der neue Stand als Text.
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,6 +55,17 @@ int main(int argc, char **argv)
         free(text);
     }
     uint16_t folge = (uint16_t)atoi(argv[2]);
+    printf("A %u R", (unsigned)kb_abt_titel(&karte, folge));
+    int zuletzt = kb_abt_zuletzt_gespielt(&stand, &karte);
+    uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
+    uint8_t n_rueck = zuletzt < 0 ? 0 : kb_abt_rueckblick(&karte, (uint16_t)zuletzt, rueck);
+    if (n_rueck == 0) {
+        printf(" -");
+    }
+    for (uint8_t i = 0; i < n_rueck; i++) {
+        printf(" %u", (unsigned)rueck[i]);
+    }
+    printf("\n");
     kb_abt_wissen_t vorher;
     kb_abt_wissen_vor(&stand, folge, &vorher);
     static kb_abt_lauf_t lauf;

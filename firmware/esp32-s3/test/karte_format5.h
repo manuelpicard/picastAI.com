@@ -1,6 +1,6 @@
 #pragma once
 
-// Eine kleine Karte im Format 5, im Test Byte für Byte von Hand gebaut (ohne abenteuer/karte.mjs): eine Wahl mit
+// Eine kleine Karte im Format 5 (seit 07.12.2026 auf Format 6 gehoben: zwei feste Sätze mehr, Folgen-Kopf mit Titel und Rückblick), im Test Byte für Byte von Hand gebaut (ohne abenteuer/karte.mjs): eine Wahl mit
 // eigener Nachfrage und Absätze, die am Gute-Nacht-Modus hängen. Für test_abenteuer.c und test_karte.c.
 // So prüfen die C-Tests das Format selbst, nicht nur, was karte.mjs daraus macht. Den Vergleich mit folge.mjs
 // macht abenteuer/karte.test.mjs mit einer gepackten Karte.
@@ -37,6 +37,8 @@ enum {
     F5_WER_LATERNE,
     F5_KUNIBERT, /**< der feste Satz, wenn Kunibert selbst entscheidet */
     F5_DABEI,
+    F5_KI_TAG_1,     /**< seit Format 6: KI-Hinweis am Anfang des ersten Tages (diese Folge ist Folge 0) */
+    F5_KI_JEDER_TAG, /**< seit Format 6: KI-Hinweis an jedem anderen Tag */
     F5_STUECKE
 };
 
@@ -99,12 +101,14 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, 1);          // Wörter
     f5_16(k, F5_STUECKE); // Tonstücke
     f5_16(k, 1);          // Klänge
-    f5_16(k, 5);          // feste Sätze
+    f5_16(k, 7);          // feste Sätze (seit Format 6 mit den beiden KI-Hinweisen)
     f5_16(k, F5_WER_SCHWERT);
     f5_16(k, F5_WER_SCHILD);
     f5_16(k, F5_WER_LATERNE);
     f5_16(k, F5_KUNIBERT);
     f5_16(k, F5_DABEI);
+    f5_16(k, F5_KI_TAG_1);
+    f5_16(k, F5_KI_JEDER_TAG);
     size_t folge_ort_feld = k->len;
     f5_32(k, 0);
     memcpy(k->d + k->len, "geduckt", 7);
@@ -124,7 +128,9 @@ static void f5_baue(f5_karte_t *k)
     k->len += KB_ABT_ID_LAENGE;
     f5_16(k, 4);
     f5_16(k, 0);
-    f5_32(k, 0);
+    f5_8(k, 0);           // Entwurf
+    f5_8(k, 0);           // kein Rückblick (Format 6)
+    f5_16(k, KB_ABT_KEIN); // kein Titel (Format 6)
     size_t tabelle = k->len;
     k->len += 4u * 4u;
 #define F5_KNOTEN(nr)                                             \

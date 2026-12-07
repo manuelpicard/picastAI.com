@@ -409,8 +409,12 @@ static bool karte_einlegen(void)
 
 // --- Ein Tag ---
 
-/** Spielt die Folge bis zum Ende und merkt sich den Stand. false: Die Karte ließ sich nicht lesen. */
-static bool spiele_tag(uint16_t folge)
+/**
+ * Spielt die Folge bis zum Ende und merkt sich den Stand. false: Die Karte ließ sich nicht lesen.
+ * alt: ein schon gespielter Tag noch einmal (Karte Format 6, Laterne im Bereitschaftszustand). Dann bleibt der Stand,
+ * wie er ist: Kunibert weiß am Morgen, was er an diesem Morgen wusste, und spätere Tage verfallen nicht.
+ */
+static bool spiele_tag(uint16_t folge, bool alt)
 {
     kb_abt_wissen_t vorher;
     kb_karte_tag_t tag;
@@ -422,12 +426,16 @@ static bool spiele_tag(uint16_t folge)
                  (unsigned)folge + 1u, (unsigned)folge, (unsigned)s_karte.n_folgen);
         return true;
     }
-    ESP_LOGI(TAG, "Tag %u beginnt: %s%s", (unsigned)folge + 1u, kb_abt_folge_id(&s_karte, folge),
+    ESP_LOGI(TAG, "Tag %u beginnt%s: %s%s", (unsigned)folge + 1u, alt ? " noch einmal (Stand bleibt)" : "",
+             kb_abt_folge_id(&s_karte, folge),
              kb_abt_folge_freigegeben(&s_karte, folge) ? "" : " (ENTWURF: nur für Erwachsene)");
     kb_bed_spiele_tag(&s_bed, KB_WURZEL, &s_lauf, &tag);
 
     ESP_LOGI(TAG, "Tag %u zu Ende: %u Stücke gespielt, %u fehlten, Lautstärke %u.", (unsigned)folge + 1u,
              (unsigned)tag.gespielt, (unsigned)tag.fehlten, (unsigned)kb_bed_stufe(&s_bed));
+    if (alt) {
+        return !tag.lesefehler; // ein alter Tag ändert den Stand nie
+    }
     if (!kb_karte_tag_zaehlt(&tag, &s_lauf)) {
         ESP_LOGW(TAG, "Der Tag zählt nicht (nichts zu hören, abgebrochen oder Karte nicht lesbar). Er beginnt beim nächsten Mal von vorn.");
         return !tag.lesefehler;
@@ -469,23 +477,36 @@ void app_main(void)
             }
         }
         int folge = kb_karte_naechste_folge(&s_stand, &s_karte, KB_ENTWUERFE);
-        if (folge == KB_KARTE_ALLE_GESPIELT || folge == KB_KARTE_NUR_ENTWURF) {
+        bool kein_neuer = folge == KB_KARTE_ALLE_GESPIELT || folge == KB_KARTE_NUR_ENTWURF;
+        if (kein_neuer) {
             if (folge == KB_KARTE_ALLE_GESPIELT) {
-                ESP_LOGI(TAG, "Alle Folgen dieser Karte sind gespielt. Von vorn: KUNIBERT/STAND.TXT am Rechner löschen.");
+                ESP_LOGI(TAG, "Alle Folgen dieser Karte sind gespielt. Alte Tage: Laterne. Von vorn: KUNIBERT/STAND.TXT am Rechner löschen.");
             } else {
-                ESP_LOGW(TAG, "Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen.");
+                ESP_LOGW(TAG, "Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen. Alte Tage: Laterne.");
             }
-            // Erzähltaste leuchtet schwach. Ein Druck liest die Karte neu (vielleicht wurde sie getauscht).
-            kb_bed_warte_auf_start(&s_bed, KB_LICHT_NICHTS, 0);
-            karte_auswerfen();
+        } else {
+            ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d. Tasten-Platine: %s.", folge + 1,
+                     s_tasten_da ? "da" : "nicht gefunden");
+        }
+        // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck. Laterne wählt einen alten Tag, Schild halten
+        // erzählt erst, was zuletzt geschah (Karte Format 6). Ohne neuen Tag leuchtet die Erzähltaste schwach; dann
+        // liest ein Druck die Karte neu (vielleicht wurde sie getauscht).
+        int gewaehlt = -1;
+        kb_bed_bereit_t was = kb_bed_bereit(&s_bed, kein_neuer ? KB_LICHT_NICHTS : KB_ENTWUERFE ? KB_LICHT_PROBE : KB_LICHT_BEREIT,
+                                            KB_WURZEL, &s_karte, &s_stand, kein_neuer ? -1 : folge, 0, &gewaehlt);
+        if (was == KB_BED_RUECKBLICK) {
+            uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
+            int zuletzt = kb_abt_zuletzt_gespielt(&s_stand, &s_karte);
+            uint8_t n = zuletzt < 0 ? 0 : kb_abt_rueckblick(&s_karte, (uint16_t)zuletzt, rueck);
+            ESP_LOGI(TAG, "Rückblick auf Tag %d (%u Sätze), dann Tag %d.", zuletzt + 1, (unsigned)n, folge + 1);
+            kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, rueck, n);
+        }
+        if (gewaehlt < 0) {
+            karte_auswerfen(); // kein neuer Tag: Karte neu lesen
             karte_da = false;
             continue;
         }
-        // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck auf die Erzähltaste.
-        ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d. Tasten-Platine: %s.", folge + 1,
-                 s_tasten_da ? "da" : "nicht gefunden");
-        kb_bed_warte_auf_start(&s_bed, KB_ENTWUERFE ? KB_LICHT_PROBE : KB_LICHT_BEREIT, 0);
-        if (!spiele_tag((uint16_t)folge)) {
+        if (!spiele_tag((uint16_t)gewaehlt, was == KB_BED_ALT)) {
             karte_auswerfen();
             karte_da = false;
         }

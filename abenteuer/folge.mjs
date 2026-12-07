@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 
 export const TASTEN = ["schwert", "schild", "laterne"];
 /**
@@ -51,6 +52,10 @@ export const MAX_NACHFRAGE = 160;
 export const MAX_DABEI = 12;
 /** So viele Beziehungen gehen höchstens in die nächste Staffel mit: wenige, damit jede zählt. */
 export const MAX_MITNEHMEN = 3;
+/** So viele Sätze hat ein Rückblick höchstens (Karte Format 6; die Firmware hat Platz für so viele). */
+export const MAX_RUECKBLICK = 8;
+/** Ein Satz des Rückblicks ist kurz wie eine Nachfrage. */
+export const MAX_RUECKBLICK_SATZ = 160;
 
 export function ladeFolge(datei) {
   return JSON.parse(readFileSync(datei, "utf8"));
@@ -377,6 +382,20 @@ export function pruefeStaffel(staffel, folgen) {
     if (w === null || w.length === 0) fehler.push(`${wo}: wenn fehlt oder hat eine unbekannte Form`);
     else if (w.includes(GUTE_NACHT)) fehler.push(`${wo}: "${GUTE_NACHT}" gilt nur in der Bedingung eines Absatzes`);
   });
+  // Rückblick beim Start (Karte Format 6): je Folge wenige Sätze des Erzählers, ohne Ziffern und ohne wörtliche Rede.
+  const rb = staffel?.rueckblick ?? {};
+  if (typeof rb !== "object" || Array.isArray(rb)) fehler.push("staffel.rueckblick: je Folge eine Liste von Sätzen");
+  else for (const [id, saetze] of Object.entries(rb)) {
+    const wo = `staffel.rueckblick ${id}`;
+    if (!(staffel?.folgen ?? []).includes(id)) fehler.push(`${wo}: keine Folge der Staffel`);
+    if (!Array.isArray(saetze) || saetze.length < 1 || saetze.length > MAX_RUECKBLICK) { fehler.push(`${wo}: eine Liste mit 1 bis ${MAX_RUECKBLICK} Sätzen`); continue; }
+    saetze.forEach((t, i) => {
+      if (typeof t !== "string" || !t.trim()) { fehler.push(`${wo}, Satz ${i + 1}: leer`); return; }
+      pruefeGesprochenes(t, `${wo}, Satz ${i + 1}`, fehler);
+      if (t.length > MAX_RUECKBLICK_SATZ) fehler.push(`${wo}, Satz ${i + 1}: länger als ${MAX_RUECKBLICK_SATZ} Zeichen`);
+      if (reden(t).length) fehler.push(`${wo}, Satz ${i + 1}: keine wörtliche Rede (das sagt der Erzähler)`);
+    });
+  }
   if (staffel?.wissen && GUTE_NACHT in staffel.wissen) fehler.push(`staffel.wissen: "${GUTE_NACHT}" ist kein Wissen, sondern der Gute-Nacht-Modus`);
   if ([...(staffel?.folgen ?? [])].sort().join() !== (staffel?.folgen ?? []).join()) fehler.push("Die Folgen der Staffel stehen nicht in der Reihenfolge der Tage");
   return fehler;
@@ -502,6 +521,42 @@ export function wege(folge, vorher = []) {
   };
   lauf(beginne(folge, vorher), 0);
   return ergebnis;
+}
+
+// --- Am Anfang eines Tages (Karte Format 6, seit 07.12.2026) ---
+
+/**
+ * KI-Hinweis (Art. 50 KI-Verordnung, Versprechen Satz 8; abenteuer/ki-hinweis.mjs): Jeder Tag beginnt damit, bevor der
+ * erste Absatz kommt. Der erste Tag der Staffel hat den langen Hinweis, jeder andere den kurzen. Gilt auch, wenn ein
+ * alter Tag noch einmal gespielt wird. Dieselbe Regel steht in kb_abt_beginne (kb_abenteuer.c): Folge 0 der Karte.
+ */
+export const kiHinweis = (staffel, folgeId) => ((staffel?.folgen ?? [])[0] === folgeId ? KI_HINWEIS_TAG_1 : KI_HINWEIS_JEDER_TAG);
+
+const ZAHLWORTE = ["eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig", "einundzwanzig", "zweiundzwanzig", "dreiundzwanzig", "vierundzwanzig", "fünfundzwanzig", "sechsundzwanzig", "siebenundzwanzig", "achtundzwanzig", "neunundzwanzig", "dreißig", "einunddreißig", "zweiunddreißig"];
+
+/**
+ * Was der Erzähler sagt, wenn ein alter Tag zum Noch-einmal-Hören gewählt ist (Laterne im Bereitschaftszustand):
+ * „Tag zwei: Was im Berg glüht.“ Nummer in Worten (es wird vorgelesen), dahinter der Titel der Folge.
+ * null, wenn die Folge keinen Titel hat oder nicht in der Staffel steht.
+ */
+export function titelSatz(staffel, folge) {
+  const i = (staffel?.folgen ?? []).indexOf(folge.id);
+  const titel = String(folge.titel ?? "").trim();
+  if (i < 0 || i >= ZAHLWORTE.length || !titel) return null; // dann hat die Folge auf der Karte keinen Titel (KEIN)
+  const zahl = ZAHLWORTE[i];
+  return `Tag ${zahl}: ${titel}${/[.?!]$/.test(titel) ? "" : "."}`;
+}
+
+/** Der Rückblick einer Folge (staffel.rueckblick): wenige Sätze, was an diesem Tag geschah. Leer, wenn es keinen gibt. */
+export const rueckblick = (staffel, folgeId) => [...(staffel?.rueckblick?.[folgeId] ?? [])];
+
+/**
+ * Der zuletzt gespielte Tag (Kennung) oder null. Der Rückblick beim Start (Schild halten) erzählt von diesem Tag.
+ * Dieselbe Regel wie kb_abt_zuletzt_gespielt: der späteste gespielte Tag der Staffel.
+ */
+export function zuletztGespielt(staffel, stand) {
+  const tage = stand?.tage ?? {};
+  return [...(staffel?.folgen ?? [])].reverse().find((id) => id in tage) ?? null;
 }
 
 // --- Stand: was das Gerät sich über Tage merkt. Nur die Geschichte, nie etwas über das Kind. ---

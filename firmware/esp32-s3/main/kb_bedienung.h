@@ -17,6 +17,9 @@
 //     leuchtet die Erzähltaste hell: jetzt loslassen.
 //   - Erzähltaste halten und dabei Schwert drücken: leiser, Laterne: lauter, je Druck eine Stufe. Danach zählt das
 //     Loslassen der Erzähltaste nicht. Geht immer, auch während erzählt wird.
+//   - Im Bereitschaftszustand (seit Karte Format 6, kb_bed_bereit): Schild halten (KB_BED_LANG_MS) = Rückblick auf den
+//     zuletzt gespielten Tag, dann beginnt der nächste. Laterne = einen alten Tag wählen (der Erzähler nennt ihn; jeder
+//     weitere Druck einen Tag früher), Erzähltaste spielt ihn, der Stand bleibt. Schwert = zurück zum neuen Tag.
 //
 // Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
 // alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
@@ -98,7 +101,8 @@ typedef enum {
     KB_LICHT_ERZAEHLT,    /**< alles aus: Es wird erzählt, keine Wahl */
     KB_LICHT_WAHL,        /**< die Wahltasten der Maske leuchten, die vorgemerkte pulst; Erzähltaste schwach */
     KB_LICHT_TAKT,        /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
-    KB_LICHT_PAUSE        /**< Pause: Erzähltaste atmet wie beim Start, drück mich, dann geht es weiter */
+    KB_LICHT_PAUSE,       /**< Pause: Erzähltaste atmet wie beim Start, drück mich, dann geht es weiter */
+    KB_LICHT_ALT          /**< ein alter Tag ist gewählt: Erzähltaste atmet, die Laterne pulst langsam mit */
 } kb_licht_art_t;
 
 typedef struct {
@@ -181,6 +185,35 @@ typedef enum {
  * Lautstärke über die Tasten geht auch hier; dann kommt ein kurzer Pieps in der neuen Lautstärke.
  */
 kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t max_ms);
+
+/** Wie lange ein gewählter alter Tag gewählt bleibt, wenn niemand mehr drückt (Millisekunden). Danach gilt wieder der neue Tag. */
+#define KB_BED_ALT_MS 60000u
+
+typedef enum {
+    KB_BED_NEU = 0,      /**< Erzähltaste: der nächste neue Tag (folge = -1, wenn es keinen gibt: Karte neu lesen) */
+    KB_BED_RUECKBLICK,   /**< Schild gehalten: erst der Rückblick auf den zuletzt gespielten Tag, dann der neue Tag */
+    KB_BED_ALT,          /**< Erzähltaste, während ein alter Tag gewählt ist: diesen Tag noch einmal, Stand bleibt */
+    KB_BED_BEREIT_ZEIT   /**< max_ms ist um */
+} kb_bed_bereit_t;
+
+/**
+ * Bereitschaft mit „Alte Tage noch einmal“ und Rückblick (Karte Format 6). Wie kb_bed_warte_auf_start, dazu:
+ * - Laterne: wählt den zuletzt gespielten Tag, jeder weitere Druck den davor (nach dem ersten wieder den letzten). Der
+ *   Erzähler nennt ihn (kb_abt_titel). Ein neuer Druck bricht die Ansage ab. Die Laterne pulst, solange er gewählt ist.
+ * - Schwert, während ein alter Tag gewählt ist: zurück zum neuen Tag (der Erzähler nennt ihn, wenn es einen gibt).
+ * - Schild halten (so lang wie „lang“ an der Erzähltaste), wenn ein neuer Tag kommt und der zuletzt gespielte einen
+ *   Rückblick hat: KB_BED_RUECKBLICK.
+ * - Nach KB_BED_ALT_MS ohne Druck gilt wieder der neue Tag.
+ * naechste: der nächste neue Tag oder -1. *folge: welcher Tag gespielt werden soll. max_ms = 0: ohne Ende.
+ */
+kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
+                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge);
+
+/**
+ * Spielt Tonstücke nacheinander (zum Beispiel den Rückblick). Lautstärke geht; ein Druck auf die Erzähltaste beendet den
+ * Rest. Rückgabe: wie viele Stücke zu hören waren.
+ */
+unsigned kb_bed_spiele_stuecke(kb_bed_t *b, const char *wurzel, const uint16_t *nummern, unsigned n);
 
 /**
  * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende, mit Tasten und Licht. Wie kb_karte_spiele_tag, nur dass
