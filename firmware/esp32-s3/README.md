@@ -129,7 +129,7 @@ Seit 07.12.2026 legt die CI bei jedem Lauf des Jobs `build-stufe1` eine fertige 
 
 - **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.
 - **Ein Druck auf die Erzähltaste startet den nächsten Tag.** Solange das Gerät bereit ist, atmet ihr Licht langsam. Nichts spielt von allein, und nach dem Ende des Tages ist Schluss. Ein neuer Druck startet gleich den nächsten Tag. Die eingebaute Taste des AtomS3 zählt wie die Erzähltaste. Fehlt die Tasten-Platine (Log beim Start), entscheidet Kunibert an jeder Wahl selbst, wie bei „Gute Nacht“. „Eine neue Folge pro Tag“ ist vorgemerkt ([`docs/Produkt-Richtung-C.md`](../../docs/Produkt-Richtung-C.md)) und noch nicht gebaut. Das Gerät hat keine Uhr; wie es einen neuen Tag erkennt, ist offen.
-- **Lautstärke:** Nach dem Einschalten gilt Stufe 5, lauter als Stufe 8 und leiser als Stufe 1 wird das Gerät über die Tasten nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`, `KB_S1_LAUT_MIN`). Alle drei Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`kb_bed_stufe` in `main/kb_bedienung.c`). Stumm geht nicht: Ein stummes Gerät wirkt kaputt, und ein Tag ohne Ton zählt nicht.
+- **Lautstärke:** Nach dem Einschalten gilt Stufe 8, lauter als Stufe 10 und leiser als Stufe 1 wird das Gerät über die Tasten nicht (`KB_S1_LAUT_START`, `KB_S1_LAUT_MAX`, `KB_S1_LAUT_MIN`). Alle drei Werte sind vorläufig: Sie werden am Gerät gemessen. Das Gerät merkt sich die Lautstärke nicht. Gespielt wird nie lauter als die Obergrenze (`kb_bed_stufe` in `main/kb_bedienung.c`). Stumm geht nicht: Ein stummes Gerät wirkt kaputt, und ein Tag ohne Ton zählt nicht.
 - **Stand:** Am Ende eines Tages schreibt das Gerät, was Kunibert jetzt weiß, aber nur, wenn der Tag zählt (siehe unten, Schritt 5). Von vorn beginnen: `KUNIBERT/STAND.TXT` am Rechner löschen.
 - Im Log stehen nur Zustände, Zahlen und die Kennung der Folge, keine Texte. Über das Kind weiß das Gerät nichts.
 
@@ -158,7 +158,7 @@ Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der P
 
 1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt. **07.12.2026:** Die Karte antwortet, aber eine 16-GB-Karte von Intenso lehnt CMD59 ab (`sdmmc_init_spi_crc … returned 0x106`, dazwischen auch `0x107`). Seither ersetzt `main/kb_sd_crc.c` diesen Schritt: einmal nach 10 ms neu versuchen, sonst ohne Prüfsumme weiter. Am Gerät geprüft: offen.
 2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören?
-3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen.
+3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen. **07.12.2026:** Stufe 5 „recht leise“ (Betreiber); seither Start 8, Obergrenze 10 (unverändert). Grenzwert für Spielzeug mit Schallpegelmesser: offen.
 4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.
 5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)?
 6. Findet die Firmware die Tasten-Platine, und mit welcher Belegung von G1 und G2 (Log beim Start)? Danach die Vorgabe in `Kconfig.projbuild` festlegen.
