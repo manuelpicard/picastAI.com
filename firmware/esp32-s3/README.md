@@ -156,7 +156,7 @@ Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der P
 
 **Abnahme am Gerät (offen, mit Claude im Chat):**
 
-1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt.
+1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt. **07.12.2026:** Die Karte antwortet, aber eine 16-GB-Karte von Intenso lehnt CMD59 ab (`sdmmc_init_spi_crc … returned 0x106`, dazwischen auch `0x107`). Seither ersetzt `main/kb_sd_crc.c` diesen Schritt: einmal nach 10 ms neu versuchen, sonst ohne Prüfsumme weiter. Am Gerät geprüft: offen.
 2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören?
 3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen.
 4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.

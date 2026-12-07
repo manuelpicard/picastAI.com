@@ -87,7 +87,7 @@ jobs:
         run: |
           readelf -sW build/kunibert-firmware.elf | awk '$4 == "FUNC" { print $8 }' | sort -u > /tmp/funktionen.txt
           # Erst sicherstellen, dass das die Firmware des Grundgeräts ist.
-          for name in kb_bed_spiele_tag kb_abt_naechstes kb_seesaw_lies_tasten esp_vfs_fat_sdspi_mount i2s_channel_write i2c_master_transmit; do
+          for name in kb_bed_spiele_tag kb_abt_naechstes kb_seesaw_lies_tasten esp_vfs_fat_sdspi_mount i2s_channel_write i2c_master_transmit __wrap_sdmmc_init_spi_crc; do
             grep -qx "$name" /tmp/funktionen.txt || { echo "In der Firmware fehlt: $name"; exit 1; }
           done
           # Dann: keine Funktion für WLAN, Bluetooth, Funk von Gerät zu Gerät, Netz, Server, Fernaktualisierung,
