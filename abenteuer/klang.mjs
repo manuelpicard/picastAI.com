@@ -326,6 +326,9 @@ export function schneideDatei({ name, quelle, ordner = KLANG_ORDNER, stimmOrdner
  */
 export function pruefeKlang(name, wav, { maxSpitze = KLANG_MAX_SPITZE } = {}) {
   if (!passtZumGeraet(wav)) return { passt: false, hinweise: ["falsches Format: Das Gerät spielt nur WAV, mono, 16 Bit, 24 000 Hz"] };
+  // Nur der Datenblock ist Ton. Ein Block dahinter (C2PA-Nachweis von ElevenLabs) galt bis 07.12.2026 als Ton und
+  // meldete jeden Klang als „zu laut, Spitze 1,00, am Ende plötzlich laut“.
+  wav = wav.subarray(0, 44 + Math.min(wav.readUInt32LE(40), wav.length - 44));
   const r = klangRegeln(name), { db, spitze } = sprachPegel(wav), n = (wav.length - 44) >> 1, hinweise = [];
   // Die Stille am Ende der Datei zählt nicht zur Länge des Klangs.
   let ende = n;

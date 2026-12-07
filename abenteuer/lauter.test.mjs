@@ -42,3 +42,15 @@ test("lauter: hebt an, bleibt unter dem Deckel, Kopf und Länge bleiben", () => 
   assert.ok(db > 7.5 && db < 8.5, `Gewinn im leisen Teil: ${db.toFixed(2)} dB (a=${a})`);
   assert.ok(machLauter(vorher, 0).equals(vorher));
 });
+
+test("lauter: ein Block hinter den Tönen (C2PA-Nachweis) bleibt unverändert und zählt nicht als Ton", () => {
+  const ton = wav(sinus(2400, 3000));
+  const nachweis = Buffer.alloc(8 + 64, 0x7f); // laute Bytes, die als Ton gelesen „Spitze 1,0“ wären
+  nachweis.write("C2PA", 0, "latin1"); nachweis.writeUInt32LE(64, 4);
+  const mit = Buffer.concat([ton, nachweis]);
+  assert.equal(lautheitDb(mit), lautheitDb(ton));
+  const lauter = machLauter(mit, 6);
+  assert.equal(lauter.length, mit.length);
+  assert.ok(lauter.subarray(ton.length).equals(nachweis), "der Nachweis bleibt Byte für Byte");
+  assert.ok(lauter.subarray(0, ton.length).equals(machLauter(ton, 6)));
+});
