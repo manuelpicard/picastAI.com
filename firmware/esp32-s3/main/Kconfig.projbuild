@@ -27,18 +27,21 @@ menu "Ritter Kunibert"
 
         config KB_S1_LAUT_START
             int "Lautstärke nach dem Einschalten (0 = stumm bis 10 = unverändert, je Stufe 3 dB)"
-            default 5
-            range 0 10
-            help
-                Das Gerät merkt sich die Lautstärke nicht: Nach jedem Einschalten gilt
-                dieser Wert. Vorläufig, bis am Gerät gemessen ist.
-
-        config KB_S1_LAUT_MAX
-            int "Lauteste erlaubte Stufe (0 bis 10)"
             default 8
             range 0 10
             help
-                Lauter wird das Gerät nie. Vorläufig: Der Wert wird am Gerät gemessen
+                Das Gerät merkt sich die Lautstärke nicht: Nach jedem Einschalten gilt
+                dieser Wert. Vorläufig. Am 07.12.2026 war Stufe 5 mit dem kleinen
+                Lautsprecher der SPK Base „recht leise“ (Betreiber am Gerät); die
+                Tondateien liegen im Mittel bei rund -23 dBFS RMS, Spitzen um -4 dBFS.
+
+        config KB_S1_LAUT_MAX
+            int "Lauteste erlaubte Stufe (0 bis 10)"
+            default 10
+            range 0 10
+            help
+                Lauter wird das Gerät nie. Stufe 10 spielt die Tondatei unverändert (seit
+                07.12.2026; vorher 8, am Gerät zu leise). Vorläufig: Der Wert wird am Gerät gemessen
                 und festgelegt (Grenzwerte für Spielzeug: Arbeitsliste, N1129-1150-f).
 
         config KB_S1_LAUT_MIN
