@@ -6,6 +6,7 @@ import {
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
 } from "./folge.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
+import { STAFFEL_DATEI as STAFFEL_DATEI_ECHT, FOLGEN_ORDNER as FOLGEN_ORDNER_ECHT } from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const folgen = () => alleFolgen().map(ladeFolge);
@@ -689,4 +690,66 @@ test("Format 6: KI-Hinweis, Titel zum Noch-einmal-Hören, Rückblick und zuletzt
   assert.ok(mit({ "999-fremd": ["Ein Satz."] }).some((e) => /keine Folge/.test(e)));
   assert.ok(mit({ [st.folgen[0]]: Array(9).fill("Ein Satz.") }).length > 0);
   assert.ok(mit({ [st.folgen[0]]: [] }).length > 0);
+});
+
+// Mehrere Staffeln (N1205-1300-a): wo die Dateien liegen und welche Staffel die Werkzeuge ohne --staffel nehmen.
+test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
+  const { mkdtempSync, writeFileSync, mkdirSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join: verbinde } = await import("node:path");
+  const { staffelOrte, staffeln, aktuelleStaffel, staffelAus, alleFolgen: alle } = await import("./folge.mjs");
+  const echt = staffelOrte(1);
+  assert.equal(echt.staffel, STAFFEL_DATEI_ECHT);
+  assert.equal(echt.folgen, FOLGEN_ORDNER_ECHT);
+  assert.ok(staffeln().includes(1));
+  assert.throws(() => staffelOrte(0), /ganze Zahl/);
+  const wurzel = mkdtempSync(verbinde(tmpdir(), "staffeln-"));
+  try {
+    assert.deepEqual(staffeln(wurzel), []);
+    assert.equal(aktuelleStaffel(wurzel), 1);
+    writeFileSync(verbinde(wurzel, "staffel-1.json"), "{}");
+    writeFileSync(verbinde(wurzel, "staffel-1-alt.json"), "{}");   // keine Staffel
+    writeFileSync(verbinde(wurzel, "staffel-2.json"), "{}");
+    assert.deepEqual(staffeln(wurzel), [1, 2]);
+    assert.equal(aktuelleStaffel(wurzel), 2);
+    const zwei = staffelAus([], wurzel);
+    assert.equal(zwei.nummer, 2);
+    assert.equal(zwei.folgen, verbinde(wurzel, "folgen-2"));
+    assert.equal(zwei.geruest, verbinde(wurzel, "geruest-2"));
+    assert.equal(staffelAus(["--staffel", "1"], wurzel).folgen, verbinde(wurzel, "folgen"));
+    assert.equal(staffelAus(["--tag", "3", "--staffel=1"], wurzel).nummer, 1);
+    assert.throws(() => staffelAus(["--staffel=9"], wurzel), /Staffel 9 gibt es nicht/);
+    assert.throws(() => staffelAus(["--staffel", "3"], wurzel), /Staffel 3 gibt es nicht \(es gibt: 1, 2\)/);
+    assert.throws(() => staffelAus(["--staffel"], wurzel), /braucht eine Nummer/);
+    assert.throws(() => staffelAus(["--staffel", "x"], wurzel), /braucht eine Nummer/);
+    // Eine neue Staffel hat noch keinen Ordner für Folgen: keine Folgen, kein Fehler.
+    assert.deepEqual(alle(zwei.folgen), []);
+    mkdirSync(zwei.folgen);
+    writeFileSync(verbinde(zwei.folgen, "001-a.json"), "{}");
+    assert.deepEqual(alle(zwei.folgen), [verbinde(zwei.folgen, "001-a.json")]);
+  } finally {
+    rmSync(wurzel, { recursive: true, force: true });
+  }
+});
+
+// Jede Staffel im Repo: Prüfung ohne Fehler, IDs über alle Staffeln verschieden, und zu jeder Staffel ein Plan in docs/
+// (ap.py lage liest die Staffel der Werkstatt aus den Plänen, die Werkzeuge aus staffel-<n>.json: beide müssen passen).
+test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zusammen", async () => {
+  const { readdirSync: liste } = await import("node:fs");
+  const { staffeln: alleNummern, staffelOrte: orte } = await import("./folge.mjs");
+  const nummern = alleNummern();
+  assert.equal(nummern[0], 1);
+  const ids = new Map();
+  for (const n of nummern) {
+    const o = orte(n);
+    const fs = alleFolgen(o.folgen).map(ladeFolge);
+    assert.deepEqual(pruefeStaffel(ladeStaffel(o.staffel), fs), [], `Staffel ${n}`);
+    for (const f of fs) {
+      assert.ok(!ids.has(f.id), `${f.id} steht in Staffel ${ids.get(f.id)} und in Staffel ${n}`);
+      ids.set(f.id, n);
+    }
+  }
+  const plaene = liste(new URL("../docs/", import.meta.url))
+    .map((d) => /^Abenteuer-Staffel-([1-9]\d*)\.md$/.exec(d)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  assert.deepEqual(plaene, nummern, "docs/Abenteuer-Staffel-<n>.md und abenteuer/staffel-<n>.json");
 });

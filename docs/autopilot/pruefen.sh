@@ -4,7 +4,8 @@
 # Aufruf im Repo-Ordner:  bash docs/autopilot/pruefen.sh [--schnell | --folgen]
 #   --schnell       nur npm test, die Folgen und npm run lint (zum Zwischenprüfen)
 #   --folgen        nur die Prüfungen für Abenteuer-Folgen: für PRs, die nur abenteuer/folgen/,
-#                   abenteuer/staffel-1.json und Doku ändern. Alles andere prüft bei ihnen die CI.
+#                   abenteuer/staffel-1.json und Doku ändern (spätere Staffeln: folgen-<n>/,
+#                   staffel-<n>.json, geruest-<n>/). Alles andere prüft bei ihnen die CI.
 #   AP_PR=<Nummer>  setzt vorher und nachher das Lebenszeichen in der Status-Zeile des PRs
 #
 # Je Prüfung eine Zeile „OK“ oder „FEHLER“; bei FEHLER die letzten 40 Zeilen.

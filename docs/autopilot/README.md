@@ -29,7 +29,7 @@ Wort des Betreibers (29.11.2026, 13:01): „Das Wichtigste ist die Qualität der
 1. **Entwurf** (Lauf „Bauen“): schreiben, prüfen, vor dem Merge ein Lektorat durch einen unabhängigen Leser gegen die Messlatte.
 2. **Hörprobe und Überarbeitung** (ein anderer Lauf, zuerst „Prüfen“, frühestens 6 Stunden später): Hörer, die nur den erzählten Text bekommen, sagen, was sie verstanden haben. Danach wird überarbeitet.
 
-Der Stand jeder Folge steht in [`../Abenteuer-Staffel-1.md`](../Abenteuer-Staffel-1.md), Tabelle „Die Tage“. Der nächste Tag beginnt erst, wenn alle Tage davor überarbeitet sind. Seit 07.12.2026 (Wort des Betreibers) gibt Station 2 der Werkstatt den Tag frei; an keiner anderen Stelle setzt ein Lauf `"freigabe": "freigegeben"`. Sagt der Betreiber im Chat etwas zu einer Folge, legt Claude im Chat einen Punkt „Rückmeldung des Betreibers: …“ an; er geht allem vor. Die Hörer der Hörprobe sind Claude, keine Kinder.
+Der Stand jeder Folge steht im Plan ihrer Staffel, Tabelle „Die Tage“: [`../Abenteuer-Staffel-1.md`](../Abenteuer-Staffel-1.md), spätere Staffeln in `docs/Abenteuer-Staffel-<n>.md` (seit 07.12.2026; `ap.py lage` liest den Plan der höchsten Staffel und nennt nach dem letzten Tag „Station 3: Spielprobe“, dann „Station 4: Gerüst Staffel <n+1>“). Der nächste Tag beginnt erst, wenn alle Tage davor überarbeitet sind. Seit 07.12.2026 (Wort des Betreibers) gibt Station 2 der Werkstatt den Tag frei; an keiner anderen Stelle setzt ein Lauf `"freigabe": "freigegeben"`. Sagt der Betreiber im Chat etwas zu einer Folge, legt Claude im Chat einen Punkt „Rückmeldung des Betreibers: …“ an; er geht allem vor. Die Hörer der Hörprobe sind Claude, keine Kinder.
 
 Arbeitet der Betreiber oder Claude im Chat selbst an den Folgen, steht im Plan der Staffel „Werkstatt: ruht (Grund)“. Dann macht kein Lauf eine Station und kein Lauf ändert eine Folge; `ap.py lage` zeigt es. Auf „offen“ stellt nur Claude im Chat (zum Beispiel beim Abgleich vor „Autopilot an“).
 
@@ -123,7 +123,7 @@ In der Woche bis 27.11.2026 wuchs die Arbeitsliste von 33 auf 171 Punkte: Jede u
 
 ## Wo die Ergebnisse stehen
 
-- Folgen: `abenteuer/folgen/`, immer als Entwurf; der Stand in `docs/Abenteuer-Staffel-1.md`. Lesen am Rechner: `node abenteuer/spielen.mjs --tag <n>`.
+- Folgen: `abenteuer/folgen/` (spätere Staffeln: `abenteuer/folgen-<n>/`), immer als Entwurf; der Stand in `docs/Abenteuer-Staffel-1.md` (spätere: `docs/Abenteuer-Staffel-<n>.md`). Lesen am Rechner: `node abenteuer/spielen.mjs --tag <n>`.
 - Code und Doku: gemergte PRs mit `[Autopilot` im Titel, je mit Abschnitt „Bericht“.
 - Recherchen: `docs/recherche/`.
 - Tagesbericht und Wochenbericht: im Claude-Projekt des Betreibers (nicht im Repo). Der Tagesbericht nennt, welche Folgen neu zu lesen sind, und den Stand des Kaufsignals. „Jetzt kaufen“ sagt nur Claude im Chat, nie ein Lauf.

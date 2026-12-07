@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Prüft das Gerüst der Staffel: alle Wege durch alle Tage, mit dem Stand, wie ihn das Gerät führt.
-// Für jeden Tag gilt die echte Folge aus abenteuer/folgen/, wenn sie in staffel-1.json steht,
-// sonst das Gerüst aus abenteuer/geruest/ (gleiches Format, nur kurze Sätze statt erzähltem Text).
+// Prüft das Gerüst einer Staffel: alle Wege durch alle Tage, mit dem Stand, wie ihn das Gerät führt.
+// Für jeden Tag gilt die echte Folge (Staffel 1: abenteuer/folgen/), wenn sie in der Staffel steht (staffel-1.json),
+// sonst das Gerüst (Staffel 1: abenteuer/geruest/; gleiches Format, nur kurze Sätze statt erzähltem Text).
+// Spätere Staffeln: staffel-<n>.json, folgen-<n>/, geruest-<n>/ (staffelOrte in folge.mjs).
 // Gewonnen ist, wer an einem Tag das Wort "sieg" merkt (im Gerüst an Tag 6, nach einer Umkehr an Tag 7).
-// Beschreibung und Begründung: docs/Abenteuer-Staffel-1-Geruest.md.
+// Beschreibung und Begründung: docs/Abenteuer-Staffel-1-Geruest.md (Staffel n: docs/Abenteuer-Staffel-<n>-Geruest.md).
 //
-// Aufruf: node abenteuer/geruest.mjs           Bericht als Text
-//         node abenteuer/geruest.mjs --json    Zahlen als JSON (für Tests)
+// Aufruf: node abenteuer/geruest.mjs                Bericht als Text (die Staffel, an der die Werkstatt arbeitet)
+//         node abenteuer/geruest.mjs --staffel 1    eine bestimmte Staffel
+//         node abenteuer/geruest.mjs --json         Zahlen als JSON (für Tests)
 //
 // Was gezählt wird:
 //  - alle Wege durch die Staffel (je Tag alle Tasten, mit dem Wissen der Tage davor) und wie viele zum Sieg führen;
@@ -21,7 +23,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gilt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, TAKT, WARTEN, ohneDruck } from "./folge.mjs";
+import { gilt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, TAKT, WARTEN, ohneDruck, staffelAus } from "./folge.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const GERUEST_ORDNER = join(HIER, "geruest");
@@ -543,10 +545,13 @@ function bericht(z) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const tage = ladeTage();
-  const fehler = pruefeTage(tage);
-  if (fehler.length) { console.log("FEHLER"); for (const f of fehler) console.log(`  - ${f}`); process.exit(1); }
+  let orte;
+  try { orte = staffelAus(process.argv); } catch (e) { console.log(`FEHLER ${e.message}`); process.exit(1); }
+  const staffel = ladeStaffel(orte.staffel);
+  const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
+  const fehler = pruefeTage(tage, staffel);
+  if (fehler.length) { console.log(`FEHLER (Staffel ${orte.nummer})`); for (const f of fehler) console.log(`  - ${f}`); process.exit(1); }
   const z = rechne(tage);
-  if (process.argv.includes("--json")) console.log(JSON.stringify(z, null, 1));
-  else console.log(bericht(z));
+  if (process.argv.includes("--json")) console.log(JSON.stringify({ staffel: orte.nummer, ...z }, null, 1));
+  else console.log(`Staffel ${orte.nummer}\n${bericht(z)}`);
 }

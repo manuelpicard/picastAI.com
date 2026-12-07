@@ -62,6 +62,11 @@ ARBEITSLISTE = ORDNER / "backlog.md"
 # Erledigte, verworfene und ruhende Punkte (seit Fassung 9). `lage` liest sie nur für „Nach …“.
 ARCHIV = ORDNER / "backlog-archiv.md"
 STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
+# Mehrere Staffeln (seit 07.12.2026, Punkt N1205-1300-a): Der Plan jeder Staffel steht in docs/Abenteuer-Staffel-<n>.md.
+# Die Werkstatt arbeitet an der höchsten Staffel, zu der es einen Plan gibt. Nach Staffel 4 endet sie (Auftrag, Abschnitt 6).
+PLAN_NAME_RE = re.compile(r"^Abenteuer-Staffel-([1-9]\d*)\.md$")
+LETZTE_STAFFEL = 4
+WERKZEUGE_PUNKT = "N1205-1300-a"   # Werkzeuge für mehrere Staffeln: vor Station 4 erledigt
 # Auftrag und Kopf der Läufe ändert nur Claude im Chat auf das Wort des Betreibers. `mergen` mergt einen PR,
 # der eine dieser Dateien ändert, nur mit --chat. So schreibt sich kein Lauf seinen Auftrag selbst um.
 NUR_IM_CHAT = ("docs/autopilot/auftrag.md", "docs/autopilot/kopf.md")
@@ -351,8 +356,33 @@ def lies_werkstatt(text: str) -> tuple[bool, str]:
     return True, (treffer.group(2) or "").strip()
 
 
-def naechste_station(tage: list[tuple[int, str, str]]) -> str:
-    """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben."""
+SPIELPROBE_RE = re.compile(r"^[ \t>*_-]*Spielprobe[ \t*_]*:[ \t*_]*(erledigt|offen)\b", re.IGNORECASE | re.MULTILINE)
+
+
+def lies_spielprobe(text: str) -> bool:
+    """Ist die Spielprobe der ganzen Staffel gemacht (Station 3)? Ihr PR setzt unter der Tabelle „Spielprobe: erledigt (…)“.
+
+    Es zählt die letzte solche Zeile im Plan (die unter der Tabelle wird beim Setzen meist ans Ende geschrieben).
+    """
+    treffer = SPIELPROBE_RE.findall(text)
+    return bool(treffer) and treffer[-1].lower() == "erledigt"
+
+
+def staffel_plaene(ordner: Path | None = None) -> list[tuple[int, Path]]:
+    """Die Pläne aller Staffeln (docs/Abenteuer-Staffel-<n>.md), aufsteigend nach Nummer."""
+    ordner = ordner or STAFFEL_PLAN.parent
+    if not ordner.is_dir():
+        return []
+    return sorted((int(t.group(1)), d) for d in ordner.iterdir() if (t := PLAN_NAME_RE.match(d.name)))
+
+
+def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielprobe: bool = False,
+                     werkzeuge: bool = False) -> str:
+    """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
+
+    Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
+    Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 4 fertig ist (Auftrag, Abschnitt 6).
+    """
     for tag, _, stand in tage:
         if stand.lower().startswith("entwurf"):
             return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
@@ -360,19 +390,47 @@ def naechste_station(tage: list[tuple[int, str, str]]) -> str:
     for tag, _, stand in tage:
         if stand.lower().startswith("offen"):
             return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
-    return "keine: alle Tage sind überarbeitet (Durchlauf über die ganze Staffel als Punkt anlegen)"
+    if not spielprobe:
+        return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf mit Fable, Bauen oder Prüfen; "
+                "ihr PR, auch wenn sich an den Folgen nichts ändert, setzt unter der Tabelle die Zeile "
+                "„Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“)")
+    if staffel >= LETZTE_STAFFEL:
+        return (f"keine: Staffel {staffel} ist fertig geschrieben, die Werkstatt endet "
+                "(eine weitere Staffel nur auf das Wort des Betreibers)")
+    neu = staffel + 1
+    if not werkzeuge:
+        return (f"Station 4: Gerüst Staffel {neu}, aber erst wenn die Werkzeuge mehrere Staffeln kennen "
+                f"(Punkt {WERKZEUGE_PUNKT} ist nicht erledigt): keine Station, im Bericht nennen")
+    return (f"Station 4: Gerüst Staffel {neu} (ein Lauf mit Fable: Bauen; Grundlage docs/Kunibert-Bogen.md; "
+            f"neu: docs/Abenteuer-Staffel-{neu}.md, docs/Abenteuer-Staffel-{neu}-Geruest.md, "
+            f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; Tests: node --test abenteuer/geruest.test.mjs, "
+            f"Zahlen: node abenteuer/geruest.mjs --staffel {neu})")
 
 
-def folgen_zeile(text: str) -> str:
+def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
+                 ruht_anderswo: tuple[bool, str] | None = None) -> str:
+    """Die Zeile „Folgen“ für `lage`. ruht_anderswo: ruht die Werkstatt laut dem Plan einer anderen Staffel?"""
     tage = lies_tage(text)
     if not tage:
-        return "Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-1.md lesen)."
+        return f"Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-{staffel}.md lesen)."
     stand = " · ".join(f"Tag {tag} {kurz(s, 28)}" for tag, _, s in tage)
     ruht, grund = lies_werkstatt(text)
+    if not ruht and ruht_anderswo and ruht_anderswo[0]:
+        ruht, grund = ruht_anderswo
     if ruht:
-        return (f"Folgen (Staffel 1): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine Station, "
-                "kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
-    return f"Folgen (Staffel 1): {stand}. Nächste Station: {naechste_station(tage)}."
+        return (f"Folgen (Staffel {staffel}): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine "
+                "Station, kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
+    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge)
+    return f"Folgen (Staffel {staffel}): {stand}. Nächste Station: {station}."
+
+
+def werkzeuge_fertig() -> bool:
+    """Kennen die Werkzeuge mehrere Staffeln? Ja, wenn der Punkt N1205-1300-a erledigt ist (Liste oder Archiv)."""
+    punkte: list[Punkt] = []
+    for datei in (ARBEITSLISTE, ARCHIV):
+        if datei.exists():
+            punkte += lies_arbeitsliste(datei.read_text(encoding="utf-8"))
+    return any(p.id == WERKZEUGE_PUNKT and p.status.startswith("erledigt") for p in punkte)
 
 
 ZEILE_FAHRPLAN_RE = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(\d{1,2}):(\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
@@ -835,7 +893,9 @@ def gemergte_prs_seit(seit: datetime, seiten: int = 5) -> list[dict]:
 # Prüfen nach Risiko (Fassung 9, 04.12.2026): Nach dem Merge wird nur geprüft, wo ein Fehler ein Kind, Daten
 # oder das Versprechen treffen kann. Alles andere bekommt eine Stichprobe oder keine zweite Prüfung.
 KINDER_TITEL = "ändert, was kinder hören"
-KINDER_PFADE = ("abenteuer/folgen/", "abenteuer/staffel-1.json", "abenteuer/geruest/")
+# In jeder Staffel: die Folgen, die Sätze der Staffel und das Gerüst (Staffel 1: folgen/, staffel-1.json, geruest/;
+# Staffel n: folgen-<n>/, staffel-<n>.json, geruest-<n>/). Die Werkzeuge geruest.mjs und folge.mjs sind keine davon.
+KINDER_PFAD_RE = re.compile(r"^abenteuer/(?:folgen(?:-\d+)?/|staffel-\d+\.json$|geruest(?:-\d+)?/)")
 # Logik dessen, was das Gerät spielt, die Prüfer davor, die ruhenden Bausteine mit Kinderdaten und die CI.
 LOGIK_PFADE = ("firmware/esp32-s3/main/", "abenteuer/folge.mjs", "abenteuer/karte.mjs", "abenteuer/pruefen.mjs",
                "abenteuer/geruest.mjs", "server.ts", "server-api/", "pi-client/", "deploy/", ".github/",
@@ -861,7 +921,7 @@ def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
       prüfen die Geschichte; es gibt keine zweite Prüfung.
     - stichprobe: jeder fünfte der übrigen PRs (Opus). ohne: keine zweite Prüfung.
     """
-    kinder = KINDER_TITEL in (titel or "").lower() or any(d.startswith(KINDER_PFADE) for d in dateien)
+    kinder = KINDER_TITEL in (titel or "").lower() or any(KINDER_PFAD_RE.match(d) for d in dateien)
     if kinder and not ist_autopilot_titel(titel):
         return "kinder"
     # Auftrag und Kopf steuern jeden Lauf: Wer sie ändert, ändert Logik, auch wenn es Text ist.
@@ -958,8 +1018,14 @@ def befehl_lage() -> int:
         punkte_ueberfaellig.append("Prüfung von " + ", ".join(ueberfaellig) + f" (gemergt vor mehr als {stunden} h)")
     print("Überfällig: " + ("; ".join(punkte_ueberfaellig) or "nichts"))
 
-    if STAFFEL_PLAN.exists():
-        print(folgen_zeile(STAFFEL_PLAN.read_text(encoding="utf-8")))
+    plaene = staffel_plaene()
+    if plaene:
+        staffel_nr, plan = plaene[-1]   # die Staffel, an der die Werkstatt gerade arbeitet
+        # „Werkstatt: ruht“ gilt, egal im Plan welcher Staffel es steht (der Auftrag nennt den Plan von Staffel 1).
+        ruht = next(((True, f"Plan Staffel {n}: {grund}" if n != staffel_nr else grund)
+                     for n, p in plaene for ruht_hier, grund in [lies_werkstatt(p.read_text(encoding="utf-8"))]
+                     if ruht_hier), None)
+        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht))
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))

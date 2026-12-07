@@ -8,7 +8,7 @@
 // Was Kunibert an einem Tag merkt, weiß er an den nächsten Tagen noch (Stand).
 // Läuft ohne Netz und ohne Sprachmodell. Format und Regeln: abenteuer/README.md.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
@@ -41,6 +41,50 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 export const FOLGEN_ORDNER = join(HIER, "folgen");
 export const STAFFEL_DATEI = join(HIER, "staffel-1.json");
 
+/**
+ * Mehrere Staffeln (seit 07.12.2026, Punkt N1205-1300-a). Staffel 1 liegt wie bisher in staffel-1.json, folgen/ und
+ * geruest/. Jede spätere Staffel n liegt in staffel-<n>.json, folgen-<n>/ und geruest-<n>/; ihr Plan steht in
+ * docs/Abenteuer-Staffel-<n>.md. Die Nummer eines Tages steht vorn in der ID seiner Folge (001 bis 007), in jeder
+ * Staffel neu; die IDs selbst sind über alle Staffeln verschieden (die Kopien in freigaben/ heißen nach der ID).
+ * Ohne --staffel nehmen die Werkzeuge die Staffel, an der die Werkstatt gerade arbeitet: die höchste Nummer, zu der
+ * es staffel-<n>.json gibt. Die Bibliothek selbst (ladeStaffel, alleFolgen) bleibt ohne Angabe bei Staffel 1.
+ */
+export function staffelOrte(nummer, wurzel = HIER) {
+  if (!Number.isInteger(nummer) || nummer < 1) throw new Error(`Staffel: eine ganze Zahl ab 1, nicht ${nummer}`);
+  return {
+    nummer,
+    staffel: join(wurzel, `staffel-${nummer}.json`),
+    folgen: join(wurzel, nummer === 1 ? "folgen" : `folgen-${nummer}`),
+    geruest: join(wurzel, nummer === 1 ? "geruest" : `geruest-${nummer}`),
+  };
+}
+
+/** Die Nummern aller Staffeln, zu denen es staffel-<n>.json gibt, aufsteigend. */
+export function staffeln(wurzel = HIER) {
+  return readdirSync(wurzel)
+    .map((n) => /^staffel-([1-9]\d*)\.json$/.exec(n)?.[1])
+    .filter(Boolean)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+/** Die Staffel, an der die Werkstatt gerade arbeitet: die höchste, die es gibt (gibt es keine Datei: 1). */
+export const aktuelleStaffel = (wurzel = HIER) => Math.max(1, ...staffeln(wurzel));
+
+/**
+ * Die Staffel aus den Argumenten eines Werkzeugs: --staffel <n> (oder --staffel=<n>), sonst die aktuelle (aktuelleStaffel).
+ * Fehler, wenn die Nummer fehlt oder es staffel-<n>.json nicht gibt; die Meldung nennt die Staffeln, die es gibt.
+ */
+export function staffelAus(argv, wurzel = HIER) {
+  const i = argv.findIndex((a) => a === "--staffel" || a.startsWith("--staffel="));
+  if (i === -1) return staffelOrte(aktuelleStaffel(wurzel), wurzel);
+  const da = staffeln(wurzel);
+  const wert = (argv[i].includes("=") ? argv[i].slice("--staffel=".length) : argv[i + 1]) ?? "";
+  if (!/^[1-9]\d*$/.test(wert)) throw new Error(`--staffel braucht eine Nummer (es gibt: ${da.join(", ")})`);
+  if (!da.includes(Number(wert))) throw new Error(`Staffel ${wert} gibt es nicht (es gibt: ${da.join(", ")})`);
+  return staffelOrte(Number(wert), wurzel);
+}
+
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
 const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
 const MAX_ABSATZ = 600;
@@ -61,7 +105,9 @@ export function ladeFolge(datei) {
   return JSON.parse(readFileSync(datei, "utf8"));
 }
 
+/** Alle Folgen eines Ordners, nach Namen sortiert. Eine neue Staffel hat noch keinen Ordner: dann keine. */
 export function alleFolgen(ordner = FOLGEN_ORDNER) {
+  if (!existsSync(ordner)) return [];
   return readdirSync(ordner).filter((n) => n.endsWith(".json")).sort().map((n) => join(ordner, n));
 }
 
