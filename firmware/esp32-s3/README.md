@@ -157,12 +157,12 @@ Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der P
 **Abnahme am Gerät (offen, mit Claude im Chat):**
 
 1. Erkennt ESP-IDF die Karte ohne Auswahlleitung (`SDSPI_SLOT_NO_CS`)? Das ist der unsicherste Punkt. **07.12.2026:** Die Karte antwortet, aber eine 16-GB-Karte von Intenso lehnt CMD59 ab (`sdmmc_init_spi_crc … returned 0x106`, dazwischen auch `0x107`). Seither ersetzt `main/kb_sd_crc.c` diesen Schritt: einmal nach 10 ms neu versuchen, sonst ohne Prüfsumme weiter. Am Gerät geprüft: offen.
-2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören?
-3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen. **07.12.2026:** Stufe 5 „recht leise“ (Betreiber); seither Start 8, Obergrenze 10 (unverändert). Grenzwert für Spielzeug mit Schallpegelmesser: offen.
+2. Stimmen Tonhöhe und Tempo, gibt es Aussetzer oder Knacken zwischen den Stücken, ist der letzte Satz ganz zu hören? **07.12.2026:** Stimme normal (Betreiber, Tag 1); Knacken und Aussetzer nicht eigens geprüft.
+3. Wie laut sind Stufe 5 und Stufe 8 mit dem kleinen Lautsprecher? Danach die beiden Werte festlegen. **07.12.2026:** Stufe 5 „recht leise“ (Betreiber); seither Start 8, Obergrenze 10 (unverändert). Grenzwert für Spielzeug mit Schallpegelmesser: offen. Stufe 8 „ok“ (Betreiber, 13:33).
 4. Liegt nach Tag 1 `STAND.TXT` auf der Karte, und beginnt danach Tag 2? Stecker mitten im Tag ziehen: Der Tag beginnt von vorn.
-5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)?
-6. Findet die Firmware die Tasten-Platine, und mit welcher Belegung von G1 und G2 (Log beim Start)? Danach die Vorgabe in `Kconfig.projbuild` festlegen.
-7. Leuchten alle vier Tasten (sonst Licht-Stecker an der Taste umdrehen, `docs/Hardware-Figur.md`)? Ist das Atmen ruhig, ist „schwach“ zu sehen?
+5. Kommt das Log über das USB-Kabel an (`idf.py monitor`)? **07.12.2026:** Ja, über die USB-Buchse des AtomS3, gelesen in Chrome mit https://googlechromelabs.github.io/serial-terminal/ (115200, „Automatically connect“ an). Die ersten Zeilen nach einem Neustart fängt das Fenster erst seit der Pause von 2,5 s beim Start (PR #259).
+6. Findet die Firmware die Tasten-Platine, und mit welcher Belegung von G1 und G2 (Log beim Start)? Danach die Vorgabe in `Kconfig.projbuild` festlegen. **07.12.2026:** Ja, „Tasten-Platine gefunden (SDA G2, SCL G1)“: die Vorgabe stimmt.
+7. Leuchten alle vier Tasten (sonst Licht-Stecker an der Taste umdrehen, `docs/Hardware-Figur.md`)? Ist das Atmen ruhig, ist „schwach“ zu sehen? **07.12.2026:** Alle vier leuchten, Drücken wirkt, die Geschichte folgt der Wahl („klappt alles“, Betreiber, 15:13). Vorher blieb alles dunkel: Die Flachstecker an den Tasten saßen nicht ganz. Sie müssen bis zum Anschlag aufgeschoben sein.
 8. Zählt jeder Druck genau einmal, auch fest und schnell gedrückt? Reicht die Pause von 1 ms zwischen Frage und Antwort an die Platine (`KB_SEESAW_PAUSE_US`)?
 9. Wie fühlen sich 10 s Wartezeit, 6 s nach der Nachfrage und 1 s für „lang“ an? Ist 10 s Bedenkzeit genug, sind 18 s bis zum Abwarten zu lang? Ist der Pieps angenehm? Nur Erwachsene.
 
