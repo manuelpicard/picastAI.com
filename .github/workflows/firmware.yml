@@ -98,6 +98,43 @@ jobs:
             exit 1
           fi
           echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz, Server oder Aufnahme. Größe der Firmware: $(stat -c %s build/kunibert-firmware.bin) Byte."
+      # Eine einzige Datei zum Aufspielen ohne ESP-IDF (ab Adresse 0x0), zum Beispiel mit einem Werkzeug im Browser.
+      # Seit 07.12.2026: Die Teile sind da, und am PC des Betreibers ist kein ESP-IDF installiert.
+      - name: Eine Datei zum Aufspielen bauen (merge-bin)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32s3
+          path: firmware/esp32-s3
+          command: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" merge-bin -o kunibert-grundgeraet.bin
+      - name: Die Datei zum Aufspielen prüfen
+        working-directory: firmware/esp32-s3
+        run: |
+          f=""
+          for k in build/kunibert-grundgeraet.bin kunibert-grundgeraet.bin; do
+            if [ -s "$k" ]; then f="$k"; break; fi
+          done
+          [ -n "$f" ] || { ls -la build; echo "Die Datei kunibert-grundgeraet.bin fehlt."; exit 1; }
+          # Ein Abbild für den ESP32-S3 beginnt mit dem Bootloader, und der beginnt mit dem Byte 0xE9.
+          [ "$(head -c 1 "$f" | od -An -tx1 | tr -d ' ')" = "e9" ] || { echo "Die Datei beginnt nicht mit dem Bootloader (0xE9)."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/aufspielen"
+          cp "$f" "$RUNNER_TEMP/aufspielen/kunibert-grundgeraet.bin"
+          cd "$RUNNER_TEMP/aufspielen"
+          sha256sum kunibert-grundgeraet.bin > kunibert-grundgeraet.sha256
+          {
+            echo "Ritter Kunibert, Grundgerät (Stufe 1): ohne WLAN, ohne Mikrofon, spielt keine Entwürfe."
+            echo "Für M5Stack AtomS3 Lite auf Atomic SPK Base. Nur zum Testen durch Erwachsene."
+            echo "Aufspielen: ganze Datei ab Adresse 0x0. Anleitung: firmware/esp32-s3/README.md, Abschnitt 'Aufspielen ohne ESP-IDF'."
+            echo "Commit: $GITHUB_SHA"
+          } > LIESMICH.txt
+          echo "In Ordnung: $(stat -c %s kunibert-grundgeraet.bin) Byte, $(cut -c1-16 kunibert-grundgeraet.sha256)…"
+      - name: Datei zum Aufspielen hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: kunibert-grundgeraet
+          path: ${{ runner.temp }}/aufspielen/
+          retention-days: 30
+          if-no-files-found: error
       # Die Sperre in main/CMakeLists.txt nachstellen, ohne etwas zu übersetzen: (a) Probehören im eigenen Ordner
       # klappt und erlaubt Entwürfe; (b) derselbe Ordner ohne sdkconfig.probehoeren im Aufruf muss abbrechen.
       # Die Aktion setzt den Befehl in einfache Anführungszeichen (bash -c): Darin steht darum keins.
