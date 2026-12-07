@@ -20,8 +20,14 @@ const ANSTIEG = 48; // 2 ms: so weich senkt er ab
 const ABKLINGEN = 1200; // 50 ms: so langsam lässt er wieder los
 const SCHWELLE = 32768 * 10 ** (-50 / 20); // leiser als −50 dBFS zählt als Pause
 
+/**
+ * Nur der Datenblock zählt: Hinter ihm kann ein weiterer Block stehen (ElevenLabs hängt einen C2PA-Herkunftsnachweis an).
+ * Er wird weder gemessen noch verändert (Entscheidung 07.12.2026: der Nachweis bleibt in den Dateien). Bis 07.12.2026,
+ * 17:00 wurde er wie Ton behandelt und beim Lauter-Machen verfälscht; zu hören war das nie (das Gerät spielt nur den
+ * Datenblock, kb_ton_pruefe_kopf).
+ */
 function werte(wav) {
-  const n = Math.floor((wav.length - KOPF) / 2);
+  const n = Math.floor(Math.min(wav.readUInt32LE(40), wav.length - KOPF) / 2);
   const w = new Float64Array(n);
   for (let i = 0; i < n; i++) w[i] = wav.readInt16LE(KOPF + 2 * i);
   return w;

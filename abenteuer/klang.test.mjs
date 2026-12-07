@@ -280,6 +280,12 @@ test("Ein lauter Stoß mitten im Klang wird nicht hochgezogen: Kein Stück ist l
   assert.ok(vonHand.hinweise.some((h) => /zu laut: Das lauteste Stück hat −3,\d dB, höchstens −18 dB/.test(h)) && vonHand.hinweise.some((h) => /wird bei Sekunde 2,0 plötzlich laut/.test(h)), vonHand.hinweise.join("; "));
   const mehrmals = pruefeKlang("bach", geraeteWav(reihe(stoss(0.1), stoss(0.1))));
   assert.ok(mehrmals.hinweise.some((h) => /wird bei Sekunde 2,0 plötzlich laut \(und an 1 weiteren Stellen\)/.test(h)), mehrmals.hinweise.join("; "));
+
+  // Ein Block hinter den Tönen (C2PA-Nachweis von ElevenLabs) ist kein Ton: Er macht einen ruhigen Klang nicht „zu laut“.
+  const ruhig = klangAufbereiten(geraeteWav(reihe(stille(0.5), ton(2, 300, 0.05), stille(0.5))), { pegelDb: KLANG_PEGEL.geraeusch }).wav;
+  const nachweis = Buffer.alloc(8 + 200, 0x7f);
+  nachweis.write("C2PA", 0, "latin1"); nachweis.writeUInt32LE(200, 4);
+  assert.deepEqual(pruefeKlang("bach", Buffer.concat([ruhig, nachweis])).hinweise, pruefeKlang("bach", ruhig).hinweise);
 });
 
 // ---------- Fehler, die der Mensch beheben kann ----------
