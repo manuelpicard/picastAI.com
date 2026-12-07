@@ -168,6 +168,7 @@ Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der P
 7. Leuchten alle vier Tasten (sonst Licht-Stecker an der Taste umdrehen, `docs/Hardware-Figur.md`)? Ist das Atmen ruhig, ist „schwach“ zu sehen? **07.12.2026:** Alle vier leuchten, Drücken wirkt, die Geschichte folgt der Wahl („klappt alles“, Betreiber, 15:13). Vorher blieb alles dunkel: Die Flachstecker an den Tasten saßen nicht ganz. Sie müssen bis zum Anschlag aufgeschoben sein.
 8. Zählt jeder Druck genau einmal, auch fest und schnell gedrückt? Reicht die Pause von 1 ms zwischen Frage und Antwort an die Platine (`KB_SEESAW_PAUSE_US`)?
 9. Wie fühlen sich 10 s Wartezeit, 6 s nach der Nachfrage und 1 s für „lang“ an? Ist 10 s Bedenkzeit genug, sind 18 s bis zum Abwarten zu lang? Ist der Pieps angenehm? Nur Erwachsene.
+10. Format 6 (Karte und Firmware vom 07.12.2026): Gehen Rückblick (Schild 1 s halten) und alte Tage (Laterne)? **07.12.2026, 17:54:** Ja („ja funktioniert mit schild und laterne“, Betreiber; mit einem vorbereiteten `STAND.TXT` „Tag 1 gespielt“). Ohne gespielten Tag bewirken beide nichts, so gewollt. Die Firmware ohne gesprochenen KI-Hinweis (PR #271) ist seit 18:07 auf dem Gerät.
 
 ### Die Logik
 

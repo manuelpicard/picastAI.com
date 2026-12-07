@@ -3,7 +3,12 @@
 //   --tag <n>          nur die Sätze dieses Tages (ohne die festen Sätze)
 //   --liste            nichts erzeugen, nur zeigen, wie viele Dateien fehlen und wie viele Zeichen das kostet
 //   --mit-entwuerfen   auch Folgen, die noch nicht freigegeben sind (zum Probehören für Erwachsene)
-//   --neu              auch Vorhandenes neu schneiden und überschreiben. Aufgehobene Antworten (abenteuer/ton-ki-roh/)
+//   --einzeln          nur Sätze, deren Datei unsauber geschnitten ist (unsauber unten: Anfang oder Ende abgeschnitten,
+//                      oder am Ende hängt schon der nächste Satz), je einzeln neu sprechen. Dann muss nichts geschnitten
+//                      werden. Kostet nur die Zeichen dieser Sätze. Mit --liste: nur zählen.
+//   --neu              auch Vorhandenes neu schneiden und überschreiben. Achtung (07.12.2026): Mit --tag werden die
+//                      Abschnitte anders zusammengestellt als ohne; dann passen gespeicherte Antworten nicht, und fast
+//                      alles wird neu gesprochen (Tag 3: 17.345 Zeichen statt geschätzt 3.600). Aufgehobene Antworten (abenteuer/ton-ki-roh/)
 //                      kosten dabei nichts; was vor dem 07.12.2026 vertont wurde, wird noch einmal gesprochen.
 // Beginnt oder endet die Antwort eines Abschnitts mitten in der Sprache (gemessen an Tag 1, 06.12.2026: ElevenLabs
 // hört manchmal mitten im letzten Wort auf), wird der Abschnitt einmal neu gesprochen, auch wenn die Antwort aus dem
@@ -191,6 +196,36 @@ export function amRand(pcm, rate = ZIEL_RATE) {
   return { vorn: stueck(0, r) > laut - RAND_DB, hinten: stueck(n - r, n) > laut - RAND_DB };
 }
 const randZahl = (r) => Number(r.vorn) + Number(r.hinten);
+
+/**
+ * Ist diese fertige Satz-Datei unsauber geschnitten? Gemessen in Stücken von 50 ms, bezogen auf das lauteste Stück:
+ * - "ende": das letzte Stück ist weniger als 35 dB leiser (der Satz hört mitten im Wort auf),
+ * - "anfang": dasselbe am Anfang,
+ * - "fremd": in den letzten 0,8 s kommt nach mindestens 150 ms Stille (45 dB unter dem Lautesten) wieder Sprache
+ *   (höchstens 25 dB darunter): Am Ende hängt der Anfang des nächsten Satzes.
+ * Gefunden am 07.12.2026 an Tag 3 (Rückmeldung des Betreibers: „der Satz der Glühkasten ist zwischendurch abgehackt“).
+ * Rückgabe: Liste der Befunde, leer = sauber. Eine gewollte Pause mitten im Satz („Na? …“) am Anfang zählt nicht.
+ */
+export function unsauber(wav, rate = ZIEL_RATE) {
+  const n = Math.floor(Math.min(wav.readUInt32LE(40), wav.length - 44) / 2);
+  const blk = Math.round(0.05 * rate);
+  const env = [];
+  for (let i = 0; i + blk <= n; i += blk) {
+    let q = 0;
+    for (let j = i; j < i + blk; j++) { const x = wav.readInt16LE(44 + 2 * j) / 32768; q += x * x; }
+    env.push(db(q / blk));
+  }
+  if (env.length < 4) return [];
+  const mx = Math.max(...env);
+  const befunde = [];
+  if (env[0] > mx - 35) befunde.push("anfang");
+  if (env[env.length - 1] > mx - 35) befunde.push("ende");
+  const s = env.slice(-16);
+  for (let i = 0; i + 3 < s.length; i++) {
+    if (s.slice(i, i + 3).every((e) => e < mx - 45) && s.slice(i + 3).some((e) => e > mx - 25)) { befunde.push("fremd"); break; }
+  }
+  return befunde;
+}
 
 /**
  * Wo jeder Satz laut ElevenLabs anfängt und aufhört, in Sekunden: [{ von, bis }]. Am genauesten sind die Zeitmarken der
@@ -423,6 +458,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const nurZaehlen = args.includes("--liste");
   const ersetzen = args.includes("--neu");
   const start = Date.now();
+  if (args.includes("--einzeln")) {
+    // Je unsauber geschnittenen Satz eine eigene Anfrage: Ein Abschnitt aus einem Satz muss nicht geschnitten werden.
+    const sprich = mitSpeicher(dialog({ schluessel, modell: ki.modell, sprache: ki.sprache }), { modell: ki.modell, sprache: ki.sprache });
+    const figur = (st) => (kennungen[st] ? st : ERZAEHLER);
+    const unsaubere = stuecke.filter((s) => {
+      const d = join(TON_ORDNER, tonName(s.text, kennungen[figur(s.stimme)]));
+      return existsSync(d) && unsauber(readFileSync(d)).length > 0;
+    });
+    const summe = { erzeugt: 0, zeichen: 0, fehler: 0, rand: 0 };
+    for (const s of unsaubere) {
+      const r = await vertoneKi({ liste: [s], stuecke: [s], kennungen, ids, nurZaehlen, ersetzen: true, sprich });
+      for (const k of Object.keys(summe)) summe[k] += r[k];
+    }
+    const nochUnsauber = nurZaehlen ? unsaubere.length : unsaubere.filter((s) => unsauber(readFileSync(join(TON_ORDNER, tonName(s.text, kennungen[figur(s.stimme)])))).length > 0).length;
+    console.log(`Unsauber geschnitten: ${unsaubere.length} Sätze · ${nurZaehlen ? "würde einzeln sprechen" : `einzeln neu gesprochen: ${summe.erzeugt}`} · ${nurZaehlen ? "würde senden" : "gesendet"}: ${summe.zeichen} Zeichen${nurZaehlen ? "" : ` · danach noch unsauber: ${nochUnsauber}`}${summe.fehler ? ` · ${summe.fehler} mit Fehler` : ""}`);
+    console.log("Auf die Karte: npm run abenteuer:karte");
+    process.exit(summe.fehler ? 1 : 0);
+  }
   const e = await vertoneKi({
     liste, stuecke, kennungen, ids, nurZaehlen, ersetzen,
     sprich: mitSpeicher(dialog({ schluessel, modell: ki.modell, sprache: ki.sprache }), { modell: ki.modell, sprache: ki.sprache }),
