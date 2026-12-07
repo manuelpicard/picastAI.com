@@ -270,7 +270,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const mitEntwuerfen = args.includes("--mit-entwuerfen");
   const folgen = fuerKarte(staffel, alle, { mitEntwuerfen });
   if (!folgen.length) {
-    console.error("Keine Folge ist freigegeben. Freigeben kann nur der Betreiber. Für Tests durch Erwachsene: --mit-entwuerfen");
+    console.error("Keine Folge ist freigegeben. Freigegeben wird mit Station 2 der Werkstatt. Für Tests durch Erwachsene: --mit-entwuerfen");
     process.exit(1);
   }
   const nurDaten = args.includes("--nur-daten");
