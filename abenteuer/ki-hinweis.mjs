@@ -6,11 +6,11 @@
 // Nicht behaupten, dass ein Mensch jede Folge gehört hat, solange Tage automatisch freigegeben werden.
 // Kommen eigene Aufnahmen statt KI-Geräuschen auf die Karte, Text anpassen.
 
-/** Gesprochen vom Erzähler am Anfang von Tag 1 (rund 15 s, höchstens 35 Wörter). Vertont über die festen Sätze (ton.mjs); auf der Karte noch nicht eingebaut. */
+/** Gesprochen vom Erzähler am Anfang von Tag 1 (rund 15 s, höchstens 35 Wörter). Vertont, steht auf der Karte (Format 6), wird seit 07.12.2026, 17:44 nicht gesprochen (Wort des Betreibers). */
 export const KI_HINWEIS_TAG_1 =
   "Bevor es losgeht: Die Stimme, die erzählt, hat ein Computer gemacht. Auch alle anderen Stimmen, die Geräusche und die Musik. Das nennt man KI. Die Geschichte hat ein Computer mit ausgedacht. Und nun zu Kunibert.";
 
-/** Gesprochen vom Erzähler am Anfang jedes weiteren Tages (rund 6 s), immer gleich. Vertont über die festen Sätze (ton.mjs); auf der Karte noch nicht eingebaut. */
+/** Gesprochen vom Erzähler am Anfang jedes weiteren Tages (rund 6 s), immer gleich. Vertont, steht auf der Karte (Format 6), wird seit 07.12.2026, 17:44 nicht gesprochen (Wort des Betreibers). */
 export const KI_HINWEIS_JEDER_TAG =
   "Die Stimmen, Geräusche und Musik hat ein Computer gemacht, die Geschichte hat er mit ausgedacht.";
 

@@ -136,8 +136,8 @@ typedef struct {
 
 /**
  * Beginnt einen Tag. vorher darf NULL sein (Kunibert weiß noch nichts). false, wenn es die Folge nicht gibt.
- * Seit Format 6 kommt zuerst der KI-Hinweis (Art. 50 KI-Verordnung): bei Folge 0 der lange, sonst der kurze. Wie
- * kiHinweis in abenteuer/folge.mjs. Er gehört zum Tag und kommt auch, wenn ein alter Tag noch einmal gespielt wird.
+ * Der KI-Hinweis steht seit Format 6 als fester Satz auf der Karte, wird aber nicht gesprochen (Wort des Betreibers,
+ * 07.12.2026, 17:44).
  */
 bool kb_abt_beginne(kb_abt_lauf_t *l, const kb_abt_karte_t *k, uint16_t folge, const kb_abt_wissen_t *vorher,
                     uint8_t spieler, bool gute_nacht);

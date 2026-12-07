@@ -183,13 +183,13 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
   const staffel = st;
   const standText = standTextVon(karte, staffel);
   const aus = [];
-  // Format 6: zuerst Titel dieser Folge und Rückblick des zuletzt gespielten Tages (wie abenteuer_spur.c), dann der KI-Hinweis.
+  // Format 6: zuerst Titel dieser Folge und Rückblick des zuletzt gespielten Tages (wie abenteuer_spur.c). Der KI-Hinweis
+  // steht auf der Karte, wird aber nicht gesprochen (Wort des Betreibers, 07.12.2026, 17:44).
   const nr = (t) => ton(ERZAEHLER, t).slice(2);
   const zuletzt = zuletztGespielt(staffel, stand);
   const rueck = zuletzt === null ? [] : rueckblick(staffel, zuletzt);
   const titel = titelSatz(staffel, folge);
   aus.push(`A ${titel ? nr(titel) : KEIN} R ${rueck.length ? rueck.map(nr).join(" ") : "-"}`);
-  aus.push(ton(ERZAEHLER, kiHinweis(staffel, folge.id)));
   const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
   let i = 0;
   for (;;) {
