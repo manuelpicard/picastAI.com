@@ -2,10 +2,10 @@
 # das Grundgerät (Stufe 1) ohne WLAN und ohne Mikrofon, oder der Live-Modus (Stufe 2, ruht).
 # Im Grundgerät wird kein Quelltext für WLAN, Server oder Mikrofon übersetzt.
 if(CONFIG_KB_STUFE_1)
-    set(srcs "kb_stufe1.c" "kb_karte.c" "kb_abenteuer.c" "kb_bedienung.c" "kb_seesaw.c")
+    set(srcs "kb_stufe1.c" "kb_sd_crc.c" "kb_karte.c" "kb_abenteuer.c" "kb_bedienung.c" "kb_seesaw.c")
 else()
     set(srcs "main.c" "kb_wifi.c" "kb_api.c" "kb_url.c" "kb_state.c" "kb_wav.c" "kb_audio.c" "kb_board.c"
-             "kb_settings.c" "kb_settings_rules.c" "kb_console.c" "kb_abenteuer.c" "kb_karte.c")
+             "kb_settings.c" "kb_settings_rules.c" "kb_console.c" "kb_abenteuer.c" "kb_karte.c" "kb_sd_crc.c")
 endif()
 
 # Sperre gegen Entwürfe auf einem Gerät für Kinder. Eine vorhandene sdkconfig behält ihre Werte, auch wenn
@@ -42,3 +42,9 @@ idf_component_register(
                   esp_driver_i2s esp_driver_gpio esp_timer console app_update
                   fatfs sdmmc esp_driver_sdspi esp_driver_spi esp_driver_i2c
 )
+
+# Manche microSD-Karten lehnen im SPI-Betrieb CMD59 (Prüfsumme an) ab. ESP-IDF bricht dann das Einbinden ab
+# (sdmmc_init_spi_crc meldet 0x106). Am AtomS3 Lite mit Atomic SPK Base am 07.12.2026 mit einer 16-GB-Karte
+# von Intenso so passiert. kb_sd_crc.c ersetzt diesen einen Schritt: noch einmal versuchen, sonst ohne Prüfsumme.
+# "-u" holt kb_sd_crc.c aus libmain.a, auch wenn sonst nichts darauf verweist (sonst fehlt __wrap_… beim Linken).
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=sdmmc_init_spi_crc" "-u __wrap_sdmmc_init_spi_crc")
