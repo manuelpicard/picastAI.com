@@ -200,6 +200,8 @@ test("stimmenIds liest seitenweise und meldet fehlende Namen; Fehler nur mit Sta
   const r = await stimmenIds(["Kunibert", "Schmied", "Köhler"], { schluessel: "test-schluessel-1234", holen });
   assert.deepEqual(r, { ids: { Kunibert: "k1", Schmied: "s1" }, fehlen: ["Köhler"] });
   assert.match(urls[1], /next_page_token=t2/);
+  // Auch Stimmen aus der Bibliothek (Erzähler Jones, 07.12.2026): alles außer den Standardstimmen von ElevenLabs.
+  for (const u of urls) assert.match(u, /voice_type=non-default/);
   for (const u of urls) assert.equal(u.includes("test-schluessel"), false);
   const kaputt = async () => ({ ok: false, status: 401, text: async () => "geheimer Text des Dienstes" });
   await assert.rejects(stimmenIds(["A"], { schluessel: "x", holen: kaputt }), (e) => e instanceof DienstFehler && e.status === 401 && !e.message.includes("geheim"));

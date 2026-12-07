@@ -57,6 +57,9 @@ export function pruefeKiStimmen(ki, figuren) {
   return fehler;
 }
 
+/** Welche Stimmen des Kontos `stimmenIds` durchsucht (GET /v2/voices, Parameter voice_type). */
+export const STIMMEN_ART = "non-default";
+
 /** Kennung im Dateinamen (tonName): ändert sich Stimme oder Modell, entstehen neue Dateien. */
 export const kiKennung = (voiceId, modell) => `elevenlabs-${modell}-${voiceId}`;
 
@@ -65,14 +68,19 @@ export class DienstFehler extends Error {
   constructor(status) { super(`ElevenLabs antwortet mit Status ${status}`); this.status = status; }
 }
 
-/** Sucht die IDs der Stimmen nach ihrem Namen im eigenen Konto (GET /v2/voices, seitenweise). */
+/**
+ * Sucht die IDs der Stimmen nach ihrem Namen im eigenen Konto (GET /v2/voices, seitenweise).
+ * voice_type „non-default“: alle Stimmen des Kontos außer den Standardstimmen von ElevenLabs, also eigene
+ * (Klon, Stimmendesign) und aus der Stimmenbibliothek hinzugefügte. Bis 07.12.2026 stand hier „personal“; damit
+ * fehlte der Erzähler „Jones“ aus der Bibliothek („Diese Stimmen gibt es im Konto nicht“).
+ */
 export async function stimmenIds(namen, { schluessel, holen = fetch }) {
   const gefunden = new Map();
   let token = null;
   for (let seite = 0; seite < 50; seite++) {
     const url = new URL("/v2/voices", API);
     url.searchParams.set("page_size", "100");
-    url.searchParams.set("voice_type", "personal");
+    url.searchParams.set("voice_type", STIMMEN_ART);
     if (token) url.searchParams.set("next_page_token", token);
     const antwort = await holen(url, { headers: { "xi-api-key": schluessel } });
     if (!antwort.ok) throw new DienstFehler(antwort.status);
