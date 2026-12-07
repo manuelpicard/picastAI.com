@@ -526,9 +526,10 @@ export function wege(folge, vorher = []) {
 // --- Am Anfang eines Tages (Karte Format 6, seit 07.12.2026) ---
 
 /**
- * KI-Hinweis (Art. 50 KI-Verordnung, Versprechen Satz 8; abenteuer/ki-hinweis.mjs): Jeder Tag beginnt damit, bevor der
- * erste Absatz kommt. Der erste Tag der Staffel hat den langen Hinweis, jeder andere den kurzen. Gilt auch, wenn ein
- * alter Tag noch einmal gespielt wird. Dieselbe Regel steht in kb_abt_beginne (kb_abenteuer.c): Folge 0 der Karte.
+ * KI-Hinweis (Art. 50 KI-Verordnung, Versprechen Satz 8; abenteuer/ki-hinweis.mjs): welcher der beiden Sätze zu einem
+ * Tag gehört (der erste Tag der Staffel den langen, jeder andere den kurzen). Beide stehen als feste Sätze auf der Karte
+ * (Format 6), das Gerät spricht sie aber nicht (Wort des Betreibers, 07.12.2026, 17:44: „der KI hinweis soll weg. es
+ * lähmt die erzähler athmosphäre“). Hinweis für Erwachsene: KUNIBERT/KI-HINWEIS.TXT, Packung, Anleitung.
  */
 export const kiHinweis = (staffel, folgeId) => ((staffel?.folgen ?? [])[0] === folgeId ? KI_HINWEIS_TAG_1 : KI_HINWEIS_JEDER_TAG);
 

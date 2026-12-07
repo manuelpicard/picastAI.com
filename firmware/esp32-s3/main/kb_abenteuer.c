@@ -8,9 +8,9 @@ enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3, ART_TAKT = 4 
 // BED_GUTE_NACHT (seit Format 5): gilt genau dann, wenn der Tag im Gute-Nacht-Modus läuft. Ohne weitere Bytes.
 enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5, BED_GUTE_NACHT = 6 };
 enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
-enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT, DANACH_TEXT };
-// Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag.
-enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_KI_TAG_1 = 5, FEST_KI_JEDER_TAG = 6, N_FEST = 7 };
+enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
+// Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag (auf der Karte, seit 07.12.2026 nicht gesprochen).
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 7 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -355,8 +355,6 @@ void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus)
     vereinige(aus, &l->heute);
 }
 
-static void sage(kb_abt_lauf_t *l, uint16_t stueck, uint8_t danach);
-
 static void betrete(kb_abt_lauf_t *l, uint16_t knoten)
 {
     const uint8_t *d = l->k->d;
@@ -393,8 +391,9 @@ bool kb_abt_beginne(kb_abt_lauf_t *l, const kb_abt_karte_t *k, uint16_t folge, c
     l->spieler = spieler < 1 ? 1 : spieler > KB_ABT_TASTEN ? KB_ABT_TASTEN : spieler;
     l->gute_nacht = gute_nacht;
     betrete(l, rd16(k->d, folge_ort(k, folge) + KB_ABT_ID_LAENGE + 2));
-    // Zuerst der KI-Hinweis (Format 6), dann der erste Absatz. Folge 0 ist der erste Tag der Staffel.
-    sage(l, rd16(k->d, KOPF + 2u * (folge == 0 ? FEST_KI_TAG_1 : FEST_KI_JEDER_TAG)), DANACH_TEXT);
+    // Der KI-Hinweis steht als fester Satz auf der Karte (Format 6), wird aber nicht gesprochen (Wort des Betreibers,
+    // 07.12.2026, 17:44: „der KI hinweis soll weg. es lähmt die erzähler athmosphäre“). Hinweis für Erwachsene:
+    // KUNIBERT/KI-HINWEIS.TXT, Packung, Anleitung.
     return true;
 }
 
@@ -553,9 +552,7 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
                 s.nummer = l->schlange[l->schlange_i++];
                 return s;
             }
-            if (l->danach == DANACH_TEXT) {
-                l->phase = PH_TEXT; // nach dem KI-Hinweis: der erste Absatz des Tages
-            } else if (l->danach == DANACH_NACH_TEXT) {
+            if (l->danach == DANACH_NACH_TEXT) {
                 l->phase = PH_NACH_TEXT;
             } else if (l->danach == DANACH_OHNE_WAHL) {
                 entscheide(l, d[l->pos + 2]);
