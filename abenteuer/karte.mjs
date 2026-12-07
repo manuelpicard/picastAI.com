@@ -17,7 +17,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -54,17 +54,38 @@ export function fuerKarte(staffel, folgen, { mitEntwuerfen = false } = {}) {
 }
 
 /**
- * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten }.
+ * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten, klangFolge }.
+ * klangFolge: jedes Vorkommen eines Klangs in der gepackten Reihenfolge mit der Nummer, die es bekam (für Tests und Bericht).
  * stuecke[n] = { stimme, text } ist das Tonstück Nummer n, klaenge[n] der Name des Klangs Nummer n,
  * woerter[n] das Wort Nummer n, knoten[folgeId] die Namen der Knoten in der Reihenfolge ihrer Nummern.
  */
-export function packe(staffel, folgen) {
+export function packe(staffel, folgen, { varianten = {} } = {}) {
   if (folgen.length === 0 || folgen.length > MAX_FOLGEN) throw new Error(`Eine Karte braucht 1 bis ${MAX_FOLGEN} Folgen`);
   const woerter = Object.keys(staffel.wissen ?? {});
   if (woerter.length > MAX_WOERTER) throw new Error(`Mehr als ${MAX_WOERTER} Wörter in staffel.wissen`);
   const wortNr = (w) => { const i = woerter.indexOf(w); if (i < 0) throw new Error(`Wort „${w}“ fehlt in staffel.wissen`); return i; };
   const klaenge = Object.keys(staffel.klaenge ?? {});
-  const klangNr = (k) => { if (k === undefined) return KEIN; const i = klaenge.indexOf(k); if (i < 0) throw new Error(`Klang „${k}“ fehlt in staffel.klaenge`); return i; };
+  // Varianten (seit 07.12.2026): Variante 1 behält die Nummer des Klangs, Variante 2 bis n kommen ans Ende der Liste
+  // als "<name>.<v>". Jedes Vorkommen eines Klangs (in der Reihenfolge Folge, Knoten, Absatz) bekommt die nächste
+  // Variante. Die Firmware merkt davon nichts: Sie spielt nur die Nummer, die im Absatz steht.
+  const varianteNr = new Map();
+  for (const name of [...klaenge]) {
+    const anzahl = Math.min(Math.max(Number(varianten[name]) || 1, 1), 9);
+    const nummern = [klaenge.indexOf(name)];
+    for (let v = 2; v <= anzahl; v++) { nummern.push(klaenge.length); klaenge.push(`${name}.${v}`); }
+    varianteNr.set(name, nummern);
+  }
+  const vorkommen = new Map();
+  const klangFolge = [];
+  const klangNr = (k) => {
+    if (k === undefined) return KEIN;
+    const nummern = varianteNr.get(k);
+    if (!nummern) throw new Error(`Klang „${k}“ fehlt in staffel.klaenge`);
+    const i = vorkommen.get(k) ?? 0;
+    vorkommen.set(k, i + 1);
+    klangFolge.push({ name: k, nummer: nummern[i % nummern.length] });
+    return nummern[i % nummern.length];
+  };
   const stuecke = [];
   const stueckIndex = new Map();
   const stueckNr = (stimme, text) => {
@@ -158,7 +179,7 @@ export function packe(staffel, folgen) {
     Buffer.from("KBA1", "latin1"), u16(FORMAT), u16(folgen.length), u16(woerter.length), u16(stuecke.length), u16(klaenge.length), u16(feste.length),
     ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), dabei, ...koerper,
   ]);
-  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen };
+  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge };
 }
 
 export const dateiName = (nummer) => `${String(nummer).padStart(5, "0")}.WAV`;
@@ -178,7 +199,9 @@ export function passtZumGeraet(wav) {
  * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat }.
  */
 export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null }) {
-  const karte = packe(staffel, folgen);
+  // Varianten nur, wenn es die Dateien gibt (klang/<name>.2.wav …); ohne Ton (nurDaten) bleibt die Karte wie bisher.
+  const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, klangVarianten(n, { ordner: klangOrdner })]));
+  const karte = packe(staffel, folgen, { varianten });
   const wurzel = join(ziel, "KUNIBERT");
   // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (STAND.TXT, STAND.NEU) bleibt.
   for (const alt of ["T", "K", "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
@@ -204,7 +227,7 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
     return { nummer, datei: `T/${dateiName(nummer)}`, stimme, text, ton: da };
   });
   const klangInhalt = karte.klaenge.map((name, nummer) => {
-    const da = !nurDaten && /^[a-z0-9_]+$/.test(name) && kopiere(join(klangOrdner, `${name}.wav`), join(wurzel, "K", dateiName(nummer)));
+    const da = !nurDaten && /^[a-z0-9_]+(\.[2-9])?$/.test(name) && kopiere(join(klangOrdner, `${name}.wav`), join(wurzel, "K", dateiName(nummer)));
     if (da) ergebnis.mitKlang++;
     return { nummer, datei: `K/${dateiName(nummer)}`, name, ton: da };
   });

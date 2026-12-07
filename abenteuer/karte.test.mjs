@@ -563,3 +563,40 @@ test("Format 5: verschachtelte Bedingungen mit Gute Nacht und Wissen gelten in F
     "nichts nacht": "aeg", "nichts tag": "bg",
   });
 });
+
+test("Varianten: jedes Vorkommen eines Klangs bekommt die nächste Variante; Variante 1 behält die Nummer", () => {
+  const staffel = ladeStaffel();
+  const folgen = alleFolgen().map(ladeFolge);
+  const ohne = packe(staffel, folgen);
+  const mit = packe(staffel, folgen, { varianten: { topf: 3, kutsche: 2, pferd: 1 } });
+  const basis = Object.keys(staffel.klaenge);
+  assert.deepEqual(ohne.klaenge, basis);
+  assert.deepEqual(mit.klaenge.slice(0, basis.length), basis, "die Nummern der Klänge bleiben");
+  assert.deepEqual(mit.klaenge.slice(basis.length).sort(), ["kutsche.2", "topf.2", "topf.3"]);
+  const nr = (n) => mit.klaenge.indexOf(n);
+  const topf = mit.klangFolge.filter((k) => k.name === "topf").map((k) => k.nummer);
+  assert.ok(topf.length >= 1, "topf kommt in den Folgen vor");
+  assert.deepEqual(topf, topf.map((_, i) => [nr("topf"), nr("topf.2"), nr("topf.3")][i % 3]));
+  const pferd = mit.klangFolge.filter((k) => k.name === "pferd").map((k) => k.nummer);
+  assert.ok(pferd.every((n) => n === nr("pferd")), "eine Variante: immer dieselbe Nummer");
+  // Ohne Varianten bleibt die Datei Byte für Byte gleich; mit nur einer Variante je Klang auch.
+  assert.deepEqual(packe(staffel, folgen, { varianten: { topf: 1 } }).daten, ohne.daten);
+});
+
+test("schreibeKarte: Varianten aus klang/<name>.<v>.wav landen als eigene Klang-Dateien auf der Karte", () => {
+  const staffel = ladeStaffel();
+  const folgen = fuerKarte(staffel, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-varianten-"));
+  const klangOrdner = join(ordner, "klang");
+  mkdirSync(klangOrdner);
+  const wav = (wert) => { const n = 240, b = Buffer.alloc(44 + 2 * n); b.write("RIFF", 0, "latin1"); b.writeUInt32LE(36 + 2 * n, 4); b.write("WAVEfmt ", 8, "latin1"); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(ZIEL_RATE, 24); b.writeUInt32LE(2 * ZIEL_RATE, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(2 * n, 40); b.fill(wert, 44); return b; };
+  writeFileSync(join(klangOrdner, "topf.wav"), wav(1));
+  writeFileSync(join(klangOrdner, "topf.2.wav"), wav(2));
+  const ziel = join(ordner, "karte");
+  const e = schreibeKarte({ staffel, folgen, ziel, klangOrdner });
+  const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
+  const k2 = inhalt.klaenge.find((k) => k.name === "topf.2");
+  assert.ok(k2?.ton, "Variante 2 ist auf der Karte");
+  assert.equal(readFileSync(join(ziel, "KUNIBERT", k2.datei)).at(-1), 2);
+  assert.equal(e.klaenge, Object.keys(staffel.klaenge).length + 1);
+});

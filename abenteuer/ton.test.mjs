@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetze, absaetzeMitTon, teile, reden, beginne, schritt, wissen, wege, ERZAEHLER } from "./folge.mjs";
-import { alleTeile, tonName, abspieler, sprecher, geraeusch, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
+import { alleTeile, tonName, abspieler, sprecher, geraeusch, klangVarianten, varianteDatei, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 import { vertone } from "./vertonen.mjs";
 
 const staffel = ladeStaffel();
@@ -234,4 +234,15 @@ test("vertonen.mjs ohne Adresse von Pocket TTS erzeugt nichts und nennt keinen T
   assert.equal(lauf.status, 1);
   assert.match(lauf.stderr, /PICASTAI_POCKET_TTS_URL fehlt/);
   assert.doesNotMatch(lauf.stdout + lauf.stderr, /Kunibert wachte auf/);
+});
+
+test("geraeusch: bei jedem Vorkommen die nächste Variante (klang/<name>.wav, .2.wav, …), Lücken zählen nicht", () => {
+  const ordner = neuerOrdner();
+  for (const n of ["topf.wav", "topf.2.wav", "topf.3.wav", "pferd.wav", "hahn.2.wav", "bach.wav", "bach.3.wav"]) writeFileSync(join(ordner, n), "RIFF");
+  assert.deepEqual(["topf", "pferd", "hahn", "bach", "fehlt", "../topf"].map((n) => klangVarianten(n, { ordner })), [3, 1, 0, 1, 0, 0]);
+  assert.equal(varianteDatei("topf", 1, ordner), join(ordner, "topf.wav"));
+  const gespielt = [];
+  const kling = geraeusch({ ordner, spiele: (datei) => { gespielt.push(datei.slice(ordner.length + 1)); return true; } });
+  for (const k of ["topf", "pferd", "topf", "topf", "topf", "pferd", "hahn"]) kling(k);
+  assert.deepEqual(gespielt, ["topf.wav", "pferd.wav", "topf.2.wav", "topf.3.wav", "topf.wav", "pferd.wav"]);
 });
