@@ -37,6 +37,51 @@
       "sekunden": 4,
       "anzahl": 3,
       "text": "A calm horse close up: one soft snort, then a hoof scraping twice on cobblestones. No music, no voices."
+    },
+    "hammer": {
+      "sekunden": 3.5,
+      "anzahl": 3,
+      "text": "A blacksmith's hammer strikes an iron anvil three times at a steady, unhurried pace: three bright metallic clangs, each one ringing out briefly, then quiet. Village forge, no music, no voices."
+    },
+    "knistern": {
+      "sekunden": 4,
+      "anzahl": 3,
+      "text": "Glowing embers and a small wood fire crackle softly, then one clear wooden snap, then gentle crackling again. Warm and calm, nothing loud. No music, no voices."
+    },
+    "bach": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "A small, clear mountain stream rippling over stones: bright, steady, gentle flowing water. No birds, no wind, no music, no voices."
+    },
+    "hahn": {
+      "sekunden": 3,
+      "anzahl": 3,
+      "text": "Early morning in a quiet village: a rooster crows once, far away in the distance, soft and natural with a little room echo. Not close, not loud. No music, no voices."
+    }
+  },
+  "musik": {
+    "modell": "music_v2_5",
+    "stuecke": {
+      "morgenlied": {
+        "sekunden": 8,
+        "anzahl": 3,
+        "text": "Short instrumental morning tune, about 8 seconds. An original, simple six-note folk melody on a plucked lute or nylon-string guitar, a soft recorder joins. Warm and awake, about 84 BPM, medieval village feel. The melody takes a small step upward and ends open, like a day beginning. Starts softly. No drums, no percussion, no vocals, no music box, no well-known melody."
+      },
+      "abendlied": {
+        "sekunden": 20,
+        "anzahl": 3,
+        "text": "Short instrumental goodnight piece, about 20 seconds. An original, simple six-note folk melody played slowly, about 56 BPM, on a harp or gently plucked strings. Falling phrases, getting softer and softer; the last notes ring out and fade into silence. Calm and warm, for falling asleep. No drums, no vocals, no music box, no well-known melody."
+      },
+      "aufbruch": {
+        "sekunden": 12,
+        "anzahl": 3,
+        "text": "Short instrumental piece, about 12 seconds: a young knight calmly sets off from his village. An original, simple six-note folk melody on lute or guitar with recorder, steady walking pace about 92 BPM, determined but calm, at most a very quiet frame drum. Not a march, no fanfare, no vocals, no well-known melody. Starts softly and ends with a soft fade-out."
+      },
+      "berg_kalt": {
+        "sekunden": 25,
+        "anzahl": 3,
+        "text": "Instrumental piece, about 25 seconds: relief after a long day, the mountain is quiet and cold again. An original, simple six-note folk melody on a wooden flute over gently plucked strings, about 76 BPM, wide, bright and calm. No fanfare, no big ending; it fades out softly. No drums, no vocals, no well-known melody."
+      }
     }
   }
 }
