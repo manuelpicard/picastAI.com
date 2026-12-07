@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Baut den Inhalt der Speicherkarte für das Grundgerät (Richtung C, Stufe 1): die Folgen als eine kleine
 // Datei, die die Firmware ohne JSON liest (firmware/esp32-s3/main/kb_abenteuer.c), und die Tondateien dazu.
-// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--nur-daten] [--luecken-erlaubt]
+// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--nur-daten] [--luecken-erlaubt] [--ohne-lauter]
+//   --ohne-lauter      Tondateien unverändert (sonst: lauter für den kleinen Lautsprecher, abenteuer/lauter.mjs)
 //   --mit-entwuerfen   auch Folgen mit "freigabe": "entwurf" (nur für Tests durch Erwachsene)
 //   --nur-daten        nur STAFFEL.KB und inhalt.json, keine Tondateien
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
@@ -21,6 +22,7 @@ import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffe
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME } from "./ki-hinweis.mjs";
+import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -213,7 +215,7 @@ export function passtZumGeraet(wav) {
  * Schreibt die Karte nach "ziel". "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
  * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat, gemischt }.
  */
-export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null }) {
+export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null, lauter = false }) {
   // Varianten nur, wenn es die Dateien gibt (klang/<name>.2.wav …); ohne Ton (nurDaten) bleibt die Karte wie bisher.
   const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, klangVarianten(n, { ordner: klangOrdner })]));
   const karte = packe(staffel, folgen, { varianten });
@@ -259,6 +261,15 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
     if (da) ergebnis.mitKlang++;
     return { nummer, datei: `K/${dateiName(nummer)}`, name, ton: da };
   });
+  // Lauter für den kleinen Lautsprecher (seit 07.12.2026): ein Gewinn für die ganze Karte, Spitzen weich begrenzt.
+  if (lauter && !nurDaten) {
+    const sprache = inhalt.filter((s) => s.ton).map((s) => join(wurzel, s.datei));
+    ergebnis.gewinnDb = gewinnFuerKarte(sprache.map((d) => lautheitDb(readFileSync(d))));
+    if (ergebnis.gewinnDb > 0) {
+      const alle = [...sprache, ...klangInhalt.filter((k) => k.ton).map((k) => join(wurzel, k.datei))];
+      for (const d of alle) writeFileSync(d, machLauter(readFileSync(d), ergebnis.gewinnDb));
+    }
+  }
   writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt }, null, 1)}\n`);
   return ergebnis;
 }
@@ -281,10 +292,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const kennungen = existsSync(stimmenDatei) ? JSON.parse(readFileSync(stimmenDatei, "utf8")) : {};
   const ziel = wert("--ziel") ?? KARTE_ORDNER;
   const eigen = args.includes("--eigene-stimme") ? { ordner: join(HIER, "ton-eigen"), kennung: "eigene-stimme" } : null;
-  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen });
+  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen, lauter: !args.includes("--ohne-lauter") });
   if (eigen) console.log(`Eigene Aufnahmen auf der Karte: ${e.eigen} von ${e.stuecke}`);
   const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
   console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  if (e.gewinnDb > 0) console.log(`Lauter für den kleinen Lautsprecher: +${e.gewinnDb.toFixed(1)} dB, Spitzen weich begrenzt (ohne: --ohne-lauter)`);
   if (nurDaten) process.exit(0);
   if (e.fehlen && !existsSync(stimmenDatei)) console.log("Noch keine Tondateien. Erst: npm run abenteuer:vertonen");
   console.log("Den Ordner KUNIBERT auf eine microSD-Karte kopieren (FAT32), oberste Ebene.");
