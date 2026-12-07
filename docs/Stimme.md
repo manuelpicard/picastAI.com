@@ -243,3 +243,28 @@ Ja, mit dem Vorschlag oben. Satz 8 sagt: Wo eine KI mitgearbeitet hat (Entwurf e
 
 - **Betreiber, PowerShell im Repo-Ordner:** `git pull`, dann `npm run abenteuer:vertonen-ki -- --tag 1 --neu` (rund 1.530 Credits), dann `npm run abenteuer:vertonen-ki` für Tag 2 und die festen Sätze (rund 43.700 Credits).
 - **Claude, im Chat:** Tag 2 genauso prüfen, dann die Speicherkarte bauen (`npm run abenteuer:karte`).
+
+## Nachtrag 07.12.2026, 10:50: Erzähler ist jetzt „Opa Johann“ (Bibliotheksstimme)
+
+- **Wort des Betreibers (07.12.2026, 10:34):** „doch nicht meine geklonte stimme als erzähler“. **10:40:** „Opa Johan ist der beste. nimm den einfach“. Das ersetzt „erzähler wird mein klon“ vom 06.12.2026, 20:21, und die vorläufige Entscheidung von Claude vom 06.12.2026, 19:00 („eigene Stimme statt Bibliotheksstimme“).
+- **Proben (07.12., 10:36 bis 10:39, im Verlauf des Kontos unter „Text zu Sprache“):** Anfang von Tag 1 (590 Zeichen, nur Erzähltext, Eleven v4, Stabilität 50 %, Ähnlichkeit 75 %), je zwei Fassungen mit „Finn Fable – Children's Stories“, „William – Soothing and Calm“, „Helmut – Warm, Gentle and Soothing“, „Opa Johann – gentle & wise“ und „Jones – Children's audiobook narrator“.
+- **Die Stimme:** „Opa Johann – gentle & wise“ aus der Stimmenbibliothek von ElevenLabs (Sprecher laut Beschreibung: Alex Vox). Deutsch, ruhiger, warmer Großvater-Erzähler. Kündigungsfrist laut Bibliothek: 2 Jahre. Am 07.12.2026, 10:45 zu „Meine Stimmen“ hinzugefügt; Stimmen-ID `R3XXDwKMU2YHwBcuYUH3` (kein Geheimnis, nur die Kennung der Stimme beim Anbieter).
+- **Im Repo:** `abenteuer/stimmen-ki.json`, Eintrag `erzaehler` = „Opa Johann – gentle & wise“. `vertonen-ki.mjs` sucht die Stimme über den Namen im Konto. Die Figurenstimmen bleiben (Kunibert, Wirtin neu, Kutscher, Alte Frau, Köhler, Schmied).
+- **Neu vertonen:** Der Erzähler spricht in fast jedem Abschnitt. Darum wird Tag 1 fast ganz neu gesprochen; die aufgehobenen Antworten mit dem Klon passen nicht mehr. Befehl: `npm run abenteuer:vertonen-ki -- --neu` (Tag 1, Tag 2 und feste Sätze). Kosten (Schätzung): rund 58.400 Credits. Im Konto waren am 07.12., 10:35 rund 96.800 Credits, vor den Proben.
+- **Rechte (Einschätzung, keine Rechtsberatung):**
+  - Bibliotheksstimmen dürfen in bezahlten Tarifen gewerblich genutzt werden. Schon erzeugte Dateien bleiben nutzbar, auch wenn der Sprecher die Stimme zurückzieht (Voice Library Addendum, gelesen 06.12.2026).
+  - **Neues Risiko, mittel:** Zieht der Sprecher die Stimme zurück, gibt es nach 2 Jahren keine neuen Sätze mehr mit derselben Stimme. Staffel 2 bis 4 und spätere Änderungen bräuchten dann einen anderen Erzähler. Gegenmittel: die Staffeln vertonen, solange die Stimme da ist; im Konto die Benachrichtigung über Kündigungen beachten.
+  - Die schriftliche Erlaubnis von ElevenLabs für ein Produkt an Kinder (Anfrage 06.12.2026, 21:40) gilt genauso. Ob der Sprecher eigene Bedingungen für Kinderprodukte hat: offen.
+  - KI-Verordnung Art. 50: Die Stimme bleibt künstlich erzeugt; der geplante KI-Hinweis bleibt nötig. Der Erzähler ahmt nicht mehr eine bestimmte Person aus dem Umfeld des Betreibers nach.
+- **Der Klon des Betreibers** („Manuel – Erzähler Kunibert (Profi)“) wird nicht mehr gebraucht. Er bleibt im Konto, bis der Betreiber ihn löscht. Die Einwilligung vom 06.12.2026 bleibt im Claude-Projekt abgelegt.
+
+### Nicht geprüft
+
+- Ob `GET /v2/voices` die hinzugefügte Bibliotheksstimme unter genau diesem Namen liefert (mit Gedankenstrich „–“). Wenn nicht, meldet das Werkzeug „Stimme nicht gefunden“, und der Name in `stimmen-ki.json` muss angepasst werden.
+- Wie Opa Johann über einen ganzen Tag klingt (gehört hat der Betreiber nur den Anfang). Bedingungen des Sprechers für Kinderprodukte.
+
+### Nächste Schritte
+
+- **Betreiber, PowerShell im Repo-Ordner `kunibert-test\picastAI-repo`:** `git pull`, dann `npm run abenteuer:vertonen-ki -- --neu`; die letzten zwei Zeilen in den Chat. PC und Claude-App anlassen.
+- **Claude, im Chat:** Tag 1 und 2 messen (Übergänge, Lautstärke, fehlende Sätze), Hörprobe schicken, dann Speicherkarte (`npm run abenteuer:karte`).
+- **Betreiber, wenn er mag (Browser, ElevenLabs → Stimmen):** den Klon und die alten Stimmen löschen. Claude löscht nichts ohne sein Wort.
