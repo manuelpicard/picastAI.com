@@ -14,11 +14,13 @@
 // --staffel <Datei> und --folgen <Ordner>: eine andere Staffel spielen. Das ist für die Tests (abenteuer/spielen.test.mjs);
 // ohne die Schalter gelten abenteuer/staffel-1.json und abenteuer/folgen/.
 import { createInterface } from "node:readline";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
-import { sprecher, abspieler, geraeusch, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { mische, mischungVon } from "./mischen.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
@@ -47,17 +49,47 @@ const folge = folgen.find((f) => f.id === id);
 // Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
 const stimmenDatei = join(TON_ORDNER, "stimmen.json");
 const mitTon = args.includes("--ton");
-const kuenstlich = mitTon && existsSync(stimmenDatei) ? sprecher(JSON.parse(readFileSync(stimmenDatei, "utf8"))) : () => false;
-const spieleEigen = mitTon && args.includes("--eigene-stimme") ? abspieler() : () => false;
+const kennungen = mitTon && existsSync(stimmenDatei) ? JSON.parse(readFileSync(stimmenDatei, "utf8")) : null;
+const kuenstlich = kennungen ? sprecher(kennungen) : () => false;
+const mitEigener = mitTon && args.includes("--eigene-stimme");
+const spieleEigen = mitEigener ? abspieler() : () => false;
 const sprich = (stimme, text) => spieleEigen(eigeneDatei(text)) || kuenstlich(stimme, text);
-const kling = mitTon ? geraeusch() : () => false;
+const waehleKlang = mitTon ? klangWahl() : () => null;
+const spiele = mitTon ? abspieler() : () => false;
+const kling = (klang) => { const datei = waehleKlang(klang); return datei ? spiele(datei) : false; };
+// Die Datei, die sprich() spielen würde (für das Mischen mit einem Klang), oder null.
+const stimmDatei = (stimme, text) => {
+  if (mitEigener && existsSync(eigeneDatei(text))) return eigeneDatei(text);
+  const kennung = kennungen?.[stimme] ?? kennungen?.[ERZAEHLER];
+  const datei = kennung ? join(TON_ORDNER, tonName(text, kennung)) : null;
+  return datei && existsSync(datei) ? datei : null;
+};
+const MISCH_ORDNER = join(tmpdir(), "kunibert-mischen");
+// Klang und Stimme zusammen (mischen.mjs), wie auf der Karte. Geht das nicht (Datei fehlt, falsches Format): erst Klang, dann Stimme.
+const sprichMitKlang = (t, klang, mischung) => {
+  const klangDatei = waehleKlang(klang), stimme = stimmDatei(t.stimme, t.text);
+  if (klangDatei && stimme) {
+    try {
+      mkdirSync(MISCH_ORDNER, { recursive: true });
+      const datei = join(MISCH_ORDNER, "gemischt.wav");
+      writeFileSync(datei, mische(readFileSync(stimme), readFileSync(klangDatei), mischung).wav);
+      if (spiele(datei)) return;
+    } catch { /* falsches Format: unten getrennt spielen */ }
+  }
+  if (klangDatei) spiele(klangDatei);
+  sprich(t.stimme, t.text);
+};
 if (mitTon && !existsSync(stimmenDatei) && !args.includes("--eigene-stimme")) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
 const sag = (text, zeile = text) => { console.log(zeile); sprich(ERZAEHLER, text); };
-// Ein Absatz: erst das Geräusch, dann der Text, dann Stück für Stück mit der Stimme der Figur.
-const erzaehle = (absatz, klaenge) => {
-  if (absatz.klang) { console.log(`  (Klang: ${klaenge[absatz.klang] ?? absatz.klang})`); kling(absatz.klang); }
+// Ein Absatz: der Text, dann Stück für Stück mit der Stimme der Figur. Ein Klang kommt wie auf der Karte
+// (mischen.mjs): "allein" und im Takt vor dem Absatz, "unter" mit dem ersten Stück, "ausklang" mit dem letzten.
+const erzaehle = (absatz, klaenge, { takt = false } = {}) => {
+  const mischung = absatz.klang && !takt ? mischungVon(absatz.klang) : "allein";
+  if (absatz.klang) console.log(`  (Klang: ${klaenge[absatz.klang] ?? absatz.klang})`);
+  if (absatz.klang && mischung === "allein") kling(absatz.klang);
   console.log(`${absatz.text}\n`);
-  for (const t of absatz.teile) sprich(t.stimme, t.text);
+  const wo = mischung === "unter" ? 0 : absatz.teile.length - 1;
+  absatz.teile.forEach((t, i) => (mischung !== "allein" && i === wo ? sprichMitKlang(t, absatz.klang, mischung) : sprich(t.stimme, t.text)));
 };
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const rl = createInterface({ input: process.stdin });
@@ -80,7 +112,7 @@ for (;;) {
     let ausgang = TAKT.weiter;
     sag(k.takt.frage);
     for (const [a, stufe] of [[absatzMitTon(k.takt.vorher), TAKT.frueh], [absatzMitTon(k.takt.fenster), TAKT.ziel]]) {
-      erzaehle(a, staffel.klaenge ?? {});
+      erzaehle(a, staffel.klaenge ?? {}, { takt: true });
       if (guteNacht) continue;
       console.log("  (t = jetzt drücken, Enter = weiterhören)");
       if ((await frage()) === "t") { ausgang = stufe; break; }

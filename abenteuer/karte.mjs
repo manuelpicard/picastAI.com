@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
+import { mische, mischungVon } from "./mischen.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -56,7 +57,7 @@ export function fuerKarte(staffel, folgen, { mitEntwuerfen = false } = {}) {
 /**
  * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten, klangFolge }.
  * klangFolge: jedes Vorkommen eines Klangs in der gepackten Reihenfolge mit der Nummer, die es bekam (für Tests und Bericht).
- * stuecke[n] = { stimme, text } ist das Tonstück Nummer n, klaenge[n] der Name des Klangs Nummer n,
+ * stuecke[n] = { stimme, text } ist das Tonstück Nummer n (mit gemischtem Klang dazu { klang, mischung }, siehe unten), klaenge[n] der Name des Klangs Nummer n,
  * woerter[n] das Wort Nummer n, knoten[folgeId] die Namen der Knoten in der Reihenfolge ihrer Nummern.
  */
 export function packe(staffel, folgen, { varianten = {} } = {}) {
@@ -88,9 +89,9 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   };
   const stuecke = [];
   const stueckIndex = new Map();
-  const stueckNr = (stimme, text) => {
-    const schluessel = `${stimme}\n${text}`;
-    if (!stueckIndex.has(schluessel)) { stueckIndex.set(schluessel, stuecke.length); stuecke.push({ stimme, text }); }
+  const stueckNr = (stimme, text, gemischt) => {
+    const schluessel = gemischt ? `${stimme}\n${text}\n${gemischt.klang}\n${gemischt.mischung}` : `${stimme}\n${text}`;
+    if (!stueckIndex.has(schluessel)) { stueckIndex.set(schluessel, stuecke.length); stuecke.push(gemischt ? { stimme, text, ...gemischt } : { stimme, text }); }
     return stueckIndex.get(schluessel);
   };
 
@@ -120,16 +121,28 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
     const knoten = namen.map((name) => {
       const k = folge.knoten[name];
       const art = k.ende === true ? ART.ende : k.takt !== undefined ? ART.takt : k.weiter !== undefined ? ART.weiter : k.wahl !== undefined ? ART.wahl : ART.weiche;
-      const absatz = (a) => {
-        const nummern = teile(a).map((t) => u16(stueckNr(t.stimme, t.text)));
-        return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn, { mitModus: true }), u16(klangNr(typeof a === "string" ? undefined : a.klang)), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
+      // Klang und Stimme zusammen (seit 07.12.2026, mischen.mjs): Bei "unter" kommt der Klang ins erste Tonstück des
+      // Absatzes, bei "ausklang" ins letzte; der Absatz hat dann keinen eigenen Klang (KEIN). "allein" und jeder Klang
+      // im Takt bleiben wie bisher ein eigener Klang vor dem Absatz. Format und Firmware bleiben gleich.
+      const absatz = (a, { takt = false } = {}) => {
+        const klang = typeof a === "string" ? undefined : a.klang;
+        const ts = teile(a);
+        const mischung = klang === undefined || takt ? "allein" : mischungVon(klang);
+        let kNr = klangNr(klang);
+        const wo = mischung === "unter" ? 0 : ts.length - 1;
+        const nummern = ts.map((t, i) => {
+          if (mischung === "allein" || i !== wo) return u16(stueckNr(t.stimme, t.text));
+          return u16(stueckNr(t.stimme, t.text, { klang: klaenge[kNr], mischung }));
+        });
+        if (mischung !== "allein") kNr = KEIN;
+        return Buffer.concat([mitLaenge(typeof a === "string" ? undefined : a.wenn, { mitModus: true }), u16(kNr), u8(klein(nummern.length, "Stücke eines Absatzes")), ...nummern]);
       };
-      const absaetze = k.text.map(absatz);
+      const absaetze = k.text.map((a) => absatz(a));
       let schluss = [];
       let wege = 0;
       if (art === ART.weiter) { schluss = [u16(nr(k.weiter))]; wege = 1; }
       // Takt: Frage, Absatz „vorher“, Absatz „fenster“ (beide ohne Bedingung), dann zu früh, im Takt, abgewartet.
-      if (art === ART.takt) { schluss = [u16(stueckNr(ERZAEHLER, k.takt.frage)), absatz(k.takt.vorher), absatz(k.takt.fenster), u16(nr(k.takt.frueh)), u16(nr(k.takt.ziel)), u16(nr(k.weiter))]; wege = 3; }
+      if (art === ART.takt) { schluss = [u16(stueckNr(ERZAEHLER, k.takt.frage)), absatz(k.takt.vorher, { takt: true }), absatz(k.takt.fenster, { takt: true }), u16(nr(k.takt.frueh)), u16(nr(k.takt.ziel)), u16(nr(k.weiter))]; wege = 3; }
       if (art === ART.weiche) { schluss = k.weiche.flatMap((w) => [mitLaenge(w.wenn), u16(nr(w.ziel))]); wege = klein(k.weiche.length, "Wege einer Weiche"); }
       if (art === ART.wahl) {
         const maske = TASTEN.reduce((m, t, i) => (k.wahl[t] ? m | (1 << i) : m), 0);
@@ -196,7 +209,7 @@ export function passtZumGeraet(wav) {
 
 /**
  * Schreibt die Karte nach "ziel". "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
- * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat }.
+ * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat, gemischt }.
  */
 export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null }) {
   // Varianten nur, wenn es die Dateien gibt (klang/<name>.2.wav …); ohne Ton (nurDaten) bleibt die Karte wie bisher.
@@ -216,7 +229,8 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
     copyFileSync(quelle, nach);
     return true;
   };
-  const inhalt = karte.stuecke.map(({ stimme, text }, nummer) => {
+  ergebnis.gemischt = 0;
+  const inhalt = karte.stuecke.map(({ stimme, text, klang, mischung }, nummer) => {
     const kennung = kennungen[stimme] ?? kennungen[ERZAEHLER];
     const nach = join(wurzel, "T", dateiName(nummer));
     // Mit eigen = { ordner, kennung }: erst die eigene Aufnahme, sonst die künstliche Stimme.
@@ -224,7 +238,18 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
     if (selbst) ergebnis.eigen++;
     const da = selbst || (!nurDaten && kennung !== undefined && kopiere(join(tonOrdner, tonName(text, kennung)), nach));
     if (da) ergebnis.mitTon++; else ergebnis.fehlen++;
-    return { nummer, datei: `T/${dateiName(nummer)}`, stimme, text, ton: da };
+    // Gemischtes Stück: Klang dazu, wenn es ihn gibt. Fehlt er, bleibt die Stimme allein.
+    let mitKlang = false;
+    if (da && klang) {
+      const quelle = join(klangOrdner, `${klang}.wav`);
+      const klangWav = /^[a-z0-9_]+(\.[2-9])?$/.test(klang) && existsSync(quelle) ? readFileSync(quelle) : null;
+      if (klangWav && passtZumGeraet(klangWav)) {
+        writeFileSync(nach, mische(readFileSync(nach), klangWav, mischung).wav);
+        mitKlang = true;
+        ergebnis.gemischt++;
+      }
+    }
+    return { nummer, datei: `T/${dateiName(nummer)}`, stimme, text, ton: da, ...(klang ? { klang, mischung, gemischt: mitKlang } : {}) };
   });
   const klangInhalt = karte.klaenge.map((name, nummer) => {
     const da = !nurDaten && /^[a-z0-9_]+(\.[2-9])?$/.test(name) && kopiere(join(klangOrdner, `${name}.wav`), join(wurzel, "K", dateiName(nummer)));
@@ -256,7 +281,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen });
   if (eigen) console.log(`Eigene Aufnahmen auf der Karte: ${e.eigen} von ${e.stuecke}`);
   const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
-  console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
   if (nurDaten) process.exit(0);
   if (e.fehlen && !existsSync(stimmenDatei)) console.log("Noch keine Tondateien. Erst: npm run abenteuer:vertonen");
   console.log("Den Ordner KUNIBERT auf eine microSD-Karte kopieren (FAT32), oberste Ebene.");

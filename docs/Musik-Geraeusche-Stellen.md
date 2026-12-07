@@ -91,6 +91,7 @@ Neu sind Stellen, an denen ein Klang passen könnte und keiner steht: der Bach u
 - Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.
 - Gehört hat das niemand. Die Klang-Dateien gibt es noch nicht; ob `bruellen` wirklich sanft anschwillt, zeigt erst die Datei.
 - Das Abendlied kommt vor dem Schlusssatz, nicht danach: Das Format kennt nur Klänge vor einem Absatz. Ob das gut klingt, entscheidet das erste Hören.
+- Nachtrag 07.12.2026: Seit `abenteuer/mischen.mjs` liegt das Abendlied leise unter dem Schlusssatz und spielt danach zu Ende; Geräusche (außer Brüllen und Wind) laufen leiser unter dem ersten Satz ihres Absatzes weiter. Der Einwand bei `berg_schwert` (Wind vor dem Satz verrät die Überraschung) bleibt: `wind` kommt weiter allein vor dem Absatz.
 - Ob „Noch einmal“ an einer Wahl den Klang des letzten Absatzes wiederholt (`berg`, `koehler`), habe ich nicht nachgesehen.
 - `pruefen.mjs` zählt die Klänge je Weg nicht. Die Zahlen oben stammen aus einer eigenen Rechnung dieser Sitzung.
 
