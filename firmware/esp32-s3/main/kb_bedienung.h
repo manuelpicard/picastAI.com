@@ -97,7 +97,8 @@ typedef enum {
     KB_LICHT_NICHTS,      /**< Erzähltaste leuchtet schwach: nichts zu spielen (alles gespielt oder nur Entwürfe) */
     KB_LICHT_ERZAEHLT,    /**< alles aus: Es wird erzählt, keine Wahl */
     KB_LICHT_WAHL,        /**< die Wahltasten der Maske leuchten, die vorgemerkte pulst; Erzähltaste schwach */
-    KB_LICHT_TAKT         /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
+    KB_LICHT_TAKT,        /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
+    KB_LICHT_PAUSE        /**< Pause: Erzähltaste atmet wie beim Start, drück mich, dann geht es weiter */
 } kb_licht_art_t;
 
 typedef struct {
@@ -152,6 +153,8 @@ typedef struct {
     uint8_t takt;
     bool unterbrochen;
     bool gedrueckt;      /**< an diesem Tag kam irgendein Druck (auch Lautstärke): Jemand ist da */
+    bool pause_gewuenscht; /**< Erzähltaste kurz, während erzählt wird: anhalten, dann das Stück von vorn */
+    uint16_t pausen;     /**< so oft wurde an diesem Tag angehalten (für Tests und Log) */
     uint16_t abgewartet; /**< so oft hat Kunibert an diesem Tag abgewartet, weil niemand drückte */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
