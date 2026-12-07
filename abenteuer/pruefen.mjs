@@ -7,7 +7,8 @@ import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, ohneW
 
 let nummern;
 try {
-  nummern = process.argv.includes("--staffel") ? [staffelAus(process.argv).nummer] : staffeln();
+  nummern = process.argv.some((a) => a === "--staffel" || a.startsWith("--staffel=")) ? [staffelAus(process.argv).nummer] : staffeln();
+  if (!nummern.length) throw new Error("keine Staffel gefunden (abenteuer/staffel-1.json fehlt)");
 } catch (e) {
   console.log(`FEHLER ${e.message}`);
   process.exit(1);

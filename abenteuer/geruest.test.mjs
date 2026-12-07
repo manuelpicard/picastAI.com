@@ -17,6 +17,7 @@ const NUR = process.env.GERUEST_STAFFEL;
 const ALLE = staffeln();
 
 if (NUR === undefined) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
+  assert.equal(ALLE[0], 1);
   assert.deepEqual(ALLE, ALLE.map((_, i) => i + 1));
 });
 
@@ -27,7 +28,10 @@ if (NUR === undefined && ALLE.length > 1) {
     const r = spawnSync(process.execPath, ["--test-reporter=tap", fileURLToPath(import.meta.url)],
       { env: { ...umgebung, GERUEST_STAFFEL: String(n) }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     const ausgabe = `${r.stdout ?? ""}${r.stderr ?? ""}`;
-    assert.equal(r.status, 0, ausgabe.slice(-4000));
+    // Bei einem Fehler: die Blöcke der fehlgeschlagenen Tests (Name und Grund), sonst das Ende der Ausgabe.
+    const zeilen = ausgabe.split("\n");
+    const fehler = zeilen.flatMap((z, i) => (/^not ok /.test(z) ? [zeilen.slice(i, i + 20).join("\n")] : []));
+    assert.equal(r.status, 0, fehler.join("\n") || ausgabe.slice(-4000));
     assert.match(ausgabe, /^# fail 0$/m);
   });
 } else for (const nummer of NUR === undefined ? ALLE : [Number(NUR)]) {

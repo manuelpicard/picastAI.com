@@ -617,13 +617,16 @@ class FolgenTest(unittest.TestCase):
         alle = [(1, "a", "überarbeitet (PR #170)")]
         self.assertIn("Station 3: Spielprobe der ganzen Staffel 1", ap.naechste_station(alle))
         self.assertIn("Spielprobe: erledigt (PR #n", ap.naechste_station(alle))
-        self.assertIn("Station 4: Gerüst Staffel 2", ap.naechste_station(alle, 1, spielprobe=True))
-        self.assertIn("geruest.mjs --staffel 2", ap.naechste_station(alle, 1, spielprobe=True))
-        wartet = ap.naechste_station(alle, 1, spielprobe=True, werkzeuge=False)
+        vier = ap.naechste_station(alle, 1, spielprobe=True, werkzeuge=True)
+        self.assertIn("Station 4: Gerüst Staffel 2 (ein Lauf mit Fable: Bauen;", vier)   # „Prüfen“ macht nur 1 bis 3
+        self.assertIn("node --test abenteuer/geruest.test.mjs", vier)
+        self.assertIn("geruest.mjs --staffel 2", vier)
+        # Ohne Angabe gelten die Werkzeuge als nicht fertig (die sichere Seite): keine Station 4.
+        wartet = ap.naechste_station(alle, 1, spielprobe=True)
         self.assertIn("N1205-1300-a", wartet)
         self.assertIn("keine Station", wartet)
-        self.assertIn("Station 4: Gerüst Staffel 4", ap.naechste_station(alle, 3, spielprobe=True))
-        ende = ap.naechste_station(alle, 4, spielprobe=True)
+        self.assertIn("Station 4: Gerüst Staffel 4", ap.naechste_station(alle, 3, spielprobe=True, werkzeuge=True))
+        ende = ap.naechste_station(alle, 4, spielprobe=True, werkzeuge=True)
         self.assertTrue(ende.startswith("keine: Staffel 4 ist fertig geschrieben"), ende)
         # Die Tage einer späteren Staffel gehen genauso wie in Staffel 1.
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig, 2))
@@ -633,10 +636,19 @@ class FolgenTest(unittest.TestCase):
         self.assertFalse(ap.lies_spielprobe(fertig))
         self.assertFalse(ap.lies_spielprobe(fertig + "\n**Spielprobe:** offen\n"))
         self.assertIn("Station 3", ap.folgen_zeile(fertig))
+        self.assertIn("auch wenn sich an den Folgen nichts ändert", ap.folgen_zeile(fertig))
         erledigt = fertig + "\n**Spielprobe:** erledigt (PR #301, 12.12.2026)\n"
         self.assertTrue(ap.lies_spielprobe(erledigt))
-        self.assertIn("Nächste Station: Station 4: Gerüst Staffel 2", ap.folgen_zeile(erledigt))
-        self.assertIn("N1205-1300-a", ap.folgen_zeile(erledigt, 1, werkzeuge=False))
+        self.assertTrue(ap.lies_spielprobe(fertig + "\n**Spielprobe**: erledigt (PR #301)\n"))
+        self.assertTrue(ap.lies_spielprobe(fertig + "\nSpielprobe: offen\n\nSpielprobe: erledigt (PR #301)\n"), "die letzte zählt")
+        self.assertFalse(ap.lies_spielprobe("Spielprobe: erledigt\nSpielprobe: offen (neu ab Tag 3)\n"))
+        self.assertIn("Nächste Station: Station 4: Gerüst Staffel 2", ap.folgen_zeile(erledigt, 1, werkzeuge=True))
+        self.assertIn("N1205-1300-a", ap.folgen_zeile(erledigt, 1))
+        # „Werkstatt: ruht“ im Plan einer anderen Staffel hält auch diese an.
+        anderswo = ap.folgen_zeile(self.PLAN, 2, ruht_anderswo=(True, "Plan Staffel 1: Chat arbeitet an Tag 3"))
+        self.assertIn("WERKSTATT RUHT (Plan Staffel 1: Chat arbeitet an Tag 3)", anderswo)
+        self.assertNotIn("Nächste Station", anderswo)
+        self.assertIn("Nächste Station", ap.folgen_zeile(self.PLAN, 2, ruht_anderswo=None))
         zwei = ap.folgen_zeile(self.PLAN, 2)
         self.assertTrue(zwei.startswith("Folgen (Staffel 2): Tag 1"), zwei)
         self.assertIn("docs/Abenteuer-Staffel-3.md", ap.folgen_zeile("kein Plan", 3))
@@ -652,6 +664,22 @@ class FolgenTest(unittest.TestCase):
             self.assertEqual(ap.staffel_plaene(wurzel)[0][1].name, "Abenteuer-Staffel-1.md")
         self.assertEqual(ap.staffel_plaene(Path("/gibt/es/nicht")), [])
         self.assertEqual(ap.staffel_plaene()[0], (1, ap.STAFFEL_PLAN))
+
+    def test_werkzeuge_fertig_aus_liste_oder_archiv(self):
+        kopf = "### N1205-1300-a · Werkzeuge für Staffel 2 bis 4\n- Rolle: Planen & Bericht · Prio: 1 · Status: {}\n"
+        with tempfile.TemporaryDirectory() as ordner:
+            liste, archiv = Path(ordner) / "backlog.md", Path(ordner) / "backlog-archiv.md"
+            with mock.patch.object(ap, "ARBEITSLISTE", liste), mock.patch.object(ap, "ARCHIV", archiv):
+                self.assertFalse(ap.werkzeuge_fertig(), "ohne Dateien")
+                liste.write_text(kopf.format("offen (Teil 1 von 2 erledigt, PR #275)"), encoding="utf-8")
+                self.assertFalse(ap.werkzeuge_fertig())
+                liste.write_text(kopf.format("erledigt (PR #280, 09.12.2026)"), encoding="utf-8")
+                self.assertTrue(ap.werkzeuge_fertig())
+                liste.write_text("", encoding="utf-8")
+                archiv.write_text(kopf.format("erledigt (PR #280, 09.12.2026)"), encoding="utf-8")
+                self.assertTrue(ap.werkzeuge_fertig(), "auch im Archiv")
+                archiv.write_text(kopf.format("verworfen (anders gelöst)"), encoding="utf-8")
+                self.assertFalse(ap.werkzeuge_fertig(), "verworfen ist nicht erledigt")
 
     def test_zeile_fuer_die_lage(self):
         zeile = ap.folgen_zeile(self.PLAN)

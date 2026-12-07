@@ -356,13 +356,16 @@ def lies_werkstatt(text: str) -> tuple[bool, str]:
     return True, (treffer.group(2) or "").strip()
 
 
-SPIELPROBE_RE = re.compile(r"^[ \t>*_-]*Spielprobe:[ \t*_]*(erledigt|offen)\b", re.IGNORECASE | re.MULTILINE)
+SPIELPROBE_RE = re.compile(r"^[ \t>*_-]*Spielprobe[ \t*_]*:[ \t*_]*(erledigt|offen)\b", re.IGNORECASE | re.MULTILINE)
 
 
 def lies_spielprobe(text: str) -> bool:
-    """Ist die Spielprobe der ganzen Staffel gemacht (Station 3)? Ihr PR setzt unter der Tabelle „Spielprobe: erledigt (…)“."""
-    treffer = SPIELPROBE_RE.search(text)
-    return bool(treffer) and treffer.group(1).lower() == "erledigt"
+    """Ist die Spielprobe der ganzen Staffel gemacht (Station 3)? Ihr PR setzt unter der Tabelle „Spielprobe: erledigt (…)“.
+
+    Es zählt die letzte solche Zeile im Plan (die unter der Tabelle wird beim Setzen meist ans Ende geschrieben).
+    """
+    treffer = SPIELPROBE_RE.findall(text)
+    return bool(treffer) and treffer[-1].lower() == "erledigt"
 
 
 def staffel_plaene(ordner: Path | None = None) -> list[tuple[int, Path]]:
@@ -374,7 +377,7 @@ def staffel_plaene(ordner: Path | None = None) -> list[tuple[int, Path]]:
 
 
 def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielprobe: bool = False,
-                     werkzeuge: bool = True) -> str:
+                     werkzeuge: bool = False) -> str:
     """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
 
     Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
@@ -389,7 +392,8 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
             return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
     if not spielprobe:
         return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf mit Fable, Bauen oder Prüfen; "
-                "ihr PR setzt unter der Tabelle die Zeile „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“)")
+                "ihr PR, auch wenn sich an den Folgen nichts ändert, setzt unter der Tabelle die Zeile "
+                "„Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“)")
     if staffel >= LETZTE_STAFFEL:
         return (f"keine: Staffel {staffel} ist fertig geschrieben, die Werkstatt endet "
                 "(eine weitere Staffel nur auf das Wort des Betreibers)")
@@ -397,17 +401,22 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     if not werkzeuge:
         return (f"Station 4: Gerüst Staffel {neu}, aber erst wenn die Werkzeuge mehrere Staffeln kennen "
                 f"(Punkt {WERKZEUGE_PUNKT} ist nicht erledigt): keine Station, im Bericht nennen")
-    return (f"Station 4: Gerüst Staffel {neu} (ein Lauf mit Fable, Bauen oder Prüfen; Grundlage docs/Kunibert-Bogen.md; "
+    return (f"Station 4: Gerüst Staffel {neu} (ein Lauf mit Fable: Bauen; Grundlage docs/Kunibert-Bogen.md; "
             f"neu: docs/Abenteuer-Staffel-{neu}.md, docs/Abenteuer-Staffel-{neu}-Geruest.md, "
-            f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; prüfen: node abenteuer/geruest.mjs --staffel {neu})")
+            f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; Tests: node --test abenteuer/geruest.test.mjs, "
+            f"Zahlen: node abenteuer/geruest.mjs --staffel {neu})")
 
 
-def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = True) -> str:
+def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
+                 ruht_anderswo: tuple[bool, str] | None = None) -> str:
+    """Die Zeile „Folgen“ für `lage`. ruht_anderswo: ruht die Werkstatt laut dem Plan einer anderen Staffel?"""
     tage = lies_tage(text)
     if not tage:
         return f"Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-{staffel}.md lesen)."
     stand = " · ".join(f"Tag {tag} {kurz(s, 28)}" for tag, _, s in tage)
     ruht, grund = lies_werkstatt(text)
+    if not ruht and ruht_anderswo and ruht_anderswo[0]:
+        ruht, grund = ruht_anderswo
     if ruht:
         return (f"Folgen (Staffel {staffel}): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine "
                 "Station, kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
@@ -1012,7 +1021,11 @@ def befehl_lage() -> int:
     plaene = staffel_plaene()
     if plaene:
         staffel_nr, plan = plaene[-1]   # die Staffel, an der die Werkstatt gerade arbeitet
-        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig()))
+        # „Werkstatt: ruht“ gilt, egal im Plan welcher Staffel es steht (der Auftrag nennt den Plan von Staffel 1).
+        ruht = next(((True, f"Plan Staffel {n}: {grund}" if n != staffel_nr else grund)
+                     for n, p in plaene for ruht_hier, grund in [lies_werkstatt(p.read_text(encoding="utf-8"))]
+                     if ruht_hier), None)
+        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht))
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))

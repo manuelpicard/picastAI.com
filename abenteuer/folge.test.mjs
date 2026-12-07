@@ -717,6 +717,8 @@ test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
     assert.equal(zwei.folgen, verbinde(wurzel, "folgen-2"));
     assert.equal(zwei.geruest, verbinde(wurzel, "geruest-2"));
     assert.equal(staffelAus(["--staffel", "1"], wurzel).folgen, verbinde(wurzel, "folgen"));
+    assert.equal(staffelAus(["--tag", "3", "--staffel=1"], wurzel).nummer, 1);
+    assert.throws(() => staffelAus(["--staffel=9"], wurzel), /Staffel 9 gibt es nicht/);
     assert.throws(() => staffelAus(["--staffel", "3"], wurzel), /Staffel 3 gibt es nicht \(es gibt: 1, 2\)/);
     assert.throws(() => staffelAus(["--staffel"], wurzel), /braucht eine Nummer/);
     assert.throws(() => staffelAus(["--staffel", "x"], wurzel), /braucht eine Nummer/);
@@ -728,4 +730,26 @@ test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
   } finally {
     rmSync(wurzel, { recursive: true, force: true });
   }
+});
+
+// Jede Staffel im Repo: Prüfung ohne Fehler, IDs über alle Staffeln verschieden, und zu jeder Staffel ein Plan in docs/
+// (ap.py lage liest die Staffel der Werkstatt aus den Plänen, die Werkzeuge aus staffel-<n>.json: beide müssen passen).
+test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zusammen", async () => {
+  const { readdirSync: liste } = await import("node:fs");
+  const { staffeln: alleNummern, staffelOrte: orte } = await import("./folge.mjs");
+  const nummern = alleNummern();
+  assert.equal(nummern[0], 1);
+  const ids = new Map();
+  for (const n of nummern) {
+    const o = orte(n);
+    const fs = alleFolgen(o.folgen).map(ladeFolge);
+    assert.deepEqual(pruefeStaffel(ladeStaffel(o.staffel), fs), [], `Staffel ${n}`);
+    for (const f of fs) {
+      assert.ok(!ids.has(f.id), `${f.id} steht in Staffel ${ids.get(f.id)} und in Staffel ${n}`);
+      ids.set(f.id, n);
+    }
+  }
+  const plaene = liste(new URL("../docs/", import.meta.url))
+    .map((d) => /^Abenteuer-Staffel-([1-9]\d*)\.md$/.exec(d)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  assert.deepEqual(plaene, nummern, "docs/Abenteuer-Staffel-<n>.md und abenteuer/staffel-<n>.json");
 });

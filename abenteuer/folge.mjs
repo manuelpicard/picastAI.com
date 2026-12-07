@@ -72,14 +72,14 @@ export function staffeln(wurzel = HIER) {
 export const aktuelleStaffel = (wurzel = HIER) => Math.max(1, ...staffeln(wurzel));
 
 /**
- * Die Staffel aus den Argumenten eines Werkzeugs: --staffel <n>, sonst die aktuelle (aktuelleStaffel).
+ * Die Staffel aus den Argumenten eines Werkzeugs: --staffel <n> (oder --staffel=<n>), sonst die aktuelle (aktuelleStaffel).
  * Fehler, wenn die Nummer fehlt oder es staffel-<n>.json nicht gibt; die Meldung nennt die Staffeln, die es gibt.
  */
 export function staffelAus(argv, wurzel = HIER) {
-  const i = argv.indexOf("--staffel");
+  const i = argv.findIndex((a) => a === "--staffel" || a.startsWith("--staffel="));
   if (i === -1) return staffelOrte(aktuelleStaffel(wurzel), wurzel);
   const da = staffeln(wurzel);
-  const wert = argv[i + 1] ?? "";
+  const wert = (argv[i].includes("=") ? argv[i].slice("--staffel=".length) : argv[i + 1]) ?? "";
   if (!/^[1-9]\d*$/.test(wert)) throw new Error(`--staffel braucht eine Nummer (es gibt: ${da.join(", ")})`);
   if (!da.includes(Number(wert))) throw new Error(`Staffel ${wert} gibt es nicht (es gibt: ${da.join(", ")})`);
   return staffelOrte(Number(wert), wurzel);
