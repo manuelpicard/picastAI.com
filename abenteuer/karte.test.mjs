@@ -11,6 +11,7 @@ import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetz
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
 import { mischungVon } from "./mischen.mjs";
+import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI } from "./ki-hinweis.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -646,4 +647,22 @@ test("schreibeKarte: Klang und Stimme werden zu einem Tonstück gemischt, die St
   assert.ok(Math.abs(w.readInt16LE(w.length - 2)) < 50, "leise am Ende");
   const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
   assert.equal(inhalt.stuecke[nr].gemischt, true);
+});
+
+test("KI-Hinweis: Textdatei auf der Karte, Wortlaut kurz und ohne Ich-Form (Versprechen Satz 4 und 8)", () => {
+  const ziel = mkdtempSync(join(tmpdir(), "kb-ki-hinweis-"));
+  schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
+  const datei = join(ziel, "KUNIBERT", "KI-HINWEIS.TXT");
+  assert.ok(existsSync(datei));
+  assert.equal(readFileSync(datei, "utf8"), KI_HINWEIS_DATEI);
+  const woerter = (t) => t.split(/\s+/).filter(Boolean).length;
+  assert.ok(woerter(KI_HINWEIS_TAG_1) <= 35, "Tag 1: höchstens 35 Wörter");
+  assert.ok(woerter(KI_HINWEIS_JEDER_TAG) <= 16, "jeder Tag: höchstens 16 Wörter");
+  for (const t of [KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG]) {
+    assert.doesNotMatch(t, /\b(ich|mich|mir|mein\w*)\b|!/i, "keine Ich-Form, kein Ausrufezeichen");
+    assert.doesNotMatch(t, /\d/, "keine Ziffern");
+    assert.match(t, /Computer/);
+  }
+  // Nur Wahres: kein Klon des Betreibers, keine Behauptung, ein Mensch habe jede Folge gehört.
+  for (const t of [KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI]) assert.doesNotMatch(t, /Manuel|Klon|freigegeben|Mensch hat/i);
 });
