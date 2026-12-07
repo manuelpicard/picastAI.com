@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { erzeugeKlaenge, fehlerHilfe, freieNummern, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt } from "./klang-ki.mjs";
+import { erzeugeKlaenge, fehlerHilfe, freieNummern, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt, zuMono } from "./klang-ki.mjs";
 import { KLANG_AUFGABEN, klangAufbereiten, KLANG_BLENDE, KLANG_PEGEL, klangStand, versuchDatei } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { DienstFehler } from "./vertonen-ki.mjs";
@@ -124,4 +124,24 @@ test("Tonstudio: Musik wird nach dem Musik-Plan geblendet (1,5 s ein, 2 s aus, A
   assert.ok(pegel(m, len - 24000 - 2400, len - 24000) < 0.4 * pegel(m, 48000, 72000), "eine Sekunde vor Schluss schon deutlich leiser");
   const g = klangAufbereiten(wav, { pegelDb: KLANG_PEGEL.geraeusch }).wav;
   assert.ok(pegel(g, 2400, 4800) > 0.8 * pegel(g, 48000, 72000), "Geräusche weiter nur 30 ms");
+});
+
+test("zuMono: Stereo von ElevenLabs (doppelt so lang wie bestellt) wird gemittelt, Mono bleibt", () => {
+  const rate = 24000, sek = 2;
+  const stereo = Buffer.alloc(sek * rate * 4);
+  for (let i = 0; i < sek * rate; i++) { stereo.writeInt16LE(1000, 4 * i); stereo.writeInt16LE(3000, 4 * i + 2); }
+  const m = zuMono(stereo, sek);
+  assert.equal(m.length, sek * rate * 2);
+  assert.deepEqual([m.readInt16LE(0), m.readInt16LE(m.length - 2)], [2000, 2000]);
+  const mono = Buffer.alloc(sek * rate * 2 + 1, 7);
+  assert.equal(zuMono(mono, sek).length, sek * rate * 2);
+  assert.equal(zuMono(Buffer.alloc(Math.round(1.4 * sek * rate) * 2), sek).length, Math.round(1.4 * sek * rate) * 2, "näher an Mono: bleibt");
+});
+
+test("erzeugeKlaenge speichert Stereo-Antworten als Mono mit der bestellten Länge", async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-ki-"));
+  const stereo = async ({ sekunden }) => ({ pcm: Buffer.alloc(sekunden * 24000 * 4, 1), kosten: 0 });
+  await erzeugeKlaenge({ klaenge: { pferd: { sekunden: 1.5, anzahl: 1, text: "horse" } }, erzeuge: stereo, ordner });
+  const wav = readFileSync(join(ordner, "pferd", "versuch-1.wav"));
+  assert.equal((wav.length - 44) / 2 / 24000, 1.5);
 });

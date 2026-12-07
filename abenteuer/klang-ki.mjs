@@ -66,7 +66,7 @@ export function pruefeKlangKi(ki, aufgaben = KLANG_AUFGABEN) {
 
 /**
  * Die Schnittstelle für Musik (Eleven Music): nur Instrumente, Länge in Millisekunden. Liefert rohe Abtastwerte
- * (16 Bit, mono, ZIEL_RATE) und die Kosten laut Antwort (falls der Dienst sie nennt).
+ * (16 Bit, ZIEL_RATE; Stereo macht zuMono zu Mono) und die Kosten laut Antwort (falls der Dienst sie nennt).
  */
 export function musikstueck({ schluessel, modell, holen = fetch }) {
   return async ({ text, sekunden }) => {
@@ -83,7 +83,21 @@ export function musikstueck({ schluessel, modell, holen = fetch }) {
   };
 }
 
-/** Die Schnittstelle für Soundeffekte: liefert rohe Abtastwerte (16 Bit, mono, ZIEL_RATE) und die Kosten laut Antwort. */
+/**
+ * ElevenLabs liefert Soundeffekte und Musik mit pcm_24000 in Stereo (links, rechts im Wechsel), anders als die Sprache
+ * (gemessen am 07.12.2026: alle 47 Versuche genau doppelt so lang wie bestellt). Mono hieße: doppelt so lang, eine Oktave
+ * zu tief. Liegt die Länge näher am Doppelten der bestellten Sekunden, wird hier auf Mono gemittelt; sonst bleibt alles.
+ */
+export function zuMono(pcm, sekunden) {
+  const werte = Math.floor(pcm.length / 2);
+  const soll = sekunden * ZIEL_RATE;
+  if (Math.abs(werte - 2 * soll) >= Math.abs(werte - soll)) return pcm.subarray(0, werte * 2);
+  const paare = Math.floor(werte / 2), mono = Buffer.alloc(paare * 2);
+  for (let i = 0; i < paare; i++) mono.writeInt16LE(Math.trunc((pcm.readInt16LE(4 * i) + pcm.readInt16LE(4 * i + 2)) / 2), 2 * i);
+  return mono;
+}
+
+/** Die Schnittstelle für Soundeffekte: liefert rohe Abtastwerte (16 Bit, ZIEL_RATE; Stereo macht zuMono zu Mono) und die Kosten laut Antwort. */
 export function soundeffekt({ schluessel, modell, einfluss, holen = fetch }) {
   return async ({ text, sekunden }) => {
     const url = new URL("/v1/sound-generation", API);
@@ -122,8 +136,10 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
     if (nurZaehlen) continue;
     for (const n of nummern) {
       try {
-        const { pcm, kosten } = await erzeuge({ text: k.text, sekunden: k.sekunden });
-        if (pcm.length < 2) throw new Error("leer");
+        const antwort = await erzeuge({ text: k.text, sekunden: k.sekunden });
+        const kosten = antwort.kosten;
+        if (antwort.pcm.length < 2) throw new Error("leer");
+        const pcm = zuMono(antwort.pcm, k.sekunden);
         const datei = versuchDatei(name, n, ordner);
         mkdirSync(dirname(datei), { recursive: true });
         writeFileSync(`${datei}.teil`, alsWav(pcm.subarray(0, pcm.length - (pcm.length % 2))));
