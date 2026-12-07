@@ -111,6 +111,20 @@ idf.py -B build-stufe1 -p <Port> flash monitor
   Ein Gerät mit dieser Firmware gehört nie in Kinderhand. Die Firmware sagt das beim Start im Log. Nie im selben Ordner zwischen beiden Arten wechseln: Eine vorhandene `sdkconfig` behält ihre Werte, auch wenn `sdkconfig.probehoeren` im Aufruf fehlt. Dafür gibt es eine Sperre: Erlauben die Einstellungen Entwürfe, ohne dass die Datei im Aufruf steht, bricht das Bauen ab (`main/CMakeLists.txt`; die CI stellt den Fall nach). Am Gerät selbst sieht und hört man den Unterschied noch nicht; das kommt mit den Leuchttasten (Teil 4).
 - Die Anschlüsse stehen im Menü „Ritter Kunibert“ → „Grundgerät (Stufe 1)“. Die Vorgaben sind die der Atomic SPK Base am AtomS3 Lite ([`docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md)): Speicherkarte G7 (Takt), G8 (MISO), G6 (MOSI), keine Auswahlleitung; Verstärker G5 (Takt), G39 (Wortwahl), G38 (Daten); eingebaute Taste G41.
 
+### Aufspielen ohne ESP-IDF (Windows, Chrome)
+
+Seit 07.12.2026 legt die CI bei jedem Lauf des Jobs `build-stufe1` eine fertige Datei ab: das Artefakt `kunibert-grundgeraet` mit `kunibert-grundgeraet.bin` (Bootloader, Partitionen und Firmware in einer Datei, ab Adresse 0x0), der Prüfsumme und einem `LIESMICH.txt`. Es ist die Firmware des Grundgeräts: ohne WLAN, ohne Mikrofon, spielt keine Entwürfe. Das Artefakt bleibt 30 Tage.
+
+1. Auf GitHub unter „Actions“ → Workflow „Firmware“ den neuesten grünen Lauf auf `main` öffnen, unten bei „Artifacts“ `kunibert-grundgeraet` herunterladen und entpacken.
+2. AtomS3 Lite (auf der SPK Base) mit einem USB-C-Kabel, das Daten überträgt, an den PC.
+3. In Chrome die Seite https://adafruit.github.io/Adafruit_WebSerial_ESPTool/ öffnen, „Connect“ klicken, den Anschluss wählen (Name mit „USB JTAG/serial debug unit“ oder „USB-Gerät“, Einschätzung).
+4. In der ersten Zeile „Offset“ `0` lassen, bei „Choose a file…“ `kunibert-grundgeraet.bin` wählen, „Program“ klicken. Dauert rund eine Minute.
+5. Danach einmal die Taste an der Seite (Reset) kurz drücken.
+
+**Findet Chrome keinen Anschluss oder bricht das Aufspielen ab:** Den Download-Modus erzwingen. M5Stack beschreibt das so: die Reset-Taste an der Seite rund 2 Sekunden halten, bis innen ein grünes Licht angeht, dann loslassen; das grüne Licht geht aus, und das Gerät wartet aufs Aufspielen ([M5Stack, AtomS3 Lite](https://docs.m5stack.com/en/core/AtomS3-Lite), gelesen 07.12.2026). Danach Schritt 3 neu.
+
+**So sieht es aus, wenn es geklappt hat:** Die Seite meldet das Ende ohne Fehler. Nach dem Reset atmet das Licht der Erzähltaste langsam, wenn eine Karte mit freigegebenen Folgen steckt; ohne Karte blinkt sie (Tabelle unten). Das Werkzeug im Browser ist am Gerät noch nicht ausprobiert.
+
 ### Was das Grundgerät tut
 
 - **Start:** Speicherkarte einbinden (FAT32), `KUNIBERT/STAFFEL.KB` lesen und prüfen, den Stand lesen. Fehlt die Karte oder passt sie nicht, versucht das Gerät es alle 5 Sekunden neu; der Grund steht im Log. Die Karte wird nie formatiert.

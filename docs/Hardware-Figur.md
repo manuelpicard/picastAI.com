@@ -90,6 +90,13 @@ Diese Teile sind die beste Wahl für **jetzt**, nicht für ein Gerät im Laden. 
 - **Warum der Prototyp trotzdem richtig ist:** Die Firmware läuft auf demselben Chip. Was jetzt gebaut und getestet wird (Abenteuer-Logik, Karte, Ton), geht auf die eigene Platine mit. Nur die Anschlussbelegung ändert sich.
 - **Geprüft und verworfen (29.11. und 30.11.2026):** kleine Tasten von M5Stack an einem Verteiler (klein, laut, Licht unklar); fertige Geräte mit Lautsprecher und Tasten von M5Stack (haben ein Mikrofon oder einen Bildschirm, die Tasten sind klein); Spieler für Kinder mit fertigen Tasten (spielen nur Listen ab, keine Entscheidungen).
 
+## Nachtrag 07.12.2026, 12:45: Teile da (Claude im Chat, vorläufig)
+
+- **Geliefert laut Foto des Betreibers (07.12.2026, 12:34):** neun Beutel von DigiKey, Positionen 1 bis 9, je 2 Stück: Tasten-Platine 5296, Kabelpaare 1152, Kabel 4528 (Grove auf STEMMA QT), Leuchttasten rot (3489), weiß (3491), gelb (3488) und grün (3487), AtomS3 Lite (C124), Atomic SPK Base (A098). Das sind alle neun Zeilen der Bestellung vom 30.11.2026. Die zwei microSD-Karten kamen aus einem anderen Laden; ob sie da sind: offen.
+- **Firmware aufspielen ohne ESP-IDF:** Die CI legt jetzt eine fertige Datei ab; Anleitung in [`../firmware/esp32-s3/README.md`](../firmware/esp32-s3/README.md), Abschnitt „Aufspielen ohne ESP-IDF“.
+- **Belegung der Tasten an der Platine** (wie in der Firmware): SWITCH1/LED1 weiß (Erzähltaste), SWITCH2/LED2 rot (Schwert), SWITCH3/LED3 grün (Schild), SWITCH4/LED4 gelb (Laterne).
+- **Zum ersten Ausprobieren ohne Sockel:** alles lose auf dem Tisch stecken (Schritte 1, 2, 4, 5, 6 oben), die Tasten liegen lassen statt einschrauben. Das Nachmessen (Abschnitt oben) geht davor oder danach.
+
 ## Nicht geprüft
 
 - Lieferbarkeit und Preise: am 30.11.2026 um 16:40 im Warenkorb bei DigiKey gelesen (alle „Sofort“).
