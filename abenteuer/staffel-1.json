@@ -69,5 +69,22 @@
     "lockfeuer": "Am großen Tag macht der Köhler ein Feuer am anderen Hang. Das will sich der Drache ansehen.",
     "wiedergut": "Kunibert hat den neuen Meiler mit aufgebaut. Der Köhler sagt: Wenn du gegen den Drachen gehst, sag mir vorher Bescheid.",
     "dicht": "Der Deckel des Glutkastens schließt jetzt ganz dicht. Was darin glüht, bekommt keine Luft mehr und geht aus."
+  },
+  "rueckblick": {
+    "001-die-schuppe-auf-der-bruecke": [
+      "Beim letzten Mal fand Ritter Kunibert eine Drachenschuppe auf der Brücke.",
+      "Die alte Frau sagte, wo der Drache Schuppen verlor, da tat es ihm weh.",
+      "Weitere Schuppen führten Kunibert zu einem Spalt im Fels, einem zweiten Eingang in den Berg."
+    ],
+    "002-was-im-berg-glueht": [
+      "Beim letzten Mal wurde die Drachenschuppe über Nacht grau, kalt wie ein Kieselstein.",
+      "Und der Köhler sah im Berg ein Licht, rot wie Glut.",
+      "Mit dem Spalt im Fels hatte Kunibert drei Rätsel, und der Drache war noch immer da."
+    ],
+    "003-kiefern-dohlen-und-das-gruene": [
+      "Beim letzten Mal hatte Kunibert drei Wege: zu den Kiefern, den Dohlen und der alten Frau.",
+      "Bei den Kiefern stieg Rauch auf, bei den Dohlen war der Riss mit dem roten Licht.",
+      "Der Drache war noch immer oben in seinem Berg."
+    ]
   }
 }

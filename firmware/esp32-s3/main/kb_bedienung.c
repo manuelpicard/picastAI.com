@@ -129,6 +129,13 @@ void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_
         }
         break;
     }
+    case KB_LICHT_ALT: {
+        uint32_t p = jetzt % ATEM_MS;
+        uint32_t dreieck = p < ATEM_MS / 2 ? p : ATEM_MS - p;
+        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck * 235u / (ATEM_MS / 2));
+        hell[KB_BED_LATERNE] = (jetzt / 600u) % 2u == 0 ? 200 : 40; // gewählt ist ein alter Tag
+        break;
+    }
     case KB_LICHT_KEINE_KARTE:
         hell[KB_BED_ERZAEHL] = (jetzt / 400u) % 2u == 0 ? 255 : 0;
         break;
@@ -331,6 +338,152 @@ kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t 
     }
     setze_licht(b, KB_LICHT_AUS, 0, -1);
     return ergebnis;
+}
+
+// --- Bereitschaft mit alten Tagen und Rückblick (Karte Format 6) ---
+
+/** Senke für Ansagen außerhalb eines Tages: bricht ab, sobald ein Ereignis wartet (es bleibt in der Schlange). */
+static bool senke_ansage(void *arg, const int16_t *werte, size_t n)
+{
+    kb_bed_t *b = arg;
+    if (!spiele_block(b, werte, n)) {
+        return false;
+    }
+    abfragen(b, false);
+    licht_zeigen(b);
+    return b->tasten.n == 0;
+}
+
+static void ansage(kb_bed_t *b, const char *wurzel, uint16_t nummer)
+{
+    if (nummer == KB_ABT_KEIN) {
+        return;
+    }
+    kb_karte_spiele(wurzel, false, nummer, LAUT_HOECHSTE, senke_ansage, b);
+    b->g->ton_ende(b->g->arg);
+}
+
+kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
+                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge)
+{
+    uint32_t start = jetzt(b);
+    uint32_t letzter_druck = start;
+    bool ton_offen = false;
+    uint32_t letzter_pieps = 0;
+    int gewaehlt = -1;
+    bool schild_unten = false;
+    uint32_t schild_seit = 0;
+    int zuletzt = kb_abt_zuletzt_gespielt(s, k);
+    uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
+    bool rueckblick = naechste >= 0 && zuletzt >= 0 && kb_abt_rueckblick(k, (uint16_t)zuletzt, rueck) > 0;
+    kb_bed_bereit_t ergebnis = KB_BED_BEREIT_ZEIT;
+    *folge = naechste;
+    setze_licht(b, art, 0, -1);
+    for (;;) {
+        abfragen(b, true);
+        bool fertig = false;
+        while (!fertig) {
+            kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten);
+            if (e.art == KB_BED_NICHTS) {
+                break;
+            }
+            letzter_druck = jetzt(b);
+            if (e.art == KB_BED_KURZ || e.art == KB_BED_LANG) {
+                ergebnis = gewaehlt >= 0 ? KB_BED_ALT : KB_BED_NEU;
+                *folge = gewaehlt >= 0 ? gewaehlt : naechste;
+                fertig = true;
+            } else if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
+                laut_ereignis(b, e.art);
+                pieps(b);
+                ton_offen = true;
+                letzter_pieps = jetzt(b);
+            } else if (e.art == KB_BED_WAHL && e.taste == KB_ABT_LATERNE && zuletzt >= 0) {
+                gewaehlt = kb_abt_frueherer_tag(s, k, gewaehlt);
+                setze_licht(b, KB_LICHT_ALT, 0, -1);
+                ansage(b, wurzel, kb_abt_titel(k, (uint16_t)gewaehlt));
+                ton_offen = false;
+            } else if (e.art == KB_BED_WAHL && e.taste == KB_ABT_SCHWERT && gewaehlt >= 0) {
+                gewaehlt = -1;
+                setze_licht(b, art, 0, -1);
+                if (naechste >= 0) {
+                    ansage(b, wurzel, kb_abt_titel(k, (uint16_t)naechste));
+                }
+                ton_offen = false;
+            } else if (e.art == KB_BED_WAHL && e.taste == KB_ABT_SCHILD) {
+                schild_unten = true;
+                schild_seit = jetzt(b);
+            }
+        }
+        if (fertig) {
+            break;
+        }
+        // Schild halten: Rückblick. Zählt, sobald die Zeit erreicht ist (nicht erst beim Loslassen).
+        if (((b->tasten.stabil >> KB_BED_SCHILD) & 1u) == 0 || (b->tasten.stabil & (1u << KB_BED_ERZAEHL)) != 0) {
+            schild_unten = false;
+        }
+        if (schild_unten && rueckblick && gewaehlt < 0 && jetzt(b) - schild_seit >= b->tasten.lang_ms) {
+            ergebnis = KB_BED_RUECKBLICK;
+            *folge = naechste;
+            break;
+        }
+        if (gewaehlt >= 0 && jetzt(b) - letzter_druck >= KB_BED_ALT_MS) {
+            gewaehlt = -1; // niemand drückt mehr: wieder der neue Tag, ohne Ansage
+            setze_licht(b, art, 0, -1);
+        }
+        if (ton_offen && jetzt(b) - letzter_pieps >= PIEPS_RUHE_MS) {
+            b->g->ton_ende(b->g->arg);
+            ton_offen = false;
+        }
+        licht_zeigen(b);
+        if (max_ms != 0 && jetzt(b) - start >= max_ms) {
+            break;
+        }
+        b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
+    }
+    if (ton_offen) {
+        b->g->ton_ende(b->g->arg);
+    }
+    setze_licht(b, KB_LICHT_AUS, 0, -1);
+    return ergebnis;
+}
+
+/** Senke für kb_bed_spiele_stuecke: Lautstärke geht, die Erzähltaste beendet. */
+static bool senke_stuecke(void *arg, const int16_t *werte, size_t n)
+{
+    kb_bed_t *b = arg;
+    if (!spiele_block(b, werte, n)) {
+        return false;
+    }
+    if (!abfragen(b, false)) {
+        return true;
+    }
+    for (kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten); e.art != KB_BED_NICHTS; e = kb_bed_tasten_ereignis(&b->tasten)) {
+        if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
+            laut_ereignis(b, e.art);
+        } else if (e.art == KB_BED_KURZ || e.art == KB_BED_LANG) {
+            b->unterbrochen = true;
+        }
+    }
+    licht_zeigen(b);
+    return !b->unterbrochen;
+}
+
+unsigned kb_bed_spiele_stuecke(kb_bed_t *b, const char *wurzel, const uint16_t *nummern, unsigned n)
+{
+    unsigned gehoert = 0;
+    b->unterbrochen = false;
+    setze_licht(b, KB_LICHT_ERZAEHLT, 0, -1);
+    for (unsigned i = 0; i < n && !b->unterbrochen; i++) {
+        kb_spiel_t r = kb_karte_spiele(wurzel, false, nummern[i], LAUT_HOECHSTE, senke_stuecke, b);
+        if (r == KB_SPIEL_FERTIG || b->unterbrochen) {
+            gehoert++;
+        } else if (r == KB_SPIEL_LESEN) {
+            break;
+        }
+    }
+    b->unterbrochen = false;
+    b->g->ton_ende(b->g->arg);
+    return gehoert;
 }
 
 // --- Ein Tag ---

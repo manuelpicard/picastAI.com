@@ -15,7 +15,7 @@ import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
 import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER, MAX_VARIANTEN, varianteDatei } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
@@ -314,6 +314,15 @@ export function aufnahmeListe(staffel, folgen, { tag } = {}) {
   if (!tag) {
     for (const s of FESTE_SAETZE) nimm({ tag: 0, stimme: ERZAEHLER, text: s, absatz: s, art: "fester Satz", davor: "", danach: "" });
     for (const d of staffel.dabei ?? []) nimm({ tag: 0, stimme: ERZAEHLER, text: d.text, absatz: d.text, art: "Was Kunibert dabeihat", davor: "", danach: "" });
+    // Karte Format 6: Titel zum Noch-einmal-Hören und Rückblick je Folge.
+    staffel.folgen.forEach((id, i) => {
+      const f = nachId.get(id);
+      if (!f) return;
+      const titel = titelSatz(staffel, f);
+      if (titel) nimm({ tag: i + 1, stimme: ERZAEHLER, text: titel, absatz: titel, art: "Titel (alte Tage)", davor: "", danach: "" });
+      const rb = rueckblick(staffel, id);
+      rb.forEach((t, j) => nimm({ tag: i + 1, stimme: ERZAEHLER, text: t, absatz: rb.join(" "), art: "Rückblick", davor: rb[j - 1] ?? "", danach: rb[j + 1] ?? "(Der nächste Tag beginnt.)" }));
+    });
   }
   return aus;
 }

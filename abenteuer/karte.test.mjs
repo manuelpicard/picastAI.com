@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, kiHinweis, titelSatz, rueckblick, zuletztGespielt } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
 import { mischungVon } from "./mischen.mjs";
@@ -51,9 +51,12 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   for (const [i, t] of TASTEN.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(16 + 2 * i)], { stimme: ERZAEHLER, text: werEntscheidet(t) });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(22)], { stimme: ERZAEHLER, text: KUNIBERT_ENTSCHEIDET });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(24)], { stimme: ERZAEHLER, text: DABEI_ANFANG });
-  assert.equal(d.readUInt16LE(14), 5);
+  assert.equal(d.readUInt16LE(14), 7);
+  // Seit Format 6: die beiden KI-Hinweise als feste Sätze 5 und 6.
+  assert.deepEqual(karte.stuecke[d.readUInt16LE(26)], { stimme: ERZAEHLER, text: KI_HINWEIS_TAG_1 });
+  assert.deepEqual(karte.stuecke[d.readUInt16LE(28)], { stimme: ERZAEHLER, text: KI_HINWEIS_JEDER_TAG });
   // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
-  const dabeiOrt = 26 + 4 * folgen.length + 24 * karte.woerter.length;
+  const dabeiOrt = 30 + 4 * folgen.length + 24 * karte.woerter.length;
   const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
   assert.ok(dinge.length >= 4, "mindestens vier Dinge auf der Karte");
   assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
@@ -63,13 +66,19 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   const bisTag3 = folgen.slice(0, 3);
   const k3 = packe(ohneSeil, bisTag3);
   assert.ok(!k3.woerter.includes("seil") && staffel.dabei.some((x) => x.wenn === "seil"));
-  assert.equal(k3.daten.readUInt16LE(26 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
+  assert.equal(k3.daten.readUInt16LE(30 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
-    const ort = d.readUInt32LE(26 + 4 * i);
+    const ort = d.readUInt32LE(30 + 4 * i);
     assert.equal(d.toString("latin1", ort, ort + f.id.length), f.id);
     assert.equal(d.readUInt16LE(ort + 48), Object.keys(f.knoten).length);
+    // Format 6: Titel-Satz und Rückblick der Folge.
+    assert.deepEqual(karte.stuecke[d.readUInt16LE(ort + 54)], { stimme: ERZAEHLER, text: titelSatz(staffel, f) });
+    const n = d[ort + 53];
+    assert.equal(n, rueckblick(staffel, f.id).length);
+    const tabelle = ort + 56 + 4 * Object.keys(f.knoten).length;
+    for (let r = 0; r < n; r++) assert.deepEqual(karte.stuecke[d.readUInt16LE(tabelle + 2 * r)], { stimme: ERZAEHLER, text: rueckblick(staffel, f.id)[r] });
   }
   // Dieselben Folgen ergeben dieselbe Datei: Die Nummern der Tonstücke hängen nur vom Inhalt ab.
   assert.ok(packe(staffel, folgen).daten.equals(d));
@@ -174,6 +183,13 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
   const staffel = st;
   const standText = standTextVon(karte, staffel);
   const aus = [];
+  // Format 6: zuerst Titel dieser Folge und Rückblick des zuletzt gespielten Tages (wie abenteuer_spur.c), dann der KI-Hinweis.
+  const nr = (t) => ton(ERZAEHLER, t).slice(2);
+  const zuletzt = zuletztGespielt(staffel, stand);
+  const rueck = zuletzt === null ? [] : rueckblick(staffel, zuletzt);
+  const titel = titelSatz(staffel, folge);
+  aus.push(`A ${titel ? nr(titel) : KEIN} R ${rueck.length ? rueck.map(nr).join(" ") : "-"}`);
+  aus.push(ton(ERZAEHLER, kiHinweis(staffel, folge.id)));
   const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
   let i = 0;
   for (;;) {
@@ -381,10 +397,10 @@ test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-N
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 
 test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.json; Folgen ohne Nachfrage behalten ihre Stücke", () => {
-  assert.equal(FORMAT, 5);
+  assert.equal(FORMAT, 6);
   assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
   const kt = packe(staffel5, [folge5]);
-  assert.equal(kt.daten.readUInt16LE(4), 5);
+  assert.equal(kt.daten.readUInt16LE(4), 6);
   const nr = kt.stuecke.findIndex((s) => s.text === NACHFRAGE);
   assert.ok(nr >= 0, "die Nachfrage hat eine Nummer");
   assert.deepEqual(kt.stuecke[nr], { stimme: ERZAEHLER, text: NACHFRAGE });
@@ -392,14 +408,12 @@ test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.js
   const tor = folge5.knoten.tor;
   assert.equal(nr, kt.stuecke.findIndex((s) => s.text === tor.wahl.laterne.sagt) + 1);
   // Alles, was vertont und aufgenommen wird, steht auch auf der Karte, und umgekehrt (alleTeile in ton.mjs).
-  // Die KI-Hinweise werden schon vertont, stehen aber erst ab Format 6 auf der Karte.
-  const nochNichtAufKarte = new Set([KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG]);
-  assert.deepEqual(alleTeile([folge5], staffel5).filter((t) => !nochNichtAufKarte.has(t.text)).map((t) => `${t.stimme}\n${t.text}`).sort(), kt.stuecke.map((t) => `${t.stimme}\n${t.text}`).sort());
+  assert.deepEqual(alleTeile([folge5], staffel5).map((t) => `${t.stimme}\n${t.text}`).sort(), kt.stuecke.map((t) => `${t.stimme}\n${t.text}`).sort());
 
   // Der Schluss der Wahl "tor": Frage, ohne_wahl, Maske, drei Tasten, dann der Eintrag für „niemand drückt“ mit der
   // Nachfrage als Ansage. Der Knoten "brunnen" hat keine Nachfrage: Dort steht KEIN.
   const d = kt.daten;
-  const folgeOrt = d.readUInt32LE(26);
+  const folgeOrt = d.readUInt32LE(30);
   const namen = kt.knoten[folge5.id];
   const eintragNiemand = (name) => {
     let p = d.readUInt32LE(folgeOrt + 56 + 4 * namen.indexOf(name));
@@ -439,9 +453,10 @@ test("Format 5: Gute Nacht hat einen eigenen Code in der Bedingung eines Absatze
   assert.equal(BED.gute_nacht, 6);
   const st = { wissen: { a: "x" }, klaenge: {}, dabei: [] };
   const mini = (knoten, staffelDazu = {}) => packe({ ...st, ...staffelDazu }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
-  // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (10), einem Folgen-Ort (4), einem Wort (24), "dabei" (2),
-  // Kopf der Folge (56) und einem Knoten-Ort (4). Dann: Art, Absätze, Wörter, Wege; je Absatz zuerst Länge und Bedingung.
-  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(121, 121 + d[120])]; };
+  // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (14, seit Format 6), einem Folgen-Ort (4), einem Wort (24),
+  // "dabei" (2), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge hier hat keinen Rückblick. Dann: Art, Absätze,
+  // Wörter, Wege; je Absatz zuerst Länge und Bedingung.
+  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(125, 125 + d[124])]; };
   assert.deepEqual(bedingung("gute_nacht"), [6]);
   assert.deepEqual(bedingung({ nicht: "gute_nacht" }), [2, 6]);
   assert.deepEqual(bedingung({ alle: ["a", "gute_nacht"] }), [3, 2, 1, 0, 0, 6]);

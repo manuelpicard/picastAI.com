@@ -665,3 +665,28 @@ test("die Prüfung findet Stille, Sackgassen und ein unruhiges Ende", () => {
     assert.match(pruefeStaffel(s, [folge5]).join("\n"), muster, name);
   }
 });
+
+test("Format 6: KI-Hinweis, Titel zum Noch-einmal-Hören, Rückblick und zuletzt gespielter Tag", async () => {
+  const { kiHinweis, titelSatz, rueckblick, zuletztGespielt, pruefeStaffel: pruefe, ladeStaffel: lade, alleFolgen: alle, ladeFolge: lf } = await import("./folge.mjs");
+  const { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } = await import("./ki-hinweis.mjs");
+  const st = lade();
+  const fo = alle().map(lf);
+  assert.equal(kiHinweis(st, st.folgen[0]), KI_HINWEIS_TAG_1);
+  assert.equal(kiHinweis(st, st.folgen[1]), KI_HINWEIS_JEDER_TAG);
+  assert.equal(titelSatz(st, fo[1]), "Tag zwei: Was im Berg glüht.");
+  assert.equal(titelSatz(st, { id: "999-fremd", titel: "X" }), null);
+  assert.equal(titelSatz({ folgen: ["004-x"] }, { id: "004-x", titel: "Wer hilft?" }), "Tag eins: Wer hilft?");
+  // Jeder freigegebene Tag hat einen Rückblick aus drei Sätzen.
+  for (const f of fo.filter((x) => x.freigabe === "freigegeben")) assert.equal(rueckblick(st, f.id).length, 3, f.id);
+  assert.deepEqual(rueckblick(st, "999-fremd"), []);
+  assert.equal(zuletztGespielt(st, { tage: {} }), null);
+  assert.equal(zuletztGespielt(st, { tage: { [st.folgen[0]]: [], [st.folgen[1]]: [] } }), st.folgen[1]);
+  // Die Prüfung lehnt Ziffern, wörtliche Rede, fremde Folgen und zu viele Sätze ab.
+  const mit = (rb) => pruefe({ ...st, rueckblick: rb }, fo).filter((e) => e.startsWith("staffel.rueckblick"));
+  assert.deepEqual(mit(st.rueckblick), []);
+  assert.ok(mit({ [st.folgen[0]]: ["Er fand 3 Schuppen."] }).some((e) => /Ziffern/.test(e)));
+  assert.ok(mit({ [st.folgen[0]]: ["„Halt“, rief er."] }).length > 0);
+  assert.ok(mit({ "999-fremd": ["Ein Satz."] }).some((e) => /keine Folge/.test(e)));
+  assert.ok(mit({ [st.folgen[0]]: Array(9).fill("Ein Satz.") }).length > 0);
+  assert.ok(mit({ [st.folgen[0]]: [] }).length > 0);
+});

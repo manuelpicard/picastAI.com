@@ -8,8 +8,9 @@ enum { ART_WEITER = 0, ART_WAHL = 1, ART_WEICHE = 2, ART_ENDE = 3, ART_TAKT = 4 
 // BED_GUTE_NACHT (seit Format 5): gilt genau dann, wenn der Tag im Gute-Nacht-Modus läuft. Ohne weitere Bytes.
 enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5, BED_GUTE_NACHT = 6 };
 enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
-enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
-enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 5 };
+enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT, DANACH_TEXT };
+// Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag.
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_KI_TAG_1 = 5, FEST_KI_JEDER_TAG = 6, N_FEST = 7 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -215,6 +216,18 @@ static size_t knoten_ort(const kb_abt_karte_t *k, uint16_t folge, uint16_t knote
     return rd32(k->d, folge_ort(k, folge) + FOLGE_KOPF + 4u * knoten);
 }
 
+/** Zahl der Rückblick-Sätze (Format 6: das Byte hinter "freigegeben"). */
+static uint8_t n_rueckblick_von(const kb_abt_karte_t *k, uint16_t folge)
+{
+    return k->d[folge_ort(k, folge) + KB_ABT_ID_LAENGE + 5];
+}
+
+/** Die Rückblick-Sätze stehen hinter der Tabelle der Knoten, je 2 Byte. */
+static size_t rueckblick_ort(const kb_abt_karte_t *k, uint16_t folge)
+{
+    return folge_ort(k, folge) + FOLGE_KOPF + 4u * n_knoten_von(k, folge);
+}
+
 kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
 {
     memset(k, 0, sizeof(*k));
@@ -257,11 +270,22 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
             break;
         }
         uint16_t n_knoten = rd16(d, ort + KB_ABT_ID_LAENGE);
+        uint8_t n_rueck = d[ort + KB_ABT_ID_LAENGE + 5];
+        uint16_t titel = rd16(d, ort + KB_ABT_ID_LAENGE + 6);
         verlange(&r, d[ort] != 0 && d[ort + KB_ABT_ID_LAENGE - 1] == 0 && n_knoten >= 1 && rd16(d, ort + KB_ABT_ID_LAENGE + 2) < n_knoten);
-        verlange(&r, (len - ort - FOLGE_KOPF) / 4 >= n_knoten);
+        // Format 6: Titel (oder KEIN) und höchstens KB_ABT_MAX_RUECKBLICK Rückblick-Sätze hinter der Tabelle.
+        verlange(&r, (titel == KB_ABT_KEIN || titel < k->n_stuecke) && n_rueck <= KB_ABT_MAX_RUECKBLICK);
+        verlange(&r, (len - ort - FOLGE_KOPF) / 4 >= n_knoten && len - ort - FOLGE_KOPF - 4u * n_knoten >= 2u * n_rueck);
+        size_t nach_kopf = ort + FOLGE_KOPF + 4u * n_knoten + 2u * n_rueck;
+        if (r.ok) {
+            r.pos = ort + FOLGE_KOPF + 4u * n_knoten;
+            for (uint8_t i = 0; i < n_rueck; i++) {
+                verlange(&r, lies(&r, 2) < k->n_stuecke);
+            }
+        }
         for (uint16_t n = 0; n < n_knoten && r.ok; n++) {
             r.pos = knoten_ort(k, f, n);
-            verlange(&r, r.pos >= ort + FOLGE_KOPF && r.pos <= len);
+            verlange(&r, r.pos >= nach_kopf && r.pos <= len);
             pruefe_knoten(&r, k, n_knoten);
         }
     }
@@ -331,6 +355,8 @@ void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus)
     vereinige(aus, &l->heute);
 }
 
+static void sage(kb_abt_lauf_t *l, uint16_t stueck, uint8_t danach);
+
 static void betrete(kb_abt_lauf_t *l, uint16_t knoten)
 {
     const uint8_t *d = l->k->d;
@@ -367,6 +393,8 @@ bool kb_abt_beginne(kb_abt_lauf_t *l, const kb_abt_karte_t *k, uint16_t folge, c
     l->spieler = spieler < 1 ? 1 : spieler > KB_ABT_TASTEN ? KB_ABT_TASTEN : spieler;
     l->gute_nacht = gute_nacht;
     betrete(l, rd16(k->d, folge_ort(k, folge) + KB_ABT_ID_LAENGE + 2));
+    // Zuerst der KI-Hinweis (Format 6), dann der erste Absatz. Folge 0 ist der erste Tag der Staffel.
+    sage(l, rd16(k->d, KOPF + 2u * (folge == 0 ? FEST_KI_TAG_1 : FEST_KI_JEDER_TAG)), DANACH_TEXT);
     return true;
 }
 
@@ -525,7 +553,9 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l)
                 s.nummer = l->schlange[l->schlange_i++];
                 return s;
             }
-            if (l->danach == DANACH_NACH_TEXT) {
+            if (l->danach == DANACH_TEXT) {
+                l->phase = PH_TEXT; // nach dem KI-Hinweis: der erste Absatz des Tages
+            } else if (l->danach == DANACH_NACH_TEXT) {
                 l->phase = PH_NACH_TEXT;
             } else if (l->danach == DANACH_OHNE_WAHL) {
                 entscheide(l, d[l->pos + 2]);
@@ -731,6 +761,45 @@ int kb_abt_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k)
         }
     }
     return -1;
+}
+
+int kb_abt_zuletzt_gespielt(const kb_abt_stand_t *s, const kb_abt_karte_t *k)
+{
+    for (int f = (int)k->n_folgen - 1; f >= 0; f--) {
+        if ((s->gespielt >> f) & 1u) {
+            return f;
+        }
+    }
+    return -1;
+}
+
+int kb_abt_frueherer_tag(const kb_abt_stand_t *s, const kb_abt_karte_t *k, int von)
+{
+    int start = von < 0 || von > (int)k->n_folgen ? (int)k->n_folgen : von;
+    for (int f = start - 1; f >= 0; f--) {
+        if ((s->gespielt >> f) & 1u) {
+            return f;
+        }
+    }
+    return kb_abt_zuletzt_gespielt(s, k);
+}
+
+uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge)
+{
+    return k->d != NULL && folge < k->n_folgen ? rd16(k->d, folge_ort(k, folge) + KB_ABT_ID_LAENGE + 6) : KB_ABT_KEIN;
+}
+
+uint8_t kb_abt_rueckblick(const kb_abt_karte_t *k, uint16_t folge, uint16_t aus[KB_ABT_MAX_RUECKBLICK])
+{
+    if (k->d == NULL || folge >= k->n_folgen) {
+        return 0;
+    }
+    uint8_t n = n_rueckblick_von(k, folge);
+    size_t o = rueckblick_ort(k, folge);
+    for (uint8_t i = 0; i < n; i++) {
+        aus[i] = rd16(k->d, o + 2u * i);
+    }
+    return n;
 }
 
 size_t kb_abt_stand_schreibe(const kb_abt_stand_t *s, const kb_abt_karte_t *k, char *puffer, size_t groesse)

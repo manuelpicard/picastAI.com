@@ -1064,6 +1064,114 @@ static void teste_format5(const char *takt_wurzel)
     free(daten);
 }
 
+/** Eine Taste im Skript drücken: von "von" bis "bis" Millisekunden nach t. */
+static void skript(uint32_t t, uint32_t von, uint32_t bis, unsigned taste)
+{
+    fx.skript[fx.skript_n].von = t + von;
+    fx.skript[fx.skript_n].bis = t + bis;
+    fx.skript[fx.skript_n].maske = (uint8_t)(1u << taste);
+    fx.skript_n++;
+}
+
+/** Bereitschaft mit alten Tagen und Rückblick (Karte Format 6). Die Tondateien hat teste_tage schon geschrieben. */
+static void teste_bereit(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    PRUEFE(k.n_folgen >= 3);
+    uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
+    uint8_t n_rueck = kb_abt_rueckblick(&k, 1, rueck);
+    PRUEFE(n_rueck == 3); // Tag 2 hat einen Rückblick aus drei Sätzen (staffel-1.json)
+    static kb_abt_stand_t stand;
+    kb_abt_stand_leer(&stand);
+    stand.gespielt = 3u; // Tag 1 und 2 gespielt, als Nächstes Tag 3
+    PRUEFE(kb_abt_zuletzt_gespielt(&stand, &k) == 1);
+    PRUEFE(kb_abt_frueherer_tag(&stand, &k, -1) == 1 && kb_abt_frueherer_tag(&stand, &k, 1) == 0 && kb_abt_frueherer_tag(&stand, &k, 0) == 1);
+    int folge = -2;
+
+    // Laterne: der zuletzt gespielte Tag, dann der davor, dann wieder der letzte. Erzähltaste spielt den gewählten.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    uint32_t t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 1150, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_LATERNE);
+    skript(t, 3000, 3150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 0, &folge) == KB_BED_ALT && folge == 1);
+    PRUEFE(fx.n_spur == 3 && fx.spur[0] == kb_abt_titel(&k, 1) + 1 && fx.spur[1] == kb_abt_titel(&k, 0) + 1 &&
+           fx.spur[2] == kb_abt_titel(&k, 1) + 1);
+    PRUEFE(fx.hell[0] == 0 && fx.hell[3] == 0); // beim Verlassen aus
+
+    // Schwert: zurück zum neuen Tag; der Erzähler nennt ihn.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 1150, KB_BED_SCHWERT);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 0, &folge) == KB_BED_NEU && folge == 2);
+    PRUEFE(fx.n_spur == 2 && fx.spur[1] == kb_abt_titel(&k, 2) + 1);
+
+    // Ohne Laterne bewirkt Schwert nichts, die Erzähltaste startet den neuen Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_SCHWERT);
+    skript(t, 600, 750, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 0, &folge) == KB_BED_NEU && folge == 2 && fx.n_spur == 0);
+
+    // Schild halten: Rückblick, sobald die Zeit für „lang“ erreicht ist. Kurz drücken bewirkt nichts.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 3000, KB_BED_SCHILD);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 0, &folge) == KB_BED_RUECKBLICK && folge == 2);
+    PRUEFE(fx_jetzt(NULL) >= t + 1100 && fx_jetzt(NULL) < t + 1300 && fx.n_spur == 0);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 400, KB_BED_SCHILD);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 3000, &folge) == KB_BED_BEREIT_ZEIT);
+
+    // Der Rückblick selbst: drei Sätze; die Erzähltaste beendet den Rest.
+    fx_neu(SPIELER_SKRIPT, "");
+    PRUEFE(kb_bed_spiele_stuecke(&bed, wurzel, rueck, n_rueck) == 3);
+    PRUEFE(fx.n_spur == 3 && fx.spur[0] == rueck[0] + 1 && fx.spur[2] == rueck[2] + 1 && fx.ton_ende_n >= 1);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 50, 150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_spiele_stuecke(&bed, wurzel, rueck, n_rueck) == 1 && fx.n_spur == 1);
+
+    // Nach KB_BED_ALT_MS ohne Druck gilt wieder der neue Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 100 + KB_BED_ALT_MS + 1000, 100 + KB_BED_ALT_MS + 1150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 0, &folge) == KB_BED_NEU && folge == 2);
+
+    // Noch kein Tag gespielt: Laterne und Schild bewirken nichts.
+    kb_abt_stand_leer(&stand);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 500, 2500, KB_BED_SCHILD);
+    skript(t, 3000, 3150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 0, 0, &folge) == KB_BED_NEU && folge == 0 && fx.n_spur == 0);
+
+    // Alles gespielt (kein neuer Tag): Laterne geht, Schild nicht; die Erzähltaste ohne Wahl liefert folge = -1.
+    stand.gespielt = (1u << k.n_folgen) - 1u;
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 2000, KB_BED_SCHILD);
+    skript(t, 2500, 2650, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_NICHTS, wurzel, &k, &stand, -1, 0, &folge) == KB_BED_NEU && folge == -1 && fx.n_spur == 0);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 1150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_NICHTS, wurzel, &k, &stand, -1, 0, &folge) == KB_BED_ALT && folge == k.n_folgen - 1);
+    free(daten);
+}
+
 static void teste_start(void)
 {
     // Ohne Druck: Die Zeit läuft ab, die Erzähltaste atmet.
@@ -1125,6 +1233,7 @@ int main(int argc, char **argv)
     teste_pieps();
     teste_start();
     teste_tage(argv[1]);
+    teste_bereit(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
     if (fehler != 0) {

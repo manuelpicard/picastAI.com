@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, ERZAEHLER, teile } from "./folge.mjs";
+import { TASTEN, ERZAEHLER, teile, titelSatz, rueckblick } from "./folge.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -63,6 +63,12 @@ export function alleTeile(folgen, staffel = {}) {
   }
   for (const s of FESTE_SAETZE) nimm(ERZAEHLER, s);
   for (const d of staffel.dabei ?? []) nimm(ERZAEHLER, d.text);
+  // Karte Format 6: je Folge der Titel zum Noch-einmal-Hören und der Rückblick (nur mit der Staffel).
+  if (staffel.folgen) for (const folge of folgen) {
+    const titel = titelSatz(staffel, folge);
+    if (titel) nimm(ERZAEHLER, titel);
+    for (const t of rueckblick(staffel, folge.id)) nimm(ERZAEHLER, t);
+  }
   return [...gesehen.values()];
 }
 
