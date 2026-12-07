@@ -97,6 +97,18 @@ Diese Teile sind die beste Wahl für **jetzt**, nicht für ein Gerät im Laden. 
 - **Belegung der Tasten an der Platine** (wie in der Firmware): SWITCH1/LED1 weiß (Erzähltaste), SWITCH2/LED2 rot (Schwert), SWITCH3/LED3 grün (Schild), SWITCH4/LED4 gelb (Laterne).
 - **Zum ersten Ausprobieren ohne Sockel:** alles lose auf dem Tisch stecken (Schritte 1, 2, 4, 5, 6 oben), die Tasten liegen lassen statt einschrauben. Das Nachmessen (Abschnitt oben) geht davor oder danach.
 
+## Nachtrag 07.12.2026, 15:15: erster Aufbau läuft (Claude im Chat, vorläufig)
+
+- **Am Tisch aufgebaut und gespielt (Betreiber):** AtomS3 Lite auf Atomic SPK Base, Lautsprecher, Karte mit Tag 1 und 2, vier Tasten an der Platine 5296, Kabel 4528 in die weiße Buchse unter dem USB-C des AtomS3. Tag 1 läuft, alle vier Tasten leuchten, Drücken wirkt, Stimme normal, Lautstärke Stufe 8 „ok“.
+- **Für die Bauanleitung:**
+  - Der AtomS3 sitzt so auf der Base, dass sein USB-C nach außen zeigt, weg vom Lautsprecher-Teil; andersherum passt er nicht.
+  - Die Flachstecker an den Tasten **bis zum Anschlag** aufschieben. Halb aufgesteckt bleibt die Taste dunkel oder reagiert nicht (so am 07.12. passiert).
+  - Je Taste zwei Fahnen für den Schalter und zwei für das Licht; welches Paar welches ist, steht bei Adafruit nicht im Text. Bleibt eine Taste dunkel: an der Taste die zwei Licht-Stecker tauschen, sonst die beiden Paare. Am Schalter ist die Richtung egal.
+  - Die weißen Stecker an der Platine sitzen sehr stramm: am Plastik greifen, Platine festhalten, wackelnd ziehen. Umstecken lieber an den Tasten.
+  - Die lose Stiftleiste der Platine 5296 wird nicht gebraucht.
+- **Firmware:** Karten, die CMD59 ablehnen, gehen seit PR #255; lauter seit PR #256; Suche der Platine und Protokoll beim Start seit PR #259. Aufgespielt im Browser, siehe [`../firmware/esp32-s3/README.md`](../firmware/esp32-s3/README.md), „Aufspielen ohne ESP-IDF“.
+- **Offen:** Maße der echten Teile (Fotos neben Lineal), Loch der gelben Taste (laut Etikett 33 mm).
+
 ## Nicht geprüft
 
 - Lieferbarkeit und Preise: am 30.11.2026 um 16:40 im Warenkorb bei DigiKey gelesen (alle „Sofort“).
