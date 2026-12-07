@@ -21,6 +21,11 @@ So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene
 | Tasten zum Fühlen: Wahltasten mit Kappen als Schwert, Schild und Laterne aus dem 3D-Drucker | Claude, 30.11.2026 | gebaut 30.11.2026 als Fühlringe ([`hardware/fuehlringe/`](../hardware/fuehlringe/README.md)); nicht gedruckt, Kragen der Taste nachmessen |
 | Laternenlicht: Die Laterne der Figur leuchtet wirklich, warm und schwach, solange erzählt wird, und geht nach dem Abendlied langsam aus. Bei einer Wahl leuchten die drei Tasten | Claude, 29.11.2026 | Vorschlag für die Stückliste (eine Leuchtdiode; N1129-1150-d) |
 | Kuniberts Karte zum Weitermalen: Das Poster hat leere Stellen. Nach jedem Tag kann das Kind eintragen, was Kunibert gefunden hat (die zwei Kiefern, das Kreidekreuz) | Claude, 29.11.2026 | Vorschlag; gehört zu N1129-1150-g |
+| Pause: Erzähltaste kurz, während erzählt wird; noch einmal geht weiter, das Stück beginnt von vorn | Betreiber (Frage, 07.12.2026, 15:17); „Start und Pause“ schon in `Produkt-Richtung-C.md` | gebaut 07.12.2026 (PR #263); am Gerät offen |
+| Gute Nacht beim Start: Laterne gedrückt halten und Erzähltaste drücken, dann entscheidet Kunibert überall selbst, ruhig | Claude, 04.12.2026 | Plan im Claude-Projekt (`claude/nachtrag-2026-12-04-gute-nacht-ohne-uhr.md`); offen |
+| Eltern-Griff: Schwert und Schild zusammen 5 s halten, dann ein kleines Menü per Ansage („von vorn beginnen“, „Obergrenze der Lautstärke“), jeweils mit Bestätigung. Niemand braucht dafür den PC | Claude, 07.12.2026 | Vorschlag; braucht feste Sätze |
+| Rückblick: Schild beim Start halten, dann sagt der Erzähler in drei Sätzen, was zuletzt geschah. Gut nach ein paar Tagen Pause | Claude, 07.12.2026; vom Betreiber gutgeheißen (07.12.2026, 15:37) | vorgemerkt; braucht je Folge drei neue Sätze (Geschichte: wenn möglich Fable, sonst Opus) und eine neue Formatnummer der Karte |
+| Alte Tage noch einmal: einen gespielten Tag wieder hören, ohne dass sich der Stand ändert | vorgemerkt 29.11.2026 („alte Folgen jederzeit“); vom Betreiber bestätigt (07.12.2026, 15:37) | offen; Bedienung noch festzulegen |
 
 ## Stimmen: entschieden (Betreiber, 29.11.2026, 14:44)
 
