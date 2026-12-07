@@ -268,3 +268,11 @@ Ja, mit dem Vorschlag oben. Satz 8 sagt: Wo eine KI mitgearbeitet hat (Entwurf e
 - **Betreiber, PowerShell im Repo-Ordner `kunibert-test\picastAI-repo`:** `git pull`, dann `npm run abenteuer:vertonen-ki -- --neu`; die letzten zwei Zeilen in den Chat. PC und Claude-App anlassen.
 - **Claude, im Chat:** Tag 1 und 2 messen (Übergänge, Lautstärke, fehlende Sätze), Hörprobe schicken, dann Speicherkarte (`npm run abenteuer:karte`).
 - **Betreiber, wenn er mag (Browser, ElevenLabs → Stimmen):** den Klon, „Opa Johann“ und die alten Stimmen aus „Meine Stimmen“ entfernen. Claude löscht nichts ohne sein Wort.
+
+## Nachtrag 07.12.2026, 11:35: Werkzeug fand Jones nicht
+
+- **Lauf des Betreibers (11:26):** `npm run abenteuer:vertonen-ki -- --neu` brach ab mit „Diese Stimmen gibt es im Konto nicht: Jones - Children's audiobook narrator. Nichts erzeugt.“ Es hat nichts gekostet (Credits unverändert).
+- **Grund:** `vertonen-ki.mjs` fragte die Stimmen mit `voice_type=personal` ab. Das sind nur eigene Stimmen (Klon, Stimmendesign). Stimmen aus der Bibliothek zählen bei ElevenLabs als „community“ (Doku zu GET /v2/voices, gelesen 07.12.2026).
+- **Behoben:** Abfrage jetzt mit `voice_type=non-default` (alle Stimmen des Kontos außer den Standardstimmen von ElevenLabs). Test in `abenteuer/vertonen-ki.test.mjs`.
+- **Nicht geprüft:** ein echter Lauf mit dem Schlüssel des Betreibers.
+- **Nächste Schritte:** Betreiber, PowerShell im Repo-Ordner: `git pull`, dann `npm run abenteuer:vertonen-ki -- --neu`; die letzten Zeilen in den Chat.
