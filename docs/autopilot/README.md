@@ -154,7 +154,7 @@ Solange der Autopilot aus ist, starten die geplanten Aufgaben weiter, enden aber
 **„Autopilot an“**: Erst abgleichen, dann anschalten. So arbeitet kein Lauf an etwas, das der Betreiber inzwischen selbst erledigt oder anders entschieden hat.
 
 1. `git switch main && git pull`, dann `python3 docs/autopilot/ap.py schalter abgleich`. Das zeigt, was seit dem Ausschalten geschah: gemergte PRs (mit und ohne Autopilot), geänderte Dateien, offene PRs und Punkte der Arbeitsliste, die ein gemergter PR nennt und die noch „offen“ sind.
-2. Im Claude-Projekt `claude/aufgaben.md` und das neueste Stand-Dokument lesen: Was hat der Betreiber entschieden, gekauft, am Gerät getestet oder selbst erledigt? Im Zweifel den Betreiber im Chat fragen, was er gemacht hat.
+2. Im Claude-Projekt `claude/aufgaben.md`, `claude/entscheidungen.md` und den neuesten Bericht `claude/autopilot-*.md` lesen: Was hat der Betreiber entschieden, gekauft, am Gerät getestet oder selbst erledigt? Im Zweifel den Betreiber im Chat fragen, was er gemacht hat.
 3. [`backlog.md`](backlog.md) anpassen: Erledigtes auf „erledigt (…)“, Überholtes auf „verworfen (…)“, Neues und geänderte Prio nach den Regeln oben in der Datei. Woran der Betreiber selbst weiterarbeitet: „blockiert (Betreiber arbeitet daran, <Datum>)“.
 4. Offene Autopilot-PRs von vor dem Ausschalten: Sind sie überholt, schließen. Sonst bleiben sie; der nächste Lauf mergt erst `main` ein.
 5. Gibt es Änderungen: PR „[Autopilot Schalter] Abgleich <TT.MM.JJJJ>“ auf einem Branch `claude/autopilot-schalter-…`, erste Zeile „Status: fertig“, dann `ap.py mergen <PR>` (PRs mit diesem Titel mergt das Werkzeug auch, wenn der Autopilot aus ist).
