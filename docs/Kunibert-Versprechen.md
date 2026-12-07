@@ -5,7 +5,7 @@
 ## Das Versprechen (Grundgerät, Stufe 1)
 
 1. **Es hört nicht zu.** Kein Mikrofon, kein Konto, keine Daten. Das Gerät sendet nichts. Es merkt sich nur, wo die Geschichte steht, nie etwas über das Kind.
-2. **Jede Folge hat ein Mensch freigegeben.** Entwürfe dürfen von einer KI kommen. Zu einem Kind kommt nur, was ein Mensch gelesen oder gehört und freigegeben hat.
+2. ~~**Jede Folge hat ein Mensch freigegeben.** Entwürfe dürfen von einer KI kommen. Zu einem Kind kommt nur, was ein Mensch gelesen oder gehört und freigegeben hat.~~ **Gestrichen** (Wort des Betreibers, 07.12.2026, 13:44: „vergiss das versprechen aus satz 2“). Folgen werden in der Werkstatt freigegeben, sobald Lektorat und Hörprobe durch sind (`docs/autopilot/auftrag.md`); ein Mensch muss sie nicht gehört haben. Die Nummern der anderen Sätze bleiben, weil andere Dokumente darauf verweisen.
 3. **Es hört von selbst auf.** Eine Folge ist ein Tag. Danach ist Schluss; nichts spielt von allein weiter.
 4. **Es spielt nie den Freund.** Der Erzähler erzählt von Kunibert. Das Gerät sagt nie „ich hab dich lieb“, verspricht keine Geheimnisse und führt zu Menschen hin, nicht von ihnen weg.
 5. **Es nimmt Kinder ernst.** Die Herausforderung ist echt, Pläne dürfen scheitern, und der Erzähler tadelt nie. Kein Tag endet mit einem Schreck.
@@ -15,7 +15,7 @@
 
 ## Was das für den Live-Modus (Stufe 2) heißt
 
-Der Live-Modus darf keinen dieser Sätze für das Grundgerät brechen. Das Grundgerät bleibt ohne Mikrofon und ohne Netz ein vollständiges Produkt. Im Live-Modus gelten die Sätze 3 bis 6 und 8 unverändert; Satz 1, 2 und 7 können dort nicht gelten und werden durch die festen Regeln ersetzt (Einwilligung eines Erwachsenen, Kinderstimmen nur an den eigenen Sprachserver, Sicherheitsweiche und Ausgabe-Check, nichts davon in Protokollen). Ob es den Live-Modus je gibt, entscheidet der Betreiber nach den Bedingungen in [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+Der Live-Modus darf keinen dieser Sätze für das Grundgerät brechen. Das Grundgerät bleibt ohne Mikrofon und ohne Netz ein vollständiges Produkt. Im Live-Modus gelten die Sätze 3 bis 6 und 8 unverändert; Satz 1 und 7 können dort nicht gelten und werden durch die festen Regeln ersetzt (Einwilligung eines Erwachsenen, Kinderstimmen nur an den eigenen Sprachserver, Sicherheitsweiche und Ausgabe-Check, nichts davon in Protokollen). Ob es den Live-Modus je gibt, entscheidet der Betreiber nach den Bedingungen in [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
 
 ## Woran wir Erfolg messen
 
