@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { abschnitte, alsWav, amRand, dialog, DienstFehler, kiKennung, ladeKiStimmen, mitSpeicher, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
+import { abschnitte, alsWav, amRand, unsauber, dialog, DienstFehler, kiKennung, ladeKiStimmen, mitSpeicher, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
 import { alleFolgen, ERZAEHLER, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, tonName, ZIEL_RATE } from "./ton.mjs";
 import { aufnahmeListe } from "./aufnehmen.mjs";
@@ -284,4 +284,21 @@ test("vertoneKi spricht einen am Rand abgeschnittenen Abschnitt einmal neu, auch
   // Die saubere Antwort liegt jetzt im Speicher: Noch einmal --neu kostet nichts.
   const wieder = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
   assert.deepEqual([wieder.nochmal, wieder.zeichen, aufrufe], [0, 0, 2]);
+});
+
+test("unsauber erkennt abgeschnittene Satzenden und einen fremden Satzanfang am Ende, nicht aber eine gewollte Pause", () => {
+  // Bausteine in Sekunden: Sprache (Sinus 220 Hz, laut) und Stille.
+  const ton = (teile) => {
+    const werte = [];
+    for (const [art, sek] of teile) for (let i = 0; i < Math.round(sek * ZIEL_RATE); i++) werte.push(art === "s" ? Math.round(8000 * Math.sin((2 * Math.PI * 220 * i) / ZIEL_RATE)) : 0);
+    const pcm = Buffer.alloc(2 * werte.length);
+    werte.forEach((v, i) => pcm.writeInt16LE(v, 2 * i));
+    return alsWav(pcm);
+  };
+  assert.deepEqual(unsauber(ton([["-", 0.12], ["s", 2], ["-", 0.3]])), []);
+  assert.deepEqual(unsauber(ton([["-", 0.12], ["s", 2]])), ["ende"]);
+  assert.deepEqual(unsauber(ton([["s", 2], ["-", 0.3]])), ["anfang"]);
+  assert.deepEqual(unsauber(ton([["-", 0.12], ["s", 2], ["-", 0.3], ["s", 0.3], ["-", 0.1]])), ["fremd"]);
+  // „Na? Was soll Kunibert tun?“: kurze Pause am Anfang ist gewollt.
+  assert.deepEqual(unsauber(ton([["-", 0.12], ["s", 0.3], ["-", 0.4], ["s", 2], ["-", 0.3]])), []);
 });
