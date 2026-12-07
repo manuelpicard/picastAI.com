@@ -86,6 +86,17 @@ Mit PR #226 ist der Text von Tag 2 neu. Die Knoten heißen wie vorher, und jeder
 
 Neu sind Stellen, an denen ein Klang passen könnte und keiner steht: der Bach unter der Brücke auf dem Weg zum Spalt (`spalt`), das Zischen im Löschtrog beim Schmied (`schmiede`, dritter Absatz). Wer die Stellen einträgt, zählt je Weg neu (höchstens sieben).
 
+## Nachtrag 07.12.2026, 20:00: eingetragen (Teil 3)
+
+Auf das Wort des Betreibers („teil 3 los“, 07.12.2026, 19:43). Gemacht hat es Claude Opus 5.5 (Fable ist bis 11.12.2026 gesperrt); die Stellen hatte Claude Fable am 01.12.2026 festgelegt.
+
+- **Eingetragen:** `morgenlied` am ersten Absatz von Tag 1 bis 4 (alle beginnen mit „Ritter Kunibert wachte auf“). `pferd` an Tag 2 beim Köhler („Das erste Stück fuhr ihn der Kutscher“, nur mit `pferd`). `wind` an Tag 1 im Knoten `berg_schwert` gestrichen. Am Text ist nichts geändert.
+- **Klänge je Weg** (gerechnet von der Prüfung): Tag 1 6 bis 7, Tag 2 3 bis 5, Tag 3 3 bis 6, Tag 4 2 bis 6.
+- **Neu in `staffel-1.json`:** `morgenlied`, `aufbruch`, `berg_kalt`, `hahn` (am Ende von `klaenge`, die Nummern auf der Karte bleiben). Wo `aufbruch`, `berg_kalt`, `hahn` und `wind` an Tag 6 und 7 hinkommen: `Abenteuer-Staffel-1-Geruest.md`, unter der Liste der Wörter.
+- **Wie es klingt:** Morgenlied, Aufbruch und Berg kalt kommen allein, erst die Musik, dann die Stimme (`abenteuer/mischen.mjs`). Musik spielt immer Variante 1 (`klang/<name>.wav`), damit jeder Tag gleich anfängt und gleich aufhört; Geräusche wechseln weiter (`gespielteVarianten` in `abenteuer/ton.mjs`).
+- **Prüfung:** `pruefeStaffel` meldet mehr als sieben Klänge auf einem Weg (ohne Vorwissen und mit allem Wissen der Tage davor), `pruefeFolge` Musik im Absatz direkt vor einer Wahl und im Takt.
+- **Freigegebene Tage:** Vorher liegt eine Kopie von Tag 1 in `abenteuer/freigaben/` (Tag 2 und 3 waren gleich ihrer Kopie).
+
 ## Nicht geprüft
 
 - Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.
@@ -93,7 +104,7 @@ Neu sind Stellen, an denen ein Klang passen könnte und keiner steht: der Bach u
 - Das Abendlied kommt vor dem Schlusssatz, nicht danach: Das Format kennt nur Klänge vor einem Absatz. Ob das gut klingt, entscheidet das erste Hören.
 - Nachtrag 07.12.2026: Seit `abenteuer/mischen.mjs` liegt das Abendlied leise unter dem Schlusssatz und spielt danach zu Ende; Geräusche (außer Brüllen und Wind) laufen leiser unter dem ersten Satz ihres Absatzes weiter. Der Einwand bei `berg_schwert` (Wind vor dem Satz verrät die Überraschung) bleibt: `wind` kommt weiter allein vor dem Absatz.
 - Ob „Noch einmal“ an einer Wahl den Klang des letzten Absatzes wiederholt (`berg`, `koehler`), habe ich nicht nachgesehen.
-- `pruefen.mjs` zählt die Klänge je Weg nicht. Die Zahlen oben stammen aus einer eigenen Rechnung dieser Sitzung.
+- ~~`pruefen.mjs` zählt die Klänge je Weg nicht.~~ Seit 07.12.2026 zählt die Prüfung der Staffel sie.
 
 ## Nächste Schritte
 

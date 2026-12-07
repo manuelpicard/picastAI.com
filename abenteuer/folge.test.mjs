@@ -4,6 +4,7 @@ import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
   merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
+  MUSIK, istMusik, MAX_KLAENGE_JE_WEG,
 } from "./folge.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
 import { STAFFEL_DATEI as STAFFEL_DATEI_ECHT, FOLGEN_ORDNER as FOLGEN_ORDNER_ECHT } from "./folge.mjs";
@@ -752,4 +753,55 @@ test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zus
   const plaene = liste(new URL("../docs/", import.meta.url))
     .map((d) => /^Abenteuer-Staffel-([1-9]\d*)\.md$/.exec(d)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
   assert.deepEqual(plaene, nummern, "docs/Abenteuer-Staffel-<n>.md und abenteuer/staffel-<n>.json");
+});
+
+// --- Musik und Klänge je Weg (Teil 3, 07.12.2026) ---
+
+test("Musik: jeder Tag fängt mit dem Morgenlied an und hört mit dem Abendlied auf", () => {
+  assert.deepEqual([...MUSIK], ["morgenlied", "abendlied", "aufbruch", "berg_kalt"]);
+  assert.ok(istMusik("morgenlied.2") && !istMusik("hahn") && !istMusik(undefined));
+  const klaenge = Object.keys(ladeStaffel().klaenge);
+  for (const m of MUSIK) assert.ok(klaenge.includes(m), m);
+  for (const f of folgen()) {
+    const erster = f.knoten[f.start].text[0];
+    assert.equal(erster.klang, "morgenlied", `${f.id}: erster Absatz`);
+    for (const w of wege(f, [])) {
+      assert.equal(w.klaenge[0], "morgenlied", `${f.id} ${w.tasten}`);
+      assert.equal(w.klaenge.at(-1), "abendlied", `${f.id} ${w.tasten}`);
+      assert.equal(w.klaenge.filter((k) => k === "morgenlied").length, 1);
+    }
+  }
+});
+
+test("Klänge je Weg: höchstens sieben; Tag 1 ohne Wind am Spalt, Tag 2 mit dem Pferd beim Köhler", () => {
+  assert.equal(MAX_KLAENGE_JE_WEG, 7);
+  for (const f of folgen()) for (const w of [...wege(f, []), ...wege(f, TAG1_ALLES)]) assert.ok(w.klaenge.length <= 7, `${f.id} ${w.tasten}: ${w.klaenge}`);
+  assert.ok(!tag1().knoten.berg_schwert.text.some((a) => a.klang === "wind"));
+  assert.ok(tag2().knoten.koehler.text.some((a) => a.wenn === "pferd" && a.klang === "pferd"));
+  // Zu viele Klänge auf einem Weg meldet die Prüfung der Staffel.
+  const staffel = ladeStaffel();
+  const alle = folgen();
+  const zuViel = kopie(alle[0]);
+  for (let i = 0; i < 4; i++) zuViel.knoten.morgen.text.push({ text: "Etwas blubberte.", klang: "topf" });
+  const fehler = pruefeStaffel(staffel, [zuViel, ...alle.slice(1)]);
+  assert.ok(fehler.some((f) => /Klänge auf dem Weg .*höchstens 7/.test(f)), fehler.join("\n"));
+});
+
+test("Musik nie im Absatz direkt vor einer Wahl und nie im Takt", () => {
+  const namen = { klaenge: Object.keys(ladeStaffel().klaenge) };
+  const f = kopie(tag2());
+  const k = f.knoten[f.start];
+  assert.ok(k.wahl);
+  const mitKlang = (a, klang) => (typeof a === "string" ? { text: a, klang } : { ...a, klang });
+  const letzter = k.text.at(-1);
+  k.text[k.text.length - 1] = mitKlang(letzter, "aufbruch");
+  assert.ok(pruefeFolge(f, new Set(TAG1_ALLES), namen).some((e) => /Musik "aufbruch" im Absatz direkt vor einer Wahl/.test(e)));
+  // Ein Geräusch an derselben Stelle ist erlaubt.
+  k.text[k.text.length - 1] = mitKlang(letzter, "topf");
+  assert.deepEqual(pruefeFolge(f, new Set(TAG1_ALLES), namen), []);
+  // Ein Absatz mit Bedingung am Ende: Auch der Absatz davor kann der letzte sein.
+  const g = kopie(tag2());
+  const kg = g.knoten[g.start];
+  kg.text.splice(kg.text.length - 1, 1, mitKlang(kg.text.at(-1), "morgenlied"), { wenn: "pferd", text: "Der Braune schnaubte." });
+  assert.ok(pruefeFolge(g, new Set(TAG1_ALLES), namen).some((e) => /Musik "morgenlied" im Absatz direkt vor einer Wahl/.test(e)));
 });

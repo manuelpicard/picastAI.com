@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, ERZAEHLER, teile, titelSatz, rueckblick } from "./folge.mjs";
+import { TASTEN, ERZAEHLER, teile, titelSatz, rueckblick, istMusik } from "./folge.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -130,11 +130,22 @@ export function klangVarianten(name, { ordner = KLANG_ORDNER, gibt = existsSync 
   return n;
 }
 
-/** Gibt zu einem Klang die Datei der nächsten Variante (1, 2, …, 1, …), oder null, wenn es keine gibt. */
+/**
+ * Wie viele Varianten beim Abspielen und auf der Karte wechseln. Musik nie (Entscheidung von Claude, 07.12.2026,
+ * vorläufig): Morgen- und Abendlied sind ein Ritual, jeder Tag fängt mit denselben Tönen an und hört mit denselben auf.
+ * Darum spielt Musik immer Variante 1 (klang/<name>.wav); die anderen Varianten bleiben liegen. Geräusche wechseln
+ * weiter (Wort des Betreibers, 07.12.2026, 11:22).
+ */
+export function gespielteVarianten(name, opts = {}) {
+  const n = klangVarianten(name, opts);
+  return istMusik(name) ? Math.min(n, 1) : n;
+}
+
+/** Gibt zu einem Klang die Datei der nächsten Variante (1, 2, …, 1, …), oder null, wenn es keine gibt. Musik: immer Variante 1. */
 export function klangWahl({ ordner = KLANG_ORDNER, gibt = existsSync } = {}) {
   const schon = new Map();
   return (klang) => {
-    const anzahl = klangVarianten(klang, { ordner, gibt });
+    const anzahl = gespielteVarianten(klang, { ordner, gibt });
     if (anzahl === 0) return null;
     const i = schon.get(klang) ?? 0;
     schon.set(klang, i + 1);

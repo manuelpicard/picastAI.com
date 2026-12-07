@@ -6,7 +6,7 @@
   "knoten": {
     "morgen": {
       "text": [
-        "Ritter Kunibert wachte auf, weil jemand an sein Fenster klopfte. Tock. Tock, tock.",
+        { "text": "Ritter Kunibert wachte auf, weil jemand an sein Fenster klopfte. Tock. Tock, tock.", "klang": "morgenlied" },
         "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert.",
         "Draußen vor der Scheibe saß ein schwarzer Vogel mit grauem Nacken. Eine Dohle. Dohlen tragen fort, was blank ist. Diese hier legte den Kopf schief und klopfte noch einmal mit dem Schnabel an das Glas.",
         { "wenn": {"nicht": {"eins": ["schuppenschild", "kasten"]}}, "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett die Schuppe lag. Dabei glänzte die seit gestern nicht mehr. Sie war grau und kalt wie ein Kieselstein." },

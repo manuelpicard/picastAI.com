@@ -88,6 +88,15 @@ export function staffelAus(argv, wurzel = HIER) {
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
 const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
 const MAX_ABSATZ = 600;
+/**
+ * Musik (Plan vom 30.11.2026, Teil 3 seit 07.12.2026): Sie ist der Rahmen eines Tages und erzählt nicht mit.
+ * Sie steht nie im Absatz direkt vor einer Wahl (sonst verrät sie Stimmung oder Gefahr, und „Noch einmal“ spielte sie
+ * mitten in der Wahl noch einmal) und nie im Takt. Musik zählt als Klang.
+ */
+export const MUSIK = Object.freeze(["morgenlied", "abendlied", "aufbruch", "berg_kalt"]);
+export const istMusik = (klang) => MUSIK.includes(String(klang ?? "").split(".")[0]);
+/** Höchstens so viele Klänge (Geräusche und Musik) auf einem Weg durch einen Tag (docs/Abenteuer-Messlatte.md). */
+export const MAX_KLAENGE_JE_WEG = 7;
 // Eine Ansage (was eine Taste hier bedeutet) ist ein kurzer Satz: Ein Kind hört bis zu drei davon, bevor es wählt.
 const MAX_ANSAGE = 110;
 /** Eine Nachfrage ist kurz: Sie soll nur wecken, nicht noch einmal erzählen. */
@@ -297,6 +306,18 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
       const treffer = VERBOTEN.exec(t);
       if (treffer) fehler.push(`${wo}: Wort "${treffer[0]}" passt nicht zum Kanon`);
     }
+    if (k.wahl !== undefined) {
+      // Der Absatz direkt vor einer Wahl: der letzte, und davor jeder, der wegen seiner Bedingung der letzte sein kann.
+      for (let i = k.text.length - 1; i >= 0; i--) {
+        const a = k.text[i];
+        if (typeof a !== "string" && istMusik(a.klang)) fehler.push(`${wo}: Musik "${a.klang}" im Absatz direkt vor einer Wahl`);
+        if (typeof a === "string" || a.wenn === undefined) break;
+      }
+    }
+    if (k.takt !== undefined) for (const teil of ["vorher", "fenster"]) {
+      const a = k.takt[teil];
+      if (a && typeof a !== "string" && istMusik(a.klang)) fehler.push(`${wo}, takt.${teil}: Musik "${a.klang}" im Takt`);
+    }
     if (k.takt !== undefined) pruefeTakt(k, wo, { knoten, figuren, klaenge }, fehler);
     const arten = [k.weiter !== undefined, k.wahl !== undefined, k.weiche !== undefined, k.ende === true].filter(Boolean).length;
     if (arten !== 1) fehler.push(`${wo}: braucht genau eins von weiter, wahl, weiche, ende`);
@@ -403,7 +424,13 @@ export function pruefeStaffel(staffel, folgen) {
     const f = nachId.get(id);
     if (!f) { fehler.push(`Staffel nennt ${id}, die Datei fehlt`); continue; }
     const namen = { figuren: Object.keys(staffel.figuren ?? {}), klaenge: Object.keys(staffel.klaenge ?? {}) };
-    for (const e of pruefeFolge(f, bekannt, namen)) fehler.push(`${id}: ${e}`);
+    const eigene = pruefeFolge(f, bekannt, namen);
+    for (const e of eigene) fehler.push(`${id}: ${e}`);
+    // Höchstens sieben Klänge je Weg, ohne Vorwissen und mit allem Wissen der Tage davor.
+    if (!eigene.length) {
+      const zuViel = [...wege(f, []), ...wege(f, [...bekannt])].find((w) => w.klaenge.length > MAX_KLAENGE_JE_WEG);
+      if (zuViel) fehler.push(`${id}: ${zuViel.klaenge.length} Klänge auf dem Weg ${zuViel.tasten.join(",") || "(ohne Wahl)"}, höchstens ${MAX_KLAENGE_JE_WEG}`);
+    }
     for (const w of merkbar(f)) {
       bekannt.add(w);
       if (typeof staffel.wissen?.[w] !== "string" || !staffel.wissen[w].trim()) fehler.push(`${id}: für "${w}" fehlt der Satz in staffel.wissen`);
@@ -550,22 +577,26 @@ export function dabeiAufKarte(staffel) {
 }
 
 /**
- * Alle Wege durch eine geprüfte Folge: je Weg die Tasten, die Wörter und was Kunibert am Abend neu weiß.
+ * Alle Wege durch eine geprüfte Folge: je Weg die Tasten, die Wörter, was Kunibert am Abend neu weiß, und die
+ * Klänge in der Reihenfolge des Weges (klaenge).
  * Gerechnet ohne Gute Nacht: Absätze, die nur bei Gute Nacht kommen, zählen hier nicht mit.
  */
 export function wege(folge, vorher = []) {
   const ergebnis = [];
-  const lauf = (alt, woerter) => {
+  const lauf = (alt, woerter, klaenge) => {
     const k = folge.knoten[alt.name];
     const hier = woerter + absaetze(k, wissen(alt)).join(" ").split(/\s+/).length;
-    if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort() }); return; }
+    const klaengeHier = [...klaenge, ...absaetzeMitTon(k, wissen(alt)).map((a) => a.klang).filter(Boolean)];
+    if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort(), klaenge: klaengeHier }); return; }
     for (const t of k.wahl ? [...Object.keys(k.wahl), ...(k.warten ? [WARTEN] : [])] : k.takt ? Object.values(TAKT) : [undefined]) {
       const neu = { ...alt, heute: new Set(alt.heute), tasten: [...alt.tasten] };
+      // Im Takt kommt "vorher" immer, "fenster" nur, wenn niemand zu früh gedrückt hat.
+      const taktKlaenge = k.takt ? [k.takt.vorher, ...(t === TAKT.frueh ? [] : [k.takt.fenster])].map((a) => (a && typeof a !== "string" ? a.klang : undefined)).filter(Boolean) : [];
       schritt(neu, t);
-      lauf(neu, hier);
+      lauf(neu, hier, [...klaengeHier, ...taktKlaenge]);
     }
   };
-  lauf(beginne(folge, vorher), 0);
+  lauf(beginne(folge, vorher), 0, []);
   return ergebnis;
 }
 

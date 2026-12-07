@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, absaetze, absaetzeMitTon, teile, reden, beginne, schritt, wissen, wege, ERZAEHLER } from "./folge.mjs";
-import { alleTeile, tonName, abspieler, sprecher, geraeusch, klangVarianten, varianteDatei, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
+import { alleTeile, tonName, abspieler, sprecher, geraeusch, klangVarianten, gespielteVarianten, varianteDatei, spielBefehl, stimmeKennung, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, ZIEL_RATE, werEntscheidet, FESTE_SAETZE, KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { vertone } from "./vertonen.mjs";
 
@@ -73,7 +73,10 @@ test("die Prüfung verlangt je Rede eine Figur und kennt nur Figuren und Klänge
 test("Klänge: jeder Klang der Staffel kommt vor, sparsam, und ein Absatz ohne Bedingung wird immer erzählt", () => {
   const benutzt = new Set();
   for (const folge of folgen) for (const k of Object.values(folge.knoten)) for (const a of k.text) if (typeof a !== "string" && a.klang) benutzt.add(a.klang);
-  assert.deepEqual([...benutzt].sort(), Object.keys(staffel.klaenge).sort());
+  // Aufbruch, Berg kalt und Hahn gehören zu Tag 6 und 7 (Musik-Plan vom 30.11.2026), der Wind zum Takt an Tag 6 und 7
+  // (an Tag 1 gestrichen, docs/Musik-Geraeusche-Stellen.md). Bis es die Tage gibt, fehlen sie.
+  const spaeter = folgen.length >= 7 ? [] : ["aufbruch", "berg_kalt", "hahn", "wind"];
+  assert.deepEqual([...benutzt, ...spaeter.filter((k) => !benutzt.has(k))].sort(), Object.keys(staffel.klaenge).sort());
   for (const folge of folgen) for (const w of wege(folge, [])) {
     const lauf = beginne(folge);
     const rest = [...w.tasten];
@@ -248,4 +251,15 @@ test("geraeusch: bei jedem Vorkommen die nächste Variante (klang/<name>.wav, .2
   const kling = geraeusch({ ordner, spiele: (datei) => { gespielt.push(datei.slice(ordner.length + 1)); return true; } });
   for (const k of ["topf", "pferd", "topf", "topf", "topf", "pferd", "hahn"]) kling(k);
   assert.deepEqual(gespielt, ["topf.wav", "pferd.wav", "topf.2.wav", "topf.3.wav", "topf.wav", "pferd.wav"]);
+});
+
+test("Musik wechselt nie die Variante: jeder Tag fängt mit denselben Tönen an und hört mit denselben auf", () => {
+  const ordner = neuerOrdner();
+  for (const n of ["morgenlied.wav", "morgenlied.2.wav", "abendlied.wav", "abendlied.3.wav", "abendlied.2.wav", "topf.wav", "topf.2.wav"]) writeFileSync(join(ordner, n), "RIFF");
+  assert.deepEqual(["morgenlied", "abendlied", "topf", "aufbruch"].map((n) => klangVarianten(n, { ordner })), [2, 3, 2, 0]);
+  assert.deepEqual(["morgenlied", "abendlied", "topf", "aufbruch"].map((n) => gespielteVarianten(n, { ordner })), [1, 1, 2, 0]);
+  const gespielt = [];
+  const kling = geraeusch({ ordner, spiele: (datei) => { gespielt.push(datei.slice(ordner.length + 1)); return true; } });
+  for (const k of ["morgenlied", "topf", "abendlied", "morgenlied", "topf", "abendlied"]) kling(k);
+  assert.deepEqual(gespielt, ["morgenlied.wav", "topf.wav", "abendlied.wav", "morgenlied.wav", "topf.2.wav", "abendlied.wav"]);
 });
