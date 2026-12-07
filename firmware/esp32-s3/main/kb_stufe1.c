@@ -10,6 +10,7 @@
 // Die Logik steckt in kb_abenteuer.c (Ablauf einer Folge), kb_karte.c (Dateien, Ton, Stand), kb_bedienung.c (Tasten,
 // Licht, Lautstärke, ein Tag mit Tasten) und kb_seesaw.c (Bytes für die Tasten-Platine); alle vier sind auf dem
 // Rechner getestet. Hier steht nur, was das Gerät selbst braucht.
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "driver/gpio.h"
@@ -38,6 +39,12 @@
 #define KB_TON_VORRAT    8 /**< so viele Blöcke von je 480 Abtastwerten hält der Treiber vor */
 #define KB_I2C_HZ        100000 /**< gemächlich: Das Kabel zur Tasten-Platine ist lang, und seesaw verträgt das gut */
 #define KB_I2C_MS        20 /**< so lange wartet ein Zugriff auf die Tasten-Platine höchstens */
+#define KB_PLATINE_VERSUCHE 3   /**< so oft sucht das Gerät beim Start die Tasten-Platine */
+#define KB_PLATINE_PAUSE_MS 300 /**< Pause zwischen zwei Versuchen */
+/** Pause gleich nach dem Start, bevor etwas ins Log geht. Nach einem Neustart meldet sich der AtomS3 am PC neu an;
+ *  so bleibt einem Protokoll-Fenster am PC Zeit, sich wieder zu verbinden (seit 07.12.2026: sonst fehlten die ersten
+ *  Zeilen, und mit ihnen die Meldung zur Tasten-Platine). */
+#define KB_START_PAUSE_MS   2500
 #define KB_SEESAW_PAUSE_US 1000 /**< Pause zwischen Frage und Antwort (Adafruit nimmt 250 µs; am Gerät prüfen) */
 
 _Static_assert(CONFIG_KB_S1_LAUT_START <= CONFIG_KB_S1_LAUT_MAX, "KB_S1_LAUT_START darf nicht über KB_S1_LAUT_MAX liegen");
@@ -218,19 +225,58 @@ static bool platine_an(int sda, int scl)
  * Sucht die Tasten-Platine am seitlichen Anschluss. Welche der beiden Leitungen beim Kabel Grove auf STEMMA QT
  * die Daten trägt, ist am Gerät nicht geprüft; darum wird auch die vertauschte Belegung versucht.
  */
+/** Schreibt ins Log, welche Adressen an diesen beiden Leitungen antworten (nur zur Fehlersuche, einmal beim Start). */
+static void platine_umschauen(int sda, int scl)
+{
+    i2c_master_bus_config_t bus = {
+        .i2c_port = -1,
+        .sda_io_num = sda,
+        .scl_io_num = scl,
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true,
+    };
+    i2c_master_bus_handle_t b = NULL;
+    if (i2c_new_master_bus(&bus, &b) != ESP_OK) {
+        ESP_LOGW(TAG, "I2C an SDA G%d, SCL G%d lässt sich nicht einrichten.", sda, scl);
+        return;
+    }
+    char liste[96] = "";
+    size_t laenge = 0;
+    unsigned treffer = 0;
+    for (uint16_t a = 0x08; a <= 0x77; a++) {
+        if (i2c_master_probe(b, a, KB_I2C_MS) == ESP_OK) {
+            treffer++;
+            if (laenge + 6 < sizeof(liste)) {
+                laenge += (size_t)snprintf(liste + laenge, sizeof(liste) - laenge, " 0x%02X", (unsigned)a);
+            }
+        }
+    }
+    i2c_del_master_bus(b);
+    ESP_LOGW(TAG, "I2C an SDA G%d, SCL G%d: %u Adresse(n) antworten:%s", sda, scl, treffer, treffer ? liste : " keine");
+}
+
 static bool platine_suchen(void)
 {
-    if (platine_an(CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL)) {
-        ESP_LOGI(TAG, "Tasten-Platine gefunden (SDA G%d, SCL G%d).", CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL);
-        return true;
-    }
-    if (platine_an(CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA)) {
-        ESP_LOGW(TAG, "Tasten-Platine gefunden, aber mit vertauschten Leitungen (SDA G%d, SCL G%d). Das geht; in den "
-                      "Einstellungen (KB_S1_PIN_I2C_SDA, KB_S1_PIN_I2C_SCL) tauschen, dann startet das Gerät schneller.",
-                 CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA);
-        return true;
+    // Mehrere Versuche: Die Platine bekommt ihren Strom über dasselbe Kabel und startet vielleicht später.
+    for (unsigned versuch = 0; versuch < KB_PLATINE_VERSUCHE; versuch++) {
+        if (versuch > 0) {
+            vTaskDelay(pdMS_TO_TICKS(KB_PLATINE_PAUSE_MS));
+        }
+        if (platine_an(CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL)) {
+            ESP_LOGI(TAG, "Tasten-Platine gefunden (SDA G%d, SCL G%d).", CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL);
+            return true;
+        }
+        if (platine_an(CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA)) {
+            ESP_LOGW(TAG, "Tasten-Platine gefunden, aber mit vertauschten Leitungen (SDA G%d, SCL G%d). Das geht; in den "
+                          "Einstellungen (KB_S1_PIN_I2C_SDA, KB_S1_PIN_I2C_SCL) tauschen, dann startet das Gerät schneller.",
+                     CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA);
+            return true;
+        }
     }
     ESP_LOGW(TAG, "Keine Tasten-Platine gefunden. Ohne sie startet die eingebaute Taste den Tag, und Kunibert entscheidet selbst.");
+    platine_umschauen(CONFIG_KB_S1_PIN_I2C_SDA, CONFIG_KB_S1_PIN_I2C_SCL);
+    platine_umschauen(CONFIG_KB_S1_PIN_I2C_SCL, CONFIG_KB_S1_PIN_I2C_SDA);
     return false;
 }
 
@@ -397,6 +443,7 @@ static bool spiele_tag(uint16_t folge)
 
 void app_main(void)
 {
+    vTaskDelay(pdMS_TO_TICKS(KB_START_PAUSE_MS));
     ESP_LOGI(TAG, "Ritter Kunibert, Grundgerät (Stufe 1, Teil 4 von 4): ohne WLAN, ohne Mikrofon");
     if (KB_ENTWUERFE) {
         ESP_LOGW(TAG, "Diese Firmware spielt auch Entwürfe. Sie ist nur für Tests durch Erwachsene, nie für Kinder. "
@@ -435,7 +482,8 @@ void app_main(void)
             continue;
         }
         // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck auf die Erzähltaste.
-        ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d.", folge + 1);
+        ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d. Tasten-Platine: %s.", folge + 1,
+                 s_tasten_da ? "da" : "nicht gefunden");
         kb_bed_warte_auf_start(&s_bed, KB_ENTWUERFE ? KB_LICHT_PROBE : KB_LICHT_BEREIT, 0);
         if (!spiele_tag((uint16_t)folge)) {
             karte_auswerfen();
