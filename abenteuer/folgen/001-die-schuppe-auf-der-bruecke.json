@@ -6,7 +6,7 @@
   "knoten": {
     "morgen": {
       "text": [
-        "Ritter Kunibert wachte auf, weil es still war. Viel zu still. Kein Hahn krähte. Kein Eimer klapperte am Brunnen.",
+        { "text": "Ritter Kunibert wachte auf, weil es still war. Viel zu still. Kein Hahn krähte. Kein Eimer klapperte am Brunnen.", "klang": "morgenlied" },
         "Er lag im Dachzimmer des Gasthauses, unter dem schiefen Balken, an dem er sich fast jeden Morgen den Kopf stieß. Heute dachte er daran und duckte sich. Durch das kleine Fenster sah er die Dächer des Dorfes. Und weit dahinter den Berg.",
         "Oben am Berg war ein dunkler Fleck. Das war die Höhle. Und in der Höhle wohnte der Drache.",
         "Dreimal war Kunibert schon hinaufgestiegen, mit dem Schwert voran. Dreimal war er wieder heruntergekommen, die Rüstung schwarz und angesengt vom Feuer. Mit dem Schwert kam man gegen diesen Drachen nicht an, so viel wusste er jetzt. Aber wie dann? Das wusste er noch nicht.",
@@ -217,7 +217,7 @@
       "text": [
         "Kunibert duckte sich und schlich los. Drei Schritte. Fünf. Mit jedem wurde die Luft wärmer. Am Spalt zog er ein Stück Kreide aus der Tasche. Das hatte er immer dabei, für Wegzeichen. Er malte ein Kreuz an den Fels, so groß wie seine Hand. Morgen waren die Schuppen vielleicht fort. Aber das Kreuz, das blieb.",
         "Dann schaute er vorsichtig hinein. Ein Gang, schwarz wie ein Schornstein von innen, und er führte geradewegs in den Berg.",
-        { "text": "Da fuhr ein heißer Windstoß heraus und riss ihm fast den Helm vom Kopf. Kunibert machte kehrt und lief, so schnell es mit einer Rüstung eben geht.", "klang": "wind" },
+        "Da fuhr ein heißer Windstoß heraus und riss ihm fast den Helm vom Kopf. Kunibert machte kehrt und lief, so schnell es mit einer Rüstung eben geht.",
         "Hinter dem großen Felsen blieb er stehen und schnaufte. Die Kreide hielt er immer noch in der Faust.",
         "Einfach hineinspazieren, das ging also nicht. Nicht, solange der Berg so heiß atmete."
       ],

@@ -21,6 +21,9 @@ test("mischungVon: Brüllen und Wind allein, Abendlied als Ausklang, sonst unter
   assert.equal(mischungVon("abendlied.2"), "ausklang");
   assert.equal(mischungVon("topf"), "unter");
   assert.equal(mischungVon("bach.2"), "unter");
+  // Musik am Anfang und zwischendurch kommt allein, vor der Stimme (Teil 3, 07.12.2026); der Hahn ist ein Geräusch.
+  for (const m of ["morgenlied", "aufbruch", "berg_kalt", "morgenlied.2"]) assert.equal(mischungVon(m), "allein");
+  assert.equal(mischungVon("hahn"), "unter");
 });
 
 test("unter: kurzer Klang endet unter der Stimme, die Stimme setzt nach 70 % des Klangs ein", () => {
