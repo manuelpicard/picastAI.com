@@ -235,6 +235,8 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 
 Neue Klänge, wenn nötig: `bach` (Wasser rauscht über Steine), `hahn` (für den Morgen danach).
 
+Klänge für Tag 6 und 7 (stehen seit 07.12.2026 in `staffel-1.json`; Regeln in `Abenteuer-Messlatte.md`): `morgenlied` am ersten Absatz wie an jedem Tag. `aufbruch` am Absatz, in dem Kunibert das Dorf zum Berg verlässt. `wind` und `bruellen` im Takt (Frage 4). `berg_kalt` am Absatz nach dem, in dem der Drache davonfliegt; nicht direkt vor einer Wahl. `hahn` am Morgen nach dem Sieg (Tag 7): der Hahn kräht zum ersten Mal seit Langem. Je Absatz geht nur ein Klang: Steht dort das Morgenlied, kommt der Hahn im zweiten Absatz. Höchstens sieben Klänge je Weg; im Zweifel fällt ein Geräusch weg, nie das Morgen- oder Abendlied.
+
 ## Spuren für den großen Bogen
 
 Seit 30.11.2026 (Wort des Betreibers, 13:21) ist Staffel 1 die erste von vier Staffeln, die zusammen eine Geschichte erzählen: [`Kunibert-Bogen.md`](Kunibert-Bogen.md). Staffel 1 legt dafür einige Spuren, nur im Text, ohne neue Wahl und ohne neues Wort im Stand. Welche, steht dort im Abschnitt „Was Staffel 1 dafür säen muss“. Jede Spur steht einmal da, beiläufig, nie als Frage und nie als Andeutung auf mehr.

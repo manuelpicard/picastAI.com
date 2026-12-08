@@ -19,7 +19,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, klangVarianten } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
@@ -75,7 +75,7 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   if (woerter.length > MAX_WOERTER) throw new Error(`Mehr als ${MAX_WOERTER} Wörter in staffel.wissen`);
   const wortNr = (w) => { const i = woerter.indexOf(w); if (i < 0) throw new Error(`Wort „${w}“ fehlt in staffel.wissen`); return i; };
   const klaenge = Object.keys(staffel.klaenge ?? {});
-  // Varianten (seit 07.12.2026): Variante 1 behält die Nummer des Klangs, Variante 2 bis n kommen ans Ende der Liste
+  // Varianten (seit 07.12.2026; Musik hat nur Variante 1, gespielteVarianten in ton.mjs): Variante 1 behält die Nummer des Klangs, Variante 2 bis n kommen ans Ende der Liste
   // als "<name>.<v>". Jedes Vorkommen eines Klangs (in der Reihenfolge Folge, Knoten, Absatz) bekommt die nächste
   // Variante. Die Firmware merkt davon nichts: Sie spielt nur die Nummer, die im Absatz steht.
   const varianteNr = new Map();
@@ -234,7 +234,7 @@ export function passtZumGeraet(wav) {
  */
 export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null, lauter = false }) {
   // Varianten nur, wenn es die Dateien gibt (klang/<name>.2.wav …); ohne Ton (nurDaten) bleibt die Karte wie bisher.
-  const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, klangVarianten(n, { ordner: klangOrdner })]));
+  const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, gespielteVarianten(n, { ordner: klangOrdner })]));
   const karte = packe(staffel, folgen, { varianten });
   const wurzel = join(ziel, "KUNIBERT");
   // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (STAND.TXT, STAND.NEU) bleibt.

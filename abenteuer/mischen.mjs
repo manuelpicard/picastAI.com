@@ -11,7 +11,9 @@
 // Gelesen werden nur Dateien im Format des Geräts (WAV, mono, 16 Bit, 24 000 Hz, Kopf mit 44 Byte).
 import { ZIEL_RATE } from "./ton.mjs";
 
-export const MISCHUNG = { bruellen: "allein", wind: "allein", abendlied: "ausklang" };
+//   - Musik am Anfang und zwischendurch (morgenlied, aufbruch, berg_kalt; seit 07.12.2026, Teil 3): "allein", erst die
+//     Musik, dann die Stimme. Kein Bett unter der Stimme (Musik-Plan vom 30.11.2026).
+export const MISCHUNG = { bruellen: "allein", wind: "allein", abendlied: "ausklang", morgenlied: "allein", aufbruch: "allein", berg_kalt: "allein" };
 /** Wie ein Klang zum Absatz kommt: "allein", "unter" oder "ausklang". Variantennamen ("topf.2") zählen wie der Klang. */
 export const mischungVon = (klang) => MISCHUNG[String(klang ?? "").split(".")[0]] ?? "unter";
 

@@ -6,7 +6,7 @@
   "knoten": {
     "morgen": {
       "text": [
-        "Ritter Kunibert wachte auf, setzte sich hin und stieß sich den Kopf am schiefen Balken. Rums. Heute hatte er nicht daran gedacht.",
+        { "text": "Ritter Kunibert wachte auf, setzte sich hin und stieß sich den Kopf am schiefen Balken. Rums. Heute hatte er nicht daran gedacht.", "klang": "morgenlied" },
         "Er rieb sich die Stirn und griff zum Fensterbrett. Die Schuppe lag noch da. Aber sie schimmerte nicht mehr. Über Nacht war sie grau geworden und kalt wie ein Kieselstein.",
         { "text": "„Seltsam“, murmelte Kunibert und drehte sie im Morgenlicht hin und her. Gestern früh auf der Brücke hatte sie noch geglüht, rot wie Kupfer. Am Abend war sie warm wie eine Hand. Und jetzt? Er klopfte mit dem Fingerknöchel dagegen. Es klang wie ein alter Blumentopf.", "stimmen": ["kunibert"] },
         "Vor dem kleinen Fenster lagen die Dächer des Dorfes in der Morgensonne. Am Brunnen klapperte ein Eimer. Heute trauten sich die Leute wieder hinaus. Und weit hinter den Dächern stand der Berg, mit dem dunklen Fleck ganz oben.",
@@ -290,7 +290,7 @@
       "merkt": "feuer",
       "text": [
         "Der Weg zum Köhler führte aus dem Dorf hinaus und über die Wiesen am Hang.",
-        { "wenn": "pferd", "text": "Das erste Stück fuhr ihn der Kutscher. Der Braune begrüßte Kunibert schon vor dem Gasthaus mit einem Schnauben." },
+        { "wenn": "pferd", "text": "Das erste Stück fuhr ihn der Kutscher. Der Braune begrüßte Kunibert schon vor dem Gasthaus mit einem Schnauben.", "klang": "pferd" },
         "Je höher Kunibert kam, desto stiller wurde es. Nur die Grillen zirpten. Hoch über dem Hang kreisten ein paar schwarze Vögel um eine graue Felswand.",
         "Schon von Weitem roch es nach Rauch. Dann sah er den Meiler: einen runden Hügel aus Erde, höher als ein Mann. Oben stieg dünner, weißer Rauch heraus. Daneben stand eine Hütte aus Brettern, und davor lagen eine Schaufel, eine Harke und ein Eimer mit Wasser.",
         "Unter der Erde lag Holz, dicht an dicht, und schwelte. Brennen durfte es nicht, nur schwelen, zehn Tage lang. Dann war Kohle daraus geworden. So lange passte der Köhler auf, Tag und Nacht, und wenn er schlief, dann mit einem Auge offen.",

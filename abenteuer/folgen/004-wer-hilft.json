@@ -6,7 +6,7 @@
   "knoten": {
     "morgen": {
       "text": [
-        "Ritter Kunibert wachte auf, weil ihn etwas in der Nase kitzelte. Er schnupperte. Es roch verbrannt.",
+        { "text": "Ritter Kunibert wachte auf, weil ihn etwas in der Nase kitzelte. Er schnupperte. Es roch verbrannt.", "klang": "morgenlied" },
         "Aus der Küche kam das nicht. Der Wirtin brannte nie etwas an. Kunibert rollte sich seitwärts aus dem Bett, unter dem schiefen Balken hindurch, und stieß das kleine Fenster auf.",
         "Über den Dächern hing dünner, grauer Rauch. Er kam vom Waldrand. Gestern hatten die Bäume dort noch gelb und rot geleuchtet, wie es sich im Herbst gehört. Heute zog sich ein schwarzer Streifen am Wald entlang, so lang wie die ganze Dorfstraße. An einer Stelle qualmte es noch.",
         "Weit dahinter stand der Berg mit dem dunklen Fleck. Der sah aus wie immer.",

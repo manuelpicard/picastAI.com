@@ -22,7 +22,11 @@
     "zischen": "Wasser zischt auf etwas Heißem.",
     "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
     "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf.",
-    "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig."
+    "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig.",
+    "morgenlied": "Ein paar helle Töne am Morgen. Jeder Tag fängt mit denselben Tönen an.",
+    "aufbruch": "Ruhige, entschlossene Töne: Kunibert bricht zum Berg auf.",
+    "berg_kalt": "Weite, helle Töne, erleichtert und ohne Fanfare.",
+    "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg."
   },
   "mitnehmen": ["pferd", "wiedergut", "bezahlt"],
   "dabei": [
