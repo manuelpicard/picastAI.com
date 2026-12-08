@@ -306,11 +306,13 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
       const treffer = VERBOTEN.exec(t);
       if (treffer) fehler.push(`${wo}: Wort "${treffer[0]}" passt nicht zum Kanon`);
     }
-    if (k.wahl !== undefined) {
-      // Der Absatz direkt vor einer Wahl: der letzte, und davor jeder, der wegen seiner Bedingung der letzte sein kann.
+    if (k.wahl !== undefined || k.takt !== undefined) {
+      // Der Absatz direkt vor einer Wahl oder vor der Frage im Takt: der letzte, und davor jeder, der wegen seiner
+      // Bedingung der letzte sein kann.
+      const vor = k.takt !== undefined ? "dem Takt" : "einer Wahl";
       for (let i = k.text.length - 1; i >= 0; i--) {
         const a = k.text[i];
-        if (typeof a !== "string" && istMusik(a.klang)) fehler.push(`${wo}: Musik "${a.klang}" im Absatz direkt vor einer Wahl`);
+        if (typeof a !== "string" && istMusik(a.klang)) fehler.push(`${wo}: Musik "${a.klang}" im Absatz direkt vor ${vor}`);
         if (typeof a === "string" || a.wenn === undefined) break;
       }
     }

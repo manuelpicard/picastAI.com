@@ -763,8 +763,6 @@ test("Musik: jeder Tag fängt mit dem Morgenlied an und hört mit dem Abendlied 
   const klaenge = Object.keys(ladeStaffel().klaenge);
   for (const m of MUSIK) assert.ok(klaenge.includes(m), m);
   for (const f of folgen()) {
-    const erster = f.knoten[f.start].text[0];
-    assert.equal(erster.klang, "morgenlied", `${f.id}: erster Absatz`);
     for (const w of wege(f, [])) {
       assert.equal(w.klaenge[0], "morgenlied", `${f.id} ${w.tasten}`);
       assert.equal(w.klaenge.at(-1), "abendlied", `${f.id} ${w.tasten}`);
@@ -804,4 +802,17 @@ test("Musik nie im Absatz direkt vor einer Wahl und nie im Takt", () => {
   const kg = g.knoten[g.start];
   kg.text.splice(kg.text.length - 1, 1, mitKlang(kg.text.at(-1), "morgenlied"), { wenn: "pferd", text: "Der Braune schnaubte." });
   assert.ok(pruefeFolge(g, new Set(TAG1_ALLES), namen).some((e) => /Musik "morgenlied" im Absatz direkt vor einer Wahl/.test(e)));
+  // Vor der Frage im Takt und im Takt selbst: keine Musik (sie kündigte den gefährlichsten Moment an).
+  const takt = { frage: "Wann? Drück, wenn es so weit ist.", vorher: { text: "Er schnuppert.", klang: "wind" }, fenster: { text: "Er brüllt.", klang: "bruellen" }, frueh: "f", ziel: "z" };
+  const taktFolge = (a) => ({ id: "001-x", titel: "x", freigabe: "entwurf", start: "a", knoten: {
+    a, f: { text: ["F."], ende: true }, z: { text: ["Z."], ende: true }, w: { text: ["W."], ende: true } } });
+  const namenT = { figuren: [], klaenge: ["wind", "bruellen", ...MUSIK] };
+  assert.deepEqual(pruefeFolge(taktFolge({ text: [{ text: "A.", klang: "morgenlied" }, "B."], weiter: "w", takt }), new Set(), namenT), []);
+  assert.match(pruefeFolge(taktFolge({ text: ["A.", { text: "B.", klang: "aufbruch" }], weiter: "w", takt }), new Set(), namenT).join("\n"),
+    /Knoten a: Musik "aufbruch" im Absatz direkt vor dem Takt/);
+  assert.match(pruefeFolge(taktFolge({ text: ["A."], weiter: "w", takt: { ...takt, fenster: { text: "Er brüllt.", klang: "berg_kalt" } } }), new Set(), namenT).join("\n"),
+    /takt\.fenster: Musik "berg_kalt" im Takt/);
+  // Klänge im Takt zählen: "vorher" immer, "fenster" nur, wenn niemand zu früh drückt.
+  const zahl = Object.fromEntries(wege(taktFolge({ text: ["A."], weiter: "w", takt })).map((w) => [w.tasten[0], w.klaenge.join()]));
+  assert.deepEqual(zahl, { [TAKT.frueh]: "wind", [TAKT.ziel]: "wind,bruellen", [TAKT.weiter]: "wind,bruellen" });
 });

@@ -91,10 +91,11 @@ Neu sind Stellen, an denen ein Klang passen könnte und keiner steht: der Bach u
 Auf das Wort des Betreibers („teil 3 los“, 07.12.2026, 19:43). Gemacht hat es Claude Opus 5.5 (Fable ist bis 11.12.2026 gesperrt); die Stellen hatte Claude Fable am 01.12.2026 festgelegt.
 
 - **Eingetragen:** `morgenlied` am ersten Absatz von Tag 1 bis 4 (alle beginnen mit „Ritter Kunibert wachte auf“). `pferd` an Tag 2 beim Köhler („Das erste Stück fuhr ihn der Kutscher“, nur mit `pferd`). `wind` an Tag 1 im Knoten `berg_schwert` gestrichen. Am Text ist nichts geändert.
-- **Klänge je Weg** (gerechnet von der Prüfung): Tag 1 6 bis 7, Tag 2 3 bis 5, Tag 3 3 bis 6, Tag 4 2 bis 6.
+- **Klänge je Weg** (gerechnet von der Prüfung, Tag 4 in der Fassung von PR #278): Tag 1 6 bis 7, Tag 2 3 bis 5, Tag 3 3 bis 6, Tag 4 2 bis 6.
 - **Neu in `staffel-1.json`:** `morgenlied`, `aufbruch`, `berg_kalt`, `hahn` (am Ende von `klaenge`, die Nummern auf der Karte bleiben). Wo `aufbruch`, `berg_kalt`, `hahn` und `wind` an Tag 6 und 7 hinkommen: `Abenteuer-Staffel-1-Geruest.md`, unter der Liste der Wörter.
 - **Wie es klingt:** Morgenlied, Aufbruch und Berg kalt kommen allein, erst die Musik, dann die Stimme (`abenteuer/mischen.mjs`). Musik spielt immer Variante 1 (`klang/<name>.wav`), damit jeder Tag gleich anfängt und gleich aufhört; Geräusche wechseln weiter (`gespielteVarianten` in `abenteuer/ton.mjs`).
-- **Prüfung:** `pruefeStaffel` meldet mehr als sieben Klänge auf einem Weg (ohne Vorwissen und mit allem Wissen der Tage davor), `pruefeFolge` Musik im Absatz direkt vor einer Wahl und im Takt.
+- **Prüfung:** `pruefeStaffel` meldet mehr als sieben Klänge auf einem Weg (ohne Vorwissen und mit allem Wissen der Tage davor), `pruefeFolge` Musik im Absatz direkt vor einer Wahl, direkt vor der Frage im Takt und im Takt selbst. Nicht geprüft: gemischtes Vorwissen (einige Wörter der Tage davor, andere nicht). Für Tag 1 bis 4 hat ein Prüfer alle Mischungen gerechnet (höchstens 7, 5, 6, 6); für Tag 5 bis 7 mit vielen Bedingungen zählt die Werkstatt selbst nach.
+- **Tag 6 und 7:** Dort sind die festen Klänge schon sechs bis sieben (Morgenlied, Aufbruch, Wind, Brüllen, Berg kalt, Abendlied, an Tag 7 der Hahn). Für weitere Geräusche bleibt kaum Platz; das plant die Werkstatt von Anfang an ein.
 - **Freigegebene Tage:** Vorher liegt eine Kopie von Tag 1 in `abenteuer/freigaben/` (Tag 2 und 3 waren gleich ihrer Kopie).
 
 ## Nicht geprüft
@@ -102,7 +103,7 @@ Auf das Wort des Betreibers („teil 3 los“, 07.12.2026, 19:43). Gemacht hat e
 - Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.
 - Gehört hat das niemand. Die Klang-Dateien gibt es noch nicht; ob `bruellen` wirklich sanft anschwillt, zeigt erst die Datei.
 - Das Abendlied kommt vor dem Schlusssatz, nicht danach: Das Format kennt nur Klänge vor einem Absatz. Ob das gut klingt, entscheidet das erste Hören.
-- Nachtrag 07.12.2026: Seit `abenteuer/mischen.mjs` liegt das Abendlied leise unter dem Schlusssatz und spielt danach zu Ende; Geräusche (außer Brüllen und Wind) laufen leiser unter dem ersten Satz ihres Absatzes weiter. Der Einwand bei `berg_schwert` (Wind vor dem Satz verrät die Überraschung) bleibt: `wind` kommt weiter allein vor dem Absatz.
+- Nachtrag 07.12.2026: Seit `abenteuer/mischen.mjs` liegt das Abendlied leise unter dem Schlusssatz und spielt danach zu Ende; Geräusche (außer Brüllen und Wind) laufen leiser unter dem ersten Satz ihres Absatzes weiter. Der Einwand bei `berg_schwert` (Wind vor dem Satz verrät die Überraschung) galt weiter, darum ist der Wind dort seit Teil 3 (PR #277) gestrichen.
 - Ob „Noch einmal“ an einer Wahl den Klang des letzten Absatzes wiederholt (`berg`, `koehler`), habe ich nicht nachgesehen.
 - ~~`pruefen.mjs` zählt die Klänge je Weg nicht.~~ Seit 07.12.2026 zählt die Prüfung der Staffel sie.
 
