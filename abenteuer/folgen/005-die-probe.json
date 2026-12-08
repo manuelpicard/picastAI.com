@@ -286,7 +286,7 @@
     },
     "pt_bach": {
       "text": [
-        { "wenn": "handschuhe", "text": "Kunibert zog die Köhlerhandschuhe an. Er fasste den Stein an, erst mit zwei Fingern, dann mit beiden Händen. Die Handschuhe hielten. Er hob ihn hoch. Schwer war er wie ein Laib Brot, nur viel heißer. Er trug ihn ein Stück über die Wiese, legte ihn ins Gras und hob ihn wieder auf. So übte er, immer wieder." },
+        { "wenn": "handschuhe", "text": "Kunibert zog die Köhlerhandschuhe an. Er fasste den Stein an, erst mit zwei Fingern, dann mit beiden Händen. Die Handschuhe hielten. Er hob ihn hoch. Schwer war er wie ein Laib Brot, nur viel heißer. Er trug ihn ein Stück über die Wiese, legte ihn auf einen flachen Felsen und hob ihn wieder auf. So übte er, immer wieder." },
         { "wenn": { "alle": [{ "nicht": "handschuhe" }, "kasten"] }, "text": "Kunibert stellte den Glutkasten ins Gras. Der Köhler rollte den Stein mit der Schaufel hinein, und Kunibert machte den Deckel zu." },
         { "wenn": { "alle": [{ "nicht": "handschuhe" }, "kasten", "dicht"] }, "text": "Klack. Der Deckel schloss so dicht, dass kein bisschen Licht herauskam." },
         { "wenn": { "alle": [{ "nicht": "handschuhe" }, "kasten", { "nicht": "dicht" }] }, "text": "Den Spalt am Deckel stopfte er mit feuchter Erde zu, rundherum. Glut ohne Luft geht aus. Kein bisschen Licht kam mehr heraus." },
