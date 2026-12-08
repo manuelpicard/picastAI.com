@@ -81,6 +81,7 @@
       "text": [
         "Kunibert setzte sich auf die Bettkante, zwischen seine Sachen, und wartete. Worauf, das wusste er selbst nicht so genau. Vielleicht darauf, dass ihm einfiel, womit er anfangen sollte.",
         "Es fiel ihm nichts ein. Also blieb er sitzen. Die Sonne wanderte über die Dächer, und durch das kleine Fenster sah er den Berg mit dem dunklen Fleck. Der Berg rührte sich nicht. Kunibert auch nicht.",
+        { "text": "Vom Dorfrand klang der Hammer des Schmieds herüber. Drei helle Schläge, eine Pause, und wieder drei. So ging es den ganzen Vormittag.", "klang": "hammer" },
         { "text": "Eine Dohle landete auf dem Fensterbrett. Sie legte den Kopf schief und besah sich die Sachen auf dem Bett, eins nach dem anderen. „Nichts für dich“, sagte Kunibert. Die Dohle klopfte zweimal mit dem Schnabel an die Scheibe, als wollte sie widersprechen. Dann flog sie weiter.", "stimmen": ["kunibert"] },
         "Gegen Mittag klopfte es an der Tür. Die Wirtin brachte einen Becher Tee und ein Stück Brot mit Honig. Sie stellte beides auf das Fensterbrett, sah die Sachen auf dem Bett an und ging wieder hinunter. Sie fragte nichts.",
         "Unten auf der Straße spielten Kinder Ritter und Drache. Der Kleinste war der Drache. Er brüllte, so laut er konnte, und alle anderen rannten kreischend davon und kamen gleich wieder zurück. Kunibert sah ihnen lange zu.",
@@ -175,7 +176,7 @@
         { "wenn": "abstieg", "text": "Den Weg hinunter zum Stein kannte Kunibert. Die Rampe aus Geröll, gleich links neben dem Felsvorsprung." },
         { "wenn": { "alle": ["seil", { "nicht": "abstieg" }] }, "text": "Für den Weg hinunter zum Stein hatte Kunibert sein Seil." },
         "Aber den Weg bis dorthin, durch den dunklen Gang, war er noch nie gegangen. Morgen musste das schnell gehen. Vielleicht sogar im Finstern.",
-        { "wenn": "gezaehlt", "text": "Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. Als es still wurde, schlüpfte er in den Spalt." },
+        { "wenn": "gezaehlt", "text": "Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. Als es still wurde, schlüpfte er in den Spalt.", "klang": "bruellen" },
         { "wenn": { "nicht": "gezaehlt" }, "text": "Er stieg hinauf zu den zwei krummen Kiefern, legte Schwert, Schild und Helm unter die Wurzeln und kroch durch das enge Loch, bis er in den Gang hinausklettern konnte. Ein paar Schritte weiter vorn war der Spalt." },
         "Kunibert stellte sich mit dem Rücken an den Spalt, dorthin, wo das Licht hereinfiel. Dann ging er los und zählte seine Schritte, ganz leise. Eins, zwei, drei. Der Boden war glatt gerieben. Sieben, acht. Es wurde dunkler und wärmer. Neun, zehn.",
         "Bei zehn stieß seine Hand an Fels. Der Gang machte eine Biegung, nach links. Dahinter glühte es rot.",
@@ -192,8 +193,8 @@
         "Den Weg in den Berg kannte Kunibert schon: zehn Schritte geradeaus, dann links. Aber morgen? Morgen kam er vielleicht in großer Eile wieder heraus. Im Rauch. Im Finstern.",
         "Würde er da die Biegung finden, ohne zu suchen? Kunibert war sich nicht sicher.",
         "Ganz unten in der Tasche, zwischen Brotkrumen, fand er ein Stück Kreide. Das trug er immer mit sich herum, für Wegzeichen. Heute früh hatte er gar nicht daran gedacht.",
-        { "wenn": { "eins": [{ "nicht": "versperrt" }, "frei"] }, "text": "Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. Als es still wurde, schlüpfte er in den Spalt." },
-        { "wenn": { "alle": ["versperrt", { "nicht": "frei" }] }, "text": "Weil die Felsen vor dem Spalt lagen, kroch er durch das Loch bei den zwei krummen Kiefern in den Gang. In der Stille, wie immer." },
+        { "wenn": { "eins": [{ "nicht": "versperrt" }, "frei"] }, "text": "Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. Als es still wurde, schlüpfte er in den Spalt.", "klang": "bruellen" },
+        { "wenn": { "alle": ["versperrt", { "nicht": "frei" }] }, "text": "Weil die Felsen vor dem Spalt lagen, stieg er hinauf zu den zwei krummen Kiefern. Dort wartete er, bis der Drache brüllte, und zählte mit. In der Stille kroch er durch das Loch in den Gang.", "klang": "bruellen" },
         "An die Biegung malte er einen dicken Pfeil, der hinaus zeigte. Und dort, wo der Gang endete und es hell wurde, noch einen. Die Kreide war weiß, und der Fels war schwarz von Ruß.",
         "Dann probierte er es aus. Er stellte sich ans Ende des Gangs, kniff die Augen zu, bis nur noch ein Schlitz offen war, und lief. Weiß hoben sich die Pfeile vom schwarzen Fels ab, einer nach dem anderen, selbst im schwachen roten Licht. Er fand den Weg hinaus, ohne ein einziges Mal die Wand zu suchen.",
         { "wenn": { "eins": [{ "nicht": "versperrt" }, "frei"] }, "text": "Draußen war er, bevor der Drache wieder brüllte. Zuletzt malte er noch ein Kreuz an den Fels neben dem Spalt, so groß wie seine Hand. Dann sah er auf seine Finger. Sie waren weiß bis an die Knöchel." },
@@ -206,8 +207,8 @@
     "pw_fertig": {
       "text": [
         "Kunibert kannte den Weg. Hinein in der Stille, zehn Schritte geradeaus, dann links. Heute wollte er ihn trotzdem gehen, ganz und echt, so wie morgen.",
-        { "wenn": { "eins": [{ "nicht": "versperrt" }, "frei"] }, "text": "Am Fels neben dem Spalt fand er sein weißes Kreuz vom ersten Tag, ein bisschen verwischt. Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. In der Stille schlüpfte er hinein." },
-        { "wenn": { "alle": ["versperrt", { "nicht": "frei" }] }, "text": "Neben den Felsen vor dem Spalt fand er sein weißes Kreuz vom ersten Tag, ein bisschen verwischt. Dann stieg er hinauf zu den Kiefern und kroch in der Stille durch das enge Loch in den Gang." },
+        { "wenn": { "eins": [{ "nicht": "versperrt" }, "frei"] }, "text": "Am Fels neben dem Spalt fand er sein weißes Kreuz vom ersten Tag, ein bisschen verwischt. Er wartete hinter dem großen Felsen, bis der Drache brüllte, und zählte mit. In der Stille schlüpfte er hinein.", "klang": "bruellen" },
+        { "wenn": { "alle": ["versperrt", { "nicht": "frei" }] }, "text": "Neben den Felsen vor dem Spalt fand er sein weißes Kreuz vom ersten Tag, ein bisschen verwischt. Dann stieg er hinauf zu den Kiefern und wartete, bis der Drache brüllte. In der Stille kroch er durch das enge Loch in den Gang.", "klang": "bruellen" },
         "Zehn Schritte. Die Biegung. Dann wurde es hell und heiß, und er stand auf dem Felsvorsprung, hoch über der Höhle.",
         "Tief unten lag der Drache um seinen Stein, zusammengerollt wie eine Katze am Ofen. Der Stein glühte so hell, dass Kunibert die Augen zusammenkneifen musste.",
         { "wenn": "abstieg", "text": "Gleich links fiel die Rampe aus Geröll hinunter, genau dort, wo er sie erwartet hatte." },
