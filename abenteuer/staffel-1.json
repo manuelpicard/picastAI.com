@@ -1,7 +1,7 @@
 {
   "id": "staffel-1",
   "titel": "Der Drache am Berg",
-  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft"],
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft", "005-die-probe"],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
