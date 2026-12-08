@@ -90,6 +90,12 @@ test("Karte: ohne --mit-entwuerfen nur freigegebene Folgen, vom ersten Tag an oh
   assert.deepEqual(fuerKarte(s, [f("001-a", "entwurf"), f("002-b", "freigegeben"), f("003-c", "freigegeben")]).map((x) => x.id), []);
   assert.deepEqual(fuerKarte(s, [f("002-b", "entwurf"), f("001-a", "freigegeben"), f("003-c", "freigegeben")]).map((x) => x.id), ["001-a"]);
   assert.deepEqual(fuerKarte(s, [f("001-a", "freigegeben"), f("002-b", "freigegeben"), f("003-c", "freigegeben")]).length, 3);
+  // --bis-tag: nur die ersten n Tage, auch mit Entwürfen; ohne gültige Zahl alle.
+  const drei = [f("001-a", "freigegeben"), f("002-b", "freigegeben"), f("003-c", "entwurf")];
+  assert.deepEqual(fuerKarte(s, drei, { bisTag: 1 }).map((x) => x.id), ["001-a"]);
+  assert.deepEqual(fuerKarte(s, drei, { bisTag: 3 }).map((x) => x.id), ["001-a", "002-b"]);
+  assert.deepEqual(fuerKarte(s, drei, { bisTag: 2, mitEntwuerfen: true }).map((x) => x.id), ["001-a", "002-b"]);
+  assert.deepEqual(fuerKarte(s, drei, { bisTag: 0, mitEntwuerfen: true }).length, 3);
   assert.equal(fuerKarte(s, [f("001-a", "entwurf"), f("002-b", "entwurf"), f("003-c", "entwurf")], { mitEntwuerfen: true }).length, 3);
 });
 
