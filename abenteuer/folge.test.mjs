@@ -757,12 +757,14 @@ test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zus
 
 // --- Musik und Klänge je Weg (Teil 3, 07.12.2026) ---
 
-test("Musik: jeder Tag fängt mit dem Morgenlied an und hört mit dem Abendlied auf", () => {
+// Verlangt für freigegebene Tage: Ein Entwurf, der vor Teil 3 begonnen hat, bekommt das Morgenlied spätestens mit der
+// Freigabe (Station 2 der Werkstatt). So bricht ein offener Entwurf nicht `main`.
+test("Musik: jeder freigegebene Tag fängt mit dem Morgenlied an und hört mit dem Abendlied auf", () => {
   assert.deepEqual([...MUSIK], ["morgenlied", "abendlied", "aufbruch", "berg_kalt"]);
   assert.ok(istMusik("morgenlied.2") && !istMusik("hahn") && !istMusik(undefined));
   const klaenge = Object.keys(ladeStaffel().klaenge);
   for (const m of MUSIK) assert.ok(klaenge.includes(m), m);
-  for (const f of folgen()) {
+  for (const f of folgen().filter((x) => x.freigabe === "freigegeben")) {
     for (const w of wege(f, [])) {
       assert.equal(w.klaenge[0], "morgenlied", `${f.id} ${w.tasten}`);
       assert.equal(w.klaenge.at(-1), "abendlied", `${f.id} ${w.tasten}`);
