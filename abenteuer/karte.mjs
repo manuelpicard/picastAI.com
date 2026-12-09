@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Baut den Inhalt der Speicherkarte für das Grundgerät (Richtung C, Stufe 1): die Folgen als eine kleine
 // Datei, die die Firmware ohne JSON liest (firmware/esp32-s3/main/kb_abenteuer.c), und die Tondateien dazu.
-// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--nur-daten] [--luecken-erlaubt] [--ohne-lauter]
+// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--bis-tag <n>] [--nur-daten] [--luecken-erlaubt] [--ohne-lauter]
 //   --ohne-lauter      Tondateien unverändert (sonst: lauter für den kleinen Lautsprecher, abenteuer/lauter.mjs)
 //   --mit-entwuerfen   auch Folgen mit "freigabe": "entwurf" (nur für Tests durch Erwachsene)
 //   --nur-daten        nur STAFFEL.KB und inhalt.json, keine Tondateien
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
 //   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
+//   --bis-tag <n>      nur Tag 1 bis n (zum Beispiel, solange ein freigegebener Tag noch nicht vertont ist)
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT
@@ -54,9 +55,11 @@ const fest = (text, laenge, was) => {
 const klein = (n, was) => { if (n > 255) throw new Error(`${was}: mehr als 255`); return n; };
 
 /** Welche Folgen auf die Karte kommen: mit Entwürfen alle, sonst die freigegebenen vom ersten Tag an ohne Lücke. */
-export function fuerKarte(staffel, folgen, { mitEntwuerfen = false } = {}) {
+export function fuerKarte(staffel, folgen, { mitEntwuerfen = false, bisTag } = {}) {
   const nachId = new Map(folgen.map((f) => [f.id, f]));
-  const reihe = staffel.folgen.map((id) => nachId.get(id));
+  let reihe = staffel.folgen.map((id) => nachId.get(id));
+  // --bis-tag <n> (seit 08.12.2026): nur die ersten n Tage, zum Beispiel solange ein freigegebener Tag noch nicht vertont ist.
+  if (Number.isInteger(bisTag) && bisTag >= 1) reihe = reihe.slice(0, bisTag);
   if (mitEntwuerfen) return reihe;
   const ende = reihe.findIndex((f) => f.freigabe !== "freigegeben");
   return ende < 0 ? reihe : reihe.slice(0, ende);
@@ -299,7 +302,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const fehler = pruefeStaffel(staffel, alle);
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const mitEntwuerfen = args.includes("--mit-entwuerfen");
-  const folgen = fuerKarte(staffel, alle, { mitEntwuerfen });
+  const bisTag = wert("--bis-tag") === undefined ? undefined : Number(wert("--bis-tag"));
+  if (bisTag !== undefined && !(Number.isInteger(bisTag) && bisTag >= 1)) { console.error("--bis-tag braucht eine Zahl ab 1"); process.exit(1); }
+  const folgen = fuerKarte(staffel, alle, { mitEntwuerfen, bisTag });
   if (!folgen.length) {
     console.error("Keine Folge ist freigegeben. Freigegeben wird mit Station 2 der Werkstatt. Für Tests durch Erwachsene: --mit-entwuerfen");
     process.exit(1);
