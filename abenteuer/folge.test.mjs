@@ -698,7 +698,7 @@ test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
   const { mkdtempSync, writeFileSync, mkdirSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join: verbinde } = await import("node:path");
-  const { staffelOrte, staffeln, aktuelleStaffel, staffelAus, alleFolgen: alle } = await import("./folge.mjs");
+  const { staffelOrte, staffeln, aktuelleStaffel, aktuelleStaffelMitFolgen, staffelAus, alleFolgen: alle } = await import("./folge.mjs");
   const echt = staffelOrte(1);
   assert.equal(echt.staffel, STAFFEL_DATEI_ECHT);
   assert.equal(echt.folgen, FOLGEN_ORDNER_ECHT);
@@ -723,6 +723,16 @@ test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
     assert.throws(() => staffelAus(["--staffel", "3"], wurzel), /Staffel 3 gibt es nicht \(es gibt: 1, 2\)/);
     assert.throws(() => staffelAus(["--staffel"], wurzel), /braucht eine Nummer/);
     assert.throws(() => staffelAus(["--staffel", "x"], wurzel), /braucht eine Nummer/);
+    // Werkzeuge, die Folgen abspielen, nehmen ohne --staffel die höchste Staffel, in der schon eine Folge steht.
+    assert.equal(aktuelleStaffelMitFolgen(wurzel), 1);
+    assert.equal(staffelAus([], wurzel, { mitFolgen: true }).nummer, 1);
+    writeFileSync(verbinde(wurzel, "staffel-1.json"), JSON.stringify({ folgen: ["001-a"] }));
+    writeFileSync(verbinde(wurzel, "staffel-2.json"), JSON.stringify({ folgen: [] }));
+    assert.equal(staffelAus([], wurzel, { mitFolgen: true }).nummer, 1);
+    assert.equal(staffelAus([], wurzel).nummer, 2);
+    assert.equal(staffelAus(["--staffel", "2"], wurzel, { mitFolgen: true }).nummer, 2);
+    writeFileSync(verbinde(wurzel, "staffel-2.json"), JSON.stringify({ folgen: ["001-b"] }));
+    assert.equal(staffelAus([], wurzel, { mitFolgen: true }).nummer, 2);
     // Eine neue Staffel hat noch keinen Ordner für Folgen: keine Folgen, kein Fehler.
     assert.deepEqual(alle(zwei.folgen), []);
     mkdirSync(zwei.folgen);

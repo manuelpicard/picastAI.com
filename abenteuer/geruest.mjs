@@ -184,7 +184,8 @@ function vorbereitet(folge) {
  * Rechnet die ganze Staffel durch. Gewonnen ist, wer an irgendeinem Tag das Wort "sieg" merkt (im Gerüst: Tag 6 oder,
  * nach einer Umkehr, Tag 7). "versuch" ist der erste Tag, an dem ein Sieg möglich ist.
  */
-export function rechne(tage, { plan = planNachKnoten } = {}) {
+export function rechne(tage, { plan } = {}) {
+  if (typeof plan !== "function") throw new Error("rechne: plan fehlt (planFuer(<Nummer der Staffel>))");
   const letzter = tage.length - 1;
   // Welche Wege es gibt, hängt nur von den Wörtern ab, nach denen die Weichen dieses oder eines späteren Tags fragen.
   // Darauf wird gekürzt (schneller).
@@ -409,24 +410,28 @@ export function planStaffel1(weg, wissen) {
 }
 
 /**
- * Der Plan eines gewonnenen Wegs in jeder Staffel ohne eigene Beschreibung: die Knoten am Tag des Siegs in der
- * Reihenfolge des Wegs, nach einer Wahl oder einem Takt mit der Taste (oder dem Ausgang des Takts). So zählt jeder
- * Weg, der an einer Wahl oder einer Weiche anders geht, als eigener Plan; die Namen der Knoten bedeuten dabei nichts.
+ * Der Plan eines gewonnenen Wegs in jeder Staffel ohne eigene Beschreibung: die Wahlen und Takte am Tag des Siegs in
+ * der Reihenfolge des Wegs, je mit der Taste (oder dem Ausgang des Takts), und das Ende, an dem der Sieg steht. Führt
+ * eine Weiche zu einer anderen Wahl, ist es ein anderer Plan; die Namen der Knoten bedeuten dabei nichts.
  */
 export function planNachKnoten(weg, _wissen, folge) {
+  const teile = [];
   let t = 0;
-  return weg.knoten.map((name) => {
+  for (const name of weg.knoten) {
     const k = folge.knoten[name];
-    return k?.wahl || k?.takt ? `${name} (${weg.tasten[t++]})` : name;
-  }).join(" → ");
+    if (k?.wahl || k?.takt) teile.push(`${name} (${weg.tasten[t++]})`);
+    else if (k?.ende) teile.push(`Ende ${name}`);
+  }
+  return teile.join(" → ");
 }
 
 /** Wie die Pläne einer Staffel in Worten heißen: Staffel 1 mit ihrer eigenen Beschreibung, jede andere nach Knoten. */
 export const planFuer = (nummer) => (nummer === 1 ? planStaffel1 : planNachKnoten);
 
 /**
- * Die erste Frage eines Tags: die Knoten mit Wahl oder Takt, die man vom Start aus über Weiter und Weichen (alle
- * Zweige) zuerst erreicht. Meist einer; ein Tag mit einer Weiche am Morgen (Tag 7: Sieg schon da oder nicht) hat mehrere.
+ * Die erste Frage eines Tags: die Knoten mit Wahl, die man vom Start aus über Weiter, Weichen und Takte (alle Zweige)
+ * zuerst erreicht. Ein Takt ist keine Frage (dort gibt es kein Abwarten). Meist ein Knoten; ein Tag mit einer Weiche am
+ * Morgen (Tag 7: Sieg schon da oder nicht) hat mehrere.
  */
 export function ersteFragen(folge) {
   const erste = [];
@@ -438,7 +443,8 @@ export function ersteFragen(folge) {
     gesehen.add(name);
     const k = folge.knoten[name];
     if (!k || k.ende) continue;
-    if (k.wahl || k.takt) { erste.push(name); continue; }
+    if (k.wahl) { erste.push(name); continue; }
+    if (k.takt) offen.push(k.takt.frueh, k.takt.ziel);
     if (k.weiter !== undefined) offen.push(k.weiter);
     for (const w of k.weiche ?? []) offen.push(w.ziel);
   }

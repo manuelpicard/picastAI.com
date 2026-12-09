@@ -11,7 +11,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
 import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
@@ -24,11 +24,11 @@ test.after(() => rmSync(ordner, { recursive: true, force: true }));
 
 // --- Die Staffeln, die gespielt werden ---
 
-/** Die echte Staffel: ohne Schalter, so wie der Betreiber sie spielt. Jede neue Folge läuft hier von selbst mit. */
+/** Die echte Staffel 1, so wie der Betreiber sie spielt (mit --staffel 1: Gibt es später Staffel 2, bleibt der Test bei 1). Jede neue Folge läuft hier von selbst mit. */
 const echt = (() => {
   const staffel = ladeStaffel();
   const alle = alleFolgen().map(ladeFolge);
-  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: [] };
+  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: ["--staffel", "1"] };
 })();
 
 /** Eine Test-Staffel als Dateien, für die Schalter --staffel-datei und --folgen. */
@@ -398,9 +398,9 @@ test("spielen.mjs --staffel <n>: eine Nummer wie bei den anderen Werkzeugen; ein
   assert.doesNotMatch(falsch.stderr, /ENOENT|at .*\.mjs/);
   const ohneNummer = await starte(["--staffel", "--neu", "--stand", standDatei()]);
   assert.match(ohneNummer.stderr, /--staffel braucht eine Nummer/);
-  // --staffel 1 spielt dasselbe wie ohne Schalter.
+  // --staffel 1 spielt dasselbe wie die Dateien von Staffel 1.
   const mit = await starte(["--staffel", "1", "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
-  const ohne = await starte(["--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
+  const ohne = await starte(["--staffel-datei", STAFFEL_DATEI, "--folgen", FOLGEN_ORDNER, "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
   assert.equal(mit.status, 0, mit.stderr);
   assert.equal(mit.stdout, ohne.stdout);
 });

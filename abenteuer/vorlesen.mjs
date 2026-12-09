@@ -14,7 +14,7 @@
 // --gute-nacht: der Tag, wie er im Gute-Nacht-Modus klingt. Niemand drückt, Kunibert entscheidet an jeder Wahl selbst
 // (ohne_wahl, mit dem festen Satz), es gibt keine Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich
 // danach. --tasten gilt dann nicht.
-// --staffel <n>: ein Tag dieser Staffel (ohne: die Staffel, an der die Werkstatt arbeitet; staffelAus in folge.mjs).
+// --staffel <n>: ein Tag dieser Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --tag ohne Nummer oder mit einem Tag, den es nicht gibt, ist ein Fehler (ohne --tag: Tag 1).
 import { fileURLToPath } from "node:url";
 import { basename } from "node:path";
@@ -101,7 +101,7 @@ function haupt(args) {
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const teile = (name) => (wert(name) ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   let orte;
-  try { orte = staffelAus(args); } catch (fehler) { console.error(fehler.message); return 1; }
+  try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (fehler) { console.error(fehler.message); return 1; }
   const staffel = ladeStaffel(orte.staffel);
   const tage = staffel.folgen ?? [];
   if (!tage.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); return 1; }

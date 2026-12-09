@@ -12,7 +12,7 @@
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json, für Staffel n in abenteuer/stand-<n>.json.
 // --neu fängt von vorn an.
-// --staffel <n>: eine bestimmte Staffel spielen (ohne: die Staffel, an der die Werkstatt arbeitet; staffelAus in folge.mjs).
+// --staffel <n>: eine bestimmte Staffel spielen (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --staffel-datei <Datei> und --folgen <Ordner>: eine Test-Staffel aus Dateien (für abenteuer/spielen.test.mjs).
 import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -29,7 +29,7 @@ const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 
 const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
 const guteNacht = args.includes("--gute-nacht");
 let orte;
-try { orte = staffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
 // Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.
 const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), orte.nummer === 1 ? "stand.json" : `stand-${orte.nummer}.json`);
 

@@ -225,7 +225,7 @@ test("alsZielRate trägt 24 000 Hz in den Kopf ein und lässt die Töne unverän
 
 test("spielen.mjs --ton ohne Tondateien bleibt beim Text, zeigt die Klänge und geht bis zum Abend", () => {
   const stand = join(neuerOrdner(), "stand.json");
-  const lauf = spawnSync(process.execPath, [fileURLToPath(new URL("./spielen.mjs", import.meta.url)), "--ton", "--gute-nacht", "--neu", "--stand", stand], { encoding: "utf8" });
+  const lauf = spawnSync(process.execPath, [fileURLToPath(new URL("./spielen.mjs", import.meta.url)), "--staffel", "1", "--ton", "--gute-nacht", "--neu", "--stand", stand], { encoding: "utf8" });
   assert.equal(lauf.status, 0, lauf.stderr);
   assert.match(lauf.stdout, /schlief Ritter Kunibert ein\./);
   assert.match(lauf.stdout, /\(Klang: Der Drache brüllt/);
