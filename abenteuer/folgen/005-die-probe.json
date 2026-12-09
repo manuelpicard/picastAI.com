@@ -1,7 +1,7 @@
 {
   "id": "005-die-probe",
   "titel": "Die Probe",
-  "freigabe": "entwurf",
+  "freigabe": "freigegeben",
   "start": "morgen",
   "knoten": {
     "morgen": {
