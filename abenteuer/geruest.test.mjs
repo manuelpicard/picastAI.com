@@ -6,7 +6,7 @@ import testeStaffel from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { ladeTage, pruefeTage, rechne, tagWege } from "./geruest.mjs";
+import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, SIEG } from "./geruest.mjs";
 import { ladeStaffel, merkbar, staffeln, staffelOrte } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
@@ -38,7 +38,7 @@ if (NUR === undefined && ALLE.length > 1) {
 const orte = staffelOrte(nummer);
 const staffel = ladeStaffel(orte.staffel);
 const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
-const z = rechne(tage);
+const z = rechne(tage, { plan: planFuer(nummer) });
 const test = (name, f) => testeStaffel(`Staffel ${nummer}: ${name}`, f);
 
 test("Gerüst und Folgen sind gültige Folgen (kein Kreis, alles erreichbar, jede Wahl mit ohne_wahl)", () => {
@@ -105,8 +105,12 @@ test("Abwarten an den Versuchstagen: Zögern kostet, nur an der klugen Stelle un
     const noch = z.warten.sieg.map(([o]) => o).filter((o) => o.startsWith(`Tag ${t.nr},`));
     const gut = z.warten.gut.find((o) => o.startsWith(`Tag ${t.nr},`));
     assert.ok(noch.includes(gut), `Tag ${t.nr}: An der klugen Stelle (${gut}) führt Abwarten nie zum Sieg`);
-    // Außer der klugen Stelle nur die erste Frage (dort verliert Kunibert Zeit, kann aber noch gewinnen).
-    assert.deepEqual(noch.filter((o) => o !== gut), [`Tag ${t.nr}, c1`]);
+    // Außer der klugen Stelle nur die erste Frage des Tags (dort verliert Kunibert Zeit, kann aber noch gewinnen).
+    // Welcher Knoten das ist, sagt ersteFragen (Staffel 1: c1); an Tag 7 führt eine Weiche am Morgen auch zu „nachher“.
+    const anders = noch.filter((o) => o !== gut);
+    const erste = ersteFragen(t.folge).map((n) => `Tag ${t.nr}, ${n}`);
+    assert.equal(anders.length, 1, `Tag ${t.nr}: ${anders.join("; ")}`);
+    assert.ok(erste.includes(anders[0]), `Tag ${t.nr}: ${anders[0]} ist keine erste Frage (${erste.join(", ")})`);
   }
 });
 
@@ -133,5 +137,24 @@ test("Beziehungen für die nächste Staffel (staffel.mitnehmen) kann man in dies
   if (nummer < LETZTE_STAFFEL) assert.ok(mit.length >= 2 && mit.length <= 3, `${mit.length} Wörter`);
   const alle = new Set(tage.flatMap((t) => [...merkbar(t.folge)]));
   for (const w of mit) assert.ok(alle.has(w), `„${w}“ merkt kein Tag`);
+});
+
+test("Pläne und erste Frage hängen nicht an Namen: mit umbenannten Knoten zählt der Versuchstag gleich", () => {
+  // Die Knoten des ersten Versuchstags bekommen andere Namen (wie in einer neuen Staffel). Mit dem Wissen aller Tage
+  // davor muss der Plan nach Knoten gleich viele Pläne zählen, und die erste Frage ist der umbenannte Knoten.
+  const tag = tage.find((t) => t.nr === z.versuchTag);
+  const neu = (n) => `x_${n}`;
+  const um = JSON.parse(JSON.stringify(tag.folge), function (schl, wert) {
+    if (this && (schl === "ziel" || schl === "weiter" || schl === "frueh" || schl === "start") && typeof wert === "string") return neu(wert);
+    return wert;
+  });
+  um.knoten = Object.fromEntries(Object.entries(um.knoten).map(([n, k]) => [neu(n), k]));
+  const vorher = [...new Set(tage.filter((t) => t.nr < z.versuchTag).flatMap((t) => [...merkbar(t.folge)]))];
+  // kompakt wie in rechne: Wege ohne Sieg zusammengelegt, Wege mit Sieg einzeln (mit Knoten und Tasten).
+  const zaehle = (folge) => new Set(tagWege(folge, vorher, { kompakt: true }).filter((w) => w.heute.has(SIEG)).map((w) => planNachKnoten(w, new Set(vorher), folge))).size;
+  const echt = zaehle(tag.folge);
+  assert.ok(echt >= 20, `nur ${echt} Pläne`);
+  assert.equal(zaehle(um), echt);
+  assert.deepEqual(ersteFragen(um), ersteFragen(tag.folge).map(neu));
 });
 }

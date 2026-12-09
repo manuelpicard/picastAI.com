@@ -12,7 +12,8 @@
 //
 // Was gezählt wird:
 //  - alle Wege durch die Staffel (je Tag alle Tasten, mit dem Wissen der Tage davor) und wie viele zum Sieg führen;
-//  - wie viele verschiedene Pläne gewinnen (Wahlen am Versuchstag, Weg hinunter, wie der Stein kalt wird);
+//  - wie viele verschiedene Pläne gewinnen (Staffel 1: Wahlen am Versuchstag, Weg hinunter, wie der Stein kalt wird;
+//    jede andere Staffel: die Knoten am Tag des Siegs mit den Tasten, planFuer);
 //  - Sackgassen: Stände nach Tag 1 bis 5, aus denen kein späterer Tag mehr zum Sieg führt;
 //  - nach einer Umkehr am ersten Versuchstag: ob der Tag danach gewinnen kann; ab welchem Tag man sonst wiederholen muss;
 //  - ob jedes Wort später etwas ändert (an einer Weiche oder nur im Text);
@@ -183,7 +184,7 @@ function vorbereitet(folge) {
  * Rechnet die ganze Staffel durch. Gewonnen ist, wer an irgendeinem Tag das Wort "sieg" merkt (im Gerüst: Tag 6 oder,
  * nach einer Umkehr, Tag 7). "versuch" ist der erste Tag, an dem ein Sieg möglich ist.
  */
-export function rechne(tage) {
+export function rechne(tage, { plan = planNachKnoten } = {}) {
   const letzter = tage.length - 1;
   // Welche Wege es gibt, hängt nur von den Wörtern ab, nach denen die Weichen dieses oder eines späteren Tags fragen.
   // Darauf wird gekürzt (schneller).
@@ -283,8 +284,8 @@ export function rechne(tage) {
         const nTasten = w.anzahlTasten * s.wegeTasten;
         if (w.heute.has(SIEG) && !wissen.has(SIEG)) {
           siegAmTag.set(tage[i].nr, (siegAmTag.get(tage[i].nr) ?? 0) + n);
-          const plan = (w.plan ??= planVon(w, wissen));
-          plaene.set(plan, (plaene.get(plan) ?? 0) + n);
+          const p = (w.plan ??= plan(w, wissen, tage[i].folge));
+          plaene.set(p, (plaene.get(p) ?? 0) + n);
         }
         if (i === letzter) {
           alleWege += n;
@@ -391,8 +392,11 @@ function zusammen(staende, wissenVon) {
   return aus;
 }
 
-/** Der Plan eines gewonnenen Wegs (am Tag des Siegs), in Worten. */
-function planVon(weg, wissen) {
+/**
+ * Der Plan eines gewonnenen Wegs (am Tag des Siegs) in Worten, für Staffel 1: Er hängt an ihren Knoten und Wörtern
+ * (c1_jetzt, drin, abstieg …). Für jede andere Staffel gilt planNachKnoten (planFuer).
+ */
+export function planStaffel1(weg, wissen) {
   const k = new Set(weg.knoten);
   const w = new Set([...wissen, ...weg.heute]);
   const hinein = k.has("c1_jetzt") ? "in der Stille hinein" : k.has("c1_anders") ? "durchs Loch bei den Kiefern" : k.has("c1_zoegert") ? "gezögert, spät hinein" : "warten, bis er fort ist";
@@ -402,6 +406,43 @@ function planVon(weg, wissen) {
   const hinaus = k.has("c3_gebruell") ? "abwarten, beim Brüllen aus dem Berg" : k.has("kiefern_raus") ? "durchs Loch bei den Kiefern" : k.has("c3_vorbei") ? "Schild im Gang" : k.has("dm_steckt") ? "los, solange er im Spalt steckt" : k.has("dm_schild") ? "Schild gegen das Feuer" : k.has("c3_versteckt") ? "verstecken, dann beim Brüllen" : "beim Brüllen los";
   const kalt = k.has("sieg_bach") ? "Bach am Berg" : k.has("sieg_kutsche") ? "Kutscher, Bach an der Brücke" : k.has("sieg_erde") ? "Erde drauf" : k.has("kalt") ? "Fläschchen" : "Kasten ohne Luft";
   return [`Wann: ${fenster}, ${hinein}`, `Hinunter: ${hinunter}`, `Stein: ${stein}`, `Hinaus: ${hinaus}`, `Kalt: ${kalt}`].join(" · ");
+}
+
+/**
+ * Der Plan eines gewonnenen Wegs in jeder Staffel ohne eigene Beschreibung: die Knoten am Tag des Siegs in der
+ * Reihenfolge des Wegs, nach einer Wahl oder einem Takt mit der Taste (oder dem Ausgang des Takts). So zählt jeder
+ * Weg, der an einer Wahl oder einer Weiche anders geht, als eigener Plan; die Namen der Knoten bedeuten dabei nichts.
+ */
+export function planNachKnoten(weg, _wissen, folge) {
+  let t = 0;
+  return weg.knoten.map((name) => {
+    const k = folge.knoten[name];
+    return k?.wahl || k?.takt ? `${name} (${weg.tasten[t++]})` : name;
+  }).join(" → ");
+}
+
+/** Wie die Pläne einer Staffel in Worten heißen: Staffel 1 mit ihrer eigenen Beschreibung, jede andere nach Knoten. */
+export const planFuer = (nummer) => (nummer === 1 ? planStaffel1 : planNachKnoten);
+
+/**
+ * Die erste Frage eines Tags: die Knoten mit Wahl oder Takt, die man vom Start aus über Weiter und Weichen (alle
+ * Zweige) zuerst erreicht. Meist einer; ein Tag mit einer Weiche am Morgen (Tag 7: Sieg schon da oder nicht) hat mehrere.
+ */
+export function ersteFragen(folge) {
+  const erste = [];
+  const gesehen = new Set();
+  const offen = [folge.start];
+  while (offen.length) {
+    const name = offen.shift();
+    if (gesehen.has(name)) continue;
+    gesehen.add(name);
+    const k = folge.knoten[name];
+    if (!k || k.ende) continue;
+    if (k.wahl || k.takt) { erste.push(name); continue; }
+    if (k.weiter !== undefined) offen.push(k.weiter);
+    for (const w of k.weiche ?? []) offen.push(w.ziel);
+  }
+  return erste;
 }
 
 /**
@@ -551,7 +592,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
   const fehler = pruefeTage(tage, staffel);
   if (fehler.length) { console.log(`FEHLER (Staffel ${orte.nummer})`); for (const f of fehler) console.log(`  - ${f}`); process.exit(1); }
-  const z = rechne(tage);
+  const z = rechne(tage, { plan: planFuer(orte.nummer) });
   if (process.argv.includes("--json")) console.log(JSON.stringify({ staffel: orte.nummer, ...z }, null, 1));
   else console.log(`Staffel ${orte.nummer}\n${bericht(z)}`);
 }
