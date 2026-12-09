@@ -72,12 +72,22 @@ export function staffeln(wurzel = HIER) {
 export const aktuelleStaffel = (wurzel = HIER) => Math.max(1, ...staffeln(wurzel));
 
 /**
- * Die Staffel aus den Argumenten eines Werkzeugs: --staffel <n> (oder --staffel=<n>), sonst die aktuelle (aktuelleStaffel).
+ * Die höchste Staffel, in der schon eine Folge steht (gibt es keine: 1). Für Werkzeuge, die Folgen abspielen
+ * (vorlesen.mjs, spielen.mjs): Nach Station 4 gibt es staffel-<n>.json schon, aber noch ohne Folgen; bis dahin
+ * spielen sie ohne --staffel weiter die Staffel davor.
+ */
+export function aktuelleStaffelMitFolgen(wurzel = HIER) {
+  return Math.max(1, ...staffeln(wurzel).filter((n) => (ladeStaffel(staffelOrte(n, wurzel).staffel).folgen ?? []).length > 0));
+}
+
+/**
+ * Die Staffel aus den Argumenten eines Werkzeugs: --staffel <n> (oder --staffel=<n>), sonst die aktuelle (aktuelleStaffel;
+ * mit mitFolgen: aktuelleStaffelMitFolgen).
  * Fehler, wenn die Nummer fehlt oder es staffel-<n>.json nicht gibt; die Meldung nennt die Staffeln, die es gibt.
  */
-export function staffelAus(argv, wurzel = HIER) {
+export function staffelAus(argv, wurzel = HIER, { mitFolgen = false } = {}) {
   const i = argv.findIndex((a) => a === "--staffel" || a.startsWith("--staffel="));
-  if (i === -1) return staffelOrte(aktuelleStaffel(wurzel), wurzel);
+  if (i === -1) return staffelOrte(mitFolgen ? aktuelleStaffelMitFolgen(wurzel) : aktuelleStaffel(wurzel), wurzel);
   const da = staffeln(wurzel);
   const wert = (argv[i].includes("=") ? argv[i].slice("--staffel=".length) : argv[i + 1]) ?? "";
   if (!/^[1-9]\d*$/.test(wert)) throw new Error(`--staffel braucht eine Nummer (es gibt: ${da.join(", ")})`);

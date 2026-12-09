@@ -11,7 +11,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
 import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
@@ -24,20 +24,20 @@ test.after(() => rmSync(ordner, { recursive: true, force: true }));
 
 // --- Die Staffeln, die gespielt werden ---
 
-/** Die echte Staffel: ohne Schalter, so wie der Betreiber sie spielt. Jede neue Folge läuft hier von selbst mit. */
+/** Die echte Staffel 1, so wie der Betreiber sie spielt (mit --staffel 1: Gibt es später Staffel 2, bleibt der Test bei 1). Jede neue Folge läuft hier von selbst mit. */
 const echt = (() => {
   const staffel = ladeStaffel();
   const alle = alleFolgen().map(ladeFolge);
-  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: [] };
+  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: ["--staffel", "1"] };
 })();
 
-/** Eine Test-Staffel als Dateien, für die Schalter --staffel und --folgen. */
+/** Eine Test-Staffel als Dateien, für die Schalter --staffel-datei und --folgen. */
 function alsDateien(staffel, folgen) {
   const basis = mkdtempSync(join(ordner, "staffel-"));
   mkdirSync(join(basis, "folgen"));
   writeFileSync(join(basis, "staffel.json"), JSON.stringify(staffel));
   for (const f of folgen) writeFileSync(join(basis, "folgen", `${f.id}.json`), JSON.stringify(f));
-  return { staffel, folgen, schalter: ["--staffel", join(basis, "staffel.json"), "--folgen", join(basis, "folgen")] };
+  return { staffel, folgen, schalter: ["--staffel-datei", join(basis, "staffel.json"), "--folgen", join(basis, "folgen")] };
 }
 
 /** Karte Format 5: Wahl mit und ohne eigene Nachfrage, Absätze nur bei Gute Nacht, Weiche, ein Ding zum Dabeihaben. */
@@ -389,4 +389,18 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
   // Die Nachfrage der Test-Folge ist eine eigene; so sieht der Betreiber sie, wenn er einmal nichts tippt.
   const f5 = await starte([...format5.schalter, "--neu", "--stand", standDatei()], "\n");
   assert.ok(lies(f5.stdout).spur.some(([art, text]) => art === "N" && text === NACHFRAGE));
+});
+
+test("spielen.mjs --staffel <n>: eine Nummer wie bei den anderen Werkzeugen; eine Staffel, die es nicht gibt, ist ein Fehler", async () => {
+  const falsch = await starte(["--staffel", "99", "--neu", "--stand", standDatei()]);
+  assert.notEqual(falsch.status, 0);
+  assert.match(falsch.stderr, /Staffel 99 gibt es nicht/);
+  assert.doesNotMatch(falsch.stderr, /ENOENT|at .*\.mjs/);
+  const ohneNummer = await starte(["--staffel", "--neu", "--stand", standDatei()]);
+  assert.match(ohneNummer.stderr, /--staffel braucht eine Nummer/);
+  // --staffel 1 spielt dasselbe wie die Dateien von Staffel 1.
+  const mit = await starte(["--staffel", "1", "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
+  const ohne = await starte(["--staffel-datei", STAFFEL_DATEI, "--folgen", FOLGEN_ORDNER, "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
+  assert.equal(mit.status, 0, mit.stderr);
+  assert.equal(mit.stdout, ohne.stdout);
 });

@@ -14,8 +14,11 @@
 // --gute-nacht: der Tag, wie er im Gute-Nacht-Modus klingt. Niemand drückt, Kunibert entscheidet an jeder Wahl selbst
 // (ohne_wahl, mit dem festen Satz), es gibt keine Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich
 // danach. --tasten gilt dann nicht.
+// --staffel <n>: ein Tag dieser Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
+// --tag ohne Nummer oder mit einem Tag, den es nicht gibt, ist ein Fehler (ohne --tag: Tag 1).
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, absaetzeImLauf, beginne, schritt, nachfrage, wege, TASTEN, TAKT, WARTEN, ohneDruck } from "./folge.mjs";
+import { basename } from "node:path";
+import { alleFolgen, ladeFolge, ladeStaffel, absaetzeImLauf, beginne, schritt, nachfrage, wege, TASTEN, TAKT, WARTEN, ohneDruck, staffelAus } from "./folge.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
@@ -97,14 +100,24 @@ const kopfzeile = (tag, folge, vorher) => `Tag ${tag}: ${folge.titel} (${folge.f
 function haupt(args) {
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const teile = (name) => (wert(name) ?? "").split(",").map((t) => t.trim()).filter(Boolean);
-  const staffel = ladeStaffel();
-  const tag = Number(wert("--tag")) || 1;
-  const id = staffel.folgen[tag - 1];
-  if (!id) { console.error(`Tag ${tag} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`); return 1; }
-  const folge = alleFolgen().map(ladeFolge).find((f) => f.id === id);
+  let orte;
+  try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (fehler) { console.error(fehler.message); return 1; }
+  const staffel = ladeStaffel(orte.staffel);
+  const tage = staffel.folgen ?? [];
+  if (!tage.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); return 1; }
+  // Wie spielen.mjs: --tag ohne Nummer oder mit einem Tag, den es nicht gibt, sagen und enden (nicht still Tag 1 zeigen).
+  const wunsch = args.includes("--tag") ? wert("--tag") ?? "" : undefined;
+  const tag = wunsch === undefined ? 1 : Number(wunsch);
+  if (!Number.isInteger(tag) || !tage[tag - 1]) {
+    console.error(wunsch === "" || wunsch.startsWith("--") ? `Nach --tag fehlt die Nummer des Tages (1 bis ${tage.length}).` : `Tag ${wunsch} gibt es nicht (Tage 1 bis ${tage.length}).`);
+    return 1;
+  }
+  const id = tage[tag - 1];
+  const folge = alleFolgen(orte.folgen).map(ladeFolge).find((f) => f.id === id);
+  if (!folge) { console.error(`Zu ${id} fehlt die Datei in abenteuer/${basename(orte.folgen)}/.`); return 1; }
   const vorher = teile("--weiss");
-  const fremd = vorher.filter((w) => !(w in staffel.wissen));
-  if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/staffel-1.json).`); return 1; }
+  const fremd = vorher.filter((w) => !(w in (staffel.wissen ?? {})));
+  if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/${basename(orte.staffel)}).`); return 1; }
   if (args.includes("--wege")) {
     console.log(`${kopfzeile(tag, folge, vorher)}\n`);
     for (const w of wege(folge, vorher)) console.log(`${w.tasten.join(",") || "(keine Wahl)"} · ${w.woerter} Wörter · merkt: ${w.heute.join(", ") || "nichts"}`);

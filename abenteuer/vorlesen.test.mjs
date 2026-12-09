@@ -134,12 +134,34 @@ test("vorlesen: die echten Folgen im Gute-Nacht-Modus gehen an jeder Wahl den We
     assert.deepEqual(nacht.heute, [...lauf.heute].sort());
   }
   const skript = fileURLToPath(new URL("./vorlesen.mjs", import.meta.url));
-  const lauf = spawnSync(process.execPath, [skript, "--tag", "1", "--gute-nacht"], { encoding: "utf8" });
+  const lauf = spawnSync(process.execPath, [skript, "--staffel", "1", "--tag", "1", "--gute-nacht"], { encoding: "utf8" });
   assert.equal(lauf.status, 0, lauf.stderr);
   assert.match(lauf.stdout.split("\n")[0], / · Gute Nacht$/);
   assert.ok(lauf.stdout.includes(KUNIBERT_ENTSCHEIDET));
   assert.ok(!lauf.stdout.includes("→ Niemand drückt.") && !lauf.stdout.includes("→ Wieder drückt niemand"), "keine Nachfrage und kein Abwarten im Gute-Nacht-Modus");
-  const mitTasten = spawnSync(process.execPath, [skript, "--tag", "1", "--gute-nacht", "--tasten", "schwert"], { encoding: "utf8" });
+  const mitTasten = spawnSync(process.execPath, [skript, "--staffel", "1", "--tag", "1", "--gute-nacht", "--tasten", "schwert"], { encoding: "utf8" });
   assert.equal(mitTasten.status, 1);
   assert.match(mitTasten.stderr, /Gute-Nacht-Modus/);
+});
+
+test("vorlesen: --tag und --staffel im Aufruf (falsche Angaben sind Fehler, nicht still Tag 1)", () => {
+  const skript = fileURLToPath(new URL("./vorlesen.mjs", import.meta.url));
+  const rufe = (...args) => spawnSync(process.execPath, [skript, ...args], { encoding: "utf8" });
+  for (const [args, meldung] of [
+    [["--tag", "0"], /Tag 0 gibt es nicht/],
+    [["--tag", "99"], /Tag 99 gibt es nicht/],
+    [["--tag"], /Nach --tag fehlt die Nummer/],
+    [["--tag", "--tasten", "schwert"], /Nach --tag fehlt die Nummer/],
+    [["--tag", "1", "--staffel", "99"], /Staffel 99 gibt es nicht/],
+    [["--tag", "1", "--staffel"], /--staffel braucht eine Nummer/],
+    [["--staffel", "1", "--tag", "1", "--weiss", "gibtsnicht"], /Unbekanntes Wissen: gibtsnicht \(Wörter stehen in abenteuer\/staffel-1\.json\)/],
+  ]) {
+    const r = rufe(...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.match(r.stderr, meldung, args.join(" "));
+  }
+  // Ohne --tag Tag 1 (hier ausdrücklich in Staffel 1).
+  const ohneTag = rufe("--staffel", "1", "--wege");
+  assert.equal(ohneTag.status, 0, ohneTag.stderr);
+  assert.match(ohneTag.stdout, new RegExp(`^Tag 1: ${folgen.find((f) => f.id === staffel.folgen[0]).titel}`));
 });
