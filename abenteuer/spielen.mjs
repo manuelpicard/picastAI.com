@@ -10,9 +10,10 @@
 // (Abwarten ist die vierte Wahl). Mit --gute-nacht entscheidet er an jeder Wahl sofort selbst (ohne_wahl, der ruhigste
 // Weg), ohne Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich danach.
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
-// Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json. --neu fängt von vorn an.
-// --staffel <Datei> und --folgen <Ordner>: eine andere Staffel spielen. Das ist für die Tests (abenteuer/spielen.test.mjs);
-// ohne die Schalter gelten abenteuer/staffel-1.json und abenteuer/folgen/.
+// Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json, für Staffel n in abenteuer/stand-<n>.json.
+// --neu fängt von vorn an.
+// --staffel <n>: eine bestimmte Staffel spielen (ohne: die Staffel, an der die Werkstatt arbeitet; staffelAus in folge.mjs).
+// --staffel-datei <Datei> und --folgen <Ordner>: eine Test-Staffel aus Dateien (für abenteuer/spielen.test.mjs).
 import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,16 +22,20 @@ import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
 const guteNacht = args.includes("--gute-nacht");
-const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), "stand.json");
+let orte;
+try { orte = staffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+// Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.
+const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), orte.nummer === 1 ? "stand.json" : `stand-${orte.nummer}.json`);
 
-const staffel = ladeStaffel(wert("--staffel"));
-const folgen = alleFolgen(wert("--folgen")).map(ladeFolge);
+const staffel = ladeStaffel(wert("--staffel-datei") ?? orte.staffel);
+const folgen = alleFolgen(wert("--folgen") ?? orte.folgen).map(ladeFolge);
+if (!staffel.folgen?.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); process.exit(1); }
 const fehler = pruefeStaffel(staffel, folgen);
 if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
 

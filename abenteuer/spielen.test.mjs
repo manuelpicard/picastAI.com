@@ -31,13 +31,13 @@ const echt = (() => {
   return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: [] };
 })();
 
-/** Eine Test-Staffel als Dateien, für die Schalter --staffel und --folgen. */
+/** Eine Test-Staffel als Dateien, für die Schalter --staffel-datei und --folgen. */
 function alsDateien(staffel, folgen) {
   const basis = mkdtempSync(join(ordner, "staffel-"));
   mkdirSync(join(basis, "folgen"));
   writeFileSync(join(basis, "staffel.json"), JSON.stringify(staffel));
   for (const f of folgen) writeFileSync(join(basis, "folgen", `${f.id}.json`), JSON.stringify(f));
-  return { staffel, folgen, schalter: ["--staffel", join(basis, "staffel.json"), "--folgen", join(basis, "folgen")] };
+  return { staffel, folgen, schalter: ["--staffel-datei", join(basis, "staffel.json"), "--folgen", join(basis, "folgen")] };
 }
 
 /** Karte Format 5: Wahl mit und ohne eigene Nachfrage, Absätze nur bei Gute Nacht, Weiche, ein Ding zum Dabeihaben. */
@@ -389,4 +389,18 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
   // Die Nachfrage der Test-Folge ist eine eigene; so sieht der Betreiber sie, wenn er einmal nichts tippt.
   const f5 = await starte([...format5.schalter, "--neu", "--stand", standDatei()], "\n");
   assert.ok(lies(f5.stdout).spur.some(([art, text]) => art === "N" && text === NACHFRAGE));
+});
+
+test("spielen.mjs --staffel <n>: eine Nummer wie bei den anderen Werkzeugen; eine Staffel, die es nicht gibt, ist ein Fehler", async () => {
+  const falsch = await starte(["--staffel", "99", "--neu", "--stand", standDatei()]);
+  assert.notEqual(falsch.status, 0);
+  assert.match(falsch.stderr, /Staffel 99 gibt es nicht/);
+  assert.doesNotMatch(falsch.stderr, /ENOENT|at .*\.mjs/);
+  const ohneNummer = await starte(["--staffel", "--neu", "--stand", standDatei()]);
+  assert.match(ohneNummer.stderr, /--staffel braucht eine Nummer/);
+  // --staffel 1 spielt dasselbe wie ohne Schalter.
+  const mit = await starte(["--staffel", "1", "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
+  const ohne = await starte(["--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
+  assert.equal(mit.status, 0, mit.stderr);
+  assert.equal(mit.stdout, ohne.stdout);
 });

@@ -143,3 +143,26 @@ test("vorlesen: die echten Folgen im Gute-Nacht-Modus gehen an jeder Wahl den We
   assert.equal(mitTasten.status, 1);
   assert.match(mitTasten.stderr, /Gute-Nacht-Modus/);
 });
+
+test("vorlesen: --tag und --staffel im Aufruf (falsche Angaben sind Fehler, nicht still Tag 1)", () => {
+  const skript = fileURLToPath(new URL("./vorlesen.mjs", import.meta.url));
+  const rufe = (...args) => spawnSync(process.execPath, [skript, ...args], { encoding: "utf8" });
+  for (const [args, meldung] of [
+    [["--tag", "0"], /Tag 0 gibt es nicht/],
+    [["--tag", "99"], /Tag 99 gibt es nicht/],
+    [["--tag"], /Nach --tag fehlt die Nummer/],
+    [["--tag", "--tasten", "schwert"], /Nach --tag fehlt die Nummer/],
+    [["--tag", "1", "--staffel", "99"], /Staffel 99 gibt es nicht/],
+    [["--tag", "1", "--staffel"], /--staffel braucht eine Nummer/],
+    [["--tag", "1", "--weiss", "gibtsnicht"], /Unbekanntes Wissen: gibtsnicht \(Wörter stehen in abenteuer\/staffel-1\.json\)/],
+  ]) {
+    const r = rufe(...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.match(r.stderr, meldung, args.join(" "));
+  }
+  // Ohne --tag Tag 1; mit --staffel 1 dasselbe wie ohne.
+  const ohne = rufe("--wege");
+  assert.equal(ohne.status, 0, ohne.stderr);
+  assert.match(ohne.stdout, new RegExp(`^Tag 1: ${folgen.find((f) => f.id === staffel.folgen[0]).titel}`));
+  assert.equal(rufe("--tag", "2", "--wege", "--staffel", "1").stdout, rufe("--tag", "2", "--wege").stdout);
+});
