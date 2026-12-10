@@ -1,7 +1,7 @@
 {
   "id": "staffel-1",
   "titel": "Der Drache am Berg",
-  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft", "005-die-probe"],
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft", "005-die-probe", "006-der-tag-an-dem-der-berg-kalt-wird"],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
@@ -72,7 +72,13 @@
     "frei": "Der Braune hat die Felsen vom Spalt gezogen. Der Spalt ist wieder offen.",
     "lockfeuer": "Am großen Tag macht der Köhler ein Feuer am anderen Hang. Das will sich der Drache ansehen.",
     "wiedergut": "Kunibert hat den neuen Meiler mit aufgebaut. Der Köhler sagt: Wenn du gegen den Drachen gehst, sag mir vorher Bescheid.",
-    "dicht": "Der Deckel des Glutkastens schließt jetzt ganz dicht. Was darin glüht, bekommt keine Luft mehr und geht aus."
+    "dicht": "Der Deckel des Glutkastens schließt jetzt ganz dicht. Was darin glüht, bekommt keine Luft mehr und geht aus.",
+    "vorn": "Beim ersten Versuch war Kunibert schon im Berg, als der Drache ausflog.",
+    "spaet": "Beim ersten Versuch hat Kunibert im Berg Zeit verloren.",
+    "stein_heiss": "Beim ersten Versuch hatte Kunibert den Stein schon, aber er glühte noch.",
+    "stein_dunkel": "Beim ersten Versuch lag der Stein schon im Glutkasten, und nichts glühte mehr heraus.",
+    "stein_kalt": "Beim ersten Versuch hat das grüne Fläschchen den Stein grau und kalt gemacht.",
+    "sieg": "Der Drache ist fortgeflogen. Der Berg ist kalt."
   },
   "rueckblick": {
     "001-die-schuppe-auf-der-bruecke": [
