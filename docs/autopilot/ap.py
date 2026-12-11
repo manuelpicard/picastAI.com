@@ -106,7 +106,7 @@ def phase(zeit: datetime) -> tuple[str, str]:
     endspurt = endspurt_beginn(beginn)
     if b >= endspurt:
         ende = beginn + timedelta(days=7) - timedelta(minutes=1)
-        return "Endspurt", f"weiter, bis das Limit greift (bis {zeitpunkt_text(ende)})"
+        return "Endspurt", f"weiter, solange das Wochenbudget reicht (bis {zeitpunkt_text(ende)})"
     return "Wochenmodus", f"ein Punkt oder ein Bündel je Lauf (Endspurt ab {zeitpunkt_text(endspurt)})"
 
 
@@ -515,7 +515,7 @@ def lies_gewichte(text: str) -> dict[str, float] | None:
 
 
 def lies_wochenbudget(text: str) -> int | None:
-    """Minuten aus der Zeile „Wochenbudget im Wochenmodus: <n> Minuten“ in fahrplan.md, sonst None."""
+    """Minuten aus der Zeile „Wochenbudget für die ganze Woche: <n> Minuten“ in fahrplan.md, sonst None."""
     treffer = WOCHENBUDGET_RE.search(text or "")
     return int(treffer.group(1)) if treffer else None
 
@@ -598,7 +598,7 @@ def taktung(verbrauch: float, budget: int, beginn: datetime, bis: datetime,
 
 
 def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt: datetime) -> list[tuple[datetime, str]]:
-    """Läufe, die zwischen `beginn` und `bis` (Wochenmodus) gestartet sind und kein Ende gemeldet haben:
+    """Läufe, die zwischen `beginn` und `bis` gestartet sind und kein Ende gemeldet haben:
     (Startzeit, Rolle), der älteste zuerst. Meist hat das Nutzungslimit sie abgebrochen.
 
     Ein Start gilt als abgebrochen, wenn dieselbe Rolle danach neu startet oder wenn er älter als
@@ -783,17 +783,18 @@ def protokoll_der_woche(zeitpunkt: datetime) -> tuple[list[dict], datetime, date
 
 
 def verbrauch_der_woche(zeitpunkt: datetime) -> tuple[float, datetime, datetime]:
-    """Verbrauch im Wochenmodus dieser Woche laut Laufprotokoll, dazu Wochenbeginn und Endspurt-Beginn."""
-    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
+    """Verbrauch dieser Woche laut Laufprotokoll, dazu Wochenbeginn und nächster Neustart.
+    Seit 11.12.2026 gilt das Wochenbudget für die ganze Woche, auch im Endspurt (Reserve für den Betreiber)."""
+    eintraege, beginn, _ = protokoll_der_woche(zeitpunkt)
+    bis = beginn + timedelta(days=7)
     return wochenverbrauch(eintraege, beginn, bis, zeitpunkt), beginn, bis
 
 
 def abbrueche_der_woche(zeitpunkt: datetime) -> list[tuple[datetime, str]]:
-    """Abgebrochene Läufe im Wochenmodus dieser Woche (Notbremse). Im Endspurt gilt die Notbremse nicht."""
-    if phase(zeitpunkt)[0] != "Wochenmodus":
-        return []
-    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
-    return abbrueche(eintraege, beginn, bis, zeitpunkt)
+    """Abgebrochene Läufe dieser Woche (Notbremse). Seit 11.12.2026 auch im Endspurt: Das Limit soll
+    nicht mehr greifen, ein Abbruch ist dort kein Ziel mehr."""
+    eintraege, beginn, _ = protokoll_der_woche(zeitpunkt)
+    return abbrueche(eintraege, beginn, beginn + timedelta(days=7), zeitpunkt)
 
 
 def gewichte_text() -> str:
@@ -804,7 +805,7 @@ def wochenbudget_zeile(budget: int, zeitpunkt: datetime) -> tuple[bool, str]:
     verbrauch, beginn, bis = verbrauch_der_woche(zeitpunkt)
     frei, erlaubt = taktung(verbrauch, budget, beginn, bis, zeitpunkt)
     return frei, (f"Wochenbudget ({gewichte_text()}): {verbrauch:.0f} Minuten verbraucht, "
-                  f"bis jetzt erlaubt {erlaubt:.0f} von {budget} (wächst gleichmäßig bis zum Endspurt)")
+                  f"bis jetzt erlaubt {erlaubt:.0f} von {budget} (wächst gleichmäßig bis zum Neustart)")
 
 
 def befehl_fahrplan(rolle: str) -> int:
@@ -831,7 +832,7 @@ def befehl_fahrplan(rolle: str) -> int:
             if not arbeiten:
                 return 10
     budget = lies_wochenbudget(text)
-    if arbeiten and budget and phase(zeitpunkt)[0] == "Wochenmodus" and normale_rolle(rolle) in GEBREMST:
+    if arbeiten and budget and normale_rolle(rolle) in GEBREMST:
         try:
             arbeiten, zeile = wochenbudget_zeile(budget, zeitpunkt)
         except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
@@ -1081,8 +1082,8 @@ def notbremse_zeile(gefunden: list[tuple[datetime, str]]) -> str:
 
 def befehl_notbremse(wert: str, grund: str) -> int:
     zeitpunkt = jetzt()
-    eintraege, beginn, bis = protokoll_der_woche(zeitpunkt)
-    gefunden = abbrueche(eintraege, beginn, bis, zeitpunkt) if phase(zeitpunkt)[0] == "Wochenmodus" else []
+    eintraege, beginn, _ = protokoll_der_woche(zeitpunkt)
+    gefunden = abbrueche(eintraege, beginn, beginn + timedelta(days=7), zeitpunkt)
     print(notbremse_zeile(gefunden))
     if wert != "loesen":
         return 0
