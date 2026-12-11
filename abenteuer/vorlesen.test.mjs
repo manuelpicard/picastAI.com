@@ -165,3 +165,30 @@ test("vorlesen: --tag und --staffel im Aufruf (falsche Angaben sind Fehler, nich
   assert.equal(ohneTag.status, 0, ohneTag.stderr);
   assert.match(ohneTag.stdout, new RegExp(`^Tag 1: ${folgen.find((f) => f.id === staffel.folgen[0]).titel}`));
 });
+
+test("vorlesen: in Staffel 2 nimmt --weiss auch die Wörter, die Kunibert aus der Staffel davor mitbringen kann", async () => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "vorlesen-staffeln-")));
+  try {
+    const skript = fileURLToPath(new URL("./vorlesen.mjs", import.meta.url));
+    const rufe = (...args) => spawnSync(process.execPath, [skript, "--wurzel", wurzel, "--staffel", "2", ...args], { encoding: "utf8" });
+    const mit = rufe("--tag", "1", "--tasten", "schwert", "--weiss", "pferd,mut");
+    assert.equal(mit.status, 0, mit.stderr);
+    assert.ok(mit.stdout.includes(zwei.PFERD_SATZ) && mit.stdout.includes(zwei.MUT_SATZ));
+    assert.match(mit.stdout, /Kunibert weiß schon: pferd, mut/);
+    const ohne = rufe("--tag", "1", "--tasten", "schwert");
+    assert.ok(!ohne.stdout.includes(zwei.PFERD_SATZ) && !ohne.stdout.includes(zwei.MUT_SATZ));
+    // "stroh" steht in Staffel 1, aber nicht in mitnehmen: Das bringt Kunibert nicht mit.
+    const stroh = rufe("--tag", "1", "--weiss", "stroh");
+    assert.equal(stroh.status, 1);
+    assert.match(stroh.stderr, /Unbekanntes Wissen: stroh \(Wörter stehen in abenteuer\/staffel-2\.json; aus der Staffel davor: mut, pferd\)/);
+    const wege = rufe("--tag", "2", "--wege", "--weiss", "pferd");
+    assert.equal(wege.status, 0, wege.stderr);
+    assert.match(wege.stdout, /merkt: sieg/);
+  } finally {
+    rmSync(wurzel, { recursive: true, force: true });
+  }
+});

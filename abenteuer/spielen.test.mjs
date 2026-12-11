@@ -404,3 +404,39 @@ test("spielen.mjs --staffel <n>: eine Nummer wie bei den anderen Werkzeugen; ein
   assert.equal(mit.status, 0, mit.stderr);
   assert.equal(mit.stdout, ohne.stdout);
 });
+
+// Wissen über Staffeln (N1205-1300-a, Teil 3): Staffel 2 nimmt aus dem Stand der Staffel davor nur die Wörter aus
+// mitnehmen, die Kunibert dort gewonnen hat. Die kleine Test-Staffel 2 liegt mit Staffel 1 in einem eigenen Ordner.
+test("spielen.mjs Staffel 2: Wissen aus dem Stand der Staffel davor, nur die Wörter aus mitnehmen", async () => {
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(ordner, "wurzel-")));
+  const spiele = (eingabe = DRUCK.schwert) => starte(["--wurzel", wurzel, "--staffel", "2", "--tag", "1"], eingabe);
+  // Staffel 1 noch nicht gespielt: Kunibert bringt nichts mit.
+  const leer = await spiele();
+  assert.equal(leer.status, 0, leer.stderr);
+  assert.ok(!leer.stdout.includes(zwei.PFERD_SATZ) && !leer.stdout.includes(zwei.MUT_SATZ));
+  assert.doesNotMatch(leer.stdout, /Aus der Staffel davor/);
+  // Staffel 1 gespielt (Pferd und Stroh gewonnen): das Pferd geht mit, das Stroh nicht (steht nicht in mitnehmen).
+  writeFileSync(join(wurzel, "stand.json"), JSON.stringify({ tage: { "001-test-eins-stall": ["pferd", "stroh"] } }));
+  const r = await spiele();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\(Aus der Staffel davor weiß Kunibert: pferd\)/);
+  assert.ok(r.stdout.includes(zwei.PFERD_SATZ));
+  assert.ok(!r.stdout.includes(zwei.MUT_SATZ));
+  // Der Tag ist wie bei vorlesen.mjs --nur-gehoert mit demselben Vorwissen.
+  for (const zeile of vorlese(zwei.folgen2[0], ["schwert"], ["pferd"], { nurGehoert: true }).zeilen.filter((z) => !/^(FRAGE|→|  )/.test(z))) assert.ok(r.stdout.includes(zeile), zeile);
+  // Am Ende: was er weiß, mit den Sätzen der Staffel; der Stand von Staffel 2 liegt daneben, ohne das Mitgebrachte.
+  assert.ok(r.stdout.includes(`  - ${zwei.staffel2.wissen.pferd}`));
+  assert.ok(r.stdout.includes(`  - ${zwei.staffel2.wissen.freund}`));
+  assert.ok(!r.stdout.includes(zwei.staffel1.wissen.stroh));
+  assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "stand-2.json"), "utf8")), { tage: { "001-test-zwei-weg": ["freund"] } });
+  // Tag 2 rechnet mit dem Mitgebrachten und dem Stand von Tag 1. Mut aus Staffel 1 (Satz der Staffel davor am Ende).
+  writeFileSync(join(wurzel, "stand.json"), JSON.stringify({ tage: { "001-test-eins-stall": ["mut", "stroh"] } }));
+  const mut = await starte(["--wurzel", wurzel, "--staffel", "2", "--tag", "1"], DRUCK.schild);
+  assert.ok(mut.stdout.includes(zwei.MUT_SATZ) && !mut.stdout.includes(zwei.PFERD_SATZ));
+  assert.ok(mut.stdout.includes(`  - ${zwei.staffel1.wissen.mut}`), "ohne Satz in Staffel 2: der Satz der Staffel davor");
+  // Staffel 1 im selben Ordner bleibt ohne Mitgebrachtes.
+  const eins = await starte(["--wurzel", wurzel, "--staffel", "1", "--tag", "1", "--stand", standDatei()], DRUCK.schwert);
+  assert.equal(eins.status, 0, eins.stderr);
+  assert.doesNotMatch(eins.stdout, /Aus der Staffel davor/);
+});

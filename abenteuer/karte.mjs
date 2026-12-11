@@ -12,6 +12,7 @@
 //                      ladeStaffelAus in folge.mjs). Das Format der Karte bleibt dasselbe: Es kennt kein Wissen aus der
 //                      Staffel davor. Fragt eine Folge der Staffel nach einem solchen Wort (mitnehmen der Staffel davor),
 //                      baut karte.mjs die Karte nicht (startwissenFehlt; offen, abenteuer/README.md „Mehrere Staffeln“).
+//   --wurzel <Ordner>  Staffeln aus einem anderen Ordner (für die Tests)
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT
@@ -313,7 +314,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   let geladen;
-  try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+  try { geladen = ladeStaffelAus(args, wert("--wurzel")); } catch (e) { console.error(e.message); process.exit(1); }
   const { orte, staffel, folgen: alle, mitgenommen, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const mitEntwuerfen = args.includes("--mit-entwuerfen");

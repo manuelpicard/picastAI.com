@@ -828,3 +828,86 @@ test("Musik nie im Absatz direkt vor einer Wahl und nie im Takt", () => {
   const zahl = Object.fromEntries(wege(taktFolge({ text: ["A."], weiter: "w", takt })).map((w) => [w.tasten[0], w.klaenge.join()]));
   assert.deepEqual(zahl, { [TAKT.frueh]: "wind", [TAKT.ziel]: "wind,bruellen", [TAKT.weiter]: "wind,bruellen" });
 });
+
+// --- Wissen über Staffeln (N1205-1300-a, Teil 3, 11.12.2026) ---
+// Am Morgen von Staffel n weiß Kunibert nur, was er am Ende von Staffel n−1 wusste und was dort in mitnehmen steht.
+
+test("Über Staffeln: nur gewonnene Wörter aus mitnehmen gehen mit, auch über mehrere Staffeln", async () => {
+  const { wissenNach, mitnehmenAus, startwissen, standName } = await import("./folge.mjs");
+  assert.equal(standName(1), "stand.json");
+  assert.equal(standName(3), "stand-3.json");
+  assert.deepEqual([...wissenNach({ tage: { "001-a": ["pferd"], "002-b": ["stroh", "mut"] } }, ["alt"])].sort(), ["alt", "mut", "pferd", "stroh"]);
+  assert.deepEqual(mitnehmenAus({ mitnehmen: ["pferd", "mut"] }, new Set(["stroh", "pferd"])), ["pferd"]);
+  assert.deepEqual(mitnehmenAus({}, new Set(["pferd"])), []);
+  const staffelnJe = {
+    1: { mitnehmen: ["pferd", "wiedergut"] },
+    2: { mitnehmen: ["pferd", "bezahlt"] },   // "wiedergut" geht nach Staffel 2 nicht weiter
+    3: { mitnehmen: ["pferd"] },
+  };
+  const staendeJe = {
+    1: { tage: { "001-a": ["pferd", "stroh"], "002-b": ["wiedergut"] } },
+    2: { tage: { "001-c": ["bezahlt"] } },     // "pferd" kommt aus Staffel 1, kein Tag in Staffel 2 merkt es
+  };
+  const von = { staffelVon: (k) => staffelnJe[k], standVon: (k) => staendeJe[k] ?? { tage: {} } };
+  assert.deepEqual(startwissen(1, von), [], "Staffel 1 beginnt ohne Wissen");
+  assert.deepEqual(startwissen(2, von), ["pferd", "wiedergut"]);
+  assert.deepEqual(startwissen(3, von), ["bezahlt", "pferd"], "pferd wandert weiter, wiedergut nicht");
+  assert.deepEqual(startwissen(4, von), ["pferd"], "Staffel 3 nicht gespielt: was sie mitbrachte, bleibt");
+  // Ohne Stand der Staffel 1: nichts gewonnen, nichts mitgenommen.
+  assert.deepEqual(startwissen(3, { ...von, standVon: (k) => (k === 1 ? { tage: {} } : staendeJe[k]) }), ["bezahlt"]);
+});
+
+test("Über Staffeln: aus Dateien, Prüfung mit den Wörtern der Staffel davor, --staffel aus den Argumenten nehmen", async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join: verbinde } = await import("node:path");
+  const { startwissenAusDateien, mitnehmenVor, ladeStaffelAus, ohneStaffelSchalter } = await import("./folge.mjs");
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(verbinde(tmpdir(), "staffeln-wissen-")));
+  try {
+    assert.deepEqual(mitnehmenVor(1, wurzel), []);
+    assert.deepEqual(mitnehmenVor(2, wurzel), ["mut", "pferd"]);
+    assert.deepEqual(mitnehmenVor(3, wurzel), ["pferd"]);
+    assert.deepEqual(startwissenAusDateien(2, wurzel), [], "ohne stand.json: nichts gespielt");
+    writeFileSync(verbinde(wurzel, "stand.json"), JSON.stringify({ tage: { "001-test-eins-stall": ["pferd", "stroh"] } }));
+    assert.deepEqual(startwissenAusDateien(2, wurzel), ["pferd"], "stroh steht nicht in mitnehmen");
+    assert.deepEqual(startwissenAusDateien(1, wurzel), []);
+    // Die Prüfung: Ohne die Wörter der Staffel davor fragt Staffel 2 nach Unbekanntem, mit ihnen ist alles gut.
+    assert.match(pruefeStaffel(zwei.staffel2, zwei.folgen2).join("\n"), /"pferd" wird nirgends gemerkt/);
+    assert.match(pruefeStaffel(zwei.staffel2, zwei.folgen2, { mitgenommen: ["pferd"] }).join("\n"), /"mut" wird nirgends gemerkt/);
+    assert.deepEqual(pruefeStaffel(zwei.staffel2, zwei.folgen2, { mitgenommen: ["mut", "pferd"] }), []);
+    assert.deepEqual(pruefeStaffel(zwei.staffel1, zwei.folgen1), []);
+    const geladen = ladeStaffelAus(["--staffel", "2"], wurzel);
+    assert.equal(geladen.orte.nummer, 2);
+    assert.deepEqual(geladen.mitgenommen, ["mut", "pferd"]);
+    assert.deepEqual(geladen.fehler, []);
+    assert.deepEqual(geladen.folgen.map((f) => f.id), zwei.staffel2.folgen);
+    assert.equal(ladeStaffelAus([], wurzel).orte.nummer, 2, "ohne --staffel: die höchste Staffel mit Folgen");
+    assert.equal(ladeStaffelAus(["--staffel=1"], wurzel).staffel.id, zwei.staffel1.id);
+    assert.throws(() => ladeStaffelAus(["--staffel", "3"], wurzel), /Staffel 3 gibt es nicht/);
+    assert.deepEqual(ohneStaffelSchalter(["topf", "--staffel", "2", "hammer"]), ["topf", "hammer"]);
+    assert.deepEqual(ohneStaffelSchalter(["--staffel=2", "topf"]), ["topf"]);
+    assert.deepEqual(ohneStaffelSchalter(["topf"]), ["topf"]);
+    // Im Lauf: Mitgebrachtes Wissen wirkt wie Wissen aus früheren Tagen (Absatz und Weiche).
+    const lauf = beginne(zwei.folgen2[0], ["pferd"]);
+    assert.ok(absaetzeImLauf(lauf).includes(zwei.PFERD_SATZ));
+    assert.equal(schritt(lauf), "weg", "ohne mut keine Weiche zu mutig");
+    assert.equal(schritt(beginne(zwei.folgen2[0], ["mut"])), "mutig");
+  } finally {
+    rmSync(wurzel, { recursive: true, force: true });
+  }
+});
+
+test("Probe-Seite für Staffel n ≥ 2: die Wörter der Staffel davor zum Ankreuzen; Staffel 1 bleibt ohne", async () => {
+  const { baueProbe } = await import("./probe.mjs");
+  const { readFileSync } = await import("node:fs");
+  const zwei = await import("./test-staffeln.mjs");
+  const vorlage = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
+  assert.throws(() => baueProbe({ vorlage, staffel: zwei.staffel2, folgen: zwei.folgen2, fassung: "x" }), /"pferd" wird nirgends gemerkt/);
+  const seite = baueProbe({ vorlage, staffel: zwei.staffel2, folgen: zwei.folgen2, fassung: "x", davor: zwei.staffel1 });
+  // Der Satz kommt aus der Staffel selbst, sonst aus der Staffel davor.
+  assert.ok(seite.includes(`"aus_staffel_davor":{"mut":"${zwei.staffel1.wissen.mut}","pferd":"${zwei.staffel2.wissen.pferd}"}`));
+  const eins = baueProbe({ vorlage, staffel: ladeStaffel(), folgen: folgen(), fassung: "x" });
+  assert.ok(!eins.includes('"aus_staffel_davor":'), "Staffel 1: keine Wörter aus einer Staffel davor in den Daten");
+  assert.match(vorlage, /const w = new Set\(mitgebracht\);/, "die Seite rechnet Mitgebrachtes zum Wissen jedes Tages");
+});
