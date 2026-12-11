@@ -6,6 +6,7 @@
 
 - **Die Teile stehen fest, und alles wird nur gesteckt.** Kein Löten, kein Werkzeug außer einem kleinen Schraubendreher für den Deckel. Gekauft wird die Liste aus [`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md), Abschnitt „Einkaufsliste für die Ritterfigur“ (zwei Sätze bei DigiKey, 75,18 € ohne Mehrwertsteuer, Stand 30.11.2026, 16:40).
 - **Bauweise: Burgsockel.** Die ganze Technik steckt in einem Sockel von 200 x 140 x 80 mm; die Ritterfigur steht oben drauf und ist reine Deko. So kann dein Freund die Figur frei gestalten, und die Technik passt sicher. Plan, Maße und Vorlagen: [`../hardware/sockel/`](../hardware/sockel/README.md).
+- **Seit 07.12.2026 Variante 1 (vorläufig): ganze Figur auf rundem Sockel**, alle vier Tasten im Sockel, rund 21 cm Durchmesser und 7,5 cm hoch. Druckteile und Anleitung: [`../hardware/figur/`](../hardware/figur/README.md) und [`../hardware/sockel-rund/`](../hardware/sockel-rund/README.md). Der Burgsockel bleibt als Rückfall.
 - **Reihenfolge:** erst bestellen (nur mit deinem Okay), dann die echten Teile nachmessen (zehn Minuten mit einem Messschieber, Liste unten), dann passe ich den Plan an, **dann** bekommt dein Freund alles. Vorher drucken lohnt nicht: Drei Maße stehen in keiner Quelle.
 
 ## Die Teile und ihre Maße
