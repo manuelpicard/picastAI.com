@@ -247,7 +247,7 @@ Ja, mit dem Vorschlag oben. Satz 8 sagt: Wo eine KI mitgearbeitet hat (Entwurf e
 | **Du, im Chat** | Einen Satz zu deiner Einwilligung in den Klon schreiben (mit Datum); Claude legt ihn im Projekt ab. |
 | **Claude, ab 11.12.2026** | Fable schreibt den Wortlaut der beiden Hinweise; danach Hörprobe durch dich. |
 | **Claude, eigener PR** | Hinweis als fester Satz auf Karte und Abspieler; ElevenLabs-Geräusche in die Sprachstücke mischen; `KI-HINWEIS.TXT` auf die Karte. |
-| **Claude, vor dem Verkauf** | Bedingungen von ElevenLabs neu lesen; Texte für Packung, Anleitung und Shop fertig machen. |
+| **Claude, vor dem Verkauf** | Bedingungen von ElevenLabs neu lesen; Texte für Packung, Anleitung und Shop fertig machen. **Entwurf seit 11.12.2026:** [`Packung-und-Anleitung.md`](Packung-und-Anleitung.md); er ersetzt die Vorschläge für Packung und Anleitung in der Tabelle oben (Klon und „jede Folge hat ein Mensch gehört“ gelten nicht mehr). |
 
 ## Nachtrag 06.12.2026, 22:00: Tag 1 nach dem Neu-Schneiden geprüft
 
