@@ -169,6 +169,7 @@ Der Test `test/test_bedienung.c` prüft auf dem Rechner mit einer Attrappe der P
 8. Zählt jeder Druck genau einmal, auch fest und schnell gedrückt? Reicht die Pause von 1 ms zwischen Frage und Antwort an die Platine (`KB_SEESAW_PAUSE_US`)?
 9. Wie fühlen sich 10 s Wartezeit, 6 s nach der Nachfrage und 1 s für „lang“ an? Ist 10 s Bedenkzeit genug, sind 18 s bis zum Abwarten zu lang? Ist der Pieps angenehm? Nur Erwachsene.
 10. Format 6 (Karte und Firmware vom 07.12.2026): Gehen Rückblick (Schild 1 s halten) und alte Tage (Laterne)? **07.12.2026, 17:54:** Ja („ja funktioniert mit schild und laterne“, Betreiber; mit einem vorbereiteten `STAND.TXT` „Tag 1 gespielt“). Ohne gespielten Tag bewirken beide nichts, so gewollt. Die Firmware ohne gesprochenen KI-Hinweis (PR #271) ist seit 18:07 auf dem Gerät.
+11. Musik (Morgenlied am Anfang, Abendlied am Ende jedes Tages, PR #277): **erledigt.** Freigegeben vom Betreiber am 09.12.2026, 13:06 („passt schon approved“). Gemessen auf der Karte: Morgenlied 5,6 s, Abendlied 15,3 s, beide im Mittel rund 8 dB leiser als die Stimme. Die Firmware bleibt; für die Musik braucht es nur die neue Karte (gebaut am 09.12.2026). Ob die Karte mit Musik schon im Gerät steckt: offen.
 
 ### Die Logik
 
