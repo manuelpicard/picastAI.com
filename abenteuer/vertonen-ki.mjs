@@ -3,6 +3,7 @@
 //   --tag <n>          nur die Sätze dieses Tages (ohne die festen Sätze)
 //   --liste            nichts erzeugen, nur zeigen, wie viele Dateien fehlen und wie viele Zeichen das kostet
 //   --mit-entwuerfen   auch Folgen, die noch nicht freigegeben sind (zum Probehören für Erwachsene)
+//   --staffel <n>      diese Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; ladeStaffelAus in folge.mjs)
 //   --einzeln          nur Sätze, deren Datei unsauber geschnitten ist (unsauber unten: Anfang oder Ende abgeschnitten,
 //                      oder am Ende hängt schon der nächste Satz), je einzeln neu sprechen. Dann muss nichts geschnitten
 //                      werden. Kostet nur die Zeichen dieser Sätze. Mit --liste: nur zählen.
@@ -24,7 +25,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ERZAEHLER, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
+import { ERZAEHLER, ladeStaffelAus } from "./folge.mjs";
 import { alleTeile, tonName, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
 import { aufnahmeListe, angleichen } from "./aufnehmen.mjs";
 import { fuerKarte } from "./karte.mjs";
@@ -423,9 +424,9 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const staffel = ladeStaffel();
-  const alle = alleFolgen().map(ladeFolge);
-  const fehler = pruefeStaffel(staffel, alle);
+  let geladen;
+  try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+  const { staffel, folgen: alle, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const folgenFuer = fuerKarte(staffel, alle, { mitEntwuerfen: args.includes("--mit-entwuerfen") });
   const tag = Number(wert("--tag"));

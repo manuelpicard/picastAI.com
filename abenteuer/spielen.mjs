@@ -14,6 +14,9 @@
 // --neu fängt von vorn an.
 // --staffel <n>: eine bestimmte Staffel spielen (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --staffel-datei <Datei> und --folgen <Ordner>: eine Test-Staffel aus Dateien (für abenteuer/spielen.test.mjs).
+// Staffel n ≥ 2: Am Morgen weiß Kunibert aus den Staffeln davor die Wörter aus mitnehmen der Staffel n−1, die er dort
+// gewonnen hat. spielen.mjs liest sie aus dem Stand der Staffel davor (stand.json, stand-<n>.json; startwissenAusDateien
+// in folge.mjs). --wurzel <Ordner>: Staffeln und Stände aus einem anderen Ordner (für die Tests).
 import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,21 +25,26 @@ import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
 const guteNacht = args.includes("--gute-nacht");
+const wurzel = wert("--wurzel") ?? dirname(fileURLToPath(import.meta.url));
 let orte;
-try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
+try { orte = staffelAus(args, wurzel, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
 // Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.
-const standDatei = wert("--stand") ?? join(dirname(fileURLToPath(import.meta.url)), orte.nummer === 1 ? "stand.json" : `stand-${orte.nummer}.json`);
+const standDatei = wert("--stand") ?? join(wurzel, standName(orte.nummer));
+// Was Kunibert aus der Staffel davor wissen kann, und was er davon wirklich mitbringt (Staffel 1: nichts).
+const mitgenommen = mitnehmenVor(orte.nummer, wurzel);
+const mitgebracht = startwissenAusDateien(orte.nummer, wurzel);
+const davor = orte.nummer > 1 ? ladeStaffel(staffelOrte(orte.nummer - 1, wurzel).staffel) : {};
 
 const staffel = ladeStaffel(wert("--staffel-datei") ?? orte.staffel);
 const folgen = alleFolgen(wert("--folgen") ?? orte.folgen).map(ladeFolge);
 if (!staffel.folgen?.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); process.exit(1); }
-const fehler = pruefeStaffel(staffel, folgen);
+const fehler = pruefeStaffel(staffel, folgen, { mitgenommen });
 if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
 
 let stand = !args.includes("--neu") && existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, "utf8")) : leererStand();
@@ -106,7 +114,8 @@ const frage = async () => {
   return value.trim();
 };
 
-const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
+const lauf = beginne(folge, [...mitgebracht, ...wissenVor(stand, folge.id)], { guteNacht });
+if (mitgebracht.length) console.log(`\n(Aus der Staffel davor weiß Kunibert: ${mitgebracht.join(", ")})`);
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
 for (;;) {
   const k = folge.knoten[lauf.name];
@@ -167,6 +176,6 @@ for (;;) {
 rl.close();
 stand = tagBeenden(stand, lauf);
 writeFileSync(standDatei, `${JSON.stringify(stand, null, 2)}\n`);
-const alles = [...wissenVor(stand, "999"), ...lauf.heute];
+const alles = [...mitgebracht, ...wissenVor(stand, "999"), ...lauf.heute];
 console.log("Was Kunibert jetzt weiß:");
-for (const w of new Set(alles)) console.log(`  - ${staffel.wissen[w]}`);
+for (const w of new Set(alles)) console.log(`  - ${staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w}`);

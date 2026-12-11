@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, SIEG } from "./geruest.mjs";
-import { ladeStaffel, merkbar, staffeln, staffelOrte } from "./folge.mjs";
+import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
 const LETZTE_STAFFEL = 4;
@@ -38,11 +38,13 @@ if (NUR === undefined && ALLE.length > 1) {
 const orte = staffelOrte(nummer);
 const staffel = ladeStaffel(orte.staffel);
 const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
-const z = rechne(tage, { plan: planFuer(nummer) });
+// Staffel n ≥ 2: Tag 1 beginnt mit jeder Auswahl aus dem, was die Staffel davor mitgibt.
+const mitgenommen = mitnehmenVor(nummer);
+const z = rechne(tage, { plan: planFuer(nummer), mitgenommen });
 const test = (name, f) => testeStaffel(`Staffel ${nummer}: ${name}`, f);
 
 test("Gerüst und Folgen sind gültige Folgen (kein Kreis, alles erreichbar, jede Wahl mit ohne_wahl)", () => {
-  assert.deepEqual(pruefeTage(tage, staffel), []);
+  assert.deepEqual(pruefeTage(tage, staffel, { mitgenommen }), []);
   assert.equal(tage.length, 7);
   assert.deepEqual(tage.map((t) => t.nr), [1, 2, 3, 4, 5, 6, 7]);
 });
@@ -149,7 +151,7 @@ test("Pläne und erste Frage hängen nicht an Namen: mit umbenannten Knoten zäh
     return wert;
   });
   um.knoten = Object.fromEntries(Object.entries(um.knoten).map(([n, k]) => [neu(n), k]));
-  const vorher = [...new Set(tage.filter((t) => t.nr < z.versuchTag).flatMap((t) => [...merkbar(t.folge)]))];
+  const vorher = [...new Set([...mitgenommen, ...tage.filter((t) => t.nr < z.versuchTag).flatMap((t) => [...merkbar(t.folge)])])];
   // kompakt wie in rechne: Wege ohne Sieg zusammengelegt, Wege mit Sieg einzeln (mit Knoten und Tasten).
   const zaehle = (folge) => new Set(tagWege(folge, vorher, { kompakt: true }).filter((w) => w.heute.has(SIEG)).map((w) => planNachKnoten(w, new Set(vorher), folge))).size;
   const echt = zaehle(tag.folge);

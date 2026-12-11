@@ -95,6 +95,27 @@ export function staffelAus(argv, wurzel = HIER, { mitFolgen = false } = {}) {
   return staffelOrte(Number(wert), wurzel);
 }
 
+/**
+ * Für Werkzeuge, die die Folgen einer Staffel brauchen (Probe-Seite, Karte, Vertonen, Aufnehmen): Staffel, Folgen und
+ * die Prüfung zu --staffel <n> (ohne: die höchste Staffel, in der schon eine Folge steht). Die Wörter, die Kunibert aus
+ * der Staffel davor mitbringen kann (mitnehmenVor), kennt die Prüfung vom ersten Tag an. Falsche Angabe: Fehler.
+ */
+export function ladeStaffelAus(argv, wurzel = HIER) {
+  const orte = staffelAus(argv, wurzel, { mitFolgen: true });
+  const staffel = ladeStaffel(orte.staffel);
+  const folgen = alleFolgen(orte.folgen).map(ladeFolge);
+  const mitgenommen = mitnehmenVor(orte.nummer, wurzel);
+  return { orte, staffel, folgen, mitgenommen, fehler: pruefeStaffel(staffel, folgen, { mitgenommen }) };
+}
+
+/** Die Argumente ohne --staffel <n> (oder --staffel=<n>): für Werkzeuge, die die übrigen Wörter als Namen lesen. */
+export function ohneStaffelSchalter(argv) {
+  const aus = [...argv];
+  const i = aus.findIndex((a) => a === "--staffel" || a.startsWith("--staffel="));
+  if (i >= 0) aus.splice(i, aus[i].includes("=") ? 1 : 2);
+  return aus;
+}
+
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
 const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
 const MAX_ABSATZ = 600;
@@ -427,11 +448,15 @@ function pruefeTakt(k, wo, namen, fehler) {
   if (new Set([t?.frueh, t?.ziel, k.weiter]).size !== 3) fehler.push(`${wo}: zu früh, im Takt und abgewartet brauchen drei verschiedene Ziele`);
 }
 
-/** Prüft die Staffel: Reihenfolge, jede Folge mit dem Wissen der Tage davor, ein Satz je gemerktem Wort. */
-export function pruefeStaffel(staffel, folgen) {
+/**
+ * Prüft die Staffel: Reihenfolge, jede Folge mit dem Wissen der Tage davor, ein Satz je gemerktem Wort.
+ * mitgenommen: die Wörter, die Kunibert aus der Staffel davor wissen kann (mitnehmenVor); sie gelten vom ersten Tag an
+ * als bekannt (Staffel 1: keine).
+ */
+export function pruefeStaffel(staffel, folgen, { mitgenommen = [] } = {}) {
   const fehler = [];
   const nachId = new Map(folgen.map((f) => [f.id, f]));
-  const bekannt = new Set();
+  const bekannt = new Set(mitgenommen);
   for (const id of staffel?.folgen ?? []) {
     const f = nachId.get(id);
     if (!f) { fehler.push(`Staffel nennt ${id}, die Datei fehlt`); continue; }
@@ -673,6 +698,55 @@ export function tagBeenden(stand, lauf) {
 /** Die nächste Folge, die noch nicht gespielt ist (oder null, wenn alle gespielt sind). */
 export function naechsteFolge(staffel, stand) {
   return staffel.folgen.find((id) => !(id in (stand?.tage ?? {}))) ?? null;
+}
+
+// --- Über Staffeln (seit 11.12.2026, Punkt N1205-1300-a, Teil 3) ---
+// Am Morgen von Tag 1 der Staffel n (n ≥ 2) weiß Kunibert aus den Staffeln davor nur die Wörter aus mitnehmen der
+// Staffel n−1, die er bis zu ihrem Ende gewonnen hat. Eine Regel für alle Staffeln: Wissen am Start von Staffel n =
+// Wissen am Ende von Staffel n−1 geschnitten mit mitnehmen von Staffel n−1. So wandert ein Wort (zum Beispiel "pferd")
+// über mehrere Staffeln weiter, wenn jede es wieder in mitnehmen nennt. Staffel 1 beginnt ohne Wissen.
+
+/** Wie die Datei mit dem Stand einer Staffel heißt (spielen.mjs): stand.json für Staffel 1, stand-<n>.json sonst. */
+export const standName = (nummer) => (nummer === 1 ? "stand.json" : `stand-${nummer}.json`);
+
+/** Was Kunibert am Ende einer Staffel weiß: was er in sie mitgebracht hat und alles, was ihre Tage gemerkt haben. */
+export function wissenNach(stand, mitgebracht = []) {
+  const w = new Set(mitgebracht);
+  for (const woerter of Object.values(stand?.tage ?? {})) for (const x of woerter) w.add(x);
+  return w;
+}
+
+/** Was davon in die nächste Staffel mitgeht: nur die Wörter aus staffel.mitnehmen, die er gewonnen hat (sortiert). */
+export function mitnehmenAus(staffel, wissenAmEnde) {
+  const w = new Set(wissenAmEnde);
+  return [...new Set(staffel?.mitnehmen ?? [])].filter((x) => w.has(x)).sort();
+}
+
+/** Die Wörter, die Kunibert am Morgen der Staffel "nummer" aus der davor wissen kann: mitnehmen der Staffel n−1. */
+export function mitnehmenVor(nummer, wurzel = HIER) {
+  if (nummer <= 1) return [];
+  const datei = staffelOrte(nummer - 1, wurzel).staffel;
+  return existsSync(datei) ? [...new Set(ladeStaffel(datei).mitnehmen ?? [])].sort() : [];
+}
+
+/**
+ * Was Kunibert am Morgen von Tag 1 der Staffel "nummer" weiß, aus den Ständen der Staffeln davor (Staffel für
+ * Staffel: was er mitbrachte, dazu ihre Tage, geschnitten mit ihrem mitnehmen). staffelVon(k) und standVon(k) geben
+ * Staffel k und ihren Stand (fehlt er: nichts gespielt). Sortiert.
+ */
+export function startwissen(nummer, { staffelVon, standVon }) {
+  let w = [];
+  for (let k = 1; k < nummer; k++) w = mitnehmenAus(staffelVon(k), wissenNach(standVon(k), w));
+  return w;
+}
+
+/** startwissen aus den Dateien in "wurzel": staffel-<k>.json und die Stände (standName) daneben. */
+export function startwissenAusDateien(nummer, wurzel = HIER) {
+  const json = (datei, sonst) => (existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : sonst);
+  return startwissen(nummer, {
+    staffelVon: (k) => json(staffelOrte(k, wurzel).staffel, {}),
+    standVon: (k) => json(join(wurzel, standName(k)), leererStand()),
+  });
 }
 
 /** Bei mehreren Kindern entscheidet reihum, wer das Schwert, den Schild oder die Laterne trägt. */

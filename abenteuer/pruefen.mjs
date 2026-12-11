@@ -3,7 +3,7 @@
 // Aufruf: node abenteuer/pruefen.mjs               alle Staffeln (Rückgabe 1 bei Fehlern)
 //         node abenteuer/pruefen.mjs --staffel 2   nur Staffel 2
 // Wo die Dateien einer Staffel liegen: staffelOrte in abenteuer/folge.mjs.
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, ohneWirkung, staffeln, staffelOrte, staffelAus } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, wege, merkbar, ohneWirkung, staffeln, staffelOrte, staffelAus, mitnehmenVor } from "./folge.mjs";
 
 let nummern;
 try {
@@ -25,14 +25,16 @@ for (const n of nummern) {
   const staffel = ladeStaffel(orte.staffel);
   const folgen = alleFolgen(orte.folgen).map(ladeFolge);
   if (nummern.length > 1) console.log(`Staffel ${n} (${staffel.id}): ${folgen.length} Folgen`);
-  const fehler = pruefeStaffel(staffel, folgen);
+  // Staffel n ≥ 2: Was die Staffel davor mitgibt (mitnehmen), gilt vom ersten Tag an als bekannt.
+  const mitgenommen = mitnehmenVor(n);
+  const fehler = pruefeStaffel(staffel, folgen, { mitgenommen });
   if (fehler.length) {
     console.log(`FEHLER ${staffel.id}`);
     for (const f of fehler) console.log(`  - ${f}`);
     fehlerDa = true;
     continue;
   }
-  const bekannt = new Set();
+  const bekannt = new Set(mitgenommen);
   for (const folge of folgen) {
     // Ohne Wissen und mit allem Wissen der Tage davor: die kürzesten und längsten Wege.
     const alle = [...wege(folge, []), ...wege(folge, [...bekannt])];
