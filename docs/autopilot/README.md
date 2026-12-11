@@ -63,7 +63,7 @@ Wort des Betreibers vom 20.11.2026, 09:40: Für den Autopiloten gilt immer das a
 Wort des Betreibers, 06.12.2026, 21:44: „die regeln dass die geschichte nur mit fable geschrieben werden soll ist nichtig. wenn möglich mit fable, ansonsten mit opus“ (ersetzt „nur Fable“ vom 30.11.2026, 17:11).
 
 - Alle vier Aufgaben: Claude Opus 5.5 (Bauen und Prüfen seit 06.12.2026, vorher Fable 5.2).
-- Die Geschichte (Folgen, Gerüst, Bogen, Kanon, Ansagen, dazu Lektorat, Hörprobe, Spielprobe) schreiben und beurteilen wenn möglich Unteragenten mit `model: fable`. Lehnt das System Fable ab, macht Opus die Arbeit; die Geschichte wartet nicht.
+- Die Geschichte (Folgen, Gerüst, Bogen, Kanon, Ansagen, dazu Lektorat und Spielprobe) schreiben und beurteilen wenn möglich Unteragenten mit `model: fable`. Lehnt das System Fable ab, macht Opus die Arbeit; die Geschichte wartet nicht. Die Hörer der Hörprobe sind seit 11.12.2026 immer Opus (Fassung 14, Wort des Betreibers; Blindtest Fable gegen Opus: Fable schreibt besser, die Hörprobe verbrauchte aber das meiste Fable-Limit).
 - Übrige Unteragenten: die Prüfung eines Diffs ohne Geschichte Opus; reine Abfragen Haiku; Teilfragen einer Recherche Sonnet.
 - Fable verbraucht das Wochenlimit schneller; höchstens die Hälfte des Wochenlimits darf darauf entfallen.
 - Läufe mit Sonnet schreiben nichts, was Kinder hören, und keinen Code für Abspieler, Firmware oder die ruhenden Bausteine.
