@@ -1,7 +1,7 @@
 {
   "id": "006-der-tag-an-dem-der-berg-kalt-wird",
   "titel": "Der Tag, an dem der Berg kalt wird",
-  "freigabe": "entwurf",
+  "freigabe": "freigegeben",
   "start": "morgen",
   "knoten": {
     "morgen": {
@@ -577,7 +577,7 @@
         "Feuer füllte den Gang, heiß wie ein Backofen.",
         { "wenn": "stein_dunkel", "text": "Der Glutkasten fiel Kunibert aus der Hand, der Deckel sprang auf, und der Stein glühte wieder rot. Kunibert warf sich zur Seite, in eine Nische dicht über dem Boden." },
         { "wenn": { "alle": ["kasten", "stein_heiss", { "nicht": "handschuhe" }] }, "text": "Der Glutkasten fiel Kunibert aus der Hand, der Deckel sprang auf, und der Stein rollte heraus. Kunibert warf sich zur Seite, in eine Nische dicht über dem Boden." },
-        { "wenn": { "alle": ["kasten", "stein_heiss", "handschuhe"] }, "text": "Der Stein polterte zu Boden, und Kunibert warf sich zur Seite, in eine Nische dicht über dem Boden." },
+        { "wenn": { "alle": ["kasten", "stein_heiss", "handschuhe"] }, "text": "Da lag der Stein am Boden, und Kunibert warf sich zur Seite, in eine Nische dicht über dem Boden." },
         { "wenn": { "nicht": { "eins": ["stein_dunkel", { "alle": ["kasten", "stein_heiss"] }] } }, "text": "Kunibert ließ den Stein fallen und warf sich zur Seite, in eine Nische dicht über dem Boden." },
         { "wenn": { "nicht": "stein_kalt" }, "text": "Der Drache stürzte sich auf seinen Stein und schob sich damit vorbei, tiefer in den Berg." },
         { "wenn": "stein_kalt", "text": "Der Drache stürzte sich auf seinen Stein. Der lag grau und kalt am Boden. Da hauchte der Drache ihn an, heiß und lange, bis er wieder glühte. Dann schob er sich damit vorbei, tiefer in den Berg." },
@@ -672,7 +672,7 @@
         { "wenn": "gute_nacht", "text": "Er kam näher." },
         { "wenn": "stein_dunkel", "text": "Kunibert stolperte, und der Glutkasten fiel ihm aus der Hand. Der Deckel sprang auf, Luft kam an die Glut, und der Stein glühte wieder rot. Kunibert warf sich hinter den nächsten Felsen." },
         { "wenn": { "alle": ["kasten", "stein_heiss", { "nicht": "handschuhe" }] }, "text": "Der Glutkasten fiel Kunibert aus der Hand, der Deckel sprang auf, und der Stein rollte heraus. Kunibert warf sich hinter den nächsten Felsen." },
-        { "wenn": { "alle": ["kasten", "stein_heiss", "handschuhe"] }, "text": "Der Stein polterte zu Boden, und Kunibert warf sich hinter den nächsten Felsen." },
+        { "wenn": { "alle": ["kasten", "stein_heiss", "handschuhe"] }, "text": "Da lag der Stein am Boden, und Kunibert warf sich hinter den nächsten Felsen." },
         { "wenn": { "nicht": { "eins": ["stein_dunkel", { "alle": ["kasten", "stein_heiss"] }] } }, "text": "Kunibert ließ den Stein fallen und warf sich hinter den nächsten Felsen." },
         { "wenn": { "nicht": "stein_kalt" }, "text": "Der Drache stürzte sich auf seinen Stein. Er legte die Krallen darum und brüllte, so laut und so lang, dass die Steine wackelten." },
         { "wenn": "stein_kalt", "text": "Der Drache stürzte sich auf seinen Stein. Der lag grau und kalt am Boden. Da hauchte der Drache ihn an, heiß und lange, bis er wieder glühte. Dann legte er die Krallen darum und brüllte, so laut und so lang, dass die Steine wackelten." },
@@ -740,7 +740,7 @@
       "text": [
         "Aber der Stein glühte, und das Licht verriet ihn. Der Drache sah es sofort. Er fauchte und kam geradewegs auf Kunibert zu.",
         { "wenn": { "alle": ["kasten", { "nicht": "handschuhe" }] }, "text": "Der Glutkasten fiel Kunibert aus der Hand, der Deckel sprang auf, und der Stein rollte heraus. Kunibert sprang zur Seite." },
-        { "wenn": { "alle": ["kasten", "handschuhe"] }, "text": "Der Stein polterte zu Boden, und Kunibert sprang zur Seite." },
+        { "wenn": { "alle": ["kasten", "handschuhe"] }, "text": "Da lag der Stein am Boden, und Kunibert sprang zur Seite." },
         { "wenn": { "nicht": "kasten" }, "text": "Kunibert ließ den Stein fallen und sprang zur Seite." },
         "Der Drache stürzte sich auf seinen Stein und legte die Krallen darum. Er hatte nur noch Augen für sein Glühen.",
         "Da machte Kunibert, dass er fortkam, leise und schnell. Erst unter den ersten Bäumen blieb er stehen und schnaufte.",
@@ -756,7 +756,7 @@
       "text": [
         "Aber der Stein glühte, und das Licht verriet ihn. Der Drache sah es sofort. Er fauchte und kam geradewegs auf Kunibert zu.",
         { "wenn": { "alle": ["kasten", { "nicht": "handschuhe" }] }, "text": "Der Glutkasten fiel Kunibert aus der Hand, der Deckel sprang auf, und der Stein rollte heraus. Kunibert sprang zur Seite." },
-        { "wenn": { "alle": ["kasten", "handschuhe"] }, "text": "Der Stein polterte zu Boden, und Kunibert sprang zur Seite." },
+        { "wenn": { "alle": ["kasten", "handschuhe"] }, "text": "Da lag der Stein am Boden, und Kunibert sprang zur Seite." },
         { "wenn": { "nicht": "kasten" }, "text": "Kunibert ließ den Stein fallen und sprang zur Seite." },
         "Der Drache stürzte sich auf seinen Stein und legte die Krallen darum. Er hatte nur noch Augen für sein Glühen.",
         "Da machte Kunibert, dass er fortkam, leise und schnell: die Rampe hinauf, durch den Gang und hinaus in die Dämmerung. Erst unter den ersten Bäumen blieb er stehen und schnaufte.",
@@ -808,7 +808,7 @@
     },
     "u_vergraben": {
       "text": [
-        "Dann schob er Erde darüber und trat ein paarmal darauf. Aber die Erde war locker und voller Steine, und zwischen den Steinen blieben Ritzen. Durch die Ritzen schimmerte es rot.",
+        "Dann schob er Erde darüber. Aber er trat nur ein paarmal darauf, in aller Eile. In der Erde blieben Ritzen, und durch die Ritzen schimmerte es rot.",
         "Kunibert kroch in die Büsche und lag ganz still. Der Drache kam den Hang herunter und blies Feuer ins Gras, hierhin und dorthin. Dann sah er die roten Ritzen.",
         "Er scharrte den Stein mit einer Kralle heraus, so leicht wie ein Huhn einen Wurm, und trug ihn zurück in seinen Berg.",
         "Erst als alles still war, schlich Kunibert durch den Wald nach Hause.",
