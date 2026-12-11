@@ -400,7 +400,7 @@ class FahrplanMitBudgetTest(unittest.TestCase):
             if fehler:
                 raise fehler
             beginn = ap.wochenbeginn(zeitpunkt)
-            return verbrauch, beginn, ap.endspurt_beginn(beginn)
+            return verbrauch, beginn, beginn + timedelta(days=7)
 
         with mock.patch.object(ap, "FAHRPLAN", self.datei), mock.patch.object(ap, "jetzt", return_value=zeit), \
                 mock.patch.object(ap, "verbrauch_der_woche", side_effect=verbrauch_der_woche), \
@@ -409,7 +409,7 @@ class FahrplanMitBudgetTest(unittest.TestCase):
                 contextlib.redirect_stdout(ausgabe if ausgabe is not None else io.StringIO()):
             return ap.befehl_fahrplan(rolle)
 
-    def test_budget_bremst_nur_im_wochenmodus(self):
+    def test_budget_bremst_die_ganze_woche(self):
         montag_frueh = b(2026, 11, 30, 6, 40)  # erlaubt etwa 74 von 150
         self.assertEqual(self.rufe("Bauen", montag_frueh, verbrauch=60), 0)
         self.assertEqual(self.rufe("Bauen", montag_frueh, verbrauch=80), 10)
@@ -417,7 +417,9 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=500), 10)  # Fassung 9: auch Prüfen (Fable)
         self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=60), 0)
         self.assertEqual(self.rufe("Recherche", b(2026, 11, 30, 11, 55), verbrauch=500), 0)  # Opus: nicht gebremst
-        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 0)  # Fr 00:40: Endspurt
+        # Seit 11.12.2026 bremst das Budget auch im Endspurt (Reserve für den Betreiber).
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 10)  # Fr 00:40: Endspurt
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=140), 0)   # erlaubt etwa 145
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 0, 40)), 10)               # Tabelle: Pause
 
     def test_notbremse(self):
@@ -434,13 +436,13 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Bauen", dienstag, verbrauch=60, ausgabe=ausgabe), 0)
         self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
 
-    def test_notbremse_gilt_nicht_im_endspurt(self):
+    def test_notbremse_gilt_auch_im_endspurt(self):
         eintraege = [eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23")]
         with mock.patch.object(ap, "protokoll_der_woche",
                                return_value=(eintraege, b(2026, 11, 27, 8), b(2026, 12, 3, 7))):
             with mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 2, 6, 40)):
                 self.assertEqual(len(ap.abbrueche_der_woche(b(2026, 12, 2, 6, 40))), 1)
-            self.assertEqual(ap.abbrueche_der_woche(b(2026, 12, 3, 13, 40)), [], "Do 13:40 ist Endspurt")
+            self.assertEqual(len(ap.abbrueche_der_woche(b(2026, 12, 3, 13, 40))), 1, "Do 13:40: Endspurt, seit 11.12.2026 mit Notbremse")
 
     def test_fehler_heisst_arbeiten(self):
         self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), fehler=ap.GhFehler("kein Netz")), 0)
