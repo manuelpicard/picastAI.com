@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Die Folgen selbst einsprechen: eine Seite im Browser zeigt Satz für Satz, wer spricht und in welchem Absatz,
 // nimmt auf, schneidet Stille ab und legt die Datei so ab, dass Karte und Abspieler sie finden (docs/Stimme.md).
-// Aufruf im Repo-Ordner:  npm run abenteuer:aufnehmen [-- --tag 1] [--port 8765]
+// Aufruf im Repo-Ordner:  npm run abenteuer:aufnehmen [-- --tag 1] [--port 8765] [--staffel <n>]
+// --staffel <n>: diese Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; ladeStaffelAus in folge.mjs).
 // Dann die angezeigte Adresse im Browser öffnen (nur auf diesem Rechner erreichbar) und das Mikrofon erlauben.
 // Die Aufnahmen liegen in abenteuer/ton-eigen/ (nie im Repo). Anhören: node abenteuer/spielen.mjs --ton --eigene-stimme
 // Auf die Karte: npm run abenteuer:karte -- --eigene-stimme (eigene Aufnahme vor künstlicher Stimme).
@@ -15,7 +16,7 @@ import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
+import { ladeStaffelAus, ohneStaffelSchalter, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
 import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER, MAX_VARIANTEN, varianteDatei } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 
@@ -581,13 +582,13 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const staffel = ladeStaffel();
-  const folgen = alleFolgen().map(ladeFolge);
-  const fehler = pruefeStaffel(staffel, folgen);
+  let geladen;
+  try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+  const { staffel, folgen, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   if (args.includes("--alle-nehmen")) {
     // Alle Versuche jedes Klangs (oder nur der genannten) als Varianten nehmen: npm run abenteuer:klang-alle [-- topf hammer]
-    const namen = args.filter((a) => !a.startsWith("--"));
+    const namen = ohneStaffelSchalter(args).filter((a) => !a.startsWith("--"));
     const stand = klangStand(KLANG_AUFGABEN);
     for (const { name } of KLANG_AUFGABEN.filter((k) => (namen.length ? namen.includes(k.name) : stand[k.name].versuche.length > 0))) {
       const v = alleNehmen(name);

@@ -154,6 +154,10 @@ footer { color: var(--leise); font-size: 0.92rem; }
     <h2>Was Kunibert weiß</h2>
     <ul id="wissen-liste"></ul>
     <p id="wissen-leer">Noch nichts. Das ändert sich im Lauf des Tages.</p>
+    <div id="davor" hidden>
+      <h2>Aus der Staffel davor mitgebracht</h2>
+      <div id="davor-liste"></div>
+    </div>
   </section>
 
   <footer>
@@ -184,6 +188,10 @@ let spieler = 1, vorlesen = false, letzteAbsaetze = [];
 // und Absätze mit der Bedingung "gute_nacht" richten sich danach.
 let guteNacht = false;
 let stand = { tage: {} };   // je gespieltem Tag, was Kunibert an dem Tag gemerkt hat
+// Staffel n ≥ 2 (wie mitnehmenVor und startwissen in abenteuer/folge.mjs): Diese Wörter kann Kunibert aus der Staffel
+// davor mitbringen. Welche er mitbringt, wählt man hier aus; sie gelten vom Morgen von Tag 1 an.
+const DAVOR = STAFFEL.aus_staffel_davor || {};
+let mitgebracht = new Set();
 let tag = 0, folge, name, vorher, heute, weg, still = 0, vorgemerkt = null;
 const sprechen = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
@@ -213,7 +221,7 @@ function gilt(bed, w) {
 }
 const wissen = () => new Set([...vorher, ...heute]);
 function wissenVor(id) {
-  const w = new Set();
+  const w = new Set(mitgebracht);
   for (const [k, v] of Object.entries(stand.tage)) if (k < id) for (const x of v) w.add(x);
   return w;
 }
@@ -427,7 +435,7 @@ function zeigeWissen() {
   el("wissen-leer").hidden = alles.length > 0;
   el("wissen-liste").replaceChildren(...alles.map(([w, neuHeute]) => {
     const li = document.createElement("li");
-    li.textContent = STAFFEL.wissen[w] + (neuHeute ? " (heute)" : "");
+    li.textContent = (STAFFEL.wissen[w] || DAVOR[w] || w) + (neuHeute ? " (heute)" : "");
     if (neuHeute) li.className = "neu-heute";
     return li;
   }));
@@ -539,6 +547,19 @@ el("vorlesen").addEventListener("click", () => {
 document.addEventListener("keydown", (e) => { const i = ["1", "2", "3"].indexOf(e.key); if (i >= 0 && !el("wahl").hidden) druecke(TASTEN[i]); });
 
 el("fassung").textContent = FASSUNG;
+if (Object.keys(DAVOR).length) {
+  el("davor").hidden = false;
+  el("davor-liste").replaceChildren(...Object.entries(DAVOR).map(([w, satz]) => {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.addEventListener("change", () => { if (box.checked) mitgebracht.add(w); else mitgebracht.delete(w); beginne(tag, false); });
+    label.append(box, " " + satz);
+    const zeile = document.createElement("p");
+    zeile.append(label);
+    return zeile;
+  }));
+}
 stand = ladeStand();
 // Weiter beim ersten Tag, der noch nicht gespielt ist; sind alle gespielt, beim letzten.
 const offen = FOLGEN.findIndex((f) => !(f.id in stand.tage));

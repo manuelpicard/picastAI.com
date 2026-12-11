@@ -6,8 +6,8 @@ import testeStaffel from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, SIEG } from "./geruest.mjs";
-import { ladeStaffel, merkbar, staffeln, staffelOrte } from "./folge.mjs";
+import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, SIEG } from "./geruest.mjs";
+import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
 const LETZTE_STAFFEL = 4;
@@ -19,6 +19,47 @@ const ALLE = staffeln();
 if (NUR === undefined) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
   assert.equal(ALLE[0], 1);
   assert.deepEqual(ALLE, ALLE.map((_, i) => i + 1));
+});
+
+// Wissen über Staffeln (N1205-1300-a, Teil 3): Tag 1 einer Staffel n ≥ 2 beginnt mit jeder Auswahl aus mitnehmen der
+// Staffel davor. Mit der kleinen Test-Staffel 2 (abenteuer/test-staffeln.mjs) von Hand nachgerechnet.
+if (NUR === undefined) testeStaffel("Über Staffeln: Tag 1 beginnt mit jeder Auswahl der mitgebrachten Wörter", async () => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "geruest-staffeln-")));
+  try {
+    assert.deepEqual(teilmengen(["pferd", "mut", "pferd"]), [[], ["mut"], ["pferd"], ["mut", "pferd"]]);
+    assert.deepEqual(teilmengen([]), [[]]);
+    const o = staffelOrte(2, wurzel);
+    const tage = ladeTage({ staffel: zwei.staffel2, geruestOrdner: o.geruest, folgenOrdner: o.folgen });
+    const mitgenommen = mitnehmenVor(2, wurzel);
+    assert.deepEqual(mitgenommen, ["mut", "pferd"]);
+    assert.match(pruefeTage(tage, zwei.staffel2).join("\n"), /"pferd" wird nirgends gemerkt/);
+    assert.deepEqual(pruefeTage(tage, zwei.staffel2, { mitgenommen }), []);
+    // Ohne Wissen (wie Staffel 1): Tag 1 hat drei Wege (Freund oder nicht), Tag 2 ohne Pferd und Freund nur einen.
+    const ohne = rechne(tage, { plan: planNachKnoten });
+    assert.equal(ohne.mitgenommen, undefined);
+    assert.equal(ohne.alleWege, 5);
+    assert.equal(ohne.siegWege, 1);
+    assert.equal(ohne.siegRaten, 1 / 4);
+    assert.equal(ohne.sackgassen[0].staendeTot, 1);
+    // Mit den vier Anfängen (nichts, mut, pferd, beides): Mit dem Pferd ist Tag 2 immer offen.
+    const mit = rechne(tage, { plan: planNachKnoten, mitgenommen });
+    assert.deepEqual(mit.mitgenommen, ["mut", "pferd"]);
+    assert.equal(mit.alleWege, 28);
+    assert.equal(mit.siegWege, 8);
+    assert.equal(mit.siegRaten, 3 / 8, "jeder Anfang gleich wahrscheinlich");
+    assert.equal(mit.sackgassen[0].staende, 8);
+    assert.equal(mit.sackgassen[0].staendeTot, 2);
+    // Wiederholen: Wer ohne Pferd und ohne Freund an Tag 2 kommt, muss Tag 1 noch einmal spielen. Wer das Pferd
+    // mitbrachte, nie: Das Mitgebrachte bleibt beim Wiederholen (es kommt von keinem Tag dieser Staffel).
+    assert.deepEqual(ohne.wiederholen, { 1: 2, 2: 1 });
+    assert.deepEqual(mit.wiederholen, { 1: 4, 2: 8 });
+  } finally {
+    rmSync(wurzel, { recursive: true, force: true });
+  }
 });
 
 if (NUR === undefined && ALLE.length > 1) {
@@ -38,11 +79,13 @@ if (NUR === undefined && ALLE.length > 1) {
 const orte = staffelOrte(nummer);
 const staffel = ladeStaffel(orte.staffel);
 const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });
-const z = rechne(tage, { plan: planFuer(nummer) });
+// Staffel n ≥ 2: Tag 1 beginnt mit jeder Auswahl aus dem, was die Staffel davor mitgibt.
+const mitgenommen = mitnehmenVor(nummer);
+const z = rechne(tage, { plan: planFuer(nummer), mitgenommen });
 const test = (name, f) => testeStaffel(`Staffel ${nummer}: ${name}`, f);
 
 test("Gerüst und Folgen sind gültige Folgen (kein Kreis, alles erreichbar, jede Wahl mit ohne_wahl)", () => {
-  assert.deepEqual(pruefeTage(tage, staffel), []);
+  assert.deepEqual(pruefeTage(tage, staffel, { mitgenommen }), []);
   assert.equal(tage.length, 7);
   assert.deepEqual(tage.map((t) => t.nr), [1, 2, 3, 4, 5, 6, 7]);
 });
@@ -149,7 +192,7 @@ test("Pläne und erste Frage hängen nicht an Namen: mit umbenannten Knoten zäh
     return wert;
   });
   um.knoten = Object.fromEntries(Object.entries(um.knoten).map(([n, k]) => [neu(n), k]));
-  const vorher = [...new Set(tage.filter((t) => t.nr < z.versuchTag).flatMap((t) => [...merkbar(t.folge)]))];
+  const vorher = [...new Set([...mitgenommen, ...tage.filter((t) => t.nr < z.versuchTag).flatMap((t) => [...merkbar(t.folge)])])];
   // kompakt wie in rechne: Wege ohne Sieg zusammengelegt, Wege mit Sieg einzeln (mit Knoten und Tasten).
   const zaehle = (folge) => new Set(tagWege(folge, vorher, { kompakt: true }).filter((w) => w.heute.has(SIEG)).map((w) => planNachKnoten(w, new Set(vorher), folge))).size;
   const echt = zaehle(tag.folge);

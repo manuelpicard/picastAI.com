@@ -8,6 +8,11 @@
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
 //   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
 //   --bis-tag <n>      nur Tag 1 bis n (zum Beispiel, solange ein freigegebener Tag noch nicht vertont ist)
+//   --staffel <n>      diese Staffel auf die Karte (ohne: die höchste Staffel, in der schon eine Folge steht;
+//                      ladeStaffelAus in folge.mjs). Das Format der Karte bleibt dasselbe: Es kennt kein Wissen aus der
+//                      Staffel davor. Fragt eine Folge der Staffel nach einem solchen Wort (mitnehmen der Staffel davor),
+//                      baut karte.mjs die Karte nicht (startwissenFehlt; offen, abenteuer/README.md „Mehrere Staffeln“).
+//   --wurzel <Ordner>  Staffeln aus einem anderen Ordner (für die Tests)
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
 // und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT
@@ -19,7 +24,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
@@ -53,6 +58,17 @@ const fest = (text, laenge, was) => {
   return b;
 };
 const klein = (n, was) => { if (n > 255) throw new Error(`${was}: mehr als 255`); return n; };
+
+/**
+ * Die Wörter aus der Staffel davor (mitgenommen), nach denen eine Folge dieser Karte oder ein Ding in staffel.dabei
+ * fragt (sortiert). Die Karte (Format 6) beginnt jede Staffel ohne Wissen; mit solchen Wörtern spielte das Gerät
+ * anders als folge.mjs. Dann baut karte.mjs die Karte nicht.
+ */
+export function startwissenFehlt(staffel, folgen, mitgenommen = []) {
+  const fragt = new Set(folgen.flatMap((f) => [...gefragt(f)]));
+  for (const d of staffel?.dabei ?? []) for (const w of JSON.stringify(d?.wenn ?? "").match(/[a-z0-9_]+/g) ?? []) fragt.add(w);
+  return [...new Set(mitgenommen)].filter((w) => fragt.has(w)).sort();
+}
 
 /** Welche Folgen auf die Karte kommen: mit Entwürfen alle, sonst die freigegebenen vom ersten Tag an ohne Lücke. */
 export function fuerKarte(staffel, folgen, { mitEntwuerfen = false, bisTag } = {}) {
@@ -297,14 +313,19 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const staffel = ladeStaffel();
-  const alle = alleFolgen().map(ladeFolge);
-  const fehler = pruefeStaffel(staffel, alle);
+  let geladen;
+  try { geladen = ladeStaffelAus(args, wert("--wurzel")); } catch (e) { console.error(e.message); process.exit(1); }
+  const { orte, staffel, folgen: alle, mitgenommen, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const mitEntwuerfen = args.includes("--mit-entwuerfen");
   const bisTag = wert("--bis-tag") === undefined ? undefined : Number(wert("--bis-tag"));
   if (bisTag !== undefined && !(Number.isInteger(bisTag) && bisTag >= 1)) { console.error("--bis-tag braucht eine Zahl ab 1"); process.exit(1); }
   const folgen = fuerKarte(staffel, alle, { mitEntwuerfen, bisTag });
+  const fehlt = startwissenFehlt(staffel, folgen, mitgenommen);
+  if (fehlt.length) {
+    console.error(`Staffel ${orte.nummer} fragt nach Wissen aus der Staffel davor (${fehlt.join(", ")}). Das kann die Karte noch nicht (Format ${FORMAT}). Keine Karte gebaut.`);
+    process.exit(1);
+  }
   if (!folgen.length) {
     console.error("Keine Folge ist freigegeben. Freigegeben wird mit Station 2 der Werkstatt. Für Tests durch Erwachsene: --mit-entwuerfen");
     process.exit(1);
@@ -317,7 +338,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen, lauter: !args.includes("--ohne-lauter") });
   if (eigen) console.log(`Eigene Aufnahmen auf der Karte: ${e.eigen} von ${e.stuecke}`);
   const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
-  console.log(`Karte in ${ziel}: ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  console.log(`Karte in ${ziel}: Staffel ${orte.nummer}, ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
   if (e.gewinnDb > 0) console.log(`Lauter für den kleinen Lautsprecher: +${e.gewinnDb.toFixed(1)} dB, Spitzen weich begrenzt (ohne: --ohne-lauter)`);
   if (nurDaten) process.exit(0);
   if (e.fehlen && !existsSync(stimmenDatei)) console.log("Noch keine Tondateien. Erst: npm run abenteuer:vertonen");

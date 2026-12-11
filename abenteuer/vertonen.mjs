@@ -2,6 +2,7 @@
 // Aufruf im Repo-Ordner:  npm run abenteuer:vertonen [-- --tag 1] [--liste]
 //   --tag <n>   nur die Sätze dieses Tages (und die festen Sätze)
 //   --liste     nichts erzeugen, nur zeigen, wie viele Dateien fehlen
+//   --staffel <n>  diese Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; ladeStaffelAus in folge.mjs)
 // Braucht PICASTAI_POCKET_TTS_URL (zum Beispiel http://127.0.0.1:8001). Stimme, Tempo und Pause wie beim
 // Server (PICASTAI_POCKET_TTS_VOICE, …_TEMPO, …_PAUSE_MS). Die Dateien liegen in abenteuer/ton/ und nie im Repo.
 // Was schon da ist, wird nicht neu erzeugt. Die Konsole zeigt nur Zahlen, keine Texte.
@@ -9,7 +10,7 @@
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel } from "./folge.mjs";
+import { ladeStaffelAus } from "./folge.mjs";
 import { alleTeile, ladeStimmen, pruefeStimmen, verstellung, alsZielRate, stimmeKennung, tonName, TON_ORDNER } from "./ton.mjs";
 import { ERZAEHLER } from "./folge.mjs";
 
@@ -49,9 +50,9 @@ export async function vertone({ stuecke, kennungen, synthesize, ordner = TON_ORD
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const staffel = ladeStaffel();
-  const alle = alleFolgen().map(ladeFolge);
-  const fehler = pruefeStaffel(staffel, alle);
+  let geladen;
+  try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+  const { staffel, folgen: alle, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const tag = Number(wert("--tag"));
   const folgen = tag ? alle.filter((f) => f.id === staffel.folgen[tag - 1]) : alle;

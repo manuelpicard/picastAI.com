@@ -689,3 +689,35 @@ test("KI-Hinweis: Textdatei auf der Karte, Wortlaut kurz und ohne Ich-Form (Vers
   // Nur Wahres: kein Klon des Betreibers, keine Behauptung, ein Mensch habe jede Folge gehört.
   for (const t of [KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI]) assert.doesNotMatch(t, /Manuel|Klon|freigegeben|Mensch hat/i);
 });
+
+// Mehrere Staffeln (N1205-1300-a, Teil 3): --staffel <n> wählt nur, welche Staffel auf die Karte kommt. Das Format
+// bleibt; Wissen aus der Staffel davor kann die Karte nicht tragen. Fragt eine Folge danach, baut karte.mjs nichts.
+test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; ohne Startwissen im Format keine Karte", async (t) => {
+  const { startwissenFehlt } = await import("./karte.mjs");
+  const zwei = await import("./test-staffeln.mjs");
+  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2, ["mut", "pferd"]), ["mut", "pferd"]);
+  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2.slice(1), ["mut", "pferd"]), ["pferd"]);
+  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2, []), []);
+  assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { alle: ["pferd"] }, text: "Ein Sattel." }] }, [], ["pferd"]), ["pferd"], "auch ein Ding in staffel.dabei");
+  assert.deepEqual(startwissenFehlt(staffel, folgen, []), [], "Staffel 1: nichts aus einer Staffel davor");
+  const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-staffeln-")));
+  const { rmSync } = await import("node:fs");
+  t.after(() => rmSync(wurzel, { recursive: true, force: true }));
+  const baue = (...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", ...args], { encoding: "utf8" });
+  const eins = baue("--staffel", "1", "--ziel", join(wurzel, "k1"));
+  assert.equal(eins.status, 0, eins.stderr);
+  assert.match(eins.stdout, /Staffel 1, 1 Folgen/);
+  assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "k1", "inhalt.json"), "utf8")).folgen.map((f) => f.id), zwei.staffel1.folgen);
+  // Staffel 2 hat nur Entwürfe: ohne --mit-entwuerfen keine Karte.
+  const entwurf = baue("--staffel", "2", "--ziel", join(wurzel, "k2"));
+  assert.equal(entwurf.status, 1);
+  assert.match(entwurf.stderr, /Keine Folge ist freigegeben/);
+  assert.ok(!existsSync(join(wurzel, "k2", "KUNIBERT", "STAFFEL.KB")));
+  // Mit Entwürfen: Die Folgen fragen nach pferd und mut aus Staffel 1, das kann das Format nicht.
+  const davor = baue("--staffel", "2", "--mit-entwuerfen", "--ziel", join(wurzel, "k3"));
+  assert.equal(davor.status, 1);
+  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 6\)/);
+  assert.ok(!existsSync(join(wurzel, "k3", "KUNIBERT", "STAFFEL.KB")));
+  // Ohne --staffel: die höchste Staffel mit Folgen (hier 2).
+  assert.match(baue("--mit-entwuerfen", "--ziel", join(wurzel, "k4")).stderr, /Staffel 2 fragt/);
+});

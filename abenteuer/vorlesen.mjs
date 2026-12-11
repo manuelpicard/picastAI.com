@@ -16,9 +16,12 @@
 // danach. --tasten gilt dann nicht.
 // --staffel <n>: ein Tag dieser Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --tag ohne Nummer oder mit einem Tag, den es nicht gibt, ist ein Fehler (ohne --tag: Tag 1).
+// Staffel n ≥ 2: --weiss nimmt auch die Wörter aus mitnehmen der Staffel davor (was Kunibert aus ihr mitbringen kann,
+// mitnehmenVor in folge.mjs), zum Beispiel --staffel 2 --tag 1 --weiss pferd. --wurzel <Ordner>: Staffeln aus einem
+// anderen Ordner (für die Tests).
 import { fileURLToPath } from "node:url";
 import { basename } from "node:path";
-import { alleFolgen, ladeFolge, ladeStaffel, absaetzeImLauf, beginne, schritt, nachfrage, wege, TASTEN, TAKT, WARTEN, ohneDruck, staffelAus } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, absaetzeImLauf, beginne, schritt, nachfrage, wege, TASTEN, TAKT, WARTEN, ohneDruck, staffelAus, mitnehmenVor } from "./folge.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 
 const GROSS = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
@@ -101,7 +104,7 @@ function haupt(args) {
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const teile = (name) => (wert(name) ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   let orte;
-  try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (fehler) { console.error(fehler.message); return 1; }
+  try { orte = staffelAus(args, wert("--wurzel"), { mitFolgen: true }); } catch (fehler) { console.error(fehler.message); return 1; }
   const staffel = ladeStaffel(orte.staffel);
   const tage = staffel.folgen ?? [];
   if (!tage.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); return 1; }
@@ -116,8 +119,9 @@ function haupt(args) {
   const folge = alleFolgen(orte.folgen).map(ladeFolge).find((f) => f.id === id);
   if (!folge) { console.error(`Zu ${id} fehlt die Datei in abenteuer/${basename(orte.folgen)}/.`); return 1; }
   const vorher = teile("--weiss");
-  const fremd = vorher.filter((w) => !(w in (staffel.wissen ?? {})));
-  if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/${basename(orte.staffel)}).`); return 1; }
+  const mitgenommen = mitnehmenVor(orte.nummer, wert("--wurzel"));
+  const fremd = vorher.filter((w) => !(w in (staffel.wissen ?? {})) && !mitgenommen.includes(w));
+  if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/${basename(orte.staffel)}${mitgenommen.length ? `; aus der Staffel davor: ${mitgenommen.join(", ")}` : ""}).`); return 1; }
   if (args.includes("--wege")) {
     console.log(`${kopfzeile(tag, folge, vorher)}\n`);
     for (const w of wege(folge, vorher)) console.log(`${w.tasten.join(",") || "(keine Wahl)"} · ${w.woerter} Wörter · merkt: ${w.heute.join(", ") || "nichts"}`);
