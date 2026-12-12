@@ -2,6 +2,8 @@
 
 **Stand:** 07.12.2026, 16:20, Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (07.12.2026, 15:58): „entwirf du die figur und bereite eine druckdatei für ihn vor“. Gehört zu [`../sockel-rund/README.md`](../sockel-rund/README.md) (Vorgaben und Maße). Ins Repo gestellt am 11.12.2026 (vorher nur als `Kunibert-Druck.zip` im Chat).
 
+**Nachtrag 12.12.2026:** Abgelöst durch die eigene Figur auf Steinsockel in [`../ritter/`](../ritter/README.md) (Wort des Betreibers, 12.12.2026, 14:08). Diese Fassung bleibt als Rückfall.
+
 ![Figur auf dem Sockel](gesamt.png)
 
 ![Figur von vorn, schräg und von der Seite](figur.png)
