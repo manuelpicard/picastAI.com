@@ -268,7 +268,8 @@ def baue(vorlage, steigung, d_taste, rechner, platine):
         T = frame(achse)
         # flache runde Auflage: aussen alles weg, innen Block mit Gewinde
         abzug.append(place(cyl(30, SITZ_D / 2), T, sitz - achse * 30))
-        block = place(cyl(BOSS_L, BOSS_D / 2), T, sitz)
+        # Block reicht nach aussen bis in den Stein (sonst Spalt zwischen Wand und Block)
+        block = place(cyl(BOSS_L + 15, BOSS_D / 2), T, sitz - achse * 15)
         # 45-Grad-Stuetze (Druck kopfueber): Block nach oben (Gebrauch) verlaengern
         stuetze = mf.Manifold.batch_hull([block, block.translate([0, 0, BOSS_D * 0.9])])
         zusatz.append((block + stuetze) ^ aussen)
