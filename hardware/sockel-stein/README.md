@@ -1,6 +1,6 @@
 # Steinsockel mit schrägen Tasten
 
-**Stand:** 12.12.2026, 17:15, Entwurf von Claude, vorläufig. Dritte Fassung auf das Wort des Betreibers (16:37, 16:38): Druck in PLA+, oben eingelassene Symbole. Zweite Fassung auf das Wort des Betreibers (16:04): Stromkabel neben den Lautsprecher, Boden mit mehr Schrauben, so klein wie möglich bei gleichem Gewinde. Erste Fassung 15:55. Auf das Wort des Betreibers (12.12.2026, 15:32): die Vorlage „Stone Display Base" als Basis nehmen, je Seite eine Taste schräg in den Stein, mit Gewinde, abnehmbarer Boden, Platine und Rechner mit Klick-Haltern und Widerhaken. Löst den runden Sockel in [`../sockel-rund/`](../sockel-rund/README.md) ab, sobald die Gewinde-Probe passt.
+**Stand:** 12.12.2026, 18:00, Entwurf von Claude, vorläufig. Vierte Fassung auf das Wort des Betreibers (16:57, 16:58): noch kleiner, nichts vor dem Gewinde, Halter nach dem Aufbau des SPK. Dritte Fassung auf das Wort des Betreibers (16:37, 16:38): Druck in PLA+, oben eingelassene Symbole. Zweite Fassung auf das Wort des Betreibers (16:04): Stromkabel neben den Lautsprecher, Boden mit mehr Schrauben, so klein wie möglich bei gleichem Gewinde. Erste Fassung 15:55. Auf das Wort des Betreibers (12.12.2026, 15:32): die Vorlage „Stone Display Base" als Basis nehmen, je Seite eine Taste schräg in den Stein, mit Gewinde, abnehmbarer Boden, Platine und Rechner mit Klick-Haltern und Widerhaken. Löst den runden Sockel in [`../sockel-rund/`](../sockel-rund/README.md) ab, sobald die Gewinde-Probe passt.
 
 ## Lizenz der Vorlage (wichtig)
 
@@ -13,14 +13,14 @@ Die Vorlage ist „Stone Display Base" von Erick Santiago Rueda Cruz (MakerWorld
 
 `python3 stein.py VORLAGE.3mf AUSGABE/ [--steigung 2.0] [--gewinde-d 29.6]`
 
-- Vorlage gleichmäßig auf **1,8-fach** vergrößert: **180 × 180 × 93 mm** (vorher 200 × 200 × 103). Das ist die kleinste Größe, bei der alles passt. Bei 1,75-fach gäbe es nur drei knappe Plätze für den Rechner, alle mehr als 5 cm vom Lautsprecher entfernt. Bei 1,7-fach finden Rechner und Platine keinen Platz mehr. Gesucht hat `suche`/`platz` (nicht im Repo) über ein Raster von 4 mm in vier Drehungen.
+- Vorlage gleichmäßig auf **1,75-fach** vergrößert: **175 × 175 × 90 mm** (vorher 180 × 180 × 93). Das ist die kleinste Größe, bei der alles passt. Bei 1,7-fach fehlen dem Rechner mit Steckerraum rund 2 mm Höhe (frei 21,4 mm, nötig 23,5 mm). Gesucht hat `platz` (nicht im Repo) über ein Höhenfeld des Inneren, mit Rechner in vier und Platine in zwölf Drehungen.
 - Damit die Tasten sich in der Mitte ausweichen, sitzt jede **18 mm seitlich versetzt** (wie ein Windrad), immer noch mitten in ihrer schrägen Seite.
 - Ausgehöhlt: Wand 3 mm, Decke 4 mm. In der Decke zwei Löcher Ø 3,4 mm, 30 mm auseinander, für die Figur (Schrauben M3 von innen).
-- **Tasten:** vorn grün (Schild), links rot (Schwert), rechts gelb (Laterne), hinten weiß (Erzähltaste). Jede ist um rund 20° geneigt und sitzt auf einer flachen runden Auflage (Ø 42 mm), die höchstens 8 mm in den Stein eingesenkt ist. Dahinter liegt ein Block (Ø 50 mm, 9 mm) mit **Innengewinde**. Die Taste wird ohne Mutter von außen eingeschraubt. Gewinde und Auflage sind gleich geblieben.
+- **Tasten:** vorn grün (Schild), links rot (Schwert), rechts gelb (Laterne), hinten weiß (Erzähltaste). Jede ist um rund 20° geneigt und sitzt auf einer flachen runden Auflage (Ø 42 mm), die in den Stein eingesenkt ist. Vor der Auflage ist der Stein auf Ø 38 mm und 25 mm Tiefe frei, damit nichts vor dem Gewinde steht (Wort des Betreibers, 16:57); die Deckplatte bleibt dabei ganz. Dahinter liegt ein Block (Ø 50 mm, 9 mm) mit **Innengewinde**. Die Taste wird ohne Mutter von außen eingeschraubt. Gewinde und Auflage sind gleich geblieben.
 - **Boden:** eine Platte (3 mm) in einer Aussparung unten, mit **vier Schrauben M3 × 10** (Senkkopf), je eine in jeder Ecke in einem Dom.
-- **Klick-Halter mit Widerhaken** auf der Bodenplatte. Der Rechner (AtomS3 Lite auf SPK Base) liegt vorn links quer, mit dem Lautsprecher-Ende nach rechts zum Lautsprecher (rund 2 cm Weg). Er hat je Seite zwei Federarme, deren Nase über die Oberkante greift. Die Tasten-Platine 5296 liegt hinten links auf vier Säulen (4 mm), mit je Längsseite zwei Federarmen über der Platinenkante.
+- **Klick-Halter mit Widerhaken** auf der Bodenplatte. Der Rechner (AtomS3 Lite auf Atomic SPK Base, 24 × 48 mm, am Atom-Ende 18 mm hoch) liegt vorn rechts der Länge nach. Das Atom-Ende mit USB-C und der Grove-Buchse für das Kabel 4528 (beide an derselben Stirnseite, laut Aufbau-Notizen vom 07.12.2026) zeigt nach hinten und hat 26 mm freien Raum für die Stecker. Nur dort greifen zwei Federarme über die Kante; am anderen Ende halten zwei niedrige Führungen und ein Anschlag. Alle anderen Seiten bleiben offen, damit Speicherkarte, Klinke und Lautsprecher-Stecker frei sind, wo immer sie genau sitzen. Die Tasten-Platine 5296 liegt vorn links auf vier Säulen (4 mm), mit je Längsseite zwei Federarmen über der Platinenkante.
 - **Symbole oben:** 1,2 mm tief in der Deckplatte, mittig auf der Seite seiner Taste (Wort des Betreibers, 16:45) und zur Mitte hin lesbar: vorn Schild, links Schwert, rechts Laterne, hinten ein Buch für die Erzähltaste. Sie liegen 41 mm von der Mitte, außerhalb der Standfläche der Figur (Ø 56 mm).
-- **Lautsprecher** vorn hinter einem Gitter (7 × 3 Löcher) im Fuß, in zwei Schienen; er wird von unten eingeschoben. **Kerbe für das USB-Kabel** vorn, gleich links neben dem Gitter.
+- **Lautsprecher** vorn rechts hinter einem Gitter (7 × 3 Löcher) im Fuß, in zwei Schienen; er wird von unten eingeschoben. **Kerbe für das USB-Kabel** vorn, links neben dem Gitter.
 
 ## Gewinde
 
@@ -34,15 +34,16 @@ Die Herstellerseite nennt nur „Loch rund 30 mm, Wand bis rund 20 mm" ([Adafrui
 
 ## Prüfungen (im Skript, 12.12.2026)
 
-- Bodenplatte und Oberteil überschneiden sich nicht (0,0 mm³). Die tiefste Stelle einer Taste (mit Steckern) liegt bei 7,3 mm, also über dem Boden (3 mm).
+- Bodenplatte und Oberteil überschneiden sich nicht (0,0 mm³). Die tiefste Stelle einer Taste (mit Steckern) liegt bei 5,7 mm, also über dem Boden (3 mm).
 - Die Tastenkörper hinter dem Gewinde berühren weder Oberteil noch Boden. Die vier Tasten berühren sich nicht, auch nicht die Zonen für Stecker und Kabelbogen.
-- Rechner und Platine (mit 13 mm Bauteilhöhe) berühren weder Oberteil noch Tasten (samt Steckern) noch einander.
+- Rechner, sein Steckerraum (26 mm) und Platine (mit 13 mm Bauteilhöhe) berühren weder Oberteil noch Tasten (samt Steckern) noch einander.
+- Vor jeder Taste ist nichts im Weg: Ein Zylinder Ø 36 × 12 mm vor der Auflage und Ø 28 × 40 mm in der Bohrung treffen das Oberteil nicht (0,0 mm³).
 - Alle Teile sind geschlossene Körper aus einem Stück.
 
 ## Nicht geprüft
 
 - Nichts gedruckt. Gewinde (Steigung, Durchmesser) unbekannt, darum die Probe. Die Probe druckt die Gewinde stehend, im Oberteil liegen sie fast waagrecht: Dort kann die Oberseite der Bohrung etwas rauer werden.
-- Maße von Rechner, Lautsprecher und Tasten vom Foto (±3 mm). Ob die Federarme die USB-Buchse des Rechners verdecken, ist offen.
+- Maße von Rechner, Lautsprecher und Tasten vom Foto und aus den Herstellerangaben (±3 mm). Wo am SPK Base Speicherkarte, Klinke und Lautsprecher-Stecker sitzen und wie hoch das flache Ende ist, ist offen (Bilder der Herstellerseite waren nicht lesbar). Darum bleiben diese Seiten offen. Ist das flache Ende nur rund 8,5 mm hoch, ginge vielleicht 1,7-fach.
 - Die Federarme stehen senkrecht. In PLA biegen sie quer zu den Schichten. Die Arme der Platine sind kurz (rund 8 mm), weil oben wenig Platz ist. Gedruckt wird PLA+ (Wort des Betreibers, 16:37). Darum sind diese Arme 1 mm dünn und haben nur 0,6 mm Nase. Die Dehnung liegt bei rund 1 % (Einschätzung, nicht gedruckt).
 
 ## Nächste Schritte
