@@ -2,6 +2,32 @@
 
 **Stand:** 29.11.2026, 19:25, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:25).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
 
+## Nachtrag 12.12.2026: Chip ohne Funk fürs Seriengerät?
+
+Anlass: Seit 12.12.2026, 17:05 gibt es keinen Live-Modus mehr; das Gerät bleibt dauerhaft ohne WLAN und Bluetooth (Wort des Betreibers, [`../Produkt-Richtung-C.md`](../Produkt-Richtung-C.md), Nachtrag). Recherche von Claude, Empfehlung vorläufig. Nichts gekauft. Keine Rechtsberatung.
+
+**Empfehlung (vorläufig):** Der Prototyp bleibt der AtomS3 Lite; die Teile sind da, und die Firmware des Grundgeräts enthält keinen Code für Funk (CI-Job `build-stufe1`). Fürs Seriengerät ist ein Chip ohne Funk die bessere Wahl, am ehesten der **RP2040** (Raspberry Pi) auf einer eigenen Platine. Er reicht leicht: Der Ton auf der Karte ist WAV, mono, 16 Bit, 24 000 Hz (`abenteuer/karte.mjs`), also rund 48 KB je Sekunde von der Speicherkarte. Das schaffen Speicherkarte über SPI und Ton über I2S auf dem RP2040 ohne Mühe (Einschätzung). Ein MP3-Dekoder ist nicht nötig.
+
+| Chip | Funk | Preis ab, LCSC (Abruf 11.12.2026, Stückpreis, ohne Staffel) | Was noch dazukommt |
+| --- | --- | --- | --- |
+| RP2040 | keiner | 0,73 US-$ (42 014 Stück auf Lager), [Seite](https://www.lcsc.com/product-detail/C2040.html); Raspberry Pi nannte ab 0,70 US-$ bei Großabnahme ([Tom's Hardware](https://tomshardware.com/news/raspberry-pi-offers-rp2040-direct)) | externer Flash-Speicher und Quarz (je einige Cent, Preis offen) |
+| ESP32-S3FN8 (der Chip im AtomS3 Lite, mit 8 MB Flash im Gehäuse) | WLAN und Bluetooth | 2,37 US-$ (5 467 Stück), [Seite](https://www.lcsc.com/product-detail/C2913196.html) | Antennenteil auf der Platine oder Modul |
+| ESP32-S3-MINI-1-N8 (fertiges Funkmodul) | WLAN und Bluetooth | 3,17 US-$ (7 960 Stück), [Seite](https://www.lcsc.com/product-detail/C2913206.html) | nichts, aber Funkprüfung des Moduls gilt nur fürs Modul |
+
+Zum Ausprobieren am Tisch: Raspberry Pi Pico (RP2040, ohne Funk) bei BerryBase 4,10 € inkl. MwSt., sofort verfügbar, über 100 Stück ([Seite](https://www.berrybase.de/raspberry-pi-pico-rp2040-mikrocontroller-board), Abruf 11.12.2026). Achtung: Der „Pico W“ hat WLAN, der nicht.
+
+**Was ein Chip ohne Funk bringt:**
+
+- **Geld:** rund 1,50 bis 2,50 US-$ je Gerät beim Chip (Schätzung aus den Preisen oben, ohne Staffelpreise).
+- **Versprechen:** „kein Funk“ stimmt dann auch an der Hardware, nicht nur in der Software. Das ist für Eltern und Packung leichter zu erklären.
+- **Prüfung (Einschätzung, keine Rechtsberatung, offen):** Ein Gerät mit Funkchip fällt in der EU nach meinem Wissen unter die Funkanlagen-Richtlinie (RED, 2014/53/EU), auch wenn die Firmware den Funk nie einschaltet; der Leitfaden der Kommission zählt Bauteile schon dann als Funkanlage, wenn sie nach dem Einbau senden oder empfangen können (Guide to the RED, 19.12.2018, Abschnitt 1.6.3.9, [PDF](https://ec.europa.eu/docsroom/documents/33162/attachments/1/translations/en/renditions/pdf)). Ob ein dauerhaft abgeschalteter Funk daran etwas ändert, steht im gelesenen Teil nicht. Ohne Funkchip blieben nach meinem Wissen EMV- und Spielzeug-Richtlinie, keine Funkprüfung. Das kann bei der Zulassung spürbar Geld und Zeit sparen.
+
+**Was es kostet:** Die Firmware muss auf den RP2040 umziehen (Pico-SDK statt ESP-IDF). Die Abenteuer-Logik (`kb_abenteuer.c`) und Speicherkarte, Ton und Stand (`kb_karte.c`) sind reines C und ziehen fast unverändert mit. Neu zu schreiben sind die Treiber: Speicherkarte (SPI und FAT), Ton (I2S über PIO), Tasten-Platine (I2C), Schlafen und Wecken. Dazu eine eigene Platine; die gibt es für das Seriengerät ohnehin. Einschätzung: einige Tage Arbeit für Claude, dann ein Test am echten Board.
+
+**Verworfen:** fertige MP3-Module (zum Beispiel DFPlayer Mini) allein, ohne Rechner. Sie spielen Titel auf Tastendruck, können aber keine Geschichte verzweigen und nichts über den Stand merken. Billige Audio-Chips aus Spielzeug (zum Beispiel von JieLi) sind nach meinem Wissen noch billiger, haben aber geschlossene Werkzeuge und wenig Doku; Preise nicht geprüft.
+
+**Wann:** erst, wenn das Seriengerät geplant wird. Bis dahin bleibt der AtomS3 Lite, und die CI wacht darüber, dass kein Funk-Code in die Firmware kommt.
+
 ## Ergebnis
 
 - **Der Raspberry Pi 5 wird für Stufe 1 nicht gebraucht.** Er war der Prototyp für das Gerät mit Mikrofon (Live-Modus, ruht).

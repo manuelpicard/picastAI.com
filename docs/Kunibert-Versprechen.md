@@ -15,6 +15,8 @@
 
 ## Was das für den Live-Modus (Stufe 2) heißt
 
+**Seit 12.12.2026 gestrichen (Wort des Betreibers):** Es gibt keinen Live-Modus mehr. Alle Sätze gelten für das Gerät ohne Ausnahme und dauerhaft. Der Absatz unten bleibt nur als Geschichte stehen.
+
 Der Live-Modus darf keinen dieser Sätze für das Grundgerät brechen. Das Grundgerät bleibt ohne Mikrofon und ohne Netz ein vollständiges Produkt. Im Live-Modus gelten die Sätze 3 bis 6 und 8 unverändert; Satz 1 und 7 können dort nicht gelten und werden durch die festen Regeln ersetzt (Einwilligung eines Erwachsenen, Kinderstimmen nur an den eigenen Sprachserver, Sicherheitsweiche und Ausgabe-Check, nichts davon in Protokollen). Ob es den Live-Modus je gibt, entscheidet der Betreiber nach den Bedingungen in [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
 
 ## Woran wir Erfolg messen

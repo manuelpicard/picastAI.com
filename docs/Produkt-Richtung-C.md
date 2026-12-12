@@ -1,8 +1,22 @@
 # Ritter Kunibert: Produkt nach Richtung C
 
-**Stand:** 29.11.2026, ergänzt um 12:20. **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
+**Stand:** 29.11.2026, ergänzt um 12:20; Nachtrag 12.12.2026 (kein Live-Modus mehr). **Entscheidung des Betreibers:** 29.11.2026, 11:28: „Richtung C“. Die Einzelheiten unten hat Claude am selben Tag vorläufig festgelegt; sie gelten, bis der Betreiber sie ändert. Keine Rechtsberatung.
 
 Woran jede Entscheidung gemessen wird: [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md).
+
+## Nachtrag 12.12.2026: kein Live-Modus mehr
+
+**Wort des Betreibers (12.12.2026, 17:05):** „Ich will den Weg C gar nicht mehr nehmen mit späterem Anbaumöglichkeit mit KI, sondern einfach so ohne WLAN oder Bluetooth.“
+
+Das heißt (Auslegung Claude, vorläufig):
+
+- **Es gibt nur noch das Grundgerät.** Stufe 2 (Live-Modus mit Claude, Mikrofon, WLAN, Server) ist gestrichen, nicht nur verschoben. Das Gerät bleibt dauerhaft ohne WLAN, ohne Bluetooth, ohne Mikrofon und ohne Server. Alles unten über Stufe 2 ist durchgestrichen oder gilt nur noch als Geschichte.
+- **Claude bleibt in der Werkstatt.** Die Folgen schreibt, prüft und überarbeitet weiter Claude am Rechner (Folgen-Werkstatt, Autopilot). Ins Gerät kommt nur fertiger Ton auf der Speicherkarte.
+- **Neue Folgen und neue Firmware** kommen nur über die Speicherkarte oder per USB-Kabel durch einen Erwachsenen, nie über Funk.
+- **Der Code für Stufe 2 bleibt im Repo und ist geparkt:** Server (`server.ts`, `server-api/`), Pi-Client (`pi-client/`), Server-Einrichtung (`deploy/`), Simulator (`src/`) und die Live-Teile der Firmware. Er wird nicht gelöscht, nicht weiterentwickelt und nicht mehr als Ziel geführt. Seine Tests laufen weiter, damit er nicht unbemerkt verrottet; wird er einmal zur Last, kann er in einem eigenen PR entfernt werden.
+- **Prototyp bleibt der M5Stack AtomS3 Lite** (ESP32-S3 mit WLAN und Bluetooth im Chip). Die Firmware des Grundgeräts (`KB_STUFE_1`) enthält keinen Code für WLAN, Bluetooth, Netz, Server oder Aufnahme; die CI prüft das an der fertigen Firmware (Job `build-stufe1` in `.github/workflows/firmware.yml`, Liste der verbotenen Funktionen). Der Funkteil des Chips bleibt damit stumm.
+- **Fürs Seriengerät** wird geprüft, ob ein Chip ganz ohne Funk reicht (billiger, und „kein Funk“ wird auch für Prüfung und Packung einfacher). Ergebnis und Empfehlung kommen in [`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md).
+- Die Namen „Stufe 1“, `KB_STUFE_1` und `sdkconfig.stufe1` bleiben, damit Code, CI und Dokumente nicht brechen. „Stufe 1“ heißt ab jetzt einfach: das Gerät.
 
 ## Wofür
 
@@ -14,9 +28,9 @@ Ein gutes, hilfreiches Spielzeug für Jungen, ohne Altersgrenze. Besonders für 
 
 **Zuerst die Qualität (Wort des Betreibers, 29.11.2026, 12:48 und 13:01):** Das Produkt wird so gut gemacht, wie es geht. Das Wichtigste ist die Qualität der Abenteuer: Die Folgen und ihr Feinschliff gehen vor Technik und Hardware. Gespräche mit Trägern kommen danach, mit einem Prototyp in der Hand. Woran eine Folge gemessen wird: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Seit 29.11.2026 arbeitet auch der Wochen-Autopilot in dieser Reihenfolge ([`autopilot/auftrag.md`](autopilot/auftrag.md)).
 
-## Zwei Stufen
+## Zwei Stufen (überholt seit 12.12.2026: nur noch Stufe 1, siehe Nachtrag oben)
 
-| | Stufe 1: Grundgerät (jetzt) | Stufe 2: Live-Modus (später, zum Zuschalten) |
+| | Stufe 1: Grundgerät (das Produkt) | ~~Stufe 2: Live-Modus~~ (gestrichen 12.12.2026) |
 | --- | --- | --- |
 | Was es tut | erzählt fertige Abenteuer-Folgen; das Kind entscheidet mit drei Tasten mit | erzählt neue Geschichten nach Wunsch und geht auf Ideen des Kindes ein |
 | Netz | keins im Alltag | WLAN und der eigene Server |
@@ -25,7 +39,7 @@ Ein gutes, hilfreiches Spielzeug für Jungen, ohne Altersgrenze. Besonders für 
 | Wer schaltet es ein | jedes Kind, ohne Hilfe | nur ein Erwachsener, mit Einwilligung |
 | Laufende Kosten | keine | Claude und Server |
 
-Stufe 1 muss für sich allein ein vollständiges, gutes Produkt sein. Stufe 2 ist ein Zusatz, kein Ziel, auf das Stufe 1 wartet.
+Stufe 1 muss für sich allein ein vollständiges, gutes Produkt sein. ~~Stufe 2 ist ein Zusatz, kein Ziel, auf das Stufe 1 wartet.~~ Seit 12.12.2026 ist Stufe 1 das ganze Produkt.
 
 ## Stufe 1: das Grundgerät
 
@@ -47,7 +61,9 @@ Stufe 1 muss für sich allein ein vollständiges, gutes Produkt sein. Stufe 2 is
 - **Neue Folgen:** per Speicherkarte oder durch einen Erwachsenen per Update.
 - **Wissensfragen:** in Stufe 1 keine.
 
-## Stufe 2: der Live-Modus
+## ~~Stufe 2: der Live-Modus~~ (gestrichen 12.12.2026)
+
+Dieser Abschnitt gilt nicht mehr und bleibt nur als Geschichte stehen. Der Code dafür ist geparkt (siehe Nachtrag oben).
 
 Was bisher gebaut wurde (Server, Erzähler-Engine, Ton-Strom, Sicherheitsweiche, Einwilligung, Eltern-Seite), ist die Grundlage für Stufe 2. Es bleibt im Repo und ruht.
 
@@ -71,19 +87,19 @@ Die festen Regeln gelten für Stufe 2 unverändert: Kinderstimmen nur an den eig
 | Akku mit Ladeschaltung | ohne Kabel spielen | offen; Batterieverordnung prüfen (N1123-1153-c) |
 | Gehäuse (Ritterfigur) | Spielzeug | offen |
 
-Der ESP32-S3 hat WLAN im Chip. In Stufe 1 bleibt es aus, außer ein Erwachsener startet ein Update.
+Der ESP32-S3 hat WLAN und Bluetooth im Chip. Die Firmware des Grundgeräts enthält keinen Code dafür (seit 12.12.2026 dauerhaft, auch nicht für Updates; Updates nur per Speicherkarte oder USB).
 
 Erste Sichtung mit Preisen (29.11.2026): [`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md). Für das erste Gerät reicht ein Aufbau zum Zusammenstecken; der Raspberry Pi 5 wird für Stufe 1 nicht gebraucht.
 
 ## Was ruht und was bleibt
 
 - **Bleibt und wird gebraucht:** Kanon, Regeln für Folgen, Erzähler-Engine (als Werkstatt für Entwürfe), Recherchen zu Stimme, Hardware und Recht, Firmware-Grundlagen.
-- **Ruht bis Stufe 2:** Server-Betrieb, Ton-Strom, Sicherheitsweiche, Einwilligung, Eltern-Seite, Pi mit Mikrofon. In der Arbeitsliste stehen diese Punkte auf „blockiert (ruht bis Stufe 2 …)“.
+- **Geparkt (seit 12.12.2026 ohne Ziel, vorher „ruht bis Stufe 2“):** Server-Betrieb, Ton-Strom, Sicherheitsweiche, Einwilligung, Eltern-Seite, Pi mit Mikrofon. In der Arbeitsliste stehen diese Punkte auf „blockiert (ruht bis Stufe 2 …)“.
 
 ## Nicht geprüft
 
-- Ob Verbote für Chatbot-Spielzeug (New York, Kalifornien) ein Gerät mit zuschaltbarem Live-Modus treffen; Stand in der EU (Punkt N1129-1150-f).
-- Welche Vorgaben für ein Offline-Spielzeug mit Funkchip gelten.
+- ~~Ob Verbote für Chatbot-Spielzeug ein Gerät mit zuschaltbarem Live-Modus treffen~~ (entfällt seit 12.12.2026: kein Live-Modus).
+- Welche Vorgaben für ein Offline-Spielzeug mit Funkchip gelten, dessen Funk nie benutzt wird (entfällt, wenn das Seriengerät einen Chip ohne Funk bekommt).
 - Preise, Lieferbarkeit und ob ein fertiges Board alle Teile mitbringt.
 - Ob Kinder die drei Tasten so verstehen wie gedacht. Bis zur Rechtsprüfung testen nur Erwachsene.
 
