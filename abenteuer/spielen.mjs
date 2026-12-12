@@ -117,7 +117,8 @@ const frage = async () => {
 const lauf = beginne(folge, [...mitgebracht, ...wissenVor(stand, folge.id)], { guteNacht });
 if (mitgebracht.length) console.log(`\n(Aus der Staffel davor weiß Kunibert: ${mitgebracht.join(", ")})`);
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
-// Die Tagesansage zur Orientierung (Jahreszeit, Tag, Titel), wie am Gerät vor dem ersten Absatz.
+// Die Tagesansage zur Orientierung (Jahreszeit, Tag, Titel), wie am Gerät vor dem ersten Absatz eines neuen Tages.
+// Am Gerät kommt sie bei einem alten Tag schon beim Wählen mit der Laterne; hier steht sie immer am Anfang.
 const ansageDesTages = titelSatz(staffel, folge);
 if (ansageDesTages) sag(ansageDesTages, `${ansageDesTages}\n`);
 for (;;) {

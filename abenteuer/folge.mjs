@@ -508,12 +508,12 @@ export function pruefeStaffel(staffel, folgen, { mitgenommen = [] } = {}) {
   }
   // Tagesansage (vor „Tag …“ an jedem Tag): ein kurzer Satz des Erzählers, ohne Ziffern und ohne wörtliche Rede.
   if (staffel?.tagesansage !== undefined) {
-    const t = staffel.tagesansage;
-    if (typeof t !== "string" || !t.trim()) fehler.push("staffel.tagesansage: ein kurzer Satz oder weglassen");
+    const t = typeof staffel.tagesansage === "string" ? staffel.tagesansage.trim() : "";
+    if (!t) fehler.push("staffel.tagesansage: ein kurzer Satz oder weglassen");
     else {
       pruefeGesprochenes(t, "staffel.tagesansage", fehler);
       if (t.length > MAX_TAGESANSAGE) fehler.push(`staffel.tagesansage: länger als ${MAX_TAGESANSAGE} Zeichen`);
-      if (!/[.,]$/.test(t.trim())) fehler.push("staffel.tagesansage: endet mit Punkt oder Komma");
+      if (!/[.,]$/.test(t)) fehler.push("staffel.tagesansage: endet mit Punkt oder Komma");
       if (reden(t).length) fehler.push("staffel.tagesansage: keine wörtliche Rede (das sagt der Erzähler)");
     }
   }
