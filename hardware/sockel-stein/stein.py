@@ -12,6 +12,7 @@ Was es macht (Wort des Betreibers, 12.12.2026, 15:32):
 - Klick-Halter mit Widerhaken fuer Tasten-Platine (Adafruit 5296) und Rechner
   (AtomS3 Lite auf Atomic SPK Base).
 - Lautsprecher-Halter hinter einem Gitter vorn, daneben die Kerbe fuer das USB-Kabel.
+- Oben vier eingelassene Symbole: Schild, Schwert, Laterne, Buch (je ueber seiner Taste).
 - Gewinde-Probe zum Ausprobieren von Steigung und Durchmesser.
 
 Koordinaten (Gebrauch): z oben, -y vorn (Kind), +y hinten. Druck: Oberteil kopfueber.
@@ -240,6 +241,74 @@ def aussen_r(m, z, richtung, versatz=0.0):
     return np.array(hits)
 
 
+# ---------------------------------------------------------------- Symbole oben (Wort des Betreibers 12.12.2026, 16:38)
+SYMBOL_TIEFE = 1.2
+SYMBOL_ABSTAND = 41.0     # Mitte des Symbols vom Mittelpunkt (Figur braucht r 28)
+SYMBOL_GROESSE = 22.0     # Hoehe des Symbols
+
+
+def _ring(p, w):
+    return p.difference(p.buffer(-w, join_style=2))
+
+
+def symbol(name):
+    """Umriss in shapely, Hoehe rund 24 mm, 'oben' = +y, Mitte bei (0, 0)."""
+    from shapely.geometry import Polygon as P, Point, box as b, LineString
+    if name == "schwert":
+        klinge = P([(-2, 0.5), (2, 0.5), (2, 10), (0, 13), (-2, 10)])
+        g = unary_union([klinge, b(-7, -1.5, 7, 0.5), b(-1.5, -7.5, 1.5, -1.5), Point(0, -9).buffer(2.3)])
+        g = g.difference(b(-0.35, 0.5, 0.35, 9.5))        # Hohlkehle bleibt stehen
+    elif name == "schild":
+        pts = [(-9, 11), (9, 11), (9, 2)]
+        for t in np.linspace(0, 1, 12)[1:]:
+            pts.append((9 * (1 - t ** 1.6) ** 0.8, 2 - 13 * t))
+        pts += [(-x, y) for x, y in reversed(pts[2:-1])] + [(-9, 2)]
+        aussen = P(pts).buffer(0)
+        g = unary_union([_ring(aussen, 2.0), b(-1, -9, 1, 9), b(-7, 3.5, 7, 5.5)]).intersection(aussen)
+    elif name == "laterne":
+        koerper = b(-5.5, -6, 5.5, 6)
+        flamme = unary_union([Point(0, -1.5).buffer(2.0), P([(-1.8, -0.8), (1.8, -0.8), (0, 4)])])
+        g = unary_union([_ring(koerper, 1.6), b(-0.6, -6, 0.6, -3.5),
+                         P([(-7.5, 6), (7.5, 6), (4, 8.5), (-4, 8.5)]),
+                         _ring(Point(0, 10.5).buffer(2.6), 1.2),
+                         P([(-7, -8.5), (7, -8.5), (5.5, -6), (-5.5, -6)]), flamme])
+    elif name == "buch":
+        links = P([(-12, -7), (-1, -9), (-1, 8), (-12, 10)])
+        rechts = P([(x * -1, y) for x, y in links.exterior.coords])
+        teile = [_ring(links, 1.5), _ring(rechts, 1.5), b(-0.6, -9, 0.6, 8)]
+        for k in range(4):
+            y = 4.5 - k * 3.2
+            teile.append(LineString([(-9.5, y + 0.4), (-3.5, y - 0.6)]).buffer(0.55))
+            teile.append(LineString([(3.5, y - 0.6), (9.5, y + 0.4)]).buffer(0.55))
+        g = unary_union(teile)
+    else:
+        raise ValueError(name)
+    x0, y0, x1, y1 = g.bounds
+    f = SYMBOL_GROESSE / max(y1 - y0, x1 - x0)
+    g = affinity.scale(g, f, f, origin=((x0 + x1) / 2, (y0 + y1) / 2))
+    return affinity.translate(g, -(x0 + x1) / 2, -(y0 + y1) / 2)
+
+
+SYMBOLE = {   # Seite (nach aussen) -> Symbol
+    (0.0, -1.0): "schild",
+    (-1.0, 0.0): "schwert",
+    (1.0, 0.0): "laterne",
+    (0.0, 1.0): "buch",
+}
+
+
+def symbole_oben(H):
+    teile = []
+    for (dx, dy), name in SYMBOLE.items():
+        g = symbol(name)
+        # 'oben' des Symbols zeigt zur Mitte: Kind steht an seiner Taste und liest es richtig
+        winkel = math.degrees(math.atan2(-dy, -dx)) - 90
+        g = affinity.rotate(g, winkel, origin=(0, 0))
+        g = affinity.translate(g, dx * SYMBOL_ABSTAND - dy * VERSATZ, dy * SYMBOL_ABSTAND + dx * VERSATZ)
+        teile.append(mf.Manifold.extrude(cs_from_shapely(g), SYMBOL_TIEFE + 5).translate([0, 0, H - SYMBOL_TIEFE]))
+    return mf.Manifold.batch_boolean(teile, mf.OpType.Add)
+
+
 def baue(vorlage, steigung, d_taste, rechner, platine):
     m = lade_vorlage(vorlage)
     aussen = to_manifold(m)
@@ -267,7 +336,7 @@ def baue(vorlage, steigung, d_taste, rechner, platine):
         achse = -n_aus
         T = frame(achse)
         # flache runde Auflage: aussen alles weg, innen Block mit Gewinde
-        abzug.append(place(cyl(30, SITZ_D / 2), T, sitz - achse * 30))
+        abzug.append(place(cyl(8, SITZ_D / 2), T, sitz - achse * 8))   # nur 8 mm nach aussen, sonst Kerbe in der Deckplatte
         # Block reicht nach aussen bis in den Stein (sonst Spalt zwischen Wand und Block)
         block = place(cyl(BOSS_L + 15, BOSS_D / 2), T, sitz - achse * 15)
         # 45-Grad-Stuetze (Druck kopfueber): Block nach oben (Gebrauch) verlaengern
@@ -343,6 +412,7 @@ def baue(vorlage, steigung, d_taste, rechner, platine):
     for sx in (-1, 1):
         abzug.append(cyl(20, FIGUR_LOCH / 2, seg=24).translate([sx * FIGUR_ABSTAND / 2, 0, H - DECKE - 5]))
 
+    abzug.append(symbole_oben(H))
     schale = aussen - hohl
     schale = mf.Manifold.batch_boolean([schale] + zusatz, mf.OpType.Add)
     schale = schale - mf.Manifold.batch_boolean(abzug, mf.OpType.Add)
@@ -390,7 +460,7 @@ def klick_halter(vorn_innen, rechner, platine):
     # je Seite zwei Federarme, die Nase greift ueber die Oberkante
     for sx in (-1, 1):
         for oy in (-14.0, 14.0):
-            arm = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1)
+            arm = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1, dicke=1.6, nase=1.0)
             arm = arm.rotate([0, 0, 90 if sx > 0 else -90])
             rt.append(arm.translate([sx * (bx / 2 + S + 1.0), oy, 0]))
     # Anschlaege an den Enden (3 mm niedrig, Stecker frei)
@@ -408,8 +478,9 @@ def klick_halter(vorn_innen, rechner, platine):
     # Federarme an den Laengsseiten (2 je Seite), Nase ueber die Platinenkante
     for sy in (-1, 1):
         for ox in (-22.0, 22.0):
-            arm = schnapp_arm(8.0, PLATINE_HOCH + pz + 2.6, PLATTE + PLATINE_HOCH + pz + 0.15, nach=-sy, dicke=1.2, nase=0.8)
-            pteile.append(arm.translate([ox, sy * (py / 2 + 0.3 + 0.6), 0]))
+            # PLA+ (Wort des Betreibers 12.12.2026, 16:37): kurze Arme duenn und mit kleiner Nase, Dehnung rund 1 %
+            arm = schnapp_arm(10.0, PLATINE_HOCH + pz + 2.4, PLATTE + PLATINE_HOCH + pz + 0.15, nach=-sy, dicke=1.0, nase=0.6)
+            pteile.append(arm.translate([ox, sy * (py / 2 + 0.3 + 0.5), 0]))
     # Anschlaege an den Stirnseiten
     for sx in (-1, 1):
         pteile.append(cube(2.0, 8, PLATINE_HOCH + pz + 1.5, cx=False).translate([sx * (px / 2 + 0.3) - (0 if sx > 0 else 2.0), -4, PLATTE - 0.01]))
