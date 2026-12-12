@@ -154,8 +154,12 @@ test("Abwarten kostet meist etwas: Kein Weg mit Abwarten bringt an einem Tag meh
     // Wer an einem Tag nie drückt, erfährt am wenigsten. Nicht an den Tagen nach dem ersten Versuchstag: Sie kommen nie
     // ohne Vorwissen vor, und nach einer Umkehr bringt die Hilfe am Morgen jeden bis in den Berg; wer dort zögert, merkt
     // sich auch die verlorene Zeit ("spaet2"). Das ist kein Gewinn (Gerüst Tag 7, N1212-0025-a, 12.12.2026).
-    if (i > versuch) continue;
     const nie = alle.find((w) => w.tasten.every((t) => t === WARTEN));
+    if (i > versuch) {
+      // Dort gilt stattdessen: Wer nie drückt, gewinnt nicht.
+      assert.ok(!nie.heute.includes("sieg"), `${folge.id}: Abwarten allein bringt den Sieg`);
+      continue;
+    }
     assert.equal(nie.heute.length, Math.min(...alle.map((w) => w.heute.length)), folge.id);
   }
 });
