@@ -19,7 +19,7 @@ Die Vorlage ist „Stone Display Base" von Erick Santiago Rueda Cruz (MakerWorld
 - **Tasten:** vorn grün (Schild), links rot (Schwert), rechts gelb (Laterne), hinten weiß (Erzähltaste). Jede ist um rund 20° geneigt und sitzt auf einer flachen runden Auflage (Ø 42 mm), die höchstens 8 mm in den Stein eingesenkt ist. Dahinter liegt ein Block (Ø 50 mm, 9 mm) mit **Innengewinde**. Die Taste wird ohne Mutter von außen eingeschraubt. Gewinde und Auflage sind gleich geblieben.
 - **Boden:** eine Platte (3 mm) in einer Aussparung unten, mit **vier Schrauben M3 × 10** (Senkkopf), je eine in jeder Ecke in einem Dom.
 - **Klick-Halter mit Widerhaken** auf der Bodenplatte. Der Rechner (AtomS3 Lite auf SPK Base) liegt vorn links quer, mit dem Lautsprecher-Ende nach rechts zum Lautsprecher (rund 2 cm Weg). Er hat je Seite zwei Federarme, deren Nase über die Oberkante greift. Die Tasten-Platine 5296 liegt hinten links auf vier Säulen (4 mm), mit je Längsseite zwei Federarmen über der Platinenkante.
-- **Symbole oben:** 1,2 mm tief in der Deckplatte, je über seiner Taste und zur Mitte hin lesbar: vorn Schild, links Schwert, rechts Laterne, hinten ein Buch für die Erzähltaste. Sie liegen 41 mm von der Mitte, außerhalb der Standfläche der Figur (Ø 56 mm).
+- **Symbole oben:** 1,2 mm tief in der Deckplatte, mittig auf der Seite seiner Taste (Wort des Betreibers, 16:45) und zur Mitte hin lesbar: vorn Schild, links Schwert, rechts Laterne, hinten ein Buch für die Erzähltaste. Sie liegen 41 mm von der Mitte, außerhalb der Standfläche der Figur (Ø 56 mm).
 - **Lautsprecher** vorn hinter einem Gitter (7 × 3 Löcher) im Fuß, in zwei Schienen; er wird von unten eingeschoben. **Kerbe für das USB-Kabel** vorn, gleich links neben dem Gitter.
 
 ## Gewinde

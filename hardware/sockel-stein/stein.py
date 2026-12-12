@@ -12,7 +12,7 @@ Was es macht (Wort des Betreibers, 12.12.2026, 15:32):
 - Klick-Halter mit Widerhaken fuer Tasten-Platine (Adafruit 5296) und Rechner
   (AtomS3 Lite auf Atomic SPK Base).
 - Lautsprecher-Halter hinter einem Gitter vorn, daneben die Kerbe fuer das USB-Kabel.
-- Oben vier eingelassene Symbole: Schild, Schwert, Laterne, Buch (je ueber seiner Taste).
+- Oben vier eingelassene Symbole: Schild, Schwert, Laterne, Buch (mittig auf ihrer Seite).
 - Gewinde-Probe zum Ausprobieren von Steigung und Durchmesser.
 
 Koordinaten (Gebrauch): z oben, -y vorn (Kind), +y hinten. Druck: Oberteil kopfueber.
@@ -304,7 +304,8 @@ def symbole_oben(H):
         # 'oben' des Symbols zeigt zur Mitte: Kind steht an seiner Taste und liest es richtig
         winkel = math.degrees(math.atan2(-dy, -dx)) - 90
         g = affinity.rotate(g, winkel, origin=(0, 0))
-        g = affinity.translate(g, dx * SYMBOL_ABSTAND - dy * VERSATZ, dy * SYMBOL_ABSTAND + dx * VERSATZ)
+        # mittig auf der Seite (Wort des Betreibers 12.12.2026, 16:45), nicht ueber der versetzten Taste
+        g = affinity.translate(g, dx * SYMBOL_ABSTAND, dy * SYMBOL_ABSTAND)
         teile.append(mf.Manifold.extrude(cs_from_shapely(g), SYMBOL_TIEFE + 5).translate([0, 0, H - SYMBOL_TIEFE]))
     return mf.Manifold.batch_boolean(teile, mf.OpType.Add)
 
