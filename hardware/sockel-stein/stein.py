@@ -13,6 +13,7 @@ Was es macht (Wort des Betreibers, 12.12.2026, 15:32):
   (AtomS3 Lite auf Atomic SPK Base).
 - Lautsprecher-Halter hinter einem Gitter vorn, daneben die Kerbe fuer das USB-Kabel.
 - Oben vier eingelassene Symbole: Schild, Schwert, Laterne, Buch (mittig auf ihrer Seite).
+- Vor jeder Taste ist der Stein frei; Rechner-Halter nach dem Aufbau des SPK (12.12.2026, 16:57/16:58).
 - Gewinde-Probe zum Ausprobieren von Steigung und Durchmesser.
 
 Koordinaten (Gebrauch): z oben, -y vorn (Kind), +y hinten. Druck: Oberteil kopfueber.
@@ -33,7 +34,7 @@ from shapely import affinity
 from shapely.ops import unary_union
 
 # ---------------------------------------------------------------- Mass
-SKALA = 1.8            # 100 mm Vorlage -> 180 mm (kleinste Groesse, bei der alles passt; 12.12.2026)
+SKALA = 1.75           # 100 mm Vorlage -> 175 mm (kleinste Groesse, bei der alles passt; 12.12.2026, 17:30)
 WAND = 3.0             # Wand des ausgehoehlten Steins
 DECKE = 4.0            # Wand oben (unter der Figur)
 PLATTE = 3.0           # Bodenplatte
@@ -47,7 +48,10 @@ SEG = 96
 VERSATZ = 18.0         # Tasten seitlich versetzt (Windrad), damit sie sich in der Mitte ausweichen
 DOM_R = 5.5            # Schraubdom
 USB_B, USB_H = 13.0, 7.0   # Kerbe fuer das USB-C-Kabel
-USB_X = -24.0          # vorn, links neben dem Lautsprecher
+USB_X = 20.0           # vorn, links neben dem Lautsprecher
+LS_X = 44.0            # Lautsprecher vorn rechts
+LS_Y = -73.2           # Innenwand an dieser Stelle (aus der Platzsuche)
+OHNE_TECHNIK = False   # nur fuer die Platzsuche
 
 # Tasten: Seite -> (Farbe, Richtung nach aussen)
 TASTEN = {
@@ -58,12 +62,13 @@ TASTEN = {
 }
 
 # Teile (gemessen 07.12.2026 vom Foto, +-3 mm; Herstellerangaben)
-RECHNER = (24.0, 68.0, 18.0)     # mit Steckern an beiden Enden
+RECHNER = (24.0, 48.0, 18.0)     # AtomS3 Lite auf SPK Base (Herstellerangabe 24 x 48 x 18)
+STECKER_VORN = 26.0              # Platz vor dem USB-Ende fuer USB-C- und Grove-Stecker samt Kabelbogen
 PLATINE = (76.3, 21.5, 1.6)      # Adafruit 5296
 PLATINE_OBEN = 13.0              # Hoehe mit Bauteilen (Herstellerangabe 76,3 x 21,5 x 13)
 PLATINE_HOCH = 4.0               # Saeulen unter der Platine
-RECHNER_PLATZ = (-32.0, -56.0, 90.0)   # quer, vorn links; Lautsprecher-Ende rechts (zum Lautsprecher)
-PLATINE_PLATZ = (-34.0, 48.0, 0.0)     # hinten links
+RECHNER_PLATZ = (46.0, -34.0, 180.0)   # vorn rechts, laengs; AtomS3-Ende (USB-C, Grove) zeigt nach hinten
+PLATINE_PLATZ = (-32.0, -54.0, 0.0)    # vorn links
 LAUTSPRECHER = (25.0, 8.0, 11.0) # breit, tief, hoch; Oeffnung zur Wand
 
 
@@ -337,7 +342,10 @@ def baue(vorlage, steigung, d_taste, rechner, platine):
         achse = -n_aus
         T = frame(achse)
         # flache runde Auflage: aussen alles weg, innen Block mit Gewinde
-        abzug.append(place(cyl(8, SITZ_D / 2), T, sitz - achse * 8))   # nur 8 mm nach aussen, sonst Kerbe in der Deckplatte
+        # Platz vor der Taste: Auflage Ø42 (3 mm) und Freiraum Ø38 fuer Kragen und Kappe (25 mm nach aussen),
+        # aber nicht in die Deckplatte schneiden
+        frei_vorn = place(cyl(3, SITZ_D / 2), T, sitz - achse * 3) + place(cyl(25, 19.0), T, sitz - achse * 25)
+        abzug.append(frei_vorn ^ cube(400, 400, 40.0 * SKALA, cx=False).translate([-200, -200, -1]))
         # Block reicht nach aussen bis in den Stein (sonst Spalt zwischen Wand und Block)
         block = place(cyl(BOSS_L + 15, BOSS_D / 2), T, sitz - achse * 15)
         # 45-Grad-Stuetze (Druck kopfueber): Block nach oben (Gebrauch) verlaengern
@@ -386,28 +394,33 @@ def baue(vorlage, steigung, d_taste, rechner, platine):
         zusatz.append(dom ^ aussen)
         abzug.append(cyl(11, 1.25, seg=32).translate([p[0], p[1], z_absatz - 0.5]))
 
-    # ---------------- Gitter vorn (im Fuss) und Lautsprecher-Halter
-    y_g = vorn_innen
+    # ---------------- Gitter vorn (im Fuss) und Lautsprecher-Halter (bei LS_X, an der Wand bei LS_Y)
+    y_g = LS_Y
     gitter = []
+    ls_teile = []
     for i in range(-3, 4):
         for j in range(3):
-            gitter.append(cyl(30, 1.6, seg=16).rotate([90, 0, 0]).translate([i * 4.2, y_g + 10, z_absatz + 7.5 + j * 4.0]))
-    abzug.append(mf.Manifold.batch_boolean(gitter, mf.OpType.Add))
-    # Halter: zwei Schienen links/rechts, Anschlag oben (45 Grad)
+            gitter.append(cyl(30, 1.6, seg=16).rotate([90, 0, 0]).translate([LS_X + i * 4.2, y_g + 10, z_absatz + 7.5 + j * 4.0]))
+    if not OHNE_TECHNIK:
+        abzug.append(mf.Manifold.batch_boolean(gitter, mf.OpType.Add))
+    # Halter: zwei Schienen links/rechts (reichen bis in die Wand), Lippe innen, Anschlag oben (45 Grad)
     lw, lt, lh = LAUTSPRECHER
     hal = []
     for sx in (-1, 1):
         x0 = sx * (lw / 2 + 0.4)
-        sch_ = cube(2.0, lt + 2.6, lh + 6, cx=False).translate([x0 if sx > 0 else x0 - 2.0, vorn_innen - 1, z_absatz + 4.0])
-        lippe = cube(2.5, 1.6, lh + 6, cx=False).translate([x0 - (2.5 if sx > 0 else 0) + (0 if sx > 0 else 0), vorn_innen + lt + 0.3, z_absatz + 4.0])
+        lang = LS_Y + lt + 2.6 - (vorn_innen - 1)
+        sch_ = cube(2.0, lang, lh + 6, cx=False).translate([x0 if sx > 0 else x0 - 2.0, vorn_innen - 1, z_absatz + 4.0])
+        lippe = cube(2.5, 1.6, lh + 6, cx=False).translate([x0 - (2.5 if sx > 0 else 0), LS_Y + lt + 0.3, z_absatz + 4.0])
         hal += [sch_, lippe]
-    deckel = mf.Manifold.batch_hull([cube(lw + 4.8, lt + 1.6, 0.1).translate([0, vorn_innen + (lt + 1.6) / 2 - 1, z_absatz + 4 + lh + 0.5]),
-                                     cube(lw + 4.8, 0.1, 0.1).translate([0, vorn_innen - 1, z_absatz + 4 + lh + 0.5 + lt + 1.6])])
-    halter = (mf.Manifold.batch_boolean(hal, mf.OpType.Add) + deckel) ^ aussen
-    zusatz.append(halter)
+    deckel = mf.Manifold.batch_hull([cube(lw + 4.8, LS_Y + lt + 1.6 - (vorn_innen - 1), 0.1, cx=False).translate([-(lw + 4.8) / 2, vorn_innen - 1, z_absatz + 4 + lh + 0.5]),
+                                     cube(lw + 4.8, 0.1, 0.1, cx=False).translate([-(lw + 4.8) / 2, vorn_innen - 1, z_absatz + 4 + lh + 0.5 + lt + 1.6])])
+    halter = ((mf.Manifold.batch_boolean(hal, mf.OpType.Add) + deckel).translate([LS_X, 0, 0])) ^ aussen
+    if not OHNE_TECHNIK:
+        zusatz.append(halter)
 
-    # ---------------- USB-Kerbe vorn, links neben dem Lautsprecher (unten offen)
-    abzug.append(cube(USB_B, 40, PLATTE + USB_H, cx=False).translate([USB_X - USB_B / 2, vorn_innen - 30, -0.1]))
+    # ---------------- USB-Kerbe vorn, vor dem USB-Ende des Rechners (unten offen)
+    if not OHNE_TECHNIK:
+      abzug.append(cube(USB_B, 40, PLATTE + USB_H, cx=False).translate([USB_X - USB_B / 2, vorn_innen - 30, -0.1]))
 
     # ---------------- Figur: zwei Loecher in der Decke
     for sx in (-1, 1):
@@ -451,22 +464,22 @@ def klick_halter(vorn_innen, rechner, platine):
     """rechner = (x, y, Drehung), platine = (x, y, Drehung). Drehung 0: Laengsseite in y (Rechner) bzw. x (Platine)."""
     teile = []
     frei = {}
-    # ---- Rechner (AtomS3 Lite auf SPK Base), liegt flach
+    # ---- Rechner (AtomS3 Lite auf SPK Base), liegt flach, laengs in y.
+    # Lokal: AtomS3 sitzt am Ende -y; dort zeigen USB-C und die weisse Grove-Buchse nach aussen
+    # (Aufbau 07.12.2026: "USB-C zeigt nach aussen", Kabel 4528 "in die weisse Buchse unter dem USB-C").
+    # Darum dieses Ende ganz frei (Stecker), Federarme nur am AtomS3 (Nase ueber dessen Oberkante),
+    # am anderen Ende nur zwei niedrige Fuehrungen und ein Anschlag. Alle Seiten bleiben sonst offen
+    # (Kartenschlitz, Lautsprecherstecker, Kopfhoererbuchse der SPK Base: Lage offen).
     bx, by, bz = RECHNER
     S = 0.3
     rt = []
-    rahmen = cube(bx + 2 * S + 3.6, by * 0.6, 1.2).translate([0, 0, PLATTE + 0.6])
-    rahmen = rahmen - cube(bx + 2 * S, by * 0.6 + 1, 3).translate([0, 0, PLATTE + 1.5])
-    rt.append(rahmen)
-    # je Seite zwei Federarme, die Nase greift ueber die Oberkante
+    y_atom = -by / 2 + 12.0
     for sx in (-1, 1):
-        for oy in (-14.0, 14.0):
-            arm = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1, dicke=1.6, nase=1.0)
-            arm = arm.rotate([0, 0, 90 if sx > 0 else -90])
-            rt.append(arm.translate([sx * (bx / 2 + S + 1.0), oy, 0]))
-    # Anschlaege an den Enden (3 mm niedrig, Stecker frei)
-    for sy in (-1, 1):
-        rt.append(cube(10, 2.0, 3).translate([0, sy * (by / 2 + S + 1.0), PLATTE + 1.5]))
+        arm = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1, dicke=1.6, nase=1.0)
+        arm = arm.rotate([0, 0, 90 if sx > 0 else -90])
+        rt.append(arm.translate([sx * (bx / 2 + S + 0.8), y_atom, 0]))
+        rt.append(cube(1.6, 6, 6).translate([sx * (bx / 2 + S + 0.8), by / 2 - 6, PLATTE + 3]))
+    rt.append(cube(8, 1.6, 3).translate([0, by / 2 + S + 0.8, PLATTE + 1.5]))
     teile.append(mf.Manifold.batch_boolean(rt, mf.OpType.Add).rotate([0, 0, rechner[2]]).translate([rechner[0], rechner[1], 0]))
     frei["Rechner"] = ((bx, by), PLATTE, PLATTE + bz, rechner[2], (rechner[0], rechner[1]))
 
