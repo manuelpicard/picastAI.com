@@ -143,12 +143,23 @@ test("Abwarten wird hörbar: Der Knoten des Abwartens sagt gleich im ersten Absa
 });
 
 test("Abwarten kostet meist etwas: Kein Weg mit Abwarten bringt an einem Tag mehr als der beste Weg mit Tasten", () => {
-  for (const folge of folgen()) {
+  const liste = folgen();
+  // Der erste Versuchstag ist der erste Tag, an dem "sieg" gemerkt werden kann (wie in geruest.mjs).
+  const versuch = liste.findIndex((f) => merkbar(f).has("sieg"));
+  assert.ok(versuch >= 0, "kein Versuchstag");
+  for (const [i, folge] of liste.entries()) {
     const alle = wege(folge, []);
     const mitTasten = Math.max(...alle.filter((w) => !w.tasten.includes(WARTEN)).map((w) => w.heute.length));
     for (const w of alle.filter((x) => x.tasten.includes(WARTEN))) assert.ok(w.heute.length <= mitTasten, `${folge.id} ${w.tasten.join()}`);
-    // Wer an einem Tag nie drückt, erfährt am wenigsten.
+    // Wer an einem Tag nie drückt, erfährt am wenigsten. Nicht an den Tagen nach dem ersten Versuchstag: Sie kommen nie
+    // ohne Vorwissen vor, und nach einer Umkehr bringt die Hilfe am Morgen jeden bis in den Berg; wer dort zögert, merkt
+    // sich auch die verlorene Zeit ("spaet2"). Das ist kein Gewinn (Gerüst Tag 7, N1212-0025-a, 12.12.2026).
     const nie = alle.find((w) => w.tasten.every((t) => t === WARTEN));
+    if (i > versuch) {
+      // Dort gilt stattdessen: Wer nie drückt, gewinnt nicht.
+      assert.ok(!nie.heute.includes("sieg"), `${folge.id}: Abwarten allein bringt den Sieg`);
+      continue;
+    }
     assert.equal(nie.heute.length, Math.min(...alle.map((w) => w.heute.length)), folge.id);
   }
 });

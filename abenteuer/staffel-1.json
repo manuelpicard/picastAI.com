@@ -1,7 +1,7 @@
 {
   "id": "staffel-1",
   "titel": "Der Drache am Berg",
-  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft", "005-die-probe", "006-der-tag-an-dem-der-berg-kalt-wird"],
+  "folgen": ["001-die-schuppe-auf-der-bruecke", "002-was-im-berg-glueht", "003-kiefern-dohlen-und-das-gruene", "004-wer-hilft", "005-die-probe", "006-der-tag-an-dem-der-berg-kalt-wird", "007-noch-einmal-zum-berg"],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
@@ -78,6 +78,11 @@
     "stein_heiss": "Beim ersten Versuch hatte Kunibert den Stein schon, aber er glühte noch.",
     "stein_dunkel": "Beim ersten Versuch lag der Stein schon im Glutkasten, und nichts glühte mehr heraus.",
     "stein_kalt": "Beim ersten Versuch hat das grüne Fläschchen den Stein grau und kalt gemacht.",
+    "vorn2": "Beim zweiten Versuch war Kunibert schon im Berg, als der Drache ausflog.",
+    "spaet2": "Beim zweiten Versuch hat Kunibert im Berg Zeit verloren.",
+    "stein_heiss2": "Beim zweiten Versuch hatte Kunibert den Stein schon, aber er glühte noch.",
+    "stein_dunkel2": "Beim zweiten Versuch lag der Stein schon im Glutkasten, und nichts glühte mehr heraus.",
+    "stein_kalt2": "Beim zweiten Versuch hat das grüne Fläschchen den Stein grau und kalt gemacht.",
     "sieg": "Der Drache ist fortgeflogen. Der Berg ist kalt."
   },
   "rueckblick": {
