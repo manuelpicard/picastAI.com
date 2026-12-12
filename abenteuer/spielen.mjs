@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
 const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -117,6 +117,9 @@ const frage = async () => {
 const lauf = beginne(folge, [...mitgebracht, ...wissenVor(stand, folge.id)], { guteNacht });
 if (mitgebracht.length) console.log(`\n(Aus der Staffel davor weiß Kunibert: ${mitgebracht.join(", ")})`);
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
+// Die Tagesansage zur Orientierung (Jahreszeit, Tag, Titel), wie am Gerät vor dem ersten Absatz.
+const ansageDesTages = titelSatz(staffel, folge);
+if (ansageDesTages) sag(ansageDesTages, `${ansageDesTages}\n`);
 for (;;) {
   const k = folge.knoten[lauf.name];
   for (const a of absaetzeMitTonImLauf(lauf)) erzaehle(a, staffel.klaenge ?? {});

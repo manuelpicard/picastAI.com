@@ -686,7 +686,7 @@ test("Format 6: KI-Hinweis, Titel zum Noch-einmal-Hören, Rückblick und zuletzt
   const fo = alle().map(lf);
   assert.equal(kiHinweis(st, st.folgen[0]), KI_HINWEIS_TAG_1);
   assert.equal(kiHinweis(st, st.folgen[1]), KI_HINWEIS_JEDER_TAG);
-  assert.equal(titelSatz(st, fo[1]), "Tag zwei: Was im Berg glüht.");
+  assert.equal(titelSatz(st, fo[1]), "Es ist Herbst im Tal. Tag zwei: Was im Berg glüht.");
   assert.equal(titelSatz(st, { id: "999-fremd", titel: "X" }), null);
   assert.equal(titelSatz({ folgen: ["004-x"] }, { id: "004-x", titel: "Wer hilft?" }), "Tag eins: Wer hilft?");
   // Jeder freigegebene Tag hat einen Rückblick aus drei Sätzen.
@@ -921,4 +921,25 @@ test("Probe-Seite für Staffel n ≥ 2: die Wörter der Staffel davor zum Ankreu
   const eins = baueProbe({ vorlage, staffel: ladeStaffel(), folgen: folgen(), fassung: "x" });
   assert.ok(!eins.includes('"aus_staffel_davor":'), "Staffel 1: keine Wörter aus einer Staffel davor in den Daten");
   assert.match(vorlage, /const w = new Set\(mitgebracht\);/, "die Seite rechnet Mitgebrachtes zum Wissen jedes Tages");
+});
+
+test("Tagesansage: Jahreszeit vor dem Tag, geprüft wie Gesprochenes", async () => {
+  const { titelSatz, pruefeStaffel: pruefe, ladeStaffel: lade, alleFolgen: alle, ladeFolge: lf, MAX_TAGESANSAGE } = await import("./folge.mjs");
+  const st = lade();
+  const fo = alle().map(lf);
+  // Jeder Tag der Staffel hat eine Tagesansage, und alle beginnen gleich.
+  for (const f of fo) assert.match(titelSatz(st, f), /^Es ist Herbst im Tal\. Tag [a-zäöüß]+: /, f.id);
+  // Titel, die laut am Morgen nichts verraten (Fable, 12.12.2026).
+  assert.equal(titelSatz(st, fo[5]), "Es ist Herbst im Tal. Tag sechs: Hinauf zum Berg.");
+  assert.equal(titelSatz(st, fo[6]), "Es ist Herbst im Tal. Tag sieben: Der Morgen danach.");
+  // Ohne tagesansage beginnt der Satz mit „Tag“.
+  assert.equal(titelSatz({ folgen: ["001-x"] }, { id: "001-x", titel: "Die Probe" }), "Tag eins: Die Probe.");
+  const mit = (t) => pruefe({ ...st, tagesansage: t }, fo).filter((e) => e.startsWith("staffel.tagesansage"));
+  assert.deepEqual(mit(st.tagesansage), []);
+  assert.deepEqual(mit("Es ist Winter im Tal."), []);
+  assert.ok(mit("Es ist der 3. Winter.").some((e) => /Ziffern/.test(e)));
+  assert.ok(mit("Es ist Winter im Tal").some((e) => /Punkt oder Komma/.test(e)));
+  assert.ok(mit(`${"Herbst ".repeat(10)}.`).some((e) => new RegExp(`länger als ${MAX_TAGESANSAGE}`).test(e)));
+  assert.ok(mit("").some((e) => /kurzer Satz/.test(e)));
+  assert.ok(mit("„Hallo“, sagt er.").some((e) => /wörtliche Rede/.test(e)));
 });

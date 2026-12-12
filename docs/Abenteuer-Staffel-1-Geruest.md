@@ -112,7 +112,7 @@ Rahmen: In der Nacht ist der Drache tief und unruhig über das Dorf geflogen. Am
 
 `ohne_wahl` (Gute Nacht): das Tragen. **Abwarten:** keine Probe. Kunibert sitzt am Fenster und wartet auf morgen; ausgeruht ist er am Abend, klüger nicht.
 
-### Tag 6: Der Tag, an dem der Berg kalt wird (Gerüst)
+### Tag 6: Hinauf zum Berg (Gerüst)
 
 Morgen: Kunibert packt; man hört, was er hat (der Kasten klirrt, das Fläschchen schwappt). Ein einziger Satz zum Plan, keine Liste. Erinnerungen kommen als Sinnesreiz an der Stelle, wo sie helfen (das Brüllen, der kühle Zug, das Zischen). Wer `mut` oder `pferd` hat, dem verspricht der Kutscher, am Abend am Waldrand zu warten. Wer `lockfeuer` oder `wiedergut` hat, sieht den Köhler am anderen Hang Holz aufschichten. Richtwert für die Länge: wie Tag 1, rund 1 200 bis 1 500 Wörter je Weg.
 
@@ -159,7 +159,7 @@ Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man
 | vergraben | Lose Steine, das Glühen scheint durch | Der Köhler: festgetreten wie beim Meiler (`luft`) |
 | abgewartet (am Stein) | Er wartet, ob der Stein kühler wird; die Flügel rauschen | Der Köhler: Glut kühlt nicht vom Zusehen (`handschuhe`, `bach`) |
 
-### Tag 7: Noch einmal zum Berg, oder: Der Morgen danach (Gerüst)
+### Tag 7: Der Morgen danach (Gerüst)
 
 - **Nach einer Umkehr:** Der zweite Versuch, gleich gebaut wie Tag 6, mit allem, was Kunibert seit gestern Abend weiß und hat. Eigener Text, eigene Stimmung (die Wirtin stellt ein doppeltes Frühstück hin; Kunibert reibt sich die Beulen). Am Morgen warten Leute vor der Tür, die helfen wollen, und bringen, was noch fehlt: Handschuhe und den Bach (Köhler), wenn nichts zum Anfassen da ist; den Bach (Kutscher), wenn nichts den Stein kalt macht; das Ausfliegen in der Dämmerung (ein Hirtenjunge), wenn Kunibert weder zählen kann noch ein Zeitfenster kennt. So ist der Sieg an Tag 7 immer möglich; die Herausforderung sind dann die Tasten. Wer auch hier umkehren muss, spielt Tag 7 noch einmal; die Hilfe bleibt.
 - **Nach einem Sieg an Tag 6:** Ein Hahn kräht, zum ersten Mal seit Langem (Tag 1 begann damit, dass kein Hahn krähte). Das Dorf ist auf den Beinen. Eine Wahl: zuerst zum Kutscher, zum Köhler oder zur alten Frau. Am Abend steht auf jedem Weg die alte Frau an der Tür und nimmt den Stein: ohne `bezahlt` als ihren Preis („Was der Drache verliert, vermisst er nicht. Aber ich.“), mit `bezahlt` als Geschenk. So schließt sich ihr Faden. Ruhiger Abend, Suppe, „fragte nichts“.

@@ -11,7 +11,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
 import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
@@ -133,7 +133,11 @@ function lies(stdout) {
   const kopf = zeilen.findIndex((z) => /^Tag [0-9]+: /.test(z));
   const schluss = zeilen.indexOf("Was Kunibert jetzt weiß:");
   const spur = [];
-  for (const z of zeilen.slice(kopf + 1, schluss < 0 ? undefined : schluss)) {
+  // Die Tagesansage („Es ist Herbst im Tal. Tag eins: …“) steht gleich unter dem Kopf. vorlesen.mjs hat sie nicht; sie kommt extra.
+  let erste = kopf + 1;
+  while (erste < zeilen.length && !zeilen[erste].trim()) erste++;
+  const tagesansage = /^(?:.*[.,] )?Tag [a-zäöüß]+: /.test(zeilen[erste] ?? "") ? zeilen[erste] : null;
+  for (const z of zeilen.slice(tagesansage ? erste + 1 : kopf + 1, schluss < 0 ? undefined : schluss)) {
     if (!z.trim() || z.startsWith("  Tasten: ") || z.startsWith("  (t = jetzt drücken")) continue;
     if (z.startsWith("  (Klang: ")) spur.push(["K", z.slice("  (Klang: ".length, -1)]);
     else if (z.startsWith("  → ")) spur.push(["X", z.slice(4)]);
@@ -143,7 +147,7 @@ function lies(stdout) {
     else if (z.endsWith(NIEMAND)) spur.push(["N", z.slice(0, -NIEMAND.length)]);
     else spur.push(["T", z]);
   }
-  return { kopf: zeilen[kopf], spur, weiss: schluss < 0 ? null : zeilen.slice(schluss + 1).filter((z) => z.startsWith("  - ")).map((z) => z.slice(4)) };
+  return { kopf: zeilen[kopf], tagesansage, spur, weiss: schluss < 0 ? null : zeilen.slice(schluss + 1).filter((z) => z.startsWith("  - ")).map((z) => z.slice(4)) };
 }
 
 /** Dieselbe Spur aus den Zeilen von vorlese(…, { nurGehoert: true }). Klänge und Dinge zeigt vorlesen.mjs nicht. */
@@ -182,6 +186,7 @@ async function vergleiche(quelle, tag, tasten, davor, { guteNacht = false, mehr 
   const gelesen = lies(lauf.stdout);
   const weg = vorlese(folge, guteNacht ? [] : tasten, vorher, { nurGehoert: true, guteNacht });
   assert.equal(gelesen.kopf, kopfzeile(tag, folge), wo);
+  assert.equal(gelesen.tagesansage, titelSatz(quelle.staffel, folge), `${wo}: Tagesansage`);
   assert.deepEqual(ohne(gelesen.spur, "K"), spurVon(weg.zeilen), wo);
   // Der Stand: die Tage davor wie vorher, dieser Tag mit dem, was Kunibert heute gemerkt hat. Nichts sonst.
   const stand = JSON.parse(readFileSync(datei, "utf8"));

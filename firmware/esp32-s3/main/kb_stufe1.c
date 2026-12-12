@@ -429,6 +429,12 @@ static bool spiele_tag(uint16_t folge, bool alt)
     ESP_LOGI(TAG, "Tag %u beginnt%s: %s%s", (unsigned)folge + 1u, alt ? " noch einmal (Stand bleibt)" : "",
              kb_abt_folge_id(&s_karte, folge),
              kb_abt_folge_freigegeben(&s_karte, folge) ? "" : " (ENTWURF: nur für Erwachsene)");
+    // Tagesansage zur Orientierung (seit 12.12.2026): „Es ist Herbst im Tal. Tag zwei: Was im Berg glüht.“ Ein alter Tag
+    // hat sie beim Wählen mit der Laterne schon gesagt. Die Erzähltaste überspringt sie.
+    uint16_t ansage = kb_abt_titel(&s_karte, folge);
+    if (!alt && ansage != KB_ABT_KEIN) {
+        kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, &ansage, 1);
+    }
     kb_bed_spiele_tag(&s_bed, KB_WURZEL, &s_lauf, &tag);
 
     ESP_LOGI(TAG, "Tag %u zu Ende: %u Stücke gespielt, %u fehlten, Lautstärke %u.", (unsigned)folge + 1u,
