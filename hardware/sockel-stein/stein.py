@@ -8,10 +8,10 @@ kommerziell, Namensnennung). Das Skript liest die Vorlage aus einer Datei, die m
 Was es macht (Wort des Betreibers, 12.12.2026, 15:32):
 - Vorlage gleichmaessig vergroessern (SKALA) und aushoehlen.
 - Je Seite eine Taste, schraeg in der Steinflaeche, mit gedrucktem Innengewinde.
-- Abnehmbarer Boden: zwei Haken vorn, eine Schraube hinten.
+- Abnehmbarer Boden mit vier Schrauben in den Ecken (12.12.2026, 16:04).
 - Klick-Halter mit Widerhaken fuer Tasten-Platine (Adafruit 5296) und Rechner
   (AtomS3 Lite auf Atomic SPK Base).
-- Lautsprecher-Halter hinter einem Gitter vorn, Kerbe fuer das USB-Kabel hinten.
+- Lautsprecher-Halter hinter einem Gitter vorn, daneben die Kerbe fuer das USB-Kabel.
 - Gewinde-Probe zum Ausprobieren von Steigung und Durchmesser.
 
 Koordinaten (Gebrauch): z oben, -y vorn (Kind), +y hinten. Druck: Oberteil kopfueber.
@@ -32,7 +32,7 @@ from shapely import affinity
 from shapely.ops import unary_union
 
 # ---------------------------------------------------------------- Mass
-SKALA = 2.0            # 100 mm Vorlage -> 200 mm
+SKALA = 1.8            # 100 mm Vorlage -> 180 mm (kleinste Groesse, bei der alles passt; 12.12.2026)
 WAND = 3.0             # Wand des ausgehoehlten Steins
 DECKE = 4.0            # Wand oben (unter der Figur)
 PLATTE = 3.0           # Bodenplatte
@@ -43,6 +43,10 @@ BOSS_L = 9.0           # Gewindelaenge (Wand bis ~20 mm erlaubt)
 FIGUR_LOCH = 3.4       # zwei Schrauben M3 von innen in die Figur
 FIGUR_ABSTAND = 30.0
 SEG = 96
+VERSATZ = 18.0         # Tasten seitlich versetzt (Windrad), damit sie sich in der Mitte ausweichen
+DOM_R = 5.5            # Schraubdom
+USB_B, USB_H = 13.0, 7.0   # Kerbe fuer das USB-C-Kabel
+USB_X = -24.0          # vorn, links neben dem Lautsprecher
 
 # Tasten: Seite -> (Farbe, Richtung nach aussen)
 TASTEN = {
@@ -55,7 +59,10 @@ TASTEN = {
 # Teile (gemessen 07.12.2026 vom Foto, +-3 mm; Herstellerangaben)
 RECHNER = (24.0, 68.0, 18.0)     # mit Steckern an beiden Enden
 PLATINE = (76.3, 21.5, 1.6)      # Adafruit 5296
-PLATINE_OBEN = 13.0              # Bauteile auf der Platine
+PLATINE_OBEN = 13.0              # Hoehe mit Bauteilen (Herstellerangabe 76,3 x 21,5 x 13)
+PLATINE_HOCH = 4.0               # Saeulen unter der Platine
+RECHNER_PLATZ = (-32.0, -56.0, 90.0)   # quer, vorn links; Lautsprecher-Ende rechts (zum Lautsprecher)
+PLATINE_PLATZ = (-34.0, 48.0, 0.0)     # hinten links
 LAUTSPRECHER = (25.0, 8.0, 11.0) # breit, tief, hoch; Oeffnung zur Wand
 
 
@@ -220,20 +227,20 @@ def wand_innen(sch, z, richtung, breite=10.0):
     return best
 
 
-def aussen_r(m, z, richtung):
+def aussen_r(m, z, richtung, versatz=0.0):
     """Abstand Mitte -> Steinoberflaeche entlang 'richtung' auf Hoehe z (Strahl von aussen)."""
     dx, dy = richtung
     hits = []
     for off in np.linspace(-SITZ_D / 2, SITZ_D / 2, 7):
         for dz in np.linspace(-SITZ_D / 2, SITZ_D / 2, 7):
-            o = np.array([dx * 300 - dy * off, dy * 300 + dx * off, z + dz])
+            o = np.array([dx * 300 - dy * (off + versatz), dy * 300 + dx * (off + versatz), z + dz])
             loc, _, _ = m.ray.intersects_location([o], [[-dx, -dy, 0]], multiple_hits=False)
             if len(loc):
                 hits.append((dz, np.dot(loc[0][:2], [dx, dy])))
     return np.array(hits)
 
 
-def baue(vorlage, steigung, d_taste):
+def baue(vorlage, steigung, d_taste, rechner, platine):
     m = lade_vorlage(vorlage)
     aussen = to_manifold(m)
     sch, H = schnitte(m)
@@ -247,7 +254,7 @@ def baue(vorlage, steigung, d_taste):
     for name, (dx, dy) in TASTEN.items():
         # Flaeche: Mittelhoehe der Schraege fitten
         zc = 27.0 * SKALA
-        hits = aussen_r(m, zc, (dx, dy))
+        hits = aussen_r(m, zc, (dx, dy), VERSATZ)
         A = np.column_stack([hits[:, 0], np.ones(len(hits))])
         k, r0 = np.linalg.lstsq(A, hits[:, 1], rcond=None)[0]   # r = r0 + k*dz
         # Normale der Ebene r = r0 + k*dz (k<0: Schraege nach innen oben)
@@ -256,7 +263,7 @@ def baue(vorlage, steigung, d_taste):
         # Sitz: 0,8 mm unter der tiefsten Stelle der Steinflaeche (versenkt, flach)
         rel = hits[:, 1] - (r0 + k * hits[:, 0])
         tief = rel.min() * math.cos(math.atan(-k))
-        sitz = np.array([dx * r0, dy * r0, zc]) + n_aus * (tief - 0.8)
+        sitz = np.array([dx * r0 - dy * VERSATZ, dy * r0 + dx * VERSATZ, zc]) + n_aus * (tief - 0.8)
         achse = -n_aus
         T = frame(achse)
         # flache runde Auflage: aussen alles weg, innen Block mit Gewinde
@@ -289,38 +296,24 @@ def baue(vorlage, steigung, d_taste):
 
     vorn_innen = aussparung.bounds[1]   # ymin der Aussparung
     hinten_innen = aussparung.bounds[3]
-    # Haken: vorn bei x = +-45; Taschen in Kloetzen an der Vorderwand
-    HAKEN_X = (-45.0, 45.0)
-    klotz = []
-    taschen = []
-    haken = []
-    for hx in HAKEN_X:
-        y_w = vorn_innen + 4.0                       # innerer Rand des Absatzes
-        k = cube(16, 7, 12, cx=False).translate([hx - 8, vorn_innen - 1, z_absatz + 4.0])
-        # 45-Grad-Dach (Druck kopfueber)
-        dach = mf.Manifold.batch_hull([cube(16, 7, 0.1, cx=False).translate([hx - 8, vorn_innen - 1, z_absatz + 16]),
-                                       cube(16, 0.1, 0.1, cx=False).translate([hx - 8, vorn_innen - 1, z_absatz + 22.9])])
-        klotz.append(k + dach)
-        # Tasche: 2,4 tief (in y), 2,8 hoch, 15 breit
-        taschen.append(cube(15.0, 2.6, 2.8, cx=False).translate([hx - 7.5, vorn_innen + 6.0 - 2.6 + 0.01, z_absatz + 9.0]))
-        # Haken an der Platte: Steg innen vor dem Klotz, Nase nach vorn in die Tasche
-        steg = cube(14, 2.2, 13.5, cx=False).translate([hx - 7, vorn_innen + 6.0 + 0.4, PLATTE - 0.01])
-        nase = mf.Manifold.batch_hull([
-            cube(14, 2.2, 2.2, cx=False).translate([hx - 7, vorn_innen + 6.0 + 0.4, z_absatz + 9.2]),
-            cube(14, 0.1, 0.6, cx=False).translate([hx - 7, vorn_innen + 6.0 - 2.0, z_absatz + 9.3]),
-        ])
-        haken.append(steg + nase)
-    zusatz += [ (k ^ aussen) for k in klotz]
-    abzug += taschen
-
-    # Schraubdom hinten links
-    SCHRAUBE = (-50.0, hinten_innen - 8.0)
-    dom = cyl(14, 6.0).translate([SCHRAUBE[0], SCHRAUBE[1], z_absatz - 0.01])
-    dom_stuetze = mf.Manifold.batch_hull([cyl(0.1, 6.0).translate([SCHRAUBE[0], SCHRAUBE[1], z_absatz + 13.9]),
-                                          cube(12, 0.1, 0.1).translate([SCHRAUBE[0], hinten_innen + 2, z_absatz + 13.9 + 10])])
-    brücke = cube(12, 10, 14, cx=False).translate([SCHRAUBE[0] - 6, SCHRAUBE[1], z_absatz])
-    zusatz.append((dom + dom_stuetze + brücke) ^ aussen)
-    abzug.append(cyl(11, 1.25, seg=32).translate([SCHRAUBE[0], SCHRAUBE[1], z_absatz - 0.5]))
+    # Schraubdome in den vier Ecken (Schrauben M3 x 10 mit Senkkopf von unten)
+    schrauben = []
+    innen_frei = aussparung.buffer(-1.0, join_style=2)
+    from shapely.geometry import Point
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        d = np.array([dx, dy]) / math.sqrt(2)
+        t_best = None
+        for t in np.arange(40, 200, 0.5):
+            if innen_frei.contains(Point(*(d * t)).buffer(DOM_R)):
+                t_best = t
+            elif t_best is not None:
+                break
+        p = d * t_best
+        schrauben.append((float(p[0]), float(p[1])))
+        dom = mf.Manifold.batch_hull([cyl(12, DOM_R).translate([p[0], p[1], z_absatz - 0.01]),
+                                      cyl(24, DOM_R).translate([p[0] + d[0] * 12, p[1] + d[1] * 12, z_absatz - 0.01])])
+        zusatz.append(dom ^ aussen)
+        abzug.append(cyl(11, 1.25, seg=32).translate([p[0], p[1], z_absatz - 0.5]))
 
     # ---------------- Gitter vorn (im Fuss) und Lautsprecher-Halter
     y_g = vorn_innen
@@ -342,8 +335,8 @@ def baue(vorlage, steigung, d_taste):
     halter = (mf.Manifold.batch_boolean(hal, mf.OpType.Add) + deckel) ^ aussen
     zusatz.append(halter)
 
-    # ---------------- USB-Kerbe hinten rechts (unten offen)
-    abzug.append(cube(13, 40, PLATTE + 7, cx=False).translate([40 - 6.5, hinten_innen - 10, -0.1]))
+    # ---------------- USB-Kerbe vorn, links neben dem Lautsprecher (unten offen)
+    abzug.append(cube(USB_B, 40, PLATTE + USB_H, cx=False).translate([USB_X - USB_B / 2, vorn_innen - 30, -0.1]))
 
     # ---------------- Figur: zwei Loecher in der Decke
     for sx in (-1, 1):
@@ -355,21 +348,18 @@ def baue(vorlage, steigung, d_taste):
 
     # ---------------- Bodenplatte
     pl = mf.Manifold.extrude(cs_from_shapely(platte_form), PLATTE)
-    # Spiel hinten 2,6 mm, damit die Haken einfahren: Platte hinten kuerzen
-    pl = pl - cube(400, 50, 20, cx=False).translate([-200, hinten_innen - SPIEL - 2.6, -1])
-    # Senkloch M3
-    sx_, sy_ = SCHRAUBE
-    pl = pl - (cyl(PLATTE + 2, 1.7, seg=32).translate([sx_, sy_, -1]) + cyl(1.75, 3.2, 1.6, seg=32).translate([sx_, sy_, -0.01]))
+    # vier Senkloecher M3
+    for sx_, sy_ in schrauben:
+        pl = pl - (cyl(PLATTE + 2, 1.7, seg=32).translate([sx_, sy_, -1]) + cyl(1.75, 3.2, 1.6, seg=32).translate([sx_, sy_, -0.01]))
     # USB-Kerbe in der Platte
-    pl = pl - cube(13, 40, 10, cx=False).translate([40 - 6.5, hinten_innen - 10, -1])
-    pl = mf.Manifold.batch_boolean([pl] + haken, mf.OpType.Add)
+    pl = pl - cube(USB_B, 40, 10, cx=False).translate([USB_X - USB_B / 2, vorn_innen - 30, -1])
 
-    # Klick-Halter Rechner (vorn links, laengs) und Platine (Mitte, diagonal)
-    halter_teile, freiraeume = klick_halter(vorn_innen)
+    # Klick-Halter Rechner und Platine
+    halter_teile, freiraeume = klick_halter(vorn_innen, rechner, platine)
     pl = mf.Manifold.batch_boolean([pl] + halter_teile, mf.OpType.Add)
 
     return dict(m=m, H=H, schale=schale, platte=pl, tasten=tasten, freiraeume=freiraeume,
-                aussen=aussen, hohl=hohl, vorn_innen=vorn_innen, hinten_innen=hinten_innen, schraube=SCHRAUBE)
+                aussen=aussen, hohl=hohl, vorn_innen=vorn_innen, hinten_innen=hinten_innen, schrauben=schrauben)
 
 
 def schnapp_arm(laenge_x, hoehe, griff_z, nach, dicke=2.0, nase=1.2):
@@ -385,49 +375,45 @@ def schnapp_arm(laenge_x, hoehe, griff_z, nach, dicke=2.0, nase=1.2):
     return arm + n
 
 
-def klick_halter(vorn_innen):
+def klick_halter(vorn_innen, rechner, platine):
+    """rechner = (x, y, Drehung), platine = (x, y, Drehung). Drehung 0: Laengsseite in y (Rechner) bzw. x (Platine)."""
     teile = []
     frei = {}
-    # ---- Rechner: liegt flach, laengs in y, vorn links, Lautsprecher-Ende vorn
+    # ---- Rechner (AtomS3 Lite auf SPK Base), liegt flach
     bx, by, bz = RECHNER
-    cx_, cy_ = -40.0, vorn_innen + 18 + by / 2
     S = 0.3
-    # Boden-Rahmen
-    rahmen = cube(bx + 2 * S + 3.6, by * 0.6, 1.2).translate([cx_, cy_, PLATTE + 0.6])
-    rahmen = rahmen - cube(bx + 2 * S, by * 0.6 + 1, 3).translate([cx_, cy_, PLATTE + 1.5])
-    teile.append(rahmen)
-    # je Seite zwei Federarme, Nase greift ueber die Oberkante (z = PLATTE + bz)
+    rt = []
+    rahmen = cube(bx + 2 * S + 3.6, by * 0.6, 1.2).translate([0, 0, PLATTE + 0.6])
+    rahmen = rahmen - cube(bx + 2 * S, by * 0.6 + 1, 3).translate([0, 0, PLATTE + 1.5])
+    rt.append(rahmen)
+    # je Seite zwei Federarme, die Nase greift ueber die Oberkante
     for sx in (-1, 1):
         for oy in (-14.0, 14.0):
-            a = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1)
-            # nach=+1 zeigt +y; drehen, damit die Nase zur Mitte des Rechners zeigt
-            a = a.rotate([0, 0, 90 if sx > 0 else -90])
-            teile.append(a.translate([cx_ + sx * (bx / 2 + S + 1.0), cy_ + oy, 0]))
+            arm = schnapp_arm(8.0, bz + 3.2, PLATTE + bz + 0.15, nach=1)
+            arm = arm.rotate([0, 0, 90 if sx > 0 else -90])
+            rt.append(arm.translate([sx * (bx / 2 + S + 1.0), oy, 0]))
     # Anschlaege an den Enden (3 mm niedrig, Stecker frei)
     for sy in (-1, 1):
-        teile.append(cube(10, 2.0, 3).translate([cx_, cy_ + sy * (by / 2 + S + 1.0), PLATTE + 1.5]))
-    frei["Rechner"] = (np.array([cx_ - bx / 2, cy_ - by / 2, PLATTE]), np.array([cx_ + bx / 2, cy_ + by / 2, PLATTE + bz]))
+        rt.append(cube(10, 2.0, 3).translate([0, sy * (by / 2 + S + 1.0), PLATTE + 1.5]))
+    teile.append(mf.Manifold.batch_boolean(rt, mf.OpType.Add).rotate([0, 0, rechner[2]]).translate([rechner[0], rechner[1], 0]))
+    frei["Rechner"] = ((bx, by), PLATTE, PLATTE + bz, rechner[2], (rechner[0], rechner[1]))
 
-    # ---- Platine: auf vier Saeulen (10 mm), diagonal in der Mitte
+    # ---- Platine 5296 auf vier Saeulen, flach
     px, py, pz = PLATINE
-    HOCH = 12.0
-    w = -45.0                       # diagonal, vorn rechts in der Ecke
-    mitte = (47.0, -47.0)
     pteile = []
     for sx in (-1, 1):
         for sy in (-1, 1):
-            pteile.append(cube(5, 5, HOCH, cx=False).translate([sx * (px / 2 - 2.5) - 2.5, sy * (py / 2 - 2.5) - 2.5, PLATTE - 0.01]))
+            pteile.append(cube(5, 5, PLATINE_HOCH, cx=False).translate([sx * (px / 2 - 2.5) - 2.5, sy * (py / 2 - 2.5) - 2.5, PLATTE - 0.01]))
     # Federarme an den Laengsseiten (2 je Seite), Nase ueber die Platinenkante
     for sy in (-1, 1):
         for ox in (-22.0, 22.0):
-            a = schnapp_arm(8.0, HOCH + pz + 3.0, PLATTE + HOCH + pz + 0.15, nach=-sy, dicke=1.6, nase=1.0)
-            pteile.append(a.translate([ox, sy * (py / 2 + 0.3 + 1.0), 0]))
+            arm = schnapp_arm(8.0, PLATINE_HOCH + pz + 2.6, PLATTE + PLATINE_HOCH + pz + 0.15, nach=-sy, dicke=1.2, nase=0.8)
+            pteile.append(arm.translate([ox, sy * (py / 2 + 0.3 + 0.6), 0]))
     # Anschlaege an den Stirnseiten
     for sx in (-1, 1):
-        pteile.append(cube(2.0, 8, HOCH + pz + 1.5, cx=False).translate([sx * (px / 2 + 0.3) - (0 if sx > 0 else 2.0), -4, PLATTE - 0.01]))
-    pl = mf.Manifold.batch_boolean(pteile, mf.OpType.Add).rotate([0, 0, w]).translate([mitte[0], mitte[1], 0])
-    teile.append(pl)
-    frei["Platine"] = (px, py, PLATTE + HOCH, PLATTE + HOCH + pz + PLATINE_OBEN, w, mitte)
+        pteile.append(cube(2.0, 8, PLATINE_HOCH + pz + 1.5, cx=False).translate([sx * (px / 2 + 0.3) - (0 if sx > 0 else 2.0), -4, PLATTE - 0.01]))
+    teile.append(mf.Manifold.batch_boolean(pteile, mf.OpType.Add).rotate([0, 0, platine[2]]).translate([platine[0], platine[1], 0]))
+    frei["Platine"] = ((px, py), PLATTE + PLATINE_HOCH, PLATTE + PLATINE_HOCH + PLATINE_OBEN, platine[2], (platine[0], platine[1]))
     return teile, frei
 
 
@@ -460,7 +446,7 @@ def main():
     ap.add_argument("--gewinde-d", type=float, default=29.6)
     a = ap.parse_args()
     os.makedirs(a.ausgabe, exist_ok=True)
-    r = baue(a.vorlage, a.steigung, a.gewinde_d)
+    r = baue(a.vorlage, a.steigung, a.gewinde_d, RECHNER_PLATZ, PLATINE_PLATZ)
     import pickle
     for name, M in (("oberteil", r["schale"]), ("boden", r["platte"])):
         t = to_trimesh(M)
@@ -472,7 +458,7 @@ def main():
     probe = gewinde_probe()
     to_trimesh(probe).export(os.path.join(a.ausgabe, "gewinde-probe.stl"))
     with open(os.path.join(a.ausgabe, "info.pkl"), "wb") as f:
-        pickle.dump(dict(tasten=r["tasten"], frei=r["freiraeume"], H=r["H"], schraube=r["schraube"],
+        pickle.dump(dict(tasten=r["tasten"], frei=r["freiraeume"], H=r["H"], schrauben=r["schrauben"],
                          vorn_innen=r["vorn_innen"], hinten_innen=r["hinten_innen"]), f)
 
 
