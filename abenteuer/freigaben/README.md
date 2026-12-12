@@ -11,6 +11,7 @@ Gespielt und geprüft wird nur, was in `../folgen/` liegt; dieser Ordner ist ein
 | `004-wer-hilft.freigegeben-2026-12-08.json` | automatisch, Station 2, PR #278 (Wort des Betreibers 07.12.2026, 12:54) | Fassung von PR #278 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR) |
 | `005-die-probe.freigegeben-2026-12-09.json` | automatisch, Station 2, PR #281 (Wort des Betreibers 07.12.2026, 12:54) | Fassung von PR #281 (Hörprobe, Überarbeitung, Lektorat, Nachprüfung und Rückblick in einem PR) |
 | `006-der-tag-an-dem-der-berg-kalt-wird.freigegeben-2026-12-11.json` | automatisch, Station 2, PR #285 (Wort des Betreibers 07.12.2026, 12:54) | Fassung von PR #285 (Hörprobe, Überarbeitung, Lektorat, Nachprüfung und Rückblick in einem PR) |
+| `007-noch-einmal-zum-berg.freigegeben-2026-12-12.json` | automatisch, Station 2, PR #305 (Wort des Betreibers 07.12.2026, 12:54) | Fassung von PR #305 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR) |
 | `001-die-schuppe-auf-der-bruecke.vor-musik-2026-12-07.json` | Kopie vor der Änderung, Wort des Betreibers 07.12.2026, 19:43 („teil 3 los“) | Tag 1, wie er auf `main` lag (`e38d0bc`), bevor Morgenlied dazukam und der Wind am Spalt wegfiel. Tag 2, 3 und 4 waren gleich ihrer Kopie oben; dafür gibt es keine neue Kopie |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
