@@ -43,12 +43,12 @@ Kleiner Tipp: Steht eine Wahl an, hört man mit einem kurzen Druck auf die weiß
 - Was hat bei der Probe nicht geklappt? Was würdest du ändern?
 - Was braucht Kunibert, bevor er in den Berg geht? Zählt auf, was euch einfällt.
 
-**Tag 6: Der Tag, an dem der Berg kalt wird**
+**Tag 6: Hinauf zum Berg**
 - Nicht nachfragen, ob es geklappt hat: Ihr Kind erzählt es von selbst. Dann:
 - Welcher Moment war am spannendsten?
 - Hat Kunibert umkehren müssen? Dann: Was hat er gelernt, das er morgen braucht?
 
-**Tag 7: Noch einmal zum Berg, oder: Der Morgen danach**
+**Tag 7: Der Morgen danach**
 - Was war anders als beim ersten Mal?
 - Wer im Dorf hat Kunibert am meisten geholfen, die ganze Woche über?
 - Und zum Schluss: Wie geht es wohl dem Drachen jetzt? (Es gibt keine richtige Antwort.)

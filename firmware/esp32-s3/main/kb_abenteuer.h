@@ -185,7 +185,8 @@ void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus);
 // --- Am Anfang (seit Format 6): Titel einer Folge und Rückblick ---
 
 /**
- * Das Tonstück mit dem Titel der Folge („Tag zwei: Was im Berg glüht.“), für „Alte Tage noch einmal“.
+ * Das Tonstück mit der Tagesansage der Folge („Es ist Herbst im Tal. Tag zwei: Was im Berg glüht.“): am Anfang jedes
+ * neuen Tages (kb_stufe1.c, seit 12.12.2026) und für „Alte Tage noch einmal“.
  * KB_ABT_KEIN, wenn es die Folge nicht gibt.
  */
 uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge);

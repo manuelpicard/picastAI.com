@@ -506,6 +506,17 @@ export function pruefeStaffel(staffel, folgen, { mitgenommen = [] } = {}) {
       if (reden(t).length) fehler.push(`${wo}, Satz ${i + 1}: keine wörtliche Rede (das sagt der Erzähler)`);
     });
   }
+  // Tagesansage (vor „Tag …“ an jedem Tag): ein kurzer Satz des Erzählers, ohne Ziffern und ohne wörtliche Rede.
+  if (staffel?.tagesansage !== undefined) {
+    const t = typeof staffel.tagesansage === "string" ? staffel.tagesansage.trim() : "";
+    if (!t) fehler.push("staffel.tagesansage: ein kurzer Satz oder weglassen");
+    else {
+      pruefeGesprochenes(t, "staffel.tagesansage", fehler);
+      if (t.length > MAX_TAGESANSAGE) fehler.push(`staffel.tagesansage: länger als ${MAX_TAGESANSAGE} Zeichen`);
+      if (!/[.,]$/.test(t)) fehler.push("staffel.tagesansage: endet mit Punkt oder Komma");
+      if (reden(t).length) fehler.push("staffel.tagesansage: keine wörtliche Rede (das sagt der Erzähler)");
+    }
+  }
   if (staffel?.wissen && GUTE_NACHT in staffel.wissen) fehler.push(`staffel.wissen: "${GUTE_NACHT}" ist kein Wissen, sondern der Gute-Nacht-Modus`);
   if ([...(staffel?.folgen ?? [])].sort().join() !== (staffel?.folgen ?? []).join()) fehler.push("Die Folgen der Staffel stehen nicht in der Reihenfolge der Tage");
   return fehler;
@@ -649,9 +660,14 @@ export const kiHinweis = (staffel, folgeId) => ((staffel?.folgen ?? [])[0] === f
 
 const ZAHLWORTE = ["eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig", "einundzwanzig", "zweiundzwanzig", "dreiundzwanzig", "vierundzwanzig", "fünfundzwanzig", "sechsundzwanzig", "siebenundzwanzig", "achtundzwanzig", "neunundzwanzig", "dreißig", "einunddreißig", "zweiunddreißig"];
 
+/** So lang darf staffel.tagesansage höchstens sein (ein kurzer Satz vor „Tag …“). */
+export const MAX_TAGESANSAGE = 60;
+
 /**
- * Was der Erzähler sagt, wenn ein alter Tag zum Noch-einmal-Hören gewählt ist (Laterne im Bereitschaftszustand):
- * „Tag zwei: Was im Berg glüht.“ Nummer in Worten (es wird vorgelesen), dahinter der Titel der Folge.
+ * Die Tagesansage: Was der Erzähler am Anfang jedes neuen Tages sagt, zur Orientierung (Wort des Betreibers,
+ * 12.12.2026, 16:55), und ebenso, wenn ein alter Tag zum Noch-einmal-Hören gewählt ist (Laterne im Bereitschaftszustand):
+ * „Es ist Herbst im Tal. Tag zwei: Was im Berg glüht.“ Vorne staffel.tagesansage (die Jahreszeit, je Staffel fest;
+ * fehlt sie, beginnt der Satz mit „Tag“), dann die Nummer in Worten (es wird vorgelesen) und der Titel der Folge.
  * null, wenn die Folge keinen Titel hat oder nicht in der Staffel steht.
  */
 export function titelSatz(staffel, folge) {
@@ -659,7 +675,8 @@ export function titelSatz(staffel, folge) {
   const titel = String(folge.titel ?? "").trim();
   if (i < 0 || i >= ZAHLWORTE.length || !titel) return null; // dann hat die Folge auf der Karte keinen Titel (KEIN)
   const zahl = ZAHLWORTE[i];
-  return `Tag ${zahl}: ${titel}${/[.?!]$/.test(titel) ? "" : "."}`;
+  const vorne = typeof staffel?.tagesansage === "string" && staffel.tagesansage.trim() ? `${staffel.tagesansage.trim()} ` : "";
+  return `${vorne}Tag ${zahl}: ${titel}${/[.?!]$/.test(titel) ? "" : "."}`;
 }
 
 /** Der Rückblick einer Folge (staffel.rueckblick): wenige Sätze, was an diesem Tag geschah. Leer, wenn es keinen gibt. */
