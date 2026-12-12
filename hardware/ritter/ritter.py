@@ -6,7 +6,8 @@ ohne Feder am Helm, ohne Umhang, mit einem echten Schwert. Auf das Wort des Betr
 
 Gedruckt wird in einer Farbe ohne AMS (Bambu Lab). Alles, was man sehen soll, ist darum Form, nicht Farbe.
 
-Aufruf:  python3 hardware/ritter/ritter.py [Zielordner]
+Aufruf:  python3 hardware/ritter/ritter.py [Zielordner]          (mit Helm)
+         python3 hardware/ritter/ritter.py --haare [Zielordner]  (ohne Helm, mit Haaren; Ziel sonst haare/)
 Braucht: pip install manifold3d numpy
 Schreibt: ritter.stl (Steinsockel mit Laterne und Ritter, ein Stück, stehend drucken), schwert.stl (flach),
           schild.stl (Vorderseite nach oben), zusammengebaut-nur-ansehen.stl (nicht drucken)
@@ -269,9 +270,54 @@ def kopf():
     return vereinige([helm, rahmen, gesicht, visier] + nieten)
 
 
+def gesichtszuege(gc, vorn):
+    """Augen mit Pupillen, entschlossene Brauen, Nase, Lächeln. vorn = y der Gesichtsoberfläche."""
+    dazu, weg = [], []
+    for sx in (-1, 1):
+        dazu.append(kugel(1.0, (sx * 7.4, vorn + 1.4, gc[2] + 2.0), (3.6, 2.6, 4.4), seg=32))
+        dazu.append(Manifold.batch_hull([kugel(1.1, (sx * 3.6, vorn + 1.2, gc[2] + 8.4), seg=12),
+                                         kugel(1.1, (sx * 11.0, vorn + 2.6, gc[2] + 9.6), seg=12)]))
+        weg.append(kugel(1.7, (sx * 7.4, vorn - 1.2, gc[2] + 1.6), seg=20))
+    dazu.append(kugel(2.0, (0, vorn - 0.6, gc[2] - 2.5), seg=24))
+    weg.append(dreh(ring(4.0, 0.8, seg=32), "x", 90).translate((0, vorn + 0.6, gc[2] - 3.0))
+               ^ quader((-6, vorn - 3, gc[2] - 9), (6, vorn + 5, gc[2] - 6.2)))
+    return dazu, weg
+
+
+def kopf_haare():
+    """Kopf ohne Helm: kurze, dicke Haarsträhnen, Pony nach vorn, Ohren. Keine dünnen Spitzen (druckbar, bricht nicht)."""
+    hc = np.array((0.0, -1.0, Z0 + 118.0))
+    kopf = kugel(1.0, tuple(hc), (26.0, 24.0, 26.0), seg=96)
+    hals = kapsel((0, 0, Z0 + 90), (0, -1, Z0 + 100), 9.0)
+    ohren = [kugel(1.0, (sx * 25.0, hc[1] + 1.0, hc[2] - 3.0), (3.6, 5.0, 6.4), seg=32) for sx in (-1, 1)]
+    # Haarkappe: etwas größer als der Kopf; vorn bis zur Stirn, an den Seiten bis über die Ohren, hinten tiefer
+    kappe = kugel(1.0, tuple(hc), (28.6, 27.0, 29.0), seg=96)
+    bereich = vereinige([
+        quader((-40, hc[1] - 40, hc[2] + 9.0), (40, hc[1] + 40, hc[2] + 40)),
+        quader((-40, hc[1] - 12.0, hc[2] + 2.0), (40, hc[1] + 40, hc[2] + 40)),
+        quader((-40, hc[1] + 3.0, hc[2] - 16.0), (40, hc[1] + 40, hc[2] + 40)),
+    ])
+    kappe = (kappe ^ bereich) - vereinige([kugel(1.0, (sx * 25.0, hc[1] + 1.0, hc[2] - 3.0), (5.0, 6.6, 8.0), seg=24) for sx in (-1, 1)])
+    straehnen = []
+    # Pony: runde Locken, die über die Stirn fallen
+    for i, wx in enumerate((-16.0, -8.0, 0.0, 8.0, 16.0)):
+        y = hc[1] - math.sqrt(max(27.0 ** 2 - wx ** 2, 1)) * 0.93
+        straehnen.append(kugel(1.0, (wx, y, hc[2] + 9.5 - (1.5 if i % 2 else 0)), (5.6, 4.6, 6.6), seg=32))
+    # Wuschel oben und hinten: flache Büschel auf der Kappe
+    for wx, wy, wz in ((-9, -8, 25), (6, -4, 27), (-2, 8, 28), (12, 6, 22), (-14, 4, 21), (0, 20, 19), (-11, 18, 14), (11, 18, 14)):
+        p = np.array((wx, hc[1] + wy, hc[2] + wz), float)
+        straehnen.append(kugel(1.0, tuple(p), (8.0, 8.0, 5.5), seg=32))
+    haare = vereinige([kappe] + straehnen)
+    dazu, weg = gesichtszuege(hc - (0, 0, 4.0), hc[1] - 24.0 + 1.2)
+    return vereinige([kopf, hals, haare] + ohren + dazu) - vereinige(weg)
+
+
+KOPF = kopf
+
+
 def ritter_ohne_loecher():
     return vereinige([stiefel(-1), stiefel(1), bein(-1), bein(1), rumpf(), halstuch(),
-                      schulter(-1), schulter(1), arm_rechts(), arm_links(), kopf()])
+                      schulter(-1), schulter(1), arm_rechts(), arm_links(), KOPF()])
 
 
 # ---------------------------------------------------------------- Schwert und Schild
@@ -415,7 +461,11 @@ def pruefen(ritter, schwert, schild):
 
 
 def main():
-    ziel = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
+    global KOPF
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--haare" in sys.argv:
+        KOPF = kopf_haare
+    ziel = Path(args[0]) if args else Path(__file__).parent / ("haare" if KOPF is kopf_haare else "")
     ziel.mkdir(parents=True, exist_ok=True)
     ritter = ritter_druckteil()
     schwert = schwert_in_hand()

@@ -10,6 +10,12 @@ Ersetzt die Figur in [`../figur/`](../figur/README.md). Der runde Sockel mit Tas
 
 ![Auf dem runden Sockel](auf-dem-sockel.png)
 
+## Fassung ohne Helm, mit Haaren
+
+Auf das Wort des Betreibers (12.12.2026, 15:18): „mach mal ein design ohne helm mit haaren“. Gleicher Körper, gleiches Schwert, gleicher Schild; nur der Kopf ist anders: lockige Haare mit Pony, Ohren, kein Helm. Dateien in [`haare/`](haare/): `ritter.stl` ersetzt das gleichnamige Teil oben, `schwert.stl` und `schild.stl` bleiben. Erzeugen: `python3 hardware/ritter/ritter.py --haare`.
+
+![Ohne Helm, vier Seiten](haare/ansichten.png)
+
 ## Teile
 
 | Datei | Teil | Wie drucken (Einschätzung) |
