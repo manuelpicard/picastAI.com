@@ -177,3 +177,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Nach der Spielprobe von Staffel 1 macht die Werkstatt ohne Pause weiter (Wort des Betreibers, 05.12.2026, 12:52): Station 4 (Gerüst Staffel 2 nach dem Bogen, mit Lektorat), dann jeder Tag von Staffel 2 mit Station 1 und 2, dann Station 3 (Spielprobe von Staffel 2). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Was als Nächstes dran ist, nennt `ap.py lage`.
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-2.md` überarbeitet und mit Station 2 freigegeben, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle. Staffel 3 bekommt danach einen eigenen Punkt.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): damit die Stationen ab Station 4 eine ID haben.
+
+### N1212-0025-a · Test „Abwarten kostet meist etwas“ passt nicht auf Tag 7 (hält Tag 7 auf)
+- Rolle: Planen & Bericht · Prio: 1 · Status: offen · Bezug: N1129-1150-b, PR #296 (Entwurf von Tag 7, Status blockiert); `abenteuer/folge.test.mjs`
+- Ziel: Der Test verlangt für jede Folge, dass ohne Vorwissen der Weg, auf dem nie jemand drückt, am wenigsten merkt. An Tag 7 stimmt das schon im Gerüst nicht (`abenteuer/geruest/007-noch-einmal-zum-berg.json`: `warten,warten` merkt 5 Wörter, `schwert` 4), weil die Hilfe am Morgen nach einer Umkehr jeden bis in die Höhle bringt und `spaet2` mitzählt. Ohne Vorwissen ist an Tag 7 kein echter Stand (Tag 7 kommt immer nach Tag 6). Der Test soll für den zweiten Versuchstag mit echten Ständen nach Tag 6 rechnen oder Tag 7 begründet ausnehmen, ohne die Regel für Tag 1 bis 6 zu lockern. Code, nicht Geschichte: Läufe der Geschichte dürfen ihn nicht ändern.
+- Fertig, wenn: gemergt, CI grün; PR #296 ist danach mit main zusammengeführt und grün (dann Status „fertig“ und mergen; die Folge selbst bleibt unverändert).
+- Angelegt (12.12.2026, 00:25, Lauf „Prüfen“, Claude Opus, vorläufig).
