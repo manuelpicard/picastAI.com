@@ -59,6 +59,8 @@ Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunib
 
 **Werkstatt:** offen (seit 04.12.2026, 11:00: Tag 2 ist überarbeitet, PR #226; der Autopilot macht mit dem Entwurf von Tag 3 weiter. Davor ruhte sie am 04.12.2026 von 10:25 bis 11:00, während Claude im Chat an Tag 2 arbeitete.)
 
+**Spielprobe:** offen (Station 3 läuft seit 13.12.2026, 06:38, Lauf „Bauen“)
+
 In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
 
 ## Neufassung vom 29.11.2026 (Claude im Chat, vorläufig)
