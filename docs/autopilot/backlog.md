@@ -142,3 +142,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Nach der Spielprobe von Staffel 1 macht die Werkstatt ohne Pause weiter (Wort des Betreibers, 05.12.2026, 12:52): Station 4 (Gerüst Staffel 2 nach dem Bogen, mit Lektorat), dann jeder Tag von Staffel 2 mit Station 1 und 2, dann Station 3 (Spielprobe von Staffel 2). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Was als Nächstes dran ist, nennt `ap.py lage`.
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-2.md` überarbeitet und mit Station 2 freigegeben, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle. Staffel 3 bekommt danach einen eigenen Punkt.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): damit die Stationen ab Station 4 eine ID haben.
+
+### N1213-0638-a · Staffel 1: Befunde der Spielprobe, Entscheidung des Betreibers (Kinder)
+- Rolle: Bauen · Prio: 2 · Status: blockiert (wartet auf das Wort des Betreibers: Die Tage sind freigegeben, ohne seine Rückmeldung ändert kein Lauf sie) · Bezug: Station 3, PR #306; `docs/Abenteuer-Staffel-1.md`, Abschnitt „Spielprobe der Staffel“
+- Ziel: Der Betreiber entscheidet, welche Befunde der Spielprobe umgesetzt werden. Die schwersten: Tag 6 war für beide Spieler beim ersten Versuch leicht (Herausforderung); Widerspruch „Das wusste er vom Köhler“ (Tag 6) nach dem Weg über den Schmied (Tag 4); Tag 7 nach einer Umkehr ohne Hahn und Dank; Tag 5 und 7 mit nur einer Wahl.
+- Fertig, wenn: der Betreiber im Chat entschieden hat und Claude daraus Punkte „Rückmeldung des Betreibers: …“ angelegt hat (oder er sagt, es bleibt so).
+- Angelegt (13.12.2026, 06:38, Lauf „Bauen“, vorläufig). Station 4 (N1209-1807-b) wartet nicht darauf.
