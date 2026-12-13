@@ -59,6 +59,8 @@ Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunib
 
 **Werkstatt:** offen (seit 04.12.2026, 11:00: Tag 2 ist überarbeitet, PR #226; der Autopilot macht mit dem Entwurf von Tag 3 weiter. Davor ruhte sie am 04.12.2026 von 10:25 bis 11:00, während Claude im Chat an Tag 2 arbeitete.)
 
+**Spielprobe:** erledigt (PR #306, 13.12.2026; Befunde im Abschnitt „Spielprobe der Staffel“. Die Folgen sind freigegeben und bleiben unverändert, bis der Betreiber zu den Befunden etwas sagt.)
+
 In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
 
 ## Neufassung vom 29.11.2026 (Claude im Chat, vorläufig)
@@ -268,6 +270,25 @@ Tag 7 ist nach seinem Gerüst geschrieben: `abenteuer/folgen/007-noch-einmal-zum
 - Jede Wahl hat `ohne_wahl`: den ruhigsten Weg, für den Gute-Nacht-Modus.
 - Jedes neue Wort bekommt einen Satz in `abenteuer/staffel-1.json`.
 - Kunibert ist für Jungen gedacht, ohne Altersgrenze (Wort des Betreibers, 29.11.2026, 12:49 und 13:00). Jede Folge bleibt so, dass ein Junge von etwa sechs Jahren sie allein hören kann, und so klug, dass Ältere nicht unterfordert sind. Die Folgen sprechen den Hörer nie mit seinem Geschlecht an und setzen niemanden herab.
+
+## Spielprobe der Staffel (13.12.2026, Station 3, PR #306)
+
+Zwei Spieler (je ein kluger Junge von etwa acht Jahren, einer mutig, einer vorsichtig) haben alle sieben Tage mit `spielen.mjs` gespielt, ohne Dateien zu lesen, Tag für Tag mit dem Wissen ihres Wegs. Ein erfahrener Autor von Spielbüchern und Hörspielen hat 14 Wege im Wortlaut gelesen. Alle drei waren Claude Fable, keine Kinder und keine Menschen. Eine Verletzung der festen Regeln fand niemand.
+
+Gut: Der Bogen trägt, Tag 6 ist der Höhepunkt, der Hahn von Tag 1 bis Tag 7 ist das stärkste Bild. Der Sieg ist hörbar vorbereitet (Fläschchen, Kasten, Bach, Brüllen), und die Umkehren tadeln nicht. Beide Spieler wollten noch einmal spielen, um die anderen Orte zu sehen.
+
+Befunde, die schwersten zuerst (vorläufige Einschätzung von Claude):
+
+1. **Tag 6 ist für aufmerksame Hörer leicht.** Beide Spieler gewannen beim ersten Versuch auf verschiedenen Wegen und sagten: „zu glatt“, „die echte Herausforderung habe ich nicht gespürt“. Der Autor fand einen Weg, auf dem Kunibert im Berg auf etwas wartet, das er nicht kennt, und trotzdem gewinnt (Stand mit `gezaehlt` ohne `ausflug`, Frage 1 Schwert). Das widerspricht „Klug ist Warten nur, wenn man weiß, worauf“.
+2. **Widerspruch Tag 4 und Tag 6:** „Gar keine Luft, und es geht aus. Das wusste er vom Köhler.“ (Tag 6, Kasten). Auf dem Weg über den Schmied hat das der Schmied gesagt; beim Köhler war Kunibert nie. Ebenso „Wie ein Meiler, der atmet“ (Tag 6, Tag 7) ohne gehörten Meiler.
+3. **Tag 7 nach einer Umkehr:** Wer erst an Tag 7 gewinnt, hört nie den krähenden Hahn, den Dank des Dorfs und die alte Frau mit dem Stein. Der Anmarsch wiederholt Tag 6 fast Szene für Szene.
+4. **Tag 5 und Tag 7 haben nur eine Wahl,** Tag 5 erst nach einem langen Morgen. Beide Spieler wurden ungeduldig. Auf Tag 5 hält das Schwert („Den Weg in den Berg ausprobieren“) nicht, was es ansagt: Kunibert geht nicht hinein.
+5. **Tag 6, Tasten beim Stein zu knapp:** „Zupacken und los“, „Den Stein einpacken“, „Den Stein erst abkühlen“. Womit? Ein vorsichtiges Kind meidet so die Taste mit den geübten Handschuhen.
+6. **Lose Fäden:** Das grüne Fläschchen wird sieben Tage lang genannt; wer es nie braucht, erfährt nie, wofür es war. Die gesprungene Laterne (Tag 2) wird nie wieder erwähnt. Der Schild mit der Schuppe (Tag 4) kommt auf manchen Wegen an Tag 6 nicht vor. Wohin die Schuppe an Tag 6 kommt, hört man nicht.
+7. **Wiederholungen am Stück:** „Die Treppe knarrte auf jeder Stufe“ (oft zweimal am Tag), „Sie fragte nichts“, die Formel „Drei … der Tag reicht nur für eins“ an Tag 2 bis 5. Einzeln gut, am Stück ermüdend. Der Schlusssatz und „Der Drache war noch immer da“ sollen bleiben.
+8. **Kleineres:** Tag 6 nach dem Sieg knistert der Stein neben dem Bett, ohne den beruhigenden Satz von Tag 7 („Warm wurde er dabei nicht“). Tag 6 „schob die Klappe zu“ (eine Klappe an der Laterne kam nie vor). Tag 3 Rauch, Tag 6 kühler Zug an denselben Kiefern. Der Drache, der „sein Glühen“ sucht, wirkte auf einen Spieler eher traurig als besiegt.
+
+Die Folgen sind freigegeben. Ohne Wort des Betreibers ändert kein Lauf einen freigegebenen Tag (Auftrag, Abschnitt 6). Darum ändert diese Spielprobe keine Folge; die Befunde warten als Punkt N1213-0638-a in der Arbeitsliste auf das Wort des Betreibers.
 
 ## Nicht geprüft
 
