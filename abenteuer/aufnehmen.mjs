@@ -412,6 +412,7 @@ export const KLANG_AUFGABEN = [
 /** Klänge, die du nicht aufnimmst, und woher sie kommen. */
 export const KLANG_ANDERE = [
   { name: "wind", quelle: "Claude erzeugt: node abenteuer/wind.mjs (kein Aufnehmen nötig)" },
+  { name: "denkpause", quelle: "Claude erzeugt: node abenteuer/denkpause.mjs (kein Aufnehmen nötig)" },
 ];
 
 export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, `versuch-${n}.wav`);

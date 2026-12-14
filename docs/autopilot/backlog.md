@@ -99,6 +99,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Ein Absatz kann `"pause": true` tragen: Nach ihm wartet der Abspieler rund drei Atemzüge, bevor es weitergeht. Für Stellen, an denen der Hörer selbst raten kann. Höchstens eine je Folge. Format, Prüfung, Abspieler am Rechner und Probe-Seite, Tests; zuerst an einer Stelle in Tag 3.
 - Fertig, wenn: gemergt; `abenteuer/README.md` und `docs/Ideen.md` angepasst.
 - Angelegt (29.11.2026, 14:35, Chat, vorläufig): Idee von Claude, auf das Wort des Betreibers (29.11.2026, 14:25: eigene Ideen vorschlagen und umsetzen).
+- Dazu (14.12.2026, 13:10, Chat, vorläufig): Statt `"pause": true` gibt es den Klang `denkpause` (drei leise Töne, `abenteuer/denkpause.mjs`, Mischung „allein“): Format, Karte und Firmware bleiben gleich. Die erste Stelle setzt N1214-1252-a. Dieser Punkt ist damit erledigt, sobald N1214-1252-a gemergt ist.
 
 ### N1129-1220-c · Zwei Tasten zugleich: Stellen zum Zusammenspielen (Kinder)
 - Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
@@ -139,3 +140,16 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Der Betreiber entscheidet, welche Befunde der Spielprobe umgesetzt werden. Die schwersten: Tag 6 war für beide Spieler beim ersten Versuch leicht (Herausforderung); Widerspruch „Das wusste er vom Köhler“ (Tag 6) nach dem Weg über den Schmied (Tag 4); Tag 7 nach einer Umkehr ohne Hahn und Dank; Tag 5 und 7 mit nur einer Wahl.
 - Fertig, wenn: der Betreiber im Chat entschieden hat und Claude daraus Punkte „Rückmeldung des Betreibers: …“ angelegt hat (oder er sagt, es bleibt so).
 - Angelegt (13.12.2026, 06:38, Lauf „Bauen“, vorläufig). Station 4 (N1209-1807-b) wartet nicht darauf.
+- Dazu (14.12.2026, 13:10, Chat): Befund 4 (Tag 5 und 7 mit nur einer Wahl) und der Teil von Befund 8 zum Drachen setzt N1214-1252-a um, ebenso Befund 2 (Köhler oder Schmied), weil die Folgen dafür ohnehin offen sind. Die anderen Befunde warten weiter auf das Wort des Betreibers.
+
+### N1214-1252-a · Rückmeldung des Betreibers: Wünsche des Kind-Testers an Tag 5 bis 7 (Kinder)
+- Rolle: Bauen · Prio: 1 · Status: offen (Claude im Chat arbeitet daran; die Werkstatt ruht, bis es gemergt ist) · Bezug: `docs/Ideen.md`, Nachtrag 14.12.2026; Spielprobe PR #306
+- Ziel: Wort des Betreibers (14.12.2026, 12:52: „Ja mach das alles. Wenn sinnvoll auch mit fable“). In Staffel 1: (1) Tag 5 und Tag 7 bekommen je eine frühere, zweite Wahl; (2) eine Denkpause an einer Rätselstelle (Klang `denkpause`); (3) Siegeslied: Nach dem Sieg singt im Dorf jemand ein kurzes Lied über genau den Weg des Kindes (Absätze mit Bedingung je Wort im Stand); (4) nach dem Sieg ein Satz, dass der Drache weit weg einen warmen Berg gefunden hat. Dazu Befund 2 der Spielprobe. Freigegebene Tage: Kopie in `abenteuer/freigaben/`, Lektorat, Hörprobe; Freigabe nach Station 2 wie sonst.
+- Fertig, wenn: gemergt, CI grün, `node abenteuer/geruest.mjs` hält; „Werkstatt: offen“ steht wieder im Plan.
+- Angelegt (14.12.2026, 13:10, Chat).
+
+### N1214-1252-b · Rückmeldung des Betreibers: Dohle und Übungskampf in Staffel 2 (Kinder)
+- Rolle: Bauen · Prio: 1 · Status: offen · Bezug: `docs/Ideen.md`, Nachtrag 14.12.2026; N1209-1807-b (Station 4)
+- Ziel: Wort des Betreibers (14.12.2026, 12:52: „Ja mach das alles“). Das Gerüst von Staffel 2 (Station 4) nimmt zwei Wünsche auf: (a) eine Figur zum Lachen, eine freche Dohle, die Kunibert an vielen Tagen etwas Kleines klaut oder bringt, als Witz, der durch die Staffel läuft (wie der schiefe Balken); sie spricht nicht und ist kein Freund des Hörers; (b) ein Übungskampf: Kunibert ficht mit dem Schmied gegen eine Strohpuppe, ein Takt zum Schwert (höchstens eine Takt-Stelle je Staffel, Regel 8 im Gerüst; niemand wird verletzt, die Strohpuppe darf umfallen). Beides muss zum Bogen passen (`docs/Kunibert-Bogen.md`).
+- Fertig, wenn: das Gerüst von Staffel 2 beides enthält (Station 4 von N1209-1807-b erledigt diesen Punkt mit).
+- Angelegt (14.12.2026, 13:10, Chat).

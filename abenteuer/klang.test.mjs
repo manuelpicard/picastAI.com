@@ -426,10 +426,11 @@ test("Befehl: schneidet eine Datei, nennt nur Zahlen und nie den Namen der gelad
 
   const liste = lauf("--ordner", ordner);
   assert.equal(liste.status, 0, liste.stderr);
-  assert.match(liste.stdout, /^Klänge: 1 von 16 sind da\./);
+  assert.match(liste.stdout, /^Klänge: 1 von 17 sind da\./);
   assert.match(liste.stdout, /\n {2}bach +5,0 s, Pegel −\d+,\d dB, lautestes Stück −\d+,\d dB, Spitze 0,\d\d: in Ordnung/);
   assert.match(liste.stdout, /\n {2}bruellen +fehlt +soll 6 bis 14 s/);
   assert.match(liste.stdout, /\n {2}wind +fehlt +npm run abenteuer:wind/);
+  assert.match(liste.stdout, /\n {2}denkpause +fehlt +npm run abenteuer:denkpause/);
 });
 
 test("npm test führt jede Testdatei in abenteuer/ aus", () => {
