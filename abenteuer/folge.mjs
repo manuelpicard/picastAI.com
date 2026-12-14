@@ -726,8 +726,12 @@ export function naechsteFolge(staffel, stand) {
 // Wissen am Ende von Staffel n−1 geschnitten mit mitnehmen von Staffel n−1. So wandert ein Wort (zum Beispiel "pferd")
 // über mehrere Staffeln weiter, wenn jede es wieder in mitnehmen nennt. Staffel 1 beginnt ohne Wissen.
 
-/** Wie die Datei mit dem Stand einer Staffel heißt (spielen.mjs): stand.json für Staffel 1, stand-<n>.json sonst. */
-export const standName = (nummer) => (nummer === 1 ? "stand.json" : `stand-${nummer}.json`);
+/**
+ * Wie die Datei mit dem Stand einer Staffel heißt (spielen.mjs): stand.json für Staffel 1, stand-<n>.json sonst.
+ * Bücher (eigene Spielstände, seit 14.12.2026; am Gerät STAND.TXT, STAND2.TXT, STAND3.TXT): Buch 1 hat diese Namen,
+ * Buch 2 und 3 hängen "-buch<b>" an (stand-buch2.json, stand-3-buch2.json).
+ */
+export const standName = (nummer, buch = 1) => `${nummer === 1 ? "stand" : `stand-${nummer}`}${buch === 1 ? "" : `-buch${buch}`}.json`;
 
 /** Was Kunibert am Ende einer Staffel weiß: was er in sie mitgebracht hat und alles, was ihre Tage gemerkt haben. */
 export function wissenNach(stand, mitgebracht = []) {
@@ -760,12 +764,12 @@ export function startwissen(nummer, { staffelVon, standVon }) {
   return w;
 }
 
-/** startwissen aus den Dateien in "wurzel": staffel-<k>.json und die Stände (standName) daneben. */
-export function startwissenAusDateien(nummer, wurzel = HIER) {
+/** startwissen aus den Dateien in "wurzel": staffel-<k>.json und die Stände (standName) daneben, alle aus demselben Buch. */
+export function startwissenAusDateien(nummer, wurzel = HIER, buch = 1) {
   const json = (datei, sonst) => (existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : sonst);
   return startwissen(nummer, {
     staffelVon: (k) => json(staffelOrte(k, wurzel).staffel, {}),
-    standVon: (k) => json(join(wurzel, standName(k)), leererStand()),
+    standVon: (k) => json(join(wurzel, standName(k, buch)), leererStand()),
   });
 }
 

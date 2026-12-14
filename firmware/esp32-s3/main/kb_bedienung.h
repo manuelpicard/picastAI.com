@@ -13,13 +13,25 @@
 //   - Im Takt drücken: Während ein Stück zählt, leuchten alle drei Wahltasten gleich (das Licht verrät nicht, wann
 //     der richtige Moment ist; das hört man). Jeder Druck bricht das Stück ab.
 //   - Erzähltaste kurz: „Noch einmal“; zum Start eines Tages: der nächste Tag beginnt.
-//   - Erzähltaste lang (ab KB_BED_LANG_MS, gezählt beim Loslassen): „Was Kunibert dabeihat“. Ist die Zeit erreicht,
-//     leuchtet die Erzähltaste hell: jetzt loslassen.
+//   - Erzähltaste lang (ab KB_BED_LANG_MS, gezählt beim Loslassen): während eines Tages „Was Kunibert dabeihat“, im
+//     Bereitschaftszustand das kleine Menü (unten). Ist die Zeit erreicht, leuchtet die Erzähltaste hell: jetzt loslassen.
 //   - Erzähltaste halten und dabei Schwert drücken: leiser, Laterne: lauter, je Druck eine Stufe. Danach zählt das
 //     Loslassen der Erzähltaste nicht. Geht immer, auch während erzählt wird.
 //   - Im Bereitschaftszustand (seit Karte Format 6, kb_bed_bereit): Schild halten (KB_BED_LANG_MS) = Rückblick auf den
 //     zuletzt gespielten Tag, dann beginnt der nächste. Laterne = einen alten Tag wählen (der Erzähler nennt ihn; jeder
 //     weitere Druck einen Tag früher), Erzähltaste spielt ihn, der Stand bleibt. Schwert = zurück zum neuen Tag.
+//   - Im Bereitschaftszustand (seit Karte Format 7, kb_bed_bereit_buecher): Erzähltaste halten und dabei Schild drücken
+//     = das nächste Buch (rot → grün → gelb → rot). Ein Buch ist ein eigener Spielstand, zum Beispiel für Geschwister.
+//     Der Erzähler sagt „Das grüne Buch.“ und den Titel des nächsten Tages in diesem Buch; die Taste in der Farbe des
+//     Buchs leuchtet kurz. Danach zählt das Loslassen der Erzähltaste nicht. Rückblick, alte Tage und das Speichern
+//     gelten für das gewählte Buch. Ein gewählter alter Tag gilt nach dem Wechsel nicht mehr.
+//   - Im Bereitschaftszustand (seit 14.12.2026, Karte Format 7): Erzähltaste lang = das kleine Menü. Der Erzähler sagt
+//     „Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal.“ (kb_abt_menue_satz); Schwert und Schild
+//     leuchten, die Laterne nur, wenn es im Buch einen zuletzt gespielten Tag gibt (KB_LICHT_MENUE). Ein Druck wählt:
+//     Schwert = der nächste neue Tag (wie Erzähltaste kurz), Schild = das nächste Buch (wie Erzähltaste + Schild, danach
+//     wieder bereit), Laterne = der zuletzt gespielte Tag noch einmal, der Stand bleibt (wie alte Tage). Erzähltaste,
+//     die dunkle Laterne oder KB_BED_MENUE_MS ohne Druck: zu, nichts geändert. Lautstärke geht auch im Menü.
+//     Einstellungen für Eltern gibt es hier nicht. Die Wege oben bleiben als Abkürzungen.
 //
 // Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
 // alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
@@ -49,7 +61,8 @@ typedef enum {
     KB_BED_KURZ,   /**< Erzähltaste kurz */
     KB_BED_LANG,   /**< Erzähltaste lang */
     KB_BED_LEISER, /**< Erzähltaste gehalten, Schwert gedrückt */
-    KB_BED_LAUTER  /**< Erzähltaste gehalten, Laterne gedrückt */
+    KB_BED_LAUTER, /**< Erzähltaste gehalten, Laterne gedrückt */
+    KB_BED_BUCH    /**< Erzähltaste gehalten, Schild gedrückt: im Bereitschaftszustand das nächste Buch, sonst nichts */
 } kb_bed_art_t;
 
 typedef struct {
@@ -102,12 +115,13 @@ typedef enum {
     KB_LICHT_WAHL,        /**< die Wahltasten der Maske leuchten, die vorgemerkte pulst; Erzähltaste schwach */
     KB_LICHT_TAKT,        /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
     KB_LICHT_PAUSE,       /**< Pause: Erzähltaste atmet wie beim Start, drück mich, dann geht es weiter */
-    KB_LICHT_ALT          /**< ein alter Tag ist gewählt: Erzähltaste atmet, die Laterne pulst langsam mit */
+    KB_LICHT_ALT,         /**< ein alter Tag ist gewählt: Erzähltaste atmet, die Laterne pulst langsam mit */
+    KB_LICHT_MENUE        /**< das kleine Menü: die Wahltasten der Maske leuchten ruhig, Erzähltaste schwach */
 } kb_licht_art_t;
 
 typedef struct {
     kb_licht_art_t art;
-    uint8_t maske;       /**< bei WAHL: Bit 0 Schwert, Bit 1 Schild, Bit 2 Laterne */
+    uint8_t maske;       /**< bei WAHL und MENUE: Bit 0 Schwert, Bit 1 Schild, Bit 2 Laterne */
     int8_t vorgemerkt;   /**< bei WAHL: Taste, die schon einmal gedrückt ist (KB_ABT_…), sonst -1 */
     bool lang;           /**< die Erzähltaste ist lang genug gehalten: hell */
     uint8_t blitz;       /**< Taste (KB_BED_…), die gerade kurz aufblitzt (Lautstärke), 0xFF = keine */
@@ -186,6 +200,12 @@ typedef enum {
  */
 kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t max_ms);
 
+/** So lange bleibt das kleine Menü offen, wenn niemand drückt (Millisekunden, ab dem Ende des Satzes oder dem letzten Druck). */
+#define KB_BED_MENUE_MS 10000u
+
+/** So lange leuchtet nach einem Buchwechsel die Taste in der Farbe des Buchs (Millisekunden). */
+#define KB_BED_BUCH_LICHT_MS 2000u
+
 /** Wie lange ein gewählter alter Tag gewählt bleibt, wenn niemand mehr drückt (Millisekunden). Danach gilt wieder der neue Tag. */
 #define KB_BED_ALT_MS 60000u
 
@@ -193,7 +213,8 @@ typedef enum {
     KB_BED_NEU = 0,      /**< Erzähltaste: der nächste neue Tag (folge = -1, wenn es keinen gibt: Karte neu lesen) */
     KB_BED_RUECKBLICK,   /**< Schild gehalten: erst der Rückblick auf den zuletzt gespielten Tag, dann der neue Tag */
     KB_BED_ALT,          /**< Erzähltaste, während ein alter Tag gewählt ist: diesen Tag noch einmal, Stand bleibt */
-    KB_BED_BEREIT_ZEIT   /**< max_ms ist um */
+    KB_BED_BEREIT_ZEIT,  /**< max_ms ist um */
+    KB_BED_NAECHSTES_BUCH /**< Erzähltaste gehalten, Schild gedrückt: das nächste Buch soll gelten (folge = -1) */
 } kb_bed_bereit_t;
 
 /**
@@ -204,10 +225,26 @@ typedef enum {
  * - Schild halten (so lang wie „lang“ an der Erzähltaste), wenn ein neuer Tag kommt und der zuletzt gespielte einen
  *   Rückblick hat: KB_BED_RUECKBLICK.
  * - Nach KB_BED_ALT_MS ohne Druck gilt wieder der neue Tag.
+ * - Erzähltaste halten und Schild drücken: KB_BED_NAECHSTES_BUCH (*folge = -1). Den Wechsel macht kb_bed_bereit_buecher.
+ * - Erzähltaste lang: das kleine Menü (Kopf dieser Datei). Schwert: KB_BED_NEU mit naechste; Schild:
+ *   KB_BED_NAECHSTES_BUCH; Laterne: KB_BED_ALT mit dem zuletzt gespielten Tag. Zu ohne Wahl: weiter bereit wie vorher.
  * naechste: der nächste neue Tag oder -1. *folge: welcher Tag gespielt werden soll. max_ms = 0: ohne Ende.
  */
 kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
                               const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge);
+
+/**
+ * Bereitschaft mit Büchern (eigene Spielstände, Karte Format 7). So ruft kb_stufe1.c die Bereitschaft auf.
+ * *buch (1 bis 3) und *s sind das gewählte Buch und sein Stand. Die Funktion bestimmt den nächsten neuen Tag
+ * (kb_karte_naechste_folge mit entwuerfe) und das Licht (KB_LICHT_NICHTS ohne neuen Tag, sonst KB_LICHT_PROBE mit
+ * entwuerfe, sonst KB_LICHT_BEREIT) und wartet wie kb_bed_bereit. Kommt KB_BED_NAECHSTES_BUCH, wechselt sie selbst:
+ * Sie liest den Stand des nächsten Buchs, schreibt BUCH.TXT, sagt das Buch an (fester Satz, dann der Titel des nächsten
+ * Tages in diesem Buch, wenn es einen gibt), lässt die Taste in seiner Farbe leuchten und wartet weiter. Lässt sich
+ * der Stand des nächsten Buchs nicht lesen, bleibt das alte Buch, und der Erzähler nennt es. Rückgabe wie kb_bed_bereit,
+ * nie KB_BED_NAECHSTES_BUCH. max_ms beginnt nach jedem Buchwechsel neu.
+ */
+kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, uint8_t *buch,
+                                      kb_abt_stand_t *s, bool entwuerfe, uint32_t max_ms, int *folge);
 
 /**
  * Spielt Tonstücke nacheinander (zum Beispiel den Rückblick). Lautstärke geht; ein Druck auf die Erzähltaste beendet den

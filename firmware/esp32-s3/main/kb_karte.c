@@ -122,12 +122,28 @@ static bool entferne(const char *name)
     return remove(name) == 0 || errno == ENOENT;
 }
 
+/** Die Dateien des Stands eines Buchs: Buch 1 STAND.TXT und STAND.NEU, Buch 2 und 3 STAND2 und STAND3 (8.3-Namen). */
+static bool stand_pfade(char *txt, char *neu, const char *wurzel, uint8_t buch)
+{
+    static const char *const TXT[KB_KARTE_BUECHER] = { "STAND.TXT", "STAND2.TXT", "STAND3.TXT" };
+    static const char *const NEU[KB_KARTE_BUECHER] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
+    if (buch < 1 || buch > KB_KARTE_BUECHER) {
+        return false;
+    }
+    return pfad(txt, wurzel, TXT[buch - 1]) && pfad(neu, wurzel, NEU[buch - 1]);
+}
+
 kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *k, kb_abt_stand_t *s)
+{
+    return kb_karte_lies_stand_buch(wurzel, k, 1, s);
+}
+
+kb_karte_fehler_t kb_karte_lies_stand_buch(const char *wurzel, const kb_abt_karte_t *k, uint8_t buch, kb_abt_stand_t *s)
 {
     char txt[PFAD_LAENGE];
     char neu[PFAD_LAENGE];
     kb_abt_stand_leer(s);
-    if (!pfad(txt, wurzel, "STAND.TXT") || !pfad(neu, wurzel, "STAND.NEU")) {
+    if (!stand_pfade(txt, neu, wurzel, buch)) {
         return KB_KARTE_PFAD;
     }
     uint8_t *text = NULL;
@@ -189,9 +205,15 @@ static bool schreibe_datei(const char *name, const char *text, size_t len)
 
 kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s)
 {
+    return kb_karte_schreibe_stand_buch(wurzel, k, 1, s);
+}
+
+kb_karte_fehler_t kb_karte_schreibe_stand_buch(const char *wurzel, const kb_abt_karte_t *k, uint8_t buch,
+                                               const kb_abt_stand_t *s)
+{
     char txt[PFAD_LAENGE];
     char neu[PFAD_LAENGE];
-    if (!pfad(txt, wurzel, "STAND.TXT") || !pfad(neu, wurzel, "STAND.NEU")) {
+    if (!stand_pfade(txt, neu, wurzel, buch)) {
         return KB_KARTE_PFAD;
     }
     // kb_abt_stand_schreibe gibt 0 zurück, wenn der Puffer nicht reicht, aber auch bei einem leeren Stand.
@@ -231,6 +253,55 @@ kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte
         return KB_KARTE_SCHREIBEN;
     }
     return KB_KARTE_OK;
+}
+
+// --- Bücher ---
+
+uint8_t kb_karte_lies_buch(const char *wurzel)
+{
+    char name[PFAD_LAENGE];
+    if (!pfad(name, wurzel, "BUCH.TXT")) {
+        return 1;
+    }
+    uint8_t *text = NULL;
+    size_t len = 0;
+    if (lies_datei(name, 16, &text, &len) != KB_KARTE_OK) {
+        return 1; // fehlt, unlesbar oder zu groß: das rote Buch
+    }
+    // Genau eine Ziffer 1 bis 3, davor und dahinter höchstens Leerzeichen und Zeilenenden. Alles andere ist kaputt.
+    uint8_t buch = 0;
+    bool kaputt = false;
+    for (size_t i = 0; i < len; i++) {
+        uint8_t c = text[i];
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+            continue;
+        }
+        if (buch == 0 && c >= '1' && c < '1' + KB_KARTE_BUECHER) {
+            buch = (uint8_t)(c - '0');
+        } else {
+            kaputt = true;
+        }
+    }
+    free(text);
+    return kaputt || buch == 0 ? 1 : buch;
+}
+
+kb_karte_fehler_t kb_karte_schreibe_buch(const char *wurzel, uint8_t buch)
+{
+    char name[PFAD_LAENGE];
+    if (buch < 1 || buch > KB_KARTE_BUECHER) {
+        return KB_KARTE_PFAD;
+    }
+    if (!pfad(name, wurzel, "BUCH.TXT")) {
+        return KB_KARTE_PFAD;
+    }
+    char text[2] = { (char)('0' + buch), '\n' };
+    return schreibe_datei(name, text, sizeof(text)) ? KB_KARTE_OK : KB_KARTE_SCHREIBEN;
+}
+
+uint8_t kb_karte_naechstes_buch(uint8_t buch)
+{
+    return buch >= 1 && buch < KB_KARTE_BUECHER ? (uint8_t)(buch + 1u) : 1u;
 }
 
 int kb_karte_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k, bool entwuerfe_erlaubt)

@@ -18,7 +18,7 @@
 #define KB_KARTE_STAFFEL_MAX (256u * 1024u)
 /** Größer wird der Stand nicht gelesen und nicht geschrieben. */
 #define KB_KARTE_STAND_MAX   (64u * 1024u)
-/** Letzte Zeile von STAND.NEU und STAND.TXT: Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
+/** Letzte Zeile von STAND.NEU und STAND.TXT (ebenso STAND2 und STAND3): Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
 #define KB_KARTE_STAND_ENDE  "#ENDE\n"
 
 typedef enum {
@@ -64,6 +64,34 @@ kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *
  * STAND.NEU bleibt liegen und gilt beim nächsten kb_karte_lies_stand.
  */
 kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s);
+
+// --- Bücher: eigene Spielstände für Geschwister (seit 14.12.2026) ---
+//
+// Drei Bücher in den Farben der Wahltasten: 1 rot (Schwert), 2 grün (Schild), 3 gelb (Laterne). Jedes Buch ist nur
+// ein Stand der Geschichte, ohne Namen und ohne etwas über das Kind. Buch 1 liegt in STAND.TXT (wie vor den Büchern:
+// alte Karten laufen unverändert), Buch 2 in STAND2.TXT, Buch 3 in STAND3.TXT, je mit eigenem .NEU zum sicheren
+// Schreiben. Welches Buch gilt, steht in KUNIBERT/BUCH.TXT (eine Ziffer). Fehlt die Datei oder ist sie kaputt: Buch 1.
+
+#define KB_KARTE_BUECHER KB_ABT_BUECHER
+
+/** Das gewählte Buch aus BUCH.TXT: 1 bis KB_KARTE_BUECHER. Fehlt die Datei, ist sie unlesbar oder kaputt: 1. */
+uint8_t kb_karte_lies_buch(const char *wurzel);
+
+/**
+ * Schreibt das gewählte Buch nach BUCH.TXT (eine Ziffer und ein Zeilenende). Fällt dabei der Strom aus, ist die Datei
+ * vielleicht leer: Dann gilt Buch 1, und kein Stand geht verloren. Ein Buch außerhalb 1 bis 3: KB_KARTE_PFAD.
+ */
+kb_karte_fehler_t kb_karte_schreibe_buch(const char *wurzel, uint8_t buch);
+
+/** Das Buch nach "buch": rot → grün → gelb → rot. Ein unbekanntes Buch gilt als rot. */
+uint8_t kb_karte_naechstes_buch(uint8_t buch);
+
+/** Wie kb_karte_lies_stand, für ein Buch (1 bis 3; sonst KB_KARTE_PFAD). Buch 1 ist kb_karte_lies_stand. */
+kb_karte_fehler_t kb_karte_lies_stand_buch(const char *wurzel, const kb_abt_karte_t *k, uint8_t buch, kb_abt_stand_t *s);
+
+/** Wie kb_karte_schreibe_stand, für ein Buch (1 bis 3; sonst KB_KARTE_PFAD). Buch 1 ist kb_karte_schreibe_stand. */
+kb_karte_fehler_t kb_karte_schreibe_stand_buch(const char *wurzel, const kb_abt_karte_t *k, uint8_t buch,
+                                               const kb_abt_stand_t *s);
 
 /** Ergebnis von kb_karte_naechste_folge, wenn nichts gespielt wird. */
 enum { KB_KARTE_ALLE_GESPIELT = -1, KB_KARTE_NUR_ENTWURF = -2 };

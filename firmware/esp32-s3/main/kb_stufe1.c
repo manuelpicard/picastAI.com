@@ -1,6 +1,7 @@
 // Ritter Kunibert – Grundgerät (Richtung C, Stufe 1): spielt fertige Abenteuer-Folgen von der Speicherkarte.
 // Ohne WLAN und ohne Mikrofon: Diese Betriebsart übersetzt keinen Quelltext dafür (main/CMakeLists.txt),
-// und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT).
+// und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT; seit
+// 14.12.2026 je Buch: STAND.TXT, STAND2.TXT, STAND3.TXT, und welches Buch gilt, in BUCH.TXT).
 //
 // Teil 3 und 4 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Stand (Teil 3); vier Leuchttasten über
 // die Tasten-Platine Adafruit 5296 (I2C, seesaw), Lautstärke über die Tasten, Licht, Wartezeit an einer Wahl (Teil 4).
@@ -62,7 +63,8 @@ static i2s_chan_handle_t s_ton;
 static sdmmc_card_t *s_sd;
 static uint8_t *s_staffel;
 static kb_abt_karte_t s_karte;
-static kb_abt_stand_t s_stand;
+static kb_abt_stand_t s_stand;   /**< Stand des gewählten Buchs */
+static uint8_t s_buch = 1;        /**< das gewählte Buch: 1 rot, 2 grün, 3 gelb (KUNIBERT/BUCH.TXT) */
 static kb_abt_lauf_t s_lauf;
 static bool s_ton_an;
 static i2c_master_bus_handle_t s_i2c_bus;
@@ -395,15 +397,16 @@ static bool karte_einlegen(void)
         karte_auswerfen();
         return false;
     }
-    fehler = kb_karte_lies_stand(KB_WURZEL, &s_karte, &s_stand);
+    s_buch = kb_karte_lies_buch(KB_WURZEL);
+    fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);
     if (fehler != KB_KARTE_OK) {
         // Lieber nicht spielen, als einen Stand zu überschreiben, der vielleicht noch zu retten ist.
-        ESP_LOGW(TAG, "KUNIBERT/STAND.TXT lässt sich nicht lesen (Fehler %d).", (int)fehler);
+        ESP_LOGW(TAG, "Der Stand von Buch %u lässt sich nicht lesen (Fehler %d).", (unsigned)s_buch, (int)fehler);
         karte_auswerfen();
         return false;
     }
-    ESP_LOGI(TAG, "Karte gelesen: %u Folgen, %u Tonstücke, %u Klänge.", (unsigned)s_karte.n_folgen,
-             (unsigned)s_karte.n_stuecke, (unsigned)s_karte.n_klaenge);
+    ESP_LOGI(TAG, "Karte gelesen: %u Folgen, %u Tonstücke, %u Klänge. Buch %u.", (unsigned)s_karte.n_folgen,
+             (unsigned)s_karte.n_stuecke, (unsigned)s_karte.n_klaenge, (unsigned)s_buch);
     return true;
 }
 
@@ -447,7 +450,7 @@ static bool spiele_tag(uint16_t folge, bool alt)
         return !tag.lesefehler;
     }
     kb_abt_tag_beenden(&s_stand, &s_lauf);
-    kb_karte_fehler_t fehler = kb_karte_schreibe_stand(KB_WURZEL, &s_karte, &s_stand);
+    kb_karte_fehler_t fehler = kb_karte_schreibe_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);
     if (fehler != KB_KARTE_OK) {
         ESP_LOGW(TAG, "Der Stand ließ sich nicht sauber schreiben (Fehler %d).", (int)fehler);
         return false; // Karte neu einbinden; dabei wird der Stand neu gelesen
@@ -483,28 +486,31 @@ void app_main(void)
             }
         }
         int folge = kb_karte_naechste_folge(&s_stand, &s_karte, KB_ENTWUERFE);
-        bool kein_neuer = folge == KB_KARTE_ALLE_GESPIELT || folge == KB_KARTE_NUR_ENTWURF;
-        if (kein_neuer) {
-            if (folge == KB_KARTE_ALLE_GESPIELT) {
-                ESP_LOGI(TAG, "Alle Folgen dieser Karte sind gespielt. Alte Tage: Laterne. Von vorn: KUNIBERT/STAND.TXT am Rechner löschen.");
-            } else {
-                ESP_LOGW(TAG, "Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen. Alte Tage: Laterne.");
-            }
+        if (folge == KB_KARTE_ALLE_GESPIELT) {
+            ESP_LOGI(TAG, "Buch %u: Alle Folgen dieser Karte sind gespielt. Alte Tage: Laterne. Anderes Buch: Erzähltaste "
+                          "halten, Schild drücken.", (unsigned)s_buch);
+        } else if (folge == KB_KARTE_NUR_ENTWURF) {
+            ESP_LOGW(TAG, "Buch %u: Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen.",
+                     (unsigned)s_buch);
         } else {
-            ESP_LOGI(TAG, "Bereit. Die Erzähltaste startet Tag %d. Tasten-Platine: %s.", folge + 1,
-                     s_tasten_da ? "da" : "nicht gefunden");
+            ESP_LOGI(TAG, "Bereit. Buch %u, die Erzähltaste startet Tag %d, lang: Menü. Tasten-Platine: %s.", (unsigned)s_buch,
+                     folge + 1, s_tasten_da ? "da" : "nicht gefunden");
         }
         // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck. Laterne wählt einen alten Tag, Schild halten
-        // erzählt erst, was zuletzt geschah (Karte Format 6). Ohne neuen Tag leuchtet die Erzähltaste schwach; dann
-        // liest ein Druck die Karte neu (vielleicht wurde sie getauscht).
+        // erzählt erst, was zuletzt geschah (Karte Format 6). Erzähltaste halten und Schild drücken wechselt das Buch
+        // (Format 7; kb_bed_bereit_buecher liest dann den Stand des Buchs und schreibt BUCH.TXT). Erzähltaste lang öffnet
+        // das kleine Menü (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Ohne neuen Tag
+        // leuchtet die Erzähltaste schwach; dann liest ein Druck die Karte neu (vielleicht wurde sie getauscht).
+        (void)folge; // nur fürs Log; kb_bed_bereit_buecher bestimmt den Tag selbst (nach einem Buchwechsel ein anderer)
         int gewaehlt = -1;
-        kb_bed_bereit_t was = kb_bed_bereit(&s_bed, kein_neuer ? KB_LICHT_NICHTS : KB_ENTWUERFE ? KB_LICHT_PROBE : KB_LICHT_BEREIT,
-                                            KB_WURZEL, &s_karte, &s_stand, kein_neuer ? -1 : folge, 0, &gewaehlt);
+        kb_bed_bereit_t was = kb_bed_bereit_buecher(&s_bed, KB_WURZEL, &s_karte, &s_buch, &s_stand, KB_ENTWUERFE, 0,
+                                                    &gewaehlt);
         if (was == KB_BED_RUECKBLICK) {
             uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
             int zuletzt = kb_abt_zuletzt_gespielt(&s_stand, &s_karte);
             uint8_t n = zuletzt < 0 ? 0 : kb_abt_rueckblick(&s_karte, (uint16_t)zuletzt, rueck);
-            ESP_LOGI(TAG, "Rückblick auf Tag %d (%u Sätze), dann Tag %d.", zuletzt + 1, (unsigned)n, folge + 1);
+            ESP_LOGI(TAG, "Buch %u: Rückblick auf Tag %d (%u Sätze), dann Tag %d.", (unsigned)s_buch, zuletzt + 1,
+                     (unsigned)n, gewaehlt + 1);
             kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, rueck, n);
         }
         if (gewaehlt < 0) {

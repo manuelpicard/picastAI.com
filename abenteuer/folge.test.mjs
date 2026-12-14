@@ -852,6 +852,10 @@ test("Über Staffeln: nur gewonnene Wörter aus mitnehmen gehen mit, auch über 
   const { wissenNach, mitnehmenAus, startwissen, standName } = await import("./folge.mjs");
   assert.equal(standName(1), "stand.json");
   assert.equal(standName(3), "stand-3.json");
+  // Bücher (seit 14.12.2026): Buch 1 behält die Namen, Buch 2 und 3 haben eigene Dateien (in .gitignore: stand-*.json).
+  assert.equal(standName(1, 1), "stand.json");
+  assert.equal(standName(1, 2), "stand-buch2.json");
+  assert.equal(standName(3, 3), "stand-3-buch3.json");
   assert.deepEqual([...wissenNach({ tage: { "001-a": ["pferd"], "002-b": ["stroh", "mut"] } }, ["alt"])].sort(), ["alt", "mut", "pferd", "stroh"]);
   assert.deepEqual(mitnehmenAus({ mitnehmen: ["pferd", "mut"] }, new Set(["stroh", "pferd"])), ["pferd"]);
   assert.deepEqual(mitnehmenAus({}, new Set(["pferd"])), []);
