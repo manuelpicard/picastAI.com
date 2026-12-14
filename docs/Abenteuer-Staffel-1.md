@@ -57,7 +57,7 @@ Für die Tage 3 bis 6 gilt das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abent
 
 Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunibert-Bogen.md).
 
-**Werkstatt:** offen (seit 04.12.2026, 11:00: Tag 2 ist überarbeitet, PR #226; der Autopilot macht mit dem Entwurf von Tag 3 weiter. Davor ruhte sie am 04.12.2026 von 10:25 bis 11:00, während Claude im Chat an Tag 2 arbeitete.)
+**Werkstatt:** ruht (seit 14.12.2026, 13:10: Claude im Chat setzt die Wünsche des Betreibers vom 14.12.2026, 12:52 an Tag 5 bis 7 um, Punkt N1214-1252-a; danach wieder offen. Davor offen seit 04.12.2026, 11:00: Tag 2 ist überarbeitet, PR #226; der Autopilot macht mit dem Entwurf von Tag 3 weiter. Davor ruhte sie am 04.12.2026 von 10:25 bis 11:00, während Claude im Chat an Tag 2 arbeitete.)
 
 **Spielprobe:** erledigt (PR #306, 13.12.2026; Befunde im Abschnitt „Spielprobe der Staffel“. Die Folgen sind freigegeben und bleiben unverändert, bis der Betreiber zu den Befunden etwas sagt.)
 

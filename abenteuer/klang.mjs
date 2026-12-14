@@ -60,7 +60,7 @@ export const KLANG_LAENGE = { hammer: [2, 4], knistern: [3, 5], bach: [4, 6], ha
 /** Geräusche und Musik, die ElevenLabs als Versuche erzeugt (abenteuer/klang-ki.json). */
 const KLANG_KI = (() => { const ki = ladeKlangKi(); return new Set([...Object.keys(ki.klaenge ?? {}), ...Object.keys(ki.musik?.stuecke ?? {})]); })();
 /** Klänge, die niemand lädt, und der Befehl, der sie erzeugt. */
-export const SELBST_ERZEUGT = { wind: "npm run abenteuer:wind" };
+export const SELBST_ERZEUGT = { wind: "npm run abenteuer:wind", denkpause: "npm run abenteuer:denkpause" };
 /** Alle Klänge, die es gibt: die aus dem Tonstudio und die mit anderer Quelle. */
 export const KLANG_NAMEN = [...KLANG_AUFGABEN.map((k) => k.name), ...KLANG_ANDERE.map((k) => k.name)];
 
