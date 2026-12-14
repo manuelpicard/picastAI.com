@@ -221,6 +221,12 @@ void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint
     b->licht.art = KB_LICHT_AUS;
     b->licht.vorgemerkt = -1;
     b->licht.blitz = KEIN_BLITZ;
+    b->kopf_max = b->laut.max;
+}
+
+void kb_bed_kopfhoerer_max(kb_bed_t *b, uint8_t max)
+{
+    b->kopf_max = max > b->laut.max ? b->laut.max : max;
 }
 
 void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms)
@@ -230,7 +236,8 @@ void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms)
 
 uint8_t kb_bed_stufe(const kb_bed_t *b)
 {
-    return b->laut.stufe > b->laut.max ? b->laut.max : b->laut.stufe;
+    uint8_t max = b->kopf && b->kopf_max < b->laut.max ? b->kopf_max : b->laut.max;
+    return b->laut.stufe > max ? max : b->laut.stufe;
 }
 
 static uint32_t jetzt(const kb_bed_t *b)
@@ -268,12 +275,25 @@ static bool abfragen(kb_bed_t *b, bool immer)
     }
     b->letzte_abfrage = t == 0 ? 1 : t;
     kb_bed_tasten_abfrage(&b->tasten, b->g->tasten(b->g->arg), t);
+    if (b->g->kopfhoerer != NULL) {
+        bool kopf = b->g->kopfhoerer(b->g->arg);
+        if (kopf && !b->kopf && b->laut.stufe > b->kopf_max) {
+            // Kopfhörer eingesteckt: Die Stufe sinkt auf die Grenze und bleibt dort, auch wenn er wieder herauskommt.
+            // So wird es beim Herausziehen nie plötzlich lauter, als es zuletzt zu hören war.
+            b->laut.stufe = b->kopf_max;
+        }
+        b->kopf = kopf;
+    }
     return true;
 }
 
 static void laut_ereignis(kb_bed_t *b, kb_bed_art_t art)
 {
-    kb_bed_laut_aendern(&b->laut, art == KB_BED_LAUTER);
+    if (b->kopf && art == KB_BED_LAUTER && b->laut.stufe >= b->kopf_max) {
+        b->laut.stufe = b->kopf_max; // mit Kopfhörer nie über die Grenze
+    } else {
+        kb_bed_laut_aendern(&b->laut, art == KB_BED_LAUTER);
+    }
     b->licht.blitz = art == KB_BED_LAUTER ? KB_BED_LATERNE : KB_BED_SCHWERT;
     b->licht.blitz_bis = jetzt(b) + BLITZ_MS;
 }

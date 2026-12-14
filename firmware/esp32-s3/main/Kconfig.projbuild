@@ -46,6 +46,26 @@ menu "Ritter Kunibert"
                 07.12.2026; vorher 8, am Gerät zu leise). Vorläufig: Der Wert wird am Gerät gemessen
                 und festgelegt (Grenzwerte für Spielzeug: Arbeitsliste, N1129-1150-f).
 
+        config KB_S1_KOPFHOERER_MAX
+            int "Lauteste Stufe, solange ein Kopfhörer steckt (0 bis 10)"
+            default 4
+            range 0 10
+            help
+                Wunsch „Kopfhörer im Bett“ (14.12.2026). Gilt nur, wenn KB_S1_PIN_KOPFHOERER
+                gesetzt ist. Steckt ein Kopfhörer, sinkt die Lautstärke sofort auf diese Stufe,
+                und lauter geht nicht. Vorläufig (Claude): Stufe 4 = -9 dB. Der echte Wert wird
+                mit dem Kopfhörer am Ohr gemessen (Messkuppler); für Spielzeug mit Kopfhörer nennt
+                der Entwurf zu EN 71-1 A2 85 dB(A). Keine Rechtsberatung.
+
+        config KB_S1_PIN_KOPFHOERER
+            int "Kopfhörer steckt (Schaltkontakt der Buchse gegen Masse; -1 = keine solche Buchse)"
+            default -1
+            range -1 48
+            help
+                Die Buchse der Atomic SPK Base meldet nach der Doku von M5Stack nicht, ob etwas
+                steckt. Darum ist die Vorgabe -1: ohne Erkennung, alles wie bisher. Erst eine
+                Buchse mit Schaltkontakt (Seriengerät) macht die Grenze wirksam.
+
         config KB_S1_LAUT_MIN
             int "Leiseste Stufe über die Tasten (0 bis 10)"
             default 1

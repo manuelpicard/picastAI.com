@@ -144,6 +144,9 @@ typedef struct {
     /** Helligkeit der vier Lichter. Wird nur gerufen, wenn sich etwas ändert. */
     void (*licht)(void *arg, const uint8_t hell[KB_BED_TASTEN]);
     void (*schlafe_ms)(void *arg, uint32_t ms);
+    /** Wahlweise (NULL = keine Buchse mit Schalter): true, solange ein Kopfhörer steckt. Dann gilt die Grenze aus
+     *  kb_bed_kopfhoerer_max (Wunsch „Kopfhörer im Bett“, 14.12.2026). Wird mit den Tasten abgefragt. */
+    bool (*kopfhoerer)(void *arg);
 } kb_bed_geraet_t;
 
 typedef struct {
@@ -166,6 +169,8 @@ typedef struct {
     bool pause_gewuenscht; /**< Erzähltaste kurz, während erzählt wird: anhalten, dann das Stück von vorn */
     uint16_t pausen;     /**< so oft wurde an diesem Tag angehalten (für Tests und Log) */
     uint16_t abgewartet; /**< so oft hat Kunibert an diesem Tag abgewartet, weil niemand drückte */
+    bool kopf;           /**< ein Kopfhörer steckt (zuletzt abgefragt) */
+    uint8_t kopf_max;    /**< lauteste Stufe, solange ein Kopfhörer steckt */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
 
@@ -177,6 +182,13 @@ void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint
  * Ohne diesen Aufruf gilt warte_ms auch nach der Nachfrage. Hat nach der Nachfrage jemand gedrückt, gilt wieder warte_ms.
  */
 void kb_bed_nachfrage_ms(kb_bed_t *b, uint32_t ms);
+
+/**
+ * Lauteste Stufe, solange ein Kopfhörer steckt (Vorgabe nach kb_bed_init: keine eigene Grenze, also laut.max). Steckt
+ * einer, spielt das Gerät höchstens so laut, und „lauter“ geht nicht darüber. Zieht man ihn heraus, gilt wieder die
+ * Stufe von vorher, höchstens die Grenze, die beim Hören mit Kopfhörer zuletzt galt. Wird nie über laut.max gesetzt.
+ */
+void kb_bed_kopfhoerer_max(kb_bed_t *b, uint8_t max);
 
 /** Die Lautstärke, mit der gerade gespielt wird. */
 uint8_t kb_bed_stufe(const kb_bed_t *b);

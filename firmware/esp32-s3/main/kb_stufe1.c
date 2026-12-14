@@ -50,6 +50,7 @@
 
 _Static_assert(CONFIG_KB_S1_LAUT_START <= CONFIG_KB_S1_LAUT_MAX, "KB_S1_LAUT_START darf nicht über KB_S1_LAUT_MAX liegen");
 _Static_assert(CONFIG_KB_S1_LAUT_MAX < KB_TON_LAUT_STUFEN, "KB_S1_LAUT_MAX: höchstens Stufe 10");
+_Static_assert(CONFIG_KB_S1_KOPFHOERER_MAX >= CONFIG_KB_S1_LAUT_MIN, "KB_S1_KOPFHOERER_MAX darf nicht unter KB_S1_LAUT_MIN liegen");
 _Static_assert(CONFIG_KB_S1_LAUT_MIN <= CONFIG_KB_S1_LAUT_START, "KB_S1_LAUT_MIN darf nicht über KB_S1_LAUT_START liegen");
 
 #ifdef CONFIG_KB_S1_ENTWUERFE
@@ -94,6 +95,31 @@ static bool taste_gedrueckt(void)
 {
     return gpio_get_level(CONFIG_KB_S1_PIN_TASTE) == 0;
 }
+
+// --- Kopfhörer (wahlweise): Buchse mit Schaltkontakt gegen Masse, steckt = 0 ---
+
+#if CONFIG_KB_S1_PIN_KOPFHOERER >= 0
+static esp_err_t kopfhoerer_init(void)
+{
+    gpio_config_t config = {
+        .pin_bit_mask = 1ULL << CONFIG_KB_S1_PIN_KOPFHOERER,
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    return gpio_config(&config);
+}
+
+static bool geraet_kopfhoerer(void *arg)
+{
+    (void)arg;
+    return gpio_get_level(CONFIG_KB_S1_PIN_KOPFHOERER) == 0;
+}
+#define KOPFHOERER_FN geraet_kopfhoerer
+#else
+#define KOPFHOERER_FN NULL
+#endif
 
 // --- Ton: nur Ausgang (Verstärker), 24 000 Hz, mono, 16 Bit ---
 
@@ -331,7 +357,8 @@ static void geraet_schlafe(void *arg, uint32_t ms)
     platine_warte(arg, ms);
 }
 
-static const kb_bed_geraet_t GERAET = { NULL, ton_block, ton_ende, geraet_jetzt, geraet_tasten, geraet_licht, geraet_schlafe };
+static const kb_bed_geraet_t GERAET = { NULL, ton_block, ton_ende, geraet_jetzt, geraet_tasten, geraet_licht, geraet_schlafe,
+                                        KOPFHOERER_FN };
 
 // --- Speicherkarte ---
 
@@ -467,6 +494,9 @@ void app_main(void)
                       "Am Gerät blinkt dafür die Laterne, solange es bereit ist.");
     }
     ESP_ERROR_CHECK(taste_init());
+#if CONFIG_KB_S1_PIN_KOPFHOERER >= 0
+    ESP_ERROR_CHECK(kopfhoerer_init());
+#endif
     ESP_ERROR_CHECK(ton_init());
     ESP_ERROR_CHECK(sd_bus_init());
     s_tasten_da = platine_suchen();
@@ -474,6 +504,7 @@ void app_main(void)
                 (kb_bed_laut_t){ CONFIG_KB_S1_LAUT_START, CONFIG_KB_S1_LAUT_MIN, CONFIG_KB_S1_LAUT_MAX },
                 (uint32_t)CONFIG_KB_S1_WARTE_S * 1000u, CONFIG_KB_S1_LANG_MS, s_tasten_da);
     kb_bed_nachfrage_ms(&s_bed, (uint32_t)CONFIG_KB_S1_NACHFRAGE_S * 1000u);
+    kb_bed_kopfhoerer_max(&s_bed, CONFIG_KB_S1_KOPFHOERER_MAX);
 
     bool karte_da = false;
     for (;;) {
