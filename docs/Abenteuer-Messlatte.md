@@ -8,6 +8,7 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 
 **1. Klingt es erzählt?**
 - Kurze Sätze, ein Bild je Absatz, keine Schachtelsätze. Laut gelesen stolpert man nirgends.
+- **Wörter, die ein Sechsjähriger kennt (seit 14.12.2026, Beobachtung aus Sicht eines Kindes, Wort des Betreibers „Finde zu jedem Punkt die beste Lösung“; vorläufig):** Ein altes oder seltenes Wort (Kanten, Kutscher, Köhler, gähnen für eine Öffnung) bleibt nur, wenn der Satz es beim ersten Mal nebenbei erklärt („der Kutscher, der Mann mit der Kutsche“); sonst kommt ein einfaches Wort. Figuren behalten ihre Namen.
 - Warm, ruhig, leicht verschmitzt. Keine Moralpredigt, keine Erklärung, was man lernen soll.
 - Nichts, was nur gelesen stimmt: keine Ziffern, keine Listen, keine Klammern, keine Überschriften.
 - Jede Ansage einer Taste (`sagt`) ist ein kurzer Satz und klingt nach einer Tat, nicht nach einem Menü.
@@ -29,6 +30,8 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Für jedes der vier Dinge der Staffel (Wann, Wo, Was, Womit) gibt es mehr als einen Weg.
 - Kein Tag bringt alles. Mindestens ein Weg hat einen Rückschlag, aus dem Kunibert etwas lernt.
 - Der Erzähler verrät nicht, was fehlt, und nimmt die Lösung nicht vorweg.
+- **Rätsel lösen sich hörbar (seit 14.12.2026, vorläufig):** Ein Rätselsatz (wie der der alten Frau) löst sich auf jedem Weg der Staffel spätestens am Versuchstag hörbar auf: Kunibert merkt laut, was er bedeutet. Kein Kind bleibt mit „Hä?“ zurück.
+- **Ein Faden nach dem Fehlschlag (seit 14.12.2026, vorläufig):** Geht ein Versuch schief, erinnert sich Kunibert am Abend selbst an eine Sache, die er gehört hat und die er nicht verstanden hat, und fragt sich, ob sie wichtig war. Das ist ein Faden zum Nachdenken, keine Lösung; der Erzähler sagt weiter nie, was fehlt. So wirkt der zweite Versuch nicht wie Zufall.
 - Ein Hörer von etwa sechs Jahren kann allein folgen. Ein älterer Hörer muss trotzdem nachdenken.
 
 **4. Stimmt die Welt?**

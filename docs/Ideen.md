@@ -61,3 +61,16 @@ Der Betreiber fragte, was sich ein Kind beim Testen wünschen würde. Claude hat
 
 - **Betreiber:** auf der Probe-Seite „Vorlesen“ einschalten und sagen, wo ein Klang fehlt oder stört und welche Figur anders klingen soll.
 - **Claude:** bessere Ideen suchen, vor allem beim Schreiben von Tag 3; kleine gleich umsetzen. Echte Geräusche: N1130-1220-a.
+
+## Nachtrag 14.12.2026, abends: Was einem Kind beim Testen auffällt
+
+Wort des Betreibers (14.12.2026, 20:12): „Finde zu jedem Punkt die beste Lösung und setze sie um“.
+
+| Beobachtung | Lösung | Stand |
+| --- | --- | --- |
+| Wer lange grübelt, wird übergangen | Zeiten bleiben (10 s, Nachfrage, 6 s); ist eine Taste schon vorgemerkt, tut Kunibert diese statt abzuwarten | Firmware und `folge.mjs`, Karte Format 8; am Gerät nicht geprüft |
+| Zweimal drücken verwirrt | Satz „Drück noch einmal, dann tut er es.“ nach dem ersten Druck, bis am Tag eine Wahl bestätigt ist | wie oben |
+| Menü und Bücher findet kein Kind | Nach Tag 1 und 2 sagt der Erzähler: „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ | wie oben |
+| Lange zuhören bis zur ersten Wahl | Regel „Oft wählen“ | Punkt N1214-1631-a (Autopilot, Fable) |
+| Schwere Wörter, Rätsel ohne Auflösung, Fehlschlag ohne Faden, Bezahlen | Messlatte ergänzt; beim Nachrüsten der Wahlen mit erledigt | Punkt N1214-1631-a |
+| Tag 4 bis 7 sind nicht vertont | Vertonen am PC des Betreibers | offen, Betreiber |
