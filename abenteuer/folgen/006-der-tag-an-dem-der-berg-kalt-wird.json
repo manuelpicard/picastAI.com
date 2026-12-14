@@ -104,7 +104,7 @@
       "text": [
         "Als das Brüllen aufhörte, zählte Kunibert die Stille mit und schlüpfte in den Spalt.",
         { "wenn": "gang", "text": "Zehn Schritte geradeaus, dann links." },
-        { "wenn": { "nicht": "gang" }, "text": "Im Schein der Laterne tastete er sich an der warmen Wand entlang, um eine Biegung herum. Dann schob er die Klappe zu." },
+        { "wenn": { "nicht": "gang" }, "text": "Im Schein der Laterne tastete er sich an der warmen Wand entlang, um eine Biegung herum. Dann klappte er die Laterne zu." },
         "Bei zwanzig stand er auf dem Felsvorsprung. Tief unten lag der Drache um seinen glühenden Stein. Kunibert kroch auf dem Bauch in eine dunkle Ecke, ganz hinten an der Wand, wo das rote Licht nicht hinkam. Bei dreißig brüllte es wieder.",
         "Solange der Drache dort lag, kam keiner an den Stein. Also lag auch Kunibert still, Stunde um Stunde, und atmete ganz leise.",
         "Als es draußen dämmern musste, hörte das Brüllen auf. Der Drache breitete die Flügel aus und flog herauf, geradewegs auf den Vorsprung zu. Er landete so nah, dass Kunibert die Hitze seiner Schuppen spürte. Dann zwängte er sich in den Gang und war fort.",
@@ -179,7 +179,7 @@
         { "wenn": { "alle": ["ausflug", { "nicht": { "eins": ["lockfeuer", "wiedergut"] } }] }, "text": "Eine Runde über das Tal, so wie jeden Abend. Lange blieb er nie fort." },
         "Kaum war er fort, rannte Kunibert los, über das Geröll und hinein in den Spalt.",
         { "wenn": "gang", "text": "Zehn Schritte geradeaus, dann links." },
-        { "wenn": { "nicht": "gang" }, "text": "Im Schein der Laterne tastete er sich an der warmen Wand entlang, um eine Biegung herum. Dahinter wurde es rot und hell, und er schob die Klappe zu." }
+        { "wenn": { "nicht": "gang" }, "text": "Im Schein der Laterne tastete er sich an der warmen Wand entlang, um eine Biegung herum. Dahinter wurde es rot und hell, und er klappte die Laterne zu." }
       ],
       "weiter": "hinunter"
     },
@@ -212,7 +212,8 @@
         { "wenn": "feuer", "text": "Kein Feuer brennt von allein, hatte der Köhler gesagt. Dieses hier fütterte der Drache, jeden Tag." },
         { "wenn": "glutstein", "text": "Seit Tagen hatte Kunibert an diesen Stein gedacht." },
         { "wenn": { "alle": ["flasche", { "eins": ["zuheiss", "bezahlt", "trank"] }] }, "text": "In der Tasche spürte Kunibert das Fläschchen, eiskalt, mitten in all der Hitze." },
-        { "wenn": { "alle": ["kasten", { "eins": ["luft", "dicht"] }] }, "text": "Heller und dunkler, dachte Kunibert. Wie ein Meiler, der atmet." },
+        { "wenn": { "alle": ["kasten", { "eins": ["luft", "dicht"] }, { "eins": ["feuer", "schuld", "wiedergut", "lockfeuer"] }] }, "text": "Heller und dunkler, dachte Kunibert. Wie ein Meiler, der atmet." },
+        { "wenn": { "alle": ["kasten", { "eins": ["luft", "dicht"] }, { "nicht": { "eins": ["feuer", "schuld", "wiedergut", "lockfeuer"] } }] }, "text": "Heller und dunkler, dachte Kunibert. Wie Glut, die Luft holt." },
         "Lange blieb der Drache bestimmt nicht fort. Zum Zögern war hier keine Zeit."
       ],
       "frage": "Wie nimmt Kunibert den Stein?",
@@ -282,7 +283,8 @@
       "text": [
         "Er stellte den Glutkasten neben die Mulde, klappte den Deckel auf und schob den Stein mit dem Rand seines Schilds hinein.",
         { "wenn": "dicht", "text": "Klack. Der Deckel schloss so dicht, dass kein bisschen Licht mehr herauskam." },
-        { "wenn": { "alle": ["luft", { "nicht": "dicht" }] }, "text": "Dann machte er den Deckel zu. Er kratzte Staub vom Boden, spuckte darauf und knetete ihn zu Matsch. Den drückte er in die Ritze am Deckel, rundherum, bis kein bisschen Licht mehr herauskam. Gar keine Luft, und es geht aus. Das wusste er vom Köhler." },
+        { "wenn": { "alle": ["luft", { "nicht": "dicht" }, { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] }] }, "text": "Dann machte er den Deckel zu. Er kratzte Staub vom Boden, spuckte darauf und knetete ihn zu Matsch. Den drückte er in die Ritze am Deckel, rundherum, bis kein bisschen Licht mehr herauskam. Gar keine Luft, und es geht aus. Das wusste er vom Schmied." },
+        { "wenn": { "alle": ["luft", { "nicht": "dicht" }, { "nicht": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] } }] }, "text": "Dann machte er den Deckel zu. Er kratzte Staub vom Boden, spuckte darauf und knetete ihn zu Matsch. Den drückte er in die Ritze am Deckel, rundherum, bis kein bisschen Licht mehr herauskam. Gar keine Luft, und es geht aus. Das hatte er sich gut gemerkt." },
         "Auf einmal war es stockdunkel in der Höhle. So dunkel, dass Kunibert seine eigene Hand nicht mehr sah. Nur den Henkel spürte er, kühl in seiner Faust."
       ],
       "merkt": "stein_dunkel",
@@ -341,7 +343,8 @@
         "Aber womit? Wasser hatte Kunibert keins dabei, und sonst auch nichts. Da nahm er den Helm ab und fächelte damit, so fest er konnte.",
         { "wenn": "wasser", "text": "Ein Krug Wasser hätte auch nicht gereicht. Da bräuchte es einen ganzen Bach, hatte der Schmied gesagt." },
         "Der Stein glühte auf, heller als vorher, fast weiß. Die Hitze schlug Kunibert ins Gesicht, und er sprang zurück.",
-        { "wenn": "luft", "text": "Zu viel Luft, und ein Feuer brennt durch, hatte der Köhler gesagt. Kunibert setzte den Helm schnell wieder auf." },
+        { "wenn": { "alle": ["luft", { "nicht": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] } }] }, "text": "Zu viel Luft, und ein Feuer brennt durch, hatte der Köhler gesagt. Kunibert setzte den Helm schnell wieder auf." },
+        { "wenn": { "alle": ["luft", { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] }] }, "text": "Zu viel Luft, und ein Feuer brennt durch, hatte der Schmied gesagt. Kunibert setzte den Helm schnell wieder auf." },
         "Da kam von oben, durch den Gang, ein Rauschen. Flügel. Der Drache kam zurück.",
         "Kunibert ließ den Stein liegen und rannte. Die Rampe hinauf, durch den Gang und hinaus in die Dämmerung. Er warf sich hinter den großen Felsen, und schon landete der Drache vor dem Spalt. Er zwängte sich hinein, zu seinem Stein, und sah sich nicht einmal um.",
         "Im letzten Licht stieg Kunibert hinunter.",
@@ -715,7 +718,8 @@
       "text": [
         "Aber der Stein glühte. In der Dämmerung leuchtete er wie eine Laterne. Oben am Berg fauchte der Drache. Er hatte das Glühen gesehen.",
         { "wenn": { "eins": ["mut", "pferd"] }, "text": "Von weit unten, vom Waldrand her, schnaubte ein Pferd." },
-        { "wenn": "luft", "text": "Unter seinen Stiefeln war die Erde weich und dunkel, wie am Meiler des Köhlers." },
+        { "wenn": { "alle": ["luft", { "nicht": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] } }] }, "text": "Unter seinen Stiefeln war die Erde weich und dunkel, wie am Meiler des Köhlers." },
+        { "wenn": { "alle": ["luft", { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] }] }, "text": "Unter seinen Stiefeln war die Erde weich und dunkel." },
         { "wenn": { "nicht": "luft" }, "text": "Unter seinen Stiefeln war die Erde weich und dunkel." },
         { "wenn": "bach", "text": "Und ganz nah bei Kunibert rauschte der eiskalte Bach vom Berg herunter." },
         "Der Drache kam den Hang herunter, dem Licht nach."
@@ -855,7 +859,8 @@
     },
     "sieg_erde": {
       "text": [
-        "Dann schob er die Erde darüber und trat sie fest, so wie der Köhler es am Meiler machte. Jede Stelle, jede Ritze, bis nirgends mehr ein bisschen Luft hineinkam. Das rote Leuchten wurde schwächer. Dann war es fort.",
+        { "wenn": { "nicht": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] } }, "text": "Dann schob er die Erde darüber und trat sie fest, so wie der Köhler es am Meiler machte. Jede Stelle, jede Ritze, bis nirgends mehr ein bisschen Luft hineinkam. Das rote Leuchten wurde schwächer. Dann war es fort." },
+        { "wenn": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] }, "text": "Dann schob er die Erde darüber und trat sie fest. Jede Stelle, jede Ritze, bis nirgends mehr ein bisschen Luft hineinkam. Das rote Leuchten wurde schwächer. Dann war es fort." },
         "Kunibert kroch in die Büsche und lag ganz still. Der Drache kam den Hang herunter, schnupperte und blies Feuer ins Gras. Einmal stand er genau über dem Stein. Aber unter festgetretener Erde glühte nichts.",
         "Endlich flog der Drache auf und kehrte um, zurück in seinen Berg. Als alles still war, grub Kunibert den Stein wieder aus. Schwarz war er, und nur noch warm, wie ein Brot, das eine Weile auf dem Tisch gelegen hat.",
         { "wenn": { "eins": ["mut", "pferd"] }, "text": "Am Waldrand wartete die Kutsche, wie versprochen. Als der Kutscher Kunibert kommen sah, lachte er so laut, dass der Braune die Ohren spitzte. Dann fuhr er ihn heim, langsam, über jeden Stein." },
@@ -897,8 +902,20 @@
         "Der Drache flog. Langsam und schwer, grau im Mondlicht. Er flog nach Süden, über die Berge, weit fort, um sich dort ein neues Feuer zu suchen. Dann war er nicht mehr zu sehen.",
         { "text": "Über dem Berg stieg kein Rauch mehr auf. Die Höhle war leer.", "klang": "berg_kalt" },
         { "wenn": "waerme", "text": "Weit weg von seinem Feuer wird der Drache grau, dachte Kunibert." },
-        "Den Stein legte Kunibert aufs Fensterbrett. Im Mondlicht sah er feine rote Linien darin, wie die Adern in einem Blatt. Als er ihn ein wenig drehte, knisterte es darin, ganz leise. So herum ließ Kunibert ihn liegen.",
+        "Weit im Süden, hinter vielen Bergen, fand der Drache in dieser Nacht einen Berg, der von innen warm war. Dort rollte er sich zusammen, und das Tal hatte seine Ruhe.",
+        "Den Stein legte Kunibert aufs Fensterbrett. Im Mondlicht sah er feine rote Linien darin, wie die Adern in einem Blatt. Als er ihn ein wenig drehte, knisterte es darin, ganz leise. Warm wurde er dabei nicht. Kunibert drehte ihn zurück, und es war still. So ließ er ihn liegen.",
         { "wenn": { "alle": ["flasche", { "eins": ["zuheiss", "bezahlt", "trank"] }, { "nicht": "stein_kalt" }] }, "text": "Das grüne Fläschchen stellte er daneben, voll und eiskalt." },
+        "Unten in der Küche klapperten die Teller. Und die Wirtin sang dabei, ganz leise. Das hatte Kunibert in diesem Haus noch nie gehört. Erzählt hatte er ihr kein Wort. Aber eine Wirtin sieht viel.",
+        { "wenn": "gezaehlt", "text": "„Der Ritter zählte beim Gebrüll: zwölf laut, und dreißig bleibt es still.“", "stimmen": ["wirtin"] },
+        { "wenn": { "nicht": "gezaehlt" }, "text": "„Der Ritter wartete und schwieg, bis abends der Drache zum Himmel stieg.“", "stimmen": ["wirtin"] },
+        { "wenn": "stein_kalt", "text": "„Das Grüne von der alten Frau, das machte ihm den Stein ganz grau.“", "stimmen": ["wirtin"] },
+        { "wenn": "stein_dunkel", "text": "„Im Kasten, den der Schmied gemacht, war für den Stein auf einmal Nacht.“", "stimmen": ["wirtin"] },
+        { "wenn": { "alle": ["stein_heiss", "handschuhe", { "nicht": "kasten" }] }, "text": "„Den Stein trug Köhlers Handschuh raus, und draußen ging das Glühen aus.“", "stimmen": ["wirtin"] },
+        { "wenn": { "alle": ["stein_heiss", { "eins": ["kasten", { "nicht": "handschuhe" }] }] }, "text": "„Den Stein trug er noch glühend raus, und draußen ging das Glühen aus.“", "stimmen": ["wirtin"] },
+        { "wenn": { "eins": ["mut", "pferd"] }, "text": "„Der Kutscher stand am Waldesrand und fuhr ihn heim durchs dunkle Land.“", "stimmen": ["wirtin"] },
+        { "wenn": { "alle": ["kreide", { "nicht": { "eins": ["mut", "pferd"] } }] }, "text": "„Ein Pfeil aus Kreide an der Wand, den malte er mit schneller Hand.“", "stimmen": ["wirtin"] },
+        { "text": "„Der Drache flog, der Berg ist kalt, und still liegt Dorf und Feld und Wald.“", "stimmen": ["wirtin"] },
+        "Kunibert hörte zu, bis es unten still wurde.",
         { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
       ],
       "ende": true

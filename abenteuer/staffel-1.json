@@ -27,7 +27,8 @@
     "morgenlied": "Ein paar helle Töne am Morgen. Jeder Tag fängt mit denselben Tönen an.",
     "aufbruch": "Ruhige, entschlossene Töne: Kunibert bricht zum Berg auf.",
     "berg_kalt": "Weite, helle Töne, erleichtert und ohne Fanfare.",
-    "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg."
+    "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg.",
+    "denkpause": "Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut."
   },
   "mitnehmen": ["pferd", "wiedergut", "bezahlt"],
   "dabei": [

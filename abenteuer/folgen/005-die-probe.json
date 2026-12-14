@@ -6,16 +6,70 @@
   "knoten": {
     "morgen": {
       "text": [
-        { "text": "Ritter Kunibert wachte auf, weil unten in der Gaststube jemand brummte. Tief und rau, wie ein Bär, der schlecht geschlafen hat. Der Kutscher war das nicht. Der Kutscher lachte, wenn er redete.", "klang": "morgenlied" },
-        "Kunibert dachte gerade noch rechtzeitig an den schiefen Balken und duckte sich darunter hindurch. Dann sah er aus dem kleinen Fenster.",
-        "Draußen war ein klarer Herbstmorgen. Weit hinten stand der Berg mit dem dunklen Fleck, der Höhle des Drachen. Und darunter, am Hang des Köhlers, war die Wiese voller kleiner schwarzer Tupfen, wie mit Ruß bespritzt.",
-        "Die Treppe knarrte auf jeder Stufe. Unten am Herd saß der Köhler. Der kam sonst nur ins Dorf, wenn er Salz brauchte. Heute war sein Gesicht schwarz bis an die Augen, und seine Hände lagen um einen Becher heiße Milch.",
+        { "text": "Ritter Kunibert wachte auf, weil der Fensterladen klapperte. Draußen war es noch grau, und der Wind roch nach Rauch.", "klang": "morgenlied" },
+        "Er duckte sich unter dem schiefen Balken hindurch und sah aus dem kleinen Fenster.",
+        "Vor dem Berg, im ersten Licht, flog der Drache. Er flog tief, viel tiefer als sonst, hinunter zum Hang des Köhlers. Aus seinem Maul fielen Funken ins Gras.",
+        "Bis zum Dorf war es von dort noch ein gutes Stück. Hinlaufen und helfen? Das Gasthaus sichern? Oder erst genau hinsehen?"
+      ],
+      "frage": "Was tut Kunibert?",
+      "nachfrage": "Na? Was tut Kunibert jetzt?",
+      "ohne_wahl": "laterne",
+      "wahl": {
+        "schwert": { "sagt": "Die Treppe hinunter und hinaus, zum Hang des Köhlers laufen.", "ziel": "m_hinaus" },
+        "schild": { "sagt": "Die Wirtin wecken und mit ihr die Fensterläden schließen.", "ziel": "m_laeden" },
+        "laterne": { "sagt": "Am Fenster bleiben und genau hinsehen, wie der Drache fliegt.", "ziel": "m_fenster" }
+      },
+      "warten": { "ziel": "m_decke" }
+    },
+    "m_decke": {
+      "text": [
+        "Kunibert wartete ab. Vielleicht flog der Drache ja einfach wieder heim. Er kroch zurück unter die Decke und horchte.",
+        "Draußen blieb es still. Und unter der Decke war es warm. Da schlief Kunibert wieder ein.",
+        "Als er zum zweiten Mal aufwachte, schien die Sonne, und unten in der Gaststube brummte jemand. Tief und rau, wie ein Bär, der schlecht geschlafen hat.",
+        "Am Hang des Köhlers war die Wiese voller schwarzer Tupfen, wie mit Ruß bespritzt. Und unten am Herd saß der Köhler selbst, das Gesicht schwarz bis an die Augen, die Hände um einen Becher heiße Milch.",
+        { "text": "„Heute früh kam er über meinen Hang“, brummte der Köhler. „Tief, mit offenem Maul. Funken hat er gespuckt, mitten in mein trockenes Gras. Mit Absicht, wenn du mich fragst.“", "stimmen": ["koehler", "koehler"] }
+      ],
+      "weiter": "m_tisch"
+    },
+    "m_hinaus": {
+      "text": [
+        "Kunibert sprang in die Stiefel, griff nach dem Helm und polterte die Treppe hinunter. Erst auf der Wiese merkte er, dass er noch das Nachthemd anhatte. Den Helm hatte er auf. Immerhin.",
+        "Am Hang war der Drache schon wieder fort. Aber im trockenen Gras glühte es, hier ein Funke und dort einer, und mittendrin sprang der Köhler herum und trat sie aus.",
+        "Kunibert trat mit. Ein Funke, ein Tritt. Noch ein Funke, noch ein Tritt. Als die Sonne über den Berg kam, glühte nichts mehr.",
+        { "text": "„Mit Absicht hat er das gemacht“, brummte der Köhler, mehr zum Gras als zu Kunibert. „Mit offenem Maul, mitten in mein trockenes Gras.“", "stimmen": ["koehler", "koehler"] },
+        "Vom Drachen hatte Kunibert nichts gesehen, nicht einmal die Schwanzspitze. Dafür nahm er den Köhler mit hinunter ins Gasthaus, schwarz bis an die Augen, auf einen Becher heiße Milch."
+      ],
+      "weiter": "m_tisch"
+    },
+    "m_laeden": {
+      "text": [
+        "Kunibert lief hinunter und klopfte an die Kammer der Wirtin. Sie stand schon in der Tür, ein Tuch um die Schultern.",
+        "Sie sagte kein Wort. Sie fing bei den Fensterläden an, und Kunibert nahm die andere Seite. Klapp, Riegel vor. Klapp, Riegel vor. Dann stellten sie vier Eimer Wasser neben die Tür.",
+        "Die Bäckerin gegenüber sah es und schloss ihre Läden auch. Bald war die ganze Dorfstraße verriegelt.",
+        "Vom Drachen sah Kunibert hinter den Läden nichts mehr. Und die Eimer brauchte niemand. Ins Dorf fiel an diesem Morgen kein einziger Funke.",
+        "Als die Sonne über den Berg kam, klopfte es. Draußen stand der Köhler, das Gesicht schwarz bis an die Augen. Die Wirtin setzte ihn an den Herd, vor einen Becher heiße Milch.",
+        { "text": "„Über meinen Hang ist er gekommen“, brummte der Köhler. „Funken hat er gespuckt, mitten in mein trockenes Gras. Mit Absicht, wenn ihr mich fragt.“", "stimmen": ["koehler", "koehler"] }
+      ],
+      "weiter": "m_tisch"
+    },
+    "m_fenster": {
+      "text": [
+        "Kunibert blieb am Fenster und rührte sich nicht. Er wollte genau sehen, was der Drache tat.",
+        "Im ersten Licht glänzte der Drache rot wie Kupfer. Über dem Hang ging er tief hinunter, das Maul weit offen. Dann zog er einen Bogen und flog zurück zum Berg.",
+        { "wenn": { "nicht": "waerme" }, "text": "Und da sah Kunibert etwas Seltsames. Auf dem Rückweg glänzte der Drache nicht mehr. Stumpf sah er aus, beinahe grau. Oder lag das nur am Morgenlicht?" },
+        { "wenn": "waerme", "text": "Auf dem Rückweg glänzte der Drache nicht mehr. Stumpf sah er aus, beinahe grau. Weit weg von seinem Feuer, dachte Kunibert. Oder lag es nur am Morgenlicht?" },
+        "Unten am Hang lief jemand hin und her, klein wie ein Käfer, und trat ins Gras. Helfen konnte ihm Kunibert von hier oben nicht.",
+        "Wenig später brummte es unten in der Gaststube. Am Herd saß der Köhler, das Gesicht schwarz bis an die Augen, die Hände um einen Becher heiße Milch.",
+        { "text": "„Funken hat er gespuckt“, brummte er. „Mitten in mein trockenes Gras. Mit Absicht, wenn du mich fragst.“", "stimmen": ["koehler", "koehler"] }
+      ],
+      "weiter": "m_tisch"
+    },
+    "m_tisch": {
+      "text": [
         { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler sah kurz auf, dann wieder in seinen Becher. Seit sein Meiler eingefallen war, sagte er zu Kunibert noch weniger als sonst." },
         { "wenn": "wiedergut", "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler nickte ihm zu. Seit sie zusammen den neuen Meiler aufgebaut hatten, war das bei ihm so viel wie ein Handschlag." },
         { "wenn": { "nicht": "schuld" }, "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler nickte ihm zu. Mehr Gruß gab es bei ihm nicht." },
-        { "text": "„Heute früh kam er über meinen Hang“, brummte der Köhler. „Gerade als es hell wurde. Tief, mit offenem Maul. Funken hat er gespuckt, mitten in mein trockenes Gras. Mit Absicht, wenn du mich fragst. Bis die Sonne kam, stand ich draußen und habe ausgetreten, was noch glühte.“", "stimmen": ["koehler", "koehler"] },
-        "Die Wirtin füllte ihm den Becher nach, ohne dass er fragen musste. Er brummte etwas, das wohl Danke hieß. An einer Seite war sein Bart angesengt und kraus wie Wolle.",
-        { "text": "Die Wirtin stellte Kunibert Brot und Milch hin. „Unruhig ist er“, sagte sie leise. „Jeden Tag ein bisschen mehr.“", "stimmen": ["wirtin", "wirtin"] }
+        { "text": "An einer Seite war der Bart des Köhlers angesengt und kraus wie Wolle. Die Wirtin stellte Brot auf den Tisch. „Unruhig ist er“, sagte sie leise. „Jeden Tag ein bisschen mehr.“", "stimmen": ["wirtin", "wirtin"] }
       ],
       "weiche": [
         { "wenn": "glutstein", "ziel": "m_kennt" },
@@ -42,7 +96,8 @@
         { "wenn": "waerme", "text": "Kunibert nickte langsam. Weit weg von seinem Feuer wird der Drache grau. Das wusste er schon. Jetzt hatte es auch der Köhler gesehen, draußen über seinem Hang." },
         { "wenn": { "nicht": "waerme" }, "text": "Grau. Kunibert dachte an die Schuppe von der Brücke. Auf der Brücke war sie rot wie Kupfer gewesen. Dann lag sie eine Nacht lang weit weg vom Berg, und am Morgen war sie grau." },
         { "text": "„Der braucht seinen Stein“, sagte der Köhler. „Nur der hält ihn warm. Früher, als der Berg noch kalt war, gab es hier keinen Drachen. Das weiß ich noch.“", "stimmen": ["koehler", "koehler"] },
-        "Kunibert saß ganz still. Ohne seinen Stein wird der Drache grau. Und ein Drache ohne Feuer? Der müsste fort, weit weg, und sich ein neues suchen.",
+        "Kunibert saß ganz still. Als der Berg noch kalt war, gab es hier keinen Drachen. Und wenn der Berg wieder kalt würde? Wenn der Stein nicht mehr darin läge? Was täte der Drache dann?",
+        { "text": "Bleiben könnte er nicht. Ohne seinen Stein wird der Drache grau. Er müsste fort, weit weg, und sich ein neues Feuer suchen.", "klang": "denkpause" },
         { "wenn": { "eins": [{ "nicht": "schuld" }, "wiedergut"] }, "text": "„Wer den Stein aus dem Berg holt“, sagte Kunibert leise, „der vertreibt den Drachen.“ Der Köhler kratzte sich den angesengten Bart. „Vielleicht“, brummte er. „Wenn der ihn sich nicht gleich zurückholt.“", "stimmen": ["kunibert", "kunibert", "koehler", "koehler"] },
         { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "„Wer den Stein aus dem Berg holt“, sagte Kunibert leise, „der vertreibt den Drachen.“ Der Köhler sah ihn nicht an. „Vielleicht“, brummte er in seinen Becher. „Wenn der ihn sich nicht gleich zurückholt.“", "stimmen": ["kunibert", "kunibert", "koehler", "koehler"] },
         "So konnte es nicht weitergehen. Erst der Waldrand, dann der Hang des Köhlers. Und was kam als Nächstes? Morgen, dachte Kunibert. Morgen hole ich den Stein.",
@@ -73,7 +128,7 @@
       "nachfrage": "Na? Was probiert Kunibert heute aus?",
       "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Den Weg in den Berg ausprobieren, so weit es heute geht.", "ziel": "p_weg" },
+        "schwert": { "sagt": "Zum Berg steigen und den Weg zum Stein erkunden, so weit es heute geht.", "ziel": "p_weg" },
         "schild": { "sagt": "Zum Köhler gehen und üben, wie man einen glühenden Stein trägt.", "ziel": "p_tragen" },
         "laterne": { "sagt": "Sich hinter den großen Felsen setzen und den ganzen Tag den Berg beobachten.", "ziel": "p_zeit" }
       },
