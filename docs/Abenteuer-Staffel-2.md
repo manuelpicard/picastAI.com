@@ -1,6 +1,6 @@
 # Staffel 2: Der Bach steht still (Plan)
 
-**Stand:** 14.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, Punkte N1209-1807-b und N1214-1252-b). Es ist durchgerechnet, aber noch nicht gegengelesen. Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
+**Stand:** 14.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, Punkte N1209-1807-b und N1214-1252-b). Es ist durchgerechnet, am 14.12.2026 von einem unabhängigen Leser gegengelesen und danach überarbeitet (Gerüst, Abschnitt „Lektorat“). Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
 
 Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 2, Winter: Der Bach steht still“. Das Gerüst mit allen Wahlen, Wörtern und Zahlen: [`Abenteuer-Staffel-2-Geruest.md`](Abenteuer-Staffel-2-Geruest.md) und `abenteuer/geruest-2/`. Maß für jede Folge: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Muster: [`Abenteuer-Staffel-1.md`](Abenteuer-Staffel-1.md).
 
@@ -35,10 +35,10 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 ## Was neu ist
 
-- **Die Dohle** (Wort des Betreibers, 14.12.2026, 12:52): eine freche Dohle, die an jedem Tag etwas Kleines klaut oder bringt. Sie spricht nicht, ist kein Freund des Hörers und hilft nie beim Rätsel. Am letzten Morgen kommt alles Geklaute aus der Dachrinne.
-- **Der Übungskampf** (Wort des Betreibers, 14.12.2026, 12:52): An Tag 3 ficht Kunibert mit dem Schmied gegen eine Strohpuppe. Das Kind drückt im Takt des Hammers. Niemand wird verletzt; die Puppe fällt um. Es ist die einzige Takt-Stelle der Staffel.
+- **Die Dohle** (Wort des Betreibers, 14.12.2026, 12:52): eine freche Dohle, die an jedem Tag etwas Kleines klaut oder bringt. Sie spricht nicht, ist kein Freund des Hörers und hilft nie beim Rätsel. Nach dem Sieg kommt alles Geklaute aus der Dachrinne.
+- **Der Übungskampf** (Wort des Betreibers, 14.12.2026, 12:52): An Tag 3 ficht Kunibert am Morgen im Hof der Schmiede mit dem Schmied gegen eine Strohpuppe; jeder Weg des Tages hat den Kampf. Das Kind drückt im Takt des Hammers. Niemand wird verletzt; die Puppe fällt um. Es ist die einzige Takt-Stelle der Staffel.
 - **Was aus dem Herbst mitkommt:** Das Pferd, der wiedergutgemachte Meiler und der bezahlte Preis der alten Frau. Wem Kunibert geholfen hat, der hilft an Tag 5 zuerst. Wer nichts mitbringt, kann alle drei in diesem Winter noch gewinnen.
-- **Die Frist:** Am Abend von Tag 4 reicht das Wasser im Keller noch drei Tage.
+- **Die Frist:** Am Abend von Tag 4 ist der Teich ausgesägt, und das Wasser im Keller reicht noch drei Tage.
 
 ## Die Tage
 
@@ -46,7 +46,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 | --- | --- | --- |
 | 1 | Der Bach steht still: Der Bach ist stumm, der Brunnen fast leer, im Berg wohnen Wölfe. Teich, Dorfbrunnen oder die alte Frau. Gerüst: `abenteuer/geruest-2/001-der-bach-steht-still.json` | offen |
 | 2 | Spuren im Schnee: Wölfe am Spalt, der Köhler, der Riss bei den Dohlen. Abwarten ist am Spalt klug. Gerüst: `abenteuer/geruest-2/002-spuren-im-schnee.json` | offen |
-| 3 | In der Schmiede ist es warm: Helfer und Dinge. Übungskampf mit dem Schmied (Takt), Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | offen |
+| 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | offen |
 | 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | offen |
 | 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | offen |
 | 6 | Der kürzeste Tag: der erste Versuch. Vier Fragen: Wölfe, Eis, Wasser, wieder die Wölfe. Gerüst: `abenteuer/geruest-2/006-der-kuerzeste-tag.json` | offen |
@@ -54,7 +54,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026: Das Gerüst ist als Entwurf da. Als Nächstes liest ein unabhängiger Leser das Gerüst gegen; danach Tag 1.)
+**Werkstatt:** offen (seit 14.12.2026: Das Gerüst ist als Entwurf da, gegengelesen und überarbeitet. Als Nächstes Tag 1.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -68,12 +68,12 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat das Gerüst gelesen oder gehört. Auch das Lektorat durch einen unabhängigen Leser steht aus.
+- Kein Mensch und kein Kind hat das Gerüst gelesen oder gehört. Gegengelesen hat ein Claude-Leser; die Überarbeitung danach hat niemand ein zweites Mal gelesen.
 - Ob Wölfe für einen Sechsjährigen, der allein hört, gut sind. Das Gerüst hält sie leise; geprüft ist es nicht.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
 - Bis zur Rechtsprüfung testen nur Erwachsene.
 
 ## Nächste Schritte
 
-- **Claude (Wochen-Autopilot):** das Gerüst gegenlesen lassen (Station 4, Lektorat), dann Tag 1 als Entwurf.
+- **Claude (Wochen-Autopilot):** Tag 1 als Entwurf, nach dem überarbeiteten Gerüst.
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.

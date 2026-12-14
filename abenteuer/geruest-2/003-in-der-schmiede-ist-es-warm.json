@@ -8,38 +8,15 @@
   "morgen": {
    "text": [
     "Erwachen. Der Brunnen gibt nur noch Schlamm; die Wirtin schmilzt Schnee. Die Dohle: Heute sitzt sie schon drinnen auf dem schiefen Balken (das Fenster stand einen Spalt offen) und lässt eine Eichel in Kuniberts Stiefel fallen.",
-    "Kunibert braucht Hilfe und ein paar Dinge: gegen das Dunkel, gegen das Eis, gegen die Kälte. Drei Orte, vor der Wahl genannt: Aus der Schmiede klingt der Hammer, und im Hof davor üben die Großen am Strohritter. Der Kutscher spannt im Stall den Schlitten an. Die Wirtin will auf den Dachboden, zu den Sachen aus den alten Wintern."
+    "Der Bericht des Kutschers, beim Frühstück, für alle (damit Kunibert weiß, worum er heute bittet; er selbst sieht es erst morgen): Gestern war der Kutscher mit dem Schlitten oben bei den zwei Kiefern, Holz holen. Wo sonst der Bach aus dem Berg kommt, sitzt ein Wulst aus Eis, dick wie ein Baum, und dahinter gluckert es. Der Hang davor ist blank gefroren; der Braune kam kaum hinauf. Und aus dem Berg pfeift ein Wind, der hat ihm die Laterne ausgeblasen, dreimal.",
+    "Kunibert zählt an den Fingern ab, was einer braucht, der dort hineinwill: etwas für das Eis unter den Füßen, etwas für das Eis vor dem Bach, ein Licht, das der Wind nicht ausbläst. Und Leute, die helfen. Er zieht die Stiefel an (die Eichel drückt). Wohin er auch will, zum Stall, zur Stiege auf den Dachboden oder an die Esse: Der Weg führt durch den Hof der Schmiede."
    ],
-   "frage": "Zu wem geht Kunibert?",
-   "ohne_wahl": "schild",
-   "wahl": {
-    "schwert": {
-     "sagt": "In die Schmiede, wo am Strohritter geübt wird.",
-     "ziel": "schmiede"
-    },
-    "schild": {
-     "sagt": "In den Stall, zum Kutscher und zum Braunen.",
-     "ziel": "stall"
-    },
-    "laterne": {
-     "sagt": "Mit der Wirtin auf den Dachboden.",
-     "ziel": "dachboden"
-    }
-   },
-   "warten": {
-    "ziel": "m_abwarten"
-   }
+   "weiter": "hof"
   },
-  "m_abwarten": {
+  "hof": {
    "text": [
-    "Abwarten: Kunibert wartet ab, wer kommt. Niemand kommt; wer Hilfe will, muss hingehen. Am Nachmittag schält er der Wirtin Rüben. (Kostet: nichts erfahren, nichts bekommen.)"
-   ],
-   "weiter": "abend"
-  },
-  "schmiede": {
-   "text": [
-    "In der Schmiede ist es warm; das halbe Dorf wärmt sich dort auf. Im Hof steht der Strohritter: eine Strohpuppe auf einem Pfahl, die sich dreht, mit einem alten Kochtopf als Helm und einem Sandsack am ausgestreckten Arm. Auf dem Topf sitzt die Dohle.",
-    "Der Übungskampf (die einzige Stelle der Staffel, an der es auf den Augenblick ankommt). Der Schmied: Erst warm werden, dann reden. Er drückt Kunibert ein Holzschwert in die Hand, ficht selbst zwei Hiebe vor und stellt sich dann an den Amboss, um den Takt zu schlagen. Die Regel, für alle hörbar: Wer zu früh zusticht, dem haut der Sandsack von hinten auf den Helm. Die Lücke ist offen, solange mein Hammer klingt. Niemand wird verletzt; im Hof liegt tiefer Schnee."
+    "Im Hof der Schmiede; aus der Werkstatt klingt der Hammer, und das halbe Dorf wärmt sich an der Esse. Mitten im Hof steht der Strohritter: eine Strohpuppe auf einem Pfahl, die sich dreht, mit einem alten Kochtopf als Helm und einem Sandsack am ausgestreckten Arm. Auf dem Topf sitzt die Dohle. Die Großen üben daran; zusehen dürfen alle Kinder.",
+    "Der Übungskampf (die einzige Stelle der Staffel, an der es auf den Augenblick ankommt; jeder hört sie, an jedem Weg des Tages). Der Schmied sieht Kunibert über den Hof gehen: Erst warm werden, Ritter, dann weiter. Er drückt ihm ein Holzschwert in die Hand, ficht selbst zwei Hiebe vor und stellt sich dann an den Amboss, um den Takt zu schlagen. Die Regel, für alle hörbar: Wer zu früh zusticht, dem haut der Sandsack von hinten auf den Helm. Die Lücke ist offen, solange mein Hammer klingt. Niemand wird verletzt; im Hof liegt tiefer Schnee."
    ],
    "weiter": "sm_spaet",
    "takt": {
@@ -60,24 +37,54 @@
    "text": [
     "Zu früh: Kunibert sticht, der Strohritter dreht sich weiter, und der Sandsack haut ihm von hinten auf den Helm. Dong. Er sitzt im Schnee. Die Dohle keckert, die Kinder vom Brunnen auch, und Kunibert lacht mit. Der Schmied: Nicht mit Kraft. Mit den Ohren. (Kostet: Schnee im Kragen.)"
    ],
-   "weiter": "sm_wahl"
+   "weiter": "wohin"
   },
   "sm_takt": {
    "text": [
     "Im Takt: Beim Klang des Hammers sticht Kunibert in die Lücke. Der Strohritter kippt vom Pfahl, der Kochtopf rollt scheppernd über den Hof, die Dohle fliegt schimpfend auf. Der Schmied nickt: Nicht fest zuschlagen. Im rechten Augenblick. So schlägt man Eisen, und Eis auch."
    ],
    "merkt": "schlag",
-   "weiter": "sm_wahl"
+   "weiter": "wohin"
   },
   "sm_spaet": {
    "text": [
     "Abgewartet: Kunibert steht mit erhobenem Holzschwert, bis der Strohritter ausgedreht hat. Der Schmied: Auch gut. Aber kalt. Die Dohle putzt sich auf dem Topf. (Kostet: nichts gelernt, kalte Finger.)"
    ],
-   "weiter": "sm_wahl"
+   "weiter": "wohin"
+  },
+  "wohin": {
+   "text": [
+    "Danach, noch im Hof. Drei Orte, vor der Wahl genannt: In der Schmiede glüht die Esse, und der Schmied hat Eisen im Feuer. Im Stall nebenan spannt der Kutscher den Schlitten an. Die Wirtin steht mit dem Schlüsselbund an der Stiege: Sie will auf den Dachboden, zu den Sachen aus den alten Wintern."
+   ],
+   "frage": "Zu wem geht Kunibert?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Hinein in die Schmiede, an die Esse zum Schmied.",
+     "ziel": "sm_wahl"
+    },
+    "schild": {
+     "sagt": "In den Stall, zum Kutscher und zum Braunen.",
+     "ziel": "stall"
+    },
+    "laterne": {
+     "sagt": "Mit der Wirtin auf den Dachboden.",
+     "ziel": "dachboden"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet im Hof ab, wer ihn ruft. Niemand ruft; wer Hilfe will, muss hingehen. Am Nachmittag schält er der Wirtin Rüben. (Kostet: nichts erfahren, nichts bekommen.)"
+   ],
+   "weiter": "abend"
   },
   "sm_wahl": {
    "text": [
-    "Danach am Feuer. Der Schmied hat wenig Zeit: Jeder im Dorf will etwas genagelt, geflickt, geschärft. Eine Sache macht er heute für Kunibert."
+    "In der Schmiede ist es warm. Der Schmied hat wenig Zeit: Jeder im Dorf will etwas genagelt, geflickt, geschärft. Eine Sache macht er heute für Kunibert."
    ],
    "frage": "Worum bittet Kunibert den Schmied?",
    "ohne_wahl": "schild",
@@ -128,7 +135,7 @@
   },
   "stall": {
    "text": [
-    "Im Stall dampft der Braune. Der Kutscher flickt das Geschirr und schimpft auf die Wölfe: Seit sie im Berg wohnen, fährt kein Schlitten mehr am Waldrand entlang. Für alle hörbar: Der Braune mag keine Eile. Wer ihm Zeit lässt, hat einen Freund. Die Dohle klaut dem Braunen ein Haferkorn aus dem Futtersack; der Braune schnaubt sie fort.",
+    "Im Stall dampft der Braune. Der Kutscher flickt das Geschirr und schimpft auf die Wölfe: Seit sie im Berg wohnen, fährt er nicht mehr gern am Waldrand entlang; gestern bei den Kiefern hatte der Braune die ganze Zeit die Ohren angelegt. Für alle hörbar: Der Braune mag keine Eile. Wer ihm Zeit lässt, hat einen Freund. Die Dohle klaut dem Braunen ein Haferkorn aus dem Futtersack; der Braune schnaubt sie fort.",
     {
      "wenn": "pferd",
      "text": "Mit pferd: Der Braune reibt den Kopf an Kuniberts Schulter. Ein Wiedersehen."
@@ -171,7 +178,7 @@
   },
   "st_schleppe": {
    "text": [
-    "Mit pferd: Der Braune bleibt ruhig, auch als es nach Wolf riecht, weil Kunibert neben ihm geht. Am Waldrand heben die Wölfe die Nasen und laufen der Spur nach, weit weg vom Berg; die Schellen am Geschirr halten sie auf Abstand. So kann der Kutscher das Rudel am großen Tag fortlocken, wenn Kunibert ihm ein Zeichen gibt. (Kostet: einen Sack Suppenknochen der Wirtin.)"
+    "Mit pferd: Der Braune bleibt ruhig, auch als es nach Wolf riecht, weil Kunibert neben ihm geht. Am Waldrand heben die Wölfe die Nasen und laufen der Spur nach, weit weg vom Berg; die Schellen am Geschirr halten sie auf Abstand. So kann der Kutscher das Rudel am großen Tag fortlocken. Er macht das Zeichen aus, wörtlich und für alle hörbar: Wenn es so weit ist, tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los. (Kostet: einen Sack Suppenknochen der Wirtin.)"
    ],
    "merkt": "schleppe",
    "weiter": "abend"
@@ -185,7 +192,7 @@
   },
   "st_seil": {
    "text": [
-    "Sie laden Eisblöcke für die Küchen. Zum Dank bekommt Kunibert das lange Schlittenseil, und der Kutscher zeigt ihm den Knoten, der hält. Lang genug für eine Felswand. (Kostet: Die Wölfe bleiben, wo sie sind.)"
+    "Sie laden die letzten Eisblöcke vom Teich; mehr als Schlamm ist bald nicht mehr da. Zum Dank bekommt Kunibert das lange Schlittenseil, und der Kutscher zeigt ihm den Knoten, der hält. Lang genug für eine Felswand. (Kostet: Die Wölfe bleiben, wo sie sind.)"
    ],
    "merkt": "seil",
    "weiter": "abend"

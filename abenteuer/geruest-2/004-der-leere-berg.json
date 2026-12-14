@@ -8,7 +8,7 @@
   "morgen": {
    "text": [
     "Erwachen. Der Brunnen ist leer. Die Dohle: Sie bringt den Löffel zurück und lässt ihn Kunibert in die Grütze fallen, plopp. Dafür nimmt sie die Eichel wieder mit.",
-    "Kunibert will heute sehen, wo das Wasser bleibt. Die Wirtin, für alle: Gestern Abend haben sie wieder geheult, als die Sonne hinter den Berg rutschte. Drei Wege zum Berg, vor der Wahl genannt: der Spalt mit dem Gang, in dem die Wölfe liegen; der große Eingang mit der leeren Halle voller Ruß; die zwei krummen Kiefern, wo der Bach aus dem Berg kam."
+    "Kunibert will heute sehen, wo das Wasser bleibt. Die Wirtin, für alle: Gestern Abend haben sie wieder geheult, als die Sonne hinter den Berg rutschte. Drei Wege zum Berg, vor der Wahl genannt: der Spalt mit dem Gang, in dem die Wölfe liegen; der große Eingang mit der leeren Halle voller Ruß; die zwei krummen Kiefern, wo der Bach aus dem Berg kam und wo der Kutscher den Wulst aus Eis gesehen hat."
    ],
    "frage": "Wo sieht sich Kunibert am Berg um?",
    "ohne_wahl": "schild",
@@ -128,7 +128,7 @@
      "ziel": "h_ritze"
     },
     "schild": {
-     "sagt": "An der Ritze bleiben und horchen, bis es Abend wird.",
+     "sagt": "Sich an der Ritze auf die Lauer legen und horchen, wann das Rudel aufbricht.",
      "ziel": "h_horchen"
     },
     "laterne": {
@@ -142,14 +142,14 @@
   },
   "h_ritze": {
    "text": [
-    "Rückschlag: Der Helm steckt fest, wie im Herbst. Kunibert hängt in der Ritze, drei Schritte neben den schlafenden Wölfen. Keiner hebt den Kopf: Der Wind bläst durch die Ritze, ihm ins Gesicht, von den Wölfen zu ihm. Er riecht sie; sie ihn nicht. Ein Wolf sieht mit der Nase. (Kostet: Beule; weiter kommt er nicht.)"
+    "Rückschlag: Der Helm steckt fest, wie im Herbst. Kunibert hängt in der Ritze, drei Schritte neben den schlafenden Wölfen. Keiner hebt den Kopf: Ein Teil des Windes, der beim Spalt in den Berg zieht, bläst hier durch die Ritze, ihm ins Gesicht, von den Wölfen zu ihm. Er riecht sie; sie ihn nicht. Ein Wolf sieht mit der Nase. (Kostet: Beule; weiter kommt er nicht.)"
    ],
    "merkt": "wind",
    "weiter": "abend"
   },
   "h_horchen": {
    "text": [
-    "Kunibert hört das Rudel atmen. Als das Licht im Eingang rot wird, stehen sie auf, einer nach dem anderen, und die Pfoten tappen hinaus. Dann ist es still im Gang, lange: bis der Mond über dem Wald steht. (Kostet: kalt; gesehen hat er nichts.)"
+    "Kunibert liegt an der Ritze auf der Lauer und hört das Rudel atmen. Als das Licht im Eingang rot wird, stehen sie auf, einer nach dem anderen, und die Pfoten tappen hinaus. Dann ist es still im Gang, lange: bis der Mond über dem Wald steht. (Kostet: kalt; gesehen hat er nichts.)"
    ],
    "merkt": "jagdzeit",
    "weiter": "abend"
@@ -169,7 +169,7 @@
   },
   "kiefern": {
    "text": [
-    "Bei den zwei krummen Kiefern, wo der Bach aus dem Berg kam: ein Wulst aus Eis, dick wie ein Baum. Dahinter gluckert es, ganz leise: Das Wasser ist noch im Berg. Aus dem niedrigen Loch daneben pfeift eisiger Wind, der durch den ganzen Berg gezogen ist."
+    "Bei den zwei krummen Kiefern, wo der Bach aus dem Berg kam: ein Wulst aus Eis, dick wie ein Baum, wie der Kutscher gesagt hat. Dahinter gluckert es, ganz leise: Das Wasser ist noch im Berg. Das niedrige Loch daneben, durch das Kunibert im Herbst aus dem Berg gekrochen ist, ist bis auf eine Ritze zugewachsen: Das Eis lässt nur noch den Wind durch. Und der pfeift heraus, eisig; er ist beim Spalt hineingezogen und durch den ganzen Berg gefahren."
    ],
    "frage": "Was tut Kunibert am Eis?",
    "ohne_wahl": "schild",
@@ -179,7 +179,7 @@
      "ziel": "ki_feuer"
     },
     "schild": {
-     "sagt": "Schnee vor das Loch schaufeln, damit der Wind nicht mehr pfeift.",
+     "sagt": "Schnee vor die Ritze schaufeln, damit der Wind nicht mehr pfeift.",
      "ziel": "ki_schnee"
     },
     "laterne": {
@@ -200,7 +200,7 @@
   },
   "ki_schnee": {
    "text": [
-    "Kunibert schaufelt eine Wand aus Schnee vor das Loch. Der Wind schweigt. Am Nachmittag tropft es hinter dem Schnee: Wo kein Wind hinkommt, friert es nicht weiter. Schnee hält warm. Über Nacht bläst der Wind die Wand wieder ein; von außen hält sie nicht. (Kostet: der halbe Tag; das Eis ist noch da.)"
+    "Kunibert schaufelt eine Wand aus Schnee vor die Ritze. Der Wind schweigt. Am Nachmittag tropft es hinter dem Schnee: Wo kein Wind hinkommt, friert es nicht weiter. Schnee hält warm. Über Nacht drückt der Wind aus dem Berg die Wand wieder hinaus; von außen hält sie nicht. (Kostet: der halbe Tag; das Eis ist noch da.)"
    ],
    "merkt": "schneewarm",
    "weiter": "abend"
@@ -220,7 +220,7 @@
   },
   "abend": {
    "text": [
-    "Abend. Die Frist, für alle: Die Wirtin zeigt in den Keller. Das letzte Fass ist angestochen. Das reicht noch drei Tage. Sie sagt es ruhig und fragt nichts. Suppe, noch dünner. Das Heulen vom Waldrand, weit weg.",
+    "Abend. Die Frist, für alle: Der Kutscher kommt mit leerem Schlitten: Der Teich ist bis auf den Schlamm ausgesägt. Schnee liegt genug, aber das Holz zum Schmelzen wird knapp. Die Wirtin zeigt in den Keller. Das letzte Fass ist angestochen. Das reicht noch drei Tage. Sie sagt es ruhig und fragt nichts. Suppe, noch dünner. Das Heulen vom Waldrand, weit weg.",
     "Kein Schreck: Drei Tage sind Zeit. Dachzimmer, schiefer Balken, Eisblumen am kleinen Fenster. Kunibert schläft ein. Ruhiges Ende, keine Frage."
    ],
    "ende": true

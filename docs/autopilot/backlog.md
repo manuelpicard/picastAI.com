@@ -123,7 +123,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (11.12.2026, 19:20, Planung, vorläufig): Rolle „Planen & Bericht“, weil „Recherche“ ruht und es sonst niemand macht. Reihenfolge für diese Rolle: erst Teil 4 von N1205-1300-a (hält Station 4 auf), dann dieser Punkt. Kommt die Hörprobe von Tag 7 vorher, gilt der Hinweis in N1129-1150-b (Text im Fenster des Takts nicht als gehört werten, wenn der Weg während des Klangs drückt).
 
 ### N1209-1807-b · Staffel 2: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
-- Rolle: Bauen · Prio: 1 · Status: offen · Nach N1129-1150-b, N1205-1300-a · Bezug: Auftrag Fassung 10 (Abschnitt 6, Station 4); `docs/Kunibert-Bogen.md`
+- Rolle: Bauen · Prio: 1 · Status: offen (Station 4 erledigt, PR #313, 14.12.2026; nächste Station: Tag 1, Entwurf) · Nach N1129-1150-b, N1205-1300-a · Bezug: Auftrag Fassung 10 (Abschnitt 6, Station 4); `docs/Kunibert-Bogen.md`
 - Ziel: Nach der Spielprobe von Staffel 1 macht die Werkstatt ohne Pause weiter (Wort des Betreibers, 05.12.2026, 12:52): Station 4 (Gerüst Staffel 2 nach dem Bogen, mit Lektorat), dann jeder Tag von Staffel 2 mit Station 1 und 2, dann Station 3 (Spielprobe von Staffel 2). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Was als Nächstes dran ist, nennt `ap.py lage`.
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-2.md` überarbeitet und mit Station 2 freigegeben, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle. Staffel 3 bekommt danach einen eigenen Punkt.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): damit die Stationen ab Station 4 eine ID haben.
@@ -136,7 +136,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (14.12.2026, 13:10, Chat): Befund 4 (Tag 5 und 7 mit nur einer Wahl) und der Teil von Befund 8 zum Drachen setzt N1214-1252-a um, ebenso Befund 2 (Köhler oder Schmied), weil die Folgen dafür ohnehin offen sind. Die anderen Befunde warten weiter auf das Wort des Betreibers.
 
 ### N1214-1252-b · Rückmeldung des Betreibers: Dohle und Übungskampf in Staffel 2 (Kinder)
-- Rolle: Bauen · Prio: 1 · Status: offen · Bezug: `docs/Ideen.md`, Nachtrag 14.12.2026; N1209-1807-b (Station 4)
+- Rolle: Bauen · Prio: 1 · Status: erledigt (PR #313, 14.12.2026: Dohle an jedem Tag, Übungskampf an Tag 3 am Morgen, einzige Takt-Stelle) · Bezug: `docs/Ideen.md`, Nachtrag 14.12.2026; N1209-1807-b (Station 4)
 - Ziel: Wort des Betreibers (14.12.2026, 12:52: „Ja mach das alles“). Das Gerüst von Staffel 2 (Station 4) nimmt zwei Wünsche auf: (a) eine Figur zum Lachen, eine freche Dohle, die Kunibert an vielen Tagen etwas Kleines klaut oder bringt, als Witz, der durch die Staffel läuft (wie der schiefe Balken); sie spricht nicht und ist kein Freund des Hörers; (b) ein Übungskampf: Kunibert ficht mit dem Schmied gegen eine Strohpuppe, ein Takt zum Schwert (höchstens eine Takt-Stelle je Staffel, Regel 8 im Gerüst; niemand wird verletzt, die Strohpuppe darf umfallen). Beides muss zum Bogen passen (`docs/Kunibert-Bogen.md`).
 - Fertig, wenn: das Gerüst von Staffel 2 beides enthält (Station 4 von N1209-1807-b erledigt diesen Punkt mit).
 - Angelegt (14.12.2026, 13:10, Chat).

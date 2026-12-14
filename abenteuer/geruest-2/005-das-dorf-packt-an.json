@@ -78,7 +78,7 @@
   },
   "g_kutscher": {
    "text": [
-    "Mit pferd: Der Kutscher schlägt auf den Tisch. Der Braune geht mit Kunibert überallhin. Also fahren sie morgen eine Schleppe am Waldrand entlang, einen Sack Knochen hinter dem Schlitten, und locken das Rudel fort vom Berg, sobald Kunibert ein Zeichen gibt."
+    "Mit pferd: Der Kutscher schlägt auf den Tisch. Der Braune geht mit Kunibert überallhin. Also fahren sie morgen eine Schleppe am Waldrand entlang, einen Sack Knochen hinter dem Schlitten, und locken das Rudel fort vom Berg. Er macht das Zeichen aus, wörtlich und für alle hörbar: Wenn es so weit ist, tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los."
    ],
    "merkt": "schleppe",
    "weiter": "g_zwei"
@@ -147,15 +147,15 @@
    "ohne_wahl": "schild",
    "wahl": {
     "schwert": {
-     "sagt": "Mit dem Kutscher zum Berg: der Weg hinein.",
+     "sagt": "Mit dem Kutscher zum Spalt hinaufsteigen und den Weg in den Berg proben.",
      "ziel": "w_weg"
     },
     "schild": {
-     "sagt": "Mit dem Schmied und der Wirtin: Stiefel, Werkzeug, Eis.",
+     "sagt": "Mit dem Schmied und der Wirtin Stiefel und Werkzeug für das Eis richten.",
      "ziel": "w_eis"
     },
     "laterne": {
-     "sagt": "Mit dem Köhler an den Waldrand: die Wölfe.",
+     "sagt": "Mit dem Köhler an den Waldrand gehen und den Wölfen zusehen.",
      "ziel": "w_wolf"
     }
    },
@@ -250,7 +250,6 @@
       "nicht": {
        "eins": [
         "tiefwarm",
-        "eisfeuer",
         "schneewarm",
         "meissel"
        ]

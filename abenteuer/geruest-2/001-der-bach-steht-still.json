@@ -9,7 +9,7 @@
    "text": [
     "Erwachen im Dachzimmer. Der Hahn kräht; seit dem Herbst kräht er wieder. Das Wasser in der Waschschüssel ist ein Eisklotz. Eisblumen am kleinen Fenster, dahinter die Dächer und der Berg, weiß bis zum dunklen Fleck.",
     "Die Dohle (ein Witz, der durch die Staffel läuft; sie spricht nie und hilft nie beim Rätsel): Sie landet auf dem Fensterbrett, zupft den losen Knopf von Kuniberts Umhang und fliegt damit aufs Dach. Im Hof kräht der Hahn. Er macht beim Krähen die Augen zu (Spur für den Epilog), und genau da zieht ihm die Dohle ein Korn unter dem Schnabel weg.",
-    "Gaststube. Die Wirtin sagt ihre zwei Sätze über das Tal: Der Drache ist fort seit dem Herbst. Und seit der Berg kalt ist, ist der Winter wieder ein Winter. Dann, für alle: Der Bach unter der Brücke steht still. Im Brunnen steht noch eine Handbreit Wasser; das reicht eine Woche, wenn alle sparen. Und im Berg wohnen jetzt Wölfe, sagt der Köhler.",
+    "Gaststube. Die Wirtin sagt ihre zwei Sätze über das Tal: Der Drache ist fort seit dem Herbst. Und seit der Berg kalt ist, ist der Winter wieder ein Winter. Dann, für alle: Der Bach unter der Brücke steht still. Im Brunnen steht noch eine Handbreit Wasser. Der Kutscher sägt Eis aus dem Teich, und alle schmelzen Schnee: Zusammen reicht das eine Woche, wenn alle sparen. Und im Berg wohnen jetzt Wölfe, sagt der Köhler.",
     {
      "wenn": "pferd",
      "text": "Mit pferd (aus dem Herbst): Der Braune wiehert vom Stall herüber, als Kunibert über den Hof geht. Er kennt ihn noch."
@@ -48,7 +48,7 @@
   },
   "teich": {
    "text": [
-    "An der steinernen Brücke: Der Bach darunter ist stumm. Auf dem Teich daneben schneidet der Kutscher Eisblöcke für die Küchen; der Braune steht am Ufer vor dem Schlitten. Für alle hörbar: Das Eis knackt und singt. Der Teich ist am Rand nur knietief."
+    "An der steinernen Brücke: Der Bach darunter ist stumm. Auf dem Teich daneben sägt der Kutscher Eisblöcke heraus; die Küchen schmelzen sie zu Wasser, seit der Brunnen fast leer ist. Der Braune steht am Ufer vor dem Schlitten. Der Teich ist klein: Die Hälfte ist schon ausgesägt, und Eis wächst nicht so schnell nach, wie ein Dorf trinkt. Für alle hörbar: Das Eis knackt und singt. Der Teich ist am Rand nur knietief."
    ],
    "frage": "Was tut Kunibert am Teich?",
    "ohne_wahl": "schild",
@@ -159,7 +159,7 @@
      "wenn": {
       "nicht": "bezahlt"
      },
-     "text": "Ohne bezahlt: Sie sieht ihn an wie einen, der noch etwas schuldig ist. Böse ist sie nicht. Sie rührt."
+     "text": "Ohne bezahlt: Sie nickt ihm zu wie einem, den man vom Sehen kennt, und rührt weiter. Einen Becher schiebt sie ihm nicht hin. Böse ist sie nicht."
     }
    ],
    "frage": "Was tut Kunibert bei der alten Frau?",
@@ -191,7 +191,7 @@
   },
   "af_holz": {
    "text": [
-    "Kunibert schleppt Holz, bis es dämmert. Das ist ihr Preis, auch wenn sie ihn nicht nennt. Zum Abschied: Die Wölfe sind nicht deinetwegen im Berg, Ritter. Geh nachsehen, wo sie trinken. (Kostet: den ganzen Tag. Wer bezahlt schon hat, zahlt nicht noch einmal: Er hilft, und sie sagt denselben Satz.)"
+    "Kunibert schleppt Holz, bis es dämmert. Das ist ihr Preis für diesen Winter, auch wenn sie ihn nicht nennt. Zum Abschied: Die Wölfe sind nicht deinetwegen im Berg, Ritter. Geh nachsehen, wo sie trinken. (Kostet: den ganzen Tag. Wer bezahlt schon hat, zahlt nicht noch einmal: Er hilft, und sie sagt denselben Satz.)"
    ],
    "merkt": [
     "bezahlt",
@@ -208,7 +208,7 @@
   },
   "af_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet ab. Sie wartet länger. Dann, ohne aufzusehen: Du stehst da wie ein Baum. Das können nicht viele. Sie macht die Tür zu. (Kostet: nichts erfahren. Der Satz ist ein Hinweis für das Kind, kein Wissen im Stand.)"
+    "Abwarten: Kunibert wartet ab. Sie wartet länger. Dann, ohne aufzusehen, sagt die alte Frau: Vom Zusehen ist noch kein Topf heiß geworden, Ritter. Sie rührt weiter, bis er von selbst geht. (Kostet: nichts erfahren. Ein reiner Witz, kein Hinweis: Hier fällt kein Wort über Wölfe.)"
    ],
    "weiter": "abend"
   },

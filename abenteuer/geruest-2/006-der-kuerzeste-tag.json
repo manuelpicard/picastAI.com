@@ -8,14 +8,18 @@
   "morgen": {
    "text": [
     "Der kürzeste Tag des Jahres: Heute rutscht die Sonne am frühesten hinter den Berg. Das Fass reicht noch heute und morgen. Kunibert wacht auf, bevor es hell wird.",
-    "Die Dohle sitzt am Fenster und klaut heute nichts. Sie legt eine graue Feder aufs Brett und fliegt zum Berg voraus; sie wohnt dort. Beim Rätsel hilft sie nicht."
+    "Die Dohle sitzt am Fenster und klaut heute nichts. Sie legt eine graue Feder aufs Brett. Mehr nicht; am Berg kommt sie heute nicht vor, und beim Rätsel hilft sie nicht."
    ],
    "weiter": "packen"
   },
   "packen": {
    "text": [
     "Kunibert packt. Man hört, was er hat: Die Stange klappert, das Seil raschelt, die Nägel klacken auf der Treppe, der Meißel klirrt, die Sturmlaterne quietscht am Henkel. Ein einziger Satz zum Plan, keine Liste.",
-    "Mit schleppe: Der Kutscher spannt den Braunen vor den Schlitten und bindet den Sack mit den Knochen an. Er wartet am Waldrand auf Kuniberts Zeichen. Aufbruch am Mittag, weil die Sonne heute früh hinter den Berg rutscht.",
+    "Aufbruch am Mittag, weil die Sonne heute früh hinter den Berg rutscht.",
+    {
+     "wenn": "schleppe",
+     "text": "Mit schleppe: Der Kutscher spannt den Braunen vor den Schlitten und bindet den Sack mit den Knochen an. Er wartet unten am Waldrand. Noch einmal, wörtlich: Tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los."
+    },
     {
      "wenn": "jagdzeit",
      "text": "Erinnerung an jagdzeit, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
@@ -26,35 +30,35 @@
     },
     {
      "wenn": "wind",
-     "text": "Erinnerung an wind, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an wind: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "durst",
-     "text": "Erinnerung an durst, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an durst: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "baum",
-     "text": "Erinnerung an baum, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an baum: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "eiskunde",
-     "text": "Erinnerung an eiskunde, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an eiskunde: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "tiefwarm",
-     "text": "Erinnerung an tiefwarm, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an tiefwarm: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "eisfeuer",
-     "text": "Erinnerung an eisfeuer, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an eisfeuer: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "schneewarm",
-     "text": "Erinnerung an schneewarm, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an schneewarm: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "schlag",
-     "text": "Erinnerung an schlag, als Sinnesreiz an der Stelle, wo sie hilft (nicht als Liste am Morgen)."
+     "text": "Erinnerung an schlag: nicht hier am Morgen, sondern als Sinnesreiz an der Frage, wo sie hilft (steht dort)."
     },
     {
      "wenn": "riss",
@@ -81,7 +85,15 @@
   },
   "c1": {
    "text": [
-    "Am frühen Nachmittag hinter dem großen Felsen. Im Spalt liegen die Wölfe, graue Rücken im Schatten. Kalte Luft zieht in den Berg hinein. Die Sonne steht schon tief über dem Grat. Für alle hörbar: Oben am Riss schimpfen die Dohlen; die Wölfe heben nicht einmal die Ohren."
+    "Am frühen Nachmittag hinter dem großen Felsen. Im Spalt liegen die Wölfe, graue Rücken im Schatten. Kalte Luft zieht in den Berg hinein. Die Sonne steht schon tief über dem Grat. Für alle hörbar: Oben am Riss schimpfen die Dohlen; die Wölfe heben nicht einmal die Ohren.",
+    {
+     "wenn": "schleppe",
+     "text": "Mit schleppe, als Sinnesreiz: Unten am Waldrand steht der Schlitten. Der Braune schnaubt, und der Kutscher sieht herauf, die Hand über den Augen."
+    },
+    {
+     "wenn": "jagdzeit",
+     "text": "Mit jagdzeit, als Sinnesreiz: Kunibert misst mit zwei Fingern, wie hoch die Sonne noch über dem Grat steht."
+    }
    ],
    "frage": "Wie kommt Kunibert an den Wölfen vorbei?",
    "ohne_wahl": "schild",
@@ -91,7 +103,7 @@
      "ziel": "c1_jetzt"
     },
     "schild": {
-     "sagt": "Hinter dem Felsen bleiben, bis die Wölfe von selbst gehen.",
+     "sagt": "Sich hinter dem Felsen auf die Lauer legen und den Augenblick abpassen, in dem die Wölfe gehen.",
      "ziel": "c1_warten"
     },
     "laterne": {
@@ -105,7 +117,7 @@
   },
   "c1_abwarten": {
    "text": [
-    "Abwarten: Kunibert kann sich nicht entschließen. Er bleibt hinter dem Felsen sitzen und wartet ab, sieht mal zum Spalt, mal zur Sonne, und der Nachmittag vergeht."
+    "Abwarten: Kunibert kann sich nicht entschließen. Er bleibt hinter dem Felsen sitzen und wartet ab, zupft am Handschuh, sieht mal zum Spalt, mal ins Tal, und der Nachmittag vergeht. (Hörbar anders als die Lauer auf dem Schild: Hier passt er nichts ab.)"
    ],
    "weiche": [
     {
@@ -144,7 +156,7 @@
   },
   "c1_jetzt": {
    "text": [
-    "Kunibert tritt hinter dem Felsen hervor und hebt den Arm."
+    "Kunibert tritt hinter dem Felsen hervor, mitten in den hellen Nachmittag."
    ],
    "weiche": [
     {
@@ -158,13 +170,13 @@
   },
   "c1_schleppe": {
    "text": [
-    "Das war das Zeichen. Unten am Waldrand klingeln Schellen: Der Kutscher fährt los, den Sack mit den Knochen hinter dem Schlitten. Die Wölfe heben die Nasen, einer nach dem anderen, und laufen der Spur nach, den Hang hinunter und fort. Der Gang ist leer, am hellen Nachmittag."
+    "Er hebt den Arm: das Zeichen, wie ausgemacht. Unten am Waldrand klingeln Schellen: Der Kutscher fährt los, den Sack mit den Knochen hinter dem Schlitten. Die Wölfe heben die Nasen, einer nach dem anderen, und laufen der Spur nach, den Hang hinunter und fort. Der Gang ist leer, am hellen Nachmittag."
    ],
    "weiter": "gang"
   },
   "c1_warten": {
    "text": [
-    "Kunibert bleibt, wo er ist, den Felsen im Rücken, und behält den Spalt im Auge."
+    "Kunibert legt sich auf die Lauer, den Felsen im Rücken, die Füße in Bewegung, und behält den Spalt und die Sonne im Auge."
    ],
    "weiche": [
     {
@@ -226,7 +238,7 @@
   },
   "c1_suchen": {
    "text": [
-    "Kunibert sucht den Hang ab. Das niedrige Loch bei den Kiefern ist zugefroren; einen anderen Eingang findet er lange nicht. Der Nachmittag vergeht darüber."
+    "Kunibert sucht den Hang ab. Am niedrigen Loch bei den Kiefern ist kein Durchkommen: Das Eis lässt nur den Wind heraus. Einen anderen Eingang findet er lange nicht. Der Nachmittag vergeht darüber."
    ],
    "weiche": [
     {
@@ -254,7 +266,7 @@
   },
   "gang": {
    "text": [
-    "Im Berg. Es zieht wie in einem Schornstein, und es ist stockdunkel.",
+    "Im Berg. Der Wind zieht mit ihm hinein, wie in einen Schornstein, immer im Rücken, und es ist stockdunkel.",
     "Für alle hörbar, einmal (was das Trödeln gefährlich macht): Hier drinnen ist keine Zeit zu verlieren. Tief im Berg ist das Wasser, an dem die Wölfe trinken; früher oder später kommen sie dorthin."
    ],
    "weiche": [
@@ -382,9 +394,29 @@
   },
   "c3": {
    "text": [
-    "Drüben am Durchlass. Der Eiswulst reicht vom Boden bis zur Decke. Durch eine Ritze oben pfeift der Wind von draußen herein; darunter liegt hereingewehter Schnee, ein ganzer Haufen. Hinter dem Eis gluckert das gestaute Wasser, und ein Teil läuft seitlich in einen schwarzen Felsspalt, in die Tiefe: Dort läuft es falsch.",
+    "Drüben am Durchlass. Der Eiswulst reicht vom Boden bis fast zur Decke. Oben ist eine Ritze geblieben, und durch die pfeift der Wind hinaus: derselbe, der beim Spalt hereinkommt. Er streicht über den ganzen Wulst und macht ihn kälter und dicker. Vor dem Wulst liegt ein Haufen Schnee, den der Wind durch den Berg bis hierher getrieben hat. Hinter dem Eis gluckert das gestaute Wasser, und ein Teil läuft seitlich in einen schwarzen Felsspalt, in die Tiefe: Dort läuft es falsch.",
     "Spur für den Bogen, für alle, die bis hierher kommen: Neben dem Wulst ziehen sich feine rote Linien durch die Felswand, wie Adern in einem Blatt. Wie im kalten Stein.",
-    "Für alle hörbar (was die Wahl gefährlich macht): Als Kunibert die Laterne dicht ans Eis hält, knackt es scharf, und ein Sprung läuft eine Elle weit. Er nimmt sie schnell weg."
+    "Für alle hörbar (was die Wahl gefährlich macht): Als Kunibert die Laterne dicht ans Eis hält, knackt es scharf, und ein Sprung läuft eine Elle weit. Er nimmt sie schnell weg.",
+    {
+     "wenn": "tiefwarm",
+     "text": "Mit tiefwarm, als Sinnesreiz: Von links, wo die Quelle dampft, streicht ein warmer Hauch über Kuniberts Wange. Das Quellbecken liegt nur eine Eiskante weit vom Wulst."
+    },
+    {
+     "wenn": "eisfeuer",
+     "text": "Mit eisfeuer, als Sinnesreiz: Die Hand war schon am Zunderkästchen. Kunibert lässt es stecken; er hört noch, wie es bei den Kiefern geknallt hat. Wärme müsste es sein, aber keine Flamme."
+    },
+    {
+     "wenn": "schneewarm",
+     "text": "Mit schneewarm, als Sinnesreiz: Der Wind aus der Ritze beißt in die Finger. Im Schneehaufen daneben ist es still; als Kunibert die Hand hineinsteckt, beißt nichts mehr."
+    },
+    {
+     "wenn": "meissel",
+     "text": "Mit meissel, als Sinnesreiz: Der Meißel klirrt am Gürtel gegen den Fels."
+    },
+    {
+     "wenn": "schlag",
+     "text": "Mit schlag, als Sinnesreiz: Ein Tropfen fällt, pling, pling, in ruhigem Gleichmaß, wie der Hammer des Schmieds."
+    }
    ],
    "frage": "Wie macht Kunibert dem Wasser den Weg frei?",
    "ohne_wahl": "schild",
@@ -439,7 +471,7 @@
   },
   "auf_warm_spaet": {
    "text": [
-    "Feuer nicht: Er weiß, was dann geschieht. Er sucht etwas Warmes, das kein Feuer ist, hält die Hände ans Eis, haucht, sucht weiter und merkt endlich, dass das dampfende Quellbecken nebenan wärmer ist als alles, was er dabeihat. Er tritt die Eiskante los; das warme Wasser läuft über den Wulst. Das Suchen hat gedauert."
+    "Auftauen, aber ohne Flamme: Er weiß, was Feuer hier anrichtet. Er sucht etwas Warmes, das kein Feuer ist, hält die Hände ans Eis, haucht, sucht weiter und merkt endlich, dass das dampfende Quellbecken nebenan wärmer ist als alles, was er dabeihat. Er tritt die Eiskante los; das warme Wasser läuft über den Wulst. Das Suchen hat gedauert."
    ],
    "merkt": [
     "o_warm",
@@ -463,7 +495,7 @@
   },
   "auf_schnee": {
    "text": [
-    "Kunibert stopft die Ritze mit dem hereingewehten Schnee und klopft ihn fest. Das Pfeifen hört auf. Ohne den Wind fängt der Wulst zu schwitzen an: Das Wasser dahinter ist wärmer als das Eis."
+    "Kunibert stopft die Ritze mit dem Schnee vom Haufen; der Wind selbst drückt ihn fest hinein. Das Pfeifen hört auf. Ohne den Wind fängt der Wulst zu schwitzen an: Das Wasser dahinter ist wärmer als das Eis."
    ],
    "merkt": "o_schnee",
    "weiter": "c4"
@@ -510,14 +542,14 @@
   },
   "c4": {
    "text": [
-    "Noch ist das Wasser nicht durch: Es rinnt erst fingerdick. Da tappen Pfoten im niedrigen Gang. Das Rudel kommt in die Halle, zum Trinken, an den schwarzen Felsspalt gleich neben Kunibert. Sieben graue Schatten auf dem Eis. Der vorderste bleibt stehen und sieht Kunibert an. Niemand knurrt. Noch nicht.",
+    "Noch ist das Wasser nicht durch: Es rinnt erst fingerdick. Da tappen Pfoten im niedrigen Gang. Das Rudel kommt in die Halle, zum Trinken, an den schwarzen Felsspalt gleich neben Kunibert. Sieben graue Schatten auf dem Eis. Der vorderste bleibt stehen und sieht Kunibert an. Niemand knurrt. Es ist still; nur das Wasser rinnt.",
     {
      "wenn": "baum",
      "text": "Mit baum, als Sinnesreiz: Kunibert hört sein Herz, und dahinter eine trockene Stimme: Wer rennt, ist Beute."
     },
     {
      "wenn": "wind",
-     "text": "Mit wind, als Sinnesreiz: Er spürt den Luftzug vom Durchlass her; in der einen Nische bläst er ins Gesicht, in der anderen in den Nacken."
+     "text": "Mit wind, als Sinnesreiz: Er spürt den Luftzug, der an ihm vorbei zum Durchlass zieht; in der einen Nische bläst er ins Gesicht, in der anderen in den Nacken."
     },
     {
      "wenn": "durst",
@@ -555,7 +587,7 @@
      "ziel": "c4_baum"
     },
     {
-     "ziel": "u_gerannt"
+     "ziel": "u_gezappelt"
     }
    ]
   },
@@ -572,7 +604,7 @@
    "weiche": [
     {
      "wenn": "spaet",
-     "ziel": "u_umstellt"
+     "ziel": "u_kein_platz"
     },
     {
      "ziel": "c4_fertig"
@@ -682,35 +714,40 @@
   },
   "u_rudel_da": {
    "text": [
-    "Kein Schlitten, keine Schellen: Niemand lockt die Wölfe fort. Der Leitwolf steht auf, das ganze Rudel sieht her. Kunibert geht rückwärts den Hang hinunter, langsam; sie lassen ihn. Vom Dachzimmer hört er am Abend das Heulen am Waldrand, genau als die Sonne hinter den Berg rutscht: Dann sind sie draußen. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Kein Schlitten, keine Schellen: Niemand lockt die Wölfe fort. Der Leitwolf steht auf, das ganze Rudel sieht her. Kunibert geht rückwärts den Hang hinunter, langsam; keiner kommt ihm nach. Vom Dachzimmer hört er am Abend das Heulen am Waldrand, genau als die Sonne hinter den Berg rutscht: Dann sind sie draußen.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "jagdzeit",
    "ende": true
   },
   "u_gefroren": {
    "text": [
-    "Kunibert wartet und weiß nicht, worauf und wie lange. Die Wölfe dösen. Seine Zehen werden taub; ehe es dunkel wird, muss er heim. Auf dem Rückweg, als die Sonne hinter den Berg rutscht, läuft das Rudel an ihm vorbei in den Wald: Jetzt erst gehen sie. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Kunibert wartet und weiß nicht, worauf und wie lange. Die Wölfe dösen. Seine Zehen werden taub; ehe es dunkel wird, muss er heim. Auf dem Rückweg, als die Sonne hinter den Berg rutscht, läuft das Rudel an ihm vorbei in den Wald: Jetzt erst gehen sie.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "jagdzeit",
    "ende": true
   },
   "u_wache": {
    "text": [
-    "Das Rudel läuft in den Wald, aber eine Wache bleibt im Spalt, die Nase in Kuniberts Richtung: Sie kennen seinen Geruch, und der Wind trägt ihn hin. Am Abend der Köhler: Geh mit dem Wind im Gesicht. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Das Rudel läuft in den Wald, aber eine Wache bleibt im Spalt, die Nase in Kuniberts Richtung: Sie kennen seinen Geruch, und der Wind trägt ihn hin. Am Abend der Köhler: Geh mit dem Wind im Gesicht.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "wind",
    "ende": true
   },
   "u_zu_tief": {
    "text": [
-    "Am Riss bei den Dohlen: Es geht tief hinunter, glatt wie Glas. Ohne Seil kommt hier niemand hinab. Am Abend legt ihm der Kutscher das lange Schlittenseil vor die Tür und zeigt ihm den Knoten. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Am Riss bei den Dohlen: Es geht tief hinunter, glatt wie Glas. Ohne Seil kommt hier niemand hinab. Am Abend legt ihm der Kutscher das lange Schlittenseil vor die Tür und zeigt ihm den Knoten.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "seil",
    "ende": true
   },
   "u_gesucht": {
    "text": [
-    "Kunibert sucht, bis es dämmert. Zuletzt findet er oben den Riss bei den Dohlen: zu spät und zu tief für heute. Von dort sieht er das Rudel aus dem Spalt in den Wald laufen, als die Sonne hinter dem Berg ist. Der Köhler am Abend: Und geh mit dem Wind im Gesicht. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Kunibert sucht, bis es dämmert. Zuletzt findet er oben den Riss bei den Dohlen: zu spät und zu tief für heute. Von dort sieht er das Rudel aus dem Spalt in den Wald laufen, als die Sonne hinter dem Berg ist. Der Köhler am Abend: Und geh mit dem Wind im Gesicht.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": [
     "riss",
@@ -721,35 +758,40 @@
   },
   "u_eingebrochen": {
    "text": [
-    "Nach zehn Schritten kracht das weiße Eis. Der See ist nur knietief, aber eiskalt; mit nassen Stiefeln muss er sofort heim. Am Abend lehnt eine lange Stange an der Tür, vom Kutscher: quer tragen. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Nach zehn Schritten kracht das weiße Eis. Der See ist nur knietief, aber eiskalt; mit nassen Stiefeln muss er sofort heim. Am Abend lehnt eine lange Stange an der Tür, vom Kutscher: quer tragen.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "stange",
    "ende": true
   },
   "u_weisses_eis": {
    "text": [
-    "Er sieht dunkle Bahnen und weiße Felder und nimmt die weißen: Sie sehen fest aus wie Schnee. Sie brechen. Nasse Stiefel, heim. Am Abend der Kutscher: Schwarzes Eis trägt den Braunen. Weißes nicht einmal eine Dohle. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er sieht dunkle Bahnen und weiße Felder und nimmt die weißen: Sie sehen fest aus wie Schnee. Sie brechen. Nasse Stiefel, heim. Am Abend der Kutscher: Schwarzes Eis trägt den Braunen. Weißes nicht einmal eine Dohle.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "eiskunde",
    "ende": true
   },
   "u_zu_spaet": {
    "text": [
-    "Mit glatten Sohlen rutscht er bei jedem zweiten Schritt zurück, und Zeit hat er schon vorher verloren. Er ist erst halb am Rand entlang, als im niedrigen Gang Pfoten tappen. Für heute ist es zu spät; er kehrt um, an der Wand entlang, langsam. Am Abend schlägt ihm der Schmied Nägel unter die Sohlen. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Mit glatten Sohlen rutscht er bei jedem zweiten Schritt zurück, und Zeit hat er schon vorher verloren. Er ist erst halb am Rand entlang, als im niedrigen Gang Pfoten tappen. Für heute ist es zu spät; er kehrt um, an der Wand entlang, langsam. Am Abend schlägt ihm der Schmied Nägel unter die Sohlen.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "eisnaegel",
    "ende": true
   },
   "u_eis_gewartet": {
    "text": [
-    "Vom Ansehen wird Eis nicht dicker, und die Kälte kriecht in die Stiefel. Er kehrt um. Am Abend schlägt ihm der Schmied Nägel unter die Sohlen: Wer steht, friert fest. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Vom Ansehen wird Eis nicht dicker, und die Kälte kriecht in die Stiefel. Er kehrt um. Am Abend schlägt ihm der Schmied Nägel unter die Sohlen: Wer steht, friert fest.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "eisnaegel",
    "ende": true
   },
   "u_feuer": {
    "text": [
-    "Er macht Feuer, wie im Herbst. Es knallt: Ein Riss springt durch den See, Schmelzwasser läuft in den schwarzen Felsspalt, und der Wulst überzieht sich mit neuem, dickerem Eis. Feuer und Eis: Es knallt, und das Wasser läuft falsch. Er muss am Rand zurück. Beim Gehen sieht er: Wo die Quelle dampft, ist gar kein Eis. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er macht Feuer, wie im Herbst. Es knallt: Ein Riss springt durch den See, Schmelzwasser läuft in den schwarzen Felsspalt, und der Wulst überzieht sich mit neuem, dickerem Eis. Feuer und Eis: Es knallt, und das Wasser läuft falsch. Er muss am Rand zurück. Beim Gehen sieht er: Wo die Quelle dampft, ist gar kein Eis.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": [
     "tiefwarm",
@@ -759,49 +801,56 @@
   },
   "u_umhang": {
    "text": [
-    "Er stopft den Umhang in die Ritze. Der Umhang friert steif, der Wind pfeift daneben weiter. Daheim zeigt die Wirtin aufs Dach: Der Schnee da oben hält die Stube warm. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er stopft den Umhang in die Ritze. Der Umhang friert steif, der Wind pfeift daneben weiter. Daheim zeigt die Wirtin aufs Dach: Der Schnee da oben hält die Stube warm.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "schneewarm",
    "ende": true
   },
   "u_kein_werkzeug": {
    "text": [
-    "Er findet die dünnste Stelle, aber er hat nichts, womit man Eis aufschlägt; der Knauf des Schwerts rutscht ab. Am Abend bringt der Schmied einen Eismeißel und einen kleinen Hammer. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er findet die dünnste Stelle, aber er hat nichts, womit man Eis aufschlägt; der Knauf des Schwerts rutscht ab. Am Abend bringt der Schmied einen Eismeißel und einen kleinen Hammer.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "meissel",
    "ende": true
   },
   "u_was_gewartet": {
    "text": [
-    "Das Gluckern kommt nicht von allein näher, und der Wind pfeift weiter durch die Ritze. Er kehrt um. Daheim zeigt die Wirtin aufs Dach: Der Schnee da oben hält die Stube warm. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Das Gluckern kommt nicht von allein näher, und der Wind pfeift weiter durch die Ritze. Er kehrt um. Daheim zeigt die Wirtin aufs Dach: Der Schnee da oben hält die Stube warm.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "schneewarm",
    "ende": true
   },
-  "u_umstellt": {
+  "u_kein_platz": {
    "text": [
-    "Er arbeitet weiter, aber er hat unterwegs zu viel Zeit verloren: Das Rudel steht schon um den Felsspalt, um das Wasser, um ihn. Er lässt alles liegen und geht an der Wand entlang hinaus, langsam. Dabei merkt er: Solange er nicht rennt, sieht keiner her. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er arbeitet weiter, aber er hat unterwegs zu viel Zeit verloren: Das Rudel ist schon da und drängt an ihm vorbei zum Felsspalt, ans Wasser. Zum Arbeiten ist kein Platz mehr. Er lässt alles liegen und geht an der Wand entlang hinaus, langsam. Dabei merkt er: Solange er ruhig geht und nicht rennt, sieht keiner her.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "baum",
    "ende": true
   },
   "u_im_weg": {
    "text": [
-    "Er weicht aus und weiß nicht, wohin: Er drückt sich an den schwarzen Felsspalt, genau dorthin, wo sie hinwollen. Sie knurren. Er geht, langsam. Vom Eingang der Halle sieht er sie trinken: Sie wollten nur ans Wasser. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er weicht aus und weiß nicht, wohin: Er drückt sich an den schwarzen Felsspalt, genau dorthin, wo sie hinwollen. Der Leitwolf knurrt, einmal, leise. Kunibert geht zur Seite, langsam; keiner kommt ihm nach. Vom Eingang der Halle sieht er sie trinken: Sie wollten nur ans Wasser.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "durst",
    "ende": true
   },
   "u_gewittert": {
    "text": [
-    "Laterne zu, Nische. Aber der Luftzug bläst ihm in den Nacken und trägt seinen Geruch geradewegs zu ihnen. Sie wittern, werden unruhig, und er muss hinaus. Am Abend der Köhler: Ein Wolf sieht mit der Nase. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Laterne zu, Nische. Aber der Luftzug bläst ihm in den Nacken und trägt seinen Geruch geradewegs zu ihnen. Sie heben die Nasen und trinken nicht, solange er da ist. Er geht an der Wand entlang hinaus, langsam; keiner kommt ihm nach. Am Abend der Köhler: Ein Wolf sieht mit der Nase.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "wind",
    "ende": true
   },
-  "u_gerannt": {
+  "u_gezappelt": {
    "text": [
-    "Er steht. Dann sieht ihn der Leitwolf an, und Kunibert hält es nicht aus: Er rennt. Wer rennt, dem laufen Wölfe nach, ein paar Sätze weit, bis zum niedrigen Gang; dann lassen sie ihn. Niemand wird verletzt. Draußen, außer Atem, merkt er: Solange er stand, war nichts geschehen. Ruhiger Abend im Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen."
+    "Er steht. Dann sieht ihn der Leitwolf an, und Kunibert hält es nicht aus: Er zappelt, tritt von einem Fuß auf den anderen, die Laterne schwankt. Der Leitwolf knurrt, einmal, leise. Da geht Kunibert langsam rückwärts, an der Wand entlang, hinaus; keiner kommt ihm nach. Draußen merkt er: Solange er still stand, war nichts geschehen.",
+    "Wie jede Umkehr: erst der Heimweg durch den Schnee, die Fenster des Gasthauses leuchten. Dann die Gaststube und die Suppe; dort kommt die Hilfe vom Abend, und die Wirtin fragt nichts. Erst danach das Dachzimmer. Der Erzähler sagt nicht, was gefehlt hat. Das Fass reicht noch morgen. Ruhiges Ende, keine Frage."
    ],
    "merkt": "baum",
    "ende": true

@@ -8,7 +8,7 @@
   "morgen": {
    "text": [
     "Erwachen. Im Brunnen steht weniger als gestern. Die Dohle: Sie legt einen krummen Hufnagel aufs Fensterbrett (aus der Schmiede geklaut) und nimmt dafür Kuniberts Löffel vom Frühstückstisch mit.",
-    "Die Wirtin, für alle (Hinweis vor der klugen Stelle am Spalt): Vor einem Wolf rennt man nicht weg, hat mein Vater gesagt. Was man stattdessen tut, hat er nicht gesagt.",
+    "Die Wirtin, für alle (Hinweis vor der klugen Stelle am Spalt; er gilt nur dem einen jungen Wolf und sagt nichts über das Rudel): Am Spalt streunt ein junger Wolf herum, sagt der Köhler. Neugierig wie eine Katze. Der will bloß gucken, wer da kommt.",
     "Vom Fenster: Wolfsspuren im frischen Schnee, vom Wald hinauf zum Spalt im Fels. Am Hang raucht der Meiler des Köhlers. Über dem Riss im Fels kreisen die Dohlen. So kennt jedes Kind die drei Orte, bevor es wählt."
    ],
    "frage": "Wohin geht Kunibert heute?",
@@ -64,7 +64,7 @@
   },
   "sp_vor": {
    "text": [
-    "Rückschlag: Der Wolf bleibt stehen, das Fell gesträubt. Im Spalt heben sich sechs Köpfe, das ganze Rudel kommt heraus. Kunibert geht rückwärts den Hang hinunter, Schritt für Schritt; sie folgen ihm bis zum Waldrand. Dann ist die Sonne hinter dem Berg, und sie laufen in den Wald zum Jagen. So lernt er, wann sie gehen. (Kostet: Die Wölfe kennen jetzt seinen Geruch.)"
+    "Rückschlag: Der Wolf bleibt stehen, das Fell gesträubt. Im Spalt heben sich sechs Köpfe. Keiner steht auf; sie sehen nur her, die Nasen im Wind, und schnuppern lange. Kunibert geht rückwärts den Hang hinunter, Schritt für Schritt; keiner kommt ihm nach. Am Waldrand setzt er sich auf einen Stumpf, bis das Herz ruhig ist. Da rutscht die Sonne hinter den Berg, und oben läuft das Rudel in einer Reihe aus dem Spalt in den Wald zum Jagen. So lernt er, wann sie gehen. (Kostet: Die Wölfe kennen jetzt seinen Geruch.)"
    ],
    "merkt": [
     "jagdzeit",
@@ -88,7 +88,7 @@
   },
   "sp_baum": {
    "text": [
-    "Abwarten (klug): Kunibert tut nichts. Er versteckt sich nicht und geht nicht vor und nicht zurück; er steht da, steif vor Kälte, und wartet ab. Der Wolf kommt um den Felsen, sieht ihn an, schnuppert an seinem Stiefel, gähnt und trottet vorbei. Wer nicht rennt, ist für einen Wolf keine Beute. Der Erzähler lobt es nicht; das Herz klopft Kunibert bis in den Helm."
+    "Abwarten (klug): Kunibert tut nichts. Er versteckt sich nicht und geht nicht vor und nicht zurück; er steht da, steif vor Kälte, und wartet ab. Der Wolf kommt um den Felsen, sieht ihn an, schnuppert an seinem Stiefel, gähnt und trottet vorbei. Der wollte bloß gucken. Kunibert merkt sich: Wer nicht rennt, ist für einen Wolf keine Beute; wer steht, ist für ihn so gut wie ein Baum. Der Erzähler lobt es nicht; das Herz klopft Kunibert bis in den Helm."
    ],
    "merkt": "baum",
    "weiter": "abend"
@@ -159,7 +159,7 @@
   },
   "riss": {
    "text": [
-    "Oben am Riss, wo im Herbst das rote Licht war. Jetzt ist es darin schwarz und kalt. Die Dohlen schimpfen; eine setzt sich auf Kuniberts Helm (die vom Fensterbrett) und zieht einen Faden aus seinem Umhang. Tief unten glitzert etwas, wenn die Mittagssonne in den Riss fällt."
+    "Oben am Riss, wo im Herbst das rote Licht war. Jetzt ist es darin schwarz und kalt. Die Dohlen schimpfen; eine setzt sich auf Kuniberts Helm (die vom Fensterbrett) und zieht einen Faden aus seinem Umhang. Tief unten, wo die Mittagssonne gerade noch hinreicht, liegt ein Vorsprung aus Fels und dahinter ein schwarzes Loch: die leere Höhle des Drachen. Mehr sieht man von hier oben nicht. Aber es klingt etwas herauf, und es riecht nach nassem Stein."
    ],
    "merkt": "riss",
    "frage": "Was tut Kunibert am Riss?",
@@ -170,11 +170,11 @@
      "ziel": "r_klettern"
     },
     "schild": {
-     "sagt": "Am Rand liegen bleiben, bis die Sonne durch den Riss wandert.",
+     "sagt": "Sich flach an den Rand legen und in den Riss hinunterlauschen.",
      "ziel": "r_sonne"
     },
     "laterne": {
-     "sagt": "Die Laterne am Gürtel hinunterlassen und horchen.",
+     "sagt": "Die Laterne am Gürtel hinunterlassen und sehen, was heraufsteigt.",
      "ziel": "r_dampf"
     }
    },
@@ -191,14 +191,14 @@
   },
   "r_sonne": {
    "text": [
-    "Der Sonnenfleck wandert über einen See aus Eis, tief unten in einer Halle. Wo das Eis weiß ist und voller Luft, knackt es. Wo es dunkel und klar ist, bleibt es still. (Kostet: durchgefroren; mehr als den See sieht er nicht.)"
+    "Kunibert liegt flach am Rand, auf einer gefrorenen Pfütze im Fels, das Ohr über der Tiefe. Wo das Eis unter ihm dunkel und klar ist, trägt es ihn. Als er den Ellbogen auf eine weiße Stelle voller Luft stützt, knackt sie durch. Und von ganz unten, weit hinter der Höhle, klingt dasselbe herauf, nur viel größer: ein langer, heller Ton, dann ein Knacken. Dort unten muss viel Eis sein, weißes und dunkles. (Kostet: durchgefroren; gesehen hat er nur den Vorsprung.)"
    ],
    "merkt": "eiskunde",
    "weiter": "abend"
   },
   "r_dampf": {
    "text": [
-    "Im Laternenlicht: An einer Stelle am Rand des Eises steigt Dampf auf, und es murmelt. Dort kommt Wasser von tief unten, und es ist nicht gefroren. (Kostet: Der Gürtel reicht nicht weit; die Dohle zupft am Knoten.)"
+    "Die Laterne pendelt drei Mannslängen tief. In ihrem Licht steigt etwas herauf: ein feiner, warmer Dampf, mitten im Frost. Die Scheibe der Laterne beschlägt, und Kuniberts Nase taut auf. Von ganz unten murmelt es. Irgendwo dort kommt Wasser von tief unten, und es ist wärmer als die Winterluft: Wo es dampft, ist kein Eis. (Kostet: Der Gürtel reicht nicht weit; die Dohle zupft am Knoten.)"
    ],
    "merkt": "tiefwarm",
    "weiter": "abend"
