@@ -122,11 +122,18 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): „Recherche“ ruht; machen kann es ein Chat oder „Planen & Bericht“ als Werkzeug der Werkstatt. Bis dahin gilt der Hinweis in N1129-1150-b.
 - Dazu (11.12.2026, 19:20, Planung, vorläufig): Rolle „Planen & Bericht“, weil „Recherche“ ruht und es sonst niemand macht. Reihenfolge für diese Rolle: erst Teil 4 von N1205-1300-a (hält Station 4 auf), dann dieser Punkt. Kommt die Hörprobe von Tag 7 vorher, gilt der Hinweis in N1129-1150-b (Text im Fenster des Takts nicht als gehört werten, wenn der Weg während des Klangs drückt).
 
+### N1214-1631-a · Rückmeldung des Betreibers: mehr Wahlen in Staffel 1 (Kinder)
+- Rolle: Bauen · Prio: 1 · Status: offen · Bezug: `docs/Abenteuer-Messlatte.md`, Abschnitt 2, „Oft wählen“
+- Ziel: Wort des Betreibers (14.12.2026, 16:31): „Generell hab ich den Eindruck dass es zu wenig Optionen gibt zum selbst auswählen.“ Gezählt am 14.12.: Tag 1 hat 3 Wahlen je Weg, Tag 2 bis 4 meist 1 bis 2, Tag 5 2, Tag 6 ohne Vorwissen 1, Tag 7 1 bis 5. Die Tage 2 bis 7 bekommen kleine Wahlen nach der Messlatte, bis jeder Weg mindestens 4 Wahlen hat und keine Strecke ohne Wahl länger als rund 300 Wörter ist. Große Wahlen und das Gerüst bleiben, `node abenteuer/geruest.mjs` rechnet danach gleich. Je Tag ein eigener PR, wie Station 2 (Fable schreibt, Opus hört), mit Kopie in `abenteuer/freigaben/`; die freigegebenen Tage dürfen dafür geändert werden (Wort des Betreibers). Reihenfolge: Tag 6, 5, 4, 7, dann 2 und 3 (Tag 1 bis 3 sind schon vertont, darum zuletzt).
+- Fertig, wenn: alle Wege von Tag 1 bis 7 die Regel erfüllen (gezählt mit `vorlesen.mjs --wege`, Ergebnis in `docs/Abenteuer-Staffel-1.md`).
+- Angelegt (14.12.2026, 16:40, Chat).
+
 ### N1209-1807-b · Staffel 2: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1129-1150-b, N1205-1300-a · Bezug: Auftrag Fassung 10 (Abschnitt 6, Station 4); `docs/Kunibert-Bogen.md`
 - Ziel: Nach der Spielprobe von Staffel 1 macht die Werkstatt ohne Pause weiter (Wort des Betreibers, 05.12.2026, 12:52): Station 4 (Gerüst Staffel 2 nach dem Bogen, mit Lektorat), dann jeder Tag von Staffel 2 mit Station 1 und 2, dann Station 3 (Spielprobe von Staffel 2). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Was als Nächstes dran ist, nennt `ap.py lage`.
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-2.md` überarbeitet und mit Station 2 freigegeben, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle. Staffel 3 bekommt danach einen eigenen Punkt.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): damit die Stationen ab Station 4 eine ID haben.
+- Dazu (14.12.2026, 16:40, Chat, N1214-1631-a): Ab Staffel 2 gilt „Oft wählen“ (Messlatte, Abschnitt 2): mindestens 4 Wahlen je Weg, spätestens alle rund 300 Wörter eine. Plant das Gerüst weniger große Wahlen, ergänzt Station 1 kleine Wahlen; das Gerüst muss dafür nicht neu.
 
 ### N1213-0638-a · Staffel 1: Befunde der Spielprobe, Entscheidung des Betreibers (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: blockiert (wartet auf das Wort des Betreibers: Die Tage sind freigegeben, ohne seine Rückmeldung ändert kein Lauf sie) · Bezug: Station 3, PR #306; `docs/Abenteuer-Staffel-1.md`, Abschnitt „Spielprobe der Staffel“
