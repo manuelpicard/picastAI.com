@@ -537,7 +537,7 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
     return true;
 }
 
-static const kb_bed_geraet_t GERAET = { NULL, fx_ton, fx_ton_ende, fx_jetzt, fx_tasten, fx_licht, fx_schlafe };
+static const kb_bed_geraet_t GERAET = { NULL, fx_ton, fx_ton_ende, fx_jetzt, fx_tasten, fx_licht, fx_schlafe, NULL };
 
 static void fx_neu(int art, const char *eingaben)
 {
@@ -1583,6 +1583,78 @@ static void teste_start(void)
     PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 2000) == KB_BED_START);
 }
 
+// --- Kopfhörer (Wunsch „Kopfhörer im Bett“, 14.12.2026) ---
+
+static struct {
+    uint32_t t;
+    bool kopf;
+    uint32_t lauter_ab; /**< ab hier: Erzähltaste gehalten, Laterne kurz gedrückt (lauter), 0 = nie */
+} kh;
+
+static uint32_t kh_jetzt(void *arg) { (void)arg; return kh.t; }
+static void kh_schlafe(void *arg, uint32_t ms) { (void)arg; kh.t += ms; }
+static bool kh_ton(void *arg, const int16_t *w, size_t n) { (void)arg; (void)w; kh.t += (uint32_t)(n * 1000u / 24000u) + 1u; return true; }
+static void kh_ton_ende(void *arg) { (void)arg; }
+static void kh_licht(void *arg, const uint8_t hell[4]) { (void)arg; (void)hell; }
+static bool kh_kopf(void *arg) { (void)arg; return kh.kopf; }
+static uint8_t kh_tasten(void *arg)
+{
+    (void)arg;
+    if (kh.lauter_ab == 0 || kh.t < kh.lauter_ab || kh.t >= kh.lauter_ab + 400u) {
+        return 0;
+    }
+    uint32_t d = kh.t - kh.lauter_ab;
+    uint8_t roh = 1u << KB_BED_ERZAEHL;
+    if (d >= 100u && d < 200u) {
+        roh |= 1u << KB_BED_LATERNE;
+    }
+    return roh;
+}
+static const kb_bed_geraet_t KH_GERAET = { NULL, kh_ton, kh_ton_ende, kh_jetzt, kh_tasten, kh_licht, kh_schlafe, kh_kopf };
+static const kb_bed_geraet_t KH_OHNE = { NULL, kh_ton, kh_ton_ende, kh_jetzt, kh_tasten, kh_licht, kh_schlafe, NULL };
+
+/** Wartet max_ms in Bereitschaft (fragt Tasten und Kopfhörer ab); auf Wunsch mit einem Druck „lauter“. */
+static void kh_warte(kb_bed_t *b, uint32_t max_ms, bool lauter)
+{
+    kh.lauter_ab = lauter ? kh.t + 50u : 0;
+    kb_bed_warte_auf_start(b, KB_LICHT_BEREIT, max_ms);
+    kh.lauter_ab = 0;
+}
+
+static void teste_kopfhoerer(void)
+{
+    kb_bed_t b;
+    memset(&kh, 0, sizeof(kh));
+    kh.t = 1;
+    kb_bed_init(&b, &KH_GERAET, (kb_bed_laut_t){ 8, 1, 10 }, 10000u, 1000u, true);
+    PRUEFE(b.kopf_max == 10); // ohne Angabe keine eigene Grenze
+    kb_bed_kopfhoerer_max(&b, 14);
+    PRUEFE(b.kopf_max == 10); // nie über laut.max
+    kb_bed_kopfhoerer_max(&b, 4);
+    kh_warte(&b, 200u, false);
+    PRUEFE(kb_bed_stufe(&b) == 8); // ohne Kopfhörer wie vorher
+
+    kh.kopf = true;
+    kh_warte(&b, 200u, false);
+    PRUEFE(kb_bed_stufe(&b) == 4); // eingesteckt: sofort leiser
+    kh_warte(&b, 800u, true);
+    PRUEFE(kb_bed_stufe(&b) == 4); // „lauter“ geht nicht über die Grenze
+    PRUEFE(b.laut.stufe == 4);
+
+    kh.kopf = false;
+    kh_warte(&b, 200u, false);
+    PRUEFE(kb_bed_stufe(&b) == 4); // herausgezogen: nicht plötzlich lauter
+    kh_warte(&b, 800u, true);
+    PRUEFE(kb_bed_stufe(&b) == 5); // ohne Kopfhörer geht es wieder lauter
+
+    kb_bed_t c; // ein Gerät ohne Buchse mit Schalter: alles wie bisher
+    kb_bed_init(&c, &KH_OHNE, (kb_bed_laut_t){ 8, 1, 10 }, 10000u, 1000u, true);
+    kb_bed_kopfhoerer_max(&c, 4);
+    kh.kopf = true;
+    kh_warte(&c, 200u, false);
+    PRUEFE(kb_bed_stufe(&c) == 8);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 3) {
@@ -1595,6 +1667,7 @@ int main(int argc, char **argv)
     teste_licht();
     teste_pieps();
     teste_start();
+    teste_kopfhoerer();
     teste_tage(argv[1]);
     teste_bereit(argv[1]);
     teste_buecher(argv[1]);

@@ -149,6 +149,15 @@ Bekanntes Risiko: Die Tasten-Platine zieht die zwei Datenleitungen am 5-Volt-Ans
 - Akku: Für den ersten Aufbau reicht Strom über USB. Für ein Gerät in Kinderhand gelten eigene Regeln (Punkt N1123-1153-c).
 - Die Preise stammen aus Suchergebnissen und Antworten des Abrufwerkzeugs, nicht aus wörtlich gelesenen Seiten.
 
+## Nachtrag 14.12.2026: Kopfhörer im Bett (Wort des Betreibers, 12:52: „Ja mach das alles“)
+
+Wunsch aus `docs/Ideen.md`: im Bett mit Kopfhörer hören, nie zu laut. Stand (Claude, vorläufig, keine Rechtsberatung):
+
+- **Prototyp:** Die Atomic SPK Base hat eine 3,5-mm-Buchse. Die Doku von M5Stack sagt nicht, woran sie hängt (Ausgang des Verstärkers NS4168 oder eigener Weg), ob der Lautsprecher dann schweigt und ob die Firmware merkt, dass etwas steckt. Es gibt keinen Pin dafür in der Pin-Liste ([Doku SPK Base](https://docs.m5stack.com/en/atom/Atomic_SPK_Base), abgerufen 14.12.2026). Ein Verstärker der Klasse D für Lautsprecher kann an einem Kopfhörer viel zu laut sein. **Darum am Prototyp keinen Kopfhörer am Kinderohr, bevor der Pegel gemessen ist** (offen; Betreiber oder Claude am Gerät, mit Schaltplan der SPK Base).
+- **Firmware (gebaut):** Steckt ein Kopfhörer, spielt das Gerät höchstens Stufe `KB_S1_KOPFHOERER_MAX` (Vorgabe 4 = −9 dB), sinkt beim Einstecken sofort dorthin, „lauter“ geht nicht darüber, und beim Herausziehen wird es nicht plötzlich lauter. Erkannt wird das über einen Schaltkontakt der Buchse gegen Masse (`KB_S1_PIN_KOPFHOERER`, Vorgabe −1 = keine solche Buchse, alles wie bisher).
+- **Seriengerät (Vorschlag):** eine Buchse mit Schaltkontakt, ein eigener Kopfhörer-Ausgang (Kopfhörerverstärker oder Teiler hinter dem Lautsprecher-Verstärker) mit einer festen Grenze in der Schaltung, nicht nur in der Software.
+- **Grenzwert:** Ein Entwurf zur Änderung A2 der Spielzeugnorm EN 71-1 nannte für Spielzeug mit Kopfhörer 85 dB(A) (LpA) und 135 dB(C) Spitze, für Spielzeug nah am Ohr 60 dB(A) in 50 cm ([Intertek](https://www.intertek.com.cn/Readingen_itemid_10478.html), Entwurf, Seite ohne Datum). Die gültige Fassung und das Messverfahren sind **offen**; zu prüfen mit der Rechtsfrage N1129-1150-f.
+
 ## Nächste Schritte
 
 - **Betreiber, wann er will:** im Chat „DigiKey-Warenkorb“ schreiben. Claude prüft dann die Lieferbarkeit neu und legt den Warenkorb an. Adresse und Zahlung gibt der Betreiber selbst ein. Bestellt wird nur nach seiner Bestätigung im Chat.
