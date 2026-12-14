@@ -12,6 +12,9 @@
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json, für Staffel n in abenteuer/stand-<n>.json.
 // --neu fängt von vorn an.
+// --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, grüne, gelbe Buch; zum Beispiel für Geschwister). Buch 1
+// ist der bisherige Stand (ohne Schalter), Buch 2 und 3 haben eigene Dateien: stand-buch2.json, stand-<n>-buch2.json.
+// Mit --buch sagt der Erzähler zuerst das Buch („Das grüne Buch.“).
 // --staffel <n>: eine bestimmte Staffel spielen (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --staffel-datei <Datei> und --folgen <Ordner>: eine Test-Staffel aus Dateien (für abenteuer/spielen.test.mjs).
 // Staffel n ≥ 2: Am Morgen weiß Kunibert aus den Staffeln davor die Wörter aus mitnehmen der Staffel n−1, die er dort
@@ -23,7 +26,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
-import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, TON_ORDNER } from "./ton.mjs";
+import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
@@ -32,13 +35,17 @@ const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 
 const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
 const guteNacht = args.includes("--gute-nacht");
 const wurzel = wert("--wurzel") ?? dirname(fileURLToPath(import.meta.url));
+// --buch: 1 bis 3, ohne Schalter 1. Alles andere: sagen und enden, statt still im falschen Buch zu spielen.
+const mitBuch = args.includes("--buch");
+const buch = mitBuch ? Number(wert("--buch")) : 1;
+if (!Number.isInteger(buch) || buch < 1 || buch > BUCH_SAETZE.length) { console.error(`--buch braucht eine Nummer von 1 bis ${BUCH_SAETZE.length} (1 rot, 2 grün, 3 gelb).`); process.exit(1); }
 let orte;
 try { orte = staffelAus(args, wurzel, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
 // Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.
-const standDatei = wert("--stand") ?? join(wurzel, standName(orte.nummer));
+const standDatei = wert("--stand") ?? join(wurzel, standName(orte.nummer, buch));
 // Was Kunibert aus der Staffel davor wissen kann, und was er davon wirklich mitbringt (Staffel 1: nichts).
 const mitgenommen = mitnehmenVor(orte.nummer, wurzel);
-const mitgebracht = startwissenAusDateien(orte.nummer, wurzel);
+const mitgebracht = startwissenAusDateien(orte.nummer, wurzel, buch);
 const davor = orte.nummer > 1 ? ladeStaffel(staffelOrte(orte.nummer - 1, wurzel).staffel) : {};
 
 const staffel = ladeStaffel(wert("--staffel-datei") ?? orte.staffel);
@@ -114,6 +121,8 @@ const frage = async () => {
   return value.trim();
 };
 
+// Mit --buch: zuerst das Buch, wie am Gerät nach einem Buchwechsel (dort folgt die Tagesansage gleich darauf).
+if (mitBuch) sag(BUCH_SAETZE[buch - 1], `\n${BUCH_SAETZE[buch - 1]}`);
 const lauf = beginne(folge, [...mitgebracht, ...wissenVor(stand, folge.id)], { guteNacht });
 if (mitgebracht.length) console.log(`\n(Aus der Staffel davor weiß Kunibert: ${mitgebracht.join(", ")})`);
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);

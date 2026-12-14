@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      6
+#define KB_ABT_FORMAT      7
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -35,6 +35,8 @@
 #define KB_ABT_MAX_WEG     64
 /** So viele Sätze hat ein Rückblick höchstens (seit Format 6; wie MAX_RUECKBLICK in abenteuer/folge.mjs). */
 #define KB_ABT_MAX_RUECKBLICK 8
+/** Eigene Spielstände (seit Format 7): das rote, das grüne und das gelbe Buch. */
+#define KB_ABT_BUECHER     3
 /** Tondateien der Karte: PCM, mono, 16 Bit, 24 000 Hz (wie abenteuer/ton.mjs sie erzeugt). */
 #define KB_ABT_TON_RATE    24000
 
@@ -190,6 +192,13 @@ void kb_abt_wissen(const kb_abt_lauf_t *l, kb_abt_wissen_t *aus);
  * KB_ABT_KEIN, wenn es die Folge nicht gibt.
  */
 uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge);
+
+/**
+ * Der feste Satz eines Buchs (seit Format 7): buch 1 „Das rote Buch.“, 2 „Das grüne Buch.“, 3 „Das gelbe Buch.“
+ * (BUCH_SAETZE in abenteuer/ton.mjs). Der Erzähler sagt ihn, wenn im Bereitschaftszustand das Buch wechselt.
+ * KB_ABT_KEIN, wenn es das Buch nicht gibt.
+ */
+uint16_t kb_abt_buch_satz(const kb_abt_karte_t *k, uint8_t buch);
 
 /**
  * Die Tonstücke des Rückblicks einer Folge („Was bisher geschah“), höchstens KB_ABT_MAX_RUECKBLICK, in ihrer

@@ -1,6 +1,7 @@
 // Bedienung des Grundgeräts: Tasten, Lautstärke, Licht, ein Tag mit Tasten. Erklärung in kb_bedienung.h.
 #include "kb_bedienung.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #define BLITZ_MS        150u
@@ -45,12 +46,15 @@ static void kante(kb_bed_tasten_t *t, unsigned taste, bool unten, uint32_t jetzt
         return; // Wahltasten zählen beim Drücken, nicht beim Loslassen
     }
     if (t->erzaehl_unten) {
-        // Erzähltaste gehalten: Schwert leiser, Laterne lauter, Schild nichts. Das Loslassen zählt danach nicht.
+        // Erzähltaste gehalten: Schwert leiser, Laterne lauter, Schild das nächste Buch (zählt nur im
+        // Bereitschaftszustand). Das Loslassen zählt danach nicht.
         t->erzaehl_benutzt = true;
         if (taste == KB_BED_SCHWERT) {
             stelle_an(t, KB_BED_LEISER, 0);
         } else if (taste == KB_BED_LATERNE) {
             stelle_an(t, KB_BED_LAUTER, 0);
+        } else {
+            stelle_an(t, KB_BED_BUCH, 0);
         }
         return;
     }
@@ -340,7 +344,7 @@ kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t 
     return ergebnis;
 }
 
-// --- Bereitschaft mit alten Tagen und Rückblick (Karte Format 6) ---
+// --- Bereitschaft mit alten Tagen und Rückblick (Karte Format 6) und Büchern (Format 7) ---
 
 /** Senke für Ansagen außerhalb eines Tages: bricht ab, sobald ein Ereignis wartet (es bleibt in der Schlange). */
 static bool senke_ansage(void *arg, const int16_t *werte, size_t n)
@@ -363,8 +367,12 @@ static void ansage(kb_bed_t *b, const char *wurzel, uint16_t nummer)
     b->g->ton_ende(b->g->arg);
 }
 
-kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
-                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge)
+/**
+ * Bereitschaft; buch_ansage 1 bis 3: zuerst das Buch ansagen (fester Satz, dann der Titel des nächsten neuen Tages)
+ * und die Taste in seiner Farbe leuchten lassen. Ein Druck bricht die Ansage ab und zählt danach wie sonst.
+ */
+static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
+                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, uint8_t buch_ansage, int *folge)
 {
     uint32_t start = jetzt(b);
     uint32_t letzter_druck = start;
@@ -379,6 +387,16 @@ kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
     kb_bed_bereit_t ergebnis = KB_BED_BEREIT_ZEIT;
     *folge = naechste;
     setze_licht(b, art, 0, -1);
+    if (buch_ansage >= 1 && buch_ansage <= KB_ABT_BUECHER) {
+        // Die Taste in der Farbe des Buchs leuchtet (Schwert rot, Schild grün, Laterne gelb: Taste = Buch).
+        b->licht.blitz = buch_ansage;
+        b->licht.blitz_bis = jetzt(b) + KB_BED_BUCH_LICHT_MS;
+        ansage(b, wurzel, kb_abt_buch_satz(k, buch_ansage));
+        if (b->tasten.n == 0 && naechste >= 0) {
+            ansage(b, wurzel, kb_abt_titel(k, (uint16_t)naechste));
+        }
+        letzter_druck = jetzt(b);
+    }
     for (;;) {
         abfragen(b, true);
         bool fertig = false;
@@ -412,6 +430,10 @@ kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
             } else if (e.art == KB_BED_WAHL && e.taste == KB_ABT_SCHILD) {
                 schild_unten = true;
                 schild_seit = jetzt(b);
+            } else if (e.art == KB_BED_BUCH) {
+                ergebnis = KB_BED_NAECHSTES_BUCH; // ein gewählter alter Tag gilt dann nicht mehr
+                *folge = -1;
+                fertig = true;
             }
         }
         if (fertig) {
@@ -443,8 +465,46 @@ kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
     if (ton_offen) {
         b->g->ton_ende(b->g->arg);
     }
+    b->licht.blitz = KEIN_BLITZ; // auch das Licht eines Buchs geht aus
     setze_licht(b, KB_LICHT_AUS, 0, -1);
     return ergebnis;
+}
+
+kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
+                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge)
+{
+    return bereit(b, art, wurzel, k, s, naechste, max_ms, 0, folge);
+}
+
+kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, uint8_t *buch,
+                                      kb_abt_stand_t *s, bool entwuerfe, uint32_t max_ms, int *folge)
+{
+    uint8_t ansagen = 0;
+    if (*buch < 1 || *buch > KB_ABT_BUECHER) {
+        *buch = 1;
+    }
+    for (;;) {
+        int naechste = kb_karte_naechste_folge(s, k, entwuerfe);
+        if (naechste < 0) {
+            naechste = -1;
+        }
+        kb_licht_art_t art = naechste < 0 ? KB_LICHT_NICHTS : entwuerfe ? KB_LICHT_PROBE : KB_LICHT_BEREIT;
+        kb_bed_bereit_t r = bereit(b, art, wurzel, k, s, naechste, max_ms, ansagen, folge);
+        if (r != KB_BED_NAECHSTES_BUCH) {
+            return r;
+        }
+        // Das nächste Buch: erst seinen Stand lesen, dann umschalten. Lässt er sich nicht lesen, bleibt das alte Buch
+        // (lieber nicht spielen, als einen Stand zu überschreiben, der vielleicht noch zu retten ist).
+        uint8_t neu = kb_karte_naechstes_buch(*buch);
+        kb_abt_stand_t *anderer = malloc(sizeof(*anderer));
+        if (anderer != NULL && kb_karte_lies_stand_buch(wurzel, k, neu, anderer) == KB_KARTE_OK) {
+            *s = *anderer;
+            *buch = neu;
+            (void)kb_karte_schreibe_buch(wurzel, neu); // scheitert es, gilt nach dem Einschalten wieder Buch 1
+        }
+        free(anderer);
+        ansagen = *buch;
+    }
 }
 
 /** Senke für kb_bed_spiele_stuecke: Lautstärke geht, die Erzähltaste beendet. */

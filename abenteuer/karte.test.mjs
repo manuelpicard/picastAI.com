@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, kiHinweis, titelSatz, rueckblick, zuletztGespielt } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, FESTE_SAETZE, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
 import { mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI } from "./ki-hinweis.mjs";
@@ -51,12 +51,14 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   for (const [i, t] of TASTEN.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(16 + 2 * i)], { stimme: ERZAEHLER, text: werEntscheidet(t) });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(22)], { stimme: ERZAEHLER, text: KUNIBERT_ENTSCHEIDET });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(24)], { stimme: ERZAEHLER, text: DABEI_ANFANG });
-  assert.equal(d.readUInt16LE(14), 7);
+  assert.equal(d.readUInt16LE(14), 10);
   // Seit Format 6: die beiden KI-Hinweise als feste Sätze 5 und 6.
   assert.deepEqual(karte.stuecke[d.readUInt16LE(26)], { stimme: ERZAEHLER, text: KI_HINWEIS_TAG_1 });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(28)], { stimme: ERZAEHLER, text: KI_HINWEIS_JEDER_TAG });
+  // Seit Format 7: die Sätze der drei Bücher (rot, grün, gelb) als feste Sätze 7 bis 9.
+  for (const [i, satz] of BUCH_SAETZE.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(30 + 2 * i)], { stimme: ERZAEHLER, text: satz });
   // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
-  const dabeiOrt = 30 + 4 * folgen.length + 24 * karte.woerter.length;
+  const dabeiOrt = 36 + 4 * folgen.length + 24 * karte.woerter.length;
   const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
   assert.ok(dinge.length >= 4, "mindestens vier Dinge auf der Karte");
   assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
@@ -66,11 +68,11 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   const bisTag3 = folgen.slice(0, 3);
   const k3 = packe(ohneSeil, bisTag3);
   assert.ok(!k3.woerter.includes("seil") && staffel.dabei.some((x) => x.wenn === "seil"));
-  assert.equal(k3.daten.readUInt16LE(30 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
+  assert.equal(k3.daten.readUInt16LE(36 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
-    const ort = d.readUInt32LE(30 + 4 * i);
+    const ort = d.readUInt32LE(36 + 4 * i);
     assert.equal(d.toString("latin1", ort, ort + f.id.length), f.id);
     assert.equal(d.readUInt16LE(ort + 48), Object.keys(f.knoten).length);
     // Format 6: Titel-Satz und Rückblick der Folge.
@@ -82,6 +84,22 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   }
   // Dieselben Folgen ergeben dieselbe Datei: Die Nummern der Tonstücke hängen nur vom Inhalt ab.
   assert.ok(packe(staffel, folgen).daten.equals(d));
+});
+
+test("Format 7: Die Sätze der Bücher sind feste Sätze, kommen nach allen anderen Stücken und werden vertont", () => {
+  assert.equal(FORMAT, 7);
+  const kopf = readFileSync(join(FIRMWARE, "main", "kb_abenteuer.h"), "utf8");
+  assert.match(kopf, new RegExp(`#define KB_ABT_FORMAT\\s+${FORMAT}\\b`), "karte.mjs und kb_abenteuer.h haben dieselbe Formatnummer");
+  assert.match(kopf, new RegExp(`#define KB_ABT_BUECHER\\s+${BUCH_SAETZE.length}\\b`));
+  assert.deepEqual(BUCH_SAETZE, ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."]);
+  for (const satz of BUCH_SAETZE) assert.ok(FESTE_SAETZE.includes(satz), "vertonen, KI-Vertonen und das Tonstudio kennen den Satz");
+  // Ihre Nummern sind die letzten: Alle Stücke von Format 6 behalten ihre Nummern.
+  const n = karte.stuecke.length;
+  assert.deepEqual(karte.stuecke.slice(n - 3), BUCH_SAETZE.map((text) => ({ stimme: ERZAEHLER, text })));
+  for (const [i] of BUCH_SAETZE.entries()) assert.equal(karte.daten.readUInt16LE(30 + 2 * i), n - 3 + i);
+  // Mit allen Tondateien (vertonen) gibt es keine Lücke für die Bücher: alleTeile nennt jedes Stück der Karte.
+  const teile = new Set(alleTeile(folgen, staffel).map((t) => `${t.stimme}\n${t.text}`));
+  for (const satz of BUCH_SAETZE) assert.ok(teile.has(`${ERZAEHLER}\n${satz}`));
 });
 
 test("Karte: ohne --mit-entwuerfen nur freigegebene Folgen, vom ersten Tag an ohne Lücke", () => {
@@ -403,10 +421,10 @@ test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-N
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 
 test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.json; Folgen ohne Nachfrage behalten ihre Stücke", () => {
-  assert.equal(FORMAT, 6);
+  assert.equal(FORMAT, 7);
   assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
   const kt = packe(staffel5, [folge5]);
-  assert.equal(kt.daten.readUInt16LE(4), 6);
+  assert.equal(kt.daten.readUInt16LE(4), 7);
   const nr = kt.stuecke.findIndex((s) => s.text === NACHFRAGE);
   assert.ok(nr >= 0, "die Nachfrage hat eine Nummer");
   assert.deepEqual(kt.stuecke[nr], { stimme: ERZAEHLER, text: NACHFRAGE });
@@ -419,7 +437,7 @@ test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.js
   // Der Schluss der Wahl "tor": Frage, ohne_wahl, Maske, drei Tasten, dann der Eintrag für „niemand drückt“ mit der
   // Nachfrage als Ansage. Der Knoten "brunnen" hat keine Nachfrage: Dort steht KEIN.
   const d = kt.daten;
-  const folgeOrt = d.readUInt32LE(30);
+  const folgeOrt = d.readUInt32LE(36);
   const namen = kt.knoten[folge5.id];
   const eintragNiemand = (name) => {
     let p = d.readUInt32LE(folgeOrt + 56 + 4 * namen.indexOf(name));
@@ -459,10 +477,10 @@ test("Format 5: Gute Nacht hat einen eigenen Code in der Bedingung eines Absatze
   assert.equal(BED.gute_nacht, 6);
   const st = { wissen: { a: "x" }, klaenge: {}, dabei: [] };
   const mini = (knoten, staffelDazu = {}) => packe({ ...st, ...staffelDazu }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
-  // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (14, seit Format 6), einem Folgen-Ort (4), einem Wort (24),
+  // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (20, seit Format 7), einem Folgen-Ort (4), einem Wort (24),
   // "dabei" (2), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge hier hat keinen Rückblick. Dann: Art, Absätze,
   // Wörter, Wege; je Absatz zuerst Länge und Bedingung.
-  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(125, 125 + d[124])]; };
+  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(131, 131 + d[130])]; };
   assert.deepEqual(bedingung("gute_nacht"), [6]);
   assert.deepEqual(bedingung({ nicht: "gute_nacht" }), [2, 6]);
   assert.deepEqual(bedingung({ alle: ["a", "gute_nacht"] }), [3, 2, 1, 0, 0, 6]);
@@ -718,7 +736,7 @@ test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; o
   // Mit Entwürfen: Die Folgen fragen nach pferd und mut aus Staffel 1, das kann das Format nicht.
   const davor = baue("--staffel", "2", "--mit-entwuerfen", "--ziel", join(wurzel, "k3"));
   assert.equal(davor.status, 1);
-  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 6\)/);
+  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 7\)/);
   assert.ok(!existsSync(join(wurzel, "k3", "KUNIBERT", "STAFFEL.KB")));
   // Ohne --staffel: die höchste Staffel mit Folgen (hier 2).
   assert.match(baue("--mit-entwuerfen", "--ziel", join(wurzel, "k4")).stderr, /Staffel 2 fragt/);

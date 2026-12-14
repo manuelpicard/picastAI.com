@@ -31,8 +31,8 @@ So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene
 | Mehr drücken an Tag 5 und 7: je eine zweite, frühere Wahl. Bestätigt Befund 4 der Spielprobe aus Sicht eines ungeduldigen Kindes | Claude als Kind-Tester, 14.12.2026 | Wort des Betreibers (14.12.2026, 12:52); in Arbeit (N1214-1252-a) |
 | Eine Figur zum Lachen: eine freche Dohle, die Kunibert jeden Tag etwas Kleines klaut oder bringt. Ein Witz, der durch die Staffel läuft, wie der schiefe Balken | Claude als Kind-Tester, 14.12.2026 | Wort des Betreibers (14.12.2026, 12:52); kommt ins Gerüst von Staffel 2 (N1214-1252-b) |
 | Übungskampf: Kunibert ficht mit dem Schmied gegen eine Strohpuppe, Schwert im Takt drücken. Ein Kampf, bei dem niemand verletzt wird | Claude als Kind-Tester, 14.12.2026 | Wort des Betreibers (14.12.2026, 12:52); kommt ins Gerüst von Staffel 2 (N1214-1252-b) |
-| Eigener Stand für Geschwister: zwei oder drei Spielstände auf der Karte, damit der Bruder nicht den Weg des anderen weiterspielt | Claude als Kind-Tester, 14.12.2026 | Wort des Betreibers (14.12.2026, 12:52); in Arbeit im Chat |
-| Kopfhörer im Bett: Buchse mit fester Obergrenze der Lautstärke | Claude als Kind-Tester, 14.12.2026 | Wort des Betreibers (14.12.2026, 12:52); in Arbeit im Chat |
+| Eigener Stand für Geschwister: zwei oder drei Spielstände auf der Karte, damit der Bruder nicht den Weg des anderen weiterspielt | Claude als Kind-Tester, 14.12.2026 | gebaut 14.12.2026 (Wort des Betreibers, 12:52: drei „Bücher“ rot, grün, gelb; Erzähltaste halten und Schild drücken; `STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT`; Karte Format 7; `spielen.mjs --buch`); am Gerät offen |
+| Kopfhörer im Bett: Buchse mit fester Obergrenze der Lautstärke | Claude als Kind-Tester, 14.12.2026 | gebaut 14.12.2026 (Wort des Betreibers, 12:52: drei „Bücher“ rot, grün, gelb; Erzähltaste halten und Schild drücken; `STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT`; Karte Format 7; `spielen.mjs --buch`); am Gerät offen |
 
 ## Stimmen: entschieden (Betreiber, 29.11.2026, 14:44)
 

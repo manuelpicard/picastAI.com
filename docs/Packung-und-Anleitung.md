@@ -97,6 +97,8 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > **Alte Tage noch einmal hören:** Wenn das Gerät bereit ist, die Laterne drücken. Der Erzähler nennt den letzten Tag, jeder weitere Druck den Tag davor. Mit der Erzähltaste spielt der gewählte Tag. Das verändert nichts am Stand der Geschichte. Mit dem Schwert geht es zurück zum neuen Tag.
 >
+> **Ein eigenes Buch für jedes Kind:** Das Gerät hat drei Bücher: ein rotes, ein grünes und ein gelbes. Jedes Buch merkt sich seinen eigenen Stand der Geschichte. So kann jedes Geschwisterkind sein eigenes Abenteuer hören, und keiner spielt den Weg des anderen weiter. Umschalten: Wenn das Gerät bereit ist, die Erzähltaste gedrückt halten und dazu den Schild drücken. Der Erzähler sagt das Buch („Das grüne Buch.“) und den nächsten Tag darin. Die Taste in der Farbe des Buchs leuchtet kurz. Das Gerät merkt sich das Buch auch nach dem Ausschalten. In einem Buch steht kein Name und nichts über das Kind.
+>
 > ## Ein Tag ist eine Folge
 >
 > Ein Tag dauert ungefähr 8 bis 15 Minuten [offen: am Gerät messen; geschätzt aus rund 1000 bis 1900 Wörtern je Weg, Tag 1 bis 6, bei rund 130 Wörtern je Minute]. Am Ende hört das Gerät von selbst auf. Den nächsten Tag startet erst ein neuer Druck auf die Erzähltaste. Wie oft am Tag gehört wird, bestimmen Sie.
@@ -107,13 +109,13 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > ## Von vorn beginnen
 >
-> Die Speicherkarte herausnehmen, in einen Computer stecken und im Ordner `KUNIBERT` die Datei `STAND.TXT` löschen. Karte wieder einstecken. Kunibert beginnt wieder an Tag 1.
+> Die Speicherkarte herausnehmen, in einen Computer stecken und im Ordner `KUNIBERT` die Datei des Buchs löschen: `STAND.TXT` (rotes Buch), `STAND2.TXT` (grünes Buch) oder `STAND3.TXT` (gelbes Buch). Karte wieder einstecken. In diesem Buch beginnt Kunibert wieder an Tag 1. Die anderen Bücher bleiben, wie sie sind.
 >
 > ## Die Speicherkarte
 >
 > Alle Folgen liegen offen auf der Karte, im Ordner `KUNIBERT`. Das Gerät braucht keinen Server und spielt auch dann, wenn es picastAI.com nicht mehr gibt. Bitte sichern Sie den Ordner einmal auf Ihrem Computer. Formatieren Sie die Karte nicht, sonst sind die Folgen weg.
 >
-> Was das Gerät auf die Karte schreibt: nur, wo die Geschichte steht (`STAND.TXT`). Keine Uhrzeit, keine Zähler, nichts über das Kind.
+> Was das Gerät auf die Karte schreibt: nur, wo die Geschichte in jedem Buch steht (`STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`), und welches Buch gerade gilt (`BUCH.TXT`). Keine Uhrzeit, keine Zähler, keine Namen, nichts über das Kind.
 >
 > ## Wenn etwas nicht geht
 >
@@ -123,6 +125,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > | Die Erzähltaste blinkt | Die Speicherkarte fehlt oder passt nicht. Karte ganz hineinschieben; sonst den gesicherten Ordner `KUNIBERT` wieder auf die Karte kopieren. |
 > | Die Erzähltaste leuchtet schwach, nichts spielt | Alle Tage sind gehört. Alte Tage mit der Laterne, oder von vorn beginnen (siehe oben). |
 > | Zu leise oder zu laut | Erzähltaste halten, dazu Laterne (lauter) oder Schwert (leiser). |
+> | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Erzähltaste halten und Schild drücken, bis der Erzähler das richtige Buch nennt. |
 >
 > ## Sicherheit
 >
@@ -149,6 +152,7 @@ Jede Aussage oben und wo sie belegt ist:
 | zweimal drücken, Nachfrage nach 10 s, Abwarten | dort, „Die Tasten“ (`KB_S1_WARTE_S`, `KB_S1_NACHFRAGE_S`) |
 | Lautstärke über Erzähltaste plus Schwert oder Laterne, Start mittellaut (Stufe 5 von 10), nicht gemerkt | dort, „Was das Grundgerät tut“ und „Die Tasten“ |
 | Rückblick mit Schild, alte Tage mit Laterne | dort, „Die Tasten“ (Format 6) |
+| drei Bücher (rot, grün, gelb), Erzähltaste halten plus Schild, Buch bleibt nach dem Ausschalten, Dateien `STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT` | dort, „Was das Grundgerät tut“ und „Die Tasten“ (Format 7, seit 14.12.2026); am Gerät nicht geprüft |
 | Stand nur, wenn der Tag zählt; Stecker ziehen: Tag von vorn | dort, „Die Logik“, Schritt 5, und Abnahme Punkt 4 |
 | Blinken ohne Karte, schwach bei „nichts zu spielen“ | dort, „Die Tasten“ |
 | Strom über USB-C, kein Akku | `docs/Hardware-Figur.md` |

@@ -222,7 +222,7 @@ static void w32(uint8_t *d, size_t o, uint32_t v)
 static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *frei, bool kreis, size_t *len)
 {
     const size_t knoten = kreis ? 12 : 4;
-    size_t woerter = 16 + 14 + 4u * n_folgen; // seit Format 6 sieben feste Sätze
+    size_t woerter = 16 + 20 + 4u * n_folgen; // seit Format 7 zehn feste Sätze
     size_t anfang = woerter + 24u * n_woerter + 2; // dahinter 2 Byte: keine Dinge für „dabei“
     size_t je_folge = 56 + 4 + knoten;
     *len = anfang + je_folge * n_folgen;
@@ -233,13 +233,13 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
     w16(d, 8, n_woerter);
     w16(d, 10, 1); // ein Tonstück
     w16(d, 12, 0);
-    w16(d, 14, 7); // alle sieben festen Sätze sind Tonstück 0
+    w16(d, 14, 10); // alle zehn festen Sätze sind Tonstück 0
     for (uint16_t w = 0; w < n_woerter; w++) {
         snprintf((char *)d + woerter + 24u * w, 24, "wort-%03u-abcdefghijklmn", (unsigned)(w % 1000u));
     }
     for (uint16_t f = 0; f < n_folgen; f++) {
         size_t o = anfang + je_folge * f;
-        w32(d, 30 + 4u * f, (uint32_t)o);
+        w32(d, 36 + 4u * f, (uint32_t)o);
         snprintf((char *)d + o, 48, "%03u-eine-sehr-lange-kennung-fuer-den-test-xxxxx", (unsigned)(f % 1000u));
         w16(d, o + 48, 1);
         w16(d, o + 50, 0);
@@ -332,6 +332,11 @@ static void aufraeumen(const kb_abt_karte_t *k)
     remove(auf_karte("STAND.NEU/x"));
     remove(auf_karte("STAND.TXT"));
     remove(auf_karte("STAND.NEU"));
+    remove(auf_karte("STAND2.TXT"));
+    remove(auf_karte("STAND2.NEU"));
+    remove(auf_karte("STAND3.TXT"));
+    remove(auf_karte("STAND3.NEU"));
+    remove(auf_karte("BUCH.TXT"));
     for (int klang = 0; klang < 2; klang++) {
         unsigned n = klang ? k->n_klaenge : k->n_stuecke;
         for (unsigned i = 0; i < n; i++) {
@@ -461,6 +466,85 @@ int main(int argc, char **argv)
     PRUEFE(strcmp(inhalt(auf_karte("STAND.TXT")), ganz_b) == 0);
     PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK);
     STAND_GLEICH(&gelesen, &stand_b);
+
+    // --- Bücher (eigene Spielstände, seit 14.12.2026): jedes Buch hat seine eigenen Dateien ---
+    // Buch 1 ist STAND.TXT (wie bisher). Buch 2 bekommt Stand A, Buch 3 bleibt leer; keins berührt das andere.
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 1, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_b);
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 2, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &leerer); // STAND2.TXT fehlt: erster Tag
+    PRUEFE(kb_karte_schreibe_stand_buch(ordner, &karte, 2, &stand_a) == KB_KARTE_OK);
+    PRUEFE(strcmp(inhalt(auf_karte("STAND2.TXT")), ganz_a) == 0 && !gibt_es(auf_karte("STAND2.NEU")));
+    PRUEFE(strcmp(inhalt(auf_karte("STAND.TXT")), ganz_b) == 0); // Buch 1 unverändert
+    PRUEFE(!gibt_es(auf_karte("STAND3.TXT")));
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 2, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_a);
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 3, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &leerer);
+    PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK); // ohne Buch: Buch 1
+    STAND_GLEICH(&gelesen, &stand_b);
+    PRUEFE(kb_karte_schreibe_stand_buch(ordner, &karte, 3, &stand_b) == KB_KARTE_OK);
+    PRUEFE(strcmp(inhalt(auf_karte("STAND3.TXT")), ganz_b) == 0 && strcmp(inhalt(auf_karte("STAND2.TXT")), ganz_a) == 0);
+    // Ein Buch, das es nicht gibt: PFAD, nichts geschrieben.
+    gelesen.gespielt = 7;
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 0, &gelesen) == KB_KARTE_PFAD && gelesen.gespielt == 0);
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 4, &gelesen) == KB_KARTE_PFAD);
+    PRUEFE(kb_karte_schreibe_stand_buch(ordner, &karte, 0, &stand_a) == KB_KARTE_PFAD);
+    PRUEFE(kb_karte_schreibe_stand_buch(ordner, &karte, 4, &stand_a) == KB_KARTE_PFAD);
+    PRUEFE(strcmp(inhalt(auf_karte("STAND.TXT")), ganz_b) == 0);
+    // Stromausfall in Buch 2: ein halbes STAND2.NEU wird gelöscht, STAND2.TXT gilt; ein ganzes gilt und wird zu TXT.
+    // STAND.NEU und die anderen Bücher bleiben unberührt.
+    schreibe_text(auf_karte("STAND2.NEU"), text_b);
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 2, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_a);
+    PRUEFE(!gibt_es(auf_karte("STAND2.NEU")) && strcmp(inhalt(auf_karte("STAND2.TXT")), ganz_a) == 0);
+    schreibe_text(auf_karte("STAND2.NEU"), ganz_b);
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 2, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_b);
+    PRUEFE(!gibt_es(auf_karte("STAND2.NEU")) && strcmp(inhalt(auf_karte("STAND2.TXT")), ganz_b) == 0);
+    schreibe_text(auf_karte("STAND3.NEU"), text_a); // halbes NEU in Buch 3 stört Buch 1 nicht
+    PRUEFE(kb_karte_lies_stand_buch(ordner, &karte, 1, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_b);
+    PRUEFE(gibt_es(auf_karte("STAND3.NEU")));
+    remove(auf_karte("STAND3.NEU"));
+
+    // BUCH.TXT: fehlt oder kaputt = Buch 1. Schreiben: eine Ziffer.
+    remove(auf_karte("BUCH.TXT"));
+    PRUEFE(kb_karte_lies_buch(ordner) == 1);
+    PRUEFE(kb_karte_schreibe_buch(ordner, 2) == KB_KARTE_OK && strcmp(inhalt(auf_karte("BUCH.TXT")), "2\n") == 0);
+    PRUEFE(kb_karte_lies_buch(ordner) == 2);
+    PRUEFE(kb_karte_schreibe_buch(ordner, 3) == KB_KARTE_OK && kb_karte_lies_buch(ordner) == 3);
+    PRUEFE(kb_karte_schreibe_buch(ordner, 0) == KB_KARTE_PFAD && kb_karte_schreibe_buch(ordner, 4) == KB_KARTE_PFAD);
+    PRUEFE(kb_karte_lies_buch(ordner) == 3); // nichts überschrieben
+    PRUEFE(kb_karte_schreibe_buch(weg, 2) == KB_KARTE_SCHREIBEN); // den Ordner gibt es nicht
+    PRUEFE(kb_karte_lies_buch(weg) == 1);
+    PRUEFE(kb_karte_lies_buch(lang) == 1); // Wurzel zu lang
+    static const struct { const char *text; uint8_t buch; } BUCH_TEXTE[] = {
+        { "", 1 },  { "\n", 1 },   { "2", 2 },  { " 3 \r\n", 3 }, { "1\n", 1 }, { "0\n", 1 },   { "4\n", 1 },
+        { "22\n", 1 }, { "2x\n", 1 }, { "x", 1 }, { "rot\n", 1 }, { "2\n3\n", 1 }, { "\xff", 1 },
+    };
+    for (size_t i = 0; i < sizeof(BUCH_TEXTE) / sizeof(BUCH_TEXTE[0]); i++) {
+        schreibe_text(auf_karte("BUCH.TXT"), BUCH_TEXTE[i].text);
+        if (kb_karte_lies_buch(ordner) != BUCH_TEXTE[i].buch) {
+            printf("FEHLER %s:%d: BUCH.TXT \"%s\" ergibt nicht Buch %u\n", __FILE__, __LINE__, BUCH_TEXTE[i].text,
+                   (unsigned)BUCH_TEXTE[i].buch);
+            fehler++;
+        }
+    }
+    static char gross_buch[64];
+    memset(gross_buch, ' ', sizeof(gross_buch) - 1);
+    gross_buch[0] = '2';
+    schreibe_text(auf_karte("BUCH.TXT"), gross_buch); // größer als erlaubt: kaputt
+    PRUEFE(kb_karte_lies_buch(ordner) == 1);
+    remove(auf_karte("BUCH.TXT"));
+    ordner_anlegen(auf_karte("BUCH.TXT")); // ein Ordner statt einer Datei: unlesbar, Buch 1
+    PRUEFE(kb_karte_lies_buch(ordner) == 1);
+    PRUEFE(kb_karte_schreibe_buch(ordner, 2) == KB_KARTE_SCHREIBEN);
+    remove(auf_karte("BUCH.TXT"));
+    PRUEFE(kb_karte_naechstes_buch(1) == 2 && kb_karte_naechstes_buch(2) == 3 && kb_karte_naechstes_buch(3) == 1);
+    PRUEFE(kb_karte_naechstes_buch(0) == 1 && kb_karte_naechstes_buch(9) == 1);
+    remove(auf_karte("STAND2.TXT"));
+    remove(auf_karte("STAND3.TXT"));
 
     // Jede Lage nach einem Stromausfall, von Hand nachgestellt.
     static char txt[512], neu[512]; // eigene Kopien: auf_karte benutzt seine Puffer reihum

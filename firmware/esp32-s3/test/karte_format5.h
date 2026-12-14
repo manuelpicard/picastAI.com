@@ -39,6 +39,9 @@ enum {
     F5_DABEI,
     F5_KI_TAG_1,     /**< seit Format 6: KI-Hinweis am Anfang des ersten Tages (diese Folge ist Folge 0) */
     F5_KI_JEDER_TAG, /**< seit Format 6: KI-Hinweis an jedem anderen Tag */
+    F5_BUCH_ROT,     /**< seit Format 7: „Das rote Buch.“ */
+    F5_BUCH_GRUEN,   /**< seit Format 7: „Das grüne Buch.“ */
+    F5_BUCH_GELB,    /**< seit Format 7: „Das gelbe Buch.“ */
     F5_STUECKE
 };
 
@@ -101,7 +104,7 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, 1);          // Wörter
     f5_16(k, F5_STUECKE); // Tonstücke
     f5_16(k, 1);          // Klänge
-    f5_16(k, 7);          // feste Sätze (seit Format 6 mit den beiden KI-Hinweisen)
+    f5_16(k, 10);         // feste Sätze (seit Format 6 mit den beiden KI-Hinweisen, seit Format 7 mit den Büchern)
     f5_16(k, F5_WER_SCHWERT);
     f5_16(k, F5_WER_SCHILD);
     f5_16(k, F5_WER_LATERNE);
@@ -109,6 +112,9 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, F5_DABEI);
     f5_16(k, F5_KI_TAG_1);
     f5_16(k, F5_KI_JEDER_TAG);
+    f5_16(k, F5_BUCH_ROT);
+    f5_16(k, F5_BUCH_GRUEN);
+    f5_16(k, F5_BUCH_GELB);
     size_t folge_ort_feld = k->len;
     f5_32(k, 0);
     memcpy(k->d + k->len, "geduckt", 7);

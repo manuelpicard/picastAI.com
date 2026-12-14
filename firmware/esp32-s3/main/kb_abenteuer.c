@@ -10,7 +10,8 @@ enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5, 
 enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
 enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag (auf der Karte, seit 07.12.2026 nicht gesprochen).
-enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, N_FEST = 7 };
+// Seit Format 7: 7, 8, 9 = „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe Buch.“ (eigene Spielstände, kb_abt_buch_satz).
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, N_FEST = 10 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -784,6 +785,14 @@ int kb_abt_frueherer_tag(const kb_abt_stand_t *s, const kb_abt_karte_t *k, int v
 uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge)
 {
     return k->d != NULL && folge < k->n_folgen ? rd16(k->d, folge_ort(k, folge) + KB_ABT_ID_LAENGE + 6) : KB_ABT_KEIN;
+}
+
+uint16_t kb_abt_buch_satz(const kb_abt_karte_t *k, uint8_t buch)
+{
+    if (k->d == NULL || buch < 1 || buch > KB_ABT_BUECHER) {
+        return KB_ABT_KEIN;
+    }
+    return rd16(k->d, KOPF + 2u * (FEST_BUCH + buch - 1u));
 }
 
 uint8_t kb_abt_rueckblick(const kb_abt_karte_t *k, uint16_t folge, uint16_t aus[KB_ABT_MAX_RUECKBLICK])

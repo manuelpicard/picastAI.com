@@ -445,3 +445,53 @@ test("spielen.mjs Staffel 2: Wissen aus dem Stand der Staffel davor, nur die Wö
   assert.equal(eins.status, 0, eins.stderr);
   assert.doesNotMatch(eins.stdout, /Aus der Staffel davor/);
 });
+
+// Bücher (eigene Spielstände für Geschwister, seit 14.12.2026; am Gerät STAND.TXT, STAND2.TXT, STAND3.TXT): --buch 1 ist
+// der bisherige Stand, Buch 2 und 3 haben eigene Dateien. Keins berührt das andere, auch nicht über Staffeln hinweg.
+test("spielen.mjs --buch: jedes Buch hat seinen eigenen Stand; ohne Schalter Buch 1; falsche Nummer ist ein Fehler", async () => {
+  const zwei = await import("./test-staffeln.mjs");
+  const { BUCH_SAETZE } = await import("./ton.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(ordner, "buecher-")));
+  const datei = (name) => join(wurzel, name);
+  const json = (name) => JSON.parse(readFileSync(datei(name), "utf8"));
+  const spiele = (mehr, eingabe = DRUCK.schwert) => starte(["--wurzel", wurzel, "--staffel", "1", ...mehr], eingabe);
+  // Buch 2 (grün): Der Erzähler sagt das Buch, dann kommt der Tag. Gespeichert wird nur in stand-buch2.json.
+  const gruen = await spiele(["--buch", "2"]);
+  assert.equal(gruen.status, 0, gruen.stderr);
+  const zeilen = gruen.stdout.split("\n").filter((z) => z.trim());
+  assert.equal(zeilen[0], BUCH_SAETZE[1]);
+  assert.match(zeilen[1], /^Tag 1: /);
+  assert.ok(existsSync(datei("stand-buch2.json")) && !existsSync(datei("stand.json")) && !existsSync(datei("stand-buch3.json")));
+  const nachGruen = json("stand-buch2.json");
+  assert.deepEqual(Object.keys(nachGruen.tage), ["001-test-eins-stall"]);
+  // Ohne Schalter: Buch 1, wie bisher stand.json, und ohne Satz zum Buch. Buch 2 bleibt, wie es war.
+  const rot = await spiele([], DRUCK.schild);
+  assert.equal(rot.status, 0, rot.stderr);
+  for (const satz of BUCH_SAETZE) assert.ok(!rot.stdout.includes(satz));
+  assert.ok(existsSync(datei("stand.json")));
+  assert.deepEqual(json("stand-buch2.json"), nachGruen);
+  // --buch 1 ist derselbe Stand wie ohne Schalter: Staffel 1 hat nur einen Tag, und der ist in Buch 1 gespielt.
+  const eins = await spiele(["--buch", "1"]);
+  assert.equal(eins.status, 0, eins.stderr);
+  assert.match(eins.stdout, /Alle Folgen sind gespielt/);
+  // Buch 3 ist noch leer: Tag 1 kommt.
+  const gelb = await spiele(["--buch", "3"]);
+  assert.equal(gelb.status, 0, gelb.stderr);
+  assert.equal(gelb.stdout.split("\n").filter((z) => z.trim())[0], BUCH_SAETZE[2]);
+  assert.ok(existsSync(datei("stand-buch3.json")));
+  // Staffel 2 im Buch 2: Das Wissen aus Staffel 1 kommt aus dem Stand desselben Buchs (stand-buch2.json), gespeichert
+  // wird in stand-2-buch2.json.
+  writeFileSync(datei("stand.json"), JSON.stringify({ tage: { "001-test-eins-stall": ["mut"] } }));
+  writeFileSync(datei("stand-buch2.json"), JSON.stringify({ tage: { "001-test-eins-stall": ["pferd"] } }));
+  const zweite = await starte(["--wurzel", wurzel, "--staffel", "2", "--tag", "1", "--buch", "2"], DRUCK.schwert);
+  assert.equal(zweite.status, 0, zweite.stderr);
+  assert.match(zweite.stdout, /\(Aus der Staffel davor weiß Kunibert: pferd\)/);
+  assert.ok(existsSync(datei("stand-2-buch2.json")) && !existsSync(datei("stand-2.json")));
+  // Falsche Nummern: ein klarer Fehler, nichts gespielt.
+  for (const falsch of [["--buch", "4"], ["--buch", "0"], ["--buch", "rot"], ["--buch"]]) {
+    const r = await spiele(falsch);
+    assert.notEqual(r.status, 0, falsch.join(" "));
+    assert.match(r.stderr, /--buch braucht eine Nummer von 1 bis 3/);
+    assert.equal(r.stdout, "");
+  }
+});
