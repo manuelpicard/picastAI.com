@@ -1,0 +1,45 @@
+; Ritter Kunibert: Ton über I2S (Philips) aus einer PIO-Zustandsmaschine des RP2040. Nur Ausgang.
+; Je Abtastwert ein 32-Bit-Wort: oben der linke, unten der rechte Kanal (je 16 Bit, höchstes Bit zuerst).
+; Zwei Takte der Zustandsmaschine je Bit: Sie läuft mit Abtastrate · 32 · 2.
+; Side-Set: Bit 0 = BCLK (Takt), Bit 1 = LRCLK (Wortwahl, Pin nach BCLK). Daten auf dem OUT-Pin.
+; Aufbau wie das bekannte Programm audio_i2s aus pico-extras (Raspberry Pi, BSD-3-Clause).
+
+.program kb_i2s
+.side_set 2
+
+links:
+    out pins, 1       side 0b00
+    jmp x-- links     side 0b01
+    out pins, 1       side 0b10
+    set x, 14         side 0b11
+rechts:
+    out pins, 1       side 0b10
+    jmp x-- rechts    side 0b11
+    out pins, 1       side 0b00
+public start:
+    set x, 14         side 0b01
+
+% c-sdk {
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+
+static inline void kb_i2s_init(PIO pio, uint sm, uint offset, uint pin_daten, uint pin_bclk, uint rate)
+{
+    pio_sm_config c = kb_i2s_program_get_default_config(offset);
+    sm_config_set_out_pins(&c, pin_daten, 1);
+    sm_config_set_sideset_pins(&c, pin_bclk);
+    sm_config_set_out_shift(&c, false, true, 32); // höchstes Bit zuerst, automatisch nachladen
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+    float teiler = (float)clock_get_hz(clk_sys) / ((float)rate * 64.0f);
+    sm_config_set_clkdiv(&c, teiler);
+
+    pio_gpio_init(pio, pin_daten);
+    pio_gpio_init(pio, pin_bclk);
+    pio_gpio_init(pio, pin_bclk + 1);
+    uint32_t maske = (1u << pin_daten) | (3u << pin_bclk);
+    pio_sm_set_pins_with_mask(pio, sm, 0, maske);
+    pio_sm_set_pindirs_with_mask(pio, sm, maske, maske);
+
+    pio_sm_init(pio, sm, offset + kb_i2s_offset_start, &c);
+}
+%}

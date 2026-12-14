@@ -1,0 +1,77 @@
+# Platine für Prototyp 2 (RP2040, ohne Funk)
+
+**Stand:** 14.12.2026, Entwurf von Claude. **Wort des Betreibers (14.12.2026, 19:59):** „Ok dann das neue Setup so wie du es Vorschlägst, auch mit leuchte“. Gemeint ist der Vorschlag in [`../../docs/recherche/stueckliste-stufe-1.md`](../../docs/recherche/stueckliste-stufe-1.md), Nachtrag 14.12.2026: Gehirn ohne Funk (RP2040), lauterer Lautsprecher (4 Ω, 3 W, in einer Kammer), kleinere Tasten mit Licht. Nichts gekauft, nichts bestellt. Keine Rechtsberatung.
+
+Die Firmware dazu liegt in [`../../firmware/rp2040/`](../../firmware/rp2040/README.md). Sie läuft mit denselben Pins auch auf einem Raspberry Pi Pico (ohne W) am Tisch.
+
+## Was auf die Platine kommt
+
+| Block | Teil | Wofür |
+| --- | --- | --- |
+| Rechner | RP2040, Flash W25Q16JV (2 MB), Quarz 12 MHz | spielt die Folgen; **kein WLAN, kein Bluetooth** im Chip |
+| Strom | USB-C (nur Strom und Aufspielen), Regler 3,3 V | Akku oder Batterien: offen, später |
+| Ton | Verstärker MAX98357A (I2S, Klasse D, Brücke) an 5 V | treibt den Lautsprecher |
+| Lautsprecher | 4 Ω, 3 W, rund 40 mm, mit Stecker 1,25 mm zweipolig, in einer dichten Kammer im Sockel | lauter als der 1-W-Würfel von heute |
+| Speicherkarte | microSD-Halter, innen hinter dem verschraubten Boden | die Folgen; nicht von außen erreichbar |
+| Tasten | 4 Taster 12 × 12 mm, darüber gedruckte Kappen 20 bis 25 mm | Erzähltaste, Schwert, Schild, Laterne |
+| Licht | 4 LEDs (weiß, rot, grün, gelb), je unter einer Kappe | zeigt, welche Tasten gerade gehen |
+
+Kein Mikrofon, keine Antenne, kein Funkchip. Die Firmware enthält keinen Code dafür (CI-Job `build-rp2040`).
+
+## Pins (RP2040)
+
+| Pin | Wofür | Hinweis |
+| --- | --- | --- |
+| GP0, GP1 | Protokoll (UART0) | Lötpunkte für den Test, im Gerät frei |
+| GP2 | Erzähltaste | gegen Masse, innerer Pull-up |
+| GP3 | Schwert | gegen Masse |
+| GP4 | Schild | gegen Masse |
+| GP5 | Laterne | gegen Masse |
+| GP6 | Licht Erzähltaste (weiß) | LED mit Vorwiderstand gegen Masse, PWM |
+| GP7 | Licht Schwert (rot) | PWM |
+| GP8 | Licht Schild (grün) | PWM |
+| GP9 | Licht Laterne (gelb) | PWM |
+| GP10 | I2S Daten (DIN) | zum Verstärker |
+| GP11 | I2S Takt (BCLK) | |
+| GP12 | I2S Wortwahl (LRCLK) | immer der Pin nach BCLK (PIO) |
+| GP13 | Verstärker an (SD_MODE) | 1 = an, 0 = aus; Pull-down, damit er beim Start still ist |
+| GP14 | frei (Kopfhörer, später) | siehe unten |
+| GP16 | Karte MISO | SPI0 |
+| GP17 | Karte CS | Pull-up 10 kΩ |
+| GP18 | Karte SCK | |
+| GP19 | Karte MOSI | |
+
+## Teile und Preise (LCSC, Stückpreis ab, ohne Staffel)
+
+| Teil | LCSC | Preis | Bestand | Abruf |
+| --- | --- | --- | --- | --- |
+| RP2040 | [C2040](https://www.lcsc.com/product-detail/C2040.html) | 0,73 US-$ | 37 797 | 14.12.2026 |
+| Flash W25Q16JVUXIQ | [C2843335](https://www.lcsc.com/product-detail/C2843335.html) | 0,91 US-$ | 6 844 | Kopie der Seite vom 06.12.2026 |
+| Verstärker MAX98357AETE+T | [C910544](https://www.lcsc.com/product-image/C910544.html) | 1,26 US-$ (ab 1 000 Stück 0,75 US-$) | 26 180 | Kopie der Seite vom 09.12.2026 |
+| microSD-Halter Foxconn WQ21823-DES1-7F | [C426216](https://www.lcsc.com/product-detail/C426216.html) | 0,54 US-$ | 1 012 | Kopie der Seite vom 25.11.2026 |
+| Taster 12 × 12 × 10 mm, XKB TS-FS1212T-C-M | [C406175](https://www.lcsc.com/product-detail/C406175.html) | 0,11 US-$ | **5** (zu wenig; andere 12-mm-Taster gibt es viele, offen) | 14.12.2026 |
+| Lautsprecher 4 Ω, 3 W, INGHAi GSPK4020057TN-4R3W | [C3012621](https://lcsc.com/product-detail/Speakers_INGHAi-GSPK4020057TN-4R3W_C3012621.html) | 1,13 US-$ | 313 | 14.12.2026 |
+| Quarz 12 MHz, Regler 3,3 V, USB-C, LEDs, Widerstände, Kondensatoren | offen | Einschätzung: zusammen unter 1 US-$ | | |
+
+Elektronik je Gerät: rund 5 bis 6 US-$ bei Einzelpreisen, in Stückzahl weniger (Schätzung, ohne Angebot, ohne Platine, Bestückung, Gehäuse und Strom).
+
+## Regeln für den Entwurf
+
+- **Kopfhörer:** Der MAX98357A treibt den Lautsprecher in Brücke. Kein Ausgang ist gegen Masse, darum darf er **nie** an eine Kopfhörerbuchse. Prototyp 2 hat keine Buchse. Für den Wunsch „Kopfhörer im Bett“ braucht es später einen eigenen Kopfhörer-Ausgang mit fester Grenze in der Schaltung (offen). Die Firmware kann das schon (Pin `KB_PIN_KOPFHOERER`).
+- **Verstärker leise beim Start:** SD_MODE mit Pull-down. Die Firmware schaltet ihn erst ein, wenn etwas zu hören ist.
+- **Lautsprecher:** dichte Kammer, so groß wie der Sockel es erlaubt; das Gitter davor. Die flachen Taster (rund 1 cm statt 5 cm) machen dafür Platz.
+- **Speicherkarte:** innen, nur mit Werkzeug erreichbar (Kleinteile; offen, keine Rechtsberatung).
+- **USB:** nur Strom und Aufspielen. Auf dem Gerät läuft kein Netz.
+- Vorlage für den Rechner-Teil: die Schaltung des Raspberry Pi Pico (Flash, Quarz, Regler). Raspberry Pi veröffentlicht dafür das „Hardware design with RP2040“ (offen: in dieser Runde nicht geöffnet).
+
+## Nicht geprüft
+
+- Nichts davon ist gebaut, gelötet oder gemessen. Die Firmware baut, ist aber auf keinem Gerät gelaufen.
+- Preise aus LCSC-Seiten, teils als gespeicherte Kopie (Datum in der Tabelle). Staffelpreise, Lieferzeit, Zoll und Versand offen.
+- Ob 3 W an 4 Ω aus 5 V über USB laut genug und sicher genug sind (Schallpegel für Spielzeug: offen).
+- Der Schaltplan und das Layout der Platine sind noch nicht gezeichnet.
+
+## Nächste Schritte
+
+- **Claude:** Schaltplan und Layout (KiCad) mit diesen Pins und Teilen, danach ein Angebot für 5 bestückte Platinen beim Platinenfertiger holen. Bestellt wird nur mit Okay des Betreibers.
+- **Betreiber, wenn er schon vorher hören will:** einen Raspberry Pi Pico (ohne W), ein Verstärker-Board MAX98357A, ein microSD-Board und einen Lautsprecher 4 Ω / 3 W besorgen (Kauf nur nach seinem Okay im Chat). Dann läuft dieselbe Firmware am Tisch.
