@@ -26,6 +26,13 @@ So wird hier gearbeitet (Auslegung von Claude, vorläufig): Claude bringt eigene
 | Eltern-Griff: Schwert und Schild zusammen 5 s halten, dann ein kleines Menü per Ansage („von vorn beginnen“, „Obergrenze der Lautstärke“), jeweils mit Bestätigung. Niemand braucht dafür den PC | Claude, 07.12.2026 | **verworfen** (Wort des Betreibers, 07.12.2026, 15:48: „eltern griff nein“). Von vorn beginnen geht weiter über `KUNIBERT/STAND.TXT` am Rechner |
 | Rückblick: Schild beim Start halten, dann sagt der Erzähler in drei Sätzen, was zuletzt geschah. Gut nach ein paar Tagen Pause | Claude, 07.12.2026; vom Betreiber gutgeheißen (07.12.2026, 15:37) | gebaut 07.12.2026 (Karte Format 6): Schild im Bereitschaftszustand 1 s halten; drei Sätze je Tag in `abenteuer/staffel-1.json` (Opus 5.5, Fable gesperrt; Lektorat durch einen zweiten Agenten). Am Gerät offen |
 | Alte Tage noch einmal: einen gespielten Tag wieder hören, ohne dass sich der Stand ändert | vorgemerkt 29.11.2026 („alte Folgen jederzeit“); vom Betreiber bestätigt (07.12.2026, 15:37) | gebaut 07.12.2026 (Karte Format 6): Laterne im Bereitschaftszustand wählt den zuletzt gespielten Tag, jeder weitere Druck den davor; Erzähltaste spielt ihn mit dem Wissen von damals, der Stand bleibt; Schwert zurück zum neuen Tag (Entscheidung Claude, vorläufig). Am Gerät offen |
+| Siegeslied: Nach dem Sieg singt im Dorf jemand ein kurzes Lied über genau den Weg, den das Kind genommen hat (Köhler oder Schmied, Brüllen oder Dämmerung). Aus Bausteinen je Wort im Stand. Keine Punkte, nur die eigene Geschichte noch einmal | Claude als Kind-Tester, 14.12.2026 | Vorschlag; braucht Wort des Betreibers (Tag 6 und 7 sind freigegeben) |
+| Wo der Drache jetzt ist: ein letzter Satz nach dem Sieg, dass der Drache weit weg einen warmen Berg gefunden hat. Antwort auf Befund 8 der Spielprobe („eher traurig als besiegt“) | Claude als Kind-Tester, 14.12.2026 | Vorschlag; zusammen mit N1213-0638-a |
+| Mehr drücken an Tag 5 und 7: je eine zweite, frühere Wahl. Bestätigt Befund 4 der Spielprobe aus Sicht eines ungeduldigen Kindes | Claude als Kind-Tester, 14.12.2026 | Vorschlag; zusammen mit N1213-0638-a |
+| Eine Figur zum Lachen: eine freche Dohle, die Kunibert jeden Tag etwas Kleines klaut oder bringt. Ein Witz, der durch die Staffel läuft, wie der schiefe Balken | Claude als Kind-Tester, 14.12.2026 | Vorschlag für Staffel 2 (Gerüst) |
+| Übungskampf: Kunibert ficht mit dem Schmied gegen eine Strohpuppe, Schwert im Takt drücken. Ein Kampf, bei dem niemand verletzt wird | Claude als Kind-Tester, 14.12.2026 | Vorschlag für Staffel 2; nutzt `takt` |
+| Eigener Stand für Geschwister: zwei oder drei Spielstände auf der Karte, damit der Bruder nicht den Weg des anderen weiterspielt | Claude als Kind-Tester, 14.12.2026 | Vorschlag; Bedienung offen (Schild und Laterne beim Start sind schon belegt) |
+| Kopfhörer im Bett: Buchse mit fester Obergrenze der Lautstärke | Claude als Kind-Tester, 14.12.2026 | Vorschlag für die Stückliste; Norm für Höchstpegel prüfen (keine Rechtsberatung) |
 
 ## Stimmen: entschieden (Betreiber, 29.11.2026, 14:44)
 
@@ -38,11 +45,16 @@ Die Einschätzung von Claude davor:
 - Der Drache spricht nie. Er hat nur Klänge. Das hält ihn fremd und groß.
 - Das Format lässt beides zu: Jede Rede kennt ihre Figur.
 
+## Nachtrag 14.12.2026: Wünsche aus Sicht eines Kindes
+
+Der Betreiber fragte, was sich ein Kind beim Testen wünschen würde. Claude hat sich in einen Jungen von etwa sieben Jahren hineinversetzt (kein echtes Kind, keine Messung). Die neuen Zeilen oben stammen daher. Bewusst nicht aufgenommen: eine Taste zum Zurücknehmen einer Wahl (nimmt den Entscheidungen ihr Gewicht), das Kind als Knappe ansprechen (das Gerät spielt nie den Freund), Sterne oder Urkunden je Tag (keine Belohnung, kein Kaufdruck). Die Denkpause (oben) wünscht sich so ein Kind besonders; sie bleibt Vorschlag.
+
 ## Nicht geprüft
 
 - Ob die Klänge an den richtigen Stellen sitzen und ob elf zu viele sind. Niemand hat sie mit echten Geräuschen gehört.
 - Ob ein Klang einen Sechsjährigen erschreckt. Bis zur Rechtsprüfung testen nur Erwachsene.
 - Lizenzen für Geräusche und Stimmen (keine Rechtsberatung).
+- Ob echte Kinder sich das Gleiche wünschen wie der gedachte Kind-Tester vom 14.12.2026. Bis zur Rechtsprüfung testen nur Erwachsene.
 
 ## Nächste Schritte
 
