@@ -105,7 +105,7 @@ Auf das Wort des Betreibers (14.12.2026, 12:52). Gemacht hat es Claude Fable im 
 - **Neu in `staffel-1.json`:** `denkpause` am Ende von `klaenge`: „Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut.“
 - **Regel:** Der Erzähler oder Kunibert stellt eine faire Frage. Der nächste Absatz trägt `denkpause` und löst auf. Das Kind wird nie angesprochen. Höchstens eine Denkpause je Folge. Sie zählt als Klang (höchstens sieben je Weg), aber nicht als Musik.
 - **Tag 5, Knoten `m_grau`:** Frage: „Und wenn der Berg wieder kalt würde? Wenn der Stein nicht mehr darin läge? Was täte der Drache dann?“ Auflösung: „Bleiben könnte er nicht. Ohne seinen Stein wird der Drache grau. Er müsste fort, weit weg, und sich ein neues Feuer suchen.“ Klänge je Weg an Tag 5 danach: 4 bis 6.
-- **Tag 7, Knoten `nachher` (nur am Morgen nach einem Sieg an Tag 6):** Frage: „Das Schwert hatte er gestern kein einziges Mal gezogen. Womit hatte er den Drachen dann vertrieben?“ Auflösung: „Mit einem Stein. …“ Klänge auf diesem Weg danach: 6.
+- **Tag 7, Knoten `nachher` (nur am Morgen nach einem Sieg an Tag 6):** Frage (seit Lektorat und Hörprobe, 14.12.2026): „Er hatte dem Drachen nur etwas weggenommen. Was war das gewesen?“ Auflösung: „Den Stein. Sein Feuer. …“ Klänge auf diesem Weg danach: 6.
 - **Nicht gesetzt:** auf den Siegwegen von Tag 6 und Tag 7. Dort sind es schon sieben Klänge.
 - **Das Siegeslied** der Wirtin (Tag 6 und 7 nach dem Sieg) hat keinen eigenen Klang. Die Stimme trägt es; danach kommt wie immer das Abendlied.
 - **Nicht geprüft:** Gehört hat die Denkpause in einer Folge noch niemand.
