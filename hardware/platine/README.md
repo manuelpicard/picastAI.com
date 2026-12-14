@@ -14,7 +14,7 @@ Die Firmware dazu liegt in [`../../firmware/rp2040/`](../../firmware/rp2040/READ
 | Lautsprecher | 4 Ω, 3 W, rund 40 mm, mit Stecker 1,25 mm zweipolig, in einer dichten Kammer im Sockel | lauter als der 1-W-Würfel von heute |
 | Speicherkarte | microSD-Halter, innen hinter dem verschraubten Boden | die Folgen; nicht von außen erreichbar |
 | Tasten | 4 Taster 12 × 12 mm, darüber gedruckte Kappen 20 bis 25 mm | Erzähltaste, Schwert, Schild, Laterne |
-| Licht | 4 LEDs (weiß, rot, grün, gelb), je unter einer Kappe | zeigt, welche Tasten gerade gehen |
+| Licht | 4 LEDs (weiß, rot, blau, gelb; seit 14.12., 22:15 Schild blau statt grün), je unter einer Kappe | zeigt, welche Tasten gerade gehen |
 
 Kein Mikrofon, keine Antenne, kein Funkchip. Die Firmware enthält keinen Code dafür (CI-Job `build-rp2040`).
 
@@ -29,7 +29,7 @@ Kein Mikrofon, keine Antenne, kein Funkchip. Die Firmware enthält keinen Code d
 | GP5 | Laterne | gegen Masse |
 | GP6 | Licht Erzähltaste (weiß) | LED mit Vorwiderstand gegen Masse, PWM |
 | GP7 | Licht Schwert (rot) | PWM |
-| GP8 | Licht Schild (grün) | PWM |
+| GP8 | Licht Schild (blau) | PWM |
 | GP9 | Licht Laterne (gelb) | PWM |
 | GP10 | I2S Daten (DIN) | zum Verstärker |
 | GP11 | I2S Takt (BCLK) | |
@@ -78,6 +78,22 @@ Anlass: Fragen des Betreibers (22:02 „was hälst du von einem Akku“, 22:06 �
 - **Akkus erst kaufen, wenn die Platinen laufen:** Prototyp 2 läuft zuerst an USB-C wie heute.
 
 Neue Schätzung für Prototyp 2: rund 60 bis 80 € statt 100 bis 150 € (2 bestückte und 3 leere Platinen, 2 Lautsprecher, Versand, Zoll, Mehrwertsteuer; ohne Akkus).
+
+## Nachtrag 14.12.2026, 22:15: Farben und Symbole der Tasten (Claude, vorläufig)
+
+Anlass: Frage des Betreibers (22:07): „Wie macht die Farbe-symbol Verteilung bei dir am meisten Sinn“.
+
+| Taste | Symbol auf der Kappe | Farbe | Warum |
+| --- | --- | --- | --- |
+| Erzähltaste | Buch | weiß | neutral: Start, Pause, Menü; keine Wahl |
+| Schwert | Schwert | rot | Mut, voran |
+| Schild | Schild | **blau** (bisher grün) | Schutz, Ruhe |
+| Laterne | Laterne | gelb | Licht, genau hinsehen |
+
+- **Warum blau statt grün:** Das Gerät ist für Jungen, und nach meinem Wissen hat rund jeder zwölfte Junge eine Rot-Grün-Schwäche. Rot und Grün sehen für ihn fast gleich aus. Rot, Blau und Gelb kann er auseinanderhalten (Einschätzung). Grün war am 29.11. nur eine Notlösung, weil die blaue Adafruit-Taste fehlte; mit eigenen LEDs gibt es das Problem nicht mehr.
+- **Das Symbol trägt, die Farbe hilft:** Jede Kappe hat ihr Symbol erhaben oder vertieft (fühlbar), dazu dasselbe Symbol oben im Sockel. Kein Kind muss eine Farbe erkennen, um zu wählen. Die Lage hilft auch: Schwert links, Laterne rechts (wie die Hände der Figur).
+- **Bücher:** rot, blau, gelb statt rot, grün, gelb. Es bleiben die Farben der drei Wahltasten, darum leuchtet beim Buchwechsel weiter die Taste in der Farbe des Buchs.
+- **Was noch zu ändern ist (mit Prototyp 2, offen):** Satz „Das grüne Buch.“ wird „Das blaue Buch.“ (`abenteuer/ton.mjs`, `BUCH_SAETZE`, neu vertonen), dazu Test, Anleitung und Packungstext. Prototyp 1 behält seine grüne Taste und den grünen Satz, bis Prototyp 2 da ist.
 
 ## Nicht geprüft
 

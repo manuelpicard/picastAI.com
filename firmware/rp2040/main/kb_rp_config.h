@@ -28,7 +28,7 @@
 #define KB_PIN_LICHT_SCHWERT 7 /**< rot */
 #endif
 #ifndef KB_PIN_LICHT_SCHILD
-#define KB_PIN_LICHT_SCHILD 8 /**< grün */
+#define KB_PIN_LICHT_SCHILD 8 /**< blau (seit 14.12.2026, statt grün: Rot-Grün-Schwäche) */
 #endif
 #ifndef KB_PIN_LICHT_LATERNE
 #define KB_PIN_LICHT_LATERNE 9 /**< gelb */
