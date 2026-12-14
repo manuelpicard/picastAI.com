@@ -11,6 +11,10 @@
 // Weg), ohne Nachfrage, und Absätze mit der Bedingung "gute_nacht" richten sich danach.
 // Erzähltaste an einer Wahl: n = kurz („Noch einmal“: letzter Absatz und Frage), d = lang („Was Kunibert dabeihat“).
 // Der Stand (was Kunibert aus früheren Tagen weiß) liegt in abenteuer/stand.json, für Staffel n in abenteuer/stand-<n>.json.
+// Bis an einem Tag eine Wahl bestätigt ist, sagt der Erzähler nach jeder Ansage: „Drück noch einmal, dann tut er es.“
+// Ist eine Taste einmal gedrückt und danach niemand mehr (auch nach der Nachfrage), nimmt Kunibert diese Taste.
+// Am Ende von Tag 1 und 2 (nicht, wenn der Tag schon gespielt war, und nur, wenn gedrückt wurde) kommt der Hinweis auf
+// das Menü: „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ (wie am Gerät, Karte Format 8).
 // --neu fängt von vorn an.
 // --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, grüne, gelbe Buch; zum Beispiel für Geschwister). Buch 1
 // ist der bisherige Stand (ohne Schalter), Buch 2 und 3 haben eigene Dateien: stand-buch2.json, stand-<n>-buch2.json.
@@ -26,7 +30,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
-import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, TON_ORDNER } from "./ton.mjs";
+import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
@@ -124,6 +128,9 @@ const frage = async () => {
 // Mit --buch: zuerst das Buch, wie am Gerät nach einem Buchwechsel (dort folgt die Tagesansage gleich darauf).
 if (mitBuch) sag(BUCH_SAETZE[buch - 1], `\n${BUCH_SAETZE[buch - 1]}`);
 const lauf = beginne(folge, [...mitgebracht, ...wissenVor(stand, folge.id)], { guteNacht });
+// Ein Tag, der schon gespielt ist, ist wie „alte Tage noch einmal“ am Gerät: dann kein Hinweis auf das Menü.
+const schonGespielt = id in (stand.tage ?? {});
+let gedrueckt = false;
 if (mitgebracht.length) console.log(`\n(Aus der Staffel davor weiß Kunibert: ${mitgebracht.join(", ")})`);
 console.log(`\nTag ${staffel.folgen.indexOf(id) + 1}: ${folge.titel}${folge.freigabe === "entwurf" ? " (Entwurf, nicht freigegeben)" : ""}\n`);
 // Die Tagesansage zur Orientierung (Jahreszeit, Tag, Titel), wie am Gerät vor dem ersten Absatz eines neuen Tages.
@@ -142,7 +149,7 @@ for (;;) {
       erzaehle(a, staffel.klaenge ?? {}, { takt: true });
       if (guteNacht) continue;
       console.log("  (t = jetzt drücken, Enter = weiterhören)");
-      if ((await frage()) === "t") { ausgang = stufe; break; }
+      if ((await frage()) === "t") { ausgang = stufe; gedrueckt = true; break; }
     }
     console.log(`  → ${ausgang === TAKT.frueh ? "zu früh" : ausgang === TAKT.ziel ? "im Takt" : "abgewartet"}\n`);
     schritt(lauf, ausgang);
@@ -159,6 +166,7 @@ for (;;) {
   let still = guteNacht ? 1 : 0;
   while (ziel === undefined) {
     const eingabe = guteNacht ? "" : await frage();
+    if (eingabe === "n" || eingabe === "d") gedrueckt = true;
     if (!guteNacht && eingabe === "n") {
       const a = nochmal(lauf);
       if (a) erzaehle(a, staffel.klaenge ?? {});
@@ -174,19 +182,26 @@ for (;;) {
     if (eingabe === "") {
       // Beim ersten Mal fragt der Erzähler nach: mit der Nachfrage dieser Wahl, sonst mit der Frage.
       if (still === 0) { still = 1; sag(nachfrage(k), `${nachfrage(k)} (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)`); continue; }
-      // Abwarten: Der Knoten des Abwartens erzählt es. Im Gute-Nacht-Modus entscheidet Kunibert selbst.
-      if (ohneDruck(k, { guteNacht }) !== WARTEN) sag(KUNIBERT_ENTSCHEIDET);
+      // Abwarten: Der Knoten des Abwartens erzählt es. Im Gute-Nacht-Modus entscheidet Kunibert selbst. Ist eine Taste
+      // vorgemerkt (einmal gedrückt), nimmt Kunibert sie: Das Kind hat gezeigt, was es will.
+      const ohne = ohneDruck(k, { guteNacht, vorgemerkt: lauf.vorgemerkt });
+      if (ohne === lauf.vorgemerkt) console.log(`  (Niemand drückt mehr: Kunibert nimmt ${GROSS(ohne)}, die Taste, die schon gedrückt war.)`);
+      else if (ohne !== WARTEN) sag(KUNIBERT_ENTSCHEIDET);
       else console.log("  (Niemand drückt: Kunibert wartet ab.)");
       ziel = schritt(lauf, undefined, { ohneWahl: true, guteNacht });
     } else {
       const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
+      if (druck.art !== "nichts") gedrueckt = true;
       if (druck.art === "ansage") sag(druck.sagt, `  ${GROSS(druck.taste)}: ${druck.sagt}`);
+      if (druck.art === "ansage" && druck.zweimal) sag(ZWEITER_DRUCK_SATZ, `  ${ZWEITER_DRUCK_SATZ}`);
       if (druck.art === "entschieden") ziel = druck.ziel;
     }
   }
   console.log("");
 }
 rl.close();
+// Der Hinweis auf das Menü nach Tag 1 und 2 (Karte Format 8), wie am Gerät nur an einem neuen Tag, an dem gedrückt wurde.
+if (gedrueckt && !schonGespielt && staffel.folgen.indexOf(id) < MENUE_HINWEIS_TAGE) sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
 stand = tagBeenden(stand, lauf);
 writeFileSync(standDatei, `${JSON.stringify(stand, null, 2)}\n`);
 const alles = [...mitgebracht, ...wissenVor(stand, "999"), ...lauf.heute];

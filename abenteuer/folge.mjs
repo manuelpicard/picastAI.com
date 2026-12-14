@@ -21,8 +21,13 @@ export const TASTEN = ["schwert", "schild", "laterne"];
  * "ohne_wahl" (eine der Tasten, der ruhigste Weg) gilt nur noch im Gute-Nacht-Modus: Dort entscheidet Kunibert selbst.
  */
 export const WARTEN = "warten";
-/** Wohin es geht, wenn niemand drückt: im Gute-Nacht-Modus ohne_wahl, sonst Abwarten (eine Folge ohne "warten": ohne_wahl). */
-export const ohneDruck = (k, { guteNacht = false } = {}) => (!guteNacht && k.warten !== undefined ? WARTEN : k.ohne_wahl);
+/**
+ * Wohin es geht, wenn niemand drückt: im Gute-Nacht-Modus ohne_wahl, sonst Abwarten (eine Folge ohne "warten": ohne_wahl).
+ * Grübelnde Kinder nicht übergehen (seit 14.12.2026): Ist eine Taste vorgemerkt (erster Druck, nicht bestätigt), nimmt
+ * Kunibert diese Taste. Das Kind hat gezeigt, was es will. Wie kb_abt_niemand.
+ */
+export const ohneDruck = (k, { guteNacht = false, vorgemerkt = null } = {}) =>
+  (!guteNacht && vorgemerkt != null && k.wahl?.[vorgemerkt] ? vorgemerkt : !guteNacht && k.warten !== undefined ? WARTEN : k.ohne_wahl);
 /**
  * Gute Nacht als Bedingung (Karte Format 5): Das Wort "gute_nacht" in der Bedingung "wenn" eines Absatzes gilt genau
  * dann, wenn der Tag im Gute-Nacht-Modus läuft, auch verschachtelt ({ "nicht": "gute_nacht" }). So kann ein Absatz
@@ -529,7 +534,7 @@ export function pruefeStaffel(staffel, folgen, { mitgenommen = [] } = {}) {
  * Bedingung "gute_nacht" richten sich danach). Der Modus ist kein Wissen: Er steht nie in lauf.heute und nie im Stand.
  */
 export function beginne(folge, vorher = [], { guteNacht = false } = {}) {
-  const lauf = { folge, name: folge.start, vorher: new Set(vorher), heute: new Set(), tasten: [], vorgemerkt: null, guteNacht: guteNacht === true };
+  const lauf = { folge, name: folge.start, vorher: new Set(vorher), heute: new Set(), tasten: [], vorgemerkt: null, bestaetigt: false, guteNacht: guteNacht === true };
   for (const m of liste(folge.knoten[folge.start].merkt)) lauf.heute.add(m);
   return lauf;
 }
@@ -545,7 +550,8 @@ export const absaetzeMitTonImLauf = (lauf) => absaetzeMitTon(lauf.folge.knoten[l
 
 /**
  * Ein Schritt. Rückgabe: der neue Knoten, null am Ende, undefined, wenn die Taste hier nicht gilt.
- * Bei einer Wahl ohne Taste (niemand drückt, ohneWahl gesetzt) wartet Kunibert ab (WARTEN); im Gute-Nacht-Modus
+ * Bei einer Wahl ohne Taste (niemand drückt, ohneWahl gesetzt) wartet Kunibert ab (WARTEN), außer eine Taste ist
+ * vorgemerkt (dann nimmt er diese, ohneDruck); im Gute-Nacht-Modus
  * (guteNacht, sonst der Modus des Laufs) entscheidet er selbst ("ohne_wahl"). Die Taste WARTEN nimmt den Weg des
  * Abwartens direkt. Eine Weiche fragt nie nach dem Modus: Der Weg hängt nur am Wissen.
  */
@@ -561,7 +567,7 @@ export function schritt(lauf, taste, { ohneWahl = false, guteNacht = lauf.guteNa
   } else if (k.weiter !== undefined) ziel = k.weiter;
   else if (k.weiche !== undefined) ziel = k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, wissen(lauf))).ziel;
   else {
-    const gedrueckt = taste === undefined && ohneWahl ? ohneDruck(k, { guteNacht }) : taste;
+    const gedrueckt = taste === undefined && ohneWahl ? ohneDruck(k, { guteNacht, vorgemerkt: lauf.vorgemerkt }) : taste;
     const w = gedrueckt === WARTEN ? k.warten : k.wahl[gedrueckt];
     if (!w) return undefined;
     for (const m of liste(w.merkt)) lauf.heute.add(m);
@@ -578,15 +584,18 @@ export function schritt(lauf, taste, { ohneWahl = false, guteNacht = lauf.guteNa
  * Ein Tastendruck am Gerät (Idee des Betreibers, 29.11.2026, 12:44): Der erste Druck sagt nur an,
  * was die Taste hier bedeutet. Erst der zweite Druck auf dieselbe Taste entscheidet.
  * Eine andere Taste sagt stattdessen ihre Bedeutung an. Rückgabe:
- * { art: "ansage", taste, sagt } · { art: "entschieden", taste, ziel } · { art: "nichts" }
+ * { art: "ansage", taste, sagt, zweimal } · { art: "entschieden", taste, ziel } · { art: "nichts" }
+ * zweimal (seit 14.12.2026, Karte Format 8): Nach der Ansage kommt ZWEITER_DRUCK_SATZ (ton.mjs), solange an diesem Tag
+ * noch keine Wahl mit dem zweiten Druck bestätigt wurde (lauf.bestaetigt). Wie kb_abt_taste.
  */
 export function druecke(lauf, taste) {
   const wahl = lauf.folge.knoten[lauf.name].wahl;
   if (!wahl || !wahl[taste]) return { art: "nichts" };
   if (lauf.vorgemerkt !== taste) {
     lauf.vorgemerkt = taste;
-    return { art: "ansage", taste, sagt: wahl[taste].sagt };
+    return { art: "ansage", taste, sagt: wahl[taste].sagt, zweimal: !lauf.bestaetigt };
   }
+  lauf.bestaetigt = true;
   return { art: "entschieden", taste, ziel: schritt(lauf, taste) };
 }
 

@@ -12,7 +12,9 @@ enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag (auf der Karte, seit 07.12.2026 nicht gesprochen).
 // Seit Format 7: 7, 8, 9 = „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe Buch.“ (eigene Spielstände, kb_abt_buch_satz),
 // 10 = der Satz des kleinen Menüs (kb_abt_menue_satz).
-enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, N_FEST = 11 };
+// Seit Format 8: 11 = „Drück noch einmal, dann tut er es.“ (nach der Ansage eines ersten Drucks), 12 = der Hinweis auf
+// das Menü am Ende von Tag 1 und 2 (kb_abt_menue_hinweis_satz).
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, N_FEST = 13 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -644,6 +646,7 @@ kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste)
         return KB_ABT_NICHTS;
     }
     if (l->vorgemerkt == (int8_t)taste) {
+        l->bestaetigt = true;
         entscheide(l, taste);
         return KB_ABT_ENTSCHIEDEN;
     }
@@ -653,6 +656,10 @@ kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste)
     wahl_taste(l->k->d, l->pos, taste, &sagt, &ziel, &merkt, &n_merkt);
     l->vorgemerkt = (int8_t)taste;
     sage(l, sagt, DANACH_WARTE);
+    if (!l->bestaetigt) {
+        // Seit Format 8: Bis heute eine Wahl bestätigt ist, erklärt der Erzähler den zweiten Druck.
+        l->schlange[l->schlange_n++] = rd16(l->k->d, KOPF + 2u * FEST_ZWEITER_DRUCK);
+    }
     return KB_ABT_ANSAGE;
 }
 
@@ -671,7 +678,11 @@ void kb_abt_niemand(kb_abt_lauf_t *l)
         sage(l, sagt != KB_ABT_KEIN ? sagt : rd16(l->k->d, l->pos), DANACH_WARTE);
         return;
     }
-    if (ziel != KB_ABT_KEIN) {
+    if (l->vorgemerkt >= 0) {
+        // Eine Taste ist einmal gedrückt, aber nicht bestätigt: Das Kind hat gezeigt, was es will. Kunibert nimmt sie
+        // wie nach einem zweiten Druck (ohneDruck in folge.mjs mit vorgemerkt).
+        entscheide(l, (uint8_t)l->vorgemerkt);
+    } else if (ziel != KB_ABT_KEIN) {
         entscheide(l, KB_ABT_WARTEN); // Kunibert wartet ab: Der Knoten des Abwartens erzählt es
     } else {
         sage(l, rd16(l->k->d, KOPF + 2u * FEST_KUNIBERT), DANACH_OHNE_WAHL);
@@ -799,6 +810,16 @@ uint16_t kb_abt_buch_satz(const kb_abt_karte_t *k, uint8_t buch)
 uint16_t kb_abt_menue_satz(const kb_abt_karte_t *k)
 {
     return k->d != NULL ? rd16(k->d, KOPF + 2u * FEST_MENUE) : KB_ABT_KEIN;
+}
+
+uint16_t kb_abt_zweiter_druck_satz(const kb_abt_karte_t *k)
+{
+    return k->d != NULL ? rd16(k->d, KOPF + 2u * FEST_ZWEITER_DRUCK) : KB_ABT_KEIN;
+}
+
+uint16_t kb_abt_menue_hinweis_satz(const kb_abt_karte_t *k)
+{
+    return k->d != NULL ? rd16(k->d, KOPF + 2u * FEST_MENUE_HINWEIS) : KB_ABT_KEIN;
 }
 
 uint8_t kb_abt_rueckblick(const kb_abt_karte_t *k, uint16_t folge, uint16_t aus[KB_ABT_MAX_RUECKBLICK])

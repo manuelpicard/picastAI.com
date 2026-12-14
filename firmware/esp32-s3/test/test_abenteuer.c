@@ -206,8 +206,9 @@ static void teste_format5(void)
     CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_GRUEN &&
           kb_abt_buch_satz(&k, 3) == F5_BUCH_GELB);
     CHECK(kb_abt_buch_satz(&k, 0) == KB_ABT_KEIN && kb_abt_buch_satz(&k, 4) == KB_ABT_KEIN);
-    // Dazu der Satz des kleinen Menüs als fester Satz 10.
+    // Dazu der Satz des kleinen Menüs als fester Satz 10, seit Format 8 die Sätze 11 und 12 (Bedienhilfen).
     CHECK(kb_abt_menue_satz(&k) == F5_MENUE);
+    CHECK(kb_abt_zweiter_druck_satz(&k) == F5_ZWEITER && kb_abt_menue_hinweis_satz(&k) == F5_MENUE_HINWEIS);
     kb_abt_wissen_t geduckt;
     memset(&geduckt, 0, sizeof(geduckt));
     kb_abt_merke(&geduckt, 0);
@@ -227,13 +228,41 @@ static void teste_format5(void)
     // „Was Kunibert dabeihat“ nach der Nachfrage: Anfang, dann wieder die Frage.
     SPUR(&k, NULL, false, "05", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_DABEI),
          T(F5_FRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
-    // Nach der Nachfrage drückt doch jemand: Ansage, dann entschieden. Kein Abwarten.
-    SPUR(&k, NULL, false, "022", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_ANSAGE), W,
-         T(F5_SPAET), T(F5_ABEND));
-    CHECK(f5_lauf.weg[0] == KB_ABT_SCHILD && kb_abt_weiss(&f5_lauf.heute, 0));
+    // Nach der Nachfrage drückt doch jemand: Ansage, dann entschieden. Kein Abwarten. Seit Format 8 folgt der ersten
+    // Ansage des Tages „Drück noch einmal, dann tut er es.“
+    SPUR(&k, NULL, false, "022", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_ANSAGE),
+         T(F5_ZWEITER), W, T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_SCHILD && kb_abt_weiss(&f5_lauf.heute, 0) && f5_lauf.bestaetigt);
     // Wer gleich drückt, hört keine Nachfrage.
-    SPUR(&k, NULL, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), W, T(F5_SPAET),
-         T(F5_ABEND));
+    SPUR(&k, NULL, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+         T(F5_SPAET), T(F5_ABEND));
+    // Eine andere Taste nach der ersten Ansage: wieder mit dem Satz, denn bestätigt ist noch nichts.
+    SPUR(&k, NULL, false, "122", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+         T(F5_ANSAGE), T(F5_ZWEITER), W, T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_SCHILD);
+    // Ist heute schon eine Wahl bestätigt, kommt nach der Ansage nur noch die Ansage.
+    kb_abt_beginne(&f5_lauf, &k, 0, NULL, 1, false);
+    f5_lauf.bestaetigt = true;
+    while (kb_abt_naechstes(&f5_lauf).art != KB_ABT_WARTE) {
+    }
+    CHECK(kb_abt_taste(&f5_lauf, KB_ABT_SCHWERT) == KB_ABT_ANSAGE);
+    CHECK(kb_abt_naechstes(&f5_lauf).nummer == F5_ANSAGE && kb_abt_naechstes(&f5_lauf).art == KB_ABT_WARTE);
+    CHECK(kb_abt_zweiter_druck_satz(&k) == F5_ZWEITER && kb_abt_menue_hinweis_satz(&k) == F5_MENUE_HINWEIS);
+
+    // --- Grübelnde Kinder nicht übergehen (seit 14.12.2026) ---
+    // Einmal gedrückt, dann nichts mehr: erst die Nachfrage, dann nimmt Kunibert die vorgemerkte Taste (kein Abwarten).
+    SPUR(&k, NULL, false, "200", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+         T(F5_NACHFRAGE), W, T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.n_entscheidungen == 1 && f5_lauf.weg[0] == KB_ABT_SCHILD && kb_abt_weiss(&f5_lauf.heute, 0));
+    CHECK(!f5_lauf.bestaetigt); // Kunibert hat genommen, das Kind hat nicht bestätigt: Der Satz bleibt eine Hilfe
+    // Erst die Nachfrage, dann ein Druck, dann nichts mehr: Kunibert nimmt die Taste gleich beim nächsten Ablauf.
+    SPUR(&k, NULL, false, "010", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_ANSAGE),
+         T(F5_ZWEITER), W, T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_SCHWERT && !kb_abt_weiss(&f5_lauf.heute, 0));
+    // „Noch einmal“ löscht die vorgemerkte Taste: dann wie bisher Nachfrage und Abwarten.
+    SPUR(&k, NULL, false, "2400", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+         T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_GEWARTET), T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_WEG_WARTEN);
 
     // --- Gute Nacht ---
     // Kunibert entscheidet selbst (Schild), ohne Warten und ohne Nachfrage; die Absätze richten sich nach dem Modus,
@@ -279,6 +308,10 @@ static void teste_format5(void)
     CHECK(oeffne_mit(&f5, f5.nachfrage, ohne_warten, 4, &v, kopie) == KB_ABT_OK);
     SPUR(&v, NULL, false, "", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_NACHFRAGE), W, T(F5_KUNIBERT),
          T(F5_SPAET), T(F5_ABEND));
+    // Dort nimmt Kunibert eine vorgemerkte Taste ebenso, ohne den festen Satz.
+    SPUR(&v, NULL, false, "20", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+         T(F5_NACHFRAGE), W, T(F5_SPAET), T(F5_ABEND));
+    CHECK(f5_lauf.weg[0] == KB_ABT_SCHILD);
 
     // Gute Nacht, verschachtelt, in einem Absatz: erlaubt. Drei Byte an der Stelle von „nur mit geduckt“.
     const uint8_t doppelt_nicht[] = { F5_BED_NICHT, F5_BED_NICHT, F5_BED_GUTE_NACHT };
@@ -286,8 +319,8 @@ static void teste_format5(void)
     const uint8_t *const verschachtelt[] = { doppelt_nicht, alle_eins };
     for (unsigned i = 0; i < 2; i++) {
         CHECK(oeffne_mit(&f5, f5.wort_bed, verschachtelt[i], 3, &v, kopie) == KB_ABT_OK);
-        SPUR(&v, &geduckt, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), W, T(F5_SPAET),
-             T(F5_ABEND));
+        SPUR(&v, &geduckt, false, "11", T(F5_ANFANG), T(F5_NICHT_NACHT), T(F5_FRAGE), W, T(F5_ANSAGE), T(F5_ZWEITER), W,
+             T(F5_SPAET), T(F5_ABEND));
         SPUR(&v, NULL, true, "", T(F5_ANFANG), K(0), T(F5_NUR_NACHT), T(F5_MIT_WORT), T(F5_FRAGE), T(F5_KUNIBERT),
              T(F5_SPAET), T(F5_NUR_NACHT), T(F5_ABEND));
     }
@@ -300,9 +333,9 @@ static void teste_format5(void)
     // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
     const uint8_t fremd[] = { 7 };
     CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
-    // Eine Karte im alten Format 6 oder in einem neueren lehnt diese Firmware ab.
-    const uint8_t format_alt[] = { 6, 0 };
-    const uint8_t format_neu[] = { 8, 0 };
+    // Eine Karte im alten Format 7 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { 7, 0 };
+    const uint8_t format_neu[] = { 9, 0 };
     CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
     CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
 

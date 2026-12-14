@@ -796,7 +796,8 @@ static void pausiere(kb_bed_t *b)
 
 /**
  * Wartet an einer Wahl auf eine Taste, höchstens warte_ms (direkt nach der Nachfrage nur nachfrage_ms); dann „niemand
- * drückt“ (erst die Nachfrage, beim zweiten Mal wartet Kunibert ab; siehe kb_abt_niemand). true: Jemand hat etwas bewirkt.
+ * drückt“ (erst die Nachfrage, beim zweiten Mal wartet Kunibert ab oder nimmt die schon einmal gedrückte Taste; siehe
+ * kb_abt_niemand). true: Jemand hat etwas bewirkt.
  */
 static bool warte_an_wahl(kb_bed_t *b)
 {
@@ -814,8 +815,8 @@ static bool warte_an_wahl(kb_bed_t *b)
         }
         if (jetzt(b) - start >= dauer) {
             bool erstes_mal = b->lauf->still == 0;
-            if (!erstes_mal) {
-                b->abgewartet++;
+            if (!erstes_mal && b->lauf->vorgemerkt < 0) {
+                b->abgewartet++; // mit einer vorgemerkten Taste wartet Kunibert nicht ab: Er nimmt sie (kb_abt_niemand)
             }
             kb_abt_niemand(b->lauf);
             b->nachgefragt = erstes_mal; // beim ersten Mal kommt die Nachfrage, beim zweiten wartet Kunibert ab
@@ -902,4 +903,14 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     b->lauf = NULL;
     setze_licht(b, KB_LICHT_AUS, 0, -1);
     b->g->ton_ende(b->g->arg);
+}
+
+bool kb_bed_menue_hinweis(kb_bed_t *b, const char *wurzel, const kb_abt_lauf_t *l, const kb_karte_tag_t *tag, bool alt)
+{
+    if (alt || l->k == NULL || l->folge >= KB_BED_MENUE_HINWEIS_TAGE || !b->mit_tasten || !b->gedrueckt ||
+        !kb_karte_tag_zaehlt(tag, l)) {
+        return false;
+    }
+    uint16_t satz = kb_abt_menue_hinweis_satz(l->k);
+    return satz != KB_ABT_KEIN && kb_bed_spiele_stuecke(b, wurzel, &satz, 1) > 0;
 }

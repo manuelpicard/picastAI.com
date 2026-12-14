@@ -270,3 +270,15 @@ unsigned kb_bed_spiele_stuecke(kb_bed_t *b, const char *wurzel, const uint16_t *
  * Stück abbrechen kann. Ein abgebrochenes Stück zählt als gespielt (es war zu hören). Danach ist das Licht aus.
  */
 void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus);
+
+/** Nach so vielen ersten Tagen der Staffel kommt der Hinweis auf das Menü (wie MENUE_HINWEIS_TAGE in abenteuer/ton.mjs). */
+#define KB_BED_MENUE_HINWEIS_TAGE 2
+
+/**
+ * Das Menü auffindbar machen (seit 14.12.2026, Karte Format 8): Nach dem letzten Stück von Tag 1 und Tag 2 der Staffel
+ * sagt der Erzähler „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ Nur, wenn der Tag zählt
+ * (kb_karte_tag_zaehlt), an diesem Tag gedrückt wurde und es die Tasten-Platine gibt; nie bei „alte Tage noch einmal“
+ * (alt). Aufrufen direkt nach kb_bed_spiele_tag mit demselben Lauf. Die Erzähltaste beendet den Satz.
+ * Rückgabe: true, wenn der Satz zu hören war.
+ */
+bool kb_bed_menue_hinweis(kb_bed_t *b, const char *wurzel, const kb_abt_lauf_t *l, const kb_karte_tag_t *tag, bool alt);

@@ -482,6 +482,10 @@ static bool spiele_tag(uint16_t folge, bool alt)
         ESP_LOGW(TAG, "Der Stand ließ sich nicht sauber schreiben (Fehler %d).", (int)fehler);
         return false; // Karte neu einbinden; dabei wird der Stand neu gelesen
     }
+    // Nach Tag 1 und 2, wenn der Tag zählt und gedrückt wurde: „Wenn du die Erzähltaste lange drückst, hörst du, was du
+    // noch tun kannst.“ (Karte Format 8). Ein alter Tag kommt hier nie an. Erst gespeichert, dann der Satz: Wird das
+    // Gerät währenddessen ausgeschaltet, ist der Tag trotzdem gemerkt.
+    kb_bed_menue_hinweis(&s_bed, KB_WURZEL, &s_lauf, &tag, alt);
     return true;
 }
 
