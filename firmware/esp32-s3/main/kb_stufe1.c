@@ -524,12 +524,13 @@ void app_main(void)
             ESP_LOGW(TAG, "Buch %u: Die nächste Folge ist ein Entwurf. Dieses Gerät spielt nur freigegebene Folgen.",
                      (unsigned)s_buch);
         } else {
-            ESP_LOGI(TAG, "Bereit. Buch %u, die Erzähltaste startet Tag %d. Tasten-Platine: %s.", (unsigned)s_buch,
+            ESP_LOGI(TAG, "Bereit. Buch %u, die Erzähltaste startet Tag %d, lang: Menü. Tasten-Platine: %s.", (unsigned)s_buch,
                      folge + 1, s_tasten_da ? "da" : "nicht gefunden");
         }
         // Nichts spielt von allein: Jeder Tag beginnt mit einem Druck. Laterne wählt einen alten Tag, Schild halten
         // erzählt erst, was zuletzt geschah (Karte Format 6). Erzähltaste halten und Schild drücken wechselt das Buch
-        // (Format 7; kb_bed_bereit_buecher liest dann den Stand des Buchs und schreibt BUCH.TXT). Ohne neuen Tag
+        // (Format 7; kb_bed_bereit_buecher liest dann den Stand des Buchs und schreibt BUCH.TXT). Erzähltaste lang öffnet
+        // das kleine Menü (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Ohne neuen Tag
         // leuchtet die Erzähltaste schwach; dann liest ein Druck die Karte neu (vielleicht wurde sie getauscht).
         (void)folge; // nur fürs Log; kb_bed_bereit_buecher bestimmt den Tag selbst (nach einem Buchwechsel ein anderer)
         int gewaehlt = -1;

@@ -1387,6 +1387,154 @@ static void teste_buecher(const char *wurzel)
     free(daten);
 }
 
+/**
+ * Das kleine Menü (14.12.2026): Erzähltaste lang im Bereitschaftszustand. Der Erzähler sagt den Satz des Menüs, ein
+ * Druck wählt (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Die Tondateien hat teste_tage
+ * geschrieben.
+ */
+static void teste_menue(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    PRUEFE(k.n_folgen >= 3);
+    uint16_t satz = kb_abt_menue_satz(&k);
+    PRUEFE(satz != KB_ABT_KEIN && satz < k.n_stuecke);
+    for (uint8_t b = 1; b <= 3; b++) {
+        PRUEFE(satz != kb_abt_buch_satz(&k, b));
+    }
+
+    // Das Licht des Menüs: die Tasten der Maske ruhig hell, die Erzähltaste schwach.
+    kb_licht_t z = { KB_LICHT_MENUE, 3u, -1, false, 0xFF, 0 };
+    uint8_t h[4];
+    for (uint32_t ms = 0; ms < 3000; ms += 100) {
+        kb_licht_berechne(&z, ms, h);
+        PRUEFE(h[0] == 60 && h[1] == 255 && h[2] == 255 && h[3] == 0);
+    }
+    z.maske = 7u;
+    kb_licht_berechne(&z, 0, h);
+    PRUEFE(h[3] == 255);
+
+    buecher_aufraeumen(wurzel);
+    static kb_abt_stand_t s1, s2, stand, leer;
+    kb_abt_stand_leer(&s1);
+    kb_abt_stand_leer(&s2);
+    kb_abt_stand_leer(&leer);
+    s1.gespielt = 3u; // rot: Tag 1 und 2 gespielt
+    s2.gespielt = 1u; // grün: Tag 1 gespielt
+    PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 1, &s1) == KB_KARTE_OK);
+    PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 2, &s2) == KB_KARTE_OK);
+    uint8_t buch = 1;
+    stand = s1;
+    int folge = -2;
+
+    // Öffnen und Schwert: der nächste neue Tag (Tag 3). Schwert, Schild und Laterne leuchten. Ein Druck genügt.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    uint32_t t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2650, KB_BED_SCHWERT);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
+    PRUEFE(folge == 2 && buch == 1 && stand.gespielt == 3u);
+    PRUEFE(fx.n_spur == 1 && fx.spur[0] == satz + 1);
+    PRUEFE(fx.hell_max[KB_BED_SCHWERT] == 255 && fx.hell_max[KB_BED_SCHILD] == 255 && fx.hell_max[KB_BED_LATERNE] == 255);
+    PRUEFE(fx.aus_ms[KB_BED_SCHILD] >= t + 2500 && fx_jetzt(NULL) >= t + 2500 && fx_jetzt(NULL) < t + 2700);
+    PRUEFE(fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0); // beim Verlassen aus
+
+    // Schild: das nächste Buch (grün), angesagt wie mit Erzähltaste + Schild, danach wieder bereit. Erst die
+    // Erzähltaste startet den Tag (Tag 2 im grünen Buch).
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2600, KB_BED_SCHILD);
+    skript(t, 6000, 6150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
+    PRUEFE(buch == 2 && folge == 1 && stand.gespielt == 1u && kb_karte_lies_buch(wurzel) == 2);
+    PRUEFE(fx.n_spur == 3 && fx.spur[0] == satz + 1 && fx.spur[1] == kb_abt_buch_satz(&k, 2) + 1 &&
+           fx.spur[2] == kb_abt_titel(&k, 1) + 1);
+    PRUEFE(fx_jetzt(NULL) >= t + 6000);
+
+    // Laterne: gestern noch einmal, der zuletzt gespielte Tag dieses Buchs (Tag 1). Der Stand bleibt.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2600, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_ALT);
+    PRUEFE(folge == 0 && buch == 2 && stand.gespielt == 1u && fx.n_spur == 1 && fx_jetzt(NULL) < t + 2700);
+
+    // Noch kein Tag gespielt: Die Laterne bleibt dunkel; ein Druck darauf schließt nur das Menü. Danach ist das Gerät
+    // wieder bereit: Die Erzähltaste kurz startet Tag 1.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2600, KB_BED_LATERNE);
+    skript(t, 4000, 4150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &leer, 0, 0, &folge) == KB_BED_NEU && folge == 0);
+    PRUEFE(fx.n_spur == 1 && fx.hell_max[KB_BED_LATERNE] == 0 && fx.hell_max[KB_BED_SCHWERT] == 255);
+    PRUEFE(fx_jetzt(NULL) >= t + 4000);
+
+    // Erzähltaste kurz schließt das Menü, nichts geändert: Danach wählt die Laterne wie sonst einen alten Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2650, KB_BED_ERZAEHL);
+    skript(t, 3500, 3600, KB_BED_LATERNE);
+    skript(t, 5000, 5150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &s1, 2, 0, &folge) == KB_BED_ALT && folge == 1);
+    PRUEFE(fx.n_spur == 2 && fx.spur[0] == satz + 1 && fx.spur[1] == kb_abt_titel(&k, 1) + 1);
+
+    // Ein alter Tag ist gewählt, das Menü geht auf und wieder zu: Der alte Tag bleibt gewählt.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 2200, KB_BED_ERZAEHL);
+    skript(t, 3500, 3650, KB_BED_ERZAEHL);
+    skript(t, 4500, 4650, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &s1, 2, 0, &folge) == KB_BED_ALT && folge == 1);
+    PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_titel(&k, 1) + 1 && fx.spur[1] == satz + 1);
+
+    // Zeit: Das Menü bleibt KB_BED_MENUE_MS nach dem Satz offen. Kurz davor wählt Schwert noch ...
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 11000, 11150, KB_BED_SCHWERT);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &s1, 2, 0, &folge) == KB_BED_NEU && folge == 2);
+    PRUEFE(fx_jetzt(NULL) >= t + 11000 && fx_jetzt(NULL) < t + 11200);
+    // ... danach ist es zu, ohne Ton, und die Laterne wählt wie sonst einen alten Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 12500, 12600, KB_BED_LATERNE);
+    skript(t, 14000, 14150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &s1, 2, 0, &folge) == KB_BED_ALT && folge == 1);
+    PRUEFE(fx.n_spur == 2 && fx.spur[0] == satz + 1 && fx.spur[1] == kb_abt_titel(&k, 1) + 1);
+    PRUEFE(fx.aus_ms[KB_BED_SCHWERT] >= t + 11300 && fx.aus_ms[KB_BED_SCHWERT] < t + 12000); // Menü-Licht aus
+
+    // Lautstärke geht im Menü (Erzähltaste halten, zweimal Schwert: zwei Stufen leiser, mit Pieps) und schließt es
+    // nicht; danach wählt Schwert.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true); // voll: Nur so erkennt der Ersatz den Anfang eines Stücks
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 3500, KB_BED_ERZAEHL);
+    skript(t, 2700, 2800, KB_BED_SCHWERT);
+    skript(t, 3000, 3100, KB_BED_SCHWERT);
+    skript(t, 4500, 4650, KB_BED_SCHWERT);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &s1, 2, 0, &folge) == KB_BED_NEU && folge == 2);
+    PRUEFE(kb_bed_stufe(&bed) == 8 && fx.n_spur == 1 && fx.ton_werte >= (long)(2 * KB_BED_PIEPS_WERTE));
+    PRUEFE(fx_jetzt(NULL) >= t + 4500 && fx_jetzt(NULL) < t + 4700);
+
+    // Außerhalb der Bereitschaft öffnet „lang“ kein Menü: Beim Warten auf den Start startet es wie bisher.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 5000) == KB_BED_START && fx.n_spur == 0);
+    buecher_aufraeumen(wurzel);
+    free(daten);
+}
+
 static void teste_start(void)
 {
     // Ohne Druck: Die Zeit läuft ab, die Erzähltaste atmet.
@@ -1523,6 +1671,7 @@ int main(int argc, char **argv)
     teste_tage(argv[1]);
     teste_bereit(argv[1]);
     teste_buecher(argv[1]);
+    teste_menue(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
     if (fehler != 0) {

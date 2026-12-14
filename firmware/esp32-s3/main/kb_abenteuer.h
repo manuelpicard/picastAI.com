@@ -201,6 +201,13 @@ uint16_t kb_abt_titel(const kb_abt_karte_t *k, uint16_t folge);
 uint16_t kb_abt_buch_satz(const kb_abt_karte_t *k, uint8_t buch);
 
 /**
+ * Der feste Satz des kleinen Menüs (seit Format 7, MENUE_SATZ in abenteuer/ton.mjs): „Schwert: weiter. Schild: ein
+ * anderes Buch. Laterne: gestern noch einmal.“ Der Erzähler sagt ihn, wenn im Bereitschaftszustand die Erzähltaste
+ * lang gedrückt wird. KB_ABT_KEIN ohne Karte.
+ */
+uint16_t kb_abt_menue_satz(const kb_abt_karte_t *k);
+
+/**
  * Die Tonstücke des Rückblicks einer Folge („Was bisher geschah“), höchstens KB_ABT_MAX_RUECKBLICK, in ihrer
  * Reihenfolge. Rückgabe: wie viele (0, wenn die Folge keinen Rückblick hat oder es sie nicht gibt).
  */

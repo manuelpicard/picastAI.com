@@ -25,7 +25,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, woerterIn, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
@@ -37,7 +37,8 @@ import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 // beim Start halten). Titel und Zahl der Rückblick-Sätze stehen in den bisher freien Bytes des Folgen-Kopfs, die Sätze
 // des Rückblicks hinter der Tabelle der Knoten. Die Tabelle bleibt an ihrem Ort.
 // Format 7 (14.12.2026): drei neue feste Sätze im Kopf (Nummer 7 bis 9: „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe
-// Buch.“, BUCH_SAETZE in ton.mjs) für eigene Spielstände (Bücher). Ihre Tonstücke bekommen Nummern hinter allen anderen.
+// Buch.“, BUCH_SAETZE in ton.mjs) für eigene Spielstände (Bücher) und als Nummer 10 der Satz des kleinen Menüs
+// (MENUE_SATZ: Erzähltaste lang im Bereitschaftszustand). Ihre Tonstücke bekommen Nummern hinter allen anderen.
 export const FORMAT = 7;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
@@ -216,6 +217,8 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   });
   // Format 7: die Sätze der drei Bücher als feste Sätze 7 bis 9. Ihre Nummern kommen nach allem anderen.
   for (const satz of BUCH_SAETZE) feste.push(stueckNr(ERZAEHLER, satz));
+  // Dazu der Satz des kleinen Menüs als fester Satz 10.
+  feste.push(stueckNr(ERZAEHLER, MENUE_SATZ));
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
   const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;

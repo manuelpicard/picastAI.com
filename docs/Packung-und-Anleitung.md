@@ -80,7 +80,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > | Taste | Was sie tut |
 > | --- | --- |
-> | **Erzähltaste (weiß)** | Kurz drücken: Der nächste Tag beginnt. Während erzählt wird: Pause; noch einmal drücken: weiter. Wenn der Erzähler fragt: Die Frage kommt noch einmal. Lange drücken (1 Sekunde), bis das Licht hell wird, dann loslassen: Der Erzähler sagt, was Kunibert dabeihat. |
+> | **Erzähltaste (weiß)** | Kurz drücken: Der nächste Tag beginnt. Während erzählt wird: Pause; noch einmal drücken: weiter. Wenn der Erzähler fragt: Die Frage kommt noch einmal. Lange drücken (1 Sekunde), bis das Licht hell wird, dann loslassen: Wenn der Erzähler fragt, sagt er, was Kunibert dabeihat. Wenn das Gerät bereit ist, öffnet sich das kleine Menü. |
 > | **Schwert (rot)** | mutig voran |
 > | **Schild (grün)** | vorsichtig sein und schützen |
 > | **Laterne (gelb)** | genau hinsehen |
@@ -98,6 +98,8 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > **Alte Tage noch einmal hören:** Wenn das Gerät bereit ist, die Laterne drücken. Der Erzähler nennt den letzten Tag, jeder weitere Druck den Tag davor. Mit der Erzähltaste spielt der gewählte Tag. Das verändert nichts am Stand der Geschichte. Mit dem Schwert geht es zurück zum neuen Tag.
 >
 > **Ein eigenes Buch für jedes Kind:** Das Gerät hat drei Bücher: ein rotes, ein grünes und ein gelbes. Jedes Buch merkt sich seinen eigenen Stand der Geschichte. So kann jedes Geschwisterkind sein eigenes Abenteuer hören, und keiner spielt den Weg des anderen weiter. Umschalten: Wenn das Gerät bereit ist, die Erzähltaste gedrückt halten und dazu den Schild drücken. Der Erzähler sagt das Buch („Das grüne Buch.“) und den nächsten Tag darin. Die Taste in der Farbe des Buchs leuchtet kurz. Das Gerät merkt sich das Buch auch nach dem Ausschalten. In einem Buch steht kein Name und nichts über das Kind.
+>
+> **Das kleine Menü:** Wenn das Gerät bereit ist, die Erzähltaste 1 Sekunde gedrückt halten, bis das Licht hell wird, dann loslassen. Der Erzähler sagt: „Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal.“ Dann einmal drücken. Schwert: Der nächste Tag beginnt. Schild: Das nächste Buch gilt. Laterne: Der letzte Tag kommt noch einmal; das verändert nichts am Stand der Geschichte. Die Laterne leuchtet nur, wenn in diesem Buch schon ein Tag gespielt ist. Wer nichts wählen will: Erzähltaste kurz drücken oder 10 Sekunden warten.
 >
 > ## Ein Tag ist eine Folge
 >
@@ -153,6 +155,7 @@ Jede Aussage oben und wo sie belegt ist:
 | Lautstärke über Erzähltaste plus Schwert oder Laterne, Start mittellaut (Stufe 5 von 10), nicht gemerkt | dort, „Was das Grundgerät tut“ und „Die Tasten“ |
 | Rückblick mit Schild, alte Tage mit Laterne | dort, „Die Tasten“ (Format 6) |
 | drei Bücher (rot, grün, gelb), Erzähltaste halten plus Schild, Buch bleibt nach dem Ausschalten, Dateien `STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT` | dort, „Was das Grundgerät tut“ und „Die Tasten“ (Format 7, seit 14.12.2026); am Gerät nicht geprüft |
+| kleines Menü: Erzähltaste lang in Bereitschaft, Satz im Wortlaut, ein Druck wählt, zu nach 10 s | dort, „Die Tasten“ (Format 7, seit 14.12.2026); am Gerät nicht geprüft |
 | Stand nur, wenn der Tag zählt; Stecker ziehen: Tag von vorn | dort, „Die Logik“, Schritt 5, und Abnahme Punkt 4 |
 | Blinken ohne Karte, schwach bei „nichts zu spielen“ | dort, „Die Tasten“ |
 | Strom über USB-C, kein Akku | `docs/Hardware-Figur.md` |
