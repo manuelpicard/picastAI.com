@@ -1,0 +1,223 @@
+{
+ "id": "001-der-bach-steht-still",
+ "titel": "Gerüst Tag 1: Der Bach steht still",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen im Dachzimmer. Der Hahn kräht; seit dem Herbst kräht er wieder. Das Wasser in der Waschschüssel ist ein Eisklotz. Eisblumen am kleinen Fenster, dahinter die Dächer und der Berg, weiß bis zum dunklen Fleck.",
+    "Die Dohle (ein Witz, der durch die Staffel läuft; sie spricht nie und hilft nie beim Rätsel): Sie landet auf dem Fensterbrett, zupft den losen Knopf von Kuniberts Umhang und fliegt damit aufs Dach. Im Hof kräht der Hahn. Er macht beim Krähen die Augen zu (Spur für den Epilog), und genau da zieht ihm die Dohle ein Korn unter dem Schnabel weg.",
+    "Gaststube. Die Wirtin sagt ihre zwei Sätze über das Tal: Der Drache ist fort seit dem Herbst. Und seit der Berg kalt ist, ist der Winter wieder ein Winter. Dann, für alle: Der Bach unter der Brücke steht still. Im Brunnen steht noch eine Handbreit Wasser; das reicht eine Woche, wenn alle sparen. Und im Berg wohnen jetzt Wölfe, sagt der Köhler.",
+    {
+     "wenn": "pferd",
+     "text": "Mit pferd (aus dem Herbst): Der Braune wiehert vom Stall herüber, als Kunibert über den Hof geht. Er kennt ihn noch."
+    },
+    {
+     "wenn": "wiedergut",
+     "text": "Mit wiedergut (aus dem Herbst): Auf der Bank vor dem Gasthaus liegt ein Sack Holzkohle. Vom Köhler, sagt die Wirtin. Für dein Zimmer."
+    },
+    "Wo bleibt das Wasser? Drei Orte, vor der Wahl genannt: der Teich an der Brücke, wo der Kutscher Eis schneidet; der Dorfbrunnen, an dem das halbe Dorf ansteht; große Pfotenspuren am Dorfrand, die in den Wald führen."
+   ],
+   "frage": "Wo sieht Kunibert nach dem Wasser?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Hinaus zum Teich an der Brücke, wo der Kutscher Eis schneidet.",
+     "ziel": "teich"
+    },
+    "schild": {
+     "sagt": "Am Dorfbrunnen mit anpacken.",
+     "ziel": "brunnen"
+    },
+    "laterne": {
+     "sagt": "Den großen Pfotenspuren am Dorfrand nachgehen.",
+     "ziel": "spuren"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, die Hände am warmen Becher. Der Tag entscheidet für ihn: Jemand drückt ihm zwei Eimer in die Hand, und er trägt bis zum Abend Schnee in die Küche. (Kostet: nichts erfahren. Ein Berg Schnee gibt eine Pfütze Wasser.)"
+   ],
+   "weiter": "abend"
+  },
+  "teich": {
+   "text": [
+    "An der steinernen Brücke: Der Bach darunter ist stumm. Auf dem Teich daneben schneidet der Kutscher Eisblöcke für die Küchen; der Braune steht am Ufer vor dem Schlitten. Für alle hörbar: Das Eis knackt und singt. Der Teich ist am Rand nur knietief."
+   ],
+   "frage": "Was tut Kunibert am Teich?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit der Säge hinaus aufs Eis, dorthin, wo es schön weiß ist.",
+     "ziel": "t_weiss"
+    },
+    "schild": {
+     "sagt": "Dem Kutscher die Blöcke abnehmen und den Braunen halten.",
+     "ziel": "t_stange"
+    },
+    "laterne": {
+     "sagt": "Unter die Brücke leuchten, wo der Bach gestanden hat.",
+     "ziel": "t_bruecke"
+    }
+   },
+   "warten": {
+    "ziel": "t_abwarten"
+   }
+  },
+  "t_weiss": {
+   "text": [
+    "Rückschlag: Das weiße Eis kracht, Kunibert steht bis zum Knie im Wasser. Der Kutscher zieht ihn heraus und lacht erst, als er sieht, dass nichts passiert ist. Er zeigt es ihm: Schwarzes, klares Eis trägt den Braunen. Weißes Eis mit Luft darin trägt nicht einmal eine Dohle. (Kostet: nasser Stiefel, der Tag ist früh zu Ende.)"
+   ],
+   "merkt": "eiskunde",
+   "weiter": "abend"
+  },
+  "t_stange": {
+   "text": [
+    "Kunibert schleppt Eisblöcke zum Schlitten. Er sieht, wie der Kutscher auf dem Eis arbeitet: immer mit einer langen Stange quer vor dem Bauch. Bricht das Eis, bleibt die Stange liegen, und der Mann mit ihr. Am Abend schenkt der Kutscher ihm eine. (Kostet: krummer Rücken; über die Wölfe und den Berg erfährt er nichts.)"
+   ],
+   "merkt": "stange",
+   "weiter": "abend"
+  },
+  "t_bruecke": {
+   "text": [
+    "Unter dem Brückenbogen: Eis bis auf den Grund, weiß und dick, wo der Wind durchpfeift. Aber hinter dem Pfeiler liegt eine Schneewehe, und darunter tropft es noch. Wo der Schnee den Wind abhält, friert es zuletzt. (Kostet: Den Kutscher und den Braunen sieht er nur von Weitem.)"
+   ],
+   "merkt": "schneewarm",
+   "weiter": "abend"
+  },
+  "t_abwarten": {
+   "text": [
+    "Abwarten: Kunibert steht am Ufer und wartet ab. Der Braune schnaubt ihm in den Nacken, der Kutscher lädt allein auf. (Kostet: nichts gelernt, kalte Füße.)"
+   ],
+   "weiter": "abend"
+  },
+  "brunnen": {
+   "text": [
+    "Am Dorfbrunnen: Der Eimer kommt halb leer herauf und scharrt über Stein. Das halbe Dorf steht an; die zwei Kinder vom Brunnen zählen die Eimer. Rund um den Trog ist der Schnee zertreten."
+   ],
+   "frage": "Wie packt Kunibert am Brunnen an?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Am Seil in den Brunnen hinuntersteigen und nachsehen.",
+     "ziel": "b_tief"
+    },
+    "schild": {
+     "sagt": "Sich in die Eimerkette stellen und Schnee zum Schmelzen tragen.",
+     "ziel": "b_kette"
+    },
+    "laterne": {
+     "sagt": "Sich die zertretenen Spuren am Trog genau ansehen.",
+     "ziel": "b_spuren"
+    }
+   },
+   "warten": {
+    "ziel": "b_abwarten"
+   }
+  },
+  "b_tief": {
+   "text": [
+    "Kunibert lässt sich hinunter. Unten ist es nicht so kalt wie oben: Das letzte Wasser dampft ein wenig. Wasser, das von tief unten kommt, ist wärmer als die Winterluft. Rückschlag: Beim Heraufziehen bleibt er mit dem Helm stecken; drei Leute ziehen, plopp. (Kostet: Beule, Gelächter, der Vormittag ist fort.)"
+   ],
+   "merkt": "tiefwarm",
+   "weiter": "abend"
+  },
+  "b_kette": {
+   "text": [
+    "Das ganze Dorf steht in einer Reihe und reicht Eimer mit Schnee in die Küchen. Ein Berg Schnee gibt eine Pfütze, und das Holz wird knapp. Als die Sonne hinter den Berg rutscht, heult es am Waldrand; alle halten inne. Die Wirtin: Jeden Abend um diese Zeit. Dann laufen sie zum Jagen in den Wald, bis der Mond über dem Wald steht. (Kostet: Am Wasser selbst hat er nichts herausgefunden.)"
+   ],
+   "merkt": "jagdzeit",
+   "weiter": "abend"
+  },
+  "b_spuren": {
+   "text": [
+    "Zwischen den Stiefelspuren: große Pfoten. In der Nacht waren Wölfe am Trog und haben das Eis darin blank geleckt. Sie haben Durst wie das Dorf; wegen der Hühner kommt kein Wolf so nah. (Kostet: Beim Tragen hilft er nicht; die Kinder vom Brunnen gucken schief.)"
+   ],
+   "merkt": "durst",
+   "weiter": "abend"
+  },
+  "b_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis er an der Reihe ist. Er ist nie an der Reihe; am Ende bekommt er einen halben Eimer für sein Zimmer wie alle. (Kostet: nichts erfahren.)"
+   ],
+   "weiter": "abend"
+  },
+  "spuren": {
+   "text": [
+    "Die Spuren führen in den Wald, im Bogen um das Haus der alten Frau und weiter zum Berg. Aus ihrem Schornstein steigt Dampf: Sie schmilzt Schnee in ihrem Topf. Auf dem Regal, wo im Herbst der Fleck aus Ruß war, liegt der kalte Stein. Als sie ihn beiseiteschiebt, knistert er leise, nur in einer Lage (Spur für den Bogen, einmal, beiläufig).",
+    {
+     "wenn": "bezahlt",
+     "text": "Mit bezahlt (aus dem Herbst): Sie schiebt ihm ungefragt einen Becher heißes Wasser hin. Geschenkt, sagt sie. Das eine Mal."
+    },
+    {
+     "wenn": {
+      "nicht": "bezahlt"
+     },
+     "text": "Ohne bezahlt: Sie sieht ihn an wie einen, der noch etwas schuldig ist. Böse ist sie nicht. Sie rührt."
+    }
+   ],
+   "frage": "Was tut Kunibert bei der alten Frau?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Geradeheraus nach den Wölfen fragen.",
+     "ziel": "af_baum"
+    },
+    "schild": {
+     "sagt": "Ihr das Holz hereintragen und den Weg freischaufeln.",
+     "ziel": "af_holz"
+    },
+    "laterne": {
+     "sagt": "Sich den kalten Stein auf dem Regal ansehen.",
+     "ziel": "af_stein"
+    }
+   },
+   "warten": {
+    "ziel": "af_abwarten"
+   }
+  },
+  "af_baum": {
+   "text": [
+    "Sie rührt und sagt: Wer rennt, ist Beute. Wer steht, ist ein Baum. Mehr sagt sie nicht. (Kostet: Nach dem Wasser fragt er nicht mehr; sie hat schon die Tür in der Hand.)"
+   ],
+   "merkt": "baum",
+   "weiter": "abend"
+  },
+  "af_holz": {
+   "text": [
+    "Kunibert schleppt Holz, bis es dämmert. Das ist ihr Preis, auch wenn sie ihn nicht nennt. Zum Abschied: Die Wölfe sind nicht deinetwegen im Berg, Ritter. Geh nachsehen, wo sie trinken. (Kostet: den ganzen Tag. Wer bezahlt schon hat, zahlt nicht noch einmal: Er hilft, und sie sagt denselben Satz.)"
+   ],
+   "merkt": [
+    "bezahlt",
+    "durst"
+   ],
+   "weiter": "abend"
+  },
+  "af_stein": {
+   "text": [
+    "Feine rote Linien, wie Adern in einem Blatt. Sie sagt nur halb, was sie weiß: Der Berg hat auch Adern. Oben ist er jetzt kalt. Ganz unten nicht. Was von ganz unten kommt, friert nicht so schnell. (Kostet: Von den Wölfen erfährt er nichts.)"
+   ],
+   "merkt": "tiefwarm",
+   "weiter": "abend"
+  },
+  "af_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab. Sie wartet länger. Dann, ohne aufzusehen: Du stehst da wie ein Baum. Das können nicht viele. Sie macht die Tür zu. (Kostet: nichts erfahren. Der Satz ist ein Hinweis für das Kind, kein Wissen im Stand.)"
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend in der Gaststube: Suppe, dünner als sonst, weil das Wasser knapp ist. Die Wirtin stellt sie hin und fragt nichts. Für alle hörbar: Vom Waldrand heulen die Wölfe, weit weg, seit die Sonne hinter dem Berg ist.",
+    "Dachzimmer, schiefer Balken, Eisblumen am kleinen Fenster. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

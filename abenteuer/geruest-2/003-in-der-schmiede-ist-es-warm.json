@@ -1,0 +1,266 @@
+{
+ "id": "003-in-der-schmiede-ist-es-warm",
+ "titel": "Gerüst Tag 3: In der Schmiede ist es warm",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen. Der Brunnen gibt nur noch Schlamm; die Wirtin schmilzt Schnee. Die Dohle: Heute sitzt sie schon drinnen auf dem schiefen Balken (das Fenster stand einen Spalt offen) und lässt eine Eichel in Kuniberts Stiefel fallen.",
+    "Kunibert braucht Hilfe und ein paar Dinge: gegen das Dunkel, gegen das Eis, gegen die Kälte. Drei Orte, vor der Wahl genannt: Aus der Schmiede klingt der Hammer, und im Hof davor üben die Großen am Strohritter. Der Kutscher spannt im Stall den Schlitten an. Die Wirtin will auf den Dachboden, zu den Sachen aus den alten Wintern."
+   ],
+   "frage": "Zu wem geht Kunibert?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "In die Schmiede, wo am Strohritter geübt wird.",
+     "ziel": "schmiede"
+    },
+    "schild": {
+     "sagt": "In den Stall, zum Kutscher und zum Braunen.",
+     "ziel": "stall"
+    },
+    "laterne": {
+     "sagt": "Mit der Wirtin auf den Dachboden.",
+     "ziel": "dachboden"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, wer kommt. Niemand kommt; wer Hilfe will, muss hingehen. Am Nachmittag schält er der Wirtin Rüben. (Kostet: nichts erfahren, nichts bekommen.)"
+   ],
+   "weiter": "abend"
+  },
+  "schmiede": {
+   "text": [
+    "In der Schmiede ist es warm; das halbe Dorf wärmt sich dort auf. Im Hof steht der Strohritter: eine Strohpuppe auf einem Pfahl, die sich dreht, mit einem alten Kochtopf als Helm und einem Sandsack am ausgestreckten Arm. Auf dem Topf sitzt die Dohle.",
+    "Der Übungskampf (die einzige Stelle der Staffel, an der es auf den Augenblick ankommt). Der Schmied: Erst warm werden, dann reden. Er drückt Kunibert ein Holzschwert in die Hand, ficht selbst zwei Hiebe vor und stellt sich dann an den Amboss, um den Takt zu schlagen. Die Regel, für alle hörbar: Wer zu früh zusticht, dem haut der Sandsack von hinten auf den Helm. Die Lücke ist offen, solange mein Hammer klingt. Niemand wird verletzt; im Hof liegt tiefer Schnee."
+   ],
+   "weiter": "sm_spaet",
+   "takt": {
+    "frage": "Wann sticht Kunibert zu? Drück eine Taste, wenn es so weit ist.",
+    "vorher": {
+     "text": "Gerüst: Der Schmied stößt den Strohritter an. Er dreht sich, der Sandsack saust vorbei, einmal, zweimal. Lang genug, dass ein ungeduldiges Kind drückt.",
+     "klang": "schwung"
+    },
+    "fenster": {
+     "text": "Gerüst: Der Schmied schlägt auf den Amboss, helle Schläge, einer nach dem anderen, zwölf lang. Solange der Hammer klingt, ist die Lücke offen.",
+     "klang": "hammer"
+    },
+    "frueh": "sm_frueh",
+    "ziel": "sm_takt"
+   }
+  },
+  "sm_frueh": {
+   "text": [
+    "Zu früh: Kunibert sticht, der Strohritter dreht sich weiter, und der Sandsack haut ihm von hinten auf den Helm. Dong. Er sitzt im Schnee. Die Dohle keckert, die Kinder vom Brunnen auch, und Kunibert lacht mit. Der Schmied: Nicht mit Kraft. Mit den Ohren. (Kostet: Schnee im Kragen.)"
+   ],
+   "weiter": "sm_wahl"
+  },
+  "sm_takt": {
+   "text": [
+    "Im Takt: Beim Klang des Hammers sticht Kunibert in die Lücke. Der Strohritter kippt vom Pfahl, der Kochtopf rollt scheppernd über den Hof, die Dohle fliegt schimpfend auf. Der Schmied nickt: Nicht fest zuschlagen. Im rechten Augenblick. So schlägt man Eisen, und Eis auch."
+   ],
+   "merkt": "schlag",
+   "weiter": "sm_wahl"
+  },
+  "sm_spaet": {
+   "text": [
+    "Abgewartet: Kunibert steht mit erhobenem Holzschwert, bis der Strohritter ausgedreht hat. Der Schmied: Auch gut. Aber kalt. Die Dohle putzt sich auf dem Topf. (Kostet: nichts gelernt, kalte Finger.)"
+   ],
+   "weiter": "sm_wahl"
+  },
+  "sm_wahl": {
+   "text": [
+    "Danach am Feuer. Der Schmied hat wenig Zeit: Jeder im Dorf will etwas genagelt, geflickt, geschärft. Eine Sache macht er heute für Kunibert."
+   ],
+   "frage": "Worum bittet Kunibert den Schmied?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Um etwas, womit man Eis aufschlagen kann.",
+     "ziel": "sm_meissel"
+    },
+    "schild": {
+     "sagt": "Um Nägel unter die Stiefel, gegen das Rutschen.",
+     "ziel": "sm_naegel"
+    },
+    "laterne": {
+     "sagt": "Sich in der Werkstatt umsehen, was an den Haken hängt.",
+     "ziel": "sm_licht"
+    }
+   },
+   "warten": {
+    "ziel": "sm_abwarten"
+   }
+  },
+  "sm_meissel": {
+   "text": [
+    "Kunibert tritt den Blasebalg, bis das Bein lahm ist: Der Schmied macht ihm einen Eismeißel und gibt einen kleinen Hammer dazu. (Kostet: Die Stiefel bleiben glatt, die Laterne offen.)"
+   ],
+   "merkt": "meissel",
+   "weiter": "abend"
+  },
+  "sm_naegel": {
+   "text": [
+    "Der Schmied schlägt Hufnägel mit dicken Köpfen durch Kuniberts Sohlen. Auf dem vereisten Hof steht er damit wie angewachsen. (Kostet: Es klackt bei jedem Schritt; nichts zum Aufschlagen, kein Licht.)"
+   ],
+   "merkt": "eisnaegel",
+   "weiter": "abend"
+  },
+  "sm_licht": {
+   "text": [
+    "An einem Haken hängt eine alte Sturmlaterne mit Scheiben aus Horn. Kein Wind bläst sie aus. Der Schmied flickt den Henkel und füllt Öl nach. (Kostet: weder Meißel noch Nägel.)"
+   ],
+   "merkt": "windlicht",
+   "weiter": "abend"
+  },
+  "sm_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis der Schmied Zeit hat. Der Schmied bedient erst alle anderen und redet dabei über Hufnägel, wie im Herbst, nur über andere. (Kostet: nichts bekommen. Anders erzählen als im Herbst.)"
+   ],
+   "weiter": "abend"
+  },
+  "stall": {
+   "text": [
+    "Im Stall dampft der Braune. Der Kutscher flickt das Geschirr und schimpft auf die Wölfe: Seit sie im Berg wohnen, fährt kein Schlitten mehr am Waldrand entlang. Für alle hörbar: Der Braune mag keine Eile. Wer ihm Zeit lässt, hat einen Freund. Die Dohle klaut dem Braunen ein Haferkorn aus dem Futtersack; der Braune schnaubt sie fort.",
+    {
+     "wenn": "pferd",
+     "text": "Mit pferd: Der Braune reibt den Kopf an Kuniberts Schulter. Ein Wiedersehen."
+    }
+   ],
+   "frage": "Was tut Kunibert beim Kutscher?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit dem Schlitten zum Waldrand fahren und die Wölfe weglocken.",
+     "ziel": "st_fahrt"
+    },
+    "schild": {
+     "sagt": "Beim Aufladen helfen und um das lange Seil bitten.",
+     "ziel": "st_seil"
+    },
+    "laterne": {
+     "sagt": "Mit auf den Teich gehen und zusehen, wo der Braune laufen darf.",
+     "ziel": "st_eis"
+    }
+   },
+   "warten": {
+    "ziel": "st_braun",
+    "gut": true
+   }
+  },
+  "st_fahrt": {
+   "text": [
+    "Der Kutscher bindet einen Sack mit Knochen aus der Küche hinten an den Schlitten: eine Schleppe. Der Braune soll ziehen, Kunibert geht an seinem Kopf."
+   ],
+   "weiche": [
+    {
+     "wenn": "pferd",
+     "ziel": "st_schleppe"
+    },
+    {
+     "ziel": "st_umgekippt"
+    }
+   ]
+  },
+  "st_schleppe": {
+   "text": [
+    "Mit pferd: Der Braune bleibt ruhig, auch als es nach Wolf riecht, weil Kunibert neben ihm geht. Am Waldrand heben die Wölfe die Nasen und laufen der Spur nach, weit weg vom Berg; die Schellen am Geschirr halten sie auf Abstand. So kann der Kutscher das Rudel am großen Tag fortlocken, wenn Kunibert ihm ein Zeichen gibt. (Kostet: einen Sack Suppenknochen der Wirtin.)"
+   ],
+   "merkt": "schleppe",
+   "weiter": "abend"
+  },
+  "st_umgekippt": {
+   "text": [
+    "Rückschlag, ohne pferd: Am Waldrand riecht der Braune die Wölfe, steigt und macht kehrt. Der Schlitten kippt in die Schneewehe, die lange Deichselstange bricht ab. Niemand tut sich weh; der Kutscher lacht als Erster. Die Stange schenkt er Kunibert: Trag sie quer, wenn du aufs Eis gehst. (Kostet: Weglocken geht so nicht. Der Braune kennt Kunibert noch zu wenig.)"
+   ],
+   "merkt": "stange",
+   "weiter": "abend"
+  },
+  "st_seil": {
+   "text": [
+    "Sie laden Eisblöcke für die Küchen. Zum Dank bekommt Kunibert das lange Schlittenseil, und der Kutscher zeigt ihm den Knoten, der hält. Lang genug für eine Felswand. (Kostet: Die Wölfe bleiben, wo sie sind.)"
+   ],
+   "merkt": "seil",
+   "weiter": "abend"
+  },
+  "st_eis": {
+   "text": [
+    "Der Kutscher führt den Braunen nur über dunkles, klares Eis. Um weißes Eis mit Luftblasen macht er einen Bogen: Schwarzes Eis trägt den Braunen, weißes nicht einmal eine Dohle. (Kostet: kein Seil, keine Stange.)"
+   ],
+   "merkt": "eiskunde",
+   "weiter": "abend"
+  },
+  "st_braun": {
+   "text": [
+    "Abwarten (klug): Kunibert drängt nicht und fragt nichts. Er setzt sich auf die Futterkiste und wartet ab. Der Braune kaut, äugt, kommt näher und legt ihm endlich das Maul auf den Helm. Der Kutscher: Jetzt hast du einen Freund. Wer pferd schon hat: ein Wiedersehen, nichts Neues. (Kostet: sonst bekommt er heute nichts.)"
+   ],
+   "merkt": "pferd",
+   "weiter": "abend"
+  },
+  "dachboden": {
+   "text": [
+    "Auf dem Dachboden stehen die Sachen aus den alten Wintern, als der Bach noch jedes Jahr zufror. Die Wirtin erzählt beim Suchen (Rätselsatz für alle auf diesem Weg, kein Wort im Stand): Früher fror er auch zu. Aber unter dem Eis lief er weiter. Und jeden Herbst ging mein Großvater mit einem Bündel Stroh zu den zwei Kiefern. Wozu, weiß ich nicht mehr. Durch die Dachluke kommt die Dohle und nimmt sich einen Fingerhut aus dem Nähkorb."
+   ],
+   "frage": "Wonach sieht Kunibert auf dem Dachboden?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Die schwere Truhe ganz hinten aufstemmen.",
+     "ziel": "d_truhe"
+    },
+    "schild": {
+     "sagt": "Der Wirtin beim Flicken helfen und ihr zuhören.",
+     "ziel": "d_zuhoeren"
+    },
+    "laterne": {
+     "sagt": "Mit der Laterne in alle Ecken leuchten.",
+     "ziel": "d_stiefel"
+    }
+   },
+   "warten": {
+    "ziel": "d_abwarten"
+   }
+  },
+  "d_truhe": {
+   "text": [
+    "Rückschlag: Der Deckel fliegt auf, Kunibert sitzt im Staub. In der Truhe liegt, in zwei Stücken zum Zusammenstecken, die lange Eisstange des Großvaters. Die Wirtin: Die trug er quer, wenn er über den Teich ging. (Kostet: Staub bis in den Helm; den Rest des Dachbodens sieht er nicht.)"
+   ],
+   "merkt": "stange",
+   "weiter": "abend"
+  },
+  "d_zuhoeren": {
+   "text": [
+    "Beim Flicken der alten Decken erzählt die Wirtin: Als Kind hat sie die Wölfe jeden Abend gehört. Wenn die Sonne hinter den Berg rutscht, laufen sie zum Jagen in den Wald, und heim kommen sie erst, wenn der Mond über dem Wald steht. (Kostet: Er bekommt kein Ding, nur warme Decken fürs Dorf.)"
+   ],
+   "merkt": "jagdzeit",
+   "weiter": "abend"
+  },
+  "d_stiefel": {
+   "text": [
+    "Unter dem Dachbalken hängen die Winterstiefel des Großvaters, mit eisernen Nägeln unter den Sohlen. Sie passen fast; die Wirtin stopft Stroh hinein. (Kostet: Zum Zuhören kommt er nicht.)"
+   ],
+   "merkt": "eisnaegel",
+   "weiter": "abend"
+  },
+  "d_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, was die Wirtin findet. Sie findet Mottenlöcher und drückt ihm Nadel und Faden in die Hand. (Kostet: nichts gefunden. Der Fingerhut ist auch fort.)"
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend: Suppe; die Wirtin fragt nichts. Das Heulen vom Waldrand, weit weg.",
+    "Dachzimmer, schiefer Balken, Eisblumen am kleinen Fenster. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}
