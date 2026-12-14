@@ -24,7 +24,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, woerterIn, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
@@ -66,7 +66,7 @@ const klein = (n, was) => { if (n > 255) throw new Error(`${was}: mehr als 255`)
  */
 export function startwissenFehlt(staffel, folgen, mitgenommen = []) {
   const fragt = new Set(folgen.flatMap((f) => [...gefragt(f)]));
-  for (const d of staffel?.dabei ?? []) for (const w of JSON.stringify(d?.wenn ?? "").match(/[a-z0-9_]+/g) ?? []) fragt.add(w);
+  for (const d of staffel?.dabei ?? []) for (const w of woerterIn(d?.wenn) ?? []) fragt.add(w);
   return [...new Set(mitgenommen)].filter((w) => fragt.has(w)).sort();
 }
 

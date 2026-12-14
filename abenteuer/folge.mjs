@@ -174,7 +174,7 @@ export function gilt(bed, wissen, modus = {}) {
 }
 
 /** Alle Wörter, die eine Bedingung nennt (für die Prüfung), auch "gute_nacht". Unbekannte Form: null. */
-function woerterIn(bed) {
+export function woerterIn(bed) {
   if (typeof bed === "string") return [bed];
   if (bed && typeof bed === "object") {
     if (bed.nicht !== undefined) return woerterIn(bed.nicht);
@@ -610,17 +610,20 @@ export function nochmal(lauf) {
  * Wörter, die keine Folge der Staffel merkt, gibt es auf der Karte nicht: Solche Dinge fallen weg.
  * undefined, wenn gerade keine Wahl ansteht.
  */
-export function dabei(lauf, staffel) {
+export function dabei(lauf, staffel, { mitgenommen = [] } = {}) {
   const k = lauf.folge.knoten[lauf.name];
   if (!k.wahl) return undefined;
   lauf.vorgemerkt = null;
   const w = wissen(lauf);
-  return dabeiAufKarte(staffel).filter((d) => gilt(d.wenn, w)).map((d) => d.text);
+  return dabeiAufKarte(staffel, mitgenommen).filter((d) => gilt(d.wenn, w)).map((d) => d.text);
 }
 
-/** Die Dinge aus staffel.dabei, die auf die Karte kommen: nur solche, deren Wörter alle in staffel.wissen stehen. */
-export function dabeiAufKarte(staffel) {
-  const bekannt = new Set(Object.keys(staffel?.wissen ?? {}));
+/**
+ * Die Dinge aus staffel.dabei, die auf die Karte kommen: nur solche, deren Wörter alle in staffel.wissen stehen oder
+ * aus der Staffel davor mitkommen können (mitgenommen, mitnehmenVor).
+ */
+export function dabeiAufKarte(staffel, mitgenommen = []) {
+  const bekannt = new Set([...Object.keys(staffel?.wissen ?? {}), ...mitgenommen]);
   return (staffel?.dabei ?? []).filter((d) => (woerterIn(d.wenn) ?? []).every((x) => bekannt.has(x)));
 }
 

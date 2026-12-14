@@ -699,6 +699,8 @@ test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; o
   assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2.slice(1), ["mut", "pferd"]), ["pferd"]);
   assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2, []), []);
   assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { alle: ["pferd"] }, text: "Ein Sattel." }] }, [], ["pferd"]), ["pferd"], "auch ein Ding in staffel.dabei");
+  // Nur die Wörter der Bedingung zählen, nicht ihre Form (alle, eins, nicht …).
+  assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { nicht: { alle: ["sattel"] } }, text: "Kein Sattel." }] }, [], ["alle", "nicht"]), []);
   assert.deepEqual(startwissenFehlt(staffel, folgen, []), [], "Staffel 1: nichts aus einer Staffel davor");
   const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-staffeln-")));
   const { rmSync } = await import("node:fs");
