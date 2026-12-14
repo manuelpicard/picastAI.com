@@ -312,12 +312,12 @@ Wort des Betreibers (14.12.2026, 12:52): „Ja mach das alles. Wenn sinnvoll auc
 
 | Tag | vorher | nachher |
 | --- | --- | --- |
-| 5 | 1115 bis 1597 | 1160 bis 1663 |
-| 6, Sieg | 1364 bis 1876 | 1488 bis 2012 |
-| 6, Umkehr | 955 bis 1802 | 955 bis 1802 |
-| 7, Sieg | 1372 bis 1922 | 1540 bis 2102 |
-| 7, Umkehr | 778 bis 1772 | 778 bis 1772 |
-| 7, Morgen danach | 976 bis 1118 | 1113 bis 1335 |
+| Tag 5 | 1115 bis 1597 | 1160 bis 1663 |
+| Tag 6, Sieg | 1364 bis 1876 | 1488 bis 2012 |
+| Tag 6, Umkehr | 955 bis 1802 | 955 bis 1802 |
+| Tag 7, Sieg | 1372 bis 1922 | 1540 bis 2102 |
+| Tag 7, Umkehr | 778 bis 1772 | 778 bis 1772 |
+| Tag 7, Morgen danach | 976 bis 1118 | 1113 bis 1335 |
 
 Die Siegwege an Tag 6 und 7 lagen schon vorher über dem Richtwert von 1800 Wörtern und liegen jetzt deutlicher darüber (Lied, Dank, Drache). Klänge je Weg: Tag 5 4 bis 6, Tag 6 und 7 höchstens 7, Morgen danach 6.
 
@@ -345,12 +345,12 @@ Die wichtigsten Befunde und was geändert ist:
 
 | Tag | vor Lektorat und Hörprobe | danach |
 | --- | --- | --- |
-| 5 | 1160 bis 1663 | 1144 bis 1594 |
-| 6, Sieg | 1497 bis 1984 | 1413 bis 1861 |
-| 6, Umkehr | 955 bis 1787 | 929 bis 1706 |
-| 7, Sieg | 1545 bis 2142 | 1521 bis 2097 |
-| 7, Umkehr | 769 bis 1784 | 762 bis 1751 |
-| 7, Morgen danach | 1113 bis 1330 | 1112 bis 1330 |
+| Tag 5 | 1160 bis 1663 | 1144 bis 1594 |
+| Tag 6, Sieg | 1497 bis 1984 | 1413 bis 1861 |
+| Tag 6, Umkehr | 955 bis 1787 | 929 bis 1706 |
+| Tag 7, Sieg | 1545 bis 2142 | 1521 bis 2097 |
+| Tag 7, Umkehr | 769 bis 1784 | 762 bis 1751 |
+| Tag 7, Morgen danach | 1113 bis 1330 | 1112 bis 1330 |
 
 Die Zahlen der mittleren Spalte weichen an Tag 6 und 7 ein wenig von der Tabelle oben ab, weil die zufälligen Spielverläufe andere sind. Siegwege an Tag 6: im Mittel 1637 Wörter (vorher 1733), 1 von 100 liegt über 1800 (vorher 20 von 100). Siegwege an Tag 7: im Mittel 1781 Wörter (vorher 1817), 41 von 100 liegen über 1800 (vorher 57 von 100). **Tag 7 erreicht den Richtwert von 1800 Wörtern damit nicht auf jedem Siegweg.** Schon vor den Wünschen ging er bis 1922; Lied, Dank und der Satz zum Drachen sind dazugekommen. Mehr zu kürzen hieße, die Hilfe aus dem Dorf oder Hinweise zu streichen.
 
