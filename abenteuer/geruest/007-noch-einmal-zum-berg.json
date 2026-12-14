@@ -138,7 +138,56 @@
   },
   "nachher": {
    "text": [
-    "Das Dorf ist auf den Beinen. Der Berg ist kalt."
+    "Das Dorf ist auf den Beinen. Der Berg ist kalt. Die Kinder fragen, wie Kunibert den Drachen vertrieben hat. Mit dem Schwert? Denkpause: Womit dann? Auflösung: mit dem Stein, dem Feuer des Drachen.",
+    "Erste Wahl des Morgens danach (seit 14.12.2026, Wunsch des Kind-Testers: mehr drücken). Sie ändert nur diesen Morgen und merkt kein Wort."
+   ],
+   "frage": "Wie erzählt Kunibert es den Kindern?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Es vormachen, mit Schleichen und Rennen.",
+     "ziel": "n_vormachen"
+    },
+    "schild": {
+     "sagt": "Erzählen, wer ihm geholfen hat.",
+     "ziel": "n_helfer"
+    },
+    "laterne": {
+     "sagt": "Den Stein holen und zeigen.",
+     "ziel": "n_stein"
+    }
+   },
+   "warten": {
+    "ziel": "n_stumm"
+   }
+  },
+  "n_vormachen": {
+   "text": [
+    "Kunibert spielt es auf der Dorfstraße vor, der Helm ist der Stein, ein Kind der Drache. Alle klatschen. (Kostet: Die Helfer vergisst er zu nennen.)"
+   ],
+   "weiter": "n_wohin"
+  },
+  "n_helfer": {
+   "text": [
+    "Kunibert zählt leise auf, wer geholfen hat. Die Helfer freuen sich. (Kostet: Die Kinder finden es ein bisschen schade, dass er nicht gekämpft hat.)"
+   ],
+   "weiter": "n_wohin"
+  },
+  "n_stein": {
+   "text": [
+    "Kunibert holt den kalten Stein. Alle sehen ihn mit eigenen Augen, keiner fasst ihn an. (Kostet: Es wird still, niemand lacht, eine Geschichte gibt es nicht.)"
+   ],
+   "weiter": "n_wohin"
+  },
+  "n_stumm": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und findet den ersten Satz nicht. Die Leute erzählen es selbst, dreimal falsch. (Kostet: Die richtige Geschichte kennt nur er.)"
+   ],
+   "weiter": "n_wohin"
+  },
+  "n_wohin": {
+   "text": [
+    "Der Drache ist fort, das weiß nun jeder. Heute kann Kunibert gehen, wohin er will."
    ],
    "frage": "Zu wem geht Kunibert zuerst?",
    "ohne_wahl": "schild",
