@@ -1,0 +1,378 @@
+{
+ "id": "005-das-dorf-packt-an",
+ "titel": "Gerüst Tag 5: Das Dorf packt an",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen. Noch drei Tage Wasser. Im Hof steht die Wirtin mit dem Besen: Die Dohle sitzt auf dem Dachfirst und hat ihren Fingerhut im Schnabel.",
+    "Erste Wahl des Tages: ein Witz zum Mitmachen. Sie ändert nur diesen Morgen und merkt kein Wort."
+   ],
+   "frage": "Die Dohle hat den Fingerhut. Was tut Kunibert?",
+   "ohne_wahl": "laterne",
+   "wahl": {
+    "schwert": {
+     "sagt": "Aufs Dach vom Hühnerstall steigen und sie fangen.",
+     "ziel": "m_dach"
+    },
+    "schild": {
+     "sagt": "Ihr einen blanken Knopf zum Tausch hinlegen.",
+     "ziel": "m_tausch"
+    },
+    "laterne": {
+     "sagt": "Zusehen, wohin sie damit fliegt.",
+     "ziel": "m_rinne"
+    }
+   },
+   "warten": {
+    "ziel": "m_nichts"
+   }
+  },
+  "m_dach": {
+   "text": [
+    "Kunibert rutscht vom Stalldach in den Schneehaufen. Der Hahn kräht dazu. Die Dohle lässt vor Schreck fast den Fingerhut fallen. Fast. (Kostet: Schnee im Kragen.)"
+   ],
+   "weiter": "stube"
+  },
+  "m_tausch": {
+   "text": [
+    "Die Dohle kommt, beäugt den Knopf, nimmt den Knopf. Den Fingerhut behält sie auch. (Kostet: noch ein Knopf.)"
+   ],
+   "weiter": "stube"
+  },
+  "m_rinne": {
+   "text": [
+    "Sie stopft den Fingerhut in die Dachrinne des Gasthauses, ganz oben, wo niemand hinkommt. Dort blinkt noch mehr. (Kostet: nichts; der Fingerhut bleibt, wo er ist.)"
+   ],
+   "weiter": "stube"
+  },
+  "m_nichts": {
+   "text": [
+    "Abwarten: Kunibert wartet ab. Die Dohle wird des Wartens müde, fliegt herunter und nimmt sich seinen Frühstückslöffel. Schon wieder."
+   ],
+   "weiter": "stube"
+  },
+  "stube": {
+   "text": [
+    "In der Gaststube sitzt das halbe Dorf: Kutscher, Schmied, Köhler, die Bäckerin, die Kinder vom Brunnen. Kunibert erzählt, was er weiß: Das Wasser ist noch im Berg, hinter dem Eis, und im Gang liegen die Wölfe. Morgen will er hinein. Er legt auf den Tisch, was er hat, je Ding ein Satz (Stange, Seil, genagelte Stiefel, Meißel, Sturmlaterne). Hier, nicht am großen Tag, hört das Kind seine Ausrüstung.",
+    "Das ganze Dorf hilft zusammen. Wem Kunibert geholfen hat, der hilft zuerst (was aus dem Herbst oder aus diesem Winter mitgekommen ist: pferd, wiedergut, bezahlt)."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "pferd",
+       {
+        "nicht": "schleppe"
+       }
+      ]
+     },
+     "ziel": "g_kutscher"
+    },
+    {
+     "ziel": "g_zwei"
+    }
+   ]
+  },
+  "g_kutscher": {
+   "text": [
+    "Mit pferd: Der Kutscher schlägt auf den Tisch. Der Braune geht mit Kunibert überallhin. Also fahren sie morgen eine Schleppe am Waldrand entlang, einen Sack Knochen hinter dem Schlitten, und locken das Rudel fort vom Berg. Er macht das Zeichen aus, wörtlich und für alle hörbar: Wenn es so weit ist, tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los."
+   ],
+   "merkt": "schleppe",
+   "weiter": "g_zwei"
+  },
+  "g_zwei": {
+   "text": [
+    "Der Köhler räuspert sich."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "wiedergut",
+       {
+        "nicht": "wind"
+       }
+      ]
+     },
+     "ziel": "g_koehler"
+    },
+    {
+     "ziel": "g_drei"
+    }
+   ]
+  },
+  "g_koehler": {
+   "text": [
+    "Mit wiedergut: Der Köhler brummt, ungefragt: Ein Wolf sieht mit der Nase. Geh so, dass dir der Wind ins Gesicht bläst."
+   ],
+   "merkt": "wind",
+   "weiter": "g_drei"
+  },
+  "g_drei": {
+   "text": [
+    "Der Köhler hat noch etwas auszurichten, oder nicht."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "bezahlt",
+       {
+        "nicht": "baum"
+       }
+      ]
+     },
+     "ziel": "g_alte"
+    },
+    {
+     "ziel": "wobei"
+    }
+   ]
+  },
+  "g_alte": {
+   "text": [
+    "Mit bezahlt: Die alte Frau kommt nicht ins Dorf. Aber der Köhler richtet aus, was sie ihm am Waldrand aufgetragen hat: Sag dem Ritter, wer rennt, ist Beute. Wer steht, ist ein Baum."
+   ],
+   "merkt": "baum",
+   "weiter": "wobei"
+  },
+  "wobei": {
+   "text": [
+    "Dann teilt sich das Dorf auf. Für alles reicht ein Tag nicht; Kunibert kann nur an einer Stelle mit anpacken. Was ihm fehlt, sagt niemand; es zeigt sich bei der Arbeit, und eins davon kommt dazu."
+   ],
+   "frage": "Wobei packt Kunibert heute mit an?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit dem Kutscher zum Spalt hinaufsteigen und den Weg in den Berg proben.",
+     "ziel": "w_weg"
+    },
+    "schild": {
+     "sagt": "Mit dem Schmied und der Wirtin Stiefel und Werkzeug für das Eis richten.",
+     "ziel": "w_eis"
+    },
+    "laterne": {
+     "sagt": "Mit dem Köhler an den Waldrand gehen und den Wölfen zusehen.",
+     "ziel": "w_wolf"
+    }
+   },
+   "warten": {
+    "ziel": "w_abwarten"
+   }
+  },
+  "w_weg": {
+   "text": [
+    "Mit dem Kutscher und ein paar Großen hinauf bis vor den Spalt."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": "jagdzeit"
+     },
+     "ziel": "ww_zeit"
+    },
+    {
+     "wenn": {
+      "alle": [
+       "gewittert",
+       {
+        "nicht": "wind"
+       }
+      ]
+     },
+     "ziel": "ww_wind"
+    },
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "windlicht",
+        "weg"
+       ]
+      }
+     },
+     "ziel": "ww_licht"
+    },
+    {
+     "ziel": "ww_fertig"
+    }
+   ]
+  },
+  "ww_zeit": {
+   "text": [
+    "Sie warten zusammen auf den Abend. Als die Sonne hinter den Berg rutscht, läuft das Rudel in den Wald; heim kommt es, wenn der Mond über dem Wald steht. Jetzt weiß Kunibert, wann der Gang leer ist."
+   ],
+   "merkt": "jagdzeit",
+   "weiter": "abend"
+  },
+  "ww_wind": {
+   "text": [
+    "Das Rudel läuft in den Wald, aber eine Wache bleibt im Spalt (Rückschlag). Der Kutscher schnuppert an Kuniberts Umhang: Dich kennen sie schon. Sie gehen einen Bogen, bis ihnen der Wind ins Gesicht bläst, und die Wache legt sich hin."
+   ],
+   "merkt": "wind",
+   "weiter": "abend"
+  },
+  "ww_licht": {
+   "text": [
+    "Sie proben den Weg bis in den Spalt, in der Dämmerung. Der Wind bläst Kuniberts Laterne aus, zweimal (Rückschlag). Am Abend holt der Schmied die alte Sturmlaterne mit den Scheiben aus Horn vom Haken."
+   ],
+   "merkt": "windlicht",
+   "weiter": "abend"
+  },
+  "ww_fertig": {
+   "text": [
+    "Für den Weg hinein fehlt nichts mehr. Sie fahren den Schlitten ein, der Kutscher singt, und Kunibert geht früh schlafen. Nichts Neues, aber ein guter Tag; nichts versprechen, was nicht kommt."
+   ],
+   "weiter": "abend"
+  },
+  "w_eis": {
+   "text": [
+    "Im Hof der Schmiede, der spiegelglatt gefroren ist."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "stange",
+        "eisnaegel",
+        "eiskunde"
+       ]
+      }
+     },
+     "ziel": "we_naegel"
+    },
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "tiefwarm",
+        "schneewarm",
+        "meissel"
+       ]
+      }
+     },
+     "ziel": "we_meissel"
+    },
+    {
+     "wenn": {
+      "alle": [
+       "meissel",
+       {
+        "nicht": "schlag"
+       }
+      ]
+     },
+     "ziel": "we_schlag"
+    },
+    {
+     "ziel": "we_fertig"
+    }
+   ]
+  },
+  "we_naegel": {
+   "text": [
+    "Kunibert rutscht aus und sitzt (Rückschlag). Der Schmied sieht sich seine Sohlen an und schlägt ihm Nägel mit dicken Köpfen hinein."
+   ],
+   "merkt": "eisnaegel",
+   "weiter": "abend"
+  },
+  "we_meissel": {
+   "text": [
+    "Der Schmied fragt: Und wenn du vor dem Eis stehst, womit machst du es auf? Kunibert weiß es nicht. Der Schmied schmiedet einen Eismeißel; Kunibert tritt den Blasebalg."
+   ],
+   "merkt": "meissel",
+   "weiter": "abend"
+  },
+  "we_schlag": {
+   "text": [
+    "Der Schmied lässt Kunibert am gefrorenen Löschtrog üben: nicht fest, sondern im rechten Augenblick, drei leichte Schläge an dieselbe Stelle. Der Schmied zählt vor (hier kein Takt zum Drücken)."
+   ],
+   "merkt": "schlag",
+   "weiter": "abend"
+  },
+  "we_fertig": {
+   "text": [
+    "Für das Eis fehlt nichts mehr. Die Wirtin näht ihm warme Lappen in die Stiefel. Nichts Neues, aber warme Füße."
+   ],
+   "weiter": "abend"
+  },
+  "w_wolf": {
+   "text": [
+    "Mit dem Köhler an den Waldrand, gegen Abend."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "durst",
+        "wind",
+        "baum"
+       ]
+      }
+     },
+     "ziel": "wo_wind"
+    },
+    {
+     "wenn": {
+      "nicht": "durst"
+     },
+     "ziel": "wo_durst"
+    },
+    {
+     "wenn": {
+      "nicht": "jagdzeit"
+     },
+     "ziel": "wo_zeit"
+    },
+    {
+     "ziel": "wo_fertig"
+    }
+   ]
+  },
+  "wo_wind": {
+   "text": [
+    "Der Köhler stellt Kunibert so hin, dass ihm der Wind ins Gesicht bläst. Das Rudel läuft zehn Schritte neben ihnen vorbei und merkt nichts. Ein Wolf sieht mit der Nase."
+   ],
+   "merkt": "wind",
+   "weiter": "abend"
+  },
+  "wo_durst": {
+   "text": [
+    "Sie folgen den Spuren rückwärts: Am gefrorenen Waldbach haben die Wölfe das Eis zerkratzt und nichts gefunden. Darum sind sie in den Berg gezogen. Dort gibt es noch Wasser."
+   ],
+   "merkt": "durst",
+   "weiter": "abend"
+  },
+  "wo_zeit": {
+   "text": [
+    "Sie sehen das Rudel aus dem Spalt laufen, als die Sonne hinter den Berg rutscht. Der Köhler: Heim kommen sie, wenn der Mond über dem Wald steht."
+   ],
+   "merkt": "jagdzeit",
+   "weiter": "abend"
+  },
+  "wo_fertig": {
+   "text": [
+    "Über die Wölfe weiß Kunibert genug. Der Köhler und er sehen dem Rudel zu, wie es über den Hang läuft. Schön sind sie, sagt der Köhler. Nichts Neues."
+   ],
+   "weiter": "abend"
+  },
+  "w_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und bleibt in der Gaststube sitzen, während alle aufbrechen. Die Bäckerin drückt ihm einen Teigschaber in die Hand. Am Abend gibt es Brot für alle; klüger ist er nicht. (Kostet: nichts Neues für morgen.)"
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend: Alle sitzen noch einmal zusammen. Die Wirtin packt Kunibert ein Bündel für morgen und fragt nichts. Das Fass reicht noch zwei Tage. Das Heulen vom Waldrand, weit weg.",
+    "Dachzimmer, schiefer Balken, Eisblumen am kleinen Fenster. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

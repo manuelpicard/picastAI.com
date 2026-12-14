@@ -1,0 +1,95 @@
+{
+  "id": "staffel-2",
+  "titel": "Der Bach steht still",
+  "tagesansage": "Es ist Winter im Tal.",
+  "folgen": [],
+  "figuren": {
+    "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
+    "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
+    "kutscher": "Der Kutscher: gutmütig, laut, lacht gern",
+    "alte_frau": "Die alte Frau im Wald: trocken und rätselhaft; man weiß nie, ob sie es freundlich meint",
+    "koehler": "Der Köhler: alt, wortkarg, brummig",
+    "schmied": "Der Schmied: kräftig, tiefe Stimme, geradeheraus"
+  },
+  "klaenge": {
+    "morgenlied": "Ein paar helle Töne am Morgen. Jeder Tag fängt mit denselben Tönen an.",
+    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf.",
+    "aufbruch": "Ruhige, entschlossene Töne: Kunibert bricht zum Berg auf.",
+    "berg_kalt": "Weite, helle Töne, erleichtert und ohne Fanfare. In dieser Staffel: nach dem Sieg, wenn der Bach wieder fließt.",
+    "denkpause": "Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut.",
+    "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg.",
+    "dohle": "Eine Dohle ruft, hell und frech: tschack, tschack.",
+    "wolfsheulen": "Wölfe heulen, weit weg am Waldrand. Schwillt langsam an, nie plötzlich laut.",
+    "pfoten": "Viele Pfoten tappen über Stein, leise, gleichmäßig.",
+    "eis": "Eis knackt und singt: ein langer, heller Ton, dann ein Knacken.",
+    "tropfen": "Wasser tropft in einer Höhle, mit Hall.",
+    "wind": "Kalter Wind pfeift durch einen Felsspalt.",
+    "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig.",
+    "schellen": "Schlittenschellen klingeln, erst nah, dann fern.",
+    "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
+    "topf": "Etwas blubbert in einem Topf über dem Feuer.",
+    "knistern": "Es knackt und knistert, ganz leise.",
+    "schwung": "Ein Sandsack saust am Seil durch die Luft: wusch, und noch einmal wusch.",
+    "hammer": "Ein Hammer schlägt auf einen Amboss, helle Schläge in ruhigem Gleichmaß, zwölf lang."
+  },
+  "mitnehmen": [
+    "pferd",
+    "wiedergut",
+    "bezahlt"
+  ],
+  "dabei": [
+    {
+      "wenn": "stange",
+      "text": "Eine lange Stange, quer zu tragen."
+    },
+    {
+      "wenn": "seil",
+      "text": "Das lange Schlittenseil."
+    },
+    {
+      "wenn": "eisnaegel",
+      "text": "Stiefel mit Nägeln unter den Sohlen."
+    },
+    {
+      "wenn": "meissel",
+      "text": "Ein Eismeißel und ein kleiner Hammer."
+    },
+    {
+      "wenn": "windlicht",
+      "text": "Die Sturmlaterne mit den Scheiben aus Horn."
+    }
+  ],
+  "wissen": {
+    "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
+    "wiedergut": "Kunibert hat dem Köhler geholfen. Der Köhler hilft ihm auch.",
+    "bezahlt": "Kunibert hat der alten Frau ihren Preis bezahlt. Bei ihr ist er nichts mehr schuldig.",
+    "eiskunde": "Schwarzes, klares Eis trägt. Weißes Eis mit Luft darin bricht.",
+    "stange": "Kunibert hat eine lange Stange. Wer sie quer trägt, bleibt oben, wenn das Eis bricht.",
+    "schneewarm": "Schnee hält den Wind ab. Darunter friert es nicht weiter.",
+    "tiefwarm": "Wasser, das von tief unten kommt, ist wärmer als die Winterluft. Wo es dampft, ist kein Eis.",
+    "jagdzeit": "Wenn die Sonne hinter den Berg rutscht, laufen die Wölfe zum Jagen in den Wald. Heim kommen sie, wenn der Mond über dem Wald steht.",
+    "durst": "Die Wölfe wohnen im Berg, weil es dort noch Wasser gibt. Sie haben Durst wie das Dorf.",
+    "baum": "Die alte Frau sagt: Wer rennt, ist Beute. Wer steht, ist ein Baum.",
+    "wind": "Ein Wolf sieht mit der Nase. Wem der Wind ins Gesicht bläst, den riecht er nicht.",
+    "gewittert": "Die Wölfe kennen Kuniberts Geruch.",
+    "riss": "Über dem Berg ist der Riss bei den Dohlen. Von dort geht es tief hinunter, auf den Vorsprung vor der leeren Höhle.",
+    "weg": "Kunibert kennt den Weg im Berg auch im Dunkeln: der Vorsprung, links die Rampe, die leere Höhle, der niedrige Gang.",
+    "schlag": "Der Schmied sagt: nicht fest zuschlagen, sondern im rechten Augenblick.",
+    "meissel": "Kunibert hat einen Eismeißel und einen kleinen Hammer.",
+    "eisnaegel": "Unter Kuniberts Stiefeln sitzen Nägel. Auf Eis rutscht er nicht.",
+    "windlicht": "Kunibert hat eine Sturmlaterne mit Scheiben aus Horn. Kein Wind bläst sie aus.",
+    "schleppe": "Der Kutscher lockt die Wölfe mit dem Schlitten fort. Das Zeichen: Kunibert tritt hinter dem Felsen hervor und hebt den Arm.",
+    "seil": "Kunibert hat das lange Schlittenseil und kennt den Knoten, der hält.",
+    "eisfeuer": "Feuer und Eis: Es knallt, und das Wasser läuft falsch. Auftauen geht nur ohne Flamme.",
+    "spaet": "Beim ersten Versuch hat Kunibert im Berg Zeit verloren.",
+    "o_warm": "Beim ersten Versuch hat Kunibert das warme Wasser der Quelle über das Eis geleitet.",
+    "o_schnee": "Beim ersten Versuch hat Kunibert die Ritze mit Schnee gegen den Wind verstopft.",
+    "o_meissel": "Beim ersten Versuch hat Kunibert das Eis mit dem Meißel aufgeschlagen.",
+    "spaet2": "Beim zweiten Versuch hat Kunibert im Berg Zeit verloren.",
+    "o_warm2": "Beim zweiten Versuch hat Kunibert das warme Wasser der Quelle über das Eis geleitet.",
+    "o_schnee2": "Beim zweiten Versuch hat Kunibert die Ritze mit Schnee gegen den Wind verstopft.",
+    "o_meissel2": "Beim zweiten Versuch hat Kunibert das Eis mit dem Meißel aufgeschlagen.",
+    "sieg": "Der Bach fließt wieder. Die Wölfe sind in den Wald zurückgezogen."
+  },
+  "rueckblick": {}
+}

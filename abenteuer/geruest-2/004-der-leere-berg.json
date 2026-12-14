@@ -1,0 +1,229 @@
+{
+ "id": "004-der-leere-berg",
+ "titel": "Gerüst Tag 4: Der leere Berg",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen. Der Brunnen ist leer. Die Dohle: Sie bringt den Löffel zurück und lässt ihn Kunibert in die Grütze fallen, plopp. Dafür nimmt sie die Eichel wieder mit.",
+    "Kunibert will heute sehen, wo das Wasser bleibt. Die Wirtin, für alle: Gestern Abend haben sie wieder geheult, als die Sonne hinter den Berg rutschte. Drei Wege zum Berg, vor der Wahl genannt: der Spalt mit dem Gang, in dem die Wölfe liegen; der große Eingang mit der leeren Halle voller Ruß; die zwei krummen Kiefern, wo der Bach aus dem Berg kam und wo der Kutscher den Wulst aus Eis gesehen hat."
+   ],
+   "frage": "Wo sieht sich Kunibert am Berg um?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Am Spalt warten, bis der Gang leer ist, und hineingehen.",
+     "ziel": "spalt"
+    },
+    "schild": {
+     "sagt": "Durch den großen Eingang in die leere Halle.",
+     "ziel": "halle"
+    },
+    "laterne": {
+     "sagt": "Zu den zwei Kiefern, wo der Bach aus dem Berg kam.",
+     "ziel": "kiefern"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, am Fenster, und sieht zum Berg. Am Nachmittag hackt er Eis aus der Regentonne, damit die Wirtin etwas zum Schmelzen hat. (Kostet: nichts erkundet.)"
+   ],
+   "weiter": "abend"
+  },
+  "spalt": {
+   "text": [
+    "Kunibert liegt hinter dem großen Felsen, bis die Sonne hinter den Berg rutscht. Das Rudel steht auf und läuft in einer Reihe in den Wald."
+   ],
+   "merkt": "jagdzeit",
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "gewittert",
+       {
+        "nicht": "wind"
+       }
+      ]
+     },
+     "ziel": "sp_wache"
+    },
+    {
+     "ziel": "sp_leer"
+    }
+   ]
+  },
+  "sp_wache": {
+   "text": [
+    "Rückschlag, mit gewittert und ohne wind: Ein Wolf bleibt als Wache im Spalt sitzen, die Nase in Kuniberts Richtung. Sie kennen seinen Geruch, und der Wind trägt ihn hin. Erst als Kunibert einen weiten Bogen schlägt und der Wind ihm ins Gesicht bläst, legt die Wache den Kopf auf die Pfoten. Da ist es zu dunkel, um noch hineinzugehen. Ein Wolf sieht mit der Nase."
+   ],
+   "merkt": "wind",
+   "weiter": "abend"
+  },
+  "sp_leer": {
+   "text": [
+    "Der Gang ist leer, bis der Mond über dem Wald steht. Kunibert geht hinein: zehn Schritte, dann links, der Vorsprung, die Rampe hinunter. Die Höhle des Drachen ist leer und kalt; in der Mulde, wo der Stein lag, liegt Reif. Graue Schuppen klirren unter den Stiefeln. Im Gang zieht es so, dass die Laterne flackert."
+   ],
+   "frage": "Wie weit geht Kunibert in den Berg?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Weiter hinunter, durch den niedrigen Gang, aus dem es tropft.",
+     "ziel": "sp_tief"
+    },
+    "schild": {
+     "sagt": "Nur bis in die leere Höhle, und den Rückweg mit Ruß anzeichnen.",
+     "ziel": "sp_zeichen"
+    },
+    "laterne": {
+     "sagt": "Die Schlafmulden der Wölfe ableuchten.",
+     "ziel": "sp_mulden"
+    }
+   },
+   "warten": {
+    "ziel": "sp_abwarten"
+   }
+  },
+  "sp_tief": {
+   "text": [
+    "Der niedrige Gang führt an den Rand einer Halle aus Eis: ein gefrorener See, Zapfen wie Säulen. Drüben dampft es an einer Stelle; dort kommt Wasser aus der Tiefe, und es ist nicht gefroren. Rückschlag: Auf dem Rückweg bläst der Wind die Laterne aus, dreimal. Er tastet sich hinaus und ist gerade am Felsen, als der erste Wolf heimkommt. (Kostet: knapp; den Weg hat er sich im Dunkeln nicht gemerkt.)"
+   ],
+   "merkt": "tiefwarm",
+   "weiter": "abend"
+  },
+  "sp_zeichen": {
+   "text": [
+    "Kunibert malt mit Ruß Pfeile an die Wand, vom Vorsprung bis zum niedrigen Gang. Den Weg findet er jetzt auch im Dunkeln. Er ist lange draußen, bevor der Mond über dem Wald steht. (Kostet: Wohin der niedrige Gang führt, weiß er nicht.)"
+   ],
+   "merkt": "weg",
+   "weiter": "abend"
+  },
+  "sp_mulden": {
+   "text": [
+    "Flache Mulden im Staub des Gangs, Haare, abgenagte Hasenknochen. Und eine Spur aus vielen Pfoten, die tiefer in den Berg führt: Dorthin gehen sie trinken. Die Wölfe wohnen hier, weil es im Berg noch Wasser gibt, das nicht gefroren ist. (Kostet: Weiter hinunter kommt er heute nicht.)"
+   ],
+   "merkt": "durst",
+   "weiter": "abend"
+  },
+  "sp_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, auf dem Vorsprung, und horcht in den leeren Berg. Tropfen, Wind, sonst nichts. Als der Mond aufgeht, muss er hinaus. (Kostet: nichts gefunden außer der Zeit der Wölfe.)"
+   ],
+   "weiter": "abend"
+  },
+  "halle": {
+   "text": [
+    "Die leere Halle voller Ruß, wo Kunibert im Herbst dreimal gegen den Drachen stand. Jetzt liegt Reif auf dem Ruß, und unter der Decke wohnen die Dohlen; eine lässt ihm eine Nussschale auf den Helm fallen, klick. Die Wölfe mögen die Halle nicht: zu groß, zu zugig. Ganz hinten ist eine Ritze im Fels, dahinter liegt der Gang. Auf dem Boden gefrorene Pfützen."
+   ],
+   "frage": "Was tut Kunibert in der Halle?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Sich durch die Ritze in den Gang zwängen.",
+     "ziel": "h_ritze"
+    },
+    "schild": {
+     "sagt": "Sich an der Ritze auf die Lauer legen und horchen, wann das Rudel aufbricht.",
+     "ziel": "h_horchen"
+    },
+    "laterne": {
+     "sagt": "Den Boden der Halle ableuchten.",
+     "ziel": "h_boden"
+    }
+   },
+   "warten": {
+    "ziel": "h_abwarten"
+   }
+  },
+  "h_ritze": {
+   "text": [
+    "Rückschlag: Der Helm steckt fest, wie im Herbst. Kunibert hängt in der Ritze, drei Schritte neben den schlafenden Wölfen. Keiner hebt den Kopf: Ein Teil des Windes, der beim Spalt in den Berg zieht, bläst hier durch die Ritze, ihm ins Gesicht, von den Wölfen zu ihm. Er riecht sie; sie ihn nicht. Ein Wolf sieht mit der Nase. (Kostet: Beule; weiter kommt er nicht.)"
+   ],
+   "merkt": "wind",
+   "weiter": "abend"
+  },
+  "h_horchen": {
+   "text": [
+    "Kunibert liegt an der Ritze auf der Lauer und hört das Rudel atmen. Als das Licht im Eingang rot wird, stehen sie auf, einer nach dem anderen, und die Pfoten tappen hinaus. Dann ist es still im Gang, lange: bis der Mond über dem Wald steht. (Kostet: kalt; gesehen hat er nichts.)"
+   ],
+   "merkt": "jagdzeit",
+   "weiter": "abend"
+  },
+  "h_boden": {
+   "text": [
+    "Zwei Sorten Pfützen: Dunkles, klares Eis trägt ihn. Weißes Eis voller Luft bricht unter dem Stiefel. Er probiert es dreimal, weil es so schön knackt. (Kostet: In den Gang kommt er nicht.)"
+   ],
+   "merkt": "eiskunde",
+   "weiter": "abend"
+  },
+  "h_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, mitten in der Halle. Die Dohlen halten ihn für einen Pfahl und setzen sich auf ihn. (Kostet: nichts erfahren; drei Federn am Umhang.)"
+   ],
+   "weiter": "abend"
+  },
+  "kiefern": {
+   "text": [
+    "Bei den zwei krummen Kiefern, wo der Bach aus dem Berg kam: ein Wulst aus Eis, dick wie ein Baum, wie der Kutscher gesagt hat. Dahinter gluckert es, ganz leise: Das Wasser ist noch im Berg. Das niedrige Loch daneben, durch das Kunibert im Herbst aus dem Berg gekrochen ist, ist bis auf eine Ritze zugewachsen: Das Eis lässt nur noch den Wind durch. Und der pfeift heraus, eisig; er ist beim Spalt hineingezogen und durch den ganzen Berg gefahren."
+   ],
+   "frage": "Was tut Kunibert am Eis?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Ein Feuer vor dem Eis anzünden, wie im Herbst.",
+     "ziel": "ki_feuer"
+    },
+    "schild": {
+     "sagt": "Schnee vor die Ritze schaufeln, damit der Wind nicht mehr pfeift.",
+     "ziel": "ki_schnee"
+    },
+    "laterne": {
+     "sagt": "Das Ohr ans Eis legen und mit der Laterne hineinleuchten.",
+     "ziel": "ki_dampf"
+    }
+   },
+   "warten": {
+    "ziel": "ki_abwarten"
+   }
+  },
+  "ki_feuer": {
+   "text": [
+    "Rückschlag (was im Herbst half, macht hier etwas kaputt): Es knallt. Ein Riss springt durch das Eis, ein Schwall Wasser schießt heraus, läuft quer über den Weg statt ins Bachbett und friert dort zu einer spiegelglatten Bahn. Dahinter wächst das Eis dicker zu als vorher. Feuer und Eis: Es knallt, und das Wasser läuft falsch. Die Kinder vom Brunnen haben jetzt eine Rutschbahn. Die Dohle rutscht als Erste, auf dem Bauch. (Kostet: der Weg ist vereist, das Loch dichter zu.)"
+   ],
+   "merkt": "eisfeuer",
+   "weiter": "abend"
+  },
+  "ki_schnee": {
+   "text": [
+    "Kunibert schaufelt eine Wand aus Schnee vor die Ritze. Der Wind schweigt. Am Nachmittag tropft es hinter dem Schnee: Wo kein Wind hinkommt, friert es nicht weiter. Schnee hält warm. Über Nacht drückt der Wind aus dem Berg die Wand wieder hinaus; von außen hält sie nicht. (Kostet: der halbe Tag; das Eis ist noch da.)"
+   ],
+   "merkt": "schneewarm",
+   "weiter": "abend"
+  },
+  "ki_dampf": {
+   "text": [
+    "Im Licht: Ganz oben am Wulst, wo ein Fädchen Wasser noch läuft, dampft es. Das Wasser aus dem Berg ist wärmer als die Luft; erst der Wind macht es zu Eis. (Kostet: getan hat er nichts.)"
+   ],
+   "merkt": "tiefwarm",
+   "weiter": "abend"
+  },
+  "ki_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, ob das Gluckern näher kommt. Es kommt nicht näher. (Kostet: kalter Hosenboden.)"
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Die Frist, für alle: Der Kutscher kommt mit leerem Schlitten: Der Teich ist bis auf den Schlamm ausgesägt. Schnee liegt genug, aber das Holz zum Schmelzen wird knapp. Die Wirtin zeigt in den Keller. Das letzte Fass ist angestochen. Das reicht noch drei Tage. Sie sagt es ruhig und fragt nichts. Suppe, noch dünner. Das Heulen vom Waldrand, weit weg.",
+    "Kein Schreck: Drei Tage sind Zeit. Dachzimmer, schiefer Balken, Eisblumen am kleinen Fenster. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

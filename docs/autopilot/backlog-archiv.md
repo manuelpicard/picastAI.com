@@ -1508,3 +1508,9 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
 - Ziel: Wort des Betreibers (14.12.2026, 12:52: „Ja mach das alles. Wenn sinnvoll auch mit fable“). In Staffel 1: (1) Tag 5 und Tag 7 bekommen je eine frühere, zweite Wahl; (2) eine Denkpause an einer Rätselstelle (Klang `denkpause`); (3) Siegeslied: Nach dem Sieg singt im Dorf jemand ein kurzes Lied über genau den Weg des Kindes (Absätze mit Bedingung je Wort im Stand); (4) nach dem Sieg ein Satz, dass der Drache weit weg einen warmen Berg gefunden hat. Dazu Befund 2 der Spielprobe. Freigegebene Tage: Kopie in `abenteuer/freigaben/`, Lektorat, Hörprobe; Freigabe nach Station 2 wie sonst.
 - Fertig, wenn: gemergt, CI grün, `node abenteuer/geruest.mjs` hält; „Werkstatt: offen“ steht wieder im Plan.
 - Angelegt (14.12.2026, 13:10, Chat).
+
+### N1214-1252-b · Rückmeldung des Betreibers: Dohle und Übungskampf in Staffel 2 (Kinder)
+- Rolle: Bauen · Prio: 1 · Status: erledigt (PR #313, 14.12.2026: Dohle an jedem Tag, Übungskampf an Tag 3 am Morgen, einzige Takt-Stelle) · Bezug: `docs/Ideen.md`, Nachtrag 14.12.2026; N1209-1807-b (Station 4)
+- Ziel: Wort des Betreibers (14.12.2026, 12:52: „Ja mach das alles“). Das Gerüst von Staffel 2 (Station 4) nimmt zwei Wünsche auf: (a) eine Figur zum Lachen, eine freche Dohle, die Kunibert an vielen Tagen etwas Kleines klaut oder bringt, als Witz, der durch die Staffel läuft (wie der schiefe Balken); sie spricht nicht und ist kein Freund des Hörers; (b) ein Übungskampf: Kunibert ficht mit dem Schmied gegen eine Strohpuppe, ein Takt zum Schwert (höchstens eine Takt-Stelle je Staffel, Regel 8 im Gerüst; niemand wird verletzt, die Strohpuppe darf umfallen). Beides muss zum Bogen passen (`docs/Kunibert-Bogen.md`).
+- Fertig, wenn: das Gerüst von Staffel 2 beides enthält (Station 4 von N1209-1807-b erledigt diesen Punkt mit).
+- Angelegt (14.12.2026, 13:10, Chat).
