@@ -6,24 +6,49 @@ import testeStaffel from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, SIEG } from "./geruest.mjs";
-import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor } from "./folge.mjs";
+import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, SIEG, SPEICHER_MB } from "./geruest.mjs";
+import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor, woerterIn } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
 const LETZTE_STAFFEL = 4;
-// Das Durchrechnen einer Staffel braucht viel Speicher (bis gegen 2 GB). Gibt es mehrere Staffeln, rechnet darum jede
-// in einem eigenen Prozess (dieselbe Datei mit GERUEST_STAFFEL=<n>); mit nur einer Staffel bleibt alles hier.
+// Das Durchrechnen einer Staffel braucht viel Speicher. Darum rechnet jede in einem eigenen Prozess (dieselbe Datei mit
+// GERUEST_STAFFEL=<n>), mit der Speichergrenze, die auch geruest.mjs setzt (SPEICHER_MB).
+// GERUEST_LAST=1: nur der Lasttest (Staffel 1 mit drei mitgebrachten Wörtern, rund vier Minuten; CI-Job geruest-last).
 const NUR = process.env.GERUEST_STAFFEL;
+const LAST = process.env.GERUEST_LAST === "1";
 const ALLE = staffeln();
 
-if (NUR === undefined) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
+// Lasttest (N1205-1300-a, Teil 4): Die Tage von Staffel 1, als brächte Kunibert drei Wörter aus einer Staffel davor
+// mit, nach denen die Tage fragen (das mitnehmen von Staffel 1). Jeder der acht Anfänge rechnet bis zum Versuchstag für
+// sich; so muss es mit der Speichergrenze fertig werden. Vorher (PR #294): nach 19 Minuten über 8,7 GB, nicht fertig.
+if (LAST) testeStaffel("Last: Staffel 1 mit drei mitgebrachten Wörtern, unter der Speichergrenze und in wenigen Minuten", () => {
+  const skript = `
+    import { ladeTage, rechne, planFuer } from ${JSON.stringify(new URL("./geruest.mjs", import.meta.url).href)};
+    import { ladeStaffel } from ${JSON.stringify(new URL("./folge.mjs", import.meta.url).href)};
+    const start = Date.now();
+    const z = rechne(ladeTage(), { plan: planFuer(1), mitgenommen: ladeStaffel().mitnehmen });
+    console.log(JSON.stringify({ mitgenommen: z.mitgenommen, siegWege: z.siegWege, alleWege: z.alleWege, tote: z.sackgassen.map((s) => s.staendeTot),
+      sekunden: (Date.now() - start) / 1000, mb: process.resourceUsage().maxRSS / 1024 }));`;
+  const r = spawnSync(process.execPath, [`--max-old-space-size=${SPEICHER_MB}`, "--input-type=module", "-e", skript], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`.slice(-4000));
+  const z = JSON.parse(r.stdout.trim().split("\n").at(-1));
+  console.log(`Lasttest: ${z.sekunden.toFixed(0)} s, ${z.mb.toFixed(0)} MB`);
+  assert.deepEqual(z.mitgenommen, [...ladeStaffel().mitnehmen].sort());
+  const gefragt = new Set(ladeTage().flatMap((t) => Object.values(t.folge.knoten).flatMap((k) => (k.weiche ?? []).flatMap((w) => woerterIn(w.wenn) ?? []))));
+  for (const w of z.mitgenommen) assert.ok(gefragt.has(w), `nach „${w}“ fragt kein Tag`);
+  assert.ok(z.siegWege > 0 && z.siegWege < z.alleWege);
+  assert.ok(z.mb <= 2048, `${z.mb.toFixed(0)} MB`);
+  assert.ok(z.sekunden <= 600, `${z.sekunden.toFixed(0)} s`);
+});
+
+if (NUR === undefined && !LAST) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
   assert.equal(ALLE[0], 1);
   assert.deepEqual(ALLE, ALLE.map((_, i) => i + 1));
 });
 
 // Wissen über Staffeln (N1205-1300-a, Teil 3): Tag 1 einer Staffel n ≥ 2 beginnt mit jeder Auswahl aus mitnehmen der
 // Staffel davor. Mit der kleinen Test-Staffel 2 (abenteuer/test-staffeln.mjs) von Hand nachgerechnet.
-if (NUR === undefined) testeStaffel("Über Staffeln: Tag 1 beginnt mit jeder Auswahl der mitgebrachten Wörter", async () => {
+if (NUR === undefined && !LAST) testeStaffel("Über Staffeln: Tag 1 beginnt mit jeder Auswahl der mitgebrachten Wörter", async () => {
   const { mkdtempSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -62,11 +87,13 @@ if (NUR === undefined) testeStaffel("Über Staffeln: Tag 1 beginnt mit jeder Aus
   }
 });
 
-if (NUR === undefined && ALLE.length > 1) {
+if (LAST) {
+  // nur der Lasttest oben
+} else if (NUR === undefined) {
   for (const n of ALLE) testeStaffel(`Staffel ${n}: alle Prüfungen des Gerüsts (eigener Prozess)`, () => {
     // Ohne NODE_TEST_CONTEXT: Sonst hält sich der Prozess für einen Teil dieses Laufs und rechnet nichts.
     const { NODE_TEST_CONTEXT: _, ...umgebung } = process.env;
-    const r = spawnSync(process.execPath, ["--test-reporter=tap", fileURLToPath(import.meta.url)],
+    const r = spawnSync(process.execPath, [`--max-old-space-size=${SPEICHER_MB}`, "--test-reporter=tap", fileURLToPath(import.meta.url)],
       { env: { ...umgebung, GERUEST_STAFFEL: String(n) }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     const ausgabe = `${r.stdout ?? ""}${r.stderr ?? ""}`;
     // Bei einem Fehler: die Blöcke der fehlgeschlagenen Tests (Name und Grund), sonst das Ende der Ausgabe.
@@ -75,7 +102,7 @@ if (NUR === undefined && ALLE.length > 1) {
     assert.equal(r.status, 0, fehler.join("\n") || ausgabe.slice(-4000));
     assert.match(ausgabe, /^# fail 0$/m);
   });
-} else for (const nummer of NUR === undefined ? ALLE : [Number(NUR)]) {
+} else for (const nummer of [Number(NUR)]) {
 const orte = staffelOrte(nummer);
 const staffel = ladeStaffel(orte.staffel);
 const tage = ladeTage({ staffel, geruestOrdner: orte.geruest, folgenOrdner: orte.folgen });

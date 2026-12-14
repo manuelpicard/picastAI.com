@@ -40,6 +40,19 @@ jobs:
       - name: Shell-Skripte (shellcheck)
         run: shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh
 
+  # Lasttest des Gerüsts (N1205-1300-a, Teil 4): Staffel 1, als brächte Kunibert drei Wörter aus einer Staffel davor
+  # mit. Rund vier Minuten, darum ein eigener Job neben "test" (npm test rechnet ihn nicht).
+  geruest-last:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Gerüst mit mitgebrachten Wörtern unter der Speichergrenze
+        run: GERUEST_LAST=1 node --test abenteuer/geruest.test.mjs
+
   # Pi-Client gegen die echte Audio-Bibliothek (sounddevice mit PortAudio, ohne NumPy, wie auf dem
   # Pi). Die Attrappen allein hatten übersehen, dass die Wiedergabe mit der echten Bibliothek
   # scheiterte (12.11.2026). Der Runner hat keine Soundkarte: Das ALSA-Nullgerät liefert bei der

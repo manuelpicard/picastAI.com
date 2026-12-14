@@ -158,7 +158,7 @@ for (;;) {
     }
     if (!guteNacht && eingabe === "d") {
       sag(DABEI_ANFANG);
-      for (const t of dabei(lauf, staffel)) sag(t, `  ${t}`);
+      for (const t of dabei(lauf, staffel, { mitgenommen })) sag(t, `  ${t}`);
       stelleFrage();
       continue;
     }

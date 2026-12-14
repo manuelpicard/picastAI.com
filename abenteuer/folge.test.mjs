@@ -442,6 +442,11 @@ test("Was Kunibert dabeihat: nur Dinge, deren Wort er hat, und nur solche, die e
   const folge = { id: "001-x", start: "a", knoten: { a: { text: ["A."], merkt: ["kasten"], frage: "Was?", ohne_wahl: "schwert", wahl: { schwert: { sagt: "S.", ziel: "b" }, schild: { sagt: "T.", ziel: "b" } } }, b: { text: ["B."], ende: true } } };
   assert.deepEqual(dabei(beginne(folge, ["kreide", "seil"]), staffel), ["Kreide.", "Der Kasten."]);
   assert.deepEqual(dabei(beginne(folge), staffel), ["Der Kasten."]);
+  // Ein Ding mit einem Wort aus der Staffel davor (N1205-1300-a, Teil 4): Es zählt, wenn das Wort mitkommen kann.
+  const mitSattel = { ...staffel, dabei: [...staffel.dabei, { wenn: "pferd", text: "Ein Sattel." }] };
+  assert.deepEqual(dabei(beginne(folge, ["pferd"]), mitSattel), ["Der Kasten."]);
+  assert.deepEqual(dabei(beginne(folge, ["pferd"]), mitSattel, { mitgenommen: ["pferd"] }), ["Der Kasten.", "Ein Sattel."]);
+  assert.deepEqual(dabei(beginne(folge), mitSattel, { mitgenommen: ["pferd"] }), ["Der Kasten."]);
   const echt = ladeStaffel();
   assert.deepEqual(pruefeStaffel(echt, alleFolgen().map(ladeFolge)), []);
   const kaputt = { ...echt, dabei: [{ wenn: "kreide", text: "Drei Stück Kreide, 3 Stück." }, { text: "Ohne Bedingung." }, { wenn: "kreide", text: "„Hallo“, sagt er." }] };
