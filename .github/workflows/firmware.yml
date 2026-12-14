@@ -150,3 +150,43 @@ jobs:
             { if idf.py -B build-probehoeren -D SDKCONFIG=build-probehoeren/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.stufe1" reconfigure > /tmp/sperre.txt 2>&1; then cat /tmp/sperre.txt; echo "Fehler: Die Sperre hat nicht gegriffen. Ohne sdkconfig.probehoeren im Aufruf ließ sich eine sdkconfig mit Entwürfen verwenden."; exit 1; fi; } &&
             { grep -q "KB-SPERRE-ENTWURF" /tmp/sperre.txt || { cat /tmp/sperre.txt; echo "Fehler: Der Aufruf ist gescheitert, aber nicht an der Sperre (Marke KB-SPERRE-ENTWURF fehlt)."; exit 1; }; } &&
             echo "In Ordnung: Probehören erlaubt Entwürfe, und ohne sdkconfig.probehoeren bricht das Bauen an der Sperre ab."
+
+  # Grundgerät auf dem RP2040 (Prototyp 2, seit 14.12.2026): ohne Funk auch in der Hardware. Dieselbe Logik wie oben
+  # (kb_abenteuer.c, kb_karte.c, kb_bedienung.c aus firmware/esp32-s3/main), eigene Treiber in firmware/rp2040/.
+  build-rp2040:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Werkzeuge (ARM-Compiler) und Pico-SDK 2.3.0, FatFs-Bibliothek v3.6.2 in festen Fassungen
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          git clone -q --depth 1 -b 2.3.0 https://github.com/raspberrypi/pico-sdk /tmp/pico-sdk
+          test "$(git -C /tmp/pico-sdk rev-parse HEAD)" = 98a542c1a62fb549ffb5d66a3e5892b06276b670
+          git -C /tmp/pico-sdk submodule update -q --init --depth 1 lib/tinyusb
+          git clone -q --depth 1 -b v3.6.2 https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico /tmp/fatfs
+          test "$(git -C /tmp/fatfs rev-parse HEAD)" = 6c644cfc3ab03c161fee2dd7be4877e5b832fa71
+      - name: Firmware bauen
+        working-directory: firmware/rp2040
+        run: |
+          PICO_SDK_PATH=/tmp/pico-sdk cmake -S . -B build -DKB_FATFS_PATH=/tmp/fatfs
+          cmake --build build -j4 --target kunibert
+      - name: Ohne Entwürfe, und kein Code für Funk, Netz oder Aufnahme
+        working-directory: firmware/rp2040
+        run: |
+          grep -q '^KB_ENTWUERFE:BOOL=OFF' build/CMakeCache.txt || { echo "Die Firmware würde auch Entwürfe spielen."; exit 1; }
+          arm-none-eabi-nm build/kunibert.elf | awk '$2 ~ /[TtWw]/ { print $3 }' | sort -u > /tmp/funktionen.txt
+          for name in kb_bed_spiele_tag kb_abt_naechstes kb_rp_fopen f_mount; do
+            grep -qx "$name" /tmp/funktionen.txt || { echo "In der Firmware fehlt: $name"; exit 1; }
+          done
+          if grep -E '^(cyw43_|lwip_|tcp_|udp_|dhcp_|btstack_|hci_|l2cap_|gap_|adc_)' /tmp/funktionen.txt; then
+            echo "Die Firmware enthält Code für Funk, Netz oder den Analogeingang (siehe oben)."
+            exit 1
+          fi
+          echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz oder Aufnahme."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kunibert-rp2040-uf2
+          path: firmware/rp2040/build/kunibert.uf2
+          if-no-files-found: error
