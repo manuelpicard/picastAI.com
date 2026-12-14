@@ -2,6 +2,32 @@
 
 **Stand:** 29.11.2026, 19:25, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:25).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
 
+## Nachtrag 14.12.2026: Hardware mit Blick auf die Serie (kleinere Tasten, Chip ohne Funk, lauterer Lautsprecher)
+
+Anlass: Frage des Betreibers im Chat (14.12.2026, 17:23 und 17:24): Was schlägt Claude als Produktentwickler vor, und zwar so, dass es auch für eine Massenbestellung Sinn ergibt? Empfehlung von Claude, **vorläufig**. Nichts gekauft. Keine Rechtsberatung.
+
+**Kern:** Für die Serie zählt nicht, was es als Bastelteil gibt, sondern was auf eine eigene Platine passt. Dann werden alle drei Wünsche billig.
+
+| Wunsch | Serie (eigene Platine) | Stückpreis ab, LCSC (Abruf 14.12.2026, ohne Staffel) |
+| --- | --- | --- |
+| Gehirn ohne Funk | RP2040 (wie am 12.12. empfohlen); RP2350A nur, wenn mehr Speicher nötig wird | RP2040 0,73 US-$ (Abruf 11.12.); RP2350A 1,15 US-$, 7 437 auf Lager ([Seite](https://www.lcsc.com/product-detail/C42411118.html)) |
+| Lauterer Lautsprecher | 4-Ω-Lautsprecher mit 3 W statt des kleinen 8-Ω-Würfels mit 1 W, in einer geschlossenen Kammer im Sockel | rund 40 mm, 3 W, 4 Ω: 1,13 US-$ ([INGHAi GSPK4020057TN-4R3W](https://lcsc.com/product-detail/Speakers_INGHAi-GSPK4020057TN-4R3W_C3012621.html)); fertige Box 50 × 45 × 22 mm, 3 W, 4 Ω: 1,32 US-$ ([INGHAi GSPK504522BOX](https://www.lcsc.com/product-detail/C22447098.html)) |
+| Kleinere Tasten | Taster 12 × 12 mm auf der Platine, darüber gedruckte oder später gespritzte Kappen (rund 20 bis 25 mm), je eine kleine Farb-LED darunter | Preis der Taster offen (Einschätzung: Cent-Bereich) |
+
+- **Der Lautsprecher ist in der Serie nicht teuer.** Teuer sind nur die fertigen Bastel-Lautsprecher im Laden. Mehr Lautstärke bringt vor allem: 4 Ω statt 8 Ω am Verstärker (nach meinem Wissen fast doppelte Leistung bei 5 V), größere Membran und eine dichte Kammer im Sockel. Den Platz dafür schaffen die flachen Tasten.
+- **Flache Tasten machen den Sockel kleiner.** Die Arcade-Tasten bauen rund 5 cm tief. Taster auf der Platine bauen rund 1 cm. Die Taste bleibt für Kinderhände groß genug, wenn die Kappe 20 bis 25 mm hat (Einschätzung).
+- **Speicherkarte bleibt**, aber innen hinter dem verschraubten Boden, nicht von außen erreichbar (Kleinteile, Spielzeugnorm; offen).
+- **Teilekosten Elektronik je Gerät:** rund 4 bis 6 US-$ ohne Akku und Gehäuse (Schätzung, nicht mit Angebot geprüft).
+- **Offen, später zu entscheiden:** Strom aus 3 × AA oder Akku. Batterien sind einfacher bei Prüfung und Versand (Einschätzung); ein Akku braucht eine Ladeschaltung und Prüfungen für den Transport.
+
+**Weg zum nächsten Prototyp (vorläufig):**
+
+1. **Sofort, fast ohne Geld:** Am jetzigen Aufbau nur den Lautsprecher tauschen (4 Ω, 3 W, rund 40 mm, Stecker 1,25 mm zweipolig) und im Sockel eine geschlossene Kammer vorsehen. Damit hört der Betreiber, wie viel das bringt. Der Verstärker NS4168 der SPK Base kann nach meinem Wissen 4 Ω treiben (offen, Datenblatt prüfen).
+2. **Prototyp 2 = Vorläufer der Serie:** eine eigene Platine mit RP2040, Verstärker, Kartenslot, vier Tastern mit LED und Lautsprecher-Anschluss, bestückt vom Platinenfertiger (zum Beispiel JLCPCB), damit niemand lötet. Claude entwirft die Platine und zieht die Firmware auf den RP2040 um (Pico-SDK; `kb_abenteuer.c` und `kb_karte.c` bleiben). Kosten für 5 bestückte Platinen: offen, vor der Bestellung mit Angebot prüfen. Bestellt wird nur mit Okay des Betreibers.
+3. **Zwischenschritt für die Firmware:** ein Raspberry Pi Pico (RP2040, ohne Funk, 4,10 € bei BerryBase am 11.12.) am Tisch, damit die Firmware schon läuft, bevor die Platine kommt.
+
+**Nicht geprüft:** Preise der Taster, LEDs und des Verstärkers MAX98357A bei LCSC (Seiten nannten keinen Preis); Leistung des NS4168 an 4 Ω; Platz für eine Kammer im Steinsockel; Staffelpreise; Lieferzeiten; Prüfkosten.
+
 ## Nachtrag 12.12.2026: Chip ohne Funk fürs Seriengerät?
 
 Anlass: Seit 12.12.2026, 17:05 gibt es keinen Live-Modus mehr; das Gerät bleibt dauerhaft ohne WLAN und Bluetooth (Wort des Betreibers, [`../Produkt-Richtung-C.md`](../Produkt-Richtung-C.md), Nachtrag). Recherche von Claude, Empfehlung vorläufig. Nichts gekauft. Keine Rechtsberatung.
