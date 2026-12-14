@@ -180,6 +180,8 @@ const GROSS = { schwert: "Schwert", schild: "Schild", laterne: "Laterne", warten
 const MERKER = "kunibert-probe-stand";
 // Der feste Satz des Erzählers, wenn Kunibert selbst entscheidet (wie KUNIBERT_ENTSCHEIDET in abenteuer/ton.mjs).
 const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann entschied er selbst.";
+// Nach einer Ansage, bis an diesem Tag eine Wahl bestätigt ist (wie ZWEITER_DRUCK_SATZ in abenteuer/ton.mjs, Karte Format 8).
+const ZWEITER_DRUCK_SATZ = "Drück noch einmal, dann tut er es.";
 const el = (id) => document.getElementById(id);
 const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
 
@@ -192,7 +194,7 @@ let stand = { tage: {} };   // je gespieltem Tag, was Kunibert an dem Tag gemerk
 // davor mitbringen. Welche er mitbringt, wählt man hier aus; sie gelten vom Morgen von Tag 1 an.
 const DAVOR = STAFFEL.aus_staffel_davor || {};
 let mitgebracht = new Set();
-let tag = 0, folge, name, vorher, heute, weg, still = 0, vorgemerkt = null;
+let tag = 0, folge, name, vorher, heute, weg, still = 0, vorgemerkt = null, bestaetigt = false;
 const sprechen = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
 // Der Stand bleibt auf diesem Gerät, damit ein neu geladenes Fenster bei Tag 2 weitermachen kann.
@@ -457,14 +459,14 @@ function druecke(taste) {
   // Erster Druck: Ansage. Zweiter Druck auf dieselbe Taste: entscheiden.
   const k = folge.knoten[name];
   if (!k || !k.wahl || !k.wahl[taste]) return;
-  if (vorgemerkt === taste) { waehle(taste, false); return; }
+  if (vorgemerkt === taste) { bestaetigt = true; waehle(taste, false); return; }
   vorgemerkt = taste;
   for (const t of TASTEN) {
     const knopf = el("t-" + t);
     knopf.classList.toggle("vorgemerkt", t === taste);
     knopf.querySelector("span").textContent = t === taste ? k.wahl[t].sagt + " Noch einmal drücken: entscheiden." : "";
   }
-  sag([erzaehler(k.wahl[taste].sagt)]);
+  sag([erzaehler(k.wahl[taste].sagt), ...(bestaetigt ? [] : [erzaehler(ZWEITER_DRUCK_SATZ)])]);
 }
 function waehle(taste, selbst) {
   const k = folge.knoten[name];
@@ -497,7 +499,7 @@ function warte() {
 function beginne(i, nachOben) {
   schweig();
   tag = i; folge = FOLGEN[i]; name = folge.start;
-  vorher = wissenVor(folge.id); heute = new Set(); weg = [];
+  vorher = wissenVor(folge.id); heute = new Set(); weg = []; bestaetigt = false;
   merke(folge.knoten[name].merkt);
   el("titel").textContent = "Tag " + (i + 1) + ": " + folge.titel;
   el("geschichte").replaceChildren();
@@ -517,11 +519,13 @@ el("niemand").addEventListener("click", () => {
   if (still === 0) {
     still = 1;
     const nach = k.nachfrage !== undefined ? k.nachfrage : k.frage;
-    el("frage").textContent = nach + (k.warten ? " (Noch einmal: Dann wartet Kunibert ab.)" : " (Noch einmal: Dann entscheidet Kunibert selbst.)");
+    el("frage").textContent = nach + (vorgemerkt ? " (Noch einmal: Dann nimmt Kunibert die Taste, die schon gedrückt ist.)" : k.warten ? " (Noch einmal: Dann wartet Kunibert ab.)" : " (Noch einmal: Dann entscheidet Kunibert selbst.)");
     sag([erzaehler(nach)]);
     return;
   }
-  if (k.warten) warte(); else waehle(k.ohne_wahl, true);
+  // Eine Taste ist einmal gedrückt: Kunibert nimmt sie (wie ohneDruck mit vorgemerkt in folge.mjs).
+  if (vorgemerkt) waehle(vorgemerkt, false);
+  else if (k.warten) warte(); else waehle(k.ohne_wahl, true);
 });
 for (const n of [1, 2, 3]) el("s" + n).addEventListener("click", () => {
   spieler = n;

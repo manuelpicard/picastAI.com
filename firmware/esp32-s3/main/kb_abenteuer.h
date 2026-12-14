@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      7
+#define KB_ABT_FORMAT      8
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -118,6 +118,7 @@ typedef struct {
     uint16_t n_entscheidungen;
     int8_t vorgemerkt;
     uint8_t still;      /**< wie oft an dieser Wahl schon niemand gedrückt hat */
+    bool bestaetigt;    /**< heute hat schon ein zweiter Druck eine Wahl bestätigt (dann kein „Drück noch einmal …“) */
     uint8_t spieler;    /**< 1 bis 3; ab 2 sagt der Erzähler, wer entscheidet */
     bool gute_nacht;    /**< niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst; Absätze können danach fragen */
     bool fehler;        /**< die Karte hat einen Kreis (sollte nach kb_abt_oeffne und pruefen.mjs nie vorkommen) */
@@ -150,6 +151,8 @@ kb_abt_schritt_t kb_abt_naechstes(kb_abt_lauf_t *l);
 /**
  * Eine Wahltaste wurde gedrückt. Gilt, während das Gerät wartet, und auch schon, während Frage oder Ansage
  * noch laufen (dann bricht die Firmware das Tonstück ab). Danach wieder kb_abt_naechstes.
+ * Seit Format 8 folgt der Ansage eines ersten Drucks der feste Satz „Drück noch einmal, dann tut er es.“, solange an
+ * diesem Tag noch keine Wahl mit dem zweiten Druck bestätigt ist (druecke in abenteuer/folge.mjs).
  * Bei einem Takt (Stück mit takt != 0) zählt jede Wahltaste: zu früh oder im Takt, je nach Stück (KB_ABT_ENTSCHIEDEN).
  */
 kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
@@ -158,6 +161,8 @@ kb_abt_druck_t kb_abt_taste(kb_abt_lauf_t *l, uint8_t taste);
  * Die Wartezeit ist um, niemand hat gedrückt: einmal nachfragen, beim zweiten Mal wartet Kunibert ab (Weg "warten").
  * Nachgefragt wird mit der Nachfrage dieser Wahl; hat sie keine, kommt die Frage noch einmal.
  * Hat die Wahl keinen Weg "warten", entscheidet er selbst (wie im Gute-Nacht-Modus).
+ * Grübelnde Kinder nicht übergehen (seit 14.12.2026): Ist beim zweiten Mal eine Taste vorgemerkt (einmal gedrückt,
+ * nicht bestätigt), nimmt Kunibert diese Taste wie nach einem zweiten Druck (ohneDruck in abenteuer/folge.mjs).
  */
 void kb_abt_niemand(kb_abt_lauf_t *l);
 
@@ -206,6 +211,18 @@ uint16_t kb_abt_buch_satz(const kb_abt_karte_t *k, uint8_t buch);
  * lang gedrückt wird. KB_ABT_KEIN ohne Karte.
  */
 uint16_t kb_abt_menue_satz(const kb_abt_karte_t *k);
+
+/**
+ * Fester Satz 11 (seit Format 8, ZWEITER_DRUCK_SATZ in abenteuer/ton.mjs): „Drück noch einmal, dann tut er es.“
+ * kb_abt_taste stellt ihn selbst hinter die Ansage eines ersten Drucks. KB_ABT_KEIN ohne Karte.
+ */
+uint16_t kb_abt_zweiter_druck_satz(const kb_abt_karte_t *k);
+
+/**
+ * Fester Satz 12 (seit Format 8, MENUE_HINWEIS_SATZ in abenteuer/ton.mjs): „Wenn du die Erzähltaste lange drückst,
+ * hörst du, was du noch tun kannst.“ Am Ende von Tag 1 und 2 (kb_bed_menue_hinweis). KB_ABT_KEIN ohne Karte.
+ */
+uint16_t kb_abt_menue_hinweis_satz(const kb_abt_karte_t *k);
 
 /**
  * Die Tonstücke des Rückblicks einer Folge („Was bisher geschah“), höchstens KB_ABT_MAX_RUECKBLICK, in ihrer

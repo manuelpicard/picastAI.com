@@ -851,6 +851,7 @@ static void teste_tage(const char *wurzel)
 
     // 6b. Nach der Nachfrage gilt die kürzere Wartezeit nur, solange niemand drückt (Rückmeldung des Betreibers,
     //     30.11.2026). Drückt jemand nach der Nachfrage eine Taste (Ansage), wartet das Gerät wieder die volle Zeit.
+    //     Kommt dann nichts mehr, nimmt Kunibert diese Taste (seit 14.12.2026: grübelnde Kinder nicht übergehen).
     fx_neu(SPIELER_KEINER, "");
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
     referenz(&k, 0, &nichts, "", -1, &ref);
@@ -860,6 +861,8 @@ static void teste_tage(const char *wurzel)
     fx.skript[0].von = nach_frage + 300; fx.skript[0].bis = nach_frage + 400; fx.skript[0].maske = 1u << KB_BED_SCHWERT;
     fx.skript_n = 1;
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "010", -1, &ref);
+    PRUEFE(ref.weg[0] == KB_ABT_SCHWERT && gleiche_spur());
     PRUEFE(gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
     PRUEFE(fx.luecken_n == 2u * ref.n_entscheidungen);
     PRUEFE(fx.luecken_kurz + 1u == ref.n_entscheidungen); // an der ersten Wahl nach dem Druck wieder die volle Zeit
@@ -1388,6 +1391,66 @@ static void teste_buecher(const char *wurzel)
 }
 
 /**
+ * Bedienhilfen (seit 14.12.2026, Karte Format 8): „Drück noch einmal, dann tut er es.“ nach der Ansage, bis heute eine
+ * Wahl bestätigt ist; eine vorgemerkte Taste nimmt Kunibert nach der Nachfrage; nach Tag 1 und 2 der Hinweis auf das Menü.
+ */
+static void teste_hilfen(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    PRUEFE(k.n_folgen >= 3);
+    uint16_t zweiter = kb_abt_zweiter_druck_satz(&k), hinweis = kb_abt_menue_hinweis_satz(&k);
+    PRUEFE(zweiter != KB_ABT_KEIN && hinweis != KB_ABT_KEIN && zweiter != hinweis && zweiter < k.n_stuecke &&
+           hinweis < k.n_stuecke && zweiter != kb_abt_menue_satz(&k));
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+
+    // Einmal Schwert, dann nichts mehr: Nach der Nachfrage nimmt Kunibert das Schwert, statt abzuwarten. Der Tag zählt.
+    fx_neu(SPIELER_WARTE, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "100", -1, &ref);
+    PRUEFE(ref.weg[0] == KB_ABT_SCHWERT && gleiche_spur() && gleicher_weg(&lauf, &ref));
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && !tag.niemand_da);
+    PRUEFE(in_spur((int)zweiter + 1) == 1); // nach der einen Ansage
+    PRUEFE(bed.abgewartet + 1u == ref.n_entscheidungen); // an der ersten Wahl nicht abgewartet, sonst überall
+    // Danach der Hinweis auf das Menü, als letztes Stück.
+    unsigned n = fx.n_spur;
+    PRUEFE(kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, false));
+    PRUEFE(fx.n_spur == n + 1 && fx.spur[n] == (int)hinweis + 1);
+    // Nie bei „alte Tage noch einmal“.
+    PRUEFE(!kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, true) && fx.n_spur == n + 1);
+
+    // Bestätigt: Danach kommt nach einer Ansage kein „Drück noch einmal“ mehr (Spur wie die Logik).
+    fx_neu(SPIELER_WARTE, "11111111111111111111111111111111");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "11111111111111111111111111111111", -1, &ref);
+    PRUEFE(gleiche_spur() && gleicher_weg(&lauf, &ref) && lauf.bestaetigt && ref.n_entscheidungen >= 2);
+    PRUEFE(in_spur((int)zweiter + 1) == 1);
+
+    // Tag 2: auch. Tag 3: nicht mehr.
+    fx_neu(SPIELER_WARTE, "1");
+    spiele(wurzel, &k, 1, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, false));
+    fx_neu(SPIELER_WARTE, "1");
+    spiele(wurzel, &k, 2, &nichts, LAUT_VOLL, true, &tag);
+    n = fx.n_spur;
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && !kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, false) && fx.n_spur == n);
+
+    // Niemand hat gedrückt (der Tag zählt nicht) oder es gibt keine Tasten: kein Hinweis.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf) && !kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, false));
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, false, &tag);
+    PRUEFE(kb_karte_tag_zaehlt(&tag, &lauf) && !kb_bed_menue_hinweis(&bed, wurzel, &lauf, &tag, false));
+    PRUEFE(in_spur((int)zweiter + 1) == 0);
+}
+
+/**
  * Das kleine Menü (14.12.2026): Erzähltaste lang im Bereitschaftszustand. Der Erzähler sagt den Satz des Menüs, ein
  * Druck wählt (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Die Tondateien hat teste_tage
  * geschrieben.
@@ -1672,6 +1735,7 @@ int main(int argc, char **argv)
     teste_bereit(argv[1]);
     teste_buecher(argv[1]);
     teste_menue(argv[1]);
+    teste_hilfen(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
     if (fehler != 0) {

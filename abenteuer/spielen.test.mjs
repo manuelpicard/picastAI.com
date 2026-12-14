@@ -11,9 +11,9 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
-import { DABEI_ANFANG, werEntscheidet } from "./ton.mjs";
+import { DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
 
 const SPIELEN = fileURLToPath(new URL("./spielen.mjs", import.meta.url));
@@ -125,20 +125,27 @@ const NIEMAND = " (Niemand hat gedrückt. Noch einmal leer: Kunibert wartet ab.)
 
 /**
  * Was spielen.mjs ausgegeben hat, als Spur: ["T", Text] (Absatz, Frage oder fester Satz des Erzählers),
- * ["A", Ansage], ["N", Nachfrage], ["W"] (Kunibert wartet ab), ["X", Ausgang im Takt], ["K", Klang], ["D", ein Ding].
- * Bedienhinweise (welche Tasten es gibt) gehören nicht dazu.
+ * ["A", Ansage], ["N", Nachfrage], ["W"] (Kunibert wartet ab), ["V", Taste] (Kunibert nimmt die vorgemerkte Taste),
+ * ["X", Ausgang im Takt], ["K", Klang], ["D", ein Ding].
+ * Bedienhinweise (welche Tasten es gibt) gehören nicht dazu. Die beiden Bedienhilfen des Erzählers (seit Karte Format 8:
+ * „Drück noch einmal …“, Hinweis auf das Menü) stehen nicht in der Spur, sondern in "hilfen": Sie gehören nicht zur
+ * Geschichte, und vorlesen.mjs zeigt sie nicht.
  */
 function lies(stdout) {
   const zeilen = stdout.split("\n").map((z) => z.replace(/^(> )+/, "")); // "> " ist die Eingabezeile
   const kopf = zeilen.findIndex((z) => /^Tag [0-9]+: /.test(z));
   const schluss = zeilen.indexOf("Was Kunibert jetzt weiß:");
   const spur = [];
+  const hilfen = [];
   // Die Tagesansage („Es ist Herbst im Tal. Tag eins: …“) steht gleich unter dem Kopf. vorlesen.mjs hat sie nicht; sie kommt extra.
   let erste = kopf + 1;
   while (erste < zeilen.length && !zeilen[erste].trim()) erste++;
   const tagesansage = /^(?:.*[.,] )?Tag [a-zäöüß]+: /.test(zeilen[erste] ?? "") ? zeilen[erste] : null;
   for (const z of zeilen.slice(tagesansage ? erste + 1 : kopf + 1, schluss < 0 ? undefined : schluss)) {
     if (!z.trim() || z.startsWith("  Tasten: ") || z.startsWith("  (t = jetzt drücken")) continue;
+    if (z.trim() === ZWEITER_DRUCK_SATZ || z.trim() === MENUE_HINWEIS_SATZ) { hilfen.push(z.trim()); continue; }
+    let v;
+    if ((v = /^ {2}\(Niemand drückt mehr: Kunibert nimmt (\S+), /.exec(z))) { spur.push(["V", v[1]]); continue; }
     if (z.startsWith("  (Klang: ")) spur.push(["K", z.slice("  (Klang: ".length, -1)]);
     else if (z.startsWith("  → ")) spur.push(["X", z.slice(4)]);
     else if (z === "  (Niemand drückt: Kunibert wartet ab.)") spur.push(["W"]);
@@ -147,7 +154,7 @@ function lies(stdout) {
     else if (z.endsWith(NIEMAND)) spur.push(["N", z.slice(0, -NIEMAND.length)]);
     else spur.push(["T", z]);
   }
-  return { kopf: zeilen[kopf], tagesansage, spur, weiss: schluss < 0 ? null : zeilen.slice(schluss + 1).filter((z) => z.startsWith("  - ")).map((z) => z.slice(4)) };
+  return { kopf: zeilen[kopf], tagesansage, spur, hilfen, weiss: schluss < 0 ? null : zeilen.slice(schluss + 1).filter((z) => z.startsWith("  - ")).map((z) => z.slice(4)) };
 }
 
 /** Dieselbe Spur aus den Zeilen von vorlese(…, { nurGehoert: true }). Klänge und Dinge zeigt vorlesen.mjs nicht. */
@@ -367,6 +374,43 @@ test("spielen.mjs: vertippte Eingaben und Windows-Zeilenenden ändern nichts; mi
   const soll3 = weg.tasten.flatMap((t, i) => (Object.values(TAKT).includes(t) ? [] : [werEntscheidet(werIstDran(i))]));
   assert.deepEqual(gelesen.filter(([, text]) => wer.includes(text)).map(([, text]) => text), soll3);
   assert.ok(new Set(soll3).size > 1, "der Weg hat mehr als eine Wahl, sonst zeigt er kein Reihum");
+});
+
+test("spielen.mjs: Bedienhilfen wie am Gerät (Karte Format 8): „Drück noch einmal“, die vorgemerkte Taste, der Hinweis auf das Menü", async () => {
+  const [tag1, tag2, tag3] = echt.folgen;
+  // Einmal Schild, dann zweimal leer: Nachfrage, dann nimmt Kunibert den Schild (statt abzuwarten). Danach drückt niemand mehr.
+  const datei = standDatei();
+  const einmal = await starte([...echt.schalter, "--stand", datei, "--neu"], `2\n${"\n".repeat(60)}`);
+  assert.equal(einmal.status, 0, einmal.stderr);
+  const gelesen = lies(einmal.stdout);
+  const v = gelesen.spur.findIndex(([art]) => art === "V");
+  assert.deepEqual(gelesen.spur[v], ["V", "Schild"]);
+  assert.equal(gelesen.spur[v - 1][0], "N", "erst die Nachfrage");
+  assert.ok(gelesen.spur.slice(0, v).every(([art]) => art !== "W"), "an dieser Wahl wartet Kunibert nicht ab");
+  // Der Stand ist der Weg mit dem Schild an der ersten Wahl, danach überall abgewartet.
+  const lauf = beginne(tag1);
+  while (!tag1.knoten[lauf.name].wahl) schritt(lauf);
+  schritt(lauf, "schild");
+  while (!tag1.knoten[lauf.name].ende) schritt(lauf, undefined, { ohneWahl: true });
+  assert.deepEqual(JSON.parse(readFileSync(datei, "utf8")), tagBeenden(leererStand(), lauf));
+  // Nach der einen Ansage „Drück noch einmal …“, am Ende von Tag 1 der Hinweis auf das Menü.
+  assert.deepEqual(gelesen.hilfen, [ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ]);
+  // Wer bestätigt, hört den Satz danach nicht mehr: am ganzen Tag 2 nur nach der ersten Ansage. Auch nach Tag 2 der Hinweis.
+  const weg2 = wege(tag2, wissenVor(JSON.parse(readFileSync(datei, "utf8")), tag2.id)).find((w) => w.tasten.filter((t) => TASTEN.includes(t)).length >= 2);
+  const zwei = await starte([...echt.schalter, "--stand", datei], tippe(weg2.tasten));
+  assert.equal(zwei.status, 0, zwei.stderr);
+  assert.deepEqual(lies(zwei.stdout).hilfen, [ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ]);
+  // Tag 3: kein Hinweis mehr.
+  const weg3 = wege(tag3, wissenVor(JSON.parse(readFileSync(datei, "utf8")), tag3.id)).find((w) => w.tasten.some((t) => TASTEN.includes(t)));
+  const drei = await starte([...echt.schalter, "--stand", datei], tippe(weg3.tasten));
+  assert.equal(drei.status, 0, drei.stderr);
+  assert.deepEqual(lies(drei.stdout).hilfen, [ZWEITER_DRUCK_SATZ]);
+  // Tag 1 noch einmal (schon gespielt, wie „alte Tage“ am Gerät): kein Hinweis. Niemand drückt: auch keiner.
+  const weg1 = wege(tag1, []).find((w) => w.tasten.some((t) => TASTEN.includes(t)));
+  assert.deepEqual(lies((await starte([...echt.schalter, "--stand", datei, "--tag", "1"], tippe(weg1.tasten))).stdout).hilfen, [ZWEITER_DRUCK_SATZ]);
+  const still = wege(tag1, []).find((w) => w.tasten.every((t) => t === WARTEN || t === TAKT.weiter));
+  assert.deepEqual(lies((await starte([...echt.schalter, "--stand", standDatei(), "--neu"], tippe(still.tasten))).stdout).hilfen, []);
+  assert.deepEqual(lies((await starte([...echt.schalter, "--stand", standDatei(), "--neu", "--gute-nacht"])).stdout).hilfen, []);
 });
 
 test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, wenn es einen Tag nicht gibt", async () => {

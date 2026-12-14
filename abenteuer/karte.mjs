@@ -25,7 +25,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, woerterIn, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
@@ -39,7 +39,10 @@ import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 // Format 7 (14.12.2026): drei neue feste Sätze im Kopf (Nummer 7 bis 9: „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe
 // Buch.“, BUCH_SAETZE in ton.mjs) für eigene Spielstände (Bücher) und als Nummer 10 der Satz des kleinen Menüs
 // (MENUE_SATZ: Erzähltaste lang im Bereitschaftszustand). Ihre Tonstücke bekommen Nummern hinter allen anderen.
-export const FORMAT = 7;
+// Format 8 (14.12.2026): zwei neue feste Sätze im Kopf, Nummer 11 „Drück noch einmal, dann tut er es.“
+// (ZWEITER_DRUCK_SATZ: nach der Ansage eines ersten Drucks, bis an diesem Tag eine Wahl bestätigt ist) und Nummer 12
+// der Hinweis auf das Menü (MENUE_HINWEIS_SATZ: am Ende von Tag 1 und 2). Ihre Tonstücke kommen wieder ganz hinten.
+export const FORMAT = 8;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -219,6 +222,8 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   for (const satz of BUCH_SAETZE) feste.push(stueckNr(ERZAEHLER, satz));
   // Dazu der Satz des kleinen Menüs als fester Satz 10.
   feste.push(stueckNr(ERZAEHLER, MENUE_SATZ));
+  // Format 8: „Drück noch einmal, dann tut er es.“ als fester Satz 11, der Hinweis auf das Menü als fester Satz 12.
+  feste.push(stueckNr(ERZAEHLER, ZWEITER_DRUCK_SATZ), stueckNr(ERZAEHLER, MENUE_HINWEIS_SATZ));
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
   const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;

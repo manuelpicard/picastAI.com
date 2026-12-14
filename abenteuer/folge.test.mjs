@@ -386,14 +386,40 @@ test("vorgemerkt gilt nicht für die nächste Wahl, und niemand drückt heißt a
   const nacht = beginne(tag1());
   schritt(nacht);
   assert.equal(schritt(nacht, undefined, { ohneWahl: true, guteNacht: true }), "bruecke_schild");
+  const still = beginne(tag1());
+  schritt(still);
+  assert.equal(schritt(still, undefined, { ohneWahl: true }), "bruecke_warten");
+  // Grübelnde Kinder nicht übergehen (14.12.2026): Ist eine Taste vorgemerkt, nimmt Kunibert sie, statt abzuwarten.
   const lauf = beginne(tag1());
   schritt(lauf);
-  druecke(lauf, "schild");
-  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), "bruecke_warten");
+  druecke(lauf, "laterne");
+  assert.equal(ohneDruck(lauf.folge.knoten[lauf.name], { vorgemerkt: lauf.vorgemerkt }), "laterne");
+  assert.equal(ohneDruck(lauf.folge.knoten[lauf.name], { vorgemerkt: lauf.vorgemerkt, guteNacht: true }), "schild", "Gute Nacht: wie bisher");
+  assert.equal(schritt(lauf, undefined, { ohneWahl: true }), lauf.folge.knoten.bruecke.wahl.laterne.ziel);
   assert.equal(lauf.vorgemerkt, null);
+  assert.deepEqual(lauf.tasten, ["laterne"]);
+  assert.equal(lauf.bestaetigt, false, "Kunibert hat genommen, das Kind hat nicht bestätigt");
+  const weiter = beginne(tag1());
+  schritt(weiter);
+  druecke(weiter, "schild");
+  schritt(weiter, undefined, { ohneWahl: true });
+  schritt(weiter);
+  assert.equal(weiter.name, "wald");
+  assert.equal(druecke(weiter, "schild").art, "ansage", "an der neuen Wahl ist der erste Druck wieder nur eine Ansage");
+});
+
+test("Zweimal drücken verständlich machen: „Drück noch einmal“ nach jeder Ansage, bis heute eine Wahl bestätigt ist", () => {
+  const lauf = beginne(tag1());
   schritt(lauf);
-  assert.equal(lauf.name, "wald");
-  assert.equal(druecke(lauf, "schild").art, "ansage", "an der neuen Wahl ist der erste Druck wieder nur eine Ansage");
+  assert.deepEqual(druecke(lauf, "schild"), { art: "ansage", taste: "schild", sagt: lauf.folge.knoten.bruecke.wahl.schild.sagt, zweimal: true });
+  assert.equal(druecke(lauf, "schwert").zweimal, true, "eine andere Taste: noch nichts bestätigt");
+  assert.equal(nochmal(lauf) !== undefined && druecke(lauf, "schwert").zweimal, true);
+  assert.equal(druecke(lauf, "schwert").art, "entschieden");
+  assert.equal(lauf.bestaetigt, true);
+  while (!lauf.folge.knoten[lauf.name].wahl) schritt(lauf);
+  const taste = TASTEN.find((t) => lauf.folge.knoten[lauf.name].wahl[t]);
+  assert.equal(druecke(lauf, taste).zweimal, false, "danach weiß das Kind es");
+  assert.equal(beginne(tag1()).bestaetigt, false, "jeder Tag beginnt neu");
 });
 
 test("die Probe-Seite enthält Staffel und Folgen und keine offene Marke", async () => {
@@ -620,6 +646,9 @@ test("Probe-Seite: Nachfrage beim ersten „Niemand drückt“ und ein Knopf fü
   // Der feste Satz ist derselbe wie am Gerät; die Seite erfindet keinen neuen.
   const { KUNIBERT_ENTSCHEIDET } = await import("./ton.mjs");
   assert.ok(vorlage.includes(`const KUNIBERT_ENTSCHEIDET = ${JSON.stringify(KUNIBERT_ENTSCHEIDET)};`));
+  const { ZWEITER_DRUCK_SATZ } = await import("./ton.mjs");
+  assert.ok(vorlage.includes(`const ZWEITER_DRUCK_SATZ = ${JSON.stringify(ZWEITER_DRUCK_SATZ)};`));
+  assert.match(vorlage, /if \(vorgemerkt\) waehle\(vorgemerkt, false\);/, "eine vorgemerkte Taste nimmt Kunibert, wie am Gerät");
   // Fremde Quellen: nur die beiden Adressen für die Schrift, die es schon gab.
   const fremd = [...vorlage.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => new URL(m[0]).host);
   assert.deepEqual([...new Set(fremd)].sort(), ["fonts.googleapis.com"]);
