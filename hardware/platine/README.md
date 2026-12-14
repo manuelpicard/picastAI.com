@@ -9,8 +9,8 @@ Die Firmware dazu liegt in [`../../firmware/rp2040/`](../../firmware/rp2040/READ
 | Block | Teil | Wofür |
 | --- | --- | --- |
 | Rechner | RP2040, Flash W25Q16JV (2 MB), Quarz 12 MHz | spielt die Folgen; **kein WLAN, kein Bluetooth** im Chip |
-| Strom | USB-C (nur Strom und Aufspielen), Regler 3,3 V | Akku oder Batterien: offen, später |
-| Ton | Verstärker MAX98357A (I2S, Klasse D, Brücke) an 5 V | treibt den Lautsprecher |
+| Strom | USB-C (Strom, Laden, Aufspielen), Lade-Chip, Lithium-Akku rund 2.000 mAh, Regler 3,3 V | seit 14.12., 22:10 mit Akku (Nachtrag unten) |
+| Ton | Verstärker NS4168 (I2S, Klasse D, Brücke) an 5 V; seit 14.12., 22:10 statt MAX98357A | treibt den Lautsprecher |
 | Lautsprecher | 4 Ω, 3 W, rund 40 mm, mit Stecker 1,25 mm zweipolig, in einer dichten Kammer im Sockel | lauter als der 1-W-Würfel von heute |
 | Speicherkarte | microSD-Halter, innen hinter dem verschraubten Boden | die Folgen; nicht von außen erreichbar |
 | Tasten | 4 Taster 12 × 12 mm, darüber gedruckte Kappen 20 bis 25 mm | Erzähltaste, Schwert, Schild, Laterne |
@@ -34,7 +34,7 @@ Kein Mikrofon, keine Antenne, kein Funkchip. Die Firmware enthält keinen Code d
 | GP10 | I2S Daten (DIN) | zum Verstärker |
 | GP11 | I2S Takt (BCLK) | |
 | GP12 | I2S Wortwahl (LRCLK) | immer der Pin nach BCLK (PIO) |
-| GP13 | Verstärker an (SD_MODE) | 1 = an, 0 = aus; Pull-down, damit er beim Start still ist |
+| GP13 | Verstärker an (CTRL beim NS4168) | 1 = an, 0 = aus; Pull-down, damit er beim Start still ist |
 | GP14 | frei (Kopfhörer, später) | siehe unten |
 | GP16 | Karte MISO | SPI0 |
 | GP17 | Karte CS | Pull-up 10 kΩ |
@@ -57,12 +57,27 @@ Elektronik je Gerät: rund 5 bis 6 US-$ bei Einzelpreisen, in Stückzahl weniger
 
 ## Regeln für den Entwurf
 
-- **Kopfhörer:** Der MAX98357A treibt den Lautsprecher in Brücke. Kein Ausgang ist gegen Masse, darum darf er **nie** an eine Kopfhörerbuchse. Prototyp 2 hat keine Buchse. Für den Wunsch „Kopfhörer im Bett“ braucht es später einen eigenen Kopfhörer-Ausgang mit fester Grenze in der Schaltung (offen). Die Firmware kann das schon (Pin `KB_PIN_KOPFHOERER`).
-- **Verstärker leise beim Start:** SD_MODE mit Pull-down. Die Firmware schaltet ihn erst ein, wenn etwas zu hören ist.
+- **Kopfhörer:** Der Verstärker (NS4168, ebenso MAX98357A) treibt den Lautsprecher in Brücke. Kein Ausgang ist gegen Masse, darum darf er **nie** an eine Kopfhörerbuchse. Prototyp 2 hat keine Buchse. Für den Wunsch „Kopfhörer im Bett“ braucht es später einen eigenen Kopfhörer-Ausgang mit fester Grenze in der Schaltung (offen). Die Firmware kann das schon (Pin `KB_PIN_KOPFHOERER`).
+- **Verstärker leise beim Start:** CTRL (NS4168) mit Pull-down. Die Firmware schaltet ihn erst ein, wenn etwas zu hören ist.
 - **Lautsprecher:** dichte Kammer, so groß wie der Sockel es erlaubt; das Gitter davor. Die flachen Taster (rund 1 cm statt 5 cm) machen dafür Platz.
 - **Speicherkarte:** innen, nur mit Werkzeug erreichbar (Kleinteile; offen, keine Rechtsberatung).
 - **USB:** nur Strom und Aufspielen. Auf dem Gerät läuft kein Netz.
 - Vorlage für den Rechner-Teil: die Schaltung des Raspberry Pi Pico (Flash, Quarz, Regler). Raspberry Pi veröffentlicht dafür das „Hardware design with RP2040“ (offen: in dieser Runde nicht geöffnet).
+
+## Nachtrag 14.12.2026, 22:10: Akku und Kosten sparen (Claude, vorläufig)
+
+Anlass: Fragen des Betreibers (22:02 „was hälst du von einem Akku“, 22:06 „Prüfe Wege kosten zu sparen“). Keine Rechtsberatung.
+
+- **Akku:** fest eingebauter Lithium-Akku (rund 2.000 mAh, mit Schutzschaltung, Zellen mit UN38.3 und IEC 62133), innen hinter dem verschraubten Boden, Laden über USB-C mit Lade-Chip und Temperaturfühler. Nach dem Ende eines Tages schläft das Gerät, die Erzähltaste weckt es (Firmware offen). Prüfung als elektrisches Spielzeug (EN 62115) und Versand: offen.
+- **Verstärker NS4168 statt MAX98357A:** 0,37 US-$ statt 1,26 US-$ ([LCSC C910588](https://lcsc.com/product-detail/Audio-Amplifiers_Shenzhen-Nsiway-Tech-NS4168_C910588.html), Kopie der Seite vom 05.11.2026), 2,5 W an 4 Ω bei 5 V laut Seite. Derselbe Chip wie in der Atomic SPK Base, die Firmware braucht nichts Neues. Rund 1 dB leiser als der MAX98357A (Einschätzung), dafür in der Serie rund 0,90 US-$ je Gerät weniger.
+- **Nur 2 von 5 Platinen bestücken:** Bei JLCPCB sind 5 leere Platinen das Minimum, bestückt werden ab 2 ([LCSC, Mindestmengen](https://www.lcsc.com/faqs/pcba/pcb-pcba-moq)). Die Gebühren fürs Bestücken sind fast fest, die Teile zahlen wir nur für 2.
+- **Wenig Sonderteile:** Jedes „Extended“-Teil kostet bei JLCPCB 3,07 US-$ Rüstgebühr ([Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price)). RP2040, Flash, Verstärker und Kartenhalter sind Extended (laut Teileseiten). Alles andere (Widerstände, Kondensatoren, LEDs, Regler, Quarz) nur aus den Basic-Teilen.
+- **Nur SMD-Teile, keine Teile zum Durchstecken:** spart die Gebühr fürs Handlöten (3,58 US-$).
+- **Platine höchstens 100 × 100 mm:** nach meinem Wissen die billigste Größe bei JLCPCB.
+- **Eine Sendung:** Lautsprecher in dieselbe Bestellung. Seit 01.07.2026 kostet jede Warenart bis 150 € pauschal 3 € Zoll ([JLCPCB, EU-Steuerreform](https://jlcpcb.com/de/news/eu-customs-reform-2026)).
+- **Akkus erst kaufen, wenn die Platinen laufen:** Prototyp 2 läuft zuerst an USB-C wie heute.
+
+Neue Schätzung für Prototyp 2: rund 60 bis 80 € statt 100 bis 150 € (2 bestückte und 3 leere Platinen, 2 Lautsprecher, Versand, Zoll, Mehrwertsteuer; ohne Akkus).
 
 ## Nicht geprüft
 

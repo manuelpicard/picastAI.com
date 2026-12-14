@@ -34,7 +34,7 @@
 #define KB_PIN_LICHT_LATERNE 9 /**< gelb */
 #endif
 
-// --- Ton: I2S an den Verstärker (MAX98357A oder baugleich), nur Ausgang ---
+// --- Ton: I2S an den Verstärker (NS4168, MAX98357A oder baugleich), nur Ausgang ---
 #ifndef KB_PIN_I2S_DATEN
 #define KB_PIN_I2S_DATEN 10
 #endif
@@ -42,11 +42,11 @@
 #define KB_PIN_I2S_BCLK 11 /**< Takt; die Wortwahl (LRCLK) liegt immer auf dem Pin danach (12) */
 #endif
 #ifndef KB_PIN_VERSTAERKER_AN
-#define KB_PIN_VERSTAERKER_AN 13 /**< SD_MODE des Verstärkers: 1 = an, 0 = aus und still. -1: keiner */
+#define KB_PIN_VERSTAERKER_AN 13 /**< CTRL (NS4168) oder SD_MODE (MAX98357A) des Verstärkers: 1 = an, 0 = aus und still. -1: keiner */
 #endif
 
 // --- Kopfhörer (wahlweise): Buchse mit Schaltkontakt gegen Masse, steckt = 0. -1: keine solche Buchse ---
-// Prototyp 2 hat keine Kopfhörerbuchse: Der Verstärker MAX98357A treibt den Lautsprecher in Brücke und darf nicht an
+// Prototyp 2 hat keine Kopfhörerbuchse: Der Verstärker treibt den Lautsprecher in Brücke und darf nicht an
 // einen Kopfhörer (hardware/platine/README.md). GP14 ist dafür frei gehalten.
 #ifndef KB_PIN_KOPFHOERER
 #define KB_PIN_KOPFHOERER -1
