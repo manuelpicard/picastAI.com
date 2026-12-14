@@ -98,6 +98,18 @@ Auf das Wort des Betreibers („teil 3 los“, 07.12.2026, 19:43). Gemacht hat e
 - **Tag 6 und 7:** Dort sind die festen Klänge schon sechs bis sieben (Morgenlied, Aufbruch, Wind, Brüllen, Berg kalt, Abendlied, an Tag 7 der Hahn). Für weitere Geräusche bleibt kaum Platz; das plant die Werkstatt von Anfang an ein.
 - **Freigegebene Tage:** Vorher liegt eine Kopie von Tag 1 in `abenteuer/freigaben/` (Tag 2 und 3 waren gleich ihrer Kopie).
 
+## Nachtrag 14.12.2026: die Denkpause (N1214-1252-a)
+
+Auf das Wort des Betreibers (14.12.2026, 12:52). Gemacht hat es Claude Fable im Chat; vorläufig bis Lektorat und Hörprobe.
+
+- **Neu in `staffel-1.json`:** `denkpause` am Ende von `klaenge`: „Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut.“
+- **Regel:** Der Erzähler oder Kunibert stellt eine faire Frage. Der nächste Absatz trägt `denkpause` und löst auf. Das Kind wird nie angesprochen. Höchstens eine Denkpause je Folge. Sie zählt als Klang (höchstens sieben je Weg), aber nicht als Musik.
+- **Tag 5, Knoten `m_grau`:** Frage: „Und wenn der Berg wieder kalt würde? Wenn der Stein nicht mehr darin läge? Was täte der Drache dann?“ Auflösung: „Bleiben könnte er nicht. Ohne seinen Stein wird der Drache grau. Er müsste fort, weit weg, und sich ein neues Feuer suchen.“ Klänge je Weg an Tag 5 danach: 4 bis 6.
+- **Tag 7, Knoten `nachher` (nur am Morgen nach einem Sieg an Tag 6):** Frage (seit Lektorat und Hörprobe, 14.12.2026): „Er hatte dem Drachen nur etwas weggenommen. Was war das gewesen?“ Auflösung: „Den Stein. Sein Feuer. …“ Klänge auf diesem Weg danach: 6.
+- **Nicht gesetzt:** auf den Siegwegen von Tag 6 und Tag 7. Dort sind es schon sieben Klänge.
+- **Das Siegeslied** der Wirtin (Tag 6 und 7 nach dem Sieg) hat keinen eigenen Klang. Die Stimme trägt es; danach kommt wie immer das Abendlied.
+- **Nicht geprüft:** Gehört hat die Denkpause in einer Folge noch niemand.
+
 ## Nicht geprüft
 
 - Den Plan `claude/nachtrag-2026-11-30-musik-flow-music.md` konnte ich nicht lesen (er liegt im Claude-Projekt, nicht im Repo). Ich habe mich an die Regeln aus dem Auftrag gehalten.

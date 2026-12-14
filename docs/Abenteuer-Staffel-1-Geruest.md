@@ -112,6 +112,16 @@ Rahmen: In der Nacht ist der Drache tief und unruhig über das Dorf geflogen. Am
 
 `ohne_wahl` (Gute Nacht): das Tragen. **Abwarten:** keine Probe. Kunibert sitzt am Fenster und wartet auf morgen; ausgeruht ist er am Abend, klüger nicht.
 
+**Seit 14.12.2026 (Wunsch des Kind-Testers, N1214-1252-a, vorläufig bis Lektorat und Hörprobe): eine frühere Wahl am Morgen.** Vor dem Hellwerden fliegt der Drache tief zum Hang des Köhlers und streut Funken. „Was tut Kunibert?“ Diese Wahl merkt kein Wort und ändert die Probe nicht; sie gibt dem Kind früh etwas zu tun, und jede Taste bringt ein eigenes Erlebnis und kostet eins.
+
+| Taste | Morgen | Bringt | Kostet |
+| --- | --- | --- | --- |
+| Schwert | Hinaus, zum Hang des Köhlers | Er hilft dem Köhler, die Funken auszutreten | Vom Drachen sieht er nichts |
+| Schild | Die Wirtin wecken, Fensterläden schließen | Das Dorf macht es nach, Eimer stehen bereit | Vom Drachen sieht er nichts; dem Köhler hilft niemand |
+| Laterne | Am Fenster bleiben und hinsehen | Er sieht: hin rot wie Kupfer, zurück stumpf und grau | Er hilft niemandem |
+
+`ohne_wahl`: Laterne. **Abwarten:** Kunibert kriecht zurück unter die Decke und verschläft alles. Danach `m_tisch` (Frühstück mit dem Köhler), dann wie bisher. Im selben Morgen steht eine **Denkpause** (Klang `denkpause`): Was täte der Drache, wenn der Stein nicht mehr im Berg läge? Die Ansage des Schwerts bei der Probe heißt jetzt „Zum Berg steigen und den Weg zum Stein erkunden, so weit es heute geht.“
+
 ### Tag 6: Hinauf zum Berg (Gerüst)
 
 Morgen: Kunibert packt; man hört, was er hat (der Kasten klirrt, das Fläschchen schwappt). Ein einziger Satz zum Plan, keine Liste. Erinnerungen kommen als Sinnesreiz an der Stelle, wo sie helfen (das Brüllen, der kühle Zug, das Zischen). Wer `mut` oder `pferd` hat, dem verspricht der Kutscher, am Abend am Waldrand zu warten. Wer `lockfeuer` oder `wiedergut` hat, sieht den Köhler am anderen Hang Holz aufschichten. Richtwert für die Länge: wie Tag 1, rund 1 200 bis 1 500 Wörter je Weg.
@@ -163,6 +173,7 @@ Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man
 
 - **Nach einer Umkehr:** Der zweite Versuch, gleich gebaut wie Tag 6, mit allem, was Kunibert seit gestern Abend weiß und hat. Eigener Text, eigene Stimmung (die Wirtin stellt ein doppeltes Frühstück hin; Kunibert reibt sich die Beulen). Am Morgen warten Leute vor der Tür, die helfen wollen, und bringen, was noch fehlt: Handschuhe und den Bach (Köhler), wenn nichts zum Anfassen da ist; den Bach (Kutscher), wenn nichts den Stein kalt macht; das Ausfliegen in der Dämmerung (ein Hirtenjunge), wenn Kunibert weder zählen kann noch ein Zeitfenster kennt. So ist der Sieg an Tag 7 immer möglich; die Herausforderung sind dann die Tasten. Wer auch hier umkehren muss, spielt Tag 7 noch einmal; die Hilfe bleibt.
 - **Nach einem Sieg an Tag 6:** Ein Hahn kräht, zum ersten Mal seit Langem (Tag 1 begann damit, dass kein Hahn krähte). Das Dorf ist auf den Beinen. Eine Wahl: zuerst zum Kutscher, zum Köhler oder zur alten Frau. Am Abend steht auf jedem Weg die alte Frau an der Tür und nimmt den Stein: ohne `bezahlt` als ihren Preis („Was der Drache verliert, vermisst er nicht. Aber ich.“), mit `bezahlt` als Geschenk. So schließt sich ihr Faden. Ruhiger Abend, Suppe, „fragte nichts“.
+- **Seit 14.12.2026 (Wunsch des Kind-Testers, N1214-1252-a, vorläufig bis Lektorat und Hörprobe):** Nach einem Sieg an Tag 6 gibt es am Morgen eine frühere Wahl. Die Kinder fragen, wie Kunibert den Drachen vertrieben hat; nach einer Denkpause (Womit, wenn nicht mit dem Schwert? Mit dem Stein.) fragt die Folge: „Wie erzählt Kunibert es den Kindern?“ Schwert: vormachen (alle klatschen; die Helfer vergisst er). Schild: erzählen, wer geholfen hat (die Helfer freuen sich; die Kinder vermissen den Kampf). Laterne: den Stein zeigen (alle sehen ihn selbst; niemand lacht). Abwarten: Die Leute erzählen es selbst, dreimal falsch. `ohne_wahl`: Schild. Kein Wort wird gemerkt. Danach `n_wohin` mit der Wahl „Zu wem geht Kunibert zuerst?“. Nach jedem Sieg (Tag 6 und Tag 7) singt die Wirtin ein kurzes Lied über den Weg dieses Hörers, und der Erzähler sagt, dass der Drache weit im Süden einen warmen Berg gefunden hat. Wer erst an Tag 7 gewinnt, hört dazu den Dank des Dorfs.
 
 ## Abwarten: die vierte Wahl
 
@@ -203,9 +214,11 @@ Stand 30.11.2026, 17:50: Tag 1 und 2 als Folge (mit den Wegen des Abwartens), Ta
 | Abwarten vor Tag 6: Wo bringt es etwas, das dort keine Taste bringt? | nur an den zwei klugen Stellen: Tag 1 am Berg (`ausflug`), Tag 4 beim Kutscher (`pferd`) |
 | Abwarten an Tag 6 und 7: Wo ist danach noch ein Sieg möglich? | bei Frage 3 (klug) und bei Frage 1 (Kunibert verliert Zeit, kann aber noch gewinnen); sonst führt Zögern zur Umkehr |
 | Sackgassen und Tag 7 nach einer Umkehr, mit dem Abwarten | keine Sackgasse; nach jeder Umkehr an Tag 6 ist der Sieg an Tag 7 möglich (auch nach den neuen Umkehren) |
-| Wahlen je Weg, höchstens | Tag 1: 3, Tag 2 bis 4: 2, Tag 5: 1, Tag 6 und 7: 5 |
+| Wahlen je Weg, höchstens | Tag 1: 3, Tag 2 bis 4: 2, Tag 5: 2 (seit 14.12.2026, davor 1), Tag 6 und 7: 5 |
 | Wörter ohne Wirkung an einem späteren Tag | keine. Nur im Text wirken `feuer`, `sproede`, `waerme`, `wasser` (sie erklären), alle anderen auch an einer Weiche |
 | Zwei Tasten mit demselben Ziel | keine |
+
+**Nachtrag 14.12.2026 (N1214-1252-a, gerechnet in dieser Sitzung):** Mit den zwei neuen Wahlen (Tag 5 am Morgen, Tag 7 am Morgen danach) zählt das Skript 5 040 103 192 Wege, davon mit Sieg 1 606 392 732 (31,9 %); nur mit Tasten 152 371 692, davon mit Sieg 72 222 285 (47,4 %). Die Pläne (977), der Sieg durch Raten, die Zahlen zur gleichen Taste und alle Aussagen zu Sackgassen und Abwarten sind gleich geblieben. Der Anteil mit Sieg steigt nur, weil der Morgen danach jetzt mehr Wege hat und jeder davon als Sieg zählt. Beide neuen Wahlen merken kein Wort; das Skript nennt „Tag 5, morgen“ darum unter „Scheinwahl im Stand“. Das ist gewollt: Sie bringen Erlebnis, kein Wissen. Die Zahlen in der Tabelle oben sind älter und hier nicht neu geschrieben.
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder; ein Kind, das zuhört, wählt nicht zufällig. Dass 43 % der Stände den Sieg erst beim zweiten Versuch erlauben, ist gewollt (Einschätzung): Der erste Versuch zeigt, was fehlt. **Stellschraube, wenn es zu leicht wirkt:** weniger Hilfe am Morgen von Tag 7. Das Skript zeigt sofort, was das kostet.
 
