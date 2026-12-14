@@ -155,6 +155,14 @@ void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_
             }
         }
         break;
+    case KB_LICHT_MENUE:
+        hell[KB_BED_ERZAEHL] = 60; // Erzähltaste kurz: zu
+        for (unsigned i = 0; i < KB_ABT_TASTEN; i++) {
+            if (((z->maske >> i) & 1u) != 0) {
+                hell[i + 1] = 255;
+            }
+        }
+        break;
     case KB_LICHT_TAKT:
         hell[KB_BED_SCHWERT] = hell[KB_BED_SCHILD] = hell[KB_BED_LATERNE] = 255;
         break;
@@ -367,6 +375,67 @@ static void ansage(kb_bed_t *b, const char *wurzel, uint16_t nummer)
     b->g->ton_ende(b->g->arg);
 }
 
+typedef enum { MENUE_ZU = 0, MENUE_WEITER, MENUE_BUCH, MENUE_GESTERN } menue_t;
+
+/**
+ * Das kleine Menü (Erzähltaste lang im Bereitschaftszustand): Der Erzähler sagt den Satz des Menüs, Schwert und Schild
+ * leuchten, die Laterne nur mit gestern (es gibt einen zuletzt gespielten Tag). Ein Druck wählt. Erzähltaste (kurz
+ * oder lang), die dunkle Laterne oder KB_BED_MENUE_MS ohne Druck: zu, nichts geändert. Lautstärke geht, mit Pieps.
+ * Erzähltaste halten und Schild drücken zählt wie Schild.
+ */
+static menue_t menue(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, bool gestern)
+{
+    uint8_t maske = (uint8_t)((1u << KB_ABT_SCHWERT) | (1u << KB_ABT_SCHILD) | (gestern ? 1u << KB_ABT_LATERNE : 0u));
+    setze_licht(b, KB_LICHT_MENUE, maske, -1);
+    ansage(b, wurzel, kb_abt_menue_satz(k)); // ein Druck bricht den Satz ab und zählt dann unten
+    uint32_t letzter_druck = jetzt(b);
+    bool ton_offen = false;
+    uint32_t letzter_pieps = 0;
+    menue_t ergebnis = MENUE_ZU;
+    for (;;) {
+        abfragen(b, true);
+        bool fertig = false;
+        while (!fertig) {
+            kb_bed_ereignis_t e = kb_bed_tasten_ereignis(&b->tasten);
+            if (e.art == KB_BED_NICHTS) {
+                break;
+            }
+            letzter_druck = jetzt(b);
+            if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
+                laut_ereignis(b, e.art);
+                pieps(b);
+                ton_offen = true;
+                letzter_pieps = jetzt(b);
+                continue;
+            }
+            fertig = true;
+            if (e.art == KB_BED_WAHL && e.taste == KB_ABT_SCHWERT) {
+                ergebnis = MENUE_WEITER;
+            } else if ((e.art == KB_BED_WAHL && e.taste == KB_ABT_SCHILD) || e.art == KB_BED_BUCH) {
+                ergebnis = MENUE_BUCH;
+            } else if (e.art == KB_BED_WAHL && e.taste == KB_ABT_LATERNE && gestern) {
+                ergebnis = MENUE_GESTERN;
+            } // sonst (Erzähltaste, dunkle Laterne): zu
+        }
+        if (fertig) {
+            break;
+        }
+        if (ton_offen && jetzt(b) - letzter_pieps >= PIEPS_RUHE_MS) {
+            b->g->ton_ende(b->g->arg);
+            ton_offen = false;
+        }
+        licht_zeigen(b);
+        if (jetzt(b) - letzter_druck >= KB_BED_MENUE_MS) {
+            break;
+        }
+        b->g->schlafe_ms(b->g->arg, KB_BED_ABFRAGE_MS);
+    }
+    if (ton_offen) {
+        b->g->ton_ende(b->g->arg);
+    }
+    return ergebnis;
+}
+
 /**
  * Bereitschaft; buch_ansage 1 bis 3: zuerst das Buch ansagen (fester Satz, dann der Titel des nächsten neuen Tages)
  * und die Taste in seiner Farbe leuchten lassen. Ein Druck bricht die Ansage ab und zählt danach wie sonst.
@@ -406,10 +475,34 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
                 break;
             }
             letzter_druck = jetzt(b);
-            if (e.art == KB_BED_KURZ || e.art == KB_BED_LANG) {
+            if (e.art == KB_BED_KURZ) {
                 ergebnis = gewaehlt >= 0 ? KB_BED_ALT : KB_BED_NEU;
                 *folge = gewaehlt >= 0 ? gewaehlt : naechste;
                 fertig = true;
+            } else if (e.art == KB_BED_LANG) {
+                // Das kleine Menü (seit 14.12.2026). Zu ohne Wahl: alles wie vorher, auch ein gewählter alter Tag.
+                if (ton_offen) {
+                    b->g->ton_ende(b->g->arg);
+                    ton_offen = false;
+                }
+                menue_t m = menue(b, wurzel, k, zuletzt >= 0);
+                letzter_druck = jetzt(b);
+                schild_unten = false;
+                if (m == MENUE_WEITER) {
+                    ergebnis = KB_BED_NEU;
+                    *folge = naechste;
+                    fertig = true;
+                } else if (m == MENUE_BUCH) {
+                    ergebnis = KB_BED_NAECHSTES_BUCH;
+                    *folge = -1;
+                    fertig = true;
+                } else if (m == MENUE_GESTERN) {
+                    ergebnis = KB_BED_ALT;
+                    *folge = zuletzt;
+                    fertig = true;
+                } else {
+                    setze_licht(b, gewaehlt >= 0 ? KB_LICHT_ALT : art, 0, -1);
+                }
             } else if (e.art == KB_BED_LEISER || e.art == KB_BED_LAUTER) {
                 laut_ereignis(b, e.art);
                 pieps(b);

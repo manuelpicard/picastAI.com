@@ -32,11 +32,16 @@ export const DABEI_ANFANG = "Kunibert schaut nach, was er dabeihat. Sein Schwert
  */
 export const BUCH_SAETZE = ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."];
 /**
+ * Das kleine Menü (seit 14.12.2026, Karte Format 7; Wort des Betreibers „Top“, 13:18): Im Bereitschaftszustand die
+ * Erzähltaste lang drücken. Der Erzähler sagt diesen Satz, die Wahltasten leuchten, ein Druck wählt.
+ */
+export const MENUE_SATZ = "Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal.";
+/**
  * Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. Seit 07.12.2026 gehören die beiden KI-Hinweise
  * dazu (abenteuer/ki-hinweis.mjs), damit `npm run abenteuer:vertonen-ki` sie mitspricht; seit 14.12.2026 die Sätze
- * der Bücher (BUCH_SAETZE).
+ * der Bücher (BUCH_SAETZE) und der Satz des Menüs (MENUE_SATZ).
  */
-export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, ...BUCH_SAETZE];
+export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, ...BUCH_SAETZE, MENUE_SATZ];
 
 /**
  * Der Dateiname hängt nur vom Text und von der Stimme ab. Ändert sich ein Absatz, bekommt er eine

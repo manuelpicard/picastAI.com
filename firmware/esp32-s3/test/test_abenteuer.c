@@ -206,6 +206,8 @@ static void teste_format5(void)
     CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_GRUEN &&
           kb_abt_buch_satz(&k, 3) == F5_BUCH_GELB);
     CHECK(kb_abt_buch_satz(&k, 0) == KB_ABT_KEIN && kb_abt_buch_satz(&k, 4) == KB_ABT_KEIN);
+    // Dazu der Satz des kleinen Menüs als fester Satz 10.
+    CHECK(kb_abt_menue_satz(&k) == F5_MENUE);
     kb_abt_wissen_t geduckt;
     memset(&geduckt, 0, sizeof(geduckt));
     kb_abt_merke(&geduckt, 0);
