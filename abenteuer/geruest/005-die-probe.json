@@ -7,8 +7,56 @@
  "knoten": {
   "morgen": {
    "text": [
-    "In der Nacht ist der Drache tief und unruhig über das Dorf geflogen und hat am Hang Funken gestreut. Er spürt, dass jemand etwas vorhat.",
-    "Am Morgen legt Kunibert aufs Bett, was er hat: je Ding ein Satz (Handschuhe, Kasten, Fläschchen, Seil, Schild). Morgen ist der große Tag. Heute probt er, im Ernst."
+    "Vor dem Hellwerden weckt Kunibert ein klappernder Fensterladen. Der Drache fliegt tief über das Dorf zum Hang des Köhlers und streut Funken. Er spürt, dass jemand etwas vorhat.",
+    "Erste Wahl des Tages (seit 14.12.2026, Wunsch des Kind-Testers: mehr drücken). Sie ändert nur, was Kunibert an diesem Morgen erlebt, und merkt kein Wort."
+   ],
+   "frage": "Was tut Kunibert?",
+   "ohne_wahl": "laterne",
+   "wahl": {
+    "schwert": {
+     "sagt": "Hinaus und zum Hang des Köhlers laufen.",
+     "ziel": "m_hinaus"
+    },
+    "schild": {
+     "sagt": "Die Wirtin wecken und die Fensterläden schließen.",
+     "ziel": "m_laeden"
+    },
+    "laterne": {
+     "sagt": "Am Fenster bleiben und zusehen, wie der Drache fliegt.",
+     "ziel": "m_fenster"
+    }
+   },
+   "warten": {
+    "ziel": "m_decke"
+   }
+  },
+  "m_hinaus": {
+   "text": [
+    "Kunibert hilft dem Köhler, die Funken auszutreten, und bringt ihn mit ins Gasthaus. (Kostet: Vom Drachen sieht er nichts.)"
+   ],
+   "weiter": "m_tisch"
+  },
+  "m_laeden": {
+   "text": [
+    "Kunibert und die Wirtin schließen die Läden und stellen Eimer bereit; das Dorf macht es nach. (Kostet: Vom Drachen sieht er nichts, und dem Köhler hilft niemand.)"
+   ],
+   "weiter": "m_tisch"
+  },
+  "m_fenster": {
+   "text": [
+    "Kunibert sieht genau hin: Beim Hinflug ist der Drache rot wie Kupfer, beim Rückflug stumpf und grau. (Kostet: Er hilft niemandem.)"
+   ],
+   "weiter": "m_tisch"
+  },
+  "m_decke": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und kriecht zurück unter die Decke. Er verschläft alles. (Kostet: nichts gesehen, niemandem geholfen.)"
+   ],
+   "weiter": "m_tisch"
+  },
+  "m_tisch": {
+   "text": [
+    "Am Frühstückstisch sitzt der Köhler mit angesengtem Bart. Kunibert legt aufs Bett, was er hat: je Ding ein Satz (Handschuhe, Kasten, Fläschchen, Seil, Schild). Morgen ist der große Tag. Heute probt er, im Ernst."
    ],
    "weiche": [
     {
