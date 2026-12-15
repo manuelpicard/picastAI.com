@@ -51,6 +51,9 @@ FAHRPLAN_TOLERANZ_MIN = 120
 # main() liest die Zeile „Neustart des Wochenlimits: So 17:30“ aus fahrplan.md.
 NEUSTART = (4, 8, 0)
 ENDSPURT_DAUER = timedelta(hours=25)
+# Schlussrunde (seit 15.12.2026, Wort des Betreibers): In den letzten zwei Stunden vor dem Neustart bremsen
+# weder Wochenbudget noch Notbremse. Der letzte Lauf der Woche (Bauen Fr 06:37) verbraucht, was übrig ist.
+SCHLUSSRUNDE_DAUER = timedelta(hours=2)
 # Ziel für die Arbeitsliste: Darüber entstehen neue Punkte nur noch für Prio 1 und 2 (Regeln in backlog.md).
 LISTE_ZIEL = 80
 ISSUE_BERICHTE = "Wochen-Autopilot: Berichte"
@@ -97,6 +100,12 @@ def berlin(zeit: datetime) -> str:
 def zeitpunkt_text(zeit: datetime) -> str:
     b = zeit.astimezone(BERLIN)
     return f"{WOCHENTAGE[b.weekday()]} {b:%H:%M}"
+
+
+def in_schlussrunde(zeit: datetime) -> bool:
+    """True in den letzten SCHLUSSRUNDE_DAUER vor dem Neustart des Wochenlimits."""
+    b = zeit.astimezone(BERLIN)
+    return b >= wochenbeginn(b) + timedelta(days=7) - SCHLUSSRUNDE_DAUER
 
 
 def phase(zeit: datetime) -> tuple[str, str]:
@@ -784,15 +793,16 @@ def protokoll_der_woche(zeitpunkt: datetime) -> tuple[list[dict], datetime, date
 
 def verbrauch_der_woche(zeitpunkt: datetime) -> tuple[float, datetime, datetime]:
     """Verbrauch dieser Woche laut Laufprotokoll, dazu Wochenbeginn und nächster Neustart.
-    Seit 11.12.2026 gilt das Wochenbudget für die ganze Woche, auch im Endspurt (Reserve für den Betreiber)."""
+    Seit 11.12.2026 gilt das Wochenbudget für die ganze Woche, auch im Endspurt; seit 15.12.2026 nicht mehr
+    in der Schlussrunde (siehe SCHLUSSRUNDE_DAUER)."""
     eintraege, beginn, _ = protokoll_der_woche(zeitpunkt)
     bis = beginn + timedelta(days=7)
     return wochenverbrauch(eintraege, beginn, bis, zeitpunkt), beginn, bis
 
 
 def abbrueche_der_woche(zeitpunkt: datetime) -> list[tuple[datetime, str]]:
-    """Abgebrochene Läufe dieser Woche (Notbremse). Seit 11.12.2026 auch im Endspurt: Das Limit soll
-    nicht mehr greifen, ein Abbruch ist dort kein Ziel mehr."""
+    """Abgebrochene Läufe dieser Woche (Notbremse). Seit 11.12.2026 auch im Endspurt: Das Limit soll erst
+    in der Schlussrunde aufgebraucht sein (seit 15.12.2026), ein Abbruch vorher ist kein Ziel."""
     eintraege, beginn, _ = protokoll_der_woche(zeitpunkt)
     return abbrueche(eintraege, beginn, beginn + timedelta(days=7), zeitpunkt)
 
@@ -820,6 +830,10 @@ def befehl_fahrplan(rolle: str) -> int:
     zeitpunkt = jetzt()
     arbeiten, meldung = entscheide_fahrplan(lies_fahrplan(text), rolle, zeitpunkt)
     print(meldung)
+    if arbeiten and in_schlussrunde(zeitpunkt):
+        print("Schlussrunde (letzte zwei Stunden vor dem Neustart): kein Wochenbudget, keine Notbremse. "
+              "Verbrauche, was vom Wochenlimit übrig ist; nach dem Neustart keinen neuen Punkt beginnen. Der Lauf arbeitet.")
+        return 0
     if arbeiten:
         try:
             gefunden = abbrueche_der_woche(zeitpunkt)
