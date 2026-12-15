@@ -47,7 +47,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 | 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | überarbeitet (PR #226), **freigegeben** (Wort des Betreibers, 04.12.2026, 13:25; Fassung mit den Befunden aus PR #228) |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | überarbeitet (PR #238), **freigegeben** (automatisch, PR #254, 07.12.2026; Wort des Betreibers 12:54) |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | überarbeitet (PR #278), **freigegeben** (automatisch, PR #278, 08.12.2026; Wort des Betreibers 07.12.2026, 12:54) |
-| 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | überarbeitet (PR #281), **freigegeben** (automatisch, PR #281, 09.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026 |
+| 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | überarbeitet (PR #281), **freigegeben** (automatisch, PR #281, 09.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026; mehr Wahlen (3 je Weg) 15.12.2026, PR #322 |
 | 6 | Hinauf zum Berg (bis 12.12.2026: „Der Tag, an dem der Berg kalt wird“): der erste Versuch, drei bis fünf Fragen. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg. Gerüst: `abenteuer/geruest/006-der-tag-an-dem-der-berg-kalt-wird.json` | überarbeitet (PR #285), **freigegeben** (automatisch, PR #285, 11.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026; kleine Wahlen nachgerüstet (N1214-1631-a, PR #321, 15.12.2026), bleibt freigegeben |
 | 7 | Der Morgen danach (bis 12.12.2026: „Noch einmal zum Berg“). Nach einer Umkehr der zweite Versuch, mit Hilfe aus dem Dorf; nach einem Sieg der Morgen mit dem Hahn und dem Preis der alten Frau. Gerüst: `abenteuer/geruest/007-noch-einmal-zum-berg.json` | überarbeitet (PR #305), **freigegeben** (automatisch, PR #305, 12.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026 |
 
@@ -395,6 +395,16 @@ node abenteuer/vorlesen.mjs --tag 7 --tasten -,- --weiss sieg,glutstein,handschu
 - Die Klang-Datei `denkpause` hat noch niemand in einer Folge gehört; Lektor und Hörer lasen nur Text.
 - Eine zweite Hörprobe nach der Überarbeitung gab es nicht.
 - Am Köhler-Tag von Tag 4 ohne Wort (`kh_handschuhe`, `kh_bach`) war Kunibert am Meiler, hört aber „Wie Glut, die Luft holt“. Das stimmt auch für ihn; der Meiler-Vergleich fehlt ihm nur.
+
+## Mehr Wahlen: Tag 5 (15.12.2026, N1214-1631-a, PR #322)
+
+Rückmeldung des Betreibers (14.12.2026, 16:31): zu wenig Wahlen. Geschrieben und überarbeitet von Claude Fable, gehört von vier Hörern (Claude Opus, keine Kinder), Lektorat vor und nach der Überarbeitung Claude Fable. Kopie der alten Fassung: `abenteuer/freigaben/005-die-probe.vor-mehr-wahlen-2026-12-15.json`.
+
+- **Kleine Wahlen** (ohne Merkwort; große Wahlen, Weichen und Ausgänge wie vorher): vor dem Spalt (Weg), hinter dem Felsen (Zeit), beim Loch im Umhang oder beim Tragen ohne Ausrüstung (Tragen), bei den Kindern auf der Straße (wer am Morgen abwartet). Jeder Weg bekommt genau eine davon.
+- **Gezählt** (Lauf, mit `vorlesen.mjs` und `pruefen.mjs`): 3 Wahlen je Weg (vorher 2), 64 Wege ohne Vorwissen, 1209 bis 1453 Wörter. Längste Strecke ohne Wahl rund 590 Wörter (mit Vorwissen bis rund 650), vorher bis rund 850. Die Messlatte (4 Wahlen, rund 300 Wörter) ist damit **nicht** erreicht. Grund: `abenteuer/geruest.test.mjs` läuft ab rund 112 Wegen je Stand aus dem Speicher; eine vierte Wahl auf allen Wegen gäbe mindestens 144. Erst muss `abenteuer/geruest.mjs` sparsamer rechnen (Code, Sache eines Chats).
+- **Dazu:** schwere Wörter ersetzt oder erklärt (Meiler, Dohlen, Geröll, Kutscher, dämmerte, Nüstern, Helmbusch und andere). Die wichtigste Folgerung (ohne Stein wird der Drache grau und muss fort) sagt Kunibert jetzt einmal, langsam und laut. Mehrere Sätze erzählbarer.
+- `node abenteuer/geruest.mjs --staffel 1`: Pläne mit Sieg (977), Raten (17,8 % gesamt, 9,8 % an Tag 6) und „immer dieselbe Taste“ (16,4 / 6,9 / 15,4 %) unverändert.
+- **Offen:** keine zweite Hörprobe nach der Überarbeitung; sieben kleine Ersetzungen nach dem zweiten Lektorat hat kein weiterer Leser gesehen.
 
 ## Mehr Wahlen: Tag 6 (15.12.2026, N1214-1631-a, PR #321)
 
