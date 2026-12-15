@@ -114,7 +114,7 @@ Anlass: Wort des Betreibers (15.12., 11:44): „…dann öffne im browser den ei
 
 - Kein Mensch hat Layout und Verbindungen geprüft. Die Drehung der Teile im Bestückungsplan ist die von KiCad; JLCPCB zeigt sie in der Vorschau, dort muss sie stimmen.
 - LCSC-Nummern für LEDs, Widerstände, AO3401A, 2N7002, B5819W, AP2112K aus dem Gedächtnis; der Abgleich beim Hochladen zeigt, ob sie stimmen.
-- Lage von Tasten, USB-C, Schalter und Karte passt zu keinem Sockel; der flachere Sockel wird um die Platine gebaut (offen).
+- Lage von Tasten, USB-C, Schalter und Karte passt zu keinem Sockel; der flachere Sockel wird um die Platine gebaut (offen). **Nachtrag 15.12.2026:** Sockel als Steintreppe gezeichnet, [`../sockel-treppe/`](../sockel-treppe/README.md). Die Platine liegt schräg darunter, Anschlüsse unten, und wird ohne Schrauben eingeklickt; die Löcher H1 bis H4 bleiben frei. Von links (vom Kind aus) liegen die Tasten darum gespiegelt: Laterne, Schild, Schwert, Buch.
 - Kein Spannungsteiler zum Messen des Akkus (die CI verbietet ADC-Code in der Firmware); Schlafen und Wecken in der Firmware offen.
 
 ### Nachtrag 15.12.2026, 12:35: Abgleich bei JLCPCB (Claude, vorläufig)

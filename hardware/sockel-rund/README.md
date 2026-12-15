@@ -6,6 +6,8 @@
 
 **Nachtrag 11.12.2026:** Den Schild hat der Entwurf vom 07.12.2026, 16:20 vorn an die Beine gelehnt (Vorschlag unten). Ins Repo gestellt am 11.12.2026.
 
+**Nachtrag 15.12.2026:** Für Prototyp 2 (Platine RP2040 mit Akku und kleinen Tasten) gilt die Steintreppe in [`../sockel-treppe/`](../sockel-treppe/README.md), mit Skript. Dieser runde Sockel bleibt für Prototyp 1 (AtomS3 mit Arcade-Tasten).
+
 ## Kurz
 
 - Kunibert steht als ganze Figur in der Mitte. Alle vier Tasten sitzen im Sockel, die Figur hat keine Kabel.

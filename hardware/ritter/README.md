@@ -31,7 +31,7 @@ Einstellungen (Einschätzung): PLA, 0,16 mm Schicht für das Gesicht, 3 Wände, 
 
 - **Schwert:** von oben mit dem Griff voran durch das Loch der rechten Faust (für das Kind links) stecken, bis die Parierstange auf der Faust liegt. Das runde Griffende schaut unten heraus. Loch 7,6 mm, Griff 7 mm.
 - **Schild:** mit dem Loch hinten auf den Zapfen an der linken Faust stecken. Zapfen 6 mm, Loch 6,6 mm. Sitzt er zu locker: ein Streifen Klebeband um den Zapfen, kein Kleber.
-- **Auf den runden Sockel:** zwei Schrauben M3 × 12 von innen durch die Deckplatte in den Steinsockel (Löcher 2,5 mm, 30 mm auseinander, wie bisher).
+- **Auf den runden Sockel:** zwei Schrauben M3 × 12 von innen durch die Deckplatte in den Steinsockel (Löcher 2,5 mm, 30 mm auseinander, wie bisher). Auf die Steintreppe für Prototyp 2 ([`../sockel-treppe/`](../sockel-treppe/README.md)) genauso, von unten durch zwei Schächte im Podest.
 
 ## Was `ritter.py` prüft
 
