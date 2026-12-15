@@ -436,6 +436,22 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Bauen", dienstag, verbrauch=60, ausgabe=ausgabe), 0)
         self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
 
+    def test_schlussrunde_ohne_bremse(self):
+        # Seit 15.12.2026: In den letzten zwei Stunden vor dem Neustart (Fr 06:00 bis 07:59) bremsen weder
+        # Budget noch Notbremse; der Lauf verbraucht, was vom Wochenlimit übrig ist.
+        gefunden = [(b(2026, 12, 3, 15, 37), "Bauen")]
+        ausgabe = io.StringIO()
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 6, 40), verbrauch=5000, abbrueche=gefunden, ausgabe=ausgabe), 0)
+        self.assertIn("Schlussrunde", ausgabe.getvalue())
+        self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 10, "Fr 00:40: noch gebremst")
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 6, 40), schalter=aus), 10, "aus bleibt aus")
+        self.assertTrue(ap.in_schlussrunde(b(2026, 12, 4, 6, 0)))
+        self.assertTrue(ap.in_schlussrunde(b(2026, 12, 4, 7, 59)))
+        self.assertFalse(ap.in_schlussrunde(b(2026, 12, 4, 5, 59)))
+        self.assertFalse(ap.in_schlussrunde(b(2026, 12, 4, 8, 0)), "nach dem Neustart: neue Woche")
+
     def test_notbremse_gilt_auch_im_endspurt(self):
         eintraege = [eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23")]
         with mock.patch.object(ap, "protokoll_der_woche",
