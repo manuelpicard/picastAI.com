@@ -169,6 +169,16 @@ Warum Frage 3: Das ist der Satz der alten Frau („Klug ist Warten nur, wenn man
 | vergraben | Lose Steine, das Glühen scheint durch | Der Köhler: festgetreten wie beim Meiler (`luft`) |
 | abgewartet (am Stein) | Er wartet, ob der Stein kühler wird; die Flügel rauschen | Der Köhler: Glut kühlt nicht vom Zusehen (`handschuhe`, `bach`) |
 
+**Seit 14.12.2026 (Rückmeldung des Betreibers „zu wenig Optionen“, N1214-1631-a, vorläufig bis Lektorat und Hörprobe): kleine Wahlen.** Sie merken kein Wort, ändern keine Weiche des Gerüsts und keinen Ausgang; jede Taste bringt eine eigene kurze Szene, dann laufen die Wege zusammen. Weil kein Weg mehr als fünf Wahlen haben darf (Test), hängt an drei neuen Weichen, wer welche bekommt. Sie fragen nur, was Kunibert am Morgen schon hat:
+
+| Kunibert hat | Große Wahlen höchstens | Kleine Wahlen |
+| --- | --- | --- |
+| nichts zum Tragen und nichts zum Kühlen (weder `handschuhe` noch `kasten` noch Fläschchen mit Wissen) | 2 (Umkehr spätestens am Stein) | Morgen: „Wie kommt Kunibert die Treppe hinunter?“ (`s1`). Am Berg: „Wie steigt Kunibert hinauf?“ (`s3`). Nach der Umkehr eine oder zwei am Abend |
+| nur Kasten mit `luft`/`dicht` oder nur das Fläschchen mit Wissen (der Stein kann nie glühend hinaus) | 4 | Im Dorf: „Was macht Kunibert am Brunnen?“ (`s2`). Nach einer Umkehr am Abend, solange noch Wahlen frei sind |
+| etwas, womit der Stein glühend hinaus kann (`handschuhe`, Kasten ohne `luft`/`dicht`, Kasten und Fläschchen ohne Wissen) | 5 | keine vor Frage 2. Nach einer Umkehr am Abend, solange noch Wahlen frei sind |
+
+Am Abend nach einer Umkehr: nach Frage 1 „Wie kommt Kunibert den Hang hinunter?“ (`eh_v`, `eh_g`, `eh_l`: dieselben vier Szenen an drei Enden), dann in der Gaststube „Was macht Kunibert mit den beiden?“ (die zwei Kinder vom Brunnen am Fenster, `ea`) und „Was tut Kunibert noch, bevor er schlafen geht?“ (`eb`). Nach einem Sieg gibt es keine kleine Wahl: Der Test verlangt, dass Abwarten außer an Frage 1 und Frage 3 nie mehr zum Sieg führt. Dazu: Der Satz der alten Frau („Wo er es verliert, da tut es ihm weh“) löst sich für alle am Spalt auf (Knoten `spalt`), und nach jeder Umkehr erinnert sich Kunibert am Abend an etwas, das er gehört oder gesehen und nicht verstanden hat (Messlatte, Abschnitt 3). `node abenteuer/geruest.mjs`: dieselben 977 Pläne, Raten und „immer dieselbe Taste“ unverändert; die Zahl der Wege wächst, darum ändern sich die Anteile, die Wege zählen (Sieg 27,5 % statt 31,9 % aller Wege, 45,1 % statt 47,4 % der Wege nur mit Tasten).
+
 ### Tag 7: Der Morgen danach (Gerüst)
 
 - **Nach einer Umkehr:** Der zweite Versuch, gleich gebaut wie Tag 6, mit allem, was Kunibert seit gestern Abend weiß und hat. Eigener Text, eigene Stimmung (die Wirtin stellt ein doppeltes Frühstück hin; Kunibert reibt sich die Beulen). Am Morgen warten Leute vor der Tür, die helfen wollen, und bringen, was noch fehlt: Handschuhe und den Bach (Köhler), wenn nichts zum Anfassen da ist; den Bach (Kutscher), wenn nichts den Stein kalt macht; das Ausfliegen in der Dämmerung (ein Hirtenjunge), wenn Kunibert weder zählen kann noch ein Zeitfenster kennt. So ist der Sieg an Tag 7 immer möglich; die Herausforderung sind dann die Tasten. Wer auch hier umkehren muss, spielt Tag 7 noch einmal; die Hilfe bleibt.

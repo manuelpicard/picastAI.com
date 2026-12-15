@@ -48,7 +48,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | überarbeitet (PR #238), **freigegeben** (automatisch, PR #254, 07.12.2026; Wort des Betreibers 12:54) |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | überarbeitet (PR #278), **freigegeben** (automatisch, PR #278, 08.12.2026; Wort des Betreibers 07.12.2026, 12:54) |
 | 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | überarbeitet (PR #281), **freigegeben** (automatisch, PR #281, 09.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026 |
-| 6 | Hinauf zum Berg (bis 12.12.2026: „Der Tag, an dem der Berg kalt wird“): der erste Versuch, drei bis fünf Fragen. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg. Gerüst: `abenteuer/geruest/006-der-tag-an-dem-der-berg-kalt-wird.json` | überarbeitet (PR #285), **freigegeben** (automatisch, PR #285, 11.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026 |
+| 6 | Hinauf zum Berg (bis 12.12.2026: „Der Tag, an dem der Berg kalt wird“): der erste Versuch, drei bis fünf Fragen. Gelingt nur mit Wann, Wo, Was und Womit und mit klugen Entscheidungen im Berg. Gerüst: `abenteuer/geruest/006-der-tag-an-dem-der-berg-kalt-wird.json` | überarbeitet (PR #285), **freigegeben** (automatisch, PR #285, 11.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026; kleine Wahlen nachgerüstet (N1214-1631-a, PR #321, 15.12.2026), bleibt freigegeben |
 | 7 | Der Morgen danach (bis 12.12.2026: „Noch einmal zum Berg“). Nach einer Umkehr der zweite Versuch, mit Hilfe aus dem Dorf; nach einem Sieg der Morgen mit dem Hahn und dem Preis der alten Frau. Gerüst: `abenteuer/geruest/007-noch-einmal-zum-berg.json` | überarbeitet (PR #305), **freigegeben** (automatisch, PR #305, 12.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026 |
 
 Für die Tage 3 bis 6 gilt das Gerüst ([`Abenteuer-Staffel-1-Geruest.md`](Abenteuer-Staffel-1-Geruest.md)). Wer beim Schreiben davon abweichen will, ändert zuerst das Gerüst und zeigt mit `node abenteuer/geruest.mjs`, dass die Zahlen halten.
@@ -395,6 +395,16 @@ node abenteuer/vorlesen.mjs --tag 7 --tasten -,- --weiss sieg,glutstein,handschu
 - Die Klang-Datei `denkpause` hat noch niemand in einer Folge gehört; Lektor und Hörer lasen nur Text.
 - Eine zweite Hörprobe nach der Überarbeitung gab es nicht.
 - Am Köhler-Tag von Tag 4 ohne Wort (`kh_handschuhe`, `kh_bach`) war Kunibert am Meiler, hört aber „Wie Glut, die Luft holt“. Das stimmt auch für ihn; der Meiler-Vergleich fehlt ihm nur.
+
+## Mehr Wahlen: Tag 6 (15.12.2026, N1214-1631-a, PR #321)
+
+Rückmeldung des Betreibers (14.12.2026, 16:31): zu wenig Wahlen. Geschrieben und überarbeitet von Claude Fable, gehört von sechs Hörern (Claude Opus, keine Kinder), Lektorat Claude Fable. Kopie der alten Fassung: `abenteuer/freigaben/006-der-tag-an-dem-der-berg-kalt-wird.vor-mehr-wahlen-2026-12-14.json`.
+
+- **Kleine Wahlen** (ohne Merkwort; große Wahlen, Weichen und Ausgänge wie vorher): die Treppe am Morgen, der Brunnen im Dorf, der Weg den Hang hinauf, der Weg hinunter nach einer Umkehr, zwei Wahlen am Abend (die Kinder am Fenster; was Kunibert vor dem Schlafen tut). Wer welche bekommt, hängt davon ab, wie viele große Wahlen sein Weg hat.
+- **Gezählt** (Lauf, mit `vorlesen.mjs`): ohne Vorwissen jetzt 5 Wahlen je Weg (vorher 1). Mit viel Vorwissen 3 bis 5; bis zur ersten Wahl 458 bis 518 Wörter. Der Grund: `abenteuer/geruest.test.mjs` erlaubt an Tag 6 und 7 höchstens 5 Wahlen je Weg. Ob die Grenze steigt, entscheidet der Betreiber.
+- **Dazu:** Der Satz der alten Frau löst sich am Spalt auf jedem Weg hörbar auf. Nach jeder Umkehr denkt Kunibert am Abend an eine Sache, die er gehört und nicht verstanden hat (ein Faden, keine Lösung). Einige Sätze erzählbarer.
+- `node abenteuer/geruest.mjs --staffel 1`: Pläne mit Sieg (977), Raten (17,8 % gesamt, 9,8 % an Tag 6) und „immer dieselbe Taste“ unverändert. Der Anteil der Wege mit Sieg sinkt auf 27,5 % (vorher 31,9 %), weil die Zahl der Wege ungleich wächst; das ist eine Zählung, keine Wahrscheinlichkeit.
+- **Offen:** keine zweite Hörprobe nach der Überarbeitung. Gerüst-Fragen bleiben beim Betreiber (Fläschchen: „alles“ fällt erst nach der Wahl; der Sieg wirkt sanft).
 
 ## Nicht geprüft
 
