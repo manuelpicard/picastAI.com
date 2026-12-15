@@ -117,6 +117,15 @@ Anlass: Wort des Betreibers (15.12., 11:44): „…dann öffne im browser den ei
 - Lage von Tasten, USB-C, Schalter und Karte passt zu keinem Sockel; der flachere Sockel wird um die Platine gebaut (offen).
 - Kein Spannungsteiler zum Messen des Akkus (die CI verbietet ADC-Code in der Firmware); Schlafen und Wecken in der Firmware offen.
 
+### Nachtrag 15.12.2026, 12:35: Abgleich bei JLCPCB (Claude, vorläufig)
+
+Wort des Betreibers (12:28): „mach keine fehler und stell sicher, dass das der kosten-effizienteste weg ist“; 12:30: „lass am besten den prototyp so nahe am serienmodell machen wie möglich“. Bestellt wird mit der Desktop-App JLCONE (Wort 11:18). Nichts bezahlt.
+
+- **Fehler der Vorlage behoben:** In der Stückliste der RP2040-Vorlage waren drei Kondensatoren vertauscht (C126504 ist 27 pF, nicht 100 nF; C307331 ist 100 nF, nicht 1 µF; C52923 ist 1 µF, nicht 27 pF). Jetzt: 100 nF = C307331, 1 µF = C52923, 27 pF = C1557.
+- **Ersetzt, weil bei JLCPCB nicht auf Lager:** Regler AP2112K → ME6211C33M5G-N (C82942, gleiche Belegung SOT-23-5, 500 mA); LED blau → KT-0603B (C2288); LED gelb → KT-0603Y (C2287); Akku-Stecker JST → Nachbau XY-S2B-PH-SM4-TB (C54582899, gleiche Bauform laut Name, offen: prüfen); USB-Widerstände 27 Ω (nur 5 auf Lager) → 22 Ω Basic (C25092; Einschätzung: für USB Full Speed unkritisch).
+- **Angebot (JLCONE, 15.12., 12:33):** Platine 5 Stück 3,20 $, Bestückung 2 Stück 67,25 $ (darin Teile 17,88 $, Rüstgebühr für 12 Sonderteile 37,08 $, Einrichtung 8,24 $), Versand Global Standard Direct Line 11,12 $ (9–11 Werktage), Gutschein −10 $: Zwischensumme 71,57 $; Mehrwertsteuer und Zoll zeigt erst die Kasse (offen).
+- **Lage der Teile:** „Teileplatzierung bestätigen“ ist an und „nicht automatisch bestätigen“ angehakt: JLCPCB zeigt die geprüfte Lage vor der Fertigung, und es geht erst nach unserer Bestätigung weiter.
+
 ## Nicht geprüft
 
 - Nichts davon ist gebaut, gelötet oder gemessen. Die Firmware baut, ist aber auf keinem Gerät gelaufen.
