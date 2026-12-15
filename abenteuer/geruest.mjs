@@ -9,7 +9,9 @@
 // Staffel n ≥ 2: Tag 1 beginnt mit jeder Teilmenge der Wörter aus mitnehmen der Staffel davor (mitnehmenVor in folge.mjs).
 // Bis zum ersten Versuch rechnet jeder dieser Anfänge für sich, danach alle zusammen (N1205-1300-a, Teil 4). Das Skript
 // startet sich selbst mit höchstens SPEICHER_MB Speicher für JavaScript neu (ohne Grenze hält Node viel mehr fest, als
-// es braucht): Staffel 1 braucht so rund eine halbe Minute, mit drei mitgebrachten Wörtern rund vier Minuten, je unter 2 GB.
+// es braucht). Vor dem ersten Versuch rechnet jeder Tag die Wege für gleiches Wissen nur einmal und hält sie
+// zusammengefasst (vorVersuch, seit 15.12.2026): Staffel 1 braucht so rund eine Minute und 600 MB, mit drei
+// mitgebrachten Wörtern rund sechs Minuten und 1,5 GB (gemessen in einer Cloud-Sitzung, 15.12.2026).
 //
 // Aufruf: node abenteuer/geruest.mjs                Bericht als Text (die Staffel, an der die Werkstatt arbeitet)
 //         node abenteuer/geruest.mjs --staffel 1    eine bestimmte Staffel
@@ -264,20 +266,32 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
     if (n === undefined) { n = wissenNr.length; wissenNr.push(w); einheitWissen.set(k, n); }
     return n;
   };
-  // Alle Wege eines Tags je Wissen. Vor dem ersten Versuch im Speicher, solange der Tag gerechnet wird (wenige Stände,
-  // viele Wiederholungen); danach bleibt nur, was der Tag Neues bringen kann (heuteCache). Ab dem Versuchstag nicht im
-  // Speicher: Dort gibt es je Wissen nur einen Stand, aber sehr viele Wege (mit Abwarten zu viele für den Speicher).
+  // Welche Wege ein Tag hat, hängt nur an dem Wissen, nach dem seine Weichen fragen und das er selbst merken kann
+  // (tagWege fragt nur danach: Weichen, und ob Abwarten etwas Neues bringt). Viele Stände teilen sich das (tagSchluessel).
+  const heuteWoerter = tage.map((t) => new Set([...bedingungsWoerter(t.folge), ...merkbar(t.folge)]));
+  const tagSchluessel = (i, wissen) => `${i}|${kennung([...kurz(i, wissen)].filter((x) => heuteWoerter[i].has(x)))}`;
+  // Alle Wege eines Tags. Vor dem ersten Versuch zusammengefasst (vorVersuch: je Neuem eine Gruppe, ohne Tasten und
+  // Knoten) und je tagSchluessel einmal im Speicher, für alle Anfänge; was der Tag Neues bringen kann, steht dann
+  // gleich in heuteCache. Die Scheinwahlen hängen zudem am Wissen, das heute auch gemerkt werden kann (sie fragen: Was
+  // ist neu?): Sie stehen je wahlenSchluessel bei den Gruppen. Ab dem Versuchstag nicht im Speicher: Dort gibt es je
+  // Wissen nur einen Stand, aber sehr viele Wege (mit Abwarten zu viele für den Speicher).
   const cache = new Map();
-  const wegeVon = (i, wissen, { merken = true } = {}) => {
+  const merkbarJe = tage.map((t) => merkbar(t.folge));
+  const wahlenSchluessel = (i, wissen) => kennung([...wissen].filter((x) => merkbarJe[i].has(x)));
+  const wegeVon = (i, wissen, { wahlen = false } = {}) => {
     const w = kurz(i, wissen);
     // Nach dem Versuchstag (dort zählt auch, welche Tasten gewannen) kommen die Wege mit Sieg nur mit ihrem Plan.
     if (versuch >= 0 && i > versuch) return tagWege(tage[i].folge, [...w], { kompakt: true, plan: (weg) => plan(weg, w, tage[i].folge) });
     if (versuch >= 0 && i >= versuch) return tagWege(tage[i].folge, [...w], { kompakt: true });
-    const k = `${i}|${kennung(w)}`;
-    if (cache.has(k)) return cache.get(k);
+    const k = tagSchluessel(i, wissen);
+    let gruppen = cache.get(k);
+    const ws = wahlen ? wahlenSchluessel(i, wissen) : null;
+    if (gruppen && (!wahlen || gruppen.wahlen.has(ws))) return gruppen;
     const wege = tagWege(tage[i].folge, [...w]);
-    if (merken) cache.set(k, wege);
-    return wege;
+    if (!gruppen) { gruppen = vorVersuch(wege, tage[i].nr); cache.set(k, gruppen); merkeHeute(i, k, gruppen); }
+    // Die Scheinwahlen für dieses Wissen, solange alle Wege da sind (sonst wird der Tag dafür noch einmal gerechnet).
+    if (wahlen) gruppen.wahlen.set(ws, scheinwahlen(tage[i], wissen, wege));
+    return gruppen;
   };
   // Nur, was ein Tag Neues bringen kann, für die Fragen „noch gewinnbar?“: je Weg nur die Wörter, nach denen ein
   // späterer Tag noch fragt (nach dem letzten Tag nur der Sieg), ohne doppelte. Gleiche Listen von Wörtern sind
@@ -298,10 +312,9 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
     heuteCache.set(k, [...verschieden.values()]);
     return heuteCache.get(k);
   };
-  const heuteSchluessel = (i, wissen) => `${i}|${kennung(kurz(i, wissen))}`;
   const heuteVon = (i, wissen) => {
-    const k = heuteSchluessel(i, wissen);
-    return heuteCache.get(k) ?? merkeHeute(i, k, wegeVon(i, wissen, { merken: false }));
+    const k = tagSchluessel(i, wissen);
+    return heuteCache.get(k) ?? merkeHeute(i, k, wegeVon(i, wissen));
   };
 
   // Kann man aus diesem Wissen (vor Tag i) noch gewinnen, ohne einen Tag zu wiederholen?
@@ -360,15 +373,15 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
     let wegeHeute = 0;
     for (const [sk, s] of staende) {
       const wissen = vereint(s);
-      const wege = wegeVon(i, wissen);
+      const wege = wegeVon(i, wissen, { wahlen: !abVersuch(i) });
       const nach = new Map(); // ab dem Versuchstag: je Neuem (dasselbe Objekt) der Stand danach
       for (const w of wege) wegeHeute += w.anzahl * s.wege;
-      zaehleScheinwahlen(tage[i], wissen, wege, scheinwahl, verschenkt, abVersuch(i));
-      zaehleWarten(tage[i], wege, warten, s.wege, abVersuch(i));
+      if (!abVersuch(i)) zaehleScheinwahlen(wege.wahlen.get(wahlenSchluessel(i, wissen)), scheinwahl, verschenkt);
+      zaehleWarten(wege.wartenKurz ?? wartenKurz(wege.warten, tage[i].nr), warten, s.wege, abVersuch(i));
       if (i === versuch) amVersuchstag(wege, s.wege, s.wegeTasten);
       // Ab dem Versuchstag gibt es je Wissen genau einen Stand: gleich festhalten, was dieser Tag Neues bringen kann.
       // So rechnen die Fragen weiter unten („noch gewinnbar?“) denselben Tag nicht ein zweites Mal durch.
-      if (abVersuch(i)) merkeHeute(i, heuteSchluessel(i, wissen), wege);
+      if (abVersuch(i)) merkeHeute(i, tagSchluessel(i, wissen), wege);
       for (const w of wege) {
         wahlenHoechstens.set(tage[i].nr, Math.max(wahlenHoechstens.get(tage[i].nr) ?? 0, w.laenge ?? w.tasten.length));
         const n = w.anzahl * s.wege; // Wege bis hierher mal Wege heute, die gleich enden
@@ -392,9 +405,9 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
           if (k === undefined) { k = kennung(kurz(i + 1, new Set([...wissen, ...w.heute]))); nach.set(w.heute, k); }
         } else k = `${sk}|${kennung(w.heute)}`; // der Schlüssel des Stands davor und das Neue: verschieden je Verlauf
         const alt = neu.get(k);
-        if (alt) { alt.wege += n; alt.wegeTasten += nTasten; alt.p += s.p * w.p; alt.still ||= s.still && w.still; alt.ruhig ||= s.ruhig && w.ruhig; }
-        else if (abVersuch(i)) neu.set(k, { mit: KEINE, stand: null, k, wege: n, wegeTasten: nTasten, p: s.p * w.p, still: s.still && w.still, ruhig: s.ruhig && w.ruhig });
-        else neu.set(k, { mit: s.mit, stand: [...s.stand, (w.sortiert ??= [...w.heute].sort())], vor: s.vor, wege: n, wegeTasten: nTasten, p: s.p * w.p, still: s.still && w.still, ruhig: s.ruhig && w.ruhig });
+        if (alt) { alt.wege += n; alt.wegeTasten += nTasten; alt.p = pDazu(alt.p, s.p, w); alt.still ||= s.still && w.still; alt.ruhig ||= s.ruhig && w.ruhig; }
+        else if (abVersuch(i)) neu.set(k, { mit: KEINE, stand: null, k, wege: n, wegeTasten: nTasten, p: pDazu(undefined, s.p, w), still: s.still && w.still, ruhig: s.ruhig && w.ruhig });
+        else neu.set(k, { mit: s.mit, stand: [...s.stand, (w.sortiert ??= [...w.heute].sort())], vor: s.vor, wege: n, wegeTasten: nTasten, p: pDazu(undefined, s.p, w), still: s.still && w.still, ruhig: s.ruhig && w.ruhig });
       }
     }
     wegeJeTag[i] += wegeHeute;
@@ -415,9 +428,6 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
     let staende = new Map([[`${kennung(mit)}#`, { mit, stand: [], vor: String(nrVor(0, new Set(mit))), wege: 1, wegeTasten: 1, p: 1 / anfaenge.length, still: true, ruhig: true }]]);
     for (let i = 0; i < versuch; i++) {
       staende = rechneTag(i, staende);
-      // Die Wege dieses Tags braucht nur noch die Frage „noch gewinnbar?“, und die nur das Neue.
-      for (const [k, wege] of cache) merkeHeute(i, k, wege);
-      cache.clear();
       const v = vorGruppen[i];
       // Je Stand das Wissen am Morgen des nächsten Tags als Nummer; "vor" sammelt sie für jeden Tag bis hierher.
       for (const s of staende.values()) {
@@ -600,52 +610,107 @@ export function ersteFragen(folge) {
 }
 
 /**
- * Je Wahl in diesem Stand: Bringen zwei Tasten am Ende des Tages genau dasselbe Neue (Scheinwahl im Stand)?
- * Bringt eine Taste in diesem Stand gar nichts Neues (verschenkt)? An den Versuchstagen zählt das nicht: Dort dürfen
- * zwei Tasten zum Sieg führen, und eine Umkehr bringt oft nur eine Lehre für das Kind.
+ * Die Wege eines Tags vor dem ersten Versuch, zusammengefasst für rechne: je Neuem (in der Reihenfolge, in der es zuerst
+ * vorkommt) eine Gruppe mit der Zahl der Wege (anzahl, anzahlTasten), den p der Wege in ihrer Reihenfolge (ps; rechne
+ * addiert sie einzeln, so bleiben die Summen aufs Bit gleich), still, ruhig und den meisten Wahlen (laenge). Dazu, wo
+ * Abwarten etwas bringt (wartenKurz), und Platz für die Scheinwahlen je Wissen (wahlen). Tasten und Knoten bleiben nicht:
+ * Sie brauchten bei vielen Ständen und Wegen den meisten Speicher.
  */
-function zaehleScheinwahlen(tag, wissen, wege, scheinwahl, verschenkt, letzter) {
-  if (letzter) return;
-  const jeWahl = new Map();
+function vorVersuch(wege, nr) {
+  const je = new Map();
+  const aus = [];
   for (const w of wege) {
+    let g = je.get(w.heute);
+    if (!g) { g = { heute: w.heute, anzahl: 0, anzahlTasten: 0, ps: [], still: false, ruhig: false, laenge: 0 }; je.set(w.heute, g); aus.push(g); }
+    g.anzahl += w.anzahl;
+    g.anzahlTasten += w.anzahlTasten;
+    g.ps.push(w.p);
+    g.still ||= w.still;
+    g.ruhig ||= w.ruhig;
+    if (w.tasten.length > g.laenge) g.laenge = w.tasten.length;
+  }
+  for (const g of aus) g.ps = Float64Array.from(g.ps);
+  aus.wartenKurz = wartenKurz(wege.warten, nr);
+  aus.wahlen = new Map();
+  return aus;
+}
+
+/** p eines Stands danach: zu "bis" (oder neu) für jeden Weg der Gruppe sp mal sein p, einzeln und in Reihenfolge. */
+function pDazu(bis, sp, w) {
+  if (!w.ps) return bis === undefined ? sp * w.p : bis + sp * w.p;
+  let x = bis;
+  for (const q of w.ps) x = x === undefined ? sp * q : x + sp * q;
+  return x;
+}
+
+/**
+ * Je Wahl in diesem Stand: Bringen zwei Tasten am Ende des Tages genau dasselbe Neue (Scheinwahl im Stand)?
+ * Bringt eine Taste in diesem Stand gar nichts Neues (verschenkt)? Gibt die Orte zurück, in der Reihenfolge, in der
+ * sie gezählt werden (zaehleScheinwahlen). An den Versuchstagen zählt das nicht: Dort dürfen zwei Tasten zum Sieg
+ * führen, und eine Umkehr bringt oft nur eine Lehre für das Kind.
+ */
+function scheinwahlen(tag, wissen, wege) {
+  const jeWahl = new Map();
+  const neuJe = new Map(); // je Neuem (dasselbe Objekt für gleiches Neues) der Schlüssel dessen, was noch nicht bekannt war
+  for (const w of wege) {
+    let neu = neuJe.get(w.heute);
+    if (neu === undefined) { neu = schluessel([...w.heute].filter((x) => !wissen.has(x))); neuJe.set(w.heute, neu); }
     let wahlNr = 0;
+    let bisher = ""; // die Tasten vor dieser Wahl, mit Komma (wie w.tasten.slice(0, wahlNr).join(","))
     for (let j = 0; j < w.knoten.length - 1; j++) {
       const name = w.knoten[j];
       if (!tag.folge.knoten[name].wahl) continue;
       const taste = w.tasten[wahlNr];
-      const praefix = `${name}|${w.tasten.slice(0, wahlNr).join(",")}`;
+      const praefix = `${name}|${bisher}`;
+      bisher = wahlNr === 0 ? `${w.tasten[0] ?? ""}` : `${bisher},${w.tasten[wahlNr] ?? ""}`;
       wahlNr++;
       if (taste === WARTEN) continue; // Abwarten zählt eigens (zaehleWarten)
-      if (!jeWahl.has(praefix)) jeWahl.set(praefix, { name, tasten: new Map() });
-      const e = jeWahl.get(praefix).tasten;
-      if (!e.has(taste)) e.set(taste, new Set());
-      e.get(taste).add(schluessel([...w.heute].filter((x) => !wissen.has(x))));
+      let e = jeWahl.get(praefix);
+      if (!e) { e = { name, tasten: new Map() }; jeWahl.set(praefix, e); }
+      let menge = e.tasten.get(taste);
+      if (!menge) { menge = new Set(); e.tasten.set(taste, menge); }
+      menge.add(neu);
     }
   }
+  const schein = [], weg = [];
   for (const { name, tasten } of jeWahl.values()) {
     const ergebnisse = [...tasten.values()].map((s) => [...s].sort().join(" / "));
     const ort = `Tag ${tag.nr}, ${name}`;
-    if (new Set(ergebnisse).size < ergebnisse.length) scheinwahl.set(ort, (scheinwahl.get(ort) ?? 0) + 1);
-    for (const [t, s] of tasten) if ([...s].every((x) => x === "")) verschenkt.set(`${ort}, ${t}`, (verschenkt.get(`${ort}, ${t}`) ?? 0) + 1);
+    if (new Set(ergebnisse).size < ergebnisse.length) schein.push(ort);
+    for (const [t, s] of tasten) if ([...s].every((x) => x === "")) weg.push(`${ort}, ${t}`);
   }
+  return { schein, verschenkt: weg };
+}
+
+/** Zählt die Scheinwahlen und verschenkten Tasten eines Stands (scheinwahlen), je Stand einmal je Fund. */
+function zaehleScheinwahlen(r, scheinwahl, verschenkt) {
+  for (const o of r.schein) scheinwahl.set(o, (scheinwahl.get(o) ?? 0) + 1);
+  for (const o of r.verschenkt) verschenkt.set(o, (verschenkt.get(o) ?? 0) + 1);
+}
+
+/** Abwarten eines Tags (wege.warten aus tagWege) kurz: die Orte, wo es etwas bringt und wo danach ein Sieg möglich ist. */
+function wartenKurz(liste, nr) {
+  const orte = new Set(), bringt = new Set(), sieg = new Set();
+  for (const e of liste ?? []) {
+    const ort = `Tag ${nr}, ${e.name}`;
+    orte.add(ort);
+    if (e.bringt) bringt.add(ort);
+    if (e.sieg) sieg.add(ort);
+  }
+  return { orte: [...orte], bringt: [...bringt], sieg: [...sieg] };
 }
 
 /**
- * Abwarten je Wahl in diesem Stand (tagWege hat es schon ausgewertet), gezählt in Wegen bis hierher, je Stand und Ort einmal.
+ * Abwarten je Wahl in diesem Stand (tagWege hat es schon ausgewertet, wartenKurz zusammengefasst), gezählt in Wegen bis
+ * hierher, je Stand und Ort einmal.
  * Vor dem ersten Versuch: Bringt der Weg des Abwartens ein Wort, das keine Taste dieser Wahl bringt ("bringt")? An den
  * Versuchstagen zählt das nicht (dort lehrt jede Umkehr etwas); dort zählt: Ist nach dem Abwarten heute noch ein Sieg
  * möglich ("sieg")? So zeigt das Skript, wo Abwarten klug ist und wo es nur etwas kostet.
  */
-function zaehleWarten(tag, wege, warten, gewicht, versuchstag) {
-  const bringt = new Set(), sieg = new Set();
-  for (const e of wege.warten ?? []) {
-    const ort = `Tag ${tag.nr}, ${e.name}`;
-    warten.orte.add(ort);
-    if (e.bringt && !versuchstag) bringt.add(ort);
-    if (e.sieg) sieg.add(ort);
-  }
-  for (const ort of bringt) warten.bringt.set(ort, (warten.bringt.get(ort) ?? 0) + gewicht);
-  for (const ort of sieg) warten.sieg.set(ort, (warten.sieg.get(ort) ?? 0) + gewicht);
+function zaehleWarten(kurz, warten, gewicht, versuchstag) {
+  for (const ort of kurz.orte) warten.orte.add(ort);
+  if (!versuchstag) for (const ort of kurz.bringt) warten.bringt.set(ort, (warten.bringt.get(ort) ?? 0) + gewicht);
+  for (const ort of kurz.sieg) warten.sieg.set(ort, (warten.sieg.get(ort) ?? 0) + gewicht);
 }
 
 /** Die Stellen, an denen Abwarten mit Absicht die kluge Wahl ist ("warten": { "gut": true }). */
