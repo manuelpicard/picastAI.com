@@ -13,7 +13,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 20 statt 10 Minuten (15.12.2026): Seit Tag 6 mehr Wahlen hat (PR #321), braucht npm test rund 9 bis 11 Minuten.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
