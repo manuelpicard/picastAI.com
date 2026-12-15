@@ -232,6 +232,8 @@ Stand 30.11.2026, 17:50: Tag 1 und 2 als Folge (mit den Wegen des Abwartens), Ta
 
 **Nachtrag 15.12.2026 (N1214-1631-a, PR #322):** Tag 5 hat jetzt 3 Wahlen je Weg (eine kleine ohne Merkwort je Probe-Zweig). Pläne, Raten und „immer dieselbe Taste“ sind gleich geblieben. Mehr Wahlen an Tag 2 bis 5 scheitern bisher am Speicher von `abenteuer/geruest.test.mjs` (ab rund 112 Wegen je Stand). Die Tabelle oben ist älter und hier nicht neu geschrieben.
 
+**Nachtrag 15.12.2026 (Chat):** `abenteuer/geruest.mjs` ist sparsamer: Vor dem ersten Versuch rechnet es je Tag die Wege für gleiches Wissen nur einmal und hält sie zusammengefasst. Die Zahlen bleiben aufs Byte gleich. Mehr Wahlen an Tag 2 bis 5 scheitern nicht mehr am Speicher (Probe: Tag 5 mit 4 Wahlen auf jedem Weg, rund 1 Minute, 600 MB).
+
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder; ein Kind, das zuhört, wählt nicht zufällig. Dass 43 % der Stände den Sieg erst beim zweiten Versuch erlauben, ist gewollt (Einschätzung): Der erste Versuch zeigt, was fehlt. **Stellschraube, wenn es zu leicht wirkt:** weniger Hilfe am Morgen von Tag 7. Das Skript zeigt sofort, was das kostet.
 
 **Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, aber beim Schreiben im Blick behalten): Tag 4 Kutscher Schild und Laterne, Köhler Laterne, wenn Kunibert `bach`, `ausflug` oder `luft` schon kennt; Tag 3 bei den Dohlen der Schild, wenn Kunibert den Ausflug schon an Tag 1 gesehen hat; Tag 5, wenn ihm nichts mehr fehlt. Die Folge soll dann trotzdem etwas Schönes erzählen, aber nichts versprechen, was nicht kommt.
