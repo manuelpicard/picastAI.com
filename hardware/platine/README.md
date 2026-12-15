@@ -95,12 +95,33 @@ Anlass: Frage des Betreibers (22:07): „Wie macht die Farbe-symbol Verteilung b
 - **Bücher:** rot, blau, gelb statt rot, grün, gelb. Es bleiben die Farben der drei Wahltasten, darum leuchtet beim Buchwechsel weiter die Taste in der Farbe des Buchs.
 - **Was noch zu ändern ist (mit Prototyp 2, offen):** Satz „Das grüne Buch.“ wird „Das blaue Buch.“ (`abenteuer/ton.mjs`, `BUCH_SAETZE`, neu vertonen), dazu Test, Anleitung und Packungstext. Prototyp 1 behält seine grüne Taste und den grünen Satz, bis Prototyp 2 da ist.
 
+## Nachtrag 15.12.2026: Platine gezeichnet (Claude, vorläufig)
+
+Anlass: Wort des Betreibers (15.12., 11:44): „…dann öffne im browser den einkaufswagen“; Frage 11:53, ob JLCPCB wirklich am besten ist (Antwort im Chat: ja für Prototyp 2, Serie offen). Keine Rechtsberatung. Nichts bestellt.
+
+- **Dateien:** Layout [`kicad/kunibert-p2.kicad_pcb`](kicad/kunibert-p2.kicad_pcb) (KiCad 7), Bilder [`kicad/oben.png`](kicad/oben.png) und [`kicad/unten.png`](kicad/unten.png), für JLCPCB [`fertigung/`](fertigung/) (Gerber-Zip, Stückliste, Bestückungsplan). Erzeugt mit den Skripten in `kicad/` (pcbnew-Python, Leiterbahnen mit Freerouting 1.9); die Pfade darin zeigen auf die Cloud-Sitzung.
+- **Grundlage:** Rechner-Teil (RP2040, Flash, Quarz, Kondensatoren, Leiterbahnen) aus dem „RP2040 Minimal Design for JLCPCB“ von Tommy Gilligan, nach dem Minimal-Entwurf von Raspberry Pi, BSD-3 ([Lizenz](kicad/LICENSE-RP2040-minimal-design.txt)). Es gibt keinen eigenen Schaltplan; die Verbindungen stehen im Skript `kicad/build.py` (offen: Schaltplan nachziehen).
+- **Größe:** 100 × 64 mm, 2 Lagen, nur oben bestückt, Masse-Fläche auf beiden Seiten. Regelprüfung (DRC): keine Kupfer- und Abstandsfehler, alle Verbindungen gezogen; übrig sind Hinweise zur Beschriftung und drei winzige Reststücke aus der Vorlage.
+- **Strom:** USB-C (5,1 kΩ an CC) → Schottky-Diode → VSYS. Akku über JST-PH-2,0 an P-MOSFET AO3401A (sperrt, solange USB steckt). Laden mit MCP73831, rund 450 mA, rote LED leuchtet beim Laden. Schiebeschalter PCM12 schaltet nur den Freigabe-Eingang des Reglers AP2112K-3.3 (kleiner Strom); aus heißt: Rechner ohne Strom, Verstärker aus.
+- **Akku-Stecker:** Pin 1 = Plus (Aufdruck „+ AKKU“). Die Polung von Akkus mit JST-PH ist nicht genormt: vor dem Einstecken prüfen.
+- **Verstärker doch MAX98357A** (nicht NS4168, anders als im Nachtrag 22:10): Für ihn gibt es in KiCad geprüfte Anschlussbelegung und Bauform; die Datenblätter von LCSC waren aus der Sitzung nicht erreichbar. Mehrkosten rund 0,90 US-$ je Gerät. Verstärkung 9 dB (GAIN offen), versorgt aus VSYS. Für die Serie NS4168 wieder prüfen.
+- **Tasten kleiner:** SMD-Taster XKB TS-1187A (5,1 × 5,1 mm, Basic-Teil bei JLCPCB, keine Rüstgebühr) statt 12 × 12 mm; darüber gedruckte Kappen 20 bis 25 mm mit Führung im Deckel. Reihe vorn: Erzähltaste, Schwert, Schild, Laterne, 24 mm Abstand; je eine LED 7 mm dahinter unter der Kappe.
+- **LEDs:** über 2N7002 aus VSYS (weiß, blau 100 Ω; rot, gelb 220 Ω), PWM wie bisher an GP6 bis GP9. Pins unverändert, die Firmware passt.
+- **Dazu:** Taste BOOTSEL (für neue Firmware: gedrückt halten und einschalten), Lötpunkte TX, RX, GND, SWD, SWCLK, RUN, 3V3, VSYS, vier Löcher M2,5, Lautsprecher-Stecker PicoBlade 1,25 mm (passt zum Lautsprecher C3012621, offen: am Teil prüfen).
+- **Sonderteile (Extended) bei JLCPCB:** RP2040, Flash, Quarz, MAX98357A, MCP73831, USB-C, microSD, PCM12, JST, PicoBlade und einige mehr; genaue Zahl zeigt das Angebot.
+
+### Nicht geprüft (Nachtrag 15.12.)
+
+- Kein Mensch hat Layout und Verbindungen geprüft. Die Drehung der Teile im Bestückungsplan ist die von KiCad; JLCPCB zeigt sie in der Vorschau, dort muss sie stimmen.
+- LCSC-Nummern für LEDs, Widerstände, AO3401A, 2N7002, B5819W, AP2112K aus dem Gedächtnis; der Abgleich beim Hochladen zeigt, ob sie stimmen.
+- Lage von Tasten, USB-C, Schalter und Karte passt zu keinem Sockel; der flachere Sockel wird um die Platine gebaut (offen).
+- Kein Spannungsteiler zum Messen des Akkus (die CI verbietet ADC-Code in der Firmware); Schlafen und Wecken in der Firmware offen.
+
 ## Nicht geprüft
 
 - Nichts davon ist gebaut, gelötet oder gemessen. Die Firmware baut, ist aber auf keinem Gerät gelaufen.
 - Preise aus LCSC-Seiten, teils als gespeicherte Kopie (Datum in der Tabelle). Staffelpreise, Lieferzeit, Zoll und Versand offen.
 - Ob 3 W an 4 Ω aus 5 V über USB laut genug und sicher genug sind (Schallpegel für Spielzeug: offen).
-- Der Schaltplan und das Layout der Platine sind noch nicht gezeichnet.
 
 ## Nächste Schritte
 
