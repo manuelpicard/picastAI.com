@@ -67,8 +67,8 @@
     },
     "m_tisch": {
       "text": [
-        { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler sah kurz auf, dann wieder in seinen Becher. Sein Meiler war eingefallen, der große Holzhaufen, aus dem er seine Kohle macht. Seitdem sagte er zu Kunibert noch weniger als sonst." },
-        { "wenn": "wiedergut", "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler nickte ihm zu. Zusammen hatten sie seinen neuen Meiler aufgebaut, den großen Holzhaufen, aus dem er seine Kohle macht. Seitdem war so ein Nicken bei ihm so viel wie ein Handschlag." },
+        { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler sah kurz auf, dann wieder in seinen Becher. Sein Meiler war eingefallen, der große Holzhaufen, aus dem er seine Kohle machte. Seitdem sagte er zu Kunibert noch weniger als sonst." },
+        { "wenn": "wiedergut", "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler nickte ihm zu. Zusammen hatten sie seinen neuen Meiler aufgebaut, den großen Holzhaufen, aus dem er seine Kohle machte. Seitdem war so ein Nicken bei ihm so viel wie ein Handschlag." },
         { "wenn": { "nicht": "schuld" }, "text": "Kunibert setzte sich zu ihm an den Tisch. Der Köhler nickte ihm zu. Viele Worte machte er nie." },
         { "text": "An einer Seite hatte das Feuer den Bart des Köhlers erwischt. Dort war er kraus wie Wolle. Die Wirtin stellte Brot auf den Tisch. „Unruhig ist er“, sagte sie leise. „Jeden Tag ein bisschen mehr.“", "stimmen": ["wirtin", "wirtin"] }
       ],
@@ -87,7 +87,7 @@
     },
     "m_kennt": {
       "text": [
-        "Kunibert dachte an den Stein im Berg. Oben bei den Dohlen, den schwarzen Vögeln an der Felswand, hatte er ihn glühen sehen, tief unten, nicht größer als ein Laib Brot. Und der Drache lag um ihn herum."
+        "Kunibert dachte an den Stein im Berg. Er hatte ihn selbst glühen sehen, tief unten im Berg, nicht größer als ein Laib Brot. Und der Drache lag um ihn herum. Oben an der Felswand über der Höhle wohnten die Dohlen, schwarze Vögel, die jeden anschimpften."
       ],
       "weiter": "m_grau"
     },
@@ -101,7 +101,7 @@
         { "text": "„Dann wird er grau“, sagte Kunibert langsam. „Dann kann er hier nicht bleiben. Dann muss er fort, weit weg, und sich ein neues Feuer suchen.“", "stimmen": ["kunibert", "kunibert"], "klang": "denkpause" },
         { "wenn": { "eins": [{ "nicht": "schuld" }, "wiedergut"] }, "text": "Der Köhler kratzte sich den krausen Bart. „Kann sein“, brummte er. „Wenn ihm einer den Stein wegnimmt. Und wenn er ihn sich nicht gleich zurückholt.“", "stimmen": ["koehler", "koehler"] },
         { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "Der Köhler sah ihn nicht an. „Kann sein“, brummte er in seinen Becher. „Wenn ihm einer den Stein wegnimmt. Und wenn er ihn sich nicht gleich zurückholt.“", "stimmen": ["koehler", "koehler"] },
-        "Der Drache kam dem Dorf immer näher. Erst war er nur bis zum Waldrand geflogen, heute schon bis zum Hang des Köhlers. Morgen, dachte Kunibert. Morgen hole ich den Stein.",
+        "Das Feuer kam dem Dorf immer näher. Erst hatte der Drache am Waldrand Funken gespuckt, heute schon am Hang des Köhlers. Morgen, dachte Kunibert. Morgen hole ich den Stein.",
         { "wenn": { "eins": ["lockfeuer", "wiedergut"] }, "text": "Als der Köhler aufstand, ging Kunibert mit ihm bis zur Tür. „Morgen“, sagte er leise. Mehr nicht. Der Köhler sah ihn lange an. Dann nickte er einmal und stapfte davon, zurück zu seinem Hang.", "stimmen": ["kunibert"] },
         { "wenn": { "nicht": { "eins": ["lockfeuer", "wiedergut"] } }, "text": "Der Köhler legte eine Münze für die Milch auf den Tisch und stapfte davon, zurück zu seinem Hang." },
         { "wenn": { "alle": ["schuld", { "nicht": { "eins": ["wiedergut", "lockfeuer"] } }] }, "text": "Kunibert hätte ihm gern noch etwas gesagt, wegen des eingefallenen Meilers. Aber da war die Tür schon zu." }
@@ -272,7 +272,7 @@
     "pw_zaudern": {
       "text": [
         "Kunibert wartete ab. Er sah den Berg an, und der Berg rührte sich nicht.",
-        "Hoch über ihm schimpfte eine Dohle. Tschack, tschack! Es klang wie: Na los, na los. Da gab sich Kunibert einen Ruck."
+        "Hoch über ihm schimpfte eine Dohle. Tschack, tschack! Kunibert sah ihr nach. Dann ging er weiter."
       ],
       "weiter": "p_weg_los"
     },
@@ -527,7 +527,7 @@
     },
     "pt_stups": {
       "text": [
-        "Kunibert wartete ab. Er stand da, den Stein in den Händen, und wusste nicht, wie. Da gab ihm der Köhler einen Stups mit dem Stiel der Schaufel. Kunibert stolperte los, die Wiese hinunter, und der Köhler stapfte hinterher."
+        "Kunibert wartete ab. Er stand da, den Stein in den Händen, und wusste nicht, wie. Da ging der Köhler einfach voraus, die Wiese hinunter, und Kunibert ging hinterher."
       ],
       "weiter": "pt_handschuhe_wasser"
     },
@@ -632,7 +632,7 @@
     },
     "p_zeit": {
       "text": [
-        "Kunibert nahm ein dickes Stück Brot mit und einen Krug Wasser. Dann ging er zum Berg: über die steinerne Brücke, durch den Wald, vorbei am Haus der alten Frau und seitwärts um den Berg herum, bis zum großen Felsen vor dem Spalt.",
+        "Kunibert setzte den Helm auf, nahm den Schild, ein dickes Stück Brot und einen Krug Wasser. Dann ging er zum Berg: über die steinerne Brücke, durch den Wald, vorbei am Haus der alten Frau und seitwärts um den Berg herum, bis zum großen Felsen vor dem Spalt.",
         "Die alte Frau saß vor ihrem Haus und rührte in ihrem Topf. Sie sah nicht auf. Aber als Kunibert vorbei war, hörte er, wie ihr Löffel einen Augenblick stillstand.",
         { "wenn": { "alle": ["versperrt", { "nicht": "frei" }] }, "text": "Vor dem Spalt lagen die Felsen, die der Drache davorgewälzt hatte." },
         { "wenn": "frei", "text": "Die Felsen lagen neben dem Spalt im Geröll, dort, wo der Braune sie hingezogen hatte." },
