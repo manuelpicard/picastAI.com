@@ -19,9 +19,14 @@ const FIRMWARE = join(HIER, "..", "firmware", "esp32-s3");
 const staffel = ladeStaffel();
 const folgen = fuerKarte(staffel, alleFolgen().map(ladeFolge), { mitEntwuerfen: true });
 const karte = packe(staffel, folgen);
+// Die Nummern der Stücke je Karte nur einmal aufbauen: spurNachFolge braucht sie bei jedem der vielen Läufe (16.12.2026).
+const tonCache = new WeakMap();
 const tonVon = (k) => {
+  if (tonCache.has(k)) return tonCache.get(k);
   const nr = new Map(k.stuecke.map((s, i) => [s.klang ? `${s.stimme}\n${s.text}\n${s.klang}\n${s.mischung}` : `${s.stimme}\n${s.text}`, i]));
-  return (stimme, text, gemischt) => `T ${nr.get(gemischt ? `${stimme}\n${text}\n${gemischt.klang}\n${gemischt.mischung}` : `${stimme}\n${text}`)}`;
+  const ton = (stimme, text, gemischt) => `T ${nr.get(gemischt ? `${stimme}\n${text}\n${gemischt.klang}\n${gemischt.mischung}` : `${stimme}\n${text}`)}`;
+  tonCache.set(k, ton);
+  return ton;
 };
 /** Was ein Absatz außerhalb des Takts auf der Karte spielt (mischen.mjs): ein eigener Klang nur bei "allein". */
 const absatzSpur = (a, ton, kt) => {
@@ -321,6 +326,40 @@ const standText = standTextVon(karte, staffel);
 const cc = spawnSync("cc", ["--version"], { stdio: "ignore" });
 const ohneCompiler = cc.error || cc.status !== 0 ? "kein C-Compiler auf diesem Rechner; die CI prüft es" : false;
 
+/**
+ * Vergleicht viele Läufe der Firmware-Logik in wenigen Programmstarts (abenteuer_spur.c --viele): Jeder Start kostet mit den
+ * Sanitizern Zeit, und seit Tag 4 mehr Wahlen hat, sind es über 100 000 Läufe (16.12.2026). Je Block ein Start.
+ */
+function sammelVergleich(programm, datei, { block = 2000 } = {}) {
+  let offen = [];
+  let anzahl = 0;
+  const leeren = () => {
+    if (offen.length === 0) return;
+    const ist = spawnSync(programm, [datei, "--viele"], { input: Buffer.concat(offen.map((a) => a.auftrag)), encoding: "utf8", maxBuffer: 1 << 30 });
+    assert.equal(ist.status, 0, ist.stderr);
+    // "spur ##ENDE rc spur ##ENDE rc … (leer)"
+    const teile = ist.stdout.split(/^##ENDE (\d+)\n/m);
+    assert.equal(teile.length, 2 * offen.length + 1, "so viele Spuren wie Aufträge");
+    assert.equal(teile.at(-1), "");
+    offen.forEach((a, n) => {
+      assert.equal(teile[2 * n + 1], "0", `Fehler bei ${a.was}`);
+      assert.equal(teile[2 * n], a.soll, a.was);
+    });
+    anzahl += offen.length;
+    offen = [];
+  };
+  return {
+    /** Merkt einen Lauf vor; verglichen wird spätestens bei fertig(). */
+    lauf(tag, spieler, guteNacht, standTextJetzt, eingaben, soll, was) {
+      const e = Buffer.from(eingaben, "utf8");
+      const st = Buffer.from(standTextJetzt, "utf8");
+      offen.push({ auftrag: Buffer.concat([Buffer.from(`${tag} ${spieler} ${guteNacht ? 1 : 0} ${e.length} ${st.length}\n`), e, st]), soll, was });
+      if (offen.length >= block) leeren();
+    },
+    fertig() { leeren(); return anzahl; },
+  };
+}
+
 test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tasten, Stand über Tage", { skip: ohneCompiler }, () => {
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-spur-"));
   const datei = join(ordner, "STAFFEL.KB");
@@ -328,14 +367,17 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
   const programm = join(ordner, "kb_spur");
   const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
   assert.equal(bau.status, 0, bau.stderr);
+  // Ein einzelner Lauf wie früher (Stand aus einer Datei), damit auch dieser Aufruf geprüft bleibt.
+  const standDatei = join(ordner, "stand.txt");
+  writeFileSync(standDatei, "");
+  const einzeln = spawnSync(programm, [datei, "0", "1", "0", standDatei, ""], { encoding: "utf8" });
+  assert.equal(einzeln.status, 0, einzeln.stderr);
+  assert.equal(einzeln.stdout, spurNachFolge(folgen[0], leererStand(), "").text);
+  const sammel = sammelVergleich(programm, datei);
   let laeufe = 0;
   const vergleiche = (tag, stand, eingaben, { spieler = 1, guteNacht = false } = {}) => {
-    const standDatei = join(ordner, "stand.txt");
-    writeFileSync(standDatei, standText(stand));
     const soll = spurNachFolge(folgen[tag], stand, eingaben, { spieler, guteNacht });
-    const ist = spawnSync(programm, [datei, String(tag), String(spieler), guteNacht ? "1" : "0", standDatei, eingaben], { encoding: "utf8" });
-    assert.equal(ist.status, 0, ist.stderr);
-    assert.equal(ist.stdout, soll.text, `Tag ${tag + 1}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+    sammel.lauf(tag, spieler, guteNacht, standText(stand), eingaben, soll.text, `Tag ${tag + 1}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
     laeufe++;
     return tagBeenden(stand, soll.lauf);
   };
@@ -367,6 +409,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
     const eingaben = Array.from({ length: wuerfel(40) }, () => "011223312345"[wuerfel(12)]).join("");
     vergleiche(tag, stand, eingaben, { spieler: 1 + wuerfel(3), guteNacht: n % 8 === 7 });
   }
+  assert.equal(sammel.fertig(), laeufe);
   assert.ok(alleWege >= 36 && laeufe >= alleWege + 240);
 });
 
