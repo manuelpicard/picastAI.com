@@ -222,6 +222,8 @@ cc -std=c11 -I firmware/esp32-s3/main -o /tmp/kb_spur firmware/esp32-s3/test/abe
 /tmp/kb_spur /tmp/karte/KUNIBERT/STAFFEL.KB 0 1 0 - 112233
 ```
 
+Viele Tage in einem Aufruf (so nutzt es `abenteuer/karte.test.mjs` seit 16.12.2026): `/tmp/kb_spur <STAFFEL.KB> --stapel` liest je Zeile `<Folge> <Spieler> <Gute Nacht> <Stand-Datei oder -> <Eingaben oder ->` und schreibt nach jedem Tag eine Zeile `%%ENDE <0 oder 1>`.
+
 ## Test auf dem Rechner
 
 ```bash
