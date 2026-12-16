@@ -10,6 +10,10 @@
 // Erste Zeile (seit Format 6): "A <Titel-Stück dieser Folge> R <Rückblick-Stücke des zuletzt gespielten Tages>"
 // (ohne Rückblick: "R -"). Danach je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
 // und der neue Stand als Text.
+// Stapel (seit 16.12.2026, für karte.test.mjs: ein Prozess statt Tausender):
+//   /tmp/kb_spur <STAFFEL.KB> --stapel
+// liest von der Standardeingabe je Zeile "<Folge> <Spieler> <Gute Nacht 0|1> <Stand-Datei oder -> <Eingaben oder ->"
+// und schreibt je Zeile dieselbe Ausgabe wie oben, danach eine Zeile "%%ENDE <0 oder 1>".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,32 +33,21 @@ static uint8_t *lies_datei(const char *name, size_t *len)
     return d;
 }
 
-int main(int argc, char **argv)
+static kb_abt_karte_t karte;
+
+// Spielt einen Tag und schreibt die Spur. Rückgabe 0, bei einem Kreis 1, wenn es die Folge nicht gibt 1.
+static int spiele(uint16_t folge, uint8_t spieler, int gute_nacht, const char *stand_datei, const char *eingabe)
 {
-    if (argc != 7) {
-        fprintf(stderr, "Aufruf: %s <STAFFEL.KB> <Folge> <Spieler> <Gute Nacht 0|1> <Stand-Datei oder -> <Eingaben>\n", argv[0]);
-        return 2;
-    }
-    size_t len = 0;
-    uint8_t *d = lies_datei(argv[1], &len);
-    static kb_abt_karte_t karte;
-    kb_abt_fehler_t fehler = kb_abt_oeffne(&karte, d, len);
-    if (fehler != KB_ABT_OK) {
-        fprintf(stderr, "Karte nicht lesbar (Fehler %d)\n", (int)fehler);
-        free(d);
-        return 1;
-    }
     static kb_abt_stand_t stand;
     kb_abt_stand_leer(&stand);
-    if (strcmp(argv[5], "-") != 0) {
+    if (strcmp(stand_datei, "-") != 0) {
         size_t stand_len = 0;
-        uint8_t *text = lies_datei(argv[5], &stand_len);
+        uint8_t *text = lies_datei(stand_datei, &stand_len);
         if (text != NULL) {
             kb_abt_stand_lies(&stand, &karte, (const char *)text, stand_len);
         }
         free(text);
     }
-    uint16_t folge = (uint16_t)atoi(argv[2]);
     printf("A %u R", (unsigned)kb_abt_titel(&karte, folge));
     int zuletzt = kb_abt_zuletzt_gespielt(&stand, &karte);
     uint16_t rueck[KB_ABT_MAX_RUECKBLICK];
@@ -69,12 +62,10 @@ int main(int argc, char **argv)
     kb_abt_wissen_t vorher;
     kb_abt_wissen_vor(&stand, folge, &vorher);
     static kb_abt_lauf_t lauf;
-    if (!kb_abt_beginne(&lauf, &karte, folge, &vorher, (uint8_t)atoi(argv[3]), atoi(argv[4]) != 0)) {
+    if (!kb_abt_beginne(&lauf, &karte, folge, &vorher, spieler, gute_nacht != 0)) {
         fprintf(stderr, "Diese Folge gibt es auf der Karte nicht\n");
-        free(d);
         return 1;
     }
-    const char *eingabe = argv[6];
     for (;;) {
         kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
         if (s.art == KB_ABT_TON || s.art == KB_ABT_KLANG) {
@@ -114,6 +105,48 @@ int main(int argc, char **argv)
     static char text[8192];
     kb_abt_stand_schreibe(&stand, &karte, text, sizeof(text));
     fputs(text, stdout);
-    free(d);
     return lauf.fehler ? 1 : 0;
+}
+
+// Stapel: je Zeile der Standardeingabe ein Tag, danach "%%ENDE <Rückgabe>".
+static int stapel(void)
+{
+    static char zeile[4096];
+    static char stand_datei[2048];
+    static char eingabe[2048];
+    while (fgets(zeile, sizeof(zeile), stdin) != NULL) {
+        unsigned folge = 0;
+        unsigned spieler = 0;
+        int gute_nacht = 0;
+        if (sscanf(zeile, "%u %u %d %2047s %2047s", &folge, &spieler, &gute_nacht, stand_datei, eingabe) != 5) {
+            fprintf(stderr, "Zeile nicht lesbar: %s", zeile);
+            return 2;
+        }
+        int rc = spiele((uint16_t)folge, (uint8_t)spieler, gute_nacht,
+                        stand_datei, strcmp(eingabe, "-") == 0 ? "" : eingabe);
+        printf("%%%%ENDE %d\n", rc);
+    }
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    int als_stapel = argc == 3 && strcmp(argv[2], "--stapel") == 0;
+    if (argc != 7 && !als_stapel) {
+        fprintf(stderr, "Aufruf: %s <STAFFEL.KB> <Folge> <Spieler> <Gute Nacht 0|1> <Stand-Datei oder -> <Eingaben>\n"
+                        "   oder: %s <STAFFEL.KB> --stapel (Zeilen von der Standardeingabe)\n", argv[0], argv[0]);
+        return 2;
+    }
+    size_t len = 0;
+    uint8_t *d = lies_datei(argv[1], &len);
+    kb_abt_fehler_t fehler = kb_abt_oeffne(&karte, d, len);
+    if (fehler != KB_ABT_OK) {
+        fprintf(stderr, "Karte nicht lesbar (Fehler %d)\n", (int)fehler);
+        free(d);
+        return 1;
+    }
+    int rc = als_stapel ? stapel()
+                        : spiele((uint16_t)atoi(argv[2]), (uint8_t)atoi(argv[3]), atoi(argv[4]), argv[5], argv[6]);
+    free(d);
+    return rc;
 }

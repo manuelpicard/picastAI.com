@@ -328,16 +328,38 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
   const programm = join(ordner, "kb_spur");
   const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
   assert.equal(bau.status, 0, bau.stderr);
+  // Seit 16.12.2026 laufen die Vergleiche im Stapel: ein Prozess je Tag und Stand statt einer je Weg. Tag 4 hat
+  // seit PR #330 über 3000 Wege; einzeln gestartet (mit Sanitizer) brauchte der Test mehr als 20 Minuten.
   let laeufe = 0;
+  const standDateien = new Map();
+  const standDatei = (stand) => {
+    const text = standText(stand);
+    if (!standDateien.has(text)) {
+      const pfad = join(ordner, `stand-${standDateien.size}.txt`);
+      writeFileSync(pfad, text);
+      standDateien.set(text, pfad);
+    }
+    return standDateien.get(text);
+  };
+  let offen = [];
   const vergleiche = (tag, stand, eingaben, { spieler = 1, guteNacht = false } = {}) => {
-    const standDatei = join(ordner, "stand.txt");
-    writeFileSync(standDatei, standText(stand));
     const soll = spurNachFolge(folgen[tag], stand, eingaben, { spieler, guteNacht });
-    const ist = spawnSync(programm, [datei, String(tag), String(spieler), guteNacht ? "1" : "0", standDatei, eingaben], { encoding: "utf8" });
-    assert.equal(ist.status, 0, ist.stderr);
-    assert.equal(ist.stdout, soll.text, `Tag ${tag + 1}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}`);
+    offen.push({ zeile: `${tag} ${spieler} ${guteNacht ? 1 : 0} ${standDatei(stand)} ${eingaben || "-"}`, soll: soll.text,
+      was: `Tag ${tag + 1}, Eingaben „${eingaben}“, Spieler ${spieler}, Gute Nacht ${guteNacht}` });
     laeufe++;
     return tagBeenden(stand, soll.lauf);
+  };
+  const abgleichen = () => {
+    if (offen.length === 0) return;
+    const ist = spawnSync(programm, [datei, "--stapel"], { input: offen.map((o) => o.zeile).join("\n") + "\n", encoding: "utf8", maxBuffer: 1 << 28 });
+    assert.equal(ist.status, 0, ist.stderr);
+    const teile = ist.stdout.split(/^%%ENDE (\d+)\n/m);
+    assert.equal(teile.length, 2 * offen.length + 1, "eine Ausgabe je Zeile");
+    offen.forEach((o, n) => {
+      assert.equal(teile[2 * n + 1], "0", o.was);
+      assert.equal(teile[2 * n], o.soll, o.was);
+    });
+    offen = [];
   };
   // Zweimal dieselbe Taste entscheidet.
   const alsEingaben = (tasten) => tasten.map((t) => String(TASTEN.indexOf(t) + 1).repeat(2)).join("");
@@ -351,6 +373,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
         const neu = vergleiche(tag, stand, alsEingaben(weg.tasten));
         danach.set(standText(neu), neu);
       }
+      abgleichen();
     }
     // Damit die Zahl der Läufe nicht mit jedem Tag explodiert: höchstens 30 verschiedene Stände weitertragen.
     staende = new Map([...danach].slice(0, 30));
@@ -367,6 +390,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
     const eingaben = Array.from({ length: wuerfel(40) }, () => "011223312345"[wuerfel(12)]).join("");
     vergleiche(tag, stand, eingaben, { spieler: 1 + wuerfel(3), guteNacht: n % 8 === 7 });
   }
+  abgleichen();
   assert.ok(alleWege >= 36 && laeufe >= alleWege + 240);
 });
 
