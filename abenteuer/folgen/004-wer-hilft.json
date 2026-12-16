@@ -66,7 +66,7 @@
     },
     "morgen": {
       "text": [
-        "Kunibert sah in seine Milch. Dreimal hatte er es schon allein mit dem Drachen versucht. Dreimal war er mit angebranntem Umhang vom Berg heruntergekommen. Allein kam er gegen diesen Drachen nicht an. Diesmal brauchte er Hilfe.",
+        "Kunibert sah in seine Milch. Ganz am Anfang, bevor er die Schuppe auf der Brücke fand, hatte er es dreimal allein mit dem Drachen versucht. Dreimal war er angesengt vom Berg heruntergekommen. Allein kam er gegen diesen Drachen nicht an. Diesmal brauchte er Hilfe.",
         "Aber wer im Tal konnte helfen? Kunibert zählte an den Fingern ab. Da war der Kutscher an der Brücke. Der hatte ein starkes Pferd und kannte jeden Weg. Da war der Köhler oben am Hang. Der machte aus Holz Kohle. Von Feuer verstand er mehr als alle anderen zusammen. Und da war der Schmied am Dorfrand. Der machte aus Eisen alles, was man sich ausdenken kann.",
         { "text": "Die Wirtin kam mit dem Milchkrug vorbei und schenkte ihm nach. Sie sah, wie er an den Fingern zählte, und blieb stehen. „Der Kutscher sitzt seit gestern Abend bei seinem Pferd an der Brücke“, sagte sie leise. „Es frisst nicht mehr.“", "stimmen": ["wirtin", "wirtin"] },
         { "wenn": {"nicht": "schuld"}, "text": "„Der Köhler holt heute seine fertigen Kohlen heraus“, sagte sie. „Da sieht er nicht nach links und nicht nach rechts. Und der Schmied schimpft seit dem Morgen. Am Brunnen ist die Kette gerissen.“", "stimmen": ["wirtin", "wirtin"] },
@@ -238,7 +238,7 @@
           "ziel": "ku_ziehen"
         },
         "schild": {
-          "sagt": "Dem Kutscher die Pferdedecke um die Schultern legen.",
+          "sagt": "Dem Kutscher eine Decke um die Schultern legen.",
           "ziel": "ku_decke"
         },
         "laterne": {
@@ -334,7 +334,7 @@
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
-          "sagt": "Selbst eine Geschichte erzählen: die von der Schuppe auf der Brücke.",
+          "sagt": "Selbst eine Geschichte erzählen: die vom glühenden Stein im Berg.",
           "ziel": "kfw_erzaehlen"
         },
         "schild": {
@@ -353,13 +353,13 @@
     "kfw_warten": {
       "text": [
         "Kunibert wartete ab und hörte einfach zu. Die Stimme des Kutschers ging auf und ab wie ein Wagen auf der Landstraße. Kunibert lehnte den Kopf an die Kutsche.",
-        "Ein paar Namen rauschten an ihm vorbei. Den letzten hörte er wieder ganz genau."
+        "Die Namen der Katzen zogen an ihm vorbei, einer nach dem anderen. Hängen blieben sie trotzdem, alle sieben."
       ],
       "weiter": "kf_abwarten_spaeter"
     },
     "kfw_erzaehlen": {
       "text": [
-        "Als der Kutscher einmal Luft holte, fing Kunibert selbst an: von der Schuppe auf der Brücke und wie heiß sie gewesen war. Weit kam er nicht.",
+        "Als der Kutscher einmal Luft holte, fing Kunibert selbst an: von dem Stein tief im Berg und wie heiß es dort war. Weit kam er nicht.",
         "Heiß, sagte der Kutscher, da fällt mir der Ofen meiner Tante ein. Und schon war er wieder bei der Tante."
       ],
       "weiter": "kf_abwarten_spaeter"
@@ -534,14 +534,14 @@
     "kse_werfen": {
       "text": [
         "Da musste Kunibert selbst lachen. Er warf mit beiden Händen Heu in die Luft. Es regnete auf seinen Helm, auf das Seil und auf den Hut des Kutschers.",
-        "Je mehr er warf, desto lauter raschelte es. So einen Lärm hatte der Heuhaufen noch nie gemacht."
+        "Er warf und warf. Bald lag auf dem Hut mehr Heu als auf dem Haufen."
       ],
       "weiter": "k_seil_braune"
     },
     "kse_fuehlen": {
       "text": [
         "Kunibert blieb liegen und fühlte nach. Die Arme: beide da. Die Beine: beide da. Die Nase: ein bisschen kitzlig vom Heu, aber da.",
-        "Er wackelte mit den Zehen in den Stiefeln. Alle zehn wackelten mit. In so einen Haufen fällt man weich wie in ein Federbett."
+        "Er wackelte mit den Zehen in den Stiefeln. Alle zehn wackelten mit. Der Heuhaufen war weich wie ein Federbett. Ein Glück, dass er genau unter der Luke lag."
       ],
       "weiter": "k_seil_braune"
     },
@@ -633,7 +633,7 @@
         "Dann war es still. Staub hing in der Luft. Kunibert zählte. Zehn. Zwanzig. Dreißig. Der Drache brüllte wieder, genau wie immer. Als wäre nichts gewesen.",
         "Vor ihnen lag der Spalt, offen bis zum Boden. Die Felsen lagen tief unten in einer Rinne. So schnell wälzte die keiner wieder herauf.",
         { "text": "Kunibert sah kurz hinein. Schwarz war es da drinnen, und warm. Da zupfte ihn der Braune am Umhang. Den Weg hinunter ging das Pferd voran, und es ging schnell. Am Ende des Waldes stand der Kutscher und kaute an seinem Hut. „Und? Hat er gezogen?“ „Wie zwei“, sagte Kunibert.", "stimmen": ["kutscher", "kunibert"] },
-        "Am Abend in der Gaststube aß der Kutscher für zwei. Draußen vor dem Fenster hatte der Braune den Kopf im Hafersack. Wo sein Pferd heute gewesen war, erzählte der Kutscher keinem. Aber er grinste so breit, dass die Wirtin dreimal hinsah."
+        "Am Abend in der Gaststube aß der Kutscher für zwei. Wo sein Pferd heute gewesen war, erzählte er keinem. Aber er grinste so breit, dass die Wirtin dreimal hinsah."
       ],
       "weiter": "abend"
     },
@@ -731,7 +731,7 @@
         { "text": "„Nur gestern war alles anders“, sagte der Kutscher. „Da ist er nicht oben geblieben. Da kam er herunter, genau auf uns zu.“ „Warum gerade gestern?“, fragte Kunibert. Der Kutscher hob die Schultern.", "stimmen": ["kutscher", "kutscher", "kunibert"] },
         "Das wollte Kunibert genau wissen. Sie gingen zusammen hinüber zum Waldrand. Der schwarze Streifen war nicht überall gleich breit. An einer Stelle war er rund wie ein Teich, und dort war alles verbrannt, bis auf den letzten Halm. Mittendrin lag etwas, verbogen und schwarz. Kunibert hob es auf. Es war eine Laterne.",
         { "text": "„Meine“, sagte der Kutscher. „Die ist mir vom Wagen gefallen, als der Braune losrannte.“ „Hat sie gebrannt?“, fragte Kunibert. „Sicher. Gestern war es so grau und dunkel, da habe ich sie früh angezündet. Sonst mache ich das erst, wenn es richtig dunkel ist.“", "stimmen": ["kutscher", "kutscher", "kunibert", "kutscher"] },
-        "Kunibert drehte die Laterne in den Händen und sagte eine ganze Weile nichts.",
+        "Kunibert drehte die Laterne in den Händen.",
         { "text": "„Er hat nicht dich gesucht“, sagte Kunibert langsam. „Und den Braunen auch nicht. Er wollte wissen, was da leuchtet.“", "stimmen": ["kunibert", "kunibert"] },
         "Ob das stimmte? Das wollten sie heute Abend sehen. Sie warteten bei der Kutsche, bis es dämmerte und der Tag zu Ende ging. Ein Licht zündeten sie nicht an."
       ],
@@ -856,7 +856,7 @@
     "ko_rufen": {
       "text": [
         { "text": "„Guten Morgen, Köhler!“, rief Kunibert, so laut er konnte. Von der grauen Felswand über dem Hang kam es zurück: Köhler, Köhler. Dort oben flogen die Dohlen auf, schwarz und laut, und schimpften.", "stimmen": ["kunibert"] },
-        "Der Köhler drehte sich nicht um. Er hob nur kurz den Haken. Das hieß wohl: Ich habe dich gehört."
+        "Der Köhler drehte sich nicht um. Er hob nur kurz den Haken. Das hieß wohl: Ich habe dich gehört. Da ging Kunibert hinüber zum Meiler."
       ],
       "weiter": "koehler_da"
     },
@@ -870,13 +870,13 @@
     "ko_kohle": {
       "text": [
         "Kunibert hielt erst die Hand über die Kohle. Kalt. Dann hob er sie auf. Sie war leicht wie ein Stück Brot, und man sah noch, wo einmal die Rinde gewesen war.",
-        "Er klopfte mit dem Fingernagel daran. Kling, machte sie, wie Glas. Dann kratzte er sich an der Nase. Jetzt war die Nase auch schwarz."
+        "Er klopfte mit dem Fingernagel daran. Kling, machte sie, wie Glas. Dann kratzte er sich an der Nase. Jetzt war die Nase auch schwarz. So ging er hinüber zum Meiler."
       ],
       "weiter": "koehler_da"
     },
     "koehler_da": {
       "text": [
-        { "text": "„Zehn Tage hat er unter der Erde gebrannt“, keuchte der Köhler, ohne sich umzudrehen. „Heute muss alles heraus. Und was glüht, muss aus sein, bevor es Nacht wird. Sonst habe ich morgen einen Haufen Asche.“ „Ganz allein?“, fragte Kunibert. „Siehst du hier noch einen?“, brummte der Köhler.", "stimmen": ["koehler", "koehler", "kunibert", "koehler"] },
+        { "text": "„Zehn Tage hat das Holz unter der Erde gebrannt“, keuchte der Köhler, ohne sich umzudrehen. „Heute muss alles heraus. Und was glüht, muss aus sein, bevor es Nacht wird. Sonst habe ich morgen einen Haufen Asche.“ „Ganz allein?“, fragte Kunibert. „Siehst du hier noch einen?“, brummte der Köhler.", "stimmen": ["koehler", "koehler", "kunibert", "koehler"] },
         { "text": "„Und gestern Abend stand der Drache über meinem Meiler“, brummte der Köhler und zeigte mit dem Kinn zum Himmel. „Mitten in der Luft, drei Flügelschläge lang. Hat heruntergeschaut, als wollte er wissen, wessen Feuer das ist. Ich lag unter dem Holzstapel.“", "stimmen": ["koehler", "koehler"] }
       ],
       "weiche": [
@@ -940,7 +940,7 @@
     "kg_hinsehen": {
       "text": [
         "Kunibert sah erst genau hin. Der Köhler hatte dunkle Ringe unter den Augen. An seiner Hose klebte Erde bis über die Knie. Der hatte in dieser Nacht nicht viel geschlafen.",
-        "Kunibert sagte seinen Gruß ganz leise. Der Köhler tat, als hätte er nichts gehört."
+        "Da sagte Kunibert seinen Gruß nur ganz leise."
       ],
       "weiter": "koehler_schuld"
     },
@@ -1597,12 +1597,12 @@
         { "text": "„Mit einem Hammer?“, fragte Kunibert. „Das habe ich noch nie gemacht.“ „Dann lernst du es heute“, sagte der Schmied und drückte ihm den großen Hammer in die Hand.", "stimmen": ["kunibert", "kunibert", "schmied"] },
         "Der Schmied hielt das Eisen und tippte mit einem kleinen Hammer auf die Stelle, die er meinte. Tick."
       ],
-      "frage": "Wie macht Kunibert seinen ersten Schlag?",
-      "nachfrage": "Na? Wie macht Kunibert seinen ersten Schlag?",
+      "frage": "Wie schlägt Kunibert zum ersten Mal auf das Eisen?",
+      "nachfrage": "Na? Wie schlägt Kunibert zum ersten Mal auf das Eisen?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
-          "sagt": "Weit ausholen, mit ganz viel Schwung.",
+          "sagt": "Mit dem großen Hammer weit ausholen, mit ganz viel Schwung.",
           "ziel": "sm_schwung"
         },
         "schild": {
@@ -1927,7 +1927,7 @@
         { "text": "„Dicht kann ich“, sagte der Schmied. „Aber dicht ist dicht, Ritter. Dann kommt auch keine Luft mehr hinein. Und was drin glüht, geht dir aus.“ „Zeig es mir“, sagte Kunibert.", "stimmen": ["schmied", "schmied", "kunibert"] },
         "Der Schmied klemmte den Deckel fest und feilte am Rand, Strich um Strich. Kunibert schlug eine neue Klammer zurecht, Tick, bumm. Die zog den Deckel fest herunter. Immer wieder setzten sie ihn auf und hielten den Kasten gegen das Licht der Esse. Erst sah man einen hellen Strich. Dann einen dünnen. Dann keinen mehr.",
         { "wenn": {"nicht": "ohne_schuppe"}, "text": "So lange lag die Schuppe am Rand der Esse, im Warmen." },
-        "Zur Probe schaufelte der Schmied eine Handvoll Glut in den Kasten und machte den Deckel zu. Klack. Sie trugen den Kasten in die dunkelste Ecke der Schmiede. Nichts leuchtete. Nicht der kleinste Funke."
+        "Zur Probe schaufelte der Schmied eine Handvoll Glut in den Kasten und machte den Deckel zu. Klack. Sie trugen den Kasten in die dunkelste Ecke der Schmiede. Leuchtete da noch etwas?"
       ],
       "frage": "Wie prüft Kunibert, ob wirklich nichts mehr leuchtet?",
       "nachfrage": "Na? Wie prüft Kunibert, ob nichts mehr leuchtet?",
@@ -2172,7 +2172,7 @@
     },
     "sse_warten": {
       "text": [
-        "Kunibert wartete ab und wog den Haken in der Hand. Zu lange. Eins der Hühner hielt das Ende vom Seil für einen Wurm und rannte damit los.",
+        "Kunibert wartete ab und wog den Haken in der Hand. Da hielt eins der Hühner das Ende vom Seil für einen Wurm und rannte damit los.",
         "Das Seil spannte sich. Der Haken sprang Kunibert aus der Hand, und vor Schreck setzte er sich ins Stroh."
       ],
       "weiter": "s_seil_stein"
@@ -2193,7 +2193,7 @@
     },
     "sse_zielen": {
       "text": [
-        "Kunibert kniff ein Auge zu und zielte lange. Oben auf der Mauer wuchs ein kleiner Busch. Genau dahinter landete der Haken. Kunibert zog, so fest er konnte.",
+        "Kunibert kniff ein Auge zu und sah lange hinauf. Was gab da oben nicht nach? Auf der Mauer wuchs ein Busch mit Wurzeln, dick wie Finger. Genau dahinter landete der Haken. Kunibert zog, so fest er konnte.",
         "Der Busch kam ihm entgegen, mit Wurzeln und allem. Kunibert saß im Stroh, das Seil im Schoß und den Busch auf dem Helm."
       ],
       "weiter": "s_seil_stein"
@@ -2274,7 +2274,7 @@
         { "wenn": {"alle": ["flasche", {"eins": ["schuppenschild", "kasten"]}, {"nicht": "ohne_schuppe"}]}, "text": "Auf dem Fensterbrett stand das grüne Fläschchen, eiskalt wie am ersten Tag." },
         { "wenn": "seil", "text": "Das aufgerollte Seil legte er neben das Bett." },
         "Er stellte die Stiefel unter das Fenster, hängte den Helm an den Bettpfosten und sah noch einmal hinaus. Draußen war es Nacht. Am Waldrand glühte nichts mehr, und es roch schon wieder nach nassem Laub. Der Drache war noch immer oben in seinem Berg, weit weg.",
-        "Irgendwo unten im Dunkeln schnaubte leise ein Pferd. Es klang zufrieden.",
+        "Irgendwo unten im Dunkeln schnaubte leise das Pferd des Kutschers. Es hatte wieder das Maul voll Hafer, und das klang zufrieden.",
         { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
       ],
       "ende": true
