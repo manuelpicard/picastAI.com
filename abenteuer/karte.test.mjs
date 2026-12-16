@@ -355,6 +355,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
     assert.equal(ist.status, 0, ist.stderr);
     const teile = ist.stdout.split(/^%%ENDE (\d+)\n/m);
     assert.equal(teile.length, 2 * offen.length + 1, "eine Ausgabe je Zeile");
+    assert.equal(teile.at(-1), "", "nach dem letzten Tag keine Ausgabe mehr");
     offen.forEach((o, n) => {
       assert.equal(teile[2 * n + 1], "0", o.was);
       assert.equal(teile[2 * n], o.soll, o.was);

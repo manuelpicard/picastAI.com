@@ -118,7 +118,9 @@ static int stapel(void)
         unsigned folge = 0;
         unsigned spieler = 0;
         int gute_nacht = 0;
-        if (sscanf(zeile, "%u %u %d %2047s %2047s", &folge, &spieler, &gute_nacht, stand_datei, eingabe) != 5) {
+        if (strchr(zeile, '\n') == NULL ||
+            sscanf(zeile, "%u %u %d %2047s %2047s", &folge, &spieler, &gute_nacht, stand_datei, eingabe) != 5 ||
+            strlen(eingabe) >= sizeof(eingabe) - 1 || strlen(stand_datei) >= sizeof(stand_datei) - 1) {
             fprintf(stderr, "Zeile nicht lesbar: %s", zeile);
             return 2;
         }
