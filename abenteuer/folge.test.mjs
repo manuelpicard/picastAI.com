@@ -22,6 +22,52 @@ function spiele(folge, tasten, vorher = []) {
   return lauf;
 }
 
+/**
+ * Kleine Wahl (Messlatte, Abschnitt 2 „Oft wählen“; Tag 2 seit 17.12.2026): Keine Taste merkt etwas, und alle Tasten
+ * und das Abwarten laufen danach gleich weiter. Die Tests von Tag 2 gelten den großen Wahlen.
+ */
+function istKlein(folge, k) {
+  if (!k.wahl) return false;
+  const optionen = [...Object.values(k.wahl), ...(k.warten ? [k.warten] : [])];
+  if (optionen.some((o) => o.merkt !== undefined || folge.knoten[o.ziel].merkt !== undefined)) return false;
+  // Jedes Ziel muss selbst weiterführen (weiter oder weiche); ein Ziel mit Wahl oder Ende macht die Wahl groß.
+  if (optionen.some((o) => (folge.knoten[o.ziel].weiter ?? folge.knoten[o.ziel].weiche) === undefined)) return false;
+  return new Set(optionen.map((o) => JSON.stringify(folge.knoten[o.ziel].weiter ?? folge.knoten[o.ziel].weiche))).size === 1;
+}
+
+/** Wie spiele, aber die Tasten gelten nur den großen Wahlen; an jeder kleinen Wahl drückt das Kind `klein`. */
+function spieleGross(folge, tasten, vorher = [], klein = "schild") {
+  const lauf = beginne(folge, vorher);
+  const rest = [...tasten];
+  while (!folge.knoten[lauf.name].ende) {
+    const k = folge.knoten[lauf.name];
+    schritt(lauf, !k.wahl ? undefined : istKlein(folge, k) ? klein : rest.shift());
+  }
+  assert.equal(rest.length, 0, `Tasten übrig: ${rest.join()}`);
+  return lauf;
+}
+const spiele2 = (tasten, vorher) => spieleGross(tag2(), tasten, vorher);
+
+/** Alle Wege über die großen Wahlen (Tasten und Abwarten), an kleinen Wahlen `klein`; Form wie wege(). */
+function grosseWege(folge, vorher = [], klein = "schild") {
+  const ergebnis = [];
+  const weiter = (gross) => {
+    const lauf = beginne(folge, vorher);
+    const rest = [...gross];
+    for (;;) {
+      const k = folge.knoten[lauf.name];
+      if (k.ende) return ergebnis.push({ tasten: gross, heute: [...lauf.heute].sort() });
+      if (k.wahl && !istKlein(folge, k) && rest.length === 0) {
+        for (const t of [...Object.keys(k.wahl), ...(k.warten ? [WARTEN] : [])]) weiter([...gross, t]);
+        return;
+      }
+      schritt(lauf, !k.wahl ? undefined : istKlein(folge, k) ? klein : rest.shift());
+    }
+  };
+  weiter([]);
+  return ergebnis;
+}
+
 /** Wie spiele, bleibt aber an der ersten Wahl stehen, für die keine Taste mehr da ist. */
 function bisZurWahl(folge, tasten, vorher = []) {
   const lauf = beginne(folge, vorher);
@@ -170,12 +216,12 @@ test("Tag 2: die erste Wahl führt an drei verschiedene Orte", () => {
 });
 
 test("Tag 2: wer am Vortag gezählt hat, kommt in den Berg", () => {
-  const still = spiele(tag2(), ["schwert", "schild"], ["gezaehlt", "rauch"]);
+  const still = spiele2(["schwert", "schild"], ["gezaehlt", "rauch"]);
   assert.deepEqual([...still.heute].sort(), ["gang", "glutstein", "seitengang"]);
   assert.match(absaetze(tag2().knoten.spalt_zurueck, wissen(still)).join(" "), /dasselbe Loch/);
-  const klug = spiele(tag2(), ["schwert", "laterne"], ["gezaehlt"]);
+  const klug = spiele2(["schwert", "laterne"], ["gezaehlt"]);
   assert.deepEqual([...klug.heute].sort(), ["gang", "glutstein", "taub", "waerme"]);
-  const forsch = spiele(tag2(), ["schwert", "schwert"], ["gezaehlt"]);
+  const forsch = spiele2(["schwert", "schwert"], ["gezaehlt"]);
   assert.deepEqual([...forsch.heute].sort(), ["abstieg", "gang", "gesehen", "glutstein"]);
   assert.match(absaetze(tag2().knoten.abend, wissen(forsch)).join(" "), /Helmbusch/);
   // Der Hinweis auf die Gefahr steht vor der Wahl in der Geschichte.
@@ -184,12 +230,12 @@ test("Tag 2: wer am Vortag gezählt hat, kommt in den Berg", () => {
 
 test("Tag 2: wer nicht gezählt hat, scheitert, lernt das Zählen und hat danach drei Wege", () => {
   assert.match(absaetze(tag2().knoten.spalt, wissen(beginne(tag2(), ["kreide"]))).join(" "), /Kreidekreuz/);
-  const dunkel = spiele(tag2(), ["schwert", "schwert"], ["kreide"]);
+  const dunkel = spiele2(["schwert", "schwert"], ["kreide"]);
   assert.deepEqual([...dunkel.heute].sort(), ["gang", "gezaehlt"]);
   assert.match(absaetze(tag2().knoten.abend, wissen(dunkel)).join(" "), /dahinter glüht etwas/);
-  const abwarten = spiele(tag2(), ["schwert", "laterne"], []);
+  const abwarten = spiele2(["schwert", "laterne"], []);
   assert.deepEqual([...abwarten.heute].sort(), ["ausflug", "gezaehlt"]);
-  const schmied = spiele(tag2(), ["schwert", "schild"], []);
+  const schmied = spiele2(["schwert", "schild"], []);
   assert.deepEqual([...schmied.heute].sort(), ["gezaehlt", "sproede"]);
   for (const lauf of [dunkel, abwarten, schmied]) assert.ok(!lauf.heute.has("glutstein"), "ohne Zählen sieht Kunibert den Stein heute nicht");
 });
@@ -204,8 +250,8 @@ test("Tag 2: Kreide und Kratzer von Tag 1 ändern die Flucht vor dem Drachen", (
 });
 
 test("Tag 2: das Fläschchen von Tag 1 zeigt beim Schmied, was es kann", () => {
-  assert.ok(spiele(tag2(), ["laterne", "laterne"], ["flasche"]).heute.has("trank"));
-  const ohne = spiele(tag2(), ["laterne", "laterne"], []);
+  assert.ok(spiele2(["laterne", "laterne"], ["flasche"]).heute.has("trank"));
+  const ohne = spiele2(["laterne", "laterne"], []);
   assert.ok(!ohne.heute.has("trank"));
   assert.ok(ohne.heute.has("wasser"));
   const wasser = (vorher) => absaetze(tag2().knoten.schmiede_wasser, new Set(vorher)).join(" ");
@@ -214,19 +260,19 @@ test("Tag 2: das Fläschchen von Tag 1 zeigt beim Schmied, was es kann", () => {
 });
 
 test("Tag 2: beim Köhler kostet der schnelle Blick den Meiler", () => {
-  const helfen = spiele(tag2(), ["schild", "schild"], []);
+  const helfen = spiele2(["schild", "schild"], []);
   assert.deepEqual([...helfen.heute].sort(), ["feuer", "handschuhe"]);
-  const luft = spiele(tag2(), ["schild", "laterne"], []);
+  const luft = spiele2(["schild", "laterne"], []);
   assert.deepEqual([...luft.heute].sort(), ["feuer", "luft"]);
-  assert.deepEqual(Object.keys(tag2().knoten.koehler.wahl).sort(), [...TASTEN].sort(), "beim Köhler gelten alle drei Tasten");
-  const riss = spiele(tag2(), ["schild", "schwert"], []);
+  assert.deepEqual(Object.keys(tag2().knoten.koehler_meiler.wahl).sort(), [...TASTEN].sort(), "beim Köhler gelten alle drei Tasten");
+  const riss = spiele2(["schild", "schwert"], []);
   assert.deepEqual([...riss.heute].sort(), ["feuer", "glutstein", "schuld"]);
   assert.match(absaetze(tag2().knoten.abend, wissen(riss)).join(" "), /eingefallenen Meiler/);
 });
 
 test("Tag 2: kein Weg bringt alles, jeder Weg bringt etwas", () => {
   for (const vorher of [[], TAG1_ALLES]) {
-    const alle = wege(tag2(), vorher);
+    const alle = grosseWege(tag2(), vorher);
     for (const w of alle) {
       // Mit Tasten bringt jeder Weg etwas. Abwarten kostet: Dort bleibt nur, was der Ort von selbst zeigt.
       if (w.tasten.includes(WARTEN)) assert.ok(w.heute.length <= 2, w.tasten.join());
@@ -244,9 +290,24 @@ test("Tag 2: kein Weg bringt alles, jeder Weg bringt etwas", () => {
     }
     assert.equal(mitTasten.length, 9);
   }
-  // Je Wahl ein Weg mehr: an der ersten Wahl einer, an jeder der drei zweiten Wahlen einer.
-  assert.equal(wege(tag2(), []).length, 13);
-  assert.equal(wege(tag2(), TAG1_ALLES).length, 13);
+  // Je große Wahl ein Weg mehr: an der ersten Wahl einer, an jeder der drei zweiten Wahlen einer.
+  assert.equal(grosseWege(tag2(), []).length, 13);
+  assert.equal(grosseWege(tag2(), TAG1_ALLES).length, 13);
+  // Dazu auf jedem Weg vier kleine Wahlen (Messlatte, Abschnitt 2): Jeder Weg hat gleich viele, damit das Gerüst
+  // gleich rechnet. Sie merken nichts, also bringt jeder Weg dasselbe wie sein großer Weg.
+  for (const vorher of [[], TAG1_ALLES]) {
+    const alle = wege(tag2(), vorher);
+    assert.equal(alle.length, 13 * 4 ** 4);
+    const heute = new Set(grosseWege(tag2(), vorher).map((w) => w.heute.join()));
+    for (const w of alle) assert.ok(heute.has(w.heute.join()), w.tasten.join());
+  }
+  const klein = Object.entries(tag2().knoten).filter(([, k]) => istKlein(tag2(), k));
+  assert.ok(klein.length >= 20);
+  for (const [name, k] of klein) {
+    assert.deepEqual(Object.keys(k.wahl).sort(), [...TASTEN].sort(), name);
+    const ziele = [...Object.values(k.wahl), k.warten].map((o) => o.ziel);
+    assert.equal(new Set(ziele).size, 4, `${name}: jede Taste und das Abwarten bringen ihr eigenes Stück`);
+  }
 });
 
 test("der Abend von Tag 2 hat genau einen Platz für die Schuppe: Fensterbrett, Schild oder Glutkasten", () => {
@@ -299,7 +360,7 @@ test("Stand: ein Tag ersetzt sein altes Wissen, spätere Tage verfallen", () => 
   assert.equal(naechsteFolge(staffel, stand), tag2().id);
   assert.deepEqual([...wissenVor(stand, tag2().id)].sort(), ["flasche", "gezaehlt", "kratzer"]);
   assert.equal(wissenVor(stand, tag1().id).size, 0);
-  stand = tagBeenden(stand, spiele(tag2(), ["schwert", "schild"], wissenVor(stand, tag2().id)));
+  stand = tagBeenden(stand, spiele2(["schwert", "schild"], wissenVor(stand, tag2().id)));
   // Nach Tag 2 ist der nächste Tag der Staffel dran (seit 04.12.2026 Tag 3). Sind alle Tage gespielt, gibt es keinen mehr.
   assert.equal(naechsteFolge(staffel, stand), staffel.folgen[2] ?? null);
   assert.equal(naechsteFolge({ folgen: [tag1().id, tag2().id] }, stand), null);
@@ -340,7 +401,7 @@ test("die Prüfung findet kaputte Folgen", () => {
     assert.match(pruefeFolge(f).join("\n"), muster, name);
   }
   const weiche = kopie(tag2());
-  weiche.knoten.spalt.weiche[1].wenn = "kreide";
+  weiche.knoten.eidechse_schwert.weiche[1].wenn = "kreide";
   assert.match(pruefeFolge(weiche, merkbar(tag1())).join("\n"), /letzte Weg der Weiche/);
 });
 
@@ -441,8 +502,8 @@ test("Lektorat vom 29.11.2026: die Schuppe ist nie zugleich in der Tasche und au
     const beimSchmied = w.heute.includes("sproede") && !w.heute.includes("schuppenschild") && !w.heute.includes("kasten");
     assert.equal(/legte er die Schuppe zurück/.test(abend), beimSchmied, w.tasten.join());
   }
-  assert.ok(Object.values(tag2().knoten.schmiede.wahl).every((o) => typeof o.sagt === "string"));
-  assert.equal(tag2().knoten.schmiede.wahl.schild.ziel, "schmiede_schild", "der Schild baut den Schild");
+  assert.ok(Object.values(tag2().knoten.schmiede_amboss.wahl).every((o) => typeof o.sagt === "string"));
+  assert.equal(tag2().knoten.schmiede_amboss.wahl.schild.ziel, "schmiede_schild", "der Schild baut den Schild");
 });
 
 test("Noch einmal: der letzte erzählte Absatz der Wahl, danach wieder ansagen statt entscheiden", () => {

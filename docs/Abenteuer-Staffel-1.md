@@ -44,7 +44,7 @@ Zwei Fäden, die über die Staffel laufen und am Ende zusammenkommen sollen:
 | Tag | Folge | Stand |
 | --- | --- | --- |
 | 1 | Die Schuppe auf der Brücke: Schuppe, alte Frau, zweiter Eingang. Erklärt die drei Tasten, das doppelte Drücken und das Abwarten | überarbeitet (PR #206), **freigegeben** (Wort des Betreibers, 01.12.2026, 12:19; Sätze für Nachfrage und Gute Nacht mit PR #216, freigegeben 13:53) |
-| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | überarbeitet (PR #226), **freigegeben** (Wort des Betreibers, 04.12.2026, 13:25; Fassung mit den Befunden aus PR #228) |
+| 2 | Was im Berg glüht: Spalt, Köhler oder Schmied. Wer nicht gezählt hat, scheitert am Spalt und hat danach drei Wege | überarbeitet (PR #226), **freigegeben** (Wort des Betreibers, 04.12.2026, 13:25; Fassung mit den Befunden aus PR #228); mehr Wahlen (5 bis 6 je Weg) 17.12.2026, PR #338, bleibt freigegeben |
 | 3 | Kiefern, Dohlen und das Grüne: drei neue Orte (das Loch bei den Kiefern, der Riss bei den Dohlen, die alte Frau und ihr Preis). Wer `gesehen` wurde, findet den Spalt versperrt. Gerüst: `abenteuer/geruest/003-kiefern-dohlen-und-das-gruene.json` | überarbeitet (PR #238), **freigegeben** (automatisch, PR #254, 07.12.2026; Wort des Betreibers 12:54) |
 | 4 | Wer hilft? Kutscher, Köhler oder Schmied, je um eine Sache. Wer beim Köhler in der `schuld` steht, baut erst den Meiler mit auf. Gerüst: `abenteuer/geruest/004-wer-hilft.json` | überarbeitet (PR #278), **freigegeben** (automatisch, PR #278, 08.12.2026; Wort des Betreibers 07.12.2026, 12:54); mehr Wahlen (5 bis 6 je Weg) 16.12.2026, PR #330, bleibt freigegeben |
 | 5 | Die Probe: Weg, Tragen oder Zeit. Was fehlt, zeigt sich bei der Probe und kommt dazu, eins davon. Gerüst: `abenteuer/geruest/005-die-probe.json` | überarbeitet (PR #281), **freigegeben** (automatisch, PR #281, 09.12.2026; Wort des Betreibers 07.12.2026, 12:54); Wünsche des Kind-Testers eingearbeitet, Lektorat und Hörprobe 14.12.2026; mehr Wahlen (3 je Weg) 15.12.2026, PR #322 |
@@ -395,6 +395,17 @@ node abenteuer/vorlesen.mjs --tag 7 --tasten -,- --weiss sieg,glutstein,handschu
 - Die Klang-Datei `denkpause` hat noch niemand in einer Folge gehört; Lektor und Hörer lasen nur Text.
 - Eine zweite Hörprobe nach der Überarbeitung gab es nicht.
 - Am Köhler-Tag von Tag 4 ohne Wort (`kh_handschuhe`, `kh_bach`) war Kunibert am Meiler, hört aber „Wie Glut, die Luft holt“. Das stimmt auch für ihn; der Meiler-Vergleich fehlt ihm nur.
+
+## Mehr Wahlen: Tag 2 (17.12.2026, N1214-1631-a, PR #338)
+
+Rückmeldung des Betreibers (14.12.2026, 16:31): zu wenig Wahlen. Geschrieben, überarbeitet und lektoriert von Claude Opus (Aufwand hoch) statt Claude Fable, weil der Fable-Anteil des Limits verbraucht war; gehört von sechs Hörern (Claude Opus, keine Kinder). Kopie der alten Fassung: `abenteuer/freigaben/002-was-im-berg-glueht.vor-mehr-wahlen-2026-12-17.json`.
+
+- **Kleine Wahlen** (23 Stück, keine merkt ein Wort; große Wahlen, Merkwörter, Weichen und Ausgänge wie vorher): auf allen Wegen die Treppe am Morgen und die Katze am Abend; dazu je Ort zwei weitere, zum Beispiel die Eidechse vor dem Spalt, der Bratapfel und der Dachs beim Köhler, das unruhige Pferd und der Heimweg mit dem neuen Schild beim Schmied, die Pause mit dem Jungen und der Brunnen für wer am Morgen abwartet. Jeder Weg bekommt genau vier, sonst kippen die Anteile in `geruest.mjs`.
+- **Gezählt** (Lauf, mit `vorlesen.mjs` und `pruefen.mjs`): 5 bis 6 Wahlen je Weg (vorher 1 bis 2). Längste Strecke ohne Wahl höchstens rund 300 Wörter (vorher 759); ein Heimweg durch den Wald hat 305. 3328 Wege ohne Vorwissen, 1228 bis 1563 Wörter (vorher 1106 bis 1343).
+- **Dazu** (Hörprobe 14 Befunde, Lektorat 10 Befunde; alle bis auf einen behoben): schwere Wörter ersetzt oder erklärt (Esse, Amboss, Blasebalg, Rampe aus Geröll, Harz, Dohlen, schwelen, nieten); Zeitsprünge beim Schmied abgefedert; im Berg bewegt sich Kunibert nur, solange der Drache brüllt; „Das hätte ich gern vorher gewusst“ ist jetzt „Das merke ich mir“ (klang wie ein Urteil über Tag 1); die Köhlerhandschuhe schützen hörbar („Ohne solche Handschuhe hätte er sich die Finger verbrannt“); das Klingeln in den Ohren hört am Abend auf. Verworfen: „den Spalt, den er gestern gefunden hatte“ stimmt auf jedem Weg von Tag 1 (alle führen über den Knoten `berg`).
+- Der Test von Tag 2 in `abenteuer/folge.test.mjs` trennt jetzt große und kleine Wahlen; er prüft weiter die 13 großen Wege und neu alle 3328 Wege (unabhängig geprüft: nicht schwächer).
+- `node abenteuer/geruest.mjs --staffel 1`: Pläne mit Sieg (977), Raten (17,8 % gesamt, 9,8 % an Tag 6) und „immer dieselbe Taste“ (16,4 / 6,9 / 15,4 %) unverändert.
+- **Offen:** keine zweite Hörprobe nach der Überarbeitung; die Änderungen nach dem Lektorat hat kein weiterer Leser gesehen. Tag 2 ist schon vertont: Die neuen und geänderten Absätze brauchen neue Tondateien.
 
 ## Mehr Wahlen: Tag 7 (17.12.2026, N1214-1631-a, PR #335)
 
