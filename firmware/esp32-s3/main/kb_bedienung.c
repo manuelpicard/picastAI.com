@@ -20,6 +20,9 @@ void kb_bed_tasten_init(kb_bed_tasten_t *t, uint32_t lang_ms)
 
 static void stelle_an(kb_bed_tasten_t *t, kb_bed_art_t art, uint8_t taste)
 {
+    if (t->hand) {
+        return; // eine Hand auf den Tasten: nichts zählt
+    }
     if (t->n >= KB_BED_SCHLANGE) {
         return; // voll: Mehr als acht Ereignisse zwischen zwei Abfragen gibt es mit vier Tasten nicht
     }
@@ -32,7 +35,7 @@ static void kante(kb_bed_tasten_t *t, unsigned taste, bool unten, uint32_t jetzt
     if (taste == KB_BED_ERZAEHL) {
         if (unten) {
             t->erzaehl_unten = true;
-            t->erzaehl_benutzt = false;
+            t->erzaehl_benutzt = t->hand; // unter einer Hand gedrückt: Das Loslassen zählt nicht
             t->erzaehl_seit = jetzt;
         } else if (t->erzaehl_unten) {
             t->erzaehl_unten = false;
@@ -61,8 +64,27 @@ static void kante(kb_bed_tasten_t *t, unsigned taste, bool unten, uint32_t jetzt
     stelle_an(t, KB_BED_WAHL, (uint8_t)(taste - 1u));
 }
 
+static unsigned anzahl(uint8_t bits)
+{
+    unsigned n = 0;
+    for (; bits != 0; bits &= (uint8_t)(bits - 1u)) {
+        n++;
+    }
+    return n;
+}
+
 void kb_bed_tasten_abfrage(kb_bed_tasten_t *t, uint8_t roh, uint32_t jetzt)
 {
+    // Hand auf den Tasten (seit 17.12.2026): Sind KB_BED_HAND_TASTEN Tasten zugleich unten, zählt nichts, bis alle
+    // wieder oben sind, auch nicht das Loslassen der Erzähltaste. Gezählt wird roh, noch vor dem Entprellen: So greift die
+    // Regel schon in der Abfrage, in der die erste Taste der Hand zählen würde. Nur roh: Eine Taste, die gerade
+    // losgelassen wurde und noch als unten gilt, zählt nicht mit (sonst wäre Erzähltaste halten, Schwert los und gleich
+    // Laterne eine Hand).
+    uint8_t alle = (uint8_t)(roh & ((1u << KB_BED_TASTEN) - 1u));
+    if (!t->hand && anzahl(alle) >= KB_BED_HAND_TASTEN) {
+        t->hand = true;
+        t->erzaehl_benutzt = true;
+    }
     // Die Erzähltaste zuerst: Kommen sie und eine Wahltaste in derselben Abfrage, ist es Lautstärke.
     for (unsigned i = 0; i < KB_BED_TASTEN; i++) {
         bool r = ((roh >> i) & 1u) != 0;
@@ -76,6 +98,9 @@ void kb_bed_tasten_abfrage(kb_bed_tasten_t *t, uint8_t roh, uint32_t jetzt)
             t->stabil ^= (uint8_t)(1u << i);
             kante(t, i, r, jetzt);
         }
+    }
+    if (t->hand && alle == 0 && t->stabil == 0) {
+        t->hand = false; // alle Tasten wieder oben: Ab jetzt zählt wieder jeder Druck
     }
 }
 
@@ -552,8 +577,10 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
         if (fertig) {
             break;
         }
-        // Schild halten: Rückblick. Zählt, sobald die Zeit erreicht ist (nicht erst beim Loslassen).
-        if (((b->tasten.stabil >> KB_BED_SCHILD) & 1u) == 0 || (b->tasten.stabil & (1u << KB_BED_ERZAEHL)) != 0) {
+        // Schild halten: Rückblick. Zählt, sobald die Zeit erreicht ist (nicht erst beim Loslassen). Kommt eine Hand dazu
+        // (Schild zuerst, dann die anderen Tasten), zählt das Halten nicht mehr.
+        if (((b->tasten.stabil >> KB_BED_SCHILD) & 1u) == 0 || (b->tasten.stabil & (1u << KB_BED_ERZAEHL)) != 0 ||
+            b->tasten.hand) {
             schild_unten = false;
         }
         if (schild_unten && rueckblick && gewaehlt < 0 && jetzt(b) - schild_seit >= b->tasten.lang_ms) {
@@ -825,6 +852,29 @@ static bool warte_an_wahl(kb_bed_t *b)
     }
 }
 
+void kb_bed_vor_letztem(kb_bed_t *b, kb_bed_vor_letztem_t fn, void *arg)
+{
+    b->vor_letztem = fn;
+    b->vor_letztem_arg = arg;
+}
+
+/**
+ * Kommt nach dem Stück, das gleich beginnt, das Ende des Tages? Dann ruft sie b->vor_letztem (einmal je Tag) und liefert
+ * true. Geschaut wird auf einer Kopie des Laufs: Der Tag selbst geht danach genau so weiter.
+ */
+static bool vor_letztem(kb_bed_t *b, const kb_abt_lauf_t *l, const kb_karte_tag_t *aus)
+{
+    kb_abt_lauf_t danach = *l;
+    if (kb_abt_naechstes(&danach).art != KB_ABT_ENDE || danach.fehler) {
+        return false;
+    }
+    kb_karte_tag_t bisher = *aus;
+    bisher.zu_ende = true;
+    bisher.niemand_da = b->mit_tasten && b->abgewartet > 0 && !b->gedrueckt; // wie am Ende von kb_bed_spiele_tag
+    b->vor_letztem(b->vor_letztem_arg, &danach, &bisher);
+    return true;
+}
+
 void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus)
 {
     memset(aus, 0, sizeof(*aus));
@@ -838,6 +888,7 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
     // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
     unsigned schritte = 0;
+    bool vor_letztem_gerufen = false;
     for (;;) {
         if (++schritte > KB_KARTE_TAG_SCHRITTE_MAX) {
             aus->abgebrochen = true;
@@ -861,6 +912,11 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
             continue;
         }
         b->takt = s.takt;
+        // Nicht während eines Takts: Dort kann ein Druck den Weg noch ändern (pruefen.mjs lässt einen Takt nie direkt ins
+        // Ende laufen, kb_abt_oeffne prüft das aber nicht).
+        if (!vor_letztem_gerufen && b->vor_letztem != NULL && s.takt == 0) {
+            vor_letztem_gerufen = vor_letztem(b, l, aus);
+        }
         kb_spiel_t r;
         for (;;) {
             b->unterbrochen = false;

@@ -1,0 +1,2322 @@
+// Prüfstand für das Grundgerät auf dem RP2040 (Prototyp 2): Die echte Firmware läuft auf dem Rechner, und ein
+// simuliertes Kind drückt die Tasten. Übersetzt werden dieselben Dateien wie für das Gerät (main/kb_rp_main.c,
+// main/kb_rp_datei.c, kb_abenteuer.c, kb_karte.c, kb_bedienung.c, kb_seesaw.c); nur das Pico-SDK und FatFs sind
+// ersetzt (test/sim/). Die Uhr ist simuliert und läuft nur, wenn die Firmware schläft oder auf den Verstärker wartet.
+// Die DMA meldet sich nach jedem Block Ton wie am Gerät (24 000 Abtastwerte je Sekunde).
+//
+// Jedes Einschalten ist ein eigener Prozess (fork): Der Speicher ist danach weg, die Karte bleibt. So lässt sich der
+// Strom an jeder Stelle abschalten, auch mitten im Schreiben des Stands (FatFs-Ersatz: eine neu angelegte Datei ist
+// leer, bis f_close sie schreibt).
+//
+// Das Kind sieht nur, was ein Kind sieht: welche Tasten wie leuchten und ob etwas zu hören ist. Daraus entscheidet es,
+// je nach Art (brav, mutig, ungeduldig, klein, still, ...), wann es was drückt. Dazu gibt es Abläufe mit festen
+// Schritten (Bücher, Menü, Festhalten, Ausschalten). Nach jedem Einschalten prüft der Prüfstand den Stand auf der Karte.
+//
+// Aufruf: pruefstand <Karte> <Tonlängen> <Ordner für Protokolle> [Szenario ...]   (Szenarien: siehe SZENARIEN unten)
+// Bauen und Aufruf: firmware/rp2040/README.md, Abschnitt „Prüfstand“. Auf keinem Gerät gelaufen; ersetzt die Abnahme
+// am Gerät nicht.
+#define _GNU_SOURCE
+#include <dirent.h>
+#include <errno.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include "ff.h"
+#include "kb_abenteuer.h"
+#include "kb_bedienung.h"
+#include "kb_karte.h"
+#include "kb_rp_config.h"
+#include "kb_seesaw.h"
+#include "sim_pico.h"
+
+int kb_geraet_main(void); // main() aus main/kb_rp_main.c, beim Übersetzen umbenannt
+
+enum { E = 1u << KB_BED_ERZAEHL, SW = 1u << KB_BED_SCHWERT, SCH = 1u << KB_BED_SCHILD, LA = 1u << KB_BED_LATERNE };
+static const uint TASTE_PIN[4] = { KB_PIN_TASTE_ERZAEHL, KB_PIN_TASTE_SCHWERT, KB_PIN_TASTE_SCHILD, KB_PIN_TASTE_LATERNE };
+static const uint LICHT_PIN[4] = { KB_PIN_LICHT_ERZAEHL, KB_PIN_LICHT_SCHWERT, KB_PIN_LICHT_SCHILD, KB_PIN_LICHT_LATERNE };
+static const char *const TASTE_NAME[4] = { "Erzähltaste", "Schwert", "Schild", "Laterne" };
+
+#define TON_AMPL   20000 /**< so laut sind die Tondateien des Prüfstands (Stufe 10 lässt sie unverändert) */
+#define PROBE_US   50000u /**< so oft schaut das Kind auf das Licht */
+#define RING       32u
+#define STILL_PROBEN 15u /**< 0,75 s still: Das Licht ist angekommen (die Firmware blinkt höchstens 0,6 s je Hälfte) */
+
+// ---------------------------------------------------------------------------------------------------------------
+// Was das Kind tut: Arten und feste Abläufe
+// ---------------------------------------------------------------------------------------------------------------
+
+typedef struct {
+    const char *name;
+    int denk_min_ms, denk_max_ms; /**< Bedenkzeit an einer Wahl, ab dem Licht */
+    int vorliebe;                 /**< -1 zufällig, sonst KB_ABT_SCHWERT, _SCHILD, _LATERNE */
+    int p_bestaetigen;            /**< % nach der Ansage dieselbe Taste noch einmal */
+    int p_andere;                 /**< % nach der Ansage eine andere leuchtende Taste */
+    int nie_waehlen;              /**< drückt an keiner Wahl */
+    int p_sofort;                 /**< % schon während der Frage drücken */
+    int p_doppelt;                /**< % zweimal schnell hintereinander */
+    int start_extra;              /**< so oft hämmert es beim Start zusätzlich auf die Erzähltaste (höchstens) */
+    int pro10_erzaehl;            /**< Erzähltaste mitten im Erzählen, je 10 Minuten */
+    int pro10_dunkel;             /**< eine dunkle Wahltaste mitten im Erzählen, je 10 Minuten */
+    int pro10_hau;                /**< alle vier Tasten mit der Hand, je 10 Minuten (überall) */
+    int pro10_zufall;             /**< irgendeine Taste, irgendwann, je 10 Minuten (überall) */
+    int p_lang;                   /**< % der Zufallsdrücke lang gehalten (1,2 bis 6 s) */
+    int pause_weiter_ms;          /**< Stille mitten im Tag: so lange, bis es die Erzähltaste drückt (0 = nie) */
+    int takt_min_ms, takt_max_ms; /**< im Takt: wann es drückt, ab dem Licht */
+} profil_t;
+
+enum { P_BRAV, P_MUTIG, P_VORSICHTIG, P_NEUGIERIG, P_UNGEDULDIG, P_KLEIN, P_STILL, P_GRUEBLER, P_ANZAHL };
+
+static const profil_t PROFILE[P_ANZAHL] = {
+    [P_BRAV] = { .name = "brav (7 Jahre, hört zu, drückt zweimal)", .denk_min_ms = 3000, .denk_max_ms = 8000,
+                 .vorliebe = -1, .p_bestaetigen = 85, .p_andere = 10, .pause_weiter_ms = 2500, .takt_min_ms = 3000,
+                 .takt_max_ms = 9000 },
+    [P_MUTIG] = { .name = "mutig (nimmt am liebsten das Schwert)", .denk_min_ms = 2000, .denk_max_ms = 5000,
+                  .vorliebe = KB_ABT_SCHWERT, .p_bestaetigen = 95, .p_sofort = 10, .pause_weiter_ms = 2000,
+                  .takt_min_ms = 1500, .takt_max_ms = 6000 },
+    [P_VORSICHTIG] = { .name = "vorsichtig (nimmt am liebsten den Schild)", .denk_min_ms = 5000, .denk_max_ms = 9000,
+                       .vorliebe = KB_ABT_SCHILD, .p_bestaetigen = 90, .p_andere = 5, .pause_weiter_ms = 3000,
+                       .takt_min_ms = 4000, .takt_max_ms = 10000 },
+    [P_NEUGIERIG] = { .name = "neugierig (Laterne, probiert alle Tasten)", .denk_min_ms = 3000, .denk_max_ms = 7000,
+                      .vorliebe = KB_ABT_LATERNE, .p_bestaetigen = 55, .p_andere = 40, .pause_weiter_ms = 2500,
+                      .takt_min_ms = 2000, .takt_max_ms = 8000 },
+    [P_UNGEDULDIG] = { .name = "ungeduldig (6 Jahre, drückt sofort, hämmert)", .denk_min_ms = 300, .denk_max_ms = 2000,
+                       .vorliebe = -1, .p_bestaetigen = 90, .p_andere = 10, .p_sofort = 60, .p_doppelt = 35,
+                       .start_extra = 3, .pro10_erzaehl = 4, .pro10_dunkel = 10, .pause_weiter_ms = 1500,
+                       .takt_min_ms = 300, .takt_max_ms = 3000 },
+    [P_KLEIN] = { .name = "klein (4 Jahre, haut drauf)", .denk_min_ms = 500, .denk_max_ms = 15000, .vorliebe = -1,
+                  .p_bestaetigen = 30, .p_andere = 40, .p_sofort = 30, .p_doppelt = 30, .start_extra = 4,
+                  .pro10_erzaehl = 10, .pro10_dunkel = 30, .pro10_hau = 6, .pro10_zufall = 30, .p_lang = 25,
+                  .pause_weiter_ms = 4000, .takt_min_ms = 200, .takt_max_ms = 8000 },
+    [P_STILL] = { .name = "still (hört nur zu, drückt nie)", .vorliebe = -1, .nie_waehlen = 1, .pause_weiter_ms = 3000 },
+    [P_GRUEBLER] = { .name = "Grübler (drückt einmal, dann nicht mehr)", .denk_min_ms = 6000, .denk_max_ms = 12000,
+                     .vorliebe = -1, .pause_weiter_ms = 3000, .takt_min_ms = 4000, .takt_max_ms = 9000 },
+};
+
+/** Schritte eines festen Ablaufs. Ein Schritt ist fertig, wenn seine Bedingung erfüllt ist. */
+typedef enum {
+    S_ENDE = 0,
+    S_BEREIT,      /**< warten, bis das Gerät bereit ist (Erzähltaste atmet, still) */
+    S_WAHL,        /**< warten, bis eine Wahl leuchtet und die Frage zu Ende ist */
+    S_TON,         /**< warten, bis etwas zu hören ist */
+    S_STILL,       /**< warten, bis a ms lang nichts zu hören war */
+    S_ZEIT,        /**< a ms warten */
+    S_DRUECK,      /**< Tasten a für b ms drücken */
+    S_AKKORD,      /**< Taste a halten (b ms), dazu nach 300 ms Taste c kurz */
+    S_TAG,         /**< einen Tag mit Art a spielen, bis er zu Ende ist */
+    S_TAG_BIS_WAHL,/**< mit Art a spielen bis zur Wahl Nummer b dieses Tages (dann stehen bleiben) */
+    S_HAND,        /**< mit der ganzen Hand auf alle vier Tasten (fast zugleich, jede ein wenig anders) */
+    S_AUS,         /**< ausschalten */
+    S_MARKE        /**< Text ins Protokoll */
+} schritt_art_t;
+
+typedef struct {
+    schritt_art_t art;
+    int a, b, c;
+    const char *text;
+} schritt_t;
+
+typedef struct {
+    int profil;            /**< Art des Kindes, wenn kein fester Ablauf */
+    int tage;              /**< nach so vielen Tagen hört es auf zu drücken */
+    int aus_nach_ende_ms;  /**< nach dem letzten Tag: so lange, dann schaltet es aus; -1 = lässt es an */
+    uint64_t aus_bei_us;   /**< ausschalten zu dieser Zeit seit dem Einschalten (UINT64_MAX: nie) */
+    long schnitt_bei;      /**< Strom aus beim n-ten Schreibschritt auf der Karte (-1: nie) */
+    uint64_t grenze_us;    /**< längste Zeit eines Einschaltens */
+    const schritt_t *ablauf; /**< fester Ablauf oder NULL */
+    uint64_t saat;
+    int ton_aus_letztes;   /**< schaltet aus, sobald das letzte Stück des Tages (mit dem Abendlied) beginnt */
+} auftrag_t;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Zustand eines Einschaltens (im Kindprozess)
+// ---------------------------------------------------------------------------------------------------------------
+
+typedef struct {
+    uint64_t zeit_us;
+    int grund;             /**< 0 ausgeschaltet, 1 Zeitgrenze, 2 Strom aus beim Schreiben, 3 hängt */
+    int tage_ende, gespeichert, zaehlt_nicht, bereit, buch_geschrieben;
+    int max_ampl, ton_ohne_verstaerker, stufe_min, stufe_max, pieps;
+    int fehler_zeilen, einhaengen;
+    int verstaerker_vorlauf_min_us; /**< kürzeste Zeit vom Einschalten des Verstärkers bis zum ersten Ton */
+    int satz[6];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_HINWEIS) */
+    int tag_beginn;       /**< so viele Tage begonnen */
+    int pieps_stufe;      /**< Lautstärke des letzten Pieps (-1: keiner) */
+    int letztes_stueck;   /**< so oft begann ein Stück mit Abendlied (das letzte des Tages) */
+    char letzte[200];
+} ergebnis_t;
+
+static char g_karte[1100];
+static float *g_dauer[2];
+static unsigned g_n_dauer[2];
+static float *g_ausklang; /**< je Tonstück: nach so vielen Sekunden spielt nur noch das Abendlied (sonst -1) */
+static unsigned g_n_ausklang; /**< so viele Tonstücke mit Abendlied hat die Karte */
+enum { M_KEINE = 0, M_BUCH, M_TITEL, M_MENUE, M_ZWEITER, M_HINWEIS };
+static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "hinweis" };
+static uint8_t g_marke[4096]; /**< je Tonstück: fester Satz des Geräts (M_...) */
+static int g_ampl_stufe[KB_TON_LAUT_STUFEN];
+static int g_ampl_pieps[KB_TON_LAUT_STUFEN];
+static uint16_t g_pwm[256];
+static FILE *g_log;
+static uint64_t g_welt_us;
+static int g_pipe = -1;
+static auftrag_t g_a;
+static ergebnis_t g_erg;
+
+static uint64_t g_us;
+static unsigned long g_ohne_zeit;
+static uint64_t g_zufall = 88172645463325252ull;
+
+static uint32_t zufall(void)
+{
+    g_zufall ^= g_zufall >> 12;
+    g_zufall ^= g_zufall << 25;
+    g_zufall ^= g_zufall >> 27;
+    return (uint32_t)((g_zufall * 2685821657736338717ull) >> 32);
+}
+static int zwischen(int a, int b)
+{
+    return b <= a ? a : a + (int)(zufall() % (uint32_t)(b - a + 1));
+}
+static bool prozent(int p)
+{
+    return (int)(zufall() % 100u) < p;
+}
+
+static void logz(const char *fmt, ...)
+{
+    fprintf(g_log, "%llu ", (unsigned long long)((g_welt_us + g_us) / 1000u));
+    va_list a;
+    va_start(a, fmt);
+    vfprintf(g_log, fmt, a);
+    va_end(a);
+    fputc('\n', g_log);
+}
+
+static _Noreturn void strom_aus(int grund, const char *warum)
+{
+    logz("AUS %s", warum);
+    fflush(g_log);
+    g_erg.zeit_us = g_us;
+    g_erg.grund = grund;
+    if (g_pipe >= 0) {
+        ssize_t n = write(g_pipe, &g_erg, sizeof(g_erg));
+        (void)n;
+    }
+    _exit(0);
+}
+
+// --- Protokoll der Firmware (printf in kb_rp_main.c) ---
+
+static bool g_im_tag;
+static int g_tage_heute;
+static bool g_fertig; /**< das Kind hat genug gespielt */
+static int g_wahlen_heute;
+static void kind_tag_beginnt(void);
+static void kind_tag_endet(void);
+
+int sim_printf(const char *fmt, ...)
+{
+    char b[600];
+    va_list a;
+    va_start(a, fmt);
+    int n = vsnprintf(b, sizeof(b), fmt, a);
+    va_end(a);
+    size_t l = strlen(b);
+    while (l > 0 && (b[l - 1] == '\n' || b[l - 1] == '\r')) {
+        b[--l] = 0;
+    }
+    logz("LOG %s", b);
+    snprintf(g_erg.letzte, sizeof(g_erg.letzte), "%.199s", b);
+    if (strstr(b, " beginnt") != NULL && strncmp(b, "Tag ", 4) == 0) {
+        kind_tag_beginnt();
+    } else if (strstr(b, " zu Ende:") != NULL) {
+        g_erg.tage_ende++;
+        kind_tag_endet();
+    } else if (strncmp(b, "Bereit.", 7) == 0 || strstr(b, "sind gespielt") != NULL || strstr(b, "Entwurf.") != NULL) {
+        g_erg.bereit++;
+    } else if (strstr(b, "zählt nicht") != NULL) {
+        g_erg.zaehlt_nicht++;
+    } else if (strstr(b, "nicht sauber") != NULL || strstr(b, "lässt sich nicht") != NULL || strstr(b, "passt nicht") != NULL
+               || strstr(b, "Ton steht") != NULL) {
+        g_erg.fehler_zeilen++;
+    }
+    return n;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Uhr, DMA und Interrupt
+// ---------------------------------------------------------------------------------------------------------------
+
+pio_hw_t sim_pio0;
+static bool g_dma_laeuft;
+static uint64_t g_dma_ende;
+static const uint32_t *g_dma_quelle;
+static uint32_t g_dma_n;
+static irq_handler_t g_irq;
+static bool g_irq1_an, g_irq1_status, g_irq_frei = true;
+static bool g_verstaerker;
+static uint64_t g_verstaerker_an_us;
+static bool g_seit_an_gehoert;
+static uint64_t g_zuletzt_hoerbar_us;
+static int g_stufe_zuletzt = -1;
+static bool g_pieps_laeuft;
+
+static uint8_t g_hell[4];
+static uint8_t g_ring[RING][4];
+static unsigned g_ring_n;
+static void licht_probe(void);
+static void kind_zeit(void);
+
+static void ton_auswerten(int spitze)
+{
+    if (spitze == 0) {
+        g_pieps_laeuft = false;
+        return;
+    }
+    if (!g_verstaerker) {
+        g_erg.ton_ohne_verstaerker++;
+    } else if (!g_seit_an_gehoert) {
+        g_seit_an_gehoert = true;
+        int vorlauf = (int)(g_dma_ende - g_verstaerker_an_us) - (int)((uint64_t)g_dma_n * 1000000u / KB_ABT_TON_RATE);
+        if (g_erg.verstaerker_vorlauf_min_us < 0 || vorlauf < g_erg.verstaerker_vorlauf_min_us) {
+            g_erg.verstaerker_vorlauf_min_us = vorlauf;
+        }
+    }
+    g_zuletzt_hoerbar_us = g_dma_ende;
+    if (spitze > g_erg.max_ampl) {
+        g_erg.max_ampl = spitze;
+    }
+    for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
+        if (spitze == g_ampl_stufe[s]) {
+            g_pieps_laeuft = false;
+            if (s != g_stufe_zuletzt) {
+                logz("LAUT %d", s);
+                g_stufe_zuletzt = s;
+            }
+            if (g_erg.stufe_min < 0 || s < g_erg.stufe_min) {
+                g_erg.stufe_min = s;
+            }
+            if (s > g_erg.stufe_max) {
+                g_erg.stufe_max = s;
+            }
+            return;
+        }
+    }
+    if (!g_pieps_laeuft) {
+        g_pieps_laeuft = true;
+        g_erg.pieps++;
+        for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
+            if (spitze == g_ampl_pieps[s]) {
+                g_erg.pieps_stufe = s;
+            }
+        }
+        logz("PIEPS %d", g_erg.pieps_stufe);
+    }
+}
+
+static void dma_fertig(void)
+{
+    int spitze = 0;
+    for (uint32_t i = 0; i < g_dma_n; i++) {
+        int w = (int16_t)(uint16_t)(g_dma_quelle[i] >> 16);
+        int b = w < 0 ? -w : w;
+        if (b > spitze) {
+            spitze = b;
+        }
+    }
+    ton_auswerten(spitze);
+    g_dma_laeuft = false;
+    g_irq1_status = true;
+    if (g_irq != NULL && g_irq1_an && g_irq_frei) {
+        g_irq();
+    }
+}
+
+static void vorlauf(uint64_t bis)
+{
+    while (g_us < bis || (g_dma_laeuft && g_dma_ende <= bis)) {
+        uint64_t naechst = bis;
+        if (g_dma_laeuft && g_dma_ende < naechst) {
+            naechst = g_dma_ende;
+        }
+        uint64_t probe = (g_us / PROBE_US + 1u) * PROBE_US;
+        if (probe < naechst) {
+            naechst = probe;
+        }
+        if (naechst < g_us) {
+            naechst = g_us;
+        }
+        g_us = naechst;
+        if (g_us % PROBE_US == 0) {
+            licht_probe();
+        }
+        if (g_dma_laeuft && g_dma_ende <= g_us) {
+            dma_fertig();
+        }
+        if (g_us >= g_a.aus_bei_us) {
+            strom_aus(0, "ausgeschaltet (Schalter)");
+        }
+        if (g_us >= g_a.grenze_us) {
+            strom_aus(1, "Zeitgrenze des Prüfstands");
+        }
+    }
+    g_ohne_zeit = 0;
+    kind_zeit();
+}
+
+static void ohne_zeit(void)
+{
+    if (++g_ohne_zeit > 50000000ul) {
+        logz("HAENGT: Die Firmware fragt seit 50 Millionen Mal ab, ohne dass Zeit vergeht.");
+        strom_aus(3, "hängt");
+    }
+}
+
+absolute_time_t get_absolute_time(void)
+{
+    ohne_zeit();
+    return g_us;
+}
+uint32_t to_ms_since_boot(absolute_time_t t)
+{
+    return (uint32_t)(t / 1000u);
+}
+absolute_time_t make_timeout_time_ms(uint32_t ms)
+{
+    return g_us + (uint64_t)ms * 1000u;
+}
+bool time_reached(absolute_time_t t)
+{
+    ohne_zeit();
+    return g_us >= t;
+}
+void sleep_ms(uint32_t ms)
+{
+    vorlauf(g_us + (uint64_t)ms * 1000u);
+}
+bool stdio_init_all(void)
+{
+    return true;
+}
+void __wfi(void)
+{
+    vorlauf(g_dma_laeuft ? g_dma_ende : g_us + 1000u);
+}
+uint32_t save_and_disable_interrupts(void)
+{
+    bool vorher = g_irq_frei;
+    g_irq_frei = false;
+    return vorher;
+}
+void restore_interrupts(uint32_t status)
+{
+    g_irq_frei = status != 0;
+}
+
+int pio_add_program(PIO pio, const pio_program_t *program)
+{
+    (void)pio, (void)program;
+    return 0;
+}
+int pio_claim_unused_sm(PIO pio, bool required)
+{
+    (void)pio, (void)required;
+    return 0;
+}
+uint pio_get_dreq(PIO pio, uint sm, bool is_tx)
+{
+    (void)pio, (void)sm, (void)is_tx;
+    return 0;
+}
+void pio_sm_set_enabled(PIO pio, uint sm, bool enabled)
+{
+    (void)pio, (void)sm, (void)enabled;
+}
+int dma_claim_unused_channel(bool required)
+{
+    (void)required;
+    return 3;
+}
+dma_channel_config dma_channel_get_default_config(uint channel)
+{
+    (void)channel;
+    return (dma_channel_config){ 0 };
+}
+void channel_config_set_transfer_data_size(dma_channel_config *c, enum dma_channel_transfer_size size)
+{
+    (void)c, (void)size;
+}
+void channel_config_set_read_increment(dma_channel_config *c, bool incr)
+{
+    (void)c, (void)incr;
+}
+void channel_config_set_write_increment(dma_channel_config *c, bool incr)
+{
+    (void)c, (void)incr;
+}
+void channel_config_set_dreq(dma_channel_config *c, uint dreq)
+{
+    (void)c, (void)dreq;
+}
+void dma_channel_configure(uint channel, const dma_channel_config *config, volatile void *write_addr,
+                           const volatile void *read_addr, uint transfer_count, bool trigger)
+{
+    (void)channel, (void)config, (void)write_addr, (void)read_addr, (void)transfer_count, (void)trigger;
+}
+void dma_channel_set_irq1_enabled(uint channel, bool enabled)
+{
+    (void)channel;
+    g_irq1_an = enabled;
+}
+void dma_channel_transfer_from_buffer_now(uint channel, const volatile void *read_addr, uint32_t transfer_count)
+{
+    (void)channel;
+    g_dma_quelle = (const uint32_t *)(uintptr_t)read_addr;
+    g_dma_n = transfer_count;
+    g_dma_laeuft = true;
+    g_dma_ende = g_us + ((uint64_t)transfer_count * 1000000u + KB_ABT_TON_RATE - 1u) / KB_ABT_TON_RATE;
+}
+bool dma_channel_get_irq1_status(uint channel)
+{
+    (void)channel;
+    return g_irq1_status;
+}
+void dma_channel_acknowledge_irq1(uint channel)
+{
+    (void)channel;
+    g_irq1_status = false;
+}
+void irq_add_shared_handler(uint num, irq_handler_t handler, uint8_t order_priority)
+{
+    (void)num, (void)order_priority;
+    g_irq = handler;
+}
+void irq_set_enabled(uint num, bool enabled)
+{
+    (void)num, (void)enabled;
+}
+
+// --- GPIO und PWM ---
+
+static uint8_t kind_tasten(uint64_t t);
+
+void gpio_init(uint gpio)
+{
+    (void)gpio;
+}
+void gpio_set_dir(uint gpio, bool out)
+{
+    (void)gpio, (void)out;
+}
+void gpio_pull_up(uint gpio)
+{
+    (void)gpio;
+}
+void gpio_set_function(uint gpio, gpio_function_t fn)
+{
+    (void)gpio, (void)fn;
+}
+bool gpio_get(uint gpio)
+{
+    ohne_zeit();
+    for (unsigned i = 0; i < 4; i++) {
+        if (gpio == TASTE_PIN[i]) {
+            return ((kind_tasten(g_us) >> i) & 1u) == 0; // gedrückt = 0
+        }
+    }
+    return true;
+}
+void gpio_put(uint gpio, bool value)
+{
+    if ((int)gpio == KB_PIN_VERSTAERKER_AN) {
+        if (value && !g_verstaerker) {
+            g_verstaerker_an_us = g_us;
+            g_seit_an_gehoert = false;
+        }
+        g_verstaerker = value;
+    }
+}
+uint pwm_gpio_to_slice_num(uint gpio)
+{
+    return (gpio >> 1u) & 7u;
+}
+pwm_config pwm_get_default_config(void)
+{
+    return (pwm_config){ 0, 0, 0xFFFF };
+}
+void pwm_init(uint slice_num, pwm_config *c, bool start)
+{
+    (void)slice_num, (void)c, (void)start;
+}
+void pwm_set_gpio_level(uint gpio, uint16_t level)
+{
+    for (unsigned i = 0; i < 4; i++) {
+        if (gpio == LICHT_PIN[i]) {
+            unsigned lo = 0, hi = 255;
+            while (lo < hi) { // kleinste Helligkeit, deren Wert nicht unter level liegt
+                unsigned m = (lo + hi) / 2;
+                if (g_pwm[m] < level) {
+                    lo = m + 1;
+                } else {
+                    hi = m;
+                }
+            }
+            g_hell[i] = (uint8_t)lo;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Licht, wie das Kind es sieht
+// ---------------------------------------------------------------------------------------------------------------
+
+typedef enum { LK_AUS, LK_SCHWACH, LK_AN, LK_ATMET, LK_BLINKT } lk_t;
+static const char *const LK_NAME[] = { "aus", "schwach", "an", "atmet", "blinkt" };
+
+static void fenster(unsigned led, unsigned proben, int *mn, int *mx)
+{
+    *mn = 255;
+    *mx = 0;
+    if (proben > g_ring_n) {
+        proben = g_ring_n;
+    }
+    for (unsigned k = 0; k < proben; k++) {
+        int v = g_ring[(g_ring_n - 1u - k) % RING][led];
+        *mn = v < *mn ? v : *mn;
+        *mx = v > *mx ? v : *mx;
+    }
+    if (proben == 0) {
+        *mn = *mx = g_hell[led];
+    }
+}
+
+static lk_t wert_klasse(int v)
+{
+    return v < 8 ? LK_AUS : v < 130 ? LK_SCHWACH : LK_AN;
+}
+
+/**
+ * So sieht ein Kind eine Taste über die letzten Proben: aus, schwach, an, atmet oder blinkt. Ein Wechsel des Lichts
+ * (dunkel, dann beginnt die Wahl; die vorgemerkte Taste pulst, dann wird es dunkel) ist kein Blinken und kein Atmen:
+ * Steht das Licht seit STILL_PROBEN still, ist es angekommen (jedes Blinken der Firmware wechselt schneller, und Atmen
+ * ändert sich stetig). Nur ein Sprung im Fenster zählt als der Wert danach. Atmen braucht viele verschiedene
+ * Zwischenwerte, nicht eine Stufe (Pulsen zwischen 50 und 255, dann aus, sind drei Stufen).
+ */
+static lk_t klasse(unsigned led, unsigned proben)
+{
+    int mn, mx;
+    fenster(led, proben, &mn, &mx);
+    if (mx < 8) {
+        return LK_AUS;
+    }
+    if (mx - mn < 25) {
+        return mx < 130 ? LK_SCHWACH : LK_AN;
+    }
+    unsigned n = proben > g_ring_n ? g_ring_n : proben, nahe = 0, wechsel = 0, still = 0;
+    int zuletzt = g_ring[(g_ring_n - 1u) % RING][led];
+    while (still < n && abs(g_ring[(g_ring_n - 1u - still) % RING][led] - zuletzt) <= 12) {
+        still++;
+    }
+    if (still >= STILL_PROBEN) {
+        return wert_klasse(zuletzt);
+    }
+    int seite = -1, zw_mn = 255, zw_mx = 0;
+    for (unsigned k = 0; k < n; k++) {
+        int v = g_ring[(g_ring_n - 1u - k) % RING][led];
+        int s = abs(v - mn) <= 12 ? 0 : abs(v - mx) <= 12 ? 1 : -1;
+        if (s >= 0) {
+            nahe++;
+            wechsel += seite >= 0 && s != seite;
+            seite = s;
+        } else {
+            zw_mn = v < zw_mn ? v : zw_mn;
+            zw_mx = v > zw_mx ? v : zw_mx;
+        }
+    }
+    if (nahe * 10u < n * 8u && zw_mx - zw_mn >= 25) {
+        return LK_ATMET;
+    }
+    if (wechsel >= 2) {
+        return LK_BLINKT;
+    }
+    return wert_klasse(zuletzt);
+}
+
+static lk_t g_lk_geloggt[4] = { 99, 99, 99, 99 }, g_lk_neu[4];
+static int g_lk_gleich;
+
+static void licht_probe(void)
+{
+    memcpy(g_ring[g_ring_n % RING], g_hell, 4);
+    g_ring_n++;
+    if (g_ring_n % 10u != 0) {
+        return;
+    }
+    lk_t k[4];
+    for (unsigned i = 0; i < 4; i++) {
+        k[i] = klasse(i, 30);
+    }
+    if (memcmp(k, g_lk_neu, sizeof(k)) != 0) {
+        memcpy(g_lk_neu, k, sizeof(k));
+        g_lk_gleich = 0;
+        return;
+    }
+    if (++g_lk_gleich == 1 && memcmp(k, g_lk_geloggt, sizeof(k)) != 0) { // eine Sekunde lang gleich
+        memcpy(g_lk_geloggt, k, sizeof(k));
+        logz("LICHT %s %s %s %s", LK_NAME[k[0]], LK_NAME[k[1]], LK_NAME[k[2]], LK_NAME[k[3]]);
+    }
+}
+
+typedef enum { L_DUNKEL, L_BEREIT, L_NICHTS, L_KEINE_KARTE, L_WAHL, L_TAKT, L_ERZAEHLT, L_HELL } lage_t;
+
+static bool hoerbar(uint64_t t, unsigned ms)
+{
+    return g_zuletzt_hoerbar_us != 0 && t - g_zuletzt_hoerbar_us < (uint64_t)ms * 1000u;
+}
+
+static lage_t lage(uint64_t t)
+{
+    int mn[4], mx[4];
+    for (unsigned i = 0; i < 4; i++) {
+        fenster(i, 14, &mn[i], &mx[i]);
+    }
+    int an = 0;
+    for (unsigned i = 1; i < 4; i++) {
+        an += mx[i] >= 40;
+    }
+    if (an == 3 && mx[0] < 5) {
+        return L_TAKT;
+    }
+    if (an > 0 && mn[0] >= 30 && mx[0] <= 100) {
+        return L_WAHL; // auch das kleine Menü: Wahltasten an, Erzähltaste schwach
+    }
+    if (hoerbar(t, 400)) {
+        return L_ERZAEHLT;
+    }
+    switch (klasse(0, 30)) {
+    case LK_ATMET:
+        return L_BEREIT;
+    case LK_BLINKT:
+        return L_KEINE_KARTE;
+    case LK_SCHWACH:
+        return L_NICHTS;
+    case LK_AN:
+        return L_HELL;
+    default:
+        return L_DUNKEL;
+    }
+}
+
+/** Leuchtet die Wahltaste (1 bis 3) gerade, und pulst sie (vorgemerkt)? */
+static bool leuchtet(unsigned taste, bool *pulst)
+{
+    int mn, mx;
+    fenster(taste, 14, &mn, &mx);
+    if (pulst != NULL) {
+        *pulst = mx >= 200 && mn < 120;
+    }
+    return mx >= 40;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Das Kind
+// ---------------------------------------------------------------------------------------------------------------
+
+typedef struct {
+    uint8_t maske;
+    uint64_t ab, bis;
+    bool geloggt;
+} druck_t;
+
+#define MAX_DRUECKE 24
+static druck_t g_druck[MAX_DRUECKE];
+static int g_n_druck;
+static uint8_t g_roh_vorher;
+static uint64_t g_letzte_handlung;
+
+static void plane(uint8_t maske, int nach_ms, int dauer_ms)
+{
+    if (g_n_druck >= MAX_DRUECKE || maske == 0) {
+        return;
+    }
+    uint64_t ab = g_us + (uint64_t)nach_ms * 1000u;
+    uint64_t bis = ab + (uint64_t)(dauer_ms < 1 ? 1 : dauer_ms) * 1000u;
+    g_druck[g_n_druck++] = (druck_t){ maske, ab, bis, false };
+    if (bis > g_letzte_handlung) {
+        g_letzte_handlung = bis;
+    }
+}
+
+/** Mit der ganzen Hand: alle vier Tasten fast zugleich, jede ein wenig anders. */
+static void plane_hand(int nach_ms)
+{
+    for (unsigned i = 0; i < 4; i++) {
+        plane((uint8_t)(1u << i), nach_ms + zwischen(0, 30), zwischen(120, 450));
+    }
+}
+
+static bool beschaeftigt(uint64_t t)
+{
+    return g_letzte_handlung > t;
+}
+
+static void namen_von(uint8_t m, char *aus, size_t n)
+{
+    aus[0] = 0;
+    for (unsigned i = 0; i < 4; i++) {
+        if ((m >> i) & 1u) {
+            size_t l = strlen(aus);
+            snprintf(aus + l, n - l, "%s%s", l ? "+" : "", TASTE_NAME[i]);
+        }
+    }
+}
+
+static void kind_handeln(uint64_t t);
+
+static uint8_t kind_tasten(uint64_t t)
+{
+    // Einmal je Abfrage entscheiden (die Firmware liest die vier Tasten nacheinander, zur selben Zeit).
+    static uint64_t zuletzt = UINT64_MAX;
+    if (t != zuletzt) {
+        zuletzt = t;
+        kind_handeln(t);
+    }
+    uint8_t roh = 0;
+    int behalten = 0;
+    for (int k = 0; k < g_n_druck; k++) {
+        druck_t *d = &g_druck[k];
+        bool drin = t >= d->ab && t < d->bis;
+        if (drin) {
+            roh |= d->maske;
+            if (!d->geloggt) {
+                char n[80];
+                namen_von(d->maske, n, sizeof(n));
+                logz("DRUECK %s %llu", n, (unsigned long long)((d->bis - d->ab) / 1000u));
+                d->geloggt = true;
+            }
+        }
+        // Prellen: in den ersten und letzten 4 ms springt der Kontakt
+        if ((t >= d->ab && t - d->ab < 4000u) || (t >= d->bis && t - d->bis < 4000u)) {
+            if (zufall() & 1u) {
+                roh ^= d->maske;
+            }
+        }
+        if (t < d->bis + 5000u) {
+            g_druck[behalten++] = *d;
+        }
+    }
+    g_n_druck = behalten;
+    g_roh_vorher = roh;
+    return roh;
+}
+
+// Was das Kind sich merkt (nur, was es selbst sieht und hört)
+static lage_t g_lage = L_DUNKEL;
+static uint64_t g_lage_seit;
+static uint64_t g_plan_us = UINT64_MAX; /**< nächster eigener Schritt an dieser Stelle */
+static int g_druecke_hier;
+static int g_gewaehlt = -1;
+static int g_start_extra;
+static uint64_t g_zufall_zuletzt;
+static const schritt_t *g_schritt;
+static uint64_t g_schritt_seit;
+static int g_schritt_tage;
+static int g_schritt_profil = -1;
+static int g_wahl_stopp = -1; /**< bei dieser Wahl des Tages bleibt das Kind stehen (S_TAG_BIS_WAHL) */
+static lage_t g_ab_lage = L_DUNKEL; /**< Lage, wie der feste Ablauf sie sieht (getrennt von der Art des Kindes) */
+static uint64_t g_ab_lage_seit;
+
+static void kind_tag_beginnt(void)
+{
+    g_erg.tag_beginn++;
+    g_im_tag = true;
+    g_wahlen_heute = 0;
+}
+
+static void kind_tag_endet(void)
+{
+    g_im_tag = false;
+    g_tage_heute++;
+    g_schritt_tage++;
+    if (g_a.ablauf == NULL && g_tage_heute >= g_a.tage) {
+        g_fertig = true;
+        if (g_a.aus_nach_ende_ms >= 0) {
+            uint64_t aus = g_us + (uint64_t)g_a.aus_nach_ende_ms * 1000u;
+            if (aus < g_a.aus_bei_us) {
+                g_a.aus_bei_us = aus;
+            }
+        }
+    }
+}
+
+static int waehle_taste(const profil_t *p)
+{
+    int lit[3], n = 0;
+    for (int k = 0; k < 3; k++) {
+        if (leuchtet((unsigned)k + 1u, NULL)) {
+            lit[n++] = k;
+        }
+    }
+    if (n == 0) {
+        return -1;
+    }
+    if (p->vorliebe >= 0 && leuchtet((unsigned)p->vorliebe + 1u, NULL) && prozent(80)) {
+        return p->vorliebe;
+    }
+    return lit[zufall() % (uint32_t)n];
+}
+
+/** Zufällige Dinge eines Kindes, die mit der Geschichte nichts zu tun haben (Hand, irgendeine Taste). */
+static void zufaelliges(const profil_t *p, uint64_t t, lage_t l)
+{
+    uint64_t dt = t - g_zufall_zuletzt;
+    g_zufall_zuletzt = t;
+    if (dt > 1000000u) {
+        dt = 1000000u;
+    }
+    // Wahrscheinlichkeit je Abfrage aus der Rate je 10 Minuten
+    uint64_t teil = 600000000u; // 10 Minuten in µs
+#define TRIFFT(rate) ((rate) > 0 && (uint64_t)(zufall() % 1000000u) < (uint64_t)(rate) * dt * 1000000u / teil)
+    if (TRIFFT(p->pro10_hau)) {
+        logz("KIND haut mit der Hand auf alle Tasten");
+        plane_hand(0);
+        return;
+    }
+    if (TRIFFT(p->pro10_zufall)) {
+        uint8_t m = (uint8_t)(1u << (zufall() % 4u));
+        plane(m, 0, prozent(p->p_lang) ? zwischen(1200, 6000) : zwischen(60, 300));
+        return;
+    }
+    if (l == L_ERZAEHLT && TRIFFT(p->pro10_erzaehl)) {
+        plane(E, 0, zwischen(80, 250));
+        return;
+    }
+    if (l == L_ERZAEHLT && TRIFFT(p->pro10_dunkel)) {
+        plane((uint8_t)(SW << (zufall() % 3u)), 0, zwischen(80, 250));
+    }
+#undef TRIFFT
+}
+
+static void art_handeln(const profil_t *p, uint64_t t, lage_t l)
+{
+    if (l != g_lage) {
+        g_lage = l;
+        g_lage_seit = t;
+        g_druecke_hier = 0;
+        g_gewaehlt = -1;
+        g_plan_us = UINT64_MAX;
+        if (l == L_WAHL) {
+            g_wahlen_heute++;
+            int denk = prozent(p->p_sofort) ? zwischen(150, 900) : zwischen(p->denk_min_ms, p->denk_max_ms);
+            g_plan_us = t + (uint64_t)denk * 1000u;
+        } else if (l == L_TAKT) {
+            g_plan_us = t + (uint64_t)zwischen(p->takt_min_ms, p->takt_max_ms) * 1000u;
+        } else if (l == L_BEREIT || l == L_NICHTS || l == L_KEINE_KARTE) {
+            int ms = g_im_tag ? p->pause_weiter_ms : zwischen(400, 3000);
+            g_plan_us = ms > 0 ? t + (uint64_t)ms * 1000u : UINT64_MAX;
+            g_start_extra = g_im_tag ? 0 : zwischen(0, p->start_extra);
+        }
+    }
+    if (beschaeftigt(t)) {
+        return;
+    }
+    zufaelliges(p, t, l);
+    if (beschaeftigt(t) || t < g_plan_us) {
+        return;
+    }
+    switch (l) {
+    case L_WAHL:
+        if (p->nie_waehlen || (g_wahl_stopp >= 0 && g_wahlen_heute >= g_wahl_stopp)) {
+            g_plan_us = UINT64_MAX;
+            return;
+        }
+        if (g_druecke_hier == 0) {
+            g_gewaehlt = waehle_taste(p);
+            if (g_gewaehlt < 0) {
+                return;
+            }
+            plane((uint8_t)(SW << g_gewaehlt), 0, zwischen(80, 220));
+            if (prozent(p->p_doppelt)) {
+                plane((uint8_t)(SW << g_gewaehlt), zwischen(250, 420), zwischen(80, 200));
+            }
+            g_druecke_hier++;
+            g_plan_us = t + 700000u; // erst die Ansage hören
+            return;
+        }
+        if (hoerbar(t, 500)) {
+            g_plan_us = t + 200000u;
+            return;
+        }
+        {
+            int r = zwischen(0, 99);
+            if (r < p->p_bestaetigen) {
+                int k = g_gewaehlt;
+                for (int i = 0; i < 3; i++) {
+                    bool pulst = false;
+                    if (leuchtet((unsigned)i + 1u, &pulst) && pulst) {
+                        k = i; // die vorgemerkte pulst: die noch einmal
+                    }
+                }
+                if (k >= 0) {
+                    plane((uint8_t)(SW << k), zwischen(300, 2500), zwischen(80, 220));
+                    g_gewaehlt = k;
+                }
+            } else if (r < p->p_bestaetigen + p->p_andere) {
+                int k = waehle_taste(&(profil_t){ .vorliebe = -1 });
+                if (k >= 0) {
+                    plane((uint8_t)(SW << k), zwischen(500, 3000), zwischen(80, 220));
+                    g_gewaehlt = k;
+                }
+            } else {
+                g_plan_us = UINT64_MAX; // es wartet, was Kunibert tut
+                return;
+            }
+            g_druecke_hier++;
+            g_plan_us = t + 2500000u;
+        }
+        return;
+    case L_TAKT:
+        if (p->nie_waehlen) {
+            g_plan_us = UINT64_MAX;
+            return;
+        }
+        plane((uint8_t)(SW << (zufall() % 3u)), 0, zwischen(80, 200));
+        g_plan_us = t + 3000000u;
+        return;
+    case L_BEREIT:
+    case L_NICHTS:
+    case L_KEINE_KARTE:
+        if (g_fertig && !g_im_tag) {
+            g_plan_us = UINT64_MAX;
+            return;
+        }
+        plane(E, 0, zwischen(90, 260));
+        for (int i = 0; i < g_start_extra; i++) {
+            plane(E, 300 + i * zwischen(250, 450), zwischen(70, 160));
+        }
+        g_start_extra = 0;
+        g_plan_us = t + 4000000u; // passiert nichts, noch einmal
+        return;
+    default:
+        return;
+    }
+}
+
+static bool schritt_fertig(const schritt_t *s, uint64_t t, lage_t l)
+{
+    switch (s->art) {
+    case S_BEREIT:
+        return (l == L_BEREIT || l == L_NICHTS) && t - g_ab_lage_seit > 800000u;
+    case S_WAHL:
+        return l == L_WAHL && !hoerbar(t, 500);
+    case S_TON:
+        return hoerbar(t, 100);
+    case S_STILL:
+        return !hoerbar(t, (unsigned)s->a);
+    case S_ZEIT:
+        return t - g_schritt_seit >= (uint64_t)s->a * 1000u;
+    default:
+        return true;
+    }
+}
+
+static void ablauf_handeln(uint64_t t, lage_t l)
+{
+    if (l != g_ab_lage) {
+        g_ab_lage = l;
+        g_ab_lage_seit = t;
+    }
+    for (;;) {
+        const schritt_t *s = g_schritt;
+        if (s->art == S_ENDE) {
+            return;
+        }
+        if (g_schritt_profil >= 0) {
+            // ein Tag mit einer Art: bis er zu Ende ist (oder bis zur gewünschten Wahl)
+            art_handeln(&PROFILE[g_schritt_profil], t, l);
+            if (s->art == S_TAG && g_schritt_tage == 0) {
+                return;
+            }
+            if (s->art == S_TAG_BIS_WAHL && !(l == L_WAHL && g_wahlen_heute >= s->b) && g_schritt_tage == 0) {
+                return;
+            }
+            g_schritt_profil = -1;
+            g_wahl_stopp = -1;
+            g_schritt++;
+            g_schritt_seit = t;
+            continue;
+        }
+        if (beschaeftigt(t)) {
+            return;
+        }
+        switch (s->art) {
+        case S_DRUECK:
+            plane((uint8_t)s->a, 0, s->b);
+            break;
+        case S_AKKORD:
+            plane((uint8_t)s->a, 0, s->b);
+            plane((uint8_t)s->c, 300, 150);
+            break;
+        case S_HAND:
+            plane_hand(0);
+            break;
+        case S_TAG:
+        case S_TAG_BIS_WAHL:
+            g_schritt_profil = s->a;
+            g_schritt_tage = 0;
+            g_lage = L_DUNKEL; // neu ansehen
+            g_wahl_stopp = s->art == S_TAG_BIS_WAHL ? s->b : -1;
+            continue;
+        case S_AUS:
+            strom_aus(0, "ausgeschaltet (Ablauf)");
+        case S_MARKE:
+            logz("SCHRITT %s", s->text);
+            break;
+        default:
+            if (!schritt_fertig(s, t, l)) {
+                return;
+            }
+            break;
+        }
+        g_schritt++;
+        g_schritt_seit = t;
+    }
+}
+
+static void kind_handeln(uint64_t t)
+{
+    lage_t l = lage(t);
+    if (g_a.ablauf != NULL) {
+        ablauf_handeln(t, l);
+        return;
+    }
+    art_handeln(&PROFILE[g_a.profil], t, l);
+}
+
+static void kind_zeit(void)
+{
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// FatFs-Ersatz: die Karte ist ein Ordner, die Tondateien macht der Prüfstand selbst
+// ---------------------------------------------------------------------------------------------------------------
+
+static bool g_karte_drin = true;
+static bool g_eingehaengt;
+static long g_schnitt_n;
+
+static void schnittpunkt(const char *was, const char *name)
+{
+    g_schnitt_n++;
+    if (g_a.schnitt_bei >= 0 && g_schnitt_n == g_a.schnitt_bei) {
+        char b[160];
+        snprintf(b, sizeof(b), "Strom aus beim Schreiben (%ld): vor „%s %s“", g_schnitt_n, was, name);
+        strom_aus(2, b);
+    }
+}
+
+static bool ist_ton(const char *pfad, int *art, unsigned *nr)
+{
+    char a = 0;
+    unsigned v = 0;
+    int len = 0;
+    if (sscanf(pfad, "/KUNIBERT/%c/%5u.WAV%n", &a, &v, &len) == 2 && (size_t)len == strlen(pfad) && (a == 'T' || a == 'K')) {
+        *art = a == 'T' ? 0 : 1;
+        *nr = v;
+        return true;
+    }
+    return false;
+}
+
+static int g_ton_offen_art = -1;
+static unsigned g_ton_offen_nr;
+
+FRESULT f_mount(FATFS *fs, const TCHAR *path, BYTE opt)
+{
+    (void)path, (void)opt;
+    if (fs == NULL) {
+        g_eingehaengt = false;
+        return FR_OK;
+    }
+    if (!g_karte_drin) {
+        return FR_NOT_READY;
+    }
+    g_eingehaengt = true;
+    g_erg.einhaengen++;
+    return FR_OK;
+}
+
+FRESULT f_unmount(const TCHAR *path)
+{
+    (void)path;
+    g_eingehaengt = false;
+    return FR_OK;
+}
+
+FRESULT f_open(FIL *fp, const TCHAR *path, BYTE mode)
+{
+    memset(fp, 0, sizeof(*fp));
+    if (!g_eingehaengt || !g_karte_drin) {
+        return FR_NOT_READY;
+    }
+    snprintf(fp->name, sizeof(fp->name), "%s", path[0] == '/' ? path + 1 : path);
+    int art;
+    unsigned nr;
+    if (mode == FA_READ && ist_ton(path, &art, &nr) && g_dauer[art] != NULL) {
+        if (nr >= g_n_dauer[art] || g_dauer[art][nr] < 0) {
+            return FR_NO_FILE;
+        }
+        fp->art = 2;
+        fp->werte = (uint32_t)(g_dauer[art][nr] * KB_ABT_TON_RATE + 0.5f);
+        if (fp->werte == 0) {
+            fp->werte = 1;
+        }
+        fp->groesse = KB_TON_KOPF + 2ull * fp->werte;
+        fp->auf_us = g_us;
+        logz("TON+ %c %u", art ? 'K' : 'T', nr);
+        if (art == 0 && nr < 4096u && g_marke[nr] != M_KEINE) {
+            g_erg.satz[g_marke[nr]]++;
+        }
+        g_ton_offen_art = art;
+        g_ton_offen_nr = nr;
+        if (art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
+            g_erg.letztes_stueck++;
+        }
+        if (g_a.ton_aus_letztes && art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
+            uint64_t aus = g_us + (uint64_t)((g_ausklang[nr] + 0.5f) * 1e6f);
+            if (aus < g_a.aus_bei_us) {
+                g_a.aus_bei_us = aus;
+            }
+            logz("KIND Der letzte Satz des Tages. Wenn nur noch Musik spielt, schaltet es aus.");
+        }
+        return FR_OK;
+    }
+    snprintf(fp->pfad, sizeof(fp->pfad), "%s%s", g_karte, path);
+    if (mode & FA_WRITE) {
+        schnittpunkt("anlegen", fp->name);
+        FILE *f = fopen(fp->pfad, "wb");
+        if (f == NULL) {
+            return FR_NO_PATH;
+        }
+        fclose(f); // FatFs legt die Datei sofort leer an; der Inhalt kommt erst mit f_close
+        fp->art = 3;
+        return FR_OK;
+    }
+    FILE *f = fopen(fp->pfad, "rb");
+    if (f == NULL) {
+        return errno == ENOENT ? FR_NO_FILE : FR_DISK_ERR;
+    }
+    fseek(f, 0, SEEK_END);
+    fp->groesse = (FSIZE_t)ftell(f);
+    rewind(f);
+    fp->f = f;
+    fp->art = 1;
+    return FR_OK;
+}
+
+static void ton_bytes(const FIL *fp, uint8_t *aus, FSIZE_t ab, UINT n)
+{
+    uint8_t kopf[KB_TON_KOPF];
+    uint32_t daten = fp->werte * 2u;
+    memcpy(kopf, "RIFF", 4);
+    uint32_t v = 36u + daten;
+    memcpy(kopf + 4, &v, 4);
+    memcpy(kopf + 8, "WAVEfmt ", 8);
+    v = 16;
+    memcpy(kopf + 16, &v, 4);
+    uint16_t h = 1;
+    memcpy(kopf + 20, &h, 2); // PCM
+    memcpy(kopf + 22, &h, 2); // mono
+    v = KB_ABT_TON_RATE;
+    memcpy(kopf + 24, &v, 4);
+    v = KB_ABT_TON_RATE * 2u;
+    memcpy(kopf + 28, &v, 4);
+    h = 2;
+    memcpy(kopf + 32, &h, 2);
+    h = 16;
+    memcpy(kopf + 34, &h, 2);
+    memcpy(kopf + 36, "data", 4);
+    memcpy(kopf + 40, &daten, 4);
+    for (UINT i = 0; i < n; i++) {
+        FSIZE_t p = ab + i;
+        if (p < KB_TON_KOPF) {
+            aus[i] = kopf[p];
+        } else {
+            FSIZE_t w = (p - KB_TON_KOPF) / 2u;
+            int16_t s = (int16_t)(((w / 12u) & 1u) ? -TON_AMPL : TON_AMPL); // 1000 Hz, Rechteck
+            uint16_t u = (uint16_t)s;
+            aus[i] = ((p - KB_TON_KOPF) & 1u) ? (uint8_t)(u >> 8) : (uint8_t)u;
+        }
+    }
+}
+
+FRESULT f_read(FIL *fp, void *buff, UINT btr, UINT *br)
+{
+    *br = 0;
+    if (!g_karte_drin) {
+        return FR_DISK_ERR;
+    }
+    if (fp->art == 1) {
+        *br = (UINT)fread(buff, 1, btr, fp->f);
+        return ferror(fp->f) ? FR_DISK_ERR : FR_OK;
+    }
+    if (fp->art == 2) {
+        FSIZE_t rest = fp->groesse > fp->pos ? fp->groesse - fp->pos : 0;
+        UINT n = rest < btr ? (UINT)rest : btr;
+        ton_bytes(fp, buff, fp->pos, n);
+        fp->pos += n;
+        *br = n;
+        return FR_OK;
+    }
+    return FR_DENIED;
+}
+
+FRESULT f_write(FIL *fp, const void *buff, UINT btw, UINT *bw)
+{
+    *bw = 0;
+    if (fp->art != 3) {
+        return FR_DENIED;
+    }
+    if (fp->n + btw > fp->platz) {
+        size_t neu = (fp->n + btw) * 2u + 64u;
+        uint8_t *p = realloc(fp->puffer, neu);
+        if (p == NULL) {
+            return FR_NOT_ENOUGH_CORE;
+        }
+        fp->puffer = p;
+        fp->platz = neu;
+    }
+    memcpy(fp->puffer + fp->n, buff, btw);
+    fp->n += btw;
+    *bw = btw;
+    return FR_OK;
+}
+
+FRESULT f_lseek(FIL *fp, FSIZE_t ofs)
+{
+    if (fp->art == 1) {
+        return fseek(fp->f, (long)ofs, SEEK_SET) == 0 ? FR_OK : FR_DISK_ERR;
+    }
+    fp->pos = ofs;
+    return FR_OK;
+}
+
+FSIZE_t f_tell(FIL *fp)
+{
+    if (fp->art == 1) {
+        return (FSIZE_t)ftell(fp->f);
+    }
+    return fp->art == 3 ? fp->n : fp->pos;
+}
+
+FSIZE_t f_size(FIL *fp)
+{
+    return fp->art == 3 ? fp->n : fp->groesse;
+}
+
+FRESULT f_close(FIL *fp)
+{
+    FRESULT r = FR_OK;
+    if (fp->art == 1) {
+        fclose(fp->f);
+    } else if (fp->art == 2) {
+        unsigned gelesen = fp->pos > KB_TON_KOPF ? (unsigned)((fp->pos - KB_TON_KOPF) / 2u) : 0;
+        logz("TON- %c %u %u %d", g_ton_offen_art ? 'K' : 'T', g_ton_offen_nr, gelesen * 1000u / KB_ABT_TON_RATE,
+             fp->pos >= fp->groesse);
+        g_ton_offen_art = -1;
+    } else if (fp->art == 3) {
+        schnittpunkt("schreiben", fp->name);
+        FILE *f = fopen(fp->pfad, "wb");
+        if (f == NULL || fwrite(fp->puffer, 1, fp->n, f) != fp->n) {
+            r = FR_DISK_ERR;
+        }
+        if (f != NULL) {
+            fclose(f);
+        }
+        logz("DATEI geschrieben %s %zu", fp->name, fp->n);
+        if (strcmp(fp->name, "KUNIBERT/BUCH.TXT") == 0) {
+            g_erg.buch_geschrieben++;
+        }
+        free(fp->puffer);
+    }
+    fp->art = 0;
+    return r;
+}
+
+FRESULT f_unlink(const TCHAR *path)
+{
+    if (!g_eingehaengt) {
+        return FR_NOT_READY;
+    }
+    char p[1200];
+    snprintf(p, sizeof(p), "%s%s", g_karte, path);
+    struct stat st;
+    if (stat(p, &st) != 0) {
+        return FR_NO_FILE;
+    }
+    schnittpunkt("löschen", path);
+    logz("DATEI gelöscht %s", path + 1);
+    return remove(p) == 0 ? FR_OK : FR_DENIED;
+}
+
+FRESULT f_rename(const TCHAR *path_old, const TCHAR *path_new)
+{
+    if (!g_eingehaengt) {
+        return FR_NOT_READY;
+    }
+    char a[1200], b[1200];
+    snprintf(a, sizeof(a), "%s%s", g_karte, path_old);
+    snprintf(b, sizeof(b), "%s%s", g_karte, path_new);
+    struct stat st;
+    if (stat(a, &st) != 0) {
+        return FR_NO_FILE;
+    }
+    if (stat(b, &st) == 0) {
+        return FR_EXIST;
+    }
+    schnittpunkt("umbenennen", path_old);
+    if (rename(a, b) != 0) {
+        return FR_DENIED;
+    }
+    logz("DATEI umbenannt %s %s", path_old + 1, path_new + 1);
+    if (strstr(path_new, "/STAND") != NULL && strstr(path_new, ".TXT") != NULL) {
+        g_erg.gespeichert++;
+    }
+    return FR_OK;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Einschalten (Kindprozess)
+// ---------------------------------------------------------------------------------------------------------------
+
+static void kind_zuruecksetzen(void)
+{
+    memset(&g_erg, 0, sizeof(g_erg));
+    g_erg.stufe_min = -1;
+    g_erg.verstaerker_vorlauf_min_us = -1;
+    g_erg.pieps_stufe = -1;
+    g_us = 0;
+    g_zufall = g_a.saat * 2654435761ull + 1442695040888963407ull;
+    g_schritt = g_a.ablauf;
+}
+
+/** Schaltet das Gerät ein und lässt es laufen, bis das Kind (oder der Auftrag) es ausschaltet. */
+static ergebnis_t einschalten(const auftrag_t *a, int nr)
+{
+    int p[2];
+    ergebnis_t e;
+    memset(&e, 0, sizeof(e));
+    if (pipe(p) != 0) {
+        perror("pipe");
+        exit(2);
+    }
+    fflush(g_log);
+    fflush(stdout);
+    pid_t pid = fork();
+    if (pid == 0) {
+        close(p[0]);
+        g_pipe = p[1];
+        g_a = *a;
+        kind_zuruecksetzen();
+        alarm(600); // länger als 10 Minuten echte Zeit: hängt
+        logz("START %d %s", nr, a->ablauf != NULL ? "Ablauf" : PROFILE[a->profil].name);
+        kb_geraet_main();
+        strom_aus(0, "main() kam zurück");
+    }
+    close(p[1]);
+    ssize_t n = read(p[0], &e, sizeof(e));
+    close(p[0]);
+    int status = 0;
+    waitpid(pid, &status, 0);
+    if (n != (ssize_t)sizeof(e)) {
+        e.grund = WIFSIGNALED(status) ? 100 + WTERMSIG(status) : 99;
+        fprintf(g_log, "ABSTURZ Status %d\n", status);
+        fflush(g_log);
+    } else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        e.grund = 98;
+    }
+    return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Stand auf der Karte (im Prüfstand selbst gelesen, ohne die Firmware)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Wie viele Tage stehen im Stand eines Buchs (Zeilen "<Folge>: ...")? -1: Datei kaputt (keine Ende-Zeile). */
+static int stand_tage(int buch, unsigned *maske, bool *neu_da)
+{
+    static const char *const TXT[3] = { "STAND.TXT", "STAND2.TXT", "STAND3.TXT" };
+    static const char *const NEU[3] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
+    char p[1200];
+    struct stat st;
+    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, NEU[buch - 1]);
+    *neu_da = stat(p, &st) == 0;
+    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, TXT[buch - 1]);
+    *maske = 0;
+    FILE *f = fopen(p, "rb");
+    if (f == NULL) {
+        return 0;
+    }
+    char z[4096];
+    int tage = 0;
+    bool ende = false;
+    while (fgets(z, sizeof(z), f) != NULL) {
+        if (strncmp(z, "#ENDE", 5) == 0) {
+            ende = true;
+            continue;
+        }
+        int folge = 0;
+        if (sscanf(z, "%3d-", &folge) == 1 && strchr(z, ':') != NULL) {
+            tage++;
+            if (folge >= 1 && folge <= 32) {
+                *maske |= 1u << (folge - 1);
+            }
+        }
+    }
+    fclose(f);
+    return ende ? tage : -1;
+}
+
+static int buch_auf_karte(void)
+{
+    char p[1200];
+    snprintf(p, sizeof(p), "%s/KUNIBERT/BUCH.TXT", g_karte);
+    FILE *f = fopen(p, "rb");
+    if (f == NULL) {
+        return 1;
+    }
+    int c = fgetc(f);
+    fclose(f);
+    return c >= '1' && c <= '3' ? c - '0' : 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Szenarien
+// ---------------------------------------------------------------------------------------------------------------
+
+static int g_fehler;
+static char g_ordner[512];
+static char g_staffel_kb[600];
+static const char *g_szenario;
+static int g_tage; /**< so viele Tage hat die Karte (freigegeben, vom ersten an ohne Lücke; abenteuer/karte.mjs) */
+
+#define PRUEFE(bed, ...)                                                                                              \
+    do {                                                                                                               \
+        if (!(bed)) {                                                                                                  \
+            g_fehler++;                                                                                                \
+            printf("  FEHLER (%s): ", g_szenario);                                                                     \
+            printf(__VA_ARGS__);                                                                                       \
+            printf("\n");                                                                                              \
+            fprintf(g_log, "PRUEFUNG-FEHLER ");                                                                        \
+            fprintf(g_log, __VA_ARGS__);                                                                               \
+            fprintf(g_log, "\n");                                                                                      \
+        }                                                                                                              \
+    } while (0)
+
+static void neue_karte(const char *name)
+{
+    char p[4400];
+    snprintf(g_karte, sizeof(g_karte), "%s/karte-%s", g_ordner, name);
+    snprintf(p, sizeof(p), "rm -rf '%s' && mkdir -p '%s/KUNIBERT' && cp '%s' '%s/KUNIBERT/STAFFEL.KB'", g_karte, g_karte,
+             g_staffel_kb, g_karte);
+    if (system(p) != 0) {
+        fprintf(stderr, "Karte für %s ließ sich nicht anlegen\n", name);
+        exit(2);
+    }
+    snprintf(p, sizeof(p), "%s/%s.log", g_ordner, name);
+    if (g_log != NULL && g_log != stdout) {
+        fclose(g_log);
+    }
+    g_log = fopen(p, "w");
+    if (g_log == NULL) {
+        perror(p);
+        exit(2);
+    }
+    setvbuf(g_log, NULL, _IOLBF, 0);
+    g_welt_us = 0;
+    g_szenario = name;
+}
+
+/**
+ * Ein Szenario braucht mindestens n Tage auf der Karte. Hat sie weniger (zum Beispiel, weil ein Tag gerade überarbeitet
+ * wird und wieder Entwurf ist), wird es übersprungen statt rot: Folgen-PRs sollen am Prüfstand nicht scheitern, nur
+ * weil die Karte kürzer ist.
+ */
+static bool braucht(const char *name, int n)
+{
+    if (g_tage >= n) {
+        return true;
+    }
+    printf("%s: übersprungen, braucht %d Tage auf der Karte, sie hat %d\n", name, n, g_tage);
+    return false;
+}
+
+/** Zahl der Folgen im Kopf von STAFFEL.KB ("KBA1", Format, Zahl der Folgen; je 2 Byte, das niedrige zuerst). */
+static int folgen_auf_karte(void)
+{
+    FILE *f = fopen(g_staffel_kb, "rb");
+    unsigned char kopf[8];
+    size_t n = f != NULL ? fread(kopf, 1, sizeof(kopf), f) : 0;
+    if (f != NULL) {
+        fclose(f);
+    }
+    if (n != sizeof(kopf) || memcmp(kopf, "KBA1", 4) != 0) {
+        return -1;
+    }
+    return kopf[6] | (kopf[7] << 8);
+}
+
+static auftrag_t auftrag(int profil, int tage, uint64_t saat)
+{
+    return (auftrag_t){ .profil = profil, .tage = tage, .aus_nach_ende_ms = 3000, .aus_bei_us = UINT64_MAX,
+                        .schnitt_bei = -1, .grenze_us = 6ull * 3600u * 1000000u, .ablauf = NULL, .saat = saat };
+}
+
+/** Schaltet ein, lässt laufen, und rückt die Uhr der Welt weiter (bis zum nächsten Einschalten vergeht eine Pause). */
+static ergebnis_t start(const auftrag_t *a, int nr, uint64_t pause_s)
+{
+    ergebnis_t e = einschalten(a, nr);
+    PRUEFE(e.grund < 3, "Einschalten %d: Absturz oder hängt (Grund %d, zuletzt „%s“)", nr, e.grund, e.letzte);
+    PRUEFE(e.max_ampl <= TON_AMPL, "Einschalten %d: lauter als die Tondatei (%d > %d)", nr, e.max_ampl, TON_AMPL);
+    PRUEFE(e.ton_ohne_verstaerker == 0, "Einschalten %d: %d Blöcke Ton bei ausgeschaltetem Verstärker", nr,
+           e.ton_ohne_verstaerker);
+    PRUEFE(e.stufe_min < 0 || e.stufe_min >= KB_LAUT_MIN, "Einschalten %d: Lautstärke %d unter der Untergrenze", nr,
+           e.stufe_min);
+    PRUEFE(e.stufe_max <= KB_LAUT_MAX, "Einschalten %d: Lautstärke %d über der Obergrenze", nr, e.stufe_max);
+    PRUEFE(e.fehler_zeilen == 0, "Einschalten %d: Fehler im Protokoll der Firmware (zuletzt „%s“)", nr, e.letzte);
+    g_welt_us += e.zeit_us + pause_s * 1000000u;
+    return e;
+}
+
+static void stand_pruefen(int buch, int erwartet, const char *wann)
+{
+    unsigned m;
+    bool neu;
+    int t = stand_tage(buch, &m, &neu);
+    PRUEFE(t == erwartet, "%s: Buch %d hat %d Tage, erwartet %d", wann, buch, t, erwartet);
+    PRUEFE(erwartet < 0 || m == (erwartet > 0 ? (1u << erwartet) - 1u : 0u), "%s: Buch %d hat Lücken (Maske %x)", wann,
+           buch, m);
+}
+
+// --- 1. Brav durch die ganze Staffel: jeden Abend ein Tag ---
+static void sz_staffel(const char *name, int profil, uint64_t saat)
+{
+    neue_karte(name);
+    printf("%s: %s, %d Abende, je ein Tag\n", name, PROFILE[profil].name, g_tage);
+    for (int tag = 1; tag <= g_tage; tag++) {
+        auftrag_t a = auftrag(profil, 1, saat + (uint64_t)tag);
+        ergebnis_t e = start(&a, tag, 20 * 3600);
+        PRUEFE(e.tage_ende == 1 && e.gespeichert == 1, "Abend %d: %d Tage zu Ende, %d gespeichert", tag, e.tage_ende,
+               e.gespeichert);
+        char w[40];
+        snprintf(w, sizeof(w), "nach Abend %d", tag);
+        stand_pruefen(1, tag, w);
+        // Nach Tag 1 und 2 sagt der Erzähler, dass die lange Erzähltaste ein Menü hat (Karte Format 8), danach nicht mehr.
+        PRUEFE(e.satz[M_HINWEIS] == (tag <= 2 ? 1 : 0), "Abend %d: Hinweis auf das Menü %d Mal gehört, erwartet %d", tag,
+               e.satz[M_HINWEIS], tag <= 2 ? 1 : 0);
+        printf("  Abend %d: %d Tag(e) zu Ende, gespeichert %d, %.1f min an, Lautstärke %d bis %d, Pieps %d\n", tag,
+               e.tage_ende, e.gespeichert, (double)e.zeit_us / 60e6, e.stufe_min, e.stufe_max, e.pieps);
+    }
+}
+
+// --- 2. Still: hört nur zu, drückt an keiner Wahl ---
+static void sz_still(void)
+{
+    neue_karte("still");
+    printf("still: %s, drei Abende\n", PROFILE[P_STILL].name);
+    for (int abend = 1; abend <= 3; abend++) {
+        auftrag_t a = auftrag(P_STILL, 1, 500u + (uint64_t)abend);
+        ergebnis_t e = start(&a, abend, 20 * 3600);
+        printf("  Abend %d: Tag zu Ende %d, gespeichert %d, zählt nicht %d, %.1f min\n", abend, e.tage_ende, e.gespeichert,
+               e.zaehlt_nicht, (double)e.zeit_us / 60e6);
+        PRUEFE(e.tage_ende == 1, "still, Abend %d: Der Tag lief nicht zu Ende", abend);
+    }
+    stand_pruefen(1, 0, "still nach drei Abenden");
+}
+
+// --- 3. Klein: haut drauf, schaltet irgendwann aus ---
+static void sz_klein(int laeufe)
+{
+    neue_karte("klein");
+    printf("klein: %s, %d Mal ein- und ausgeschaltet\n", PROFILE[P_KLEIN].name, laeufe);
+    int vorher[4] = { 0, 0, 0, 0 };
+    int buchwechsel = 0, tage = 0, gespeichert = 0;
+    for (int i = 1; i <= laeufe; i++) {
+        auftrag_t a = auftrag(P_KLEIN, 99, 9000u + (uint64_t)i);
+        a.aus_bei_us = (uint64_t)zwischen(20, 40 * 60) * 1000000u; // irgendwann schaltet es aus (oder die Mama)
+        int buch_vorher = buch_auf_karte();
+        ergebnis_t e = start(&a, i, 3600);
+        tage += e.tage_ende;
+        gespeichert += e.gespeichert;
+        int buch = buch_auf_karte();
+        buchwechsel += e.buch_geschrieben;
+        for (int b = 1; b <= 3; b++) {
+            unsigned m;
+            bool neu;
+            int t = stand_tage(b, &m, &neu);
+            PRUEFE(t >= 0, "klein %d: Stand von Buch %d kaputt", i, b);
+            PRUEFE(t >= vorher[b], "klein %d: Buch %d hat Tage verloren (%d nach %d)", i, b, t, vorher[b]);
+            PRUEFE(t <= 0 || m == (1u << t) - 1u, "klein %d: Buch %d hat Lücken (%x)", i, b, m);
+            vorher[b] = t > vorher[b] ? t : vorher[b];
+        }
+        (void)buch_vorher;
+        (void)buch;
+    }
+    printf("  zusammen: %d Tage zu Ende, %d gespeichert, BUCH.TXT %d Mal geschrieben, Stand rot %d, grün %d, gelb %d, "
+           "Buch jetzt %d\n", tage, gespeichert, buchwechsel, vorher[1], vorher[2], vorher[3], buch_auf_karte());
+}
+
+// --- 4. Ausschalten mitten im Speichern, an jeder Stelle ---
+static void sz_strom(void)
+{
+    if (!braucht("strom", 2)) {
+        return;
+    }
+    neue_karte("strom");
+    printf("strom: Strom aus an jeder Stelle des Speicherns (Tag 2 nach Tag 1)\n");
+    // Tag 1 normal
+    auftrag_t a = auftrag(P_BRAV, 1, 77);
+    start(&a, 1, 60);
+    stand_pruefen(1, 1, "strom, nach Tag 1");
+    char sicher[2400];
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-tag1.txt'", g_karte, g_ordner);
+    if (system(sicher) != 0) {
+        printf("  (Sicherung des Stands ging nicht)\n");
+    }
+    int punkte = 0;
+    for (long k = 1; k <= 12; k++) {
+        // zurück auf den Stand nach Tag 1
+        char p[4400];
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+                 g_ordner, g_karte);
+        if (system(p) != 0) {
+            printf("  (Zurücksetzen ging nicht)\n");
+        }
+        auftrag_t b = auftrag(P_BRAV, 1, 78);
+        b.schnitt_bei = k;
+        b.aus_nach_ende_ms = 4000;
+        ergebnis_t e = start(&b, (int)(10 + k), 60);
+        unsigned m;
+        bool neu;
+        int t = stand_tage(1, &m, &neu);
+        // danach einschalten: Der Stand muss 1 oder 2 Tage haben, nie weniger
+        auftrag_t c = auftrag(P_BRAV, 0, 79);
+        c.aus_bei_us = 20u * 1000000u;
+        start(&c, (int)(30 + k), 60);
+        int t2 = stand_tage(1, &m, &neu);
+        PRUEFE(t2 == 1 || t2 == 2, "Schnitt %ld: nach dem Wiedereinschalten %d Tage", k, t2);
+        PRUEFE(!neu, "Schnitt %ld: STAND.NEU liegt nach dem Wiedereinschalten noch da", k);
+        printf("  Schnitt %2ld (%s): Stand danach %d Tag(e), nach dem Einschalten %d Tag(e)%s\n", k,
+               e.grund == 2 ? "Strom aus" : "kein Schreibschritt mehr", t, t2, e.grund == 2 ? "" : " (Ende)");
+        punkte++;
+        if (e.grund != 2) {
+            break;
+        }
+    }
+    // Zufällig ausschalten mitten im Tag
+    int verloren = 0;
+    for (int i = 0; i < 12; i++) {
+        char p[4400];
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+                 g_ordner, g_karte);
+        if (system(p) != 0) {
+            printf("  (Zurücksetzen ging nicht)\n");
+        }
+        auftrag_t b = auftrag(P_BRAV, 1, 300u + (uint64_t)i);
+        b.aus_bei_us = (uint64_t)zwischen(5, 14 * 60) * 1000000u;
+        start(&b, 50 + i, 60);
+        unsigned m;
+        bool neu;
+        int t = stand_tage(1, &m, &neu);
+        PRUEFE(t == 1 || t == 2, "zufällig aus %d: Stand %d Tage", i, t);
+        verloren += t == 1;
+    }
+    printf("  %d Schreibschritte geprüft; 12 Mal mitten im Tag ausgeschaltet: %d Mal begann Tag 2 danach von vorn\n", punkte,
+           verloren);
+}
+
+// --- 5. Ausschalten beim Abendlied ---
+static void sz_abendlied(void)
+{
+    if (!braucht("abendlied", 2)) {
+        return;
+    }
+    if (g_n_ausklang == 0) {
+        printf("abendlied: übersprungen, kein Stück der Karte hat ein Abendlied (Tonlängen ohne „A“-Zeile)\n");
+        return;
+    }
+    neue_karte("abendlied");
+    printf("abendlied: Das Kind schaltet aus, sobald das letzte Stück des Tages beginnt\n");
+    auftrag_t a = auftrag(P_BRAV, 1, 401);
+    start(&a, 1, 60);
+    stand_pruefen(1, 1, "abendlied, nach Tag 1");
+    auftrag_t b = auftrag(P_BRAV, 1, 402);
+    b.ton_aus_letztes = 1;
+    ergebnis_t e = start(&b, 2, 60);
+    unsigned m;
+    bool neu;
+    int t = stand_tage(1, &m, &neu);
+    printf("  ausgeschaltet nach %.1f min, als nur noch das Abendlied spielte; Stand danach: %d Tag(e)\n",
+           (double)e.zeit_us / 60e6, t);
+    // Wirklich beim letzten Stück ausgeschaltet: Es hatte begonnen, und der Tag lief nicht zu Ende.
+    PRUEFE(e.letztes_stueck == 1 && e.tage_ende == 0, "abendlied: nicht beim letzten Stück ausgeschaltet (%d Mal "
+           "begonnen, %d Tage zu Ende)", e.letztes_stueck, e.tage_ende);
+    // Die Geschichte ist zu Ende, nur die Musik spielt noch: Der Tag muss gemerkt sein.
+    PRUEFE(t == 2, "abendlied: Beim Abendlied ausgeschaltet, und Tag 2 ist verloren (Stand %d Tage)", t);
+}
+
+static const schritt_t ABLAUF_GESCHWISTER_1[] = {
+    { S_MARKE, 0, 0, 0, "Der große Bruder spielt Tag 1 im roten Buch" },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+static const schritt_t ABLAUF_GESCHWISTER_2[] = {
+    { S_MARKE, 0, 0, 0, "Der kleine Bruder nimmt sein eigenes Buch: Erzähltaste halten, Schild drücken" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_AKKORD, E, 900, SCH, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_TAG, P_UNGEDULDIG, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+static const schritt_t ABLAUF_GESCHWISTER_3[] = {
+    { S_MARKE, 0, 0, 0, "Der große Bruder will sein rotes Buch zurück: zweimal Erzähltaste halten und Schild" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_AKKORD, E, 900, SCH, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_AKKORD, E, 900, SCH, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static ergebnis_t ablauf(const schritt_t *s, int nr, uint64_t saat)
+{
+    auftrag_t a = auftrag(P_BRAV, 99, saat);
+    a.ablauf = s;
+    a.aus_nach_ende_ms = -1;
+    a.grenze_us = 3ull * 3600u * 1000000u;
+    return start(&a, nr, 3600);
+}
+
+static void sz_geschwister(void)
+{
+    if (!braucht("geschwister", 2)) {
+        return;
+    }
+    neue_karte("geschwister");
+    printf("geschwister: zwei Brüder, zwei Bücher\n");
+    ablauf(ABLAUF_GESCHWISTER_1, 1, 601);
+    stand_pruefen(1, 1, "nach dem großen Bruder");
+    ablauf(ABLAUF_GESCHWISTER_2, 2, 602);
+    stand_pruefen(1, 1, "rotes Buch nach dem kleinen Bruder");
+    stand_pruefen(2, 1, "grünes Buch nach dem kleinen Bruder");
+    PRUEFE(buch_auf_karte() == 2, "BUCH.TXT nach dem kleinen Bruder: %d", buch_auf_karte());
+    ablauf(ABLAUF_GESCHWISTER_3, 3, 603);
+    stand_pruefen(1, 2, "rotes Buch zum Schluss");
+    stand_pruefen(2, 1, "grünes Buch zum Schluss");
+    PRUEFE(buch_auf_karte() == 1, "BUCH.TXT zum Schluss: %d", buch_auf_karte());
+    printf("  rot %d Tage, grün %d Tag, Buch %d\n", 2, 1, buch_auf_karte());
+}
+
+// --- 6. Mit der ganzen Hand auf alle Tasten, wenn das Gerät bereit ist ---
+static const schritt_t ABLAUF_HAND_BEREIT[] = {
+    { S_MARKE, 0, 0, 0, "Tag 1 und 2 im roten Buch" },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Das kleine Geschwister haut mit der ganzen Hand auf alle vier Tasten" },
+    { S_DRUECK, E | SW | SCH | LA, 250, 0, NULL },
+    { S_ZEIT, 4000, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Der große Bruder drückt die Erzähltaste, weil er Tag 3 hören will" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_ZEIT, 30000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_hand(void)
+{
+    if (!braucht("hand", 2)) {
+        return;
+    }
+    neue_karte("hand");
+    printf("hand: Handfläche auf alle Tasten im Bereitschaftszustand\n");
+    ablauf(ABLAUF_HAND_BEREIT, 1, 701);
+    unsigned m;
+    bool neu;
+    int rot = stand_tage(1, &m, &neu);
+    printf("  danach: Buch %d; rot %d Tage\n", buch_auf_karte(), rot);
+    PRUEFE(buch_auf_karte() == 1 && rot == 2, "hand: Buch %d, rot %d Tage (erwartet Buch 1, 2 Tage)", buch_auf_karte(),
+           rot);
+}
+
+// --- 6b. Hand auf alle Tasten, viele Male: Was passiert dann? ---
+static const schritt_t ABLAUF_HAND_OFT[] = {
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_HAND, 0, 0, 0, NULL },
+    { S_ZEIT, 6000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_hand_oft(int n)
+{
+    if (!braucht("hand-oft", 2)) {
+        return;
+    }
+    neue_karte("hand-oft");
+    printf("hand-oft: %d Mal mit der ganzen Hand auf alle Tasten, wenn das Gerät nach Tag 2 bereit ist\n", n);
+    for (int tag = 1; tag <= 2; tag++) {
+        auftrag_t a = auftrag(P_BRAV, 1, 1200u + (uint64_t)tag);
+        start(&a, tag, 600);
+    }
+    stand_pruefen(1, 2, "hand-oft, nach zwei Tagen");
+    char sicher[2400];
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-hand.txt'", g_karte, g_ordner);
+    if (system(sicher) != 0) {
+        printf("  (Sicherung des Stands ging nicht)\n");
+    }
+    int buch = 0, alt = 0, menue = 0, laut = 0, tag = 0, nichts = 0;
+    for (int i = 1; i <= n; i++) {
+        char p[4400];
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* '%s'/KUNIBERT/BUCH.TXT && cp '%s/stand-hand.txt' '%s/KUNIBERT/STAND.TXT'",
+                 g_karte, g_karte, g_ordner, g_karte);
+        if (system(p) != 0) {
+            printf("  (Zurücksetzen ging nicht)\n");
+        }
+        auftrag_t a = auftrag(P_BRAV, 99, 1300u + (uint64_t)i);
+        a.ablauf = ABLAUF_HAND_OFT;
+        a.aus_nach_ende_ms = -1;
+        a.grenze_us = 120ull * 1000000u;
+        ergebnis_t e = start(&a, 100 + i, 60);
+        bool etwas = false;
+        if (e.satz[M_BUCH] > 0) {
+            buch++;
+            etwas = true;
+        } else if (e.satz[M_TITEL] > 0) {
+            alt++; // ein Titel ohne Buch: ein alter Tag ist gewählt (Laterne)
+            etwas = true;
+        }
+        if (e.satz[M_MENUE] > 0) {
+            menue++;
+            etwas = true;
+        }
+        if (e.pieps_stufe >= 0 && e.pieps_stufe != KB_LAUT_START) {
+            laut++;
+            etwas = true;
+        }
+        if (e.tag_beginn > 0) {
+            tag++;
+            etwas = true;
+        }
+        nichts += !etwas;
+    }
+    printf("  anderes Buch %d, alter Tag gewählt %d, Menü %d, Lautstärke anders %d, ein Tag begann %d, nichts %d\n", buch,
+           alt, menue, laut, tag, nichts);
+    // Eine Hand auf allen Tasten ist kein Wunsch (KB_BED_HAND_TASTEN): Sie wechselt nie das Buch und stellt nicht leiser
+    // oder lauter. Liegen zwischen der ersten und der dritten Taste mehr als rund 20 ms, zählt die erste Taste noch
+    // allein (dann nennt der Erzähler einen alten Tag, der Stand bleibt): höchstens 3 von 100.
+    PRUEFE(buch == 0 && laut == 0 && alt * 100 <= 3 * n,
+           "hand-oft: %d Mal anderes Buch, %d Mal Lautstärke, %d Mal alter Tag nach einer Hand auf allen Tasten", buch, laut,
+           alt);
+}
+
+// --- 7. Entdecker: alles ausprobieren, was das Gerät kann ---
+static const schritt_t ABLAUF_ENTDECKER_1[] = {
+    { S_MARKE, 0, 0, 0, "Tag 1 hören, an der ersten Wahl Noch einmal und Was Kunibert dabeihat" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_WAHL, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Erzähltaste kurz an der Wahl: Noch einmal" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_WAHL, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Erzähltaste lang an der Wahl: Was Kunibert dabeihat" },
+    { S_DRUECK, E, 1500, 0, NULL },
+    { S_WAHL, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Lauter, bis es nicht mehr lauter geht (Erzähltaste halten, Laterne)" },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Leiser, bis es nicht mehr leiser geht (Erzähltaste halten, Schwert)" },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, SW, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Wieder auf mittel (viermal lauter), dann weiter spielen" },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_AKKORD, E, 700, LA, NULL },
+    { S_ZEIT, 400, 0, 0, NULL },
+    { S_TAG, P_NEUGIERIG, 0, 0, NULL },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Bereit: Laterne (alte Tage), dann Schwert (zurück zum neuen Tag)" },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1200, 0, 0, NULL },
+    { S_DRUECK, SW, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1200, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Bereit: Erzähltaste lang (Menü), dann Laterne (gestern noch einmal)" },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 800, 0, 0, NULL },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TAG, P_MUTIG, 0, 0, NULL },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Bereit: Schild halten (Rückblick), dann Tag 2" },
+    { S_DRUECK, SCH, 1600, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Bereit: Menü auf und nichts drücken (geht nach 10 s zu)" },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_ZEIT, 20000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Menü: Schwert (weiter), dann Pause mitten im Tag und weiter" },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 800, 0, 0, NULL },
+    { S_DRUECK, SW, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_ZEIT, 20000, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_entdecker(void)
+{
+    if (!braucht("entdecker", 3)) {
+        return;
+    }
+    neue_karte("entdecker");
+    printf("entdecker: Noch einmal, dabei, Lautstärke, alte Tage, Menü, Rückblick, Pause\n");
+    ergebnis_t e = ablauf(ABLAUF_ENTDECKER_1, 1, 801);
+    printf("  Tage zu Ende %d, gespeichert %d, Lautstärke %d bis %d, Pieps %d\n", e.tage_ende, e.gespeichert, e.stufe_min,
+           e.stufe_max, e.pieps);
+    stand_pruefen(1, 3, "entdecker zum Schluss");
+}
+
+// --- 8. Festhalten: eine Taste bleibt lange unten ---
+static const schritt_t ABLAUF_FESTHALTEN[] = {
+    { S_MARKE, 0, 0, 0, "Bereit: Erzähltaste 30 s festhalten, dann nichts mehr drücken" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, E, 30000, 0, NULL },
+    { S_ZEIT, 15000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Bereit: Schwert festhalten (30 s) und dabei die Erzähltaste kurz" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_AKKORD, SW, 30000, E, NULL },
+    { S_MARKE, 0, 0, 0, "Mitten im Erzählen: Schwert 120 s festhalten (draufgelegt)" },
+    { S_DRUECK, SW, 120000, 0, NULL },
+    { S_MARKE, 0, 0, 0, "An der Wahl: Erzähltaste 20 s festhalten und dabei Schild drücken" },
+    { S_WAHL, 0, 0, 0, NULL },
+    { S_AKKORD, E, 20000, SCH, NULL },
+    { S_MARKE, 0, 0, 0, "Mit dem Ellbogen auf allen Tasten, 60 s" },
+    { S_DRUECK, E | SW | SCH | LA, 60000, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Wieder losgelassen: weiter wie ein braves Kind" },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_festhalten(void)
+{
+    neue_karte("festhalten");
+    printf("festhalten: Tasten bleiben lange unten\n");
+    ergebnis_t e = ablauf(ABLAUF_FESTHALTEN, 1, 901);
+    printf("  Tage zu Ende %d, gespeichert %d, Buch %d, Lautstärke %d bis %d\n", e.tage_ende, e.gespeichert,
+           buch_auf_karte(), e.stufe_min, e.stufe_max);
+    PRUEFE(e.tage_ende == 1 && e.gespeichert == 1, "festhalten: %d Tage zu Ende, %d gespeichert", e.tage_ende,
+           e.gespeichert);
+    stand_pruefen(1, 1, "festhalten zum Schluss");
+}
+
+// --- 9. Nach dem letzten Tag ---
+static const schritt_t ABLAUF_ENDE[] = {
+    { S_MARKE, 0, 0, 0, "Alle Tage sind gespielt. Das Kind drückt die Erzähltaste" },
+    { S_ZEIT, 3000, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Noch einmal, fester" },
+    { S_DRUECK, E, 300, 0, NULL },
+    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Erzähltaste lang: Menü" },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 800, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Menü: Schwert (weiter)" },
+    { S_DRUECK, SW, 150, 0, NULL },
+    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Laterne" },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Erzähltaste: den genannten Tag noch einmal (nur bis zur ersten Wahl)" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG_BIS_WAHL, P_BRAV, 1, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_ende(void)
+{
+    neue_karte("ende");
+    printf("ende: Was ein Kind nach dem letzten Tag (Tag %d) hört\n", g_tage);
+    for (int tag = 1; tag <= g_tage; tag++) {
+        auftrag_t a = auftrag(P_MUTIG, 1, 1000u + (uint64_t)tag);
+        start(&a, tag, 600);
+    }
+    stand_pruefen(1, g_tage, "ende, nach allen Tagen");
+    ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 1, 1008);
+    printf("  Erzähltaste zweimal und Menü „weiter“: %s; Laterne nennt Tag %d (%d), Erzähltaste spielt ihn noch einmal "
+           "(%d)\n", e.einhaengen >= 4 ? "still, die Karte wird nur neu gelesen" : "anders", g_tage, e.satz[M_TITEL],
+           e.tag_beginn);
+    PRUEFE(e.satz[M_TITEL] == 1 && e.tag_beginn == 1, "ende: Titel %d Mal, %d Tage begonnen", e.satz[M_TITEL],
+           e.tag_beginn);
+    stand_pruefen(1, g_tage, "ende, nach dem alten Tag");
+}
+
+// --- 10. Vergessen: an gelassen ---
+static const schritt_t ABLAUF_VERGESSEN_PAUSE[] = {
+    { S_MARKE, 0, 0, 0, "Tag 2 beginnt; nach dem Titel Pause mit der Erzähltaste, dann 8 Stunden nichts" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_ZEIT, 12000, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_ZEIT, 8 * 3600 * 1000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Am Morgen: Erzähltaste, dann weiter wie ein braves Kind" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_vergessen(void)
+{
+    if (!braucht("vergessen", 2)) {
+        return;
+    }
+    neue_karte("vergessen");
+    printf("vergessen: Nach Tag 1 bleibt das Gerät 8 Stunden an; dann Pause mitten in Tag 2, 8 Stunden\n");
+    auftrag_t a = auftrag(P_BRAV, 1, 1101);
+    a.aus_nach_ende_ms = -1;
+    a.aus_bei_us = UINT64_MAX;
+    a.grenze_us = 9ull * 3600u * 1000000u;
+    ergebnis_t e = start(&a, 1, 60);
+    printf("  an gelassen: %.1f h an, Tage zu Ende %d, Lautstärke zuletzt %d\n", (double)e.zeit_us / 3600e6, e.tage_ende,
+           e.stufe_max);
+    PRUEFE(e.tage_ende == 1 && e.gespeichert == 1, "vergessen: %d Tage zu Ende, %d gespeichert", e.tage_ende,
+           e.gespeichert);
+    auftrag_t b = auftrag(P_BRAV, 99, 1102);
+    b.ablauf = ABLAUF_VERGESSEN_PAUSE;
+    b.aus_nach_ende_ms = -1;
+    b.grenze_us = 10ull * 3600u * 1000000u;
+    ergebnis_t e2 = start(&b, 2, 60);
+    printf("  Pause in Tag 2: %.1f h an, Tage zu Ende %d, gespeichert %d\n", (double)e2.zeit_us / 3600e6, e2.tage_ende,
+           e2.gespeichert);
+    // Die Pause endet nicht von selbst (seit 07.12.2026). Nach dem Weiter beginnt das Stück von vorn, der Tag zählt.
+    PRUEFE(e2.tage_ende == 1 && e2.gespeichert == 1, "vergessen, Pause: %d Tage zu Ende, %d gespeichert", e2.tage_ende,
+           e2.gespeichert);
+    stand_pruefen(1, 2, "vergessen zum Schluss");
+}
+
+// --- 11. Zufall: viele Kinder, viele Abende ---
+static void sz_zufall(int laeufe)
+{
+    neue_karte("zufall");
+    printf("zufall: %d Mal ein Kind mit zufälliger Art, Ausschalten zu zufälligen Zeiten\n", laeufe);
+    int vorher[4] = { 0, 0, 0, 0 }, abstuerze = 0, tage = 0;
+    for (int i = 1; i <= laeufe; i++) {
+        auftrag_t a = auftrag((int)(zufall() % P_ANZAHL), zwischen(1, 3), 20000u + (uint64_t)i);
+        if (prozent(50)) {
+            a.aus_bei_us = (uint64_t)zwischen(1, 50 * 60) * 1000000u;
+        }
+        if (prozent(15)) {
+            a.schnitt_bei = zwischen(1, 6);
+        }
+        ergebnis_t e = start(&a, i, 3600);
+        abstuerze += e.grund >= 3;
+        tage += e.gespeichert;
+        for (int b = 1; b <= 3; b++) {
+            unsigned m;
+            bool neu;
+            int t = stand_tage(b, &m, &neu);
+            PRUEFE(t >= 0, "zufall %d: Stand von Buch %d kaputt", i, b);
+            PRUEFE(t >= vorher[b], "zufall %d: Buch %d hat Tage verloren (%d nach %d)", i, b, t, vorher[b]);
+            vorher[b] = t > vorher[b] ? t : vorher[b];
+        }
+        if (vorher[buch_auf_karte()] >= g_tage) {
+            neue_karte("zufall"); // das Buch ist durch: neue Karte, weiter
+            memset(vorher, 0, sizeof(vorher));
+        }
+    }
+    printf("  %d Läufe, %d Tage gespeichert, %d Abstürze\n", laeufe, tage, abstuerze);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+static int g_argc;
+static char **g_argv;
+
+/** Soll das Szenario laufen? Ohne Namen im Aufruf laufen alle. */
+static bool WENN(const char *name)
+{
+    if (g_argc <= 4) {
+        return true;
+    }
+    for (int i = 4; i < g_argc; i++) {
+        if (strcmp(g_argv[i], name) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void lies_dauern(const char *datei)
+{
+    FILE *f = fopen(datei, "r");
+    if (f == NULL) {
+        perror(datei);
+        exit(2);
+    }
+    unsigned groesse[2] = { 4096, 256 };
+    for (int a = 0; a < 2; a++) {
+        g_dauer[a] = malloc(sizeof(float) * groesse[a]);
+        for (unsigned i = 0; i < groesse[a]; i++) {
+            g_dauer[a][i] = -1;
+        }
+    }
+    g_ausklang = malloc(sizeof(float) * 4096u);
+    for (unsigned i = 0; i < 4096u; i++) {
+        g_ausklang[i] = -1;
+    }
+    char z[200];
+    while (fgets(z, sizeof(z), f) != NULL) {
+        char art = 0;
+        unsigned nr = 0;
+        float s = 0;
+        char name[32] = "";
+        if (sscanf(z, " M %u %31s", &nr, name) == 2) {
+            for (unsigned m = 1; m < sizeof(M_NAME) / sizeof(M_NAME[0]); m++) {
+                if (nr < 4096u && strcmp(name, M_NAME[m]) == 0) {
+                    g_marke[nr] = (uint8_t)m;
+                }
+            }
+            continue;
+        }
+        if (sscanf(z, " %c %u %f", &art, &nr, &s) != 3) {
+            continue;
+        }
+        if (art == 'A') {
+            if (nr < 4096u) {
+                g_ausklang[nr] = s;
+                g_n_ausklang++;
+            }
+            continue;
+        }
+        int a = art == 'K';
+        if (nr < groesse[a]) {
+            g_dauer[a][nr] = s;
+            if (nr + 1u > g_n_dauer[a]) {
+                g_n_dauer[a] = nr + 1u;
+            }
+        }
+    }
+    fclose(f);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 4) {
+        fprintf(stderr, "Aufruf: %s <Karte mit KUNIBERT/STAFFEL.KB> <Tonlängen> <Ordner für Protokolle> [Szenario ...]\n",
+                argv[0]);
+        return 2;
+    }
+    snprintf(g_staffel_kb, sizeof(g_staffel_kb), "%s/KUNIBERT/STAFFEL.KB", argv[1]);
+    g_tage = folgen_auf_karte();
+    if (g_tage < 1) {
+        fprintf(stderr, "%s: keine Karte im Format KBA1 mit mindestens einem Tag\n", g_staffel_kb);
+        return 2;
+    }
+    lies_dauern(argv[2]);
+    snprintf(g_ordner, sizeof(g_ordner), "%s", argv[3]);
+    mkdir(g_ordner, 0755);
+    for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
+        int16_t w = TON_AMPL;
+        kb_ton_stelle_leiser(&w, 1, (uint8_t)s);
+        g_ampl_stufe[s] = w;
+        w = 8000; // Höhe des Pieps (kb_bedienung.c)
+        kb_ton_stelle_leiser(&w, 1, (uint8_t)s);
+        g_ampl_pieps[s] = w;
+    }
+    for (unsigned h = 0; h < 256; h++) {
+        g_pwm[h] = kb_seesaw_pwm((uint8_t)h);
+    }
+    g_log = stdout;
+    g_argc = argc;
+    g_argv = argv;
+    if (WENN("brav")) sz_staffel("brav", P_BRAV, 100);
+    if (WENN("mutig")) sz_staffel("mutig", P_MUTIG, 200);
+    if (WENN("vorsichtig")) sz_staffel("vorsichtig", P_VORSICHTIG, 300);
+    if (WENN("neugierig")) sz_staffel("neugierig", P_NEUGIERIG, 350);
+    if (WENN("ungeduldig")) sz_staffel("ungeduldig", P_UNGEDULDIG, 400);
+    if (WENN("gruebler")) sz_staffel("gruebler", P_GRUEBLER, 450);
+    if (WENN("still")) sz_still();
+    if (WENN("klein")) sz_klein(25);
+    if (WENN("strom")) sz_strom();
+    if (WENN("abendlied")) sz_abendlied();
+    if (WENN("geschwister")) sz_geschwister();
+    if (WENN("hand")) sz_hand();
+    if (WENN("hand-oft")) sz_hand_oft(100);
+    if (WENN("entdecker")) sz_entdecker();
+    if (WENN("festhalten")) sz_festhalten();
+    if (WENN("ende")) sz_ende();
+    if (WENN("vergessen")) sz_vergessen();
+    if (WENN("zufall")) sz_zufall(60);
+    printf("%s: %d Fehler\n", g_fehler ? "NICHT BESTANDEN" : "BESTANDEN", g_fehler);
+    return g_fehler ? 1 : 0;
+}

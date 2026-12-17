@@ -40,7 +40,7 @@ jobs:
         run: python -m unittest discover -s docs/autopilot -p "test_*.py"
       # shellcheck ist auf den GitHub-Runnern vorinstalliert.
       - name: Shell-Skripte (shellcheck)
-        run: shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh
+        run: shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh firmware/rp2040/test/*.sh
 
   # Lasttest des Gerüsts (N1205-1300-a, Teil 4): Staffel 1, als brächte Kunibert drei Wörter aus einer Staffel davor
   # mit. Rund vier Minuten, darum ein eigener Job neben "test" (npm test rechnet ihn nicht).

@@ -94,7 +94,7 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
     echo "OFFEN   caddy            (Caddy nicht installiert; die CI prüft es, Job caddy)"
   fi
   if command -v shellcheck >/dev/null 2>&1; then
-    pruefe shellcheck shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh
+    pruefe shellcheck shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh firmware/rp2040/test/*.sh
   else
     echo "OFFEN   shellcheck       (nicht installiert; die CI prüft es)"
   fi
@@ -107,8 +107,11 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
   fi
   if command -v cc >/dev/null 2>&1; then
     pruefe firmware-logik firmware_logik
+    # Prüfstand von Prototyp 2: echte RP2040-Firmware, simuliertes Kind (firmware/rp2040/README.md), rund 1 Minute.
+    pruefe pruefstand bash firmware/rp2040/test/pruefstand.sh
   else
     echo "OFFEN   firmware-logik   (kein C-Compiler; die CI prüft die Firmware)"
+    echo "OFFEN   pruefstand       (kein C-Compiler; die CI prüft ihn, Job pruefstand-rp2040)"
   fi
   lebenszeichen
 fi

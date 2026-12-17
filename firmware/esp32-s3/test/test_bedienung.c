@@ -245,6 +245,55 @@ static void teste_tasten(void)
     e2 = kb_bed_tasten_ereignis(&t);
     PRUEFE(e1.art == KB_BED_WAHL && e1.taste == KB_ABT_LATERNE && e2.art == KB_BED_KURZ);
 
+    // Hand auf den Tasten (seit 17.12.2026): drei oder mehr zugleich zählen nicht, auch nicht das Loslassen der
+    // Erzähltaste, bis alle oben sind. Danach zählt wieder jeder Druck.
+    halte(&t, &z, E | SW | SCH | L, 200);
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, 0, &andere) == 0 && andere == 0);
+    halte(&t, &z, SW, 20); // die erste Taste der Hand ist noch nicht entprellt, da kommen die anderen
+    halte(&t, &z, SW | SCH | L | E, 300);
+    halte(&t, &z, E, 200); // Hand weg, die Erzähltaste bleibt: Die Sperre hält, bis alle oben sind
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, 0, &andere) == 0 && andere == 0);
+    halte(&t, &z, SW, 100);
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, KB_ABT_SCHWERT, &andere) == 1 && andere == 0);
+    // Erzähltaste gehalten, dann zwei Wahltasten zugleich: eine Hand. Kein Buch, keine Lautstärke, kein Kurz.
+    halte(&t, &z, E, 300);
+    halte(&t, &z, E | SW | SCH, 200);
+    halte(&t, &z, E, 300);
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_WAHL, 0, &andere) == 0 && andere == 0);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, 0, 100);
+    PRUEFE(zaehle(&t, KB_BED_KURZ, 0, &andere) == 1 && andere == 0);
+    // Zwei Tasten zugleich sind keine Hand: Beide zählen wie bisher.
+    halte(&t, &z, SW | L, 100);
+    halte(&t, &z, 0, 100);
+    kb_bed_ereignis_t h1 = kb_bed_tasten_ereignis(&t), h2 = kb_bed_tasten_ereignis(&t), h3 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(h1.art == KB_BED_WAHL && h1.taste == KB_ABT_SCHWERT && h2.art == KB_BED_WAHL && h2.taste == KB_ABT_LATERNE &&
+           h3.art == KB_BED_NICHTS);
+    // Erzähltaste gehalten, Schwert los und in der nächsten Abfrage Laterne: keine Hand, leiser und lauter zählen beide.
+    // Die gerade losgelassene Taste gilt noch als unten (Entprellen), sie zählt für die Hand nicht mit.
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | SW, 100);
+    halte(&t, &z, E | L, 100);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, 0, 100);
+    h1 = kb_bed_tasten_ereignis(&t);
+    h2 = kb_bed_tasten_ereignis(&t);
+    h3 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(h1.art == KB_BED_LEISER && h2.art == KB_BED_LAUTER && h3.art == KB_BED_NICHTS);
+    // Und danach eine Wahltaste gleich nach dem Loslassen der Lautstärke: zählt.
+    halte(&t, &z, E | SW, 100);
+    halte(&t, &z, SW | L, 20);
+    halte(&t, &z, L, 100);
+    halte(&t, &z, 0, 100);
+    h1 = kb_bed_tasten_ereignis(&t);
+    h2 = kb_bed_tasten_ereignis(&t);
+    h3 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(h1.art == KB_BED_LEISER && h2.art == KB_BED_WAHL && h2.taste == KB_ABT_LATERNE && h3.art == KB_BED_NICHTS);
+
     // Die Schlange läuft nicht über: höchstens acht Ereignisse, keins geht kaputt.
     for (unsigned i = 0; i < 20; i++) {
         halte(&t, &z, SW, 40);
@@ -1144,6 +1193,13 @@ static void teste_bereit(const char *wurzel)
     t = fx_jetzt(NULL);
     skript(t, 100, 400, KB_BED_SCHILD);
     PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 3000, &folge) == KB_BED_BEREIT_ZEIT);
+    // Eine Hand: Schild zuerst (zählt schon), dann Schwert und Laterne dazu, alles 3 s lang. Kein Rückblick, nichts.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 3100, KB_BED_SCHILD);
+    skript(t, 200, 3100, KB_BED_SCHWERT);
+    skript(t, 200, 3100, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 4000, &folge) == KB_BED_BEREIT_ZEIT && fx.n_spur == 0);
 
     // Der Rückblick selbst: drei Sätze; die Erzähltaste beendet den Rest.
     fx_neu(SPIELER_SKRIPT, "");
@@ -1450,6 +1506,115 @@ static void teste_hilfen(const char *wurzel)
     PRUEFE(in_spur((int)zweiter + 1) == 0);
 }
 
+/** Was vor_letztem_fn beim Aufruf gesehen hat. */
+static struct {
+    unsigned n;
+    unsigned spur_n;        /**< so viele Stücke hatten schon begonnen */
+    bool zaehlt;            /**< kb_karte_tag_zaehlt(bisher, danach) */
+    kb_abt_wissen_t heute;  /**< danach.heute */
+    uint16_t folge;
+} vl;
+
+static void vor_letztem_fn(void *arg, const kb_abt_lauf_t *danach, const kb_karte_tag_t *bisher)
+{
+    PRUEFE(arg == &vl);
+    vl.n++;
+    vl.spur_n = fx.n_spur;
+    vl.zaehlt = kb_karte_tag_zaehlt(bisher, danach);
+    vl.heute = danach->heute;
+    vl.folge = danach->folge;
+}
+
+static void spiele_mit_vor_letztem(const char *wurzel, const kb_abt_karte_t *k, uint16_t folge, bool mit_tasten,
+                                   kb_karte_tag_t *tag)
+{
+    memset(&vl, 0, sizeof(vl));
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, mit_tasten);
+    kb_bed_nachfrage_ms(&bed, 2000);
+    kb_bed_vor_letztem(&bed, vor_letztem_fn, &vl);
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+    kb_abt_beginne(&lauf, k, folge, &nichts, 1, false);
+    kb_bed_spiele_tag(&bed, wurzel, &lauf, tag);
+}
+
+/**
+ * Vor dem letzten Stück (seit 17.12.2026): kb_bed_vor_letztem wird je Tag genau einmal gerufen, bevor das letzte Stück
+ * beginnt, mit dem Stand, wie er am Ende ist. Der Tag selbst geht genau so weiter wie ohne. Die Tondateien hat
+ * teste_tage geschrieben.
+ */
+static void teste_vor_letztem(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+    for (uint16_t folge = 0; folge < k.n_folgen && folge < 3; folge++) {
+        const char *eingaben = folge == 1 ? "3311" : "1";
+        fx_neu(SPIELER_WARTE, eingaben);
+        spiele_mit_vor_letztem(wurzel, &k, folge, true, &tag);
+        PRUEFE(vl.n == 1 && vl.folge == folge);
+        PRUEFE(tag.zu_ende && fx.n_spur == vl.spur_n + 1); // danach kam genau ein Stück: das letzte
+        PRUEFE(vl.zaehlt && kb_karte_tag_zaehlt(&tag, &lauf));
+        PRUEFE(memcmp(&vl.heute, &lauf.heute, sizeof(vl.heute)) == 0); // derselbe Stand wie am Ende
+        // Derselbe Weg und dieselben Stücke wie die Logik allein: Der Blick nach vorn ändert den Tag nicht.
+        referenz(&k, folge, &nichts, eingaben, -1, &ref);
+        PRUEFE(gleiche_spur() && gleicher_weg(&lauf, &ref));
+    }
+    // Niemand drückt: gerufen wird trotzdem, aber der Tag zählt dann nicht (wie am Ende).
+    fx_neu(SPIELER_KEINER, "");
+    spiele_mit_vor_letztem(wurzel, &k, 0, true, &tag);
+    PRUEFE(vl.n == 1 && !vl.zaehlt && !kb_karte_tag_zaehlt(&tag, &lauf));
+    // Ohne Tasten-Platine (Kunibert entscheidet selbst): Der Tag zählt schon vor dem letzten Stück.
+    fx_neu(SPIELER_KEINER, "");
+    spiele_mit_vor_letztem(wurzel, &k, 0, false, &tag);
+    PRUEFE(vl.n == 1 && vl.zaehlt && kb_karte_tag_zaehlt(&tag, &lauf));
+    // Ohne Aufruf von kb_bed_vor_letztem: keiner (kb_bed_init setzt nichts).
+    memset(&vl, 0, sizeof(vl));
+    fx_neu(SPIELER_WARTE, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(vl.n == 0 && kb_karte_tag_zaehlt(&tag, &lauf));
+}
+
+/**
+ * Vor dem letzten Stück mit einem Takt, dessen Ziele ohne eigenen Absatz enden (Karte <Takt-Ordner>/takt-ende; echte
+ * Folgen lässt pruefen.mjs so nicht zu): Während des Takts kann ein Druck den Weg noch ändern. Darum wird dort nicht
+ * gerufen; die Firmware speichert dann am Ende. Gerufen wird nie mit einem anderen Stand als dem am Ende.
+ */
+static void teste_vor_letztem_takt(const char *takt_wurzel)
+{
+    char wurzel[400];
+    snprintf(wurzel, sizeof(wurzel), "%s/takt-ende", takt_wurzel);
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    if (kb_abt_oeffne(&k, daten, len) != KB_ABT_OK) {
+        fprintf(stderr, "%s: STAFFEL.KB lässt sich nicht öffnen\n", wurzel);
+        fehler++;
+        return;
+    }
+    schreibe_toene(wurzel, &k);
+    kb_karte_tag_t tag;
+    // Frage, Klang vorher, ein Stück vorher, Klang Fenster, ein Stück Fenster: Druck bei Stück 0 bis 4, 5 = nie.
+    unsigned gerufen = 0, im_takt = 0;
+    for (unsigned ziel = 0; ziel <= 5; ziel++) {
+        fx_neu(SPIELER_TAKT, "");
+        fx.takt_ziel = ziel;
+        spiele_mit_vor_letztem(wurzel, &k, 0, true, &tag);
+        PRUEFE(tag.zu_ende);
+        PRUEFE(vl.n == 0 || memcmp(&vl.heute, &lauf.heute, sizeof(vl.heute)) == 0);
+        gerufen += vl.n;
+        im_takt += kb_abt_weiss(&lauf.heute, 1u) ? 1u : 0u;
+    }
+    PRUEFE(gerufen == 0 && im_takt == 2); // nie während des Takts; zweimal im Takt gedrückt (Klang und Stück des Fensters)
+    free(daten);
+}
+
 /**
  * Das kleine Menü (14.12.2026): Erzähltaste lang im Bereitschaftszustand. Der Erzähler sagt den Satz des Menüs, ein
  * Druck wählt (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Die Tondateien hat teste_tage
@@ -1736,8 +1901,10 @@ int main(int argc, char **argv)
     teste_buecher(argv[1]);
     teste_menue(argv[1]);
     teste_hilfen(argv[1]);
+    teste_vor_letztem(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
+    teste_vor_letztem_takt(argv[2]);
     if (fehler != 0) {
         fprintf(stderr, "%d Prüfungen gescheitert\n", fehler);
         return 1;
