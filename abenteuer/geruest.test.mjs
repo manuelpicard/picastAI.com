@@ -6,14 +6,14 @@ import testeStaffel from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, SIEG, SPEICHER_MB } from "./geruest.mjs";
+import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, kleineWahl, SIEG, SPEICHER_MB } from "./geruest.mjs";
 import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor, woerterIn } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
 const LETZTE_STAFFEL = 4;
 // Das Durchrechnen einer Staffel braucht viel Speicher. Darum rechnet jede in einem eigenen Prozess (dieselbe Datei mit
 // GERUEST_STAFFEL=<n>), mit der Speichergrenze, die auch geruest.mjs setzt (SPEICHER_MB).
-// GERUEST_LAST=1: nur der Lasttest (Staffel 1 mit drei mitgebrachten Wörtern, rund vier Minuten; CI-Job geruest-last).
+// GERUEST_LAST=1: nur der Lasttest (Staffel 1 mit drei mitgebrachten Wörtern, rund vier bis sechs Minuten; CI-Job geruest-last).
 const NUR = process.env.GERUEST_STAFFEL;
 const LAST = process.env.GERUEST_LAST === "1";
 const ALLE = staffeln();
@@ -84,6 +84,89 @@ if (NUR === undefined && !LAST) testeStaffel("Über Staffeln: Tag 1 beginnt mit 
     assert.deepEqual(mit.wiederholen, { 1: 4, 2: 8 });
   } finally {
     rmSync(wurzel, { recursive: true, force: true });
+  }
+});
+
+// Kleine Wahlen (seit 17.12.2026): tagWege rechnet sie mit kompakt nur einmal durch und spielt die anderen Tasten ab.
+// Das muss genau dasselbe geben wie jede Taste einzeln (klein: false): dieselben Wege in derselben Reihenfolge, dieselben
+// Zahlen aufs Bit, dasselbe Abwarten. Geprüft an einer kleinen Folge mit allem, was vorkommen kann (verschachtelt, mit
+// und ohne Abwarten, Sieg hinter einer kleinen Wahl, Takt, Weiche), und an jedem Tag von Staffel 1.
+if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: einmal gerechnet gibt dasselbe wie jede Taste einzeln", () => {
+  const ende = (merkt) => ({ text: "x", ende: true, ...(merkt ? { merkt } : {}) });
+  const absatz = (weiter) => ({ text: "x", weiter });
+  const folge = { id: "klein-test", start: "a", knoten: {
+    a: { text: "x", wahl: { schwert: { ziel: "a1" }, schild: { ziel: "a2" }, laterne: { ziel: "a3" } }, warten: { ziel: "a4" }, ohne_wahl: "schild" },
+    a1: absatz("b"), a2: absatz("b"), a3: absatz("b"), a4: absatz("b"),
+    b: { text: "x", wahl: { schwert: { ziel: "c", merkt: "x" }, schild: { ziel: "d" }, laterne: { ziel: "e", merkt: SIEG } }, warten: { ziel: "e", merkt: SIEG }, ohne_wahl: "schild" },
+    c: { text: "x", wahl: { schwert: { ziel: "c1" }, schild: { ziel: "c2" }, laterne: { ziel: "c3" } }, ohne_wahl: "laterne" },
+    c1: absatz("g"), c2: absatz("g"), c3: absatz("g"),
+    g: { text: "x", weiche: [{ wenn: "x", ziel: "h" }, { ziel: "ende1" }] },
+    h: { text: "x", wahl: { schwert: { ziel: "h1" }, schild: { ziel: "h2" } }, warten: { ziel: "h3" }, ohne_wahl: "schwert" },
+    h1: absatz("hh"), h2: absatz("hh"), h3: absatz("hh"),
+    hh: { text: "x", wahl: { schwert: { ziel: "sieg_ende" }, schild: { ziel: "ende1" }, laterne: { ziel: "y" } }, warten: { ziel: "ende1" }, ohne_wahl: "schild" },
+    y: { text: "x", wahl: { schwert: { ziel: "y1" }, schild: { ziel: "y2" }, laterne: { ziel: "y3" } }, warten: { ziel: "y4" }, ohne_wahl: "schild" },
+    y1: absatz("sieg_ende"), y2: absatz("sieg_ende"), y3: absatz("sieg_ende"), y4: absatz("sieg_ende"),
+    d: { text: "x", takt: { frueh: "ende1", ziel: "ende2" }, weiter: "ende1" },
+    e: { text: "x", wahl: { schwert: { ziel: "e1" }, schild: { ziel: "e2" }, laterne: { ziel: "e3" } }, warten: { ziel: "e4" }, ohne_wahl: "schild" },
+    e1: absatz("ende2"), e2: absatz("ende2"), e3: absatz("ende2"), e4: absatz("ende2"),
+    ende1: ende(), ende2: ende("z"), sieg_ende: ende(SIEG),
+  } };
+  assert.deepEqual(Object.keys(folge.knoten).filter((n) => kleineWahl(folge, n)), ["a", "c", "h", "y", "e"]);
+  const gleich = (f, vorher, plan) => {
+    for (const mitPlan of [false, true]) {
+      const o = { kompakt: true, ...(mitPlan ? { plan: (weg) => plan(weg, new Set(vorher), f) } : {}) };
+      const a = tagWege(f, vorher, o), b = tagWege(f, vorher, { ...o, klein: false });
+      assert.deepEqual([...a], [...b], `${f.id}, vorher ${vorher.join(" ")}, mit Plan: ${mitPlan}`);
+      // Abwarten: Einzeln gerechnet steht jede Wahl hinter einer kleinen Wahl so oft da, wie die kleine Wahl Tasten hat,
+      // jedes Mal gleich; gezählt wird je Ort einmal (wartenKurz). Also: dieselben Einträge in derselben Reihenfolge.
+      const einmal = (x) => [...new Set(x.warten.map((e) => JSON.stringify(e)))];
+      assert.deepEqual(einmal(a), einmal(b));
+      assert.ok(a.warten.length <= b.warten.length);
+      // Aufs Bit: Summen von p in anderer Reihenfolge wichen in den letzten Stellen ab.
+      assert.deepEqual(a.map((w) => w.p), b.map((w) => w.p));
+    }
+  };
+  for (const vorher of [[], ["x"], [SIEG]]) gleich(folge, vorher, planNachKnoten);
+  // Wer nie drückt, gewinnt hier (Abwarten an a, b und e): still muss an den Wegen mit Sieg stimmen.
+  assert.ok(tagWege(folge, [], { kompakt: true }).some((w) => w.still && w.heute.has(SIEG)));
+  // Staffel 1: jeder Tag, mit leerem Wissen, mit allem von den Tagen davor und mit einigen festen Auswahlen davon.
+  const tage = ladeTage();
+  assert.ok(tage.some((t) => Object.keys(t.folge.knoten).some((n) => kleineWahl(t.folge, n))), "Staffel 1 hat keine kleine Wahl mehr: Dieser Test prüft dann nur die kleine Folge");
+  let zufall = 17;
+  const naechste = () => (zufall = (zufall * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const davor = [];
+  for (const t of tage) {
+    const proben = [[], [...davor], ...Array.from({ length: 4 }, () => davor.filter(() => naechste() < 0.5))];
+    for (const vorher of proben) gleich(t.folge, vorher, planFuer(1));
+    for (const w of merkbar(t.folge)) if (!davor.includes(w)) davor.push(w);
+  }
+});
+
+// Dasselbe für die ganze Rechnung (rechne), mit kleinen Wahlen vor dem ersten Versuch (auch an einem Tag mit Takt, dort
+// einzeln gerechnet), am Versuchstag und danach, mit und ohne mitgebrachte Wörter: alle Zahlen gleich.
+if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: rechne gibt mit und ohne Zusammenlegen dasselbe", () => {
+  const ende = (merkt) => ({ text: "x", ende: true, ...(merkt ? { merkt } : {}) });
+  // Eine kleine Wahl "n" vor "weiter" (mit Abwarten, wenn warten): n und ihre Absätze n_schwert …
+  const klein = (knoten, n, weiter, warten = true) => {
+    const tasten = ["schwert", "schild", "laterne"];
+    for (const t of [...tasten, ...(warten ? ["w"] : [])]) knoten[`${n}_${t}`] = { text: "x", weiter };
+    knoten[n] = { text: "x", wahl: Object.fromEntries(tasten.map((t) => [t, { ziel: `${n}_${t}` }])), ...(warten ? { warten: { ziel: `${n}_w` } } : {}), ohne_wahl: "schild" };
+  };
+  const tag = (nr, knoten, start) => ({ nr, quelle: "Gerüst", folge: { id: `00${nr}-klein`, start, knoten } });
+  const k1 = { b: { text: "x", wahl: { schwert: { ziel: "c", merkt: "x" }, schild: { ziel: "e1" }, laterne: { ziel: "d" } }, warten: { ziel: "e1" }, ohne_wahl: "schild" }, e1: ende(), e2: ende("y") };
+  klein(k1, "a", "b"); klein(k1, "c", "e1", false); klein(k1, "d", "e2"); klein(k1, "c2", "c");
+  k1.b.wahl.schwert.ziel = "c2";
+  const k2 = { t: { text: "x", takt: { frueh: "e1", ziel: "e2" }, weiter: "f" }, f: { text: "x", wahl: { schwert: { ziel: "e2" }, schild: { ziel: "e1" } }, warten: { ziel: "e1", merkt: "z" }, ohne_wahl: "schild" }, e1: ende(), e2: ende("y") };
+  klein(k2, "a", "t");
+  const k3 = { g: { text: "x", weiche: [{ wenn: "x", ziel: "h" }, { ziel: "m" }] }, m: { text: "x", wahl: { schwert: { ziel: "s" }, schild: { ziel: "e1" }, laterne: { ziel: "q" } }, warten: { ziel: "e1" }, ohne_wahl: "schild" }, e1: ende(), s: ende(SIEG), e3: ende("y") };
+  klein(k3, "a", "g"); klein(k3, "h", "m"); klein(k3, "q", "s");
+  const k4 = { m: { text: "x", wahl: { schwert: { ziel: "s" }, schild: { ziel: "e1" }, laterne: { ziel: "q" } }, warten: { ziel: "e1" }, ohne_wahl: "schild" }, e1: ende(), s: ende(SIEG) };
+  klein(k4, "a", "m"); klein(k4, "q", "s");
+  const tage = [tag(1, k1, "a"), tag(2, k2, "a"), tag(3, k3, "a"), tag(4, k4, "a")];
+  for (const mitgenommen of [[], ["y"]]) {
+    const a = rechne(tage, { plan: planNachKnoten, mitgenommen }), b = rechne(tage, { plan: planNachKnoten, mitgenommen, klein: false });
+    assert.equal(JSON.stringify(a), JSON.stringify(b));
+    assert.ok(a.scheinwahl.length && a.verschenkt.length && a.siegWege && a.plaene.length > 1);
   }
 });
 
