@@ -19,6 +19,7 @@ Gespielt und geprüft wird nur, was in `../folgen/` liegt; dieser Ordner ist ein
 | `006-der-tag-an-dem-der-berg-kalt-wird.vor-mehr-wahlen-2026-12-14.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 6, wie er auf `main` lag (`c7965d8`), bevor die kleinen Wahlen dazukamen |
 | `005-die-probe.vor-mehr-wahlen-2026-12-15.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 5, wie er auf `main` lag (`da5df3b`), bevor die kleinen Wahlen dazukamen |
 | `004-wer-hilft.vor-mehr-wahlen-2026-12-16.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 4, wie er auf `main` lag (`8f508c5`), bevor die kleinen Wahlen dazukamen |
+| `007-noch-einmal-zum-berg.vor-mehr-wahlen-2026-12-17.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 7, wie er auf `main` lag (`8b0b122`), bevor die kleinen Wahlen dazukamen |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
 Seit 07.12.2026 gibt Station 2 der Folgen-Werkstatt einen Tag frei (`docs/autopilot/auftrag.md`, Abschnitt 6). Eine freigegebene Folge ändert sich nur auf eine Rückmeldung des Betreibers, in einem eigenen PR mit Lektorat; vorher kommt eine Kopie der alten Fassung hierher.
