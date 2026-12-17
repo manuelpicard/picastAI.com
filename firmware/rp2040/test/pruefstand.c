@@ -45,6 +45,7 @@ static const char *const TASTE_NAME[4] = { "Erzähltaste", "Schwert", "Schild", 
 #define TON_AMPL   20000 /**< so laut sind die Tondateien des Prüfstands (Stufe 10 lässt sie unverändert) */
 #define PROBE_US   50000u /**< so oft schaut das Kind auf das Licht */
 #define RING       32u
+#define STILL_PROBEN 15u /**< 0,75 s still: Das Licht ist angekommen (die Firmware blinkt höchstens 0,6 s je Hälfte) */
 
 // ---------------------------------------------------------------------------------------------------------------
 // Was das Kind tut: Arten und feste Abläufe
@@ -595,6 +596,18 @@ static void fenster(unsigned led, unsigned proben, int *mn, int *mx)
     }
 }
 
+static lk_t wert_klasse(int v)
+{
+    return v < 8 ? LK_AUS : v < 130 ? LK_SCHWACH : LK_AN;
+}
+
+/**
+ * So sieht ein Kind eine Taste über die letzten Proben: aus, schwach, an, atmet oder blinkt. Ein Wechsel des Lichts
+ * (dunkel, dann beginnt die Wahl; die vorgemerkte Taste pulst, dann wird es dunkel) ist kein Blinken und kein Atmen:
+ * Steht das Licht seit STILL_PROBEN still, ist es angekommen (jedes Blinken der Firmware wechselt schneller, und Atmen
+ * ändert sich stetig). Nur ein Sprung im Fenster zählt als der Wert danach. Atmen braucht viele verschiedene
+ * Zwischenwerte, nicht eine Stufe (Pulsen zwischen 50 und 255, dann aus, sind drei Stufen).
+ */
 static lk_t klasse(unsigned led, unsigned proben)
 {
     int mn, mx;
@@ -605,14 +618,34 @@ static lk_t klasse(unsigned led, unsigned proben)
     if (mx - mn < 25) {
         return mx < 130 ? LK_SCHWACH : LK_AN;
     }
-    unsigned n = proben > g_ring_n ? g_ring_n : proben, nahe = 0;
+    unsigned n = proben > g_ring_n ? g_ring_n : proben, nahe = 0, wechsel = 0, still = 0;
+    int zuletzt = g_ring[(g_ring_n - 1u) % RING][led];
+    while (still < n && abs(g_ring[(g_ring_n - 1u - still) % RING][led] - zuletzt) <= 12) {
+        still++;
+    }
+    if (still >= STILL_PROBEN) {
+        return wert_klasse(zuletzt);
+    }
+    int seite = -1, zw_mn = 255, zw_mx = 0;
     for (unsigned k = 0; k < n; k++) {
         int v = g_ring[(g_ring_n - 1u - k) % RING][led];
-        if (abs(v - mn) <= 12 || abs(v - mx) <= 12) {
+        int s = abs(v - mn) <= 12 ? 0 : abs(v - mx) <= 12 ? 1 : -1;
+        if (s >= 0) {
             nahe++;
+            wechsel += seite >= 0 && s != seite;
+            seite = s;
+        } else {
+            zw_mn = v < zw_mn ? v : zw_mn;
+            zw_mx = v > zw_mx ? v : zw_mx;
         }
     }
-    return nahe * 10u >= n * 8u ? LK_BLINKT : LK_ATMET;
+    if (nahe * 10u < n * 8u && zw_mx - zw_mn >= 25) {
+        return LK_ATMET;
+    }
+    if (wechsel >= 2) {
+        return LK_BLINKT;
+    }
+    return wert_klasse(zuletzt);
 }
 
 static lk_t g_lk_geloggt[4] = { 99, 99, 99, 99 }, g_lk_neu[4];

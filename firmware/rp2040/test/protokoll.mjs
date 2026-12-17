@@ -97,7 +97,8 @@ for (const zeile of readFileSync(logDatei, "utf8").split("\n")) {
     const wer = s?.stimme && s.stimme !== "erzaehler" ? s.stimme : "Erzähler";
     const kurz = voll || text.length <= 110 ? text : `${text.slice(0, 107)}…`;
     const misch = s?.klang ? ` (+ ${s.klang})` : "";
-    aus.push(`${rel()}  ${r ? `[${r}] ` : ""}${wer}: „${kurz}“${misch}`);
+    const zitat = /^[„"]/.test(kurz) ? kurz : `„${kurz}“`; // Reden der Figuren stehen schon in Anführungszeichen
+    aus.push(`${rel()}  ${r ? `[${r}] ` : ""}${wer}: ${zitat}${misch}`);
     continue;
   }
   if (art === "LICHT") {
