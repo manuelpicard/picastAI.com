@@ -264,7 +264,7 @@
         { "text": "Am Abend saß Kunibert in der Gaststube und hatte Blasen an den Händen, vom Holzhacken. Auf dem Herd blubberte die Suppe, und die Wirtin summte leise dazu.", "klang": "topf" },
         "Die Wirtin stellte ihm ein Töpfchen Schmalz neben den Teller, für die Hände. Kunibert rieb sie damit ein. Erst brannte es ein bisschen, dann tat es gut.",
         "Am Nebentisch saßen zwei Bauern und redeten über das Wetter. Einer von ihnen saß auf dem geleimten Stuhl und merkte nichts davon. Kunibert merkte es. Er löffelte seine Suppe und freute sich still.",
-        "Draußen wurde es Nacht. Der Drache war noch immer da, oben in seinem Berg. Und die drei Rätsel waren auch noch da.",
+        "Draußen war es Nacht geworden. Der Drache war noch immer da, oben in seinem Berg. Und die drei Rätsel waren auch noch da.",
         "Später stieg Kunibert die Treppe hinauf. Sie knarrte auf jeder Stufe, wie am Morgen.",
         "Oben im Dachzimmer stellte er die Stiefel unter das Fenster und hängte den Helm an den Bettpfosten. Dann sah er hinüber zum Fensterbrett. Da lag die Schuppe, grau und kalt. Die läuft mir nicht weg, dachte er. Und der Berg auch nicht.",
         "Vor dem kleinen Fenster standen die Sterne über den Dächern. Irgendwo bellte ein Hund, zweimal. Danach war es still im Dorf.",
@@ -374,7 +374,7 @@
         "Der Drache brüllte. Im Gang war es so laut, als stünde Kunibert mitten in einer Glocke. Der Boden bebte, Staub rieselte von der Decke, und ein heißer Wind riss ihm die Laterne aus der Hand. Kunibert stolperte rückwärts hinaus und fiel draußen auf den Hosenboden.",
         "Da saß er nun. Die Laterne lag neben ihm im Geröll, und im Glas war ein Sprung, von oben bis unten.",
         "Weil er nun schon einmal saß, hörte er zu. Der Drache brüllte, so lange Kunibert bis zwölf zählen konnte. Dann war es still, so lange er bis dreißig zählen konnte. Dann wieder zwölf. Dann wieder dreißig. Immer gleich.",
-        { "text": "„Aha“, sagte Kunibert und klopfte sich den Staub von der Hose. „Zwölf laut, dreißig leise. Das hätte ich gern vorher gewusst.“", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Aha“, sagte Kunibert und klopfte sich den Staub von der Hose. „Zwölf laut, dreißig leise. Das merke ich mir.“", "stimmen": ["kunibert", "kunibert"] },
         "Er sah zum Spalt hinüber. Dann auf die kaputte Laterne. Dann zur Sonne, die noch hoch am Himmel stand. Der Tag war noch lang."
       ],
       "frage": "Was soll Kunibert jetzt tun?",
@@ -525,7 +525,7 @@
     "sonne_warten": {
       "text": [
         "Kunibert wartete ab, bis sein Herz wieder langsamer schlug. Die Eidechse von vorhin lag noch immer auf ihrem Stein.",
-        "Sie wartete auch, auf nichts Besonderes. Zusammen warteten sie eine ganze Weile, der Ritter und die Eidechse. Dann ging es wieder."
+        "Zusammen warteten sie eine ganze Weile, der Ritter und die Eidechse. Dann ging es wieder."
       ],
       "weiter": "spalt_dunkel_heim"
     },
@@ -541,7 +541,7 @@
       "text": [
         "Ohne Licht ging Kunibert kein zweites Mal in diesen Berg. Er klemmte die kaputte Laterne unter den Arm und stieg hinunter ins Dorf. Der Weg war weit. Als er ankam, stand die Sonne schon tief über den Dächern.",
         "Am Gasthaus lief er rasch die Treppe hinauf und holte die graue Schuppe vom Fensterbrett. Wenn er schon zum Schmied ging, sollte der sie sich ansehen.",
-        { "text": "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Drinnen war es heiß und dunkel. Nur auf einem gemauerten Herd glühte ein Feuer. Das war die Esse. Der Schmied stand am Amboss, breit wie ein Schrank, und schlug auf ein Hufeisen ein, dass die Funken flogen.", "klang": "hammer" },
+        { "text": "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Drinnen war es heiß und dunkel. Nur auf einem gemauerten Herd glühte ein Feuer. Das war die Esse. Der Schmied stand breit wie ein Schrank an seinem Amboss, einem schweren Eisenklotz, und schlug darauf ein Hufeisen, dass die Funken flogen.", "klang": "hammer" },
         { "text": "Kunibert hielt ihm die Laterne hin. Der Schmied besah sich das Glas mit dem Sprung und brummte. „Wie hast du denn das geschafft?“", "stimmen": ["schmied"] },
         { "text": "„Der Drache hat gebrüllt“, sagte Kunibert. „Und ich stand ein bisschen nah.“ Der Schmied lachte, dass die Zangen an der Wand klirrten. Dann setzte er ein neues Glas ein.", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Und was sagst du dazu?“, fragte Kunibert und legte die graue Schuppe auf den Amboss.", "stimmen": ["kunibert"] },
@@ -717,7 +717,7 @@
     },
     "spalt_takt_heim": {
       "text": [
-        "Seine Ohren klingelten den ganzen Heimweg lang. Auf der Brücke sah er das Wasser unter sich schäumen, aber er hörte es nicht rauschen. Am Brunnen rief ihm die Bäckerin etwas zu. Kunibert sah nur, wie ihr Mund auf- und zuging. Er nickte freundlich und ging weiter. Was er ihr da versprochen hatte, erfuhr er nie."
+        "Seine Ohren klingelten den ganzen Heimweg lang. Auf der Brücke sah er das Wasser unter sich schäumen, aber er hörte es nicht rauschen. Am Brunnen rief ihm die Bäckerin etwas zu. Kunibert sah nur, wie ihr Mund auf- und zuging. Er nickte freundlich und ging weiter. Was er ihr da versprochen hatte, erfuhr er nie. Erst am Abend wurde das Klingeln leiser, und dann war es ganz fort."
       ],
       "weiter": "heim"
     },
@@ -728,7 +728,7 @@
       ],
       "text": [
         "Kunibert legte sich auf den Bauch und schob sich nach vorn, eine Handbreit nach der anderen. Unter ihm knirschte es. Dann konnte er über die Kante schauen.",
-        "Von hier sah er alles. Die Wand fiel steil ab, so tief, dass ihm schwindelig wurde. Aber links von ihm führte eine Rampe aus Geröll hinunter, bis fast zu dem Stein.",
+        "Von hier sah er alles. Die Wand fiel steil ab, so tief, dass ihm schwindelig wurde. Aber links von ihm führte eine Rampe aus Geröll hinunter, bis fast zu dem Stein. Das war ein schräger Hang aus losen Steinen, fast wie eine Rutsche.",
         "Und der Stein wurde heller und dunkler, heller und dunkler, wie etwas, das atmet. Rings um ihn glänzten die Schuppen des Drachen wie poliertes Kupfer. Eine Kralle lag quer über dem Boden, so lang wie Kuniberts Schwert.",
         { "text": "Da löste sich unter seinem Ellbogen ein Steinchen. Es hüpfte die Wand hinunter. Klick. Klick. Klick. In der Stille war das so laut wie ein Hammerschlag.", "klang": "steinchen" },
         "Unten ging ein Auge auf. Groß und gelb. Es sah genau zu ihm herauf.",
@@ -795,7 +795,7 @@
         "Kunibert sah noch einmal hinunter auf den glühenden Stein. Der Drache hatte sich nicht gerührt. Dieses Bild wollte er sich merken, genau so. Dann drehte er um.",
         "Er hatte noch Zeit, und weil er Zeit hatte, ging er langsam und hielt die Laterne dicht an die Wand. Jetzt sah er, was er auf dem Hinweg nicht gesehen hatte. Die Wände waren blank gerieben, genau wie die Ränder des Spalts. An der Decke hing schwarzer Ruß.",
         "Kurz vor dem Ausgang flackerte die Flamme. Kunibert blieb stehen. Rechts in der Wand, dicht über dem Boden, war ein Loch, nicht höher als ein Hund. Auf dem Hinweg war er einfach daran vorbeigelaufen.",
-        "Er hielt die Hand davor. Kühle Luft kam heraus, kühl wie aus einem Keller. Sie roch nach nassem Stein und ein ganz klein wenig nach Harz.",
+        "Er hielt die Hand davor. Kühle Luft kam heraus, kühl wie aus einem Keller. Sie roch nach nassem Stein und ein ganz klein wenig nach Harz, so wie Tannenzapfen riechen.",
         { "wenn": "rauch", "text": "Kühle Luft. Kunibert dachte an die zwei krummen Kiefern draußen am Hang. Das konnte gut dasselbe Loch sein, nur vom anderen Ende." },
         "Hineinkriechen konnte er jetzt nicht. Achtundzwanzig, zählte er. Gleich würde es wieder brüllen.",
         "Er stand wieder im Tageslicht, bevor der Drache das nächste Mal brüllte. Er hätte gern mehr gesehen. Aber ihm war nichts geschehen, und diesen Gang kannte er jetzt Schritt für Schritt: zehn geradeaus, dann links, und kurz hinter dem Spalt das niedrige Loch."
@@ -862,14 +862,13 @@
       ],
       "text": [
         "Kunibert schob die Klappe der Laterne zu und legte sich flach auf den warmen Fels, ein gutes Stück vom Rand weg. Er rührte sich nicht. Jetzt leuchtete nur noch der Stein.",
-        { "text": "Der Drache schlief nicht richtig, er döste nur. Bei dreißig hob er den Kopf und holte Luft, so tief, dass der Staub auf dem Vorsprung zu ihm hinwehte. Dann blies er Feuer auf den Stein. Dazu brüllte er, dass die Höhle dröhnte, so lange, wie man bis zwölf zählt. Kunibert presste die Hände auf die Ohren und sah weiter hin.", "klang": "bruellen" },
+        { "text": "Der Drache schlief nicht richtig, er döste nur. Bei dreißig hob er den Kopf und blies Feuer auf den Stein. Dazu brüllte er, so lange, wie man bis zwölf zählt. Kunibert presste die Hände auf die Ohren und sah weiter hin.", "klang": "bruellen" },
         "Der Stein glühte auf, fast weiß, und die Schuppen des Drachen glänzten rot wie Kupfer. Nur am Schwanz, der am weitesten vom Stein weg lag, waren sie grau und stumpf. Genau wie die Schuppe auf dem Fensterbrett.",
         "Dann legte der Drache den Kopf wieder ab und lag still, so lange, wie man bis dreißig zählt. Der Stein wurde langsam dunkler. Deshalb also das Brüllen, dachte Kunibert. Der Drache füttert den Stein mit Feuer. Und der Stein hält den Drachen warm.",
-        "Beim nächsten Brüllen löste sich hoch oben ein Brocken von der Decke, so groß wie ein Fass. Kunibert zog den Kopf ein. Der Brocken polterte die Wand hinunter, schlug zweimal auf und blieb gleich neben dem Drachen liegen.",
-        "Jetzt sieht er hoch, dachte Kunibert. Jetzt sieht er mich. Aber der Drache drehte nicht einmal den Kopf. Er brüllte einfach weiter.",
+        "Beim nächsten Brüllen löste sich ein Brocken von der Decke, so groß wie ein Fass, und polterte bis neben den Drachen. Der Drache drehte nicht einmal den Kopf.",
         "In der Stille danach rieselte noch ein wenig Sand von der Decke, ganz leise. Sofort ging unten ein Auge auf, groß und gelb, und wanderte über die Wände. Kunibert hielt die Luft an. Das Auge ging wieder zu.",
         "Ein Brocken, so groß wie ein Fass, und er merkt nichts. Ein bisschen Sand, und er wacht auf. Solange er brüllt, dachte Kunibert, hört er nichts als sich selbst.",
-        "Beim nächsten Brüllen kroch er rückwärts vom Vorsprung. Unter ihm knirschte es, und der Drache hörte nichts davon. Kunibert lief die zehn Schritte hinaus, und der heiße Wind schob ihn von hinten. Als das Brüllen aufhörte, war er schon draußen.",
+        "Beim nächsten Brüllen kroch er rückwärts vom Vorsprung, und der Drache hörte nichts davon. Als das Brüllen aufhörte, war er schon draußen.",
         "Er setzte sich auf einen Stein und merkte erst jetzt, dass er die ganze Zeit die Zähne zusammengebissen hatte."
       ],
       "frage": "Was tut Kunibert, jetzt wo er wieder draußen ist?",
@@ -1258,7 +1257,7 @@
     "hang_laterne": {
       "text": [
         "Kunibert sah sich um. Rechts lag Geröll, links eine steile Wand, und dazwischen lief ein schmaler Streifen Gras schräg den Hang hinunter.",
-        "Gras rutscht nicht so wie Steine. Kunibert nahm den Streifen und den Köhler gleich mit. Im Zickzack liefen sie hinunter und waren bald unten."
+        "Gras rutscht nicht so wie Steine. Kunibert nahm den Köhler beim Ärmel, und im Zickzack liefen sie den Grasstreifen hinunter. Bald waren sie unten."
       ],
       "weiter": "koehler_riss_meiler"
     },
@@ -1281,7 +1280,7 @@
       "merkt": "sproede",
       "text": [
         "Kunibert lief noch einmal die Treppe hinauf, holte die graue Schuppe vom Fensterbrett und steckte sie ein. Dann ging er durchs Dorf. Am Brunnen standen heute wieder Leute. Aus der Backstube roch es nach frischen Brötchen, und zwei Kinder liefen ein Stück hinter ihm her und zählten die Beulen in seiner Rüstung.",
-        { "text": "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Drinnen war es heiß und dunkel. Nur auf einem gemauerten Herd glühte ein Feuer. Das war die Esse. Der Schmied stand am Amboss, breit wie ein Schrank, und schlug auf ein Hufeisen ein, dass die Funken flogen.", "klang": "hammer" },
+        { "text": "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Drinnen war es heiß und dunkel. Nur auf einem gemauerten Herd glühte ein Feuer. Das war die Esse. Der Schmied stand breit wie ein Schrank an seinem Amboss, einem schweren Eisenklotz, und schlug darauf ein Hufeisen, dass die Funken flogen.", "klang": "hammer" },
         "An den Wänden hingen Zangen, große und kleine. In der Ecke lag ein Blasebalg aus Leder, so groß wie ein Bett. Wenn man darauf trat, schnaufte er und blies Luft ins Feuer.",
         "Die zwei Kinder waren ihm bis an die Tür gefolgt. Jetzt drückten sie sich hinter seinen Beinen herum und machten große Augen."
       ],
@@ -1438,14 +1437,14 @@
         "Es roch nach heißem Eisen, und Kunibert musste den Blasebalg treten, bis ihm die Beine brannten. Aber am Ende saß die Schuppe mitten auf dem Schild, fest wie angewachsen. Der Schmied rüttelte daran, mit beiden Händen. Sie rührte sich nicht.",
         { "text": "„So“, sagte der Schmied und hielt den Schild ins Feuer. Die Flammen leckten daran und rutschten ab wie Wasser von einer Ente. „Dahinter kannst du dich ducken, wenn es heiß wird. Aber merk dir eins: Das gilt nur, solange die Schuppe selber warm ist. Kalt taugt sie nichts.“", "stimmen": ["schmied", "schmied"] },
         "Kunibert probierte es gleich aus. Er hielt den Schild vor die Esse und duckte sich dahinter. Links und rechts von ihm war es heiß wie im Backofen. Hinter dem Schild war es kühl wie im Keller.",
-        "Er legte ein paar Münzen mehr auf den Amboss, als der Schmied verlangt hatte. Eine Schuppe fürs Fensterbrett hatte er nun nicht mehr. Dafür trug er sie jetzt am Arm."
+        "Er legte ein paar Münzen mehr auf den Amboss, als der Schmied verlangt hatte. Eine Schuppe fürs Fensterbrett hatte er nun nicht mehr. Dafür saß sie jetzt auf seinem Schild."
       ],
       "frage": "Wie trägt Kunibert seinen neuen Schild nach Hause?",
       "nachfrage": "Na? Wie trägt Kunibert den Schild nach Hause?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
-          "sagt": "Am Arm, so wie ein Ritter seinen Schild trägt.",
+          "sagt": "Den Schild hoch vor sich tragen, damit das ganze Dorf die Schuppe sieht.",
           "ziel": "schildheim_schwert"
         },
         "schild": {
@@ -1463,7 +1462,7 @@
     },
     "schildheim_schwert": {
       "text": [
-        "Kunibert steckte den Arm durch die Riemen und trug den Schild vorn, so wie ein Ritter seinen Schild trägt. Die Schuppe schimmerte noch eine Weile rot durch die Dämmerung.",
+        "Kunibert steckte den Arm durch die Riemen und hielt den Schild hoch vor sich, damit alle die Schuppe sahen. Die Schuppe schimmerte noch eine Weile rot durch die Dämmerung.",
         "Die zwei Kinder vom Morgen liefen staunend neben ihm her bis zum Brunnen. Dann wurde die Schuppe langsam grau, und die Kinder mussten zum Abendessen."
       ],
       "weiter": "heim"
@@ -1671,7 +1670,7 @@
     "heim": {
       "text": [
         "Am Abend saß Kunibert in der Gaststube. Im Herd knackte das Feuer, und am Nebentisch saßen zwei Bauern.",
-        "Unter der Bank am Herd lag die Katze der Wirtin. Sie machte ein Auge auf und sah ihn an, als wollte sie etwas von ihm."
+        "Unter der Bank am Herd lag die Katze der Wirtin. Sie machte ein Auge auf und sah ihn an, als wollte sie etwas von ihm. Zwischen ihren Pfoten lag etwas Kleines."
       ],
       "frage": "Was tut Kunibert mit der Katze?",
       "nachfrage": "Na? Was tut Kunibert mit der Katze?",
@@ -1717,7 +1716,7 @@
     },
     "katze_warten": {
       "text": [
-        "Kunibert wartete ab, was die Katze wollte. Die Katze wartete auch.",
+        "Kunibert wartete ab, was die Katze wollte.",
         "Eine Weile sahen sie sich an, der Ritter von oben und die Katze von unten. Dann gähnte die Katze, sehr breit, und machte das Auge wieder zu. Mehr hatte sie nicht gewollt."
       ],
       "weiter": "abend"
@@ -1732,7 +1731,7 @@
         { "wenn": "glutstein", "text": "Auf dem Tisch lag ein Laib Brot. Kunibert sah ihn lange an, bevor er sich ein Stück abschnitt. So groß, dachte er. Größer ist der Stein nicht." },
         { "wenn": {"alle": ["gang", {"nicht": "glutstein"}]}, "text": "Unter dem Tisch gingen seine Füße den Weg noch einmal. Zehn Schritte, dann links. Und dahinter glüht etwas." },
         { "wenn": "feuer", "text": "Am Herd schob die Wirtin die Glut für die Nacht zusammen. Jedes Feuer will gehütet werden, hatte der Köhler gesagt. Auch das im Berg." },
-        "Kunibert aß den Teller leer, bis auf den letzten Löffel. Draußen wurde es Nacht. Der Drache war noch immer da, oben in seinem Berg.",
+        "Kunibert aß den Teller leer, bis auf den letzten Löffel. Draußen war es Nacht geworden. Der Drache war noch immer da, oben in seinem Berg.",
         "Später stieg Kunibert die Treppe hinauf. Sie knarrte auf jeder Stufe, wie am Morgen.",
         { "wenn": "taub", "text": "Im Berg hätte das jetzt keiner gehört, dachte er. Nicht, solange der Drache brüllt." },
         { "wenn": {"nicht": {"eins": ["sproede", "schuppenschild", "kasten"]}}, "text": "Oben im Dachzimmer sah er hinüber zum Fensterbrett. Da lag die Schuppe, grau und kalt." },
