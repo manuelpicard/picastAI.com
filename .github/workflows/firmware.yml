@@ -190,3 +190,15 @@ jobs:
           name: kunibert-rp2040-uf2
           path: firmware/rp2040/build/kunibert.uf2
           if-no-files-found: error
+
+  # Prüfstand von Prototyp 2 (seit 17.12.2026): die echte RP2040-Firmware auf dem Rechner, ein simuliertes Kind drückt die
+  # Tasten, Licht, Ton und Speicherkarte sind nachgebaut (firmware/rp2040/README.md, Abschnitt „Prüfstand“). Braucht
+  # weder Pico-SDK noch Gerät. Läuft auch bei Folgen-PRs (abenteuer/**): Jeder Tag muss am Gerät zu Ende gehen und
+  # gespeichert werden.
+  pruefstand-rp2040:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Alle Szenarien des Prüfstands (rund 1 Minute)
+        run: bash firmware/rp2040/test/pruefstand.sh

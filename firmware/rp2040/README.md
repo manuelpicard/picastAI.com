@@ -35,10 +35,46 @@ Ergebnis: `build/kunibert.uf2`. Die CI legt die Datei als Artefakt `kunibert-rp2
 
 BOOTSEL-Taste halten, Pico per USB an den PC stecken, loslassen. Es erscheint ein Laufwerk `RPI-RP2`. `kunibert.uf2` darauf ziehen. Der Pico startet neu.
 
+## Prüfstand: das Gerät auf dem Rechner, bedient wie von einem Kind (seit 17.12.2026)
+
+Solange keine Platine da ist, läuft die **echte Firmware** auf dem Rechner: `main/kb_rp_main.c`, `main/kb_rp_datei.c` und die Logik aus `../esp32-s3/main/`, unverändert übersetzt. Ersetzt sind nur das Pico-SDK und FatFs (`test/sim/`). Tasten, LEDs, Verstärker und Speicherkarte sind nachgebaut, die Uhr ist simuliert: Ein ganzer Abend dauert ein paar Sekunden. Jedes Einschalten ist ein eigener Prozess, so lässt sich der Strom an jeder Stelle abschalten, auch mitten im Speichern.
+
+Ein simuliertes Kind sieht nur, was ein Kind sieht (welche Taste wie leuchtet, ob etwas zu hören ist), und drückt, wie Kinder drücken: Tasten prellen, es drückt schon während der Frage, doppelt, zu lange, mit der flachen Hand, es schaltet mitten im Satz aus, Geschwister wechseln das Buch, manche drücken nie. Nach jedem Einschalten prüft der Prüfstand den Stand auf der Karte.
+
+```bash
+bash firmware/rp2040/test/pruefstand.sh               # alle Szenarien, rund 1 Minute
+bash firmware/rp2040/test/pruefstand.sh hand strom    # nur diese
+# Was das Kind hört und sieht (Zeit, Licht, Sätze), und je Tag Länge, Zeit bis zur ersten Frage, längste Strecke ohne Frage:
+node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json
+node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json --zahlen
+```
+
+Die CI führt alle Szenarien aus (Job `pruefstand-rp2040` in `.github/workflows/firmware.yml`).
+
+| Szenario | Das Kind | Geprüft wird |
+| --- | --- | --- |
+| `brav`, `mutig`, `vorsichtig`, `neugierig`, `ungeduldig`, `gruebler` | spielt sieben Abende je einen Tag, jedes auf seine Art: wählt, was es mag, immer Schwert, immer Schild, immer Laterne, drückt zu früh und doppelt, denkt so lange nach, bis die Nachfrage kommt | jeder Tag läuft zu Ende und ist danach gespeichert; der Hinweis auf das Menü kommt nach Tag 1 und 2, danach nicht mehr |
+| `still` | drückt nie | der Tag läuft zu Ende und zählt nicht (so gewollt seit 04.12.2026) |
+| `klein` | haut auf die Tasten und wird 25 Mal irgendwann ausgeschaltet | kein Stand geht kaputt oder verliert Tage |
+| `strom` | Strom weg an jeder Stelle, an der Tag 2 gespeichert wird | der Stand ist danach Tag 1 oder Tag 2, nie kaputt |
+| `abendlied` | schaltet aus, sobald das letzte Stück beginnt (Gute-Nacht-Satz mit Abendlied) | der Tag ist trotzdem gespeichert |
+| `geschwister` | zwei Brüder, zwei Bücher | jedes Buch behält seinen Stand |
+| `hand`, `hand-oft` | flache Hand auf alle Tasten, einmal und 100 Mal | es geschieht nichts |
+| `entdecker` | probiert alles: Noch einmal, dabei, Lautstärke bis an die Grenzen, alte Tage, Menü, Rückblick, Pause | Grenzen halten, ein alter Tag ändert den Stand nicht |
+| `festhalten` | eine Taste bleibt lange unten (bis 120 s), auch an einer Wahl, dazu 60 s der Ellbogen auf allen Tasten | nichts hängt: der Tag läuft danach zu Ende und ist gespeichert |
+| `ende` | drückt nach Tag 7 weiter | nichts geht kaputt, alte Tage gehen noch |
+| `vergessen` | lässt das Gerät 8 Stunden an, auch in der Pause | kein Absturz |
+| `zufall` | 60 Kinder mit zufälliger Art, ausgeschaltet zu zufälligen Zeiten | kein Absturz, kein kaputter Stand |
+
+**Grenzen.** Die Tondateien sind Töne mit der Länge des echten Satzes. Die Längen sind geschätzt (`test/dauern.mjs`, aus Zeichen, Sätzen und Kommas, abgeglichen mit der Karte vom 11.12.2026, im Mittel rund 6 % daneben). Echte Hardware fehlt: Verstärker, Lautsprecher, Tasten, Karte und Strom verhalten sich am Gerät anders. Der Prüfstand ersetzt die Abnahme unten nicht.
+
+**Was er am 17.12.2026 gefunden hat (behoben):** Erstens fehlte in `main/kb_rp_main.c` der Hinweis auf das Menü nach Tag 1 und 2 (`kb_bed_menue_hinweis`). Zweitens ging ein Tag verloren, wenn ein Kind beim Abendlied ausschaltete (rund 15 s am Ende jedes Tages): Gespeichert wurde erst danach. Jetzt speichern beide Firmwares kurz bevor das letzte Stück beginnt (`kb_bed_vor_letztem`). Drittens wechselte ein Schlag mit der flachen Hand auf alle Tasten in 78 von 100 Fällen das Buch und in 59 die Lautstärke. Jetzt zählt nichts, solange drei oder mehr Tasten zugleich unten sind (`KB_BED_HAND_TASTEN`). Beides gilt auch für den ESP32-S3 (`../esp32-s3/README.md`, „Die Tasten“).
+
 ## Abnahme am Gerät (offen)
 
 1. Spricht das Protokoll (USB-Konsole, 115200 Baud) beim Start „ohne Funk, ohne Mikrofon“?
-2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 7)?
+2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 8)?
 3. Klingt der Ton sauber, ohne Knacken zwischen den Stücken und beim Lesen der Karte?
 4. Leuchten die vier LEDs wie mit der Tasten-Platine (`../esp32-s3/README.md`, „Die Tasten“)?
 5. Wird `STAND.TXT` nach einem Tag geschrieben, und bleibt der Stand nach dem Ausschalten?
+6. Beim Abendlied ausschalten: Beginnt nach dem Einschalten der nächste Tag? Ist vor dem letzten Satz eine Lücke zu hören (dort wird jetzt gespeichert)? Mit der flachen Hand auf alle Tasten: Geschieht nichts? Nur Erwachsene.

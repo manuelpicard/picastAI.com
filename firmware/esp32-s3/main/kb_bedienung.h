@@ -32,6 +32,12 @@
 //     wieder bereit), Laterne = der zuletzt gespielte Tag noch einmal, der Stand bleibt (wie alte Tage). Erzähltaste,
 //     die dunkle Laterne oder KB_BED_MENUE_MS ohne Druck: zu, nichts geändert. Lautstärke geht auch im Menü.
 //     Einstellungen für Eltern gibt es hier nicht. Die Wege oben bleiben als Abkürzungen.
+//   - Hand auf den Tasten (seit 17.12.2026): Sind drei oder mehr Tasten zugleich unten, ist das eine Hand oder ein
+//     Ellbogen, kein Wunsch. Dann zählt nichts, auch nicht das Loslassen der Erzähltaste, bis alle Tasten wieder oben
+//     sind (KB_BED_HAND_TASTEN). Vorher wechselte eine Hand im Bereitschaftszustand meist das Buch (Prüfstand von
+//     Prototyp 2: 78 von 100 Mal) oder wählte einen alten Tag.
+//   - Vor dem letzten Stück eines Tages (seit 17.12.2026): Die Firmware kann den Tag schon speichern, bevor der letzte
+//     Satz mit dem Abendlied beginnt (kb_bed_vor_letztem). Wer beim Abendlied ausschaltet, verliert den Tag dann nicht.
 //
 // Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
 // alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
@@ -52,6 +58,8 @@ enum { KB_BED_ERZAEHL = 0, KB_BED_SCHWERT = 1, KB_BED_SCHILD = 2, KB_BED_LATERNE
 #define KB_BED_ENTPRELL 2u
 /** Vorgabe für „lang“ an der Erzähltaste (Millisekunden). Wird am Gerät festgelegt. */
 #define KB_BED_LANG_MS 1000u
+/** So viele Tasten zugleich unten sind eine Hand, kein Wunsch: Dann zählt nichts, bis alle oben sind (seit 17.12.2026). */
+#define KB_BED_HAND_TASTEN 3u
 
 // --- Tasten: aus dem rohen Zustand werden Ereignisse ---
 
@@ -77,6 +85,7 @@ typedef struct {
     uint8_t anders[KB_BED_TASTEN];   /**< wie viele Abfragen in Folge die Taste anders stand als stabil */
     bool erzaehl_unten;
     bool erzaehl_benutzt;            /**< während die Erzähltaste unten war, kam eine andere Taste dazu */
+    bool hand;                       /**< KB_BED_HAND_TASTEN Tasten waren zugleich unten: nichts zählt, bis alle oben sind */
     uint32_t erzaehl_seit;
     uint32_t lang_ms;
     kb_bed_ereignis_t schlange[KB_BED_SCHLANGE];
@@ -157,6 +166,13 @@ typedef struct {
     bool (*kopfhoerer)(void *arg);
 } kb_bed_geraet_t;
 
+/**
+ * Wird gerufen, bevor das letzte Stück eines Tages beginnt (kb_bed_vor_letztem). danach: der Lauf, wie er nach diesem
+ * Stück am Ende steht (für kb_abt_tag_beenden). bisher: der Tag, wie er dann zählt (zu_ende gesetzt, niemand_da wie am
+ * Ende; das letzte Stück ist noch nicht mitgezählt), für kb_karte_tag_zaehlt.
+ */
+typedef void (*kb_bed_vor_letztem_t)(void *arg, const kb_abt_lauf_t *danach, const kb_karte_tag_t *bisher);
+
 typedef struct {
     const kb_bed_geraet_t *g;
     kb_bed_tasten_t tasten;
@@ -178,6 +194,8 @@ typedef struct {
     uint16_t pausen;     /**< so oft wurde an diesem Tag angehalten (für Tests und Log) */
     uint16_t abgewartet; /**< so oft hat Kunibert an diesem Tag abgewartet, weil niemand drückte */
     bool kopf;           /**< ein Kopfhörer steckt (zuletzt abgefragt) */
+    kb_bed_vor_letztem_t vor_letztem; /**< kb_bed_vor_letztem; NULL: keiner */
+    void *vor_letztem_arg;
     uint8_t kopf_max;    /**< lauteste Stufe, solange ein Kopfhörer steckt */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
@@ -200,6 +218,14 @@ void kb_bed_kopfhoerer_max(kb_bed_t *b, uint8_t max);
 
 /** Die Lautstärke, mit der gerade gespielt wird. */
 uint8_t kb_bed_stufe(const kb_bed_t *b);
+
+/**
+ * Vor dem letzten Stück eines Tages (seit 17.12.2026): kb_bed_spiele_tag ruft fn einmal je Tag, bevor das letzte Stück
+ * beginnt (danach kommt das Ende; Logik wie kb_abt_naechstes, auf einer Kopie des Laufs). Dann ist die Geschichte
+ * entschieden, es kommt nur noch der letzte Satz mit dem Abendlied. Die Firmware speichert hier den Tag, wenn er zählt:
+ * Wer beim Abendlied ausschaltet, verliert ihn nicht. fn = NULL: keiner (Vorgabe nach kb_bed_init).
+ */
+void kb_bed_vor_letztem(kb_bed_t *b, kb_bed_vor_letztem_t fn, void *arg);
 
 typedef enum {
     KB_BED_START = 0, /**< die Erzähltaste wurde gedrückt: Der nächste Tag soll beginnen */

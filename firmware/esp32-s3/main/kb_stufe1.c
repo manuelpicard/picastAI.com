@@ -439,10 +439,43 @@ static bool karte_einlegen(void)
 
 // --- Ein Tag ---
 
+static bool s_tag_alt;          /**< der laufende Tag ist ein alter Tag noch einmal: Der Stand bleibt */
+static bool s_tag_gespeichert;  /**< der laufende Tag ist schon gespeichert (vor dem letzten Stück) */
+static bool s_tag_speicher_ok;
+
+/** Merkt sich den Tag im Stand und schreibt ihn auf die Karte. */
+static bool speichere_tag(const kb_abt_lauf_t *l)
+{
+    s_tag_gespeichert = true;
+    kb_abt_tag_beenden(&s_stand, l);
+    kb_karte_fehler_t fehler = kb_karte_schreibe_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);
+    if (fehler != KB_KARTE_OK) {
+        ESP_LOGW(TAG, "Der Stand ließ sich nicht sauber schreiben (Fehler %d).", (int)fehler);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Vor dem letzten Stück des Tages (kb_bed_vor_letztem, seit 17.12.2026): Die Geschichte ist entschieden, es kommt nur
+ * noch der letzte Satz mit dem Abendlied. Zählt der Tag, wird er jetzt gespeichert: Wer beim Abendlied ausschaltet,
+ * verliert ihn nicht (Prüfstand von Prototyp 2: vorher begann der ganze Tag beim nächsten Mal von vorn).
+ */
+static void vor_letztem(void *arg, const kb_abt_lauf_t *danach, const kb_karte_tag_t *bisher)
+{
+    (void)arg;
+    if (s_tag_alt || s_tag_gespeichert || !kb_karte_tag_zaehlt(bisher, danach)) {
+        return;
+    }
+    s_tag_speicher_ok = speichere_tag(danach);
+    ESP_LOGI(TAG, "Tag vor dem letzten Stück gespeichert%s.", s_tag_speicher_ok ? "" : " (mit Fehler)");
+}
+
 /**
  * Spielt die Folge bis zum Ende und merkt sich den Stand. false: Die Karte ließ sich nicht lesen.
  * alt: ein schon gespielter Tag noch einmal (Karte Format 6, Laterne im Bereitschaftszustand). Dann bleibt der Stand,
  * wie er ist: Kunibert weiß am Morgen, was er an diesem Morgen wusste, und spätere Tage verfallen nicht.
+ * Gespeichert wird vor dem letzten Stück (vor_letztem), sonst am Ende.
  */
 static bool spiele_tag(uint16_t folge, bool alt)
 {
@@ -465,6 +498,9 @@ static bool spiele_tag(uint16_t folge, bool alt)
     if (!alt && ansage != KB_ABT_KEIN) {
         kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, &ansage, 1);
     }
+    s_tag_alt = alt;
+    s_tag_gespeichert = false;
+    s_tag_speicher_ok = true;
     kb_bed_spiele_tag(&s_bed, KB_WURZEL, &s_lauf, &tag);
 
     ESP_LOGI(TAG, "Tag %u zu Ende: %u Stücke gespielt, %u fehlten, Lautstärke %u.", (unsigned)folge + 1u,
@@ -472,15 +508,17 @@ static bool spiele_tag(uint16_t folge, bool alt)
     if (alt) {
         return !tag.lesefehler; // ein alter Tag ändert den Stand nie
     }
-    if (!kb_karte_tag_zaehlt(&tag, &s_lauf)) {
-        ESP_LOGW(TAG, "Der Tag zählt nicht (nichts zu hören, abgebrochen oder Karte nicht lesbar). Er beginnt beim nächsten Mal von vorn.");
-        return !tag.lesefehler;
+    if (!s_tag_gespeichert) {
+        if (!kb_karte_tag_zaehlt(&tag, &s_lauf)) {
+            ESP_LOGW(TAG, "Der Tag zählt nicht (nichts zu hören, abgebrochen oder Karte nicht lesbar). Er beginnt beim nächsten Mal von vorn.");
+            return !tag.lesefehler;
+        }
+        s_tag_speicher_ok = speichere_tag(&s_lauf);
     }
-    kb_abt_tag_beenden(&s_stand, &s_lauf);
-    kb_karte_fehler_t fehler = kb_karte_schreibe_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);
-    if (fehler != KB_KARTE_OK) {
-        ESP_LOGW(TAG, "Der Stand ließ sich nicht sauber schreiben (Fehler %d).", (int)fehler);
-        return false; // Karte neu einbinden; dabei wird der Stand neu gelesen
+    if (!s_tag_speicher_ok || tag.lesefehler) {
+        // Karte neu einbinden; dabei wird der Stand neu gelesen. Auch nach einem Lesefehler im letzten Stück, als der Tag
+        // schon gespeichert war.
+        return false;
     }
     // Nach Tag 1 und 2, wenn der Tag zählt und gedrückt wurde: „Wenn du die Erzähltaste lange drückst, hörst du, was du
     // noch tun kannst.“ (Karte Format 8). Ein alter Tag kommt hier nie an. Erst gespeichert, dann der Satz: Wird das
@@ -509,6 +547,7 @@ void app_main(void)
                 (uint32_t)CONFIG_KB_S1_WARTE_S * 1000u, CONFIG_KB_S1_LANG_MS, s_tasten_da);
     kb_bed_nachfrage_ms(&s_bed, (uint32_t)CONFIG_KB_S1_NACHFRAGE_S * 1000u);
     kb_bed_kopfhoerer_max(&s_bed, CONFIG_KB_S1_KOPFHOERER_MAX);
+    kb_bed_vor_letztem(&s_bed, vor_letztem, NULL);
 
     bool karte_da = false;
     for (;;) {
