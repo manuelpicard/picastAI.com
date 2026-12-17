@@ -7,7 +7,7 @@
     "morgen": {
       "text": [
         { "text": "Ritter Kunibert wachte auf, weil jemand an sein Fenster klopfte. Tock. Tock, tock.", "klang": "morgenlied" },
-        "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert.",
+        "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert. Am Bettpfosten hing sein Helm, oben mit dem Helmbusch, den Federn auf dem Helm.",
         "Draußen vor der Scheibe saß ein schwarzer Vogel mit grauem Nacken. Eine Dohle. Dohlen holen sich gern alles, was glänzt. Diese hier legte den Kopf schief und klopfte noch einmal mit dem Schnabel an das Glas.",
         { "wenn": {"nicht": {"eins": ["schuppenschild", "kasten"]}}, "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett die Schuppe lag. Aber die Schuppe glänzte doch gar nicht mehr. Seit gestern war sie grau und kalt wie ein Kieselstein." },
         { "wenn": "kasten", "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett der Glutkasten stand. Durch die Ritze am Deckel schimmerte es rot. Die Schuppe darin war die ganze Nacht warm geblieben." },
@@ -303,7 +303,7 @@
       "text": [
         "Kunibert setzte sich unter die größere Kiefer, den Rücken am Stamm, und wartete ab. Worauf, das wusste er selbst nicht genau. Irgendetwas würde schon geschehen.",
         "Im Berg brüllte es, und aus dem Loch kam Rauch. Dann war es still, und es kam kein Rauch. Dann kam wieder Rauch. Nebenan rauschte das Wasser, immer gleich. Und über ihm im Baum knackte und knisterte es.",
-        "Auf einmal regnete es Schuppen. Kleine, braune, leichte. Kunibert sah hinauf. Auf einem Ast saß ein Eichhörnchen und nahm einen Kiefernzapfen auseinander, Schuppe für Schuppe. Was es nicht brauchte, ließ es einfach fallen. Auf den Ritter. Dann fiel ihm ein ganzer Zapfen in den Schoß, dick und voller Schuppen. Oben schimpfte das Eichhörnchen. Den wollte es wiederhaben."
+        "Auf einmal rieselte es von oben. Kleine braune Blättchen, ganz leicht. Kunibert sah hinauf. Auf einem Ast saß ein Eichhörnchen und nahm einen Kiefernzapfen auseinander, Stück für Stück. Was es nicht brauchte, ließ es einfach fallen. Auf den Ritter. Dann fiel ihm ein ganzer Zapfen in den Schoß, dick und noch ganz. Oben schimpfte das Eichhörnchen. Den wollte es wiederhaben."
       ],
       "frage": "Was tut Kunibert mit dem Zapfen?",
       "nachfrage": "Na? Was tut Kunibert mit dem Zapfen?",
@@ -376,7 +376,7 @@
           "ziel": "bruecke_schild"
         },
         "laterne": {
-          "sagt": "Die Laterne anzünden und neben die Kröte stellen.",
+          "sagt": "Genau hinsehen, wohin die Kröte will.",
           "ziel": "bruecke_laterne"
         }
       },
@@ -400,8 +400,8 @@
     },
     "bruecke_laterne": {
       "text": [
-        "Kunibert zündete seine Laterne an und stellte sie mitten auf die Brücke, gleich neben die Kröte. Im Licht glänzten ihre goldenen Augen.",
-        "Der Kutscher sah das Licht schon von weitem. Er ließ das Pferd langsam gehen und lenkte die Kutsche in einem Bogen daran vorbei. Die Kröte blinzelte ins Licht, als hätte man die Laterne nur für sie angezündet. Erst als die Kutsche fort war, kroch sie weiter, aus dem Licht hinaus ins Gras."
+        "Kunibert hockte sich hin und sah genau hin. Die Kröte saß nicht einfach so da. Sie schaute über den Rand der Brücke, hinunter zum Wasser, und ihr Hals zuckte. Da unten wollte sie hin. Nur ging es ihr hier oben zu steil.",
+        "Kunibert winkte dem Kutscher, und der Kutscher hielt an. Dann schob Kunibert seine Hand unter die Kröte und setzte sie unten an den Brückenpfeiler, ganz nah ans Wasser. Plumps, war sie drin. Die Kutsche rumpelte weiter."
       ],
       "weiter": "kiefern_warten_abend"
     },
@@ -414,7 +414,7 @@
     },
     "kiefern_warten_abend": {
       "text": [
-        "Am Abend in der Gaststube legte er den Kiefernzapfen neben seinen Teller. Die Wirtin nahm ihn, drehte ihn im Licht und stellte ihn aufs Fensterbrett. Dort machte er sich gut. Dann brachte sie die Suppe."
+        "Am Abend in der Gaststube legte er den Kiefernzapfen neben seinen Teller. Die Wirtin nahm ihn, drehte ihn im Licht und stellte ihn aufs Fensterbrett. Da sah er hübsch aus. Dann brachte sie die Suppe."
       ],
       "weiter": "abend"
     },
@@ -597,7 +597,7 @@
     },
     "ufer_warten": {
       "text": [
-        "Kunibert sprang nicht und suchte nicht. Er blieb auf seiner Seite und wartete, ob der Bach nicht irgendwo von selbst schmaler wurde.",
+        "Kunibert sprang nicht und suchte nicht. Er ging einfach am Ufer entlang, Schritt für Schritt, und wartete ab, ob der Bach nicht irgendwo von selbst schmaler wurde.",
         "Die Dornen hielten ihn am Umhang fest, einmal hier und einmal da. Kunibert zupfte sich los, Stück für Stück. Endlich war der Bach so schmal, dass er einfach hinübersteigen konnte. Am Umhang hingen noch drei Dornenzweige."
       ],
       "weiter": "bach_wald"
@@ -642,8 +642,9 @@
     },
     "kutsche_schild": {
       "text": [
-        "Kunibert setzte sich hinten auf die Bank und hielt sich mit beiden Händen fest. Das war gut so.",
-        "Auf dem Pflaster holperte die Kutsche, dass ihm der Helm auf dem Kopf wackelte und die Zähne klapperten. Kunibert hielt fest, den ganzen Weg bis ins Dorf."
+        "Kunibert setzte sich hinten auf die Bank und hielt sich mit einer Hand fest. Neben ihm stand ein Korb mit Äpfeln.",
+        "Auf dem Pflaster holperte die Kutsche, dass ihm der Helm auf dem Kopf wackelte und die Zähne klapperten. Mit der anderen Hand hielt Kunibert den Korb, den ganzen Weg bis ins Dorf. Kein einziger Apfel fiel heraus.",
+        { "text": "„Den hast du dir verdient“, sagte der Kutscher und gab ihm den rotesten.", "stimmen": ["kutscher"] }
       ],
       "weiter": "bach_abend"
     },
@@ -681,7 +682,7 @@
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
-          "sagt": "Ihr die Nadel abnehmen und ein Stück weit tragen.",
+          "sagt": "Mit anpacken und die Nadel ein Stück weit schleppen.",
           "ziel": "ameise_schwert"
         },
         "schild": {
@@ -740,7 +741,7 @@
     "kiefern_horchen_heim": {
       "merkt": "taub",
       "text": [
-        "Er stand erst auf, als der Drache das nächste Mal brüllte. Den ganzen Heimweg lang setzte er die Füße ganz leise, als könnte ihn im Wald noch jemand hören.",
+        "Er stand erst auf, als der Drache das nächste Mal brüllte, und setzte den Helm wieder auf. Den ganzen Heimweg lang setzte er die Füße ganz leise, als könnte ihn im Wald noch jemand hören.",
         "Mitten im Wald lag ein Baum quer über dem Weg, umgestürzt und dick wie ein Fass."
       ],
       "frage": "Wie kommt Kunibert über den Baum?",
@@ -773,7 +774,7 @@
     },
     "baum_schild": {
       "text": [
-        "Unter dem Stamm war eine Lücke, gerade groß genug für einen Ritter auf dem Bauch. Kriechen konnte Kunibert heute ja schon gut.",
+        "Unter dem Stamm war eine Lücke, gerade groß genug für einen Ritter auf dem Bauch. Auf dem Bauch liegen konnte Kunibert heute ja schon gut.",
         "Er schob den Schild vor sich her durch die Lücke und kroch hinterher. Auf der anderen Seite stand er auf und klopfte sich das Laub von der Rüstung. Ein Blatt blieb am Helm hängen."
       ],
       "weiter": "horchen_abend"
@@ -781,7 +782,7 @@
     "baum_laterne": {
       "text": [
         "Der Stamm war hohl. Kunibert bückte sich und sah hinein. Ganz hinten lag etwas Rundes, Braunes, zusammengerollt wie ein Knäuel Wolle.",
-        "Es war eine kleine Maus mit einem buschigen Schwanz. Sie schlief so fest, dass sie nicht einmal zuckte. Kunibert stieg ganz leise über den Stamm, um sie nicht zu wecken."
+        "Es war eine Haselmaus, klein und rund, mit einem buschigen Schwanz. Sie schlief so fest, dass sie nicht einmal zuckte. Kunibert stieg ganz leise über den Stamm, um sie nicht zu wecken."
       ],
       "weiter": "horchen_abend"
     },
@@ -866,7 +867,7 @@
     },
     "fuss_schwert": {
       "text": [
-        "Kunibert stampfte auf. Einmal, zweimal, dreimal. Die Gläser im Regal klirrten, und ein Kräuterbüschel fiel ihm auf den Helm.",
+        "Kunibert stampfte auf. Einmal, zweimal, dreimal. Die Gläser im Regal klirrten, und ein Kräuterbüschel fiel ihm auf den Kopf.",
         "Die alte Frau rührte weiter. Aber der Fuß war wieder wach. Kunibert hängte das Büschel zurück an seinen Haken, so leise er konnte."
       ],
       "weiter": "frau_warten_topf"
@@ -1192,7 +1193,7 @@
         { "wenn": "trank", "text": "Den Tropfen kannte Kunibert. Beim Schmied hatte er ihn selbst auf die Schuppe fallen lassen." },
         { "text": "Sie schüttelte den Kopf über dem Topf. „Aber für etwas, das so groß ist wie ein Laib Brot? Da braucht es alles, was im Fläschchen ist. Bis zum letzten Tropfen. Und ein zweites gibt es nicht. Das Grüne kocht einen ganzen Winter lang.“", "stimmen": ["alte_frau"] },
         { "wenn": "glutstein", "text": "Kunibert hörte auf zu rühren. So groß wie ein Laib Brot. Genau so groß war der Stein im Berg. „Rühren, Ritter“, sagte die alte Frau.", "stimmen": ["alte_frau"] },
-        { "wenn": {"nicht": "glutstein"}, "text": "Ein Laib Brot?, dachte Kunibert. Wer will denn ein Brot kalt machen? Aber er merkte es sich, Wort für Wort, und vergaß darüber das Rühren. „Rühren, Ritter“, sagte die alte Frau.", "stimmen": ["alte_frau"] },
+        { "wenn": {"nicht": "glutstein"}, "text": "Ein Laib Brot, dachte Kunibert. Wer will denn ein Brot kalt machen? Aber er merkte es sich, Wort für Wort, und vergaß darüber das Rühren. „Rühren, Ritter“, sagte die alte Frau.", "stimmen": ["alte_frau"] },
         { "wenn": "flasche", "text": "Kunibert dachte an das Fläschchen in seiner Tasche. Viel war nicht darin." },
         { "wenn": {"nicht": "flasche"}, "text": "Kunibert sah hinüber zum Fensterbrett. Dort stand das Fläschchen in der Sonne. Die alte Frau sah, dass er hinsah. „Das steht gut dort“, sagte sie.", "stimmen": ["alte_frau"] },
         { "text": "Als das Licht schräg durch das kleine Fenster fiel, nahm sie ihm den Löffel ab. Sie füllte zwei Schalen mit dem dunklen Mus, eine für sich und eine für ihn. „Das ist nicht geschenkt“, sagte sie. „Das hast du dir errührt.“", "stimmen": ["alte_frau", "alte_frau"] }
@@ -1561,7 +1562,7 @@
         { "wenn": "taub", "text": "Kunibert suchte sich ein Steinchen aus, rund und glatt. Solange er brüllt, hört er nichts als sich selbst: Das hatte Kunibert gestern vom Felsvorsprung aus gesehen. Ob es von hier oben auch stimmte?" },
         "Er wartete, bis es unten wieder anfing. Heiße Luft fuhr aus dem Riss. Kunibert streckte nur den Arm hinüber und ließ das Steinchen fallen, mitten hinein in das Brüllen.",
         "Als es still wurde, sah er nach. Der Drache lag da wie vorher. Dabei musste das Steinchen gleich neben ihm auf den Fels geklackert sein, ganz nah an seinem Ohr. Gehört hatte er es nicht. Gar nicht.",
-        { "wenn": {"nicht": "taub"}, "text": "Hört er etwa schlecht?, dachte Kunibert. Das wollte er genau wissen. Er nahm ein zweites Steinchen. Diesmal wartete er nicht auf das Brüllen. Er ließ es in die Stille fallen." },
+        { "wenn": {"nicht": "taub"}, "text": "Hört er etwa schlecht, dachte Kunibert. Das wollte er genau wissen. Er nahm ein zweites Steinchen. Diesmal wartete er nicht auf das Brüllen. Er ließ es in die Stille fallen." },
         { "wenn": "taub", "text": "Wie gestern, dachte Kunibert. Das zweite Steinchen hielt er schon in der Hand. Er wollte es gerade zurücklegen. Da rutschte es ihm aus den Fingern, mitten hinein in die Stille." },
         { "text": "Klick. Klick. Klick. Es hüpfte die Wände des Risses hinunter, und in der Stille war jedes Klick so laut wie ein Topf, der vom Herd fällt.", "klang": "steinchen" },
         "Unten hörte der Rücken auf, sich zu heben. Etwas Gelbes ging auf, groß wie ein Teller. Ein Auge. Es sah herauf, genau in den Riss. Dann hob sich ein Kopf, und der Drache holte Luft.",
@@ -1795,7 +1796,7 @@
     },
     "abend": {
       "text": [
-        "Da kratzte es an der Tür. Draußen auf der Schwelle saß ein Igel und schnupperte in die warme Stube."
+        "Da kratzte es an der Tür. Die Wirtin machte auf. Draußen auf der Schwelle saß ein Igel und schnupperte in die warme Stube."
       ],
       "frage": "Was tut Kunibert mit dem Igel?",
       "nachfrage": "Na? Was tut Kunibert mit dem Igel?",
@@ -1835,14 +1836,14 @@
     "igel_laterne": {
       "text": [
         "Kunibert nahm die Laterne und ging leise hinaus. Der Igel trippelte vor ihm her, um das Haus herum bis zum Holzstapel.",
-        "Dort schob er mit der Nase Laub zusammen, Blatt für Blatt, und kroch hinein. Ein Bett für den Winter, dachte Kunibert. Den ganzen Winter würde der Igel darin schlafen. Kunibert ging auf Zehenspitzen zurück."
+        "Dort schob er mit der Nase Laub zusammen, Blatt für Blatt, und kroch hinein. Da drin würde der Igel schlafen, dachte Kunibert, bis es wieder warm wurde. Kunibert ging auf Zehenspitzen zurück."
       ],
       "weiter": "abend_nacht"
     },
     "igel_warten": {
       "text": [
         "Der Igel saß auf der Schwelle, und Kunibert saß am Tisch. Keiner rührte sich. Kunibert wartete, was der Igel tun würde, und der Igel wartete auch.",
-        "Eine ganze Weile sahen sie sich an. Dann nieste der Igel, ganz klein. Er drehte sich um und trippelte davon, in die Dämmerung hinein. Die Wirtin machte die Tür wieder zu."
+        "Eine ganze Weile sahen sie sich an. Dann nieste der Igel, ganz klein. Er drehte sich um und trippelte davon, in die Nacht hinein. Die Wirtin machte die Tür wieder zu."
       ],
       "weiter": "abend_nacht"
     },
