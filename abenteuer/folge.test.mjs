@@ -30,6 +30,8 @@ function istKlein(folge, k) {
   if (!k.wahl) return false;
   const optionen = [...Object.values(k.wahl), ...(k.warten ? [k.warten] : [])];
   if (optionen.some((o) => o.merkt !== undefined || folge.knoten[o.ziel].merkt !== undefined)) return false;
+  // Jedes Ziel muss selbst weiterführen (weiter oder weiche); ein Ziel mit Wahl oder Ende macht die Wahl groß.
+  if (optionen.some((o) => (folge.knoten[o.ziel].weiter ?? folge.knoten[o.ziel].weiche) === undefined)) return false;
   return new Set(optionen.map((o) => JSON.stringify(folge.knoten[o.ziel].weiter ?? folge.knoten[o.ziel].weiche))).size === 1;
 }
 
