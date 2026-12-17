@@ -2966,13 +2966,17 @@ test('Ausgabe-Check und Eingabe-Weiche lesen Wörter auch mit unsichtbaren Zeich
 
 // Prüfung von PR #135 nach dem Merge, Befund 5: Die Weiche braucht auch bei sehr langen Eingaben keine quadratische Zeit. Vorher
 // brauchten 100 000 Zeichen „jacke“ rund 3,6 s und „zahnarzt“ rund 2 s, jetzt jeweils gut 0,1 s. Im Betrieb kürzt der Server auf
-// 1 000 Zeichen. Die Grenze ist großzügig, damit eine langsame Maschine den Test nicht rot macht.
+// 1 000 Zeichen. Die Grenze ist großzügig, damit eine langsame Maschine den Test nicht rot macht. Gemessen wird die
+// Rechenzeit dieses Prozesses (process.cpuUsage), nicht die Uhr: npm test rechnet mehrere Testdateien zugleich, und
+// laufen daneben schwere Tests (Folgen mit sehr vielen Wegen), bekam die Weiche zu wenig Rechenzeit und war nach der Uhr
+// über der Grenze (PR #338, 17.12.2026: 1,6 und 2,2 s; auf main 1,1 s).
 test('Eingabe-Weiche bleibt bei sehr langen Eingaben schnell', () => {
   for (const unit of ['jacke ', 'zahnarzt ', 'nich ', 'dass mich papa ']) {
     const text = unit.repeat(Math.ceil(100_000 / unit.length)).slice(0, 100_000);
-    const start = performance.now();
+    const start = process.cpuUsage();
     screen(text);
-    const ms = performance.now() - start;
-    assert.ok(ms < 1500, `${unit.trim()}: ${Math.round(ms)} ms`);
+    const { user, system } = process.cpuUsage(start);
+    const ms = (user + system) / 1000;
+    assert.ok(ms < 1500, `${unit.trim()}: ${Math.round(ms)} ms Rechenzeit`);
   }
 });
