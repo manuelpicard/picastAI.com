@@ -10,8 +10,10 @@
 // Bis zum ersten Versuch rechnet jeder dieser Anfänge für sich, danach alle zusammen (N1205-1300-a, Teil 4). Das Skript
 // startet sich selbst mit höchstens SPEICHER_MB Speicher für JavaScript neu (ohne Grenze hält Node viel mehr fest, als
 // es braucht). Vor dem ersten Versuch rechnet jeder Tag die Wege für gleiches Wissen nur einmal und hält sie
-// zusammengefasst (vorVersuch, seit 15.12.2026): Staffel 1 braucht so rund eine Minute und 600 MB, mit drei
-// mitgebrachten Wörtern rund sechs Minuten und 1,5 GB (gemessen in einer Cloud-Sitzung, 15.12.2026).
+// zusammengefasst (vorVersuch, seit 15.12.2026). Kleine Wahlen (kleineWahl: kein Wort, alle Tasten gehen danach gleich
+// weiter) rechnet tagWege seit 17.12.2026 nur einmal durch und zählt die anderen Tasten dazu, mit denselben Zahlen aufs
+// Bit. Staffel 1 (mit Tag 2 mit 23 kleinen Wahlen) braucht so rund 45 Sekunden statt 100, mit drei mitgebrachten
+// Wörtern rund sechs Minuten statt elf und 1,5 GB (gemessen in einer Cloud-Sitzung, 17.12.2026).
 //
 // Aufruf: node abenteuer/geruest.mjs                Bericht als Text (die Staffel, an der die Werkstatt arbeitet)
 //         node abenteuer/geruest.mjs --staffel 1    eine bestimmte Staffel
@@ -83,12 +85,22 @@ export function pruefeTage(tage, staffel = ladeStaffel(), { mitgenommen = [] } =
  * Abwarten (WARTEN) ist ein eigener Weg, aber wer zufällig drückt, drückt immer eine Taste: Sein p ist 0.
  * Mit kompakt und plan (eine Funktion wie planNachKnoten, ohne Wissen und Folge): Wege mit Sieg haben statt Tasten und
  * Knoten nur "plan" und "laenge". "heute" ist für gleiches Neues dasselbe Objekt; es darf sich nicht ändern.
+ * Kleine Wahlen (kleineWahl, seit 17.12.2026) rechnet tagWege mit kompakt nur einmal durch: Was danach geschieht, ist
+ * für jede ihrer Tasten gleich. Die Ergebnisse der anderen Tasten entstehen aus dieser einen Rechnung, in derselben
+ * Reihenfolge wie beim Durchgehen jeder Taste (so bleiben alle Zahlen aufs Bit gleich). klein: false schaltet das ab
+ * (für den Test, der beides vergleicht).
+ * Mit vorVersuch (für rechne vor dem ersten Versuch, ohne kompakt): auch dort kleine Wahlen nur einmal (außer an einem
+ * Tag mit Takt: Dort zählt scheinwahlen die Tasten anders). Die Wege kommen dann ohne die anderen Tasten kleiner Wahlen,
+ * je mit "klein" (die kleinen Wahlen auf dem Weg: Stelle in knoten und die Wahl; p, still, ruhig und anzahl dieser Wege
+ * gelten dann nicht); dazu "gruppen": die Wege je Neuem, wie vorVersuch sie zusammenfasst, mit allen Tasten.
  */
-export function tagWege(folge, vorher, { kompakt = false, plan: planVon } = {}) {
+export function tagWege(folge, vorher, { kompakt = false, plan: planVon, klein = true, vorVersuch: vv = false } = {}) {
   // Dieselben Regeln wie beginne und schritt in folge.mjs, aber auf Tempo gebaut (der Versuchstag hat sehr viele Wege):
   // die Folge einmal vorbereitet (vorbereitet()), ein Stapel für Knoten und Tasten, je Wort ein Zähler. Was heute
   // gemerkt ist, steht dazu als eine Zahl (Summe aus zwei hoch Wortnummer): So ist „dasselbe Neue“ ein Zahlenvergleich.
-  const { woerter, nr, knoten: plan, siegNr, bits, heuteJe } = vorbereitet(folge);
+  const { woerter, nr, knoten: plan, siegNr, bits, heuteJe, mitTakt } = vorbereitet(folge);
+  if (kompakt && vv) throw new Error("tagWege: kompakt und vorVersuch schließen sich aus");
+  const zusammenlegen = klein && (kompakt || (vv && !mitTakt));
   const aus = [];
   const warten = [];
   const vor = new Set(vorher);
@@ -117,6 +129,56 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon } = {}) 
     return h;
   };
   const markiert = new Uint8Array(woerter.length);
+  // Kleine Wahlen (nur mit kompakt): Solange eine kleine Wahl ihre erste Taste durchrechnet, gehen die Enden nicht
+  // gleich in "aus", sondern als Ereignis in ihr Protokoll (logs, innerste zuletzt). Danach spielt die Wahl das
+  // Protokoll für jede ihrer Tasten ab (spieleAb), in der Reihenfolge der Tasten, wie es das Durchgehen täte.
+  const logs = [];
+  const kleinStapel = []; // mit vorVersuch: die offenen kleinen Wahlen auf dem Weg, [Stelle in knoten, Wahl]
+  const vvGruppen = new Map(); // mit vorVersuch: je Neuem die Wege (wie vorVersuch, p einzeln in "ps")
+  const vvGruppe = (summeHier, heute, p, still, ruhig, laenge) => {
+    const g = vvGruppen.get(summeHier);
+    if (g) { g.anzahl++; if (p > 0) g.anzahlTasten++; g.ps.push(p); g.still ||= still; g.ruhig ||= ruhig; if (laenge > g.laenge) g.laenge = laenge; }
+    else vvGruppen.set(summeHier, { heute, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, ps: [p], still, ruhig, laenge });
+  };
+  const gruppe = vv ? vvGruppe : (summeHier, heute, p, still, ruhig, laenge) => {
+    const g = gruppen.get(summeHier);
+    if (g) { g.anzahl++; if (p > 0) g.anzahlTasten++; g.p += p; g.still ||= still; g.ruhig ||= ruhig; if (laenge > g.laenge) g.laenge = laenge; }
+    else {
+      const neu = { tasten: null, heute, knoten: null, p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, laenge };
+      gruppen.set(summeHier, neu);
+      aus.push(neu);
+    }
+  };
+  // Ein Weg mit Sieg (kompakt): einzeln, mit seinem Plan oder mit Tasten und Knoten (die Listen gehören dem Weg).
+  const siegWeg = (t, kn, heute, p, still, ruhig) => {
+    if (planVon) aus.push({ tasten: null, heute, knoten: null, plan: planVon({ tasten: t, knoten: kn, heute }), p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, laenge: t.length });
+    else aus.push({ tasten: t, heute, knoten: kn, p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0 });
+  };
+  const ereignis = (e) => {
+    if (logs.length) logs[logs.length - 1].push(e);
+    else if (e.sieg) siegWeg(e.tasten, e.knoten, e.heute, e.p, e.still, e.ruhig);
+    else gruppe(e.summe, e.heute, e.p, e.still, e.ruhig, e.laenge);
+  };
+  // Das Protokoll einer kleinen Wahl für jede ihrer Tasten: Die Tasten führen zu verschiedenen Absätzen, danach geht
+  // alles gleich weiter. Anders sind nur die Taste und der Absatz auf dem Weg (an Stelle iT und iK), p (0 beim
+  // Abwarten, sonst gleich: jede Taste teilt p durch dieselbe Zahl), still und ruhig.
+  const spieleAb = (log, k, iT, iK, still, ruhig) => {
+    const aussen = logs.length === 0; // dann gleich in "aus", ohne neue Ereignisse
+    for (const w of k.wege) {
+      for (const e of log) {
+        const p = w.warten ? 0 : e.p;
+        const st = still && w.still && e.still, ru = ruhig && w.ruhig && e.ruhig;
+        if (e.sieg) {
+          const t = e.tasten.slice(), kn = e.knoten.slice();
+          t[iT] = w.taste;
+          kn[iK] = w.ziel;
+          if (aussen) siegWeg(t, kn, e.heute, p, st, ru);
+          else ereignis({ sieg: true, tasten: t, knoten: kn, heute: e.heute, p, still: st, ruhig: ru });
+        } else if (aussen) gruppe(e.summe, e.heute, p, st, ru, e.laenge);
+        else ereignis({ sieg: false, summe: e.summe, heute: e.heute, p, still: st, ruhig: ru, laenge: e.laenge });
+      }
+    }
+  };
   const geh = (name, p, still, ruhig) => {
     const k = plan[name];
     knoten.push(name);
@@ -124,20 +186,17 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon } = {}) 
     if (k.art === ENDE) {
       const r = rahmen.length ? rahmen[rahmen.length - 1] : null; // nur die innerste offene Wahl; beim Schließen geht es an die äußere weiter
       if (r) (r.imWarten ? r.gewartet : r.mitTaste).add(summe);
-      if (kompakt && planVon && siegNr >= 0 && zahl[siegNr] > 0) {
-        // Mit "plan": Wege mit Sieg ohne Tasten und Knoten, nur mit ihrem Plan (spart Speicher, wo es sehr viele gibt).
-        const heute = heuteJetzt();
-        aus.push({ tasten: null, heute, knoten: null, plan: planVon({ tasten, knoten, heute }), p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, laenge: tasten.length });
-      } else if (!kompakt || (siegNr >= 0 && zahl[siegNr] > 0)) aus.push({ tasten: [...tasten], heute: heuteJetzt(), knoten: [...knoten], p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0 });
-      else {
-        const g = gruppen.get(summe);
-        if (g) { g.anzahl++; if (p > 0) g.anzahlTasten++; g.p += p; g.still ||= still; g.ruhig ||= ruhig; if (tasten.length > g.laenge) g.laenge = tasten.length; }
-        else {
-          const gruppe = { tasten: null, heute: heuteJetzt(), knoten: null, p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, laenge: tasten.length };
-          gruppen.set(summe, gruppe);
-          aus.push(gruppe);
-        }
-      }
+      const sieg = siegNr >= 0 && zahl[siegNr] > 0;
+      // Mit "plan": Wege mit Sieg ohne Tasten und Knoten, nur mit ihrem Plan (spart Speicher, wo es sehr viele gibt).
+      if (vv) {
+        // Der Weg einmal (ohne die anderen Tasten kleiner Wahlen), seine Gruppe mit allen Tasten.
+        aus.push({ tasten: [...tasten], heute: heuteJetzt(), knoten: [...knoten], p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0, klein: kleinStapel.length ? kleinStapel.slice() : null });
+        if (logs.length) ereignis({ sieg: false, summe, heute: heuteJetzt(), p, still, ruhig, laenge: tasten.length });
+        else gruppe(summe, heuteJetzt(), p, still, ruhig, tasten.length);
+      } else if (!kompakt) aus.push({ tasten: [...tasten], heute: heuteJetzt(), knoten: [...knoten], p, still, ruhig, anzahl: 1, anzahlTasten: p > 0 ? 1 : 0 });
+      else if (logs.length) ereignis(sieg ? { sieg: true, tasten: [...tasten], knoten: [...knoten], heute: heuteJetzt(), p, still, ruhig } : { sieg: false, summe, heute: heuteJetzt(), p, still, ruhig, laenge: tasten.length });
+      else if (sieg) siegWeg(planVon ? tasten : [...tasten], planVon ? knoten : [...knoten], heuteJetzt(), p, still, ruhig);
+      else gruppe(summe, heuteJetzt(), p, still, ruhig, tasten.length);
     } else if (k.art === WEITER) geh(k.ziel, p, still, ruhig);
     else if (k.art === WEICHE) {
       let ziel;
@@ -149,7 +208,22 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon } = {}) 
       // drückt immer eine Taste: p ist dort 0.
       const r = k.hatWarten ? { mitTaste: new Set(), gewartet: new Set(), imWarten: false } : null;
       if (r) rahmen.push(r);
-      for (const w of k.wege) {
+      if (zusammenlegen && k.klein) {
+        // Kleine Wahl: nur die erste Taste durchrechnen (mit still und ruhig wahr, p wie bei jeder Taste), dann für jede
+        // Taste abspielen. Beim Abwarten kommt Kunibert an dieselben Enden wie mit einer Taste.
+        const log = [];
+        logs.push(log);
+        const w = k.wege[0];
+        tasten.push(w.taste);
+        const iT = tasten.length - 1, iK = knoten.length;
+        if (vv) kleinStapel.push([iK - 1, k]);
+        geh(w.ziel, p / k.teiler, true, true);
+        if (vv) kleinStapel.pop();
+        tasten.pop();
+        logs.pop();
+        spieleAb(log, k, iT, iK, still, ruhig);
+        if (r) r.gewartet = new Set(r.mitTaste);
+      } else for (const w of k.wege) {
         if (r) r.imWarten = w.warten;
         merke(w.merkt);
         tasten.push(w.taste);
@@ -178,6 +252,7 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon } = {}) 
   };
   geh(folge.start, 1, true, true);
   aus.warten = warten; // je Wahl mit Abwarten, in der Reihenfolge des Wegs: { name, bringt, sieg }
+  if (vv) aus.gruppen = [...vvGruppen.values()];
   return aus;
 }
 
@@ -210,9 +285,30 @@ function vorbereitet(folge) {
     }
     knoten[name] = e;
   }
-  v = { woerter, nr, knoten, siegNr: nr.get(SIEG) ?? -1, bits: new Map(), heuteJe: new Map() };
+  for (const [name, e] of Object.entries(knoten)) e.klein = kleineWahl(folge, name);
+  v = { woerter, nr, knoten, siegNr: nr.get(SIEG) ?? -1, bits: new Map(), heuteJe: new Map(), mitTakt: Object.values(folge.knoten).some((k) => k.takt) };
   vorbereitetCache.set(folge, v);
   return v;
+}
+
+/**
+ * Eine kleine Wahl (seit 17.12.2026, Tag 2 mit mehr Wahlen): eine Wahl (kein Takt), deren Tasten und Abwarten nichts
+ * merken und je zu einem Absatz führen, der nichts merkt und mit "weiter" an denselben Knoten geht. Danach ist alles
+ * gleich, welche Taste es war; nur Tasten, Absatz, p, still und ruhig des Wegs unterscheiden sich.
+ */
+export function kleineWahl(folge, name) {
+  const k = folge.knoten[name];
+  if (!k?.wahl || k.takt) return false;
+  const ziele = [...Object.values(k.wahl), ...(k.warten !== undefined ? [k.warten] : [])];
+  let weiter;
+  for (const o of ziele) {
+    if (liste(o.merkt).length) return false;
+    const z = folge.knoten[o.ziel];
+    if (!z || z.ende || z.takt || z.wahl || z.weiche !== undefined || z.weiter === undefined || liste(z.merkt).length) return false;
+    if (weiter === undefined) weiter = z.weiter;
+    else if (z.weiter !== weiter) return false;
+  }
+  return ziele.length > 1;
 }
 
 /**
@@ -231,8 +327,9 @@ export function teilmengen(woerter) {
  * nach einer Umkehr, Tag 7). "versuch" ist der erste Tag, an dem ein Sieg möglich ist.
  * mitgenommen (Staffel n ≥ 2: mitnehmenVor(n)): Tag 1 beginnt mit jeder Teilmenge dieser Wörter, je als eigener
  * Anfang mit einem Weg (Raten: jeder Anfang gleich wahrscheinlich). Ohne (Staffel 1): nur ohne Wissen, wie bisher.
+ * klein: false rechnet jede Taste kleiner Wahlen einzeln (tagWege; nur für den Test, der beides vergleicht).
  */
-export function rechne(tage, { plan, mitgenommen = [] } = {}) {
+export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
   if (typeof plan !== "function") throw new Error("rechne: plan fehlt (planFuer(<Nummer der Staffel>))");
   const anfaenge = teilmengen(mitgenommen);
   const letzter = tage.length - 1;
@@ -281,13 +378,13 @@ export function rechne(tage, { plan, mitgenommen = [] } = {}) {
   const wegeVon = (i, wissen, { wahlen = false } = {}) => {
     const w = kurz(i, wissen);
     // Nach dem Versuchstag (dort zählt auch, welche Tasten gewannen) kommen die Wege mit Sieg nur mit ihrem Plan.
-    if (versuch >= 0 && i > versuch) return tagWege(tage[i].folge, [...w], { kompakt: true, plan: (weg) => plan(weg, w, tage[i].folge) });
-    if (versuch >= 0 && i >= versuch) return tagWege(tage[i].folge, [...w], { kompakt: true });
+    if (versuch >= 0 && i > versuch) return tagWege(tage[i].folge, [...w], { kompakt: true, klein, plan: (weg) => plan(weg, w, tage[i].folge) });
+    if (versuch >= 0 && i >= versuch) return tagWege(tage[i].folge, [...w], { kompakt: true, klein });
     const k = tagSchluessel(i, wissen);
     let gruppen = cache.get(k);
     const ws = wahlen ? wahlenSchluessel(i, wissen) : null;
     if (gruppen && (!wahlen || gruppen.wahlen.has(ws))) return gruppen;
-    const wege = tagWege(tage[i].folge, [...w]);
+    const wege = tagWege(tage[i].folge, [...w], klein ? { vorVersuch: true } : {}); // ohne klein: jeder Weg einzeln, wie vor dem 17.12.2026
     if (!gruppen) { gruppen = vorVersuch(wege, tage[i].nr); cache.set(k, gruppen); merkeHeute(i, k, gruppen); }
     // Die Scheinwahlen für dieses Wissen, solange alle Wege da sind (sonst wird der Tag dafür noch einmal gerechnet).
     if (wahlen) gruppen.wahlen.set(ws, scheinwahlen(tage[i], wissen, wege));
@@ -617,19 +714,23 @@ export function ersteFragen(folge) {
  * Sie brauchten bei vielen Ständen und Wegen den meisten Speicher.
  */
 function vorVersuch(wege, nr) {
-  const je = new Map();
-  const aus = [];
-  for (const w of wege) {
-    let g = je.get(w.heute);
-    if (!g) { g = { heute: w.heute, anzahl: 0, anzahlTasten: 0, ps: [], still: false, ruhig: false, laenge: 0 }; je.set(w.heute, g); aus.push(g); }
-    g.anzahl += w.anzahl;
-    g.anzahlTasten += w.anzahlTasten;
-    g.ps.push(w.p);
-    g.still ||= w.still;
-    g.ruhig ||= w.ruhig;
-    if (w.tasten.length > g.laenge) g.laenge = w.tasten.length;
+  let aus = wege.gruppen ? wege.gruppen.map((g) => ({ ...g })) : null; // mit tagWege(…, { vorVersuch: true }) schon gezählt
+  if (!aus) {
+    const je = new Map();
+    aus = [];
+    for (const w of wege) {
+      let g = je.get(w.heute);
+      if (!g) { g = { heute: w.heute, anzahl: 0, anzahlTasten: 0, ps: [], still: false, ruhig: false, laenge: 0 }; je.set(w.heute, g); aus.push(g); }
+      g.anzahl += w.anzahl;
+      g.anzahlTasten += w.anzahlTasten;
+      g.ps.push(w.p);
+      g.still ||= w.still;
+      g.ruhig ||= w.ruhig;
+      if (w.tasten.length > g.laenge) g.laenge = w.tasten.length;
+    }
   }
-  for (const g of aus) g.ps = Float64Array.from(g.ps);
+  // p = 0 (Abwarten) ändert keine Summe: Es bleibt nur vermerkt (psNull), für den Fall, dass alle p 0 sind (pDazu).
+  for (const g of aus) { g.psNull = g.ps.some((q) => q === 0); g.ps = Float64Array.from(g.ps.filter((q) => q !== 0)); }
   aus.wartenKurz = wartenKurz(wege.warten, nr);
   aus.wahlen = new Map();
   return aus;
@@ -638,7 +739,10 @@ function vorVersuch(wege, nr) {
 /** p eines Stands danach: zu "bis" (oder neu) für jeden Weg der Gruppe sp mal sein p, einzeln und in Reihenfolge. */
 function pDazu(bis, sp, w) {
   if (!w.ps) return bis === undefined ? sp * w.p : bis + sp * w.p;
+  // Ohne die p = 0 (vorVersuch): x + sp·0 ist x, und 0 + y ist y. Nur wenn alle p 0 waren und noch nichts da ist, gibt
+  // es sp·0.
   let x = bis;
+  if (x === undefined && w.ps.length === 0 && w.psNull) return sp * 0;
   for (const q of w.ps) x = x === undefined ? sp * q : x + sp * q;
   return x;
 }
@@ -657,6 +761,10 @@ function scheinwahlen(tag, wissen, wege) {
     if (neu === undefined) { neu = schluessel([...w.heute].filter((x) => !wissen.has(x))); neuJe.set(w.heute, neu); }
     let wahlNr = 0;
     let bisher = ""; // die Tasten vor dieser Wahl, mit Komma (wie w.tasten.slice(0, wahlNr).join(","))
+    // Kleine Wahlen (w.klein, tagWege mit vorVersuch): Der Weg steht für alle Tasten jeder kleinen Wahl darauf. Jede
+    // Wahl danach steht darum so oft da, wie die kleinen Wahlen davor Tasten haben (mal), und die kleine Wahl selbst
+    // bekommt dasselbe Neue für jede ihrer Tasten.
+    let mal = 1, ki = 0;
     for (let j = 0; j < w.knoten.length - 1; j++) {
       const name = w.knoten[j];
       if (!tag.folge.knoten[name].wahl) continue;
@@ -664,28 +772,33 @@ function scheinwahlen(tag, wissen, wege) {
       const praefix = `${name}|${bisher}`;
       bisher = wahlNr === 0 ? `${w.tasten[0] ?? ""}` : `${bisher},${w.tasten[wahlNr] ?? ""}`;
       wahlNr++;
-      if (taste === WARTEN) continue; // Abwarten zählt eigens (zaehleWarten)
+      const klein = w.klein && ki < w.klein.length && w.klein[ki][0] === j ? w.klein[ki++][1] : null;
+      if (!klein && taste === WARTEN) continue; // Abwarten zählt eigens (zaehleWarten)
       let e = jeWahl.get(praefix);
-      if (!e) { e = { name, tasten: new Map() }; jeWahl.set(praefix, e); }
-      let menge = e.tasten.get(taste);
-      if (!menge) { menge = new Set(); e.tasten.set(taste, menge); }
-      menge.add(neu);
+      if (!e) { e = { name, tasten: new Map(), mal }; jeWahl.set(praefix, e); }
+      for (const t of klein ? klein.wege.filter((x) => !x.warten).map((x) => x.taste) : [taste]) {
+        let menge = e.tasten.get(t);
+        if (!menge) { menge = new Set(); e.tasten.set(t, menge); }
+        menge.add(neu);
+      }
+      if (klein) mal *= klein.wege.length;
     }
   }
+  // Je Fund der Ort und wie oft er zählt (mal: so viele Wege mit verschiedenen Tasten an kleinen Wahlen davor).
   const schein = [], weg = [];
-  for (const { name, tasten } of jeWahl.values()) {
+  for (const { name, tasten, mal } of jeWahl.values()) {
     const ergebnisse = [...tasten.values()].map((s) => [...s].sort().join(" / "));
     const ort = `Tag ${tag.nr}, ${name}`;
-    if (new Set(ergebnisse).size < ergebnisse.length) schein.push(ort);
-    for (const [t, s] of tasten) if ([...s].every((x) => x === "")) weg.push(`${ort}, ${t}`);
+    if (new Set(ergebnisse).size < ergebnisse.length) schein.push([ort, mal]);
+    for (const [t, s] of tasten) if ([...s].every((x) => x === "")) weg.push([`${ort}, ${t}`, mal]);
   }
   return { schein, verschenkt: weg };
 }
 
-/** Zählt die Scheinwahlen und verschenkten Tasten eines Stands (scheinwahlen), je Stand einmal je Fund. */
+/** Zählt die Scheinwahlen und verschenkten Tasten eines Stands (scheinwahlen), je Stand jeden Fund so oft, wie er gilt. */
 function zaehleScheinwahlen(r, scheinwahl, verschenkt) {
-  for (const o of r.schein) scheinwahl.set(o, (scheinwahl.get(o) ?? 0) + 1);
-  for (const o of r.verschenkt) verschenkt.set(o, (verschenkt.get(o) ?? 0) + 1);
+  for (const [o, mal] of r.schein) scheinwahl.set(o, (scheinwahl.get(o) ?? 0) + mal);
+  for (const [o, mal] of r.verschenkt) verschenkt.set(o, (verschenkt.get(o) ?? 0) + mal);
 }
 
 /** Abwarten eines Tags (wege.warten aus tagWege) kurz: die Orte, wo es etwas bringt und wo danach ein Sieg möglich ist. */
