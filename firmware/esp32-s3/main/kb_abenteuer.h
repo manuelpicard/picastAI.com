@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      8
+#define KB_ABT_FORMAT      9
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -223,6 +223,13 @@ uint16_t kb_abt_zweiter_druck_satz(const kb_abt_karte_t *k);
  * hörst du, was du noch tun kannst.“ Am Ende von Tag 1 und 2 (kb_bed_menue_hinweis). KB_ABT_KEIN ohne Karte.
  */
 uint16_t kb_abt_menue_hinweis_satz(const kb_abt_karte_t *k);
+
+/**
+ * Fester Satz 13 (seit Format 9, KEIN_NEUER_TAG_SATZ in abenteuer/ton.mjs): „In diesem Buch ist kein neuer Tag da.“
+ * Wenn das Kind die Erzähltaste drückt und es im Buch keinen neuen Tag gibt, zum Beispiel nach dem letzten Tag der
+ * Staffel (kb_bed_kein_neuer_tag; danach der Hinweis auf das Menü, Satz 12). KB_ABT_KEIN ohne Karte.
+ */
+uint16_t kb_abt_kein_neuer_tag_satz(const kb_abt_karte_t *k);
 
 /**
  * Die Tonstücke des Rückblicks einer Folge („Was bisher geschah“), höchstens KB_ABT_MAX_RUECKBLICK, in ihrer

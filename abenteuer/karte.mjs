@@ -25,7 +25,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, woerterIn, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
-import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
+import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
@@ -42,7 +42,10 @@ import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 // Format 8 (14.12.2026): zwei neue feste Sätze im Kopf, Nummer 11 „Drück noch einmal, dann tut er es.“
 // (ZWEITER_DRUCK_SATZ: nach der Ansage eines ersten Drucks, bis an diesem Tag eine Wahl bestätigt ist) und Nummer 12
 // der Hinweis auf das Menü (MENUE_HINWEIS_SATZ: am Ende von Tag 1 und 2). Ihre Tonstücke kommen wieder ganz hinten.
-export const FORMAT = 8;
+// Format 9 (17.12.2026): ein neuer fester Satz im Kopf, Nummer 13 „In diesem Buch ist kein neuer Tag da.“
+// (KEIN_NEUER_TAG_SATZ: Erzähltaste, wenn es im Buch keinen neuen Tag gibt, danach der Hinweis auf das Menü; vorher
+// blieb das Gerät still). Sein Tonstück kommt ganz hinten.
+export const FORMAT = 9;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -224,6 +227,8 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   feste.push(stueckNr(ERZAEHLER, MENUE_SATZ));
   // Format 8: „Drück noch einmal, dann tut er es.“ als fester Satz 11, der Hinweis auf das Menü als fester Satz 12.
   feste.push(stueckNr(ERZAEHLER, ZWEITER_DRUCK_SATZ), stueckNr(ERZAEHLER, MENUE_HINWEIS_SATZ));
+  // Format 9: „In diesem Buch ist kein neuer Tag da.“ als fester Satz 13.
+  feste.push(stueckNr(ERZAEHLER, KEIN_NEUER_TAG_SATZ));
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
   const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;

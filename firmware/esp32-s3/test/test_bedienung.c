@@ -446,6 +446,10 @@ static struct {
     // Licht je Taste: die größte Helligkeit und wann es zuletzt ausging (Millisekunden der simulierten Uhr)
     uint8_t hell_max[4];
     uint32_t aus_ms[4];
+    // Wann alle vier Lichter ausgingen und wann danach wieder eins anging (für „Licht aus, wenn niemand spielt“)
+    uint32_t alle_aus[8], wieder_an[8];
+    unsigned n_alle_aus, n_wieder_an;
+    uint32_t zuletzt_an_ms; // zuletzt leuchtete mindestens eine Taste
 } fx;
 
 static uint32_t fx_jetzt(void *arg)
@@ -509,6 +513,16 @@ static uint8_t fx_tasten(void *arg)
 static void fx_licht(void *arg, const uint8_t hell[4])
 {
     (void)arg;
+    bool vorher_aus = fx.licht_n > 0 && fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0;
+    bool jetzt_aus = hell[0] == 0 && hell[1] == 0 && hell[2] == 0 && hell[3] == 0;
+    if (!vorher_aus && jetzt_aus && fx.n_alle_aus < 8) {
+        fx.alle_aus[fx.n_alle_aus++] = fx_jetzt(NULL);
+    } else if (vorher_aus && !jetzt_aus && fx.n_wieder_an < 8) {
+        fx.wieder_an[fx.n_wieder_an++] = fx_jetzt(NULL);
+    }
+    if (!jetzt_aus) {
+        fx.zuletzt_an_ms = fx_jetzt(NULL);
+    }
     for (unsigned i = 0; i < 4; i++) {
         fx.hell_max[i] = hell[i] > fx.hell_max[i] ? hell[i] : fx.hell_max[i];
         if (fx.hell[i] != 0 && hell[i] == 0) {
@@ -1506,6 +1520,169 @@ static void teste_hilfen(const char *wurzel)
     PRUEFE(in_spur((int)zweiter + 1) == 0);
 }
 
+/** Kein neuer Tag im Buch (Karte Format 9) und Licht aus, wenn niemand spielt (beides seit 17.12.2026). */
+static void teste_ende_und_dunkel(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    PRUEFE(k.n_folgen >= 3);
+    uint16_t satz = kb_abt_kein_neuer_tag_satz(&k);
+    PRUEFE(satz != KB_ABT_KEIN && satz < k.n_stuecke && satz != kb_abt_menue_satz(&k) &&
+           satz != kb_abt_menue_hinweis_satz(&k) && satz != kb_abt_zweiter_druck_satz(&k));
+    static kb_abt_stand_t alle, zwei;
+    kb_abt_stand_leer(&alle);
+    alle.gespielt = (1u << k.n_folgen) - 1u;
+    kb_abt_stand_leer(&zwei);
+    zwei.gespielt = 3u; // Tag 1 und 2 gespielt, als Nächstes Tag 3
+    int folge = -2;
+
+    uint16_t hinweis = kb_abt_menue_hinweis_satz(&k);
+    PRUEFE(hinweis != KB_ABT_KEIN && hinweis != satz);
+
+    // Nach der Erzähltaste: der Satz und danach der Hinweis auf das Menü, beide ganz. Die Erzähltaste leuchtet dabei
+    // schwach wie ohne neuen Tag, die Wahltasten nicht.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    PRUEFE(kb_bed_kein_neuer_tag(&bed, wurzel, &k, true));
+    PRUEFE(fx.n_spur == 2 && fx.spur[0] == satz + 1 && fx.spur[1] == hinweis + 1 && fx.werte_je[0] == STUECK_WERTE &&
+           fx.werte_je[1] == STUECK_WERTE && fx.ton_ende_n >= 1);
+    PRUEFE(fx.hell_max[0] == 40 && fx.hell_max[1] == 0 && fx.hell_max[2] == 0 && fx.hell_max[3] == 0);
+
+    // Nach „weiter“ im Menü nur der Satz: Der Hinweis schickte das Kind sonst im Kreis zurück ins Menü.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    PRUEFE(kb_bed_kein_neuer_tag(&bed, wurzel, &k, false));
+    PRUEFE(fx.n_spur == 1 && fx.spur[0] == satz + 1 && fx.werte_je[0] == STUECK_WERTE);
+
+    // Ein Druck bricht den Satz ab, der Hinweis kommt dann nicht, und der Druck bleibt in der Schlange: Die Bereitschaft
+    // danach nimmt ihn sofort (kurz: wieder kein neuer Tag, folge = -1; ein langer Druck öffnete hier das Menü).
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    uint32_t t = fx_jetzt(NULL);
+    skript(t, 20, 90, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_kein_neuer_tag(&bed, wurzel, &k, true));
+    PRUEFE(fx.n_spur == 1 && fx.werte_je[0] > 0 && fx.werte_je[0] < STUECK_WERTE);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_NICHTS, wurzel, &k, &alle, -1, 2000, &folge) == KB_BED_NEU && folge == -1);
+    PRUEFE(fx_jetzt(NULL) < t + 400 && fx.n_spur == 1);
+
+    // Ein Druck während des Hinweises (auch Schwert) bricht ihn ab und bleibt ebenso in der Schlange.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    skript(t, 250, 300, KB_BED_SCHWERT);
+    PRUEFE(kb_bed_kein_neuer_tag(&bed, wurzel, &k, true));
+    PRUEFE(fx.n_spur == 2 && fx.werte_je[0] == STUECK_WERTE && fx.werte_je[1] > 0 && fx.werte_je[1] < STUECK_WERTE);
+    PRUEFE(bed.tasten.n != 0);
+
+    // Fehlt die Tondatei des Satzes (Karte vor dem Vertonen), kommt nach der Erzähltaste nur der Hinweis, nach „weiter“
+    // nichts (still wie vorher). Ohne Karte und ohne Tasten-Platine (dann gibt es kein Menü) bleibt es still.
+    char wav[600], weg[620];
+    snprintf(wav, sizeof(wav), "%s/KUNIBERT/T/%05u.WAV", wurzel, (unsigned)satz);
+    snprintf(weg, sizeof(weg), "%s.weg", wav);
+    PRUEFE(rename(wav, weg) == 0);
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    PRUEFE(kb_bed_kein_neuer_tag(&bed, wurzel, &k, true) && fx.n_spur == 1 && fx.spur[0] == hinweis + 1);
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    PRUEFE(!kb_bed_kein_neuer_tag(&bed, wurzel, &k, false) && fx.n_spur == 0);
+    PRUEFE(rename(weg, wav) == 0);
+    static kb_abt_karte_t ohne_karte;
+    memset(&ohne_karte, 0, sizeof(ohne_karte));
+    PRUEFE(!kb_bed_kein_neuer_tag(&bed, wurzel, &ohne_karte, true) && fx.n_spur == 0);
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, false);
+    PRUEFE(!kb_bed_kein_neuer_tag(&bed, wurzel, &k, true) && fx.n_spur == 0);
+
+    // Licht aus, wenn niemand spielt: In der Bereitschaft nach dunkel_ms ohne Druck und ohne Ton alle Lichter aus. Ein
+    // Druck macht sie gleich wieder an und zählt wie sonst (hier die Laterne: Sie wählt den zuletzt gespielten Tag).
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    kb_bed_dunkel_ms(&bed, 60000);
+    t = fx_jetzt(NULL);
+    skript(t, 90000, 90150, KB_BED_LATERNE);
+    skript(t, 92000, 92150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &zwei, 2, 0, &folge) == KB_BED_ALT && folge == 1);
+    PRUEFE(fx.n_alle_aus == 2 && fx.alle_aus[0] >= t + 60000 && fx.alle_aus[0] <= t + 60040);
+    PRUEFE(fx.n_wieder_an == 1 && fx.wieder_an[0] >= t + 90000 && fx.wieder_an[0] <= t + 90040);
+    PRUEFE(fx.alle_aus[1] >= t + 92150); // beim Verlassen aus
+    PRUEFE(fx.n_spur == 1 && fx.spur[0] == kb_abt_titel(&k, 1) + 1); // der Erzähler nennt den gewählten Tag
+
+    // Ton hält wach: Nach 8 s Erzählen ohne Druck (länger als dunkel_ms) bleibt das Licht an und geht erst dunkel_ms nach
+    // dem letzten Ton aus, nicht dunkel_ms nach dem Einschalten.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    kb_bed_dunkel_ms(&bed, 5000);
+    static uint16_t viele[40];
+    for (unsigned i = 0; i < 40; i++) {
+        viele[i] = (uint16_t)i;
+    }
+    t = fx_jetzt(NULL);
+    PRUEFE(kb_bed_spiele_stuecke(&bed, wurzel, viele, 40) == 40 && !bed.dunkel);
+    uint32_t still = fx_jetzt(NULL);
+    PRUEFE(still >= t + 7900);
+    unsigned aus_vorher = fx.n_alle_aus;
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &zwei, 2, 7000, &folge) == KB_BED_BEREIT_ZEIT);
+    PRUEFE(fx.n_alle_aus == aus_vorher + 1 && fx.alle_aus[aus_vorher] >= still + 4960 &&
+           fx.alle_aus[aus_vorher] <= still + 5040);
+
+    // Eine Taste, die unten liegen bleibt (das Gerät liegt in der Kiste auf den Tasten), hält nicht wach: dunkel_ms nach
+    // dem Druck ist es dunkel, und das Loslassen weckt auch nicht. Drei Tasten zugleich zählen nicht (Hand-Regel).
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    kb_bed_dunkel_ms(&bed, 60000);
+    t = fx_jetzt(NULL);
+    skript(t, 100, 200000, KB_BED_SCHWERT);
+    skript(t, 100, 200000, KB_BED_SCHILD);
+    skript(t, 100, 200000, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &zwei, 2, 250000, &folge) == KB_BED_BEREIT_ZEIT);
+    PRUEFE(fx.n_alle_aus >= 1 && fx.alle_aus[0] >= t + 60100 && fx.alle_aus[0] <= t + 60160);
+    PRUEFE(fx.n_wieder_an == 0 && fx.zuletzt_an_ms <= t + 60160 && fx.n_spur == 0);
+
+    // An einer Wahl, im Takt und im Menü bleibt das Licht an, auch wenn dunkel_ms kürzer ist als das Warten dort.
+    static const kb_licht_art_t nie_dunkel[] = { KB_LICHT_WAHL, KB_LICHT_TAKT, KB_LICHT_MENUE };
+    for (unsigned i = 0; i < sizeof(nie_dunkel) / sizeof(nie_dunkel[0]); i++) {
+        fx_neu(SPIELER_SKRIPT, "");
+        kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+        kb_bed_dunkel_ms(&bed, 1000);
+        t = fx_jetzt(NULL);
+        PRUEFE(kb_bed_warte_auf_start(&bed, nie_dunkel[i], 3000) == KB_BED_ZEIT);
+        PRUEFE(fx.n_alle_aus == 1 && fx.alle_aus[0] >= t + 3000); // erst beim Verlassen aus
+    }
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    kb_bed_dunkel_ms(&bed, 1000);
+    t = fx_jetzt(NULL);
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 3000) == KB_BED_ZEIT);
+    PRUEFE(fx.n_alle_aus == 1 && fx.alle_aus[0] >= t + 1000 && fx.alle_aus[0] <= t + 1040);
+
+    // Auch ohne Karte (die Erzähltaste blinkt) wird es dunkel, und das Blinken hört auf; kb_bed_wecken (eine Karte ist
+    // da) macht wieder hell.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    kb_bed_dunkel_ms(&bed, 60000);
+    uint32_t t0 = fx_jetzt(NULL);
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_KEINE_KARTE, 59000) == KB_BED_ZEIT && !bed.dunkel);
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_KEINE_KARTE, 2000) == KB_BED_ZEIT && bed.dunkel);
+    PRUEFE(fx.zuletzt_an_ms <= t0 + 60040);
+    kb_bed_wecken(&bed);
+    PRUEFE(!bed.dunkel);
+    t = fx_jetzt(NULL);
+    fx.n_alle_aus = 0; // das Blinken ging oft aus; nur noch die Bereitschaft zählen (die Uhr läuft weiter)
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &zwei, 2, 3000, &folge) == KB_BED_BEREIT_ZEIT);
+    PRUEFE(fx.n_alle_aus == 1 && fx.alle_aus[0] >= t + 3000); // erst beim Verlassen aus
+
+    // dunkel_ms = 0 (Vorgabe): nie dunkel, auch nach mehr als fünf Minuten nicht.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &zwei, 2, 400000, &folge) == KB_BED_BEREIT_ZEIT);
+    PRUEFE(fx.n_alle_aus == 1 && fx.alle_aus[0] >= t + 400000 && !bed.dunkel);
+    free(daten);
+}
+
 /** Was vor_letztem_fn beim Aufruf gesehen hat. */
 static struct {
     unsigned n;
@@ -1666,6 +1843,7 @@ static void teste_menue(const char *wurzel)
     skript(t, 2500, 2650, KB_BED_SCHWERT);
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
     PRUEFE(folge == 2 && buch == 1 && stand.gespielt == 3u);
+    PRUEFE(kb_bed_weiter_aus_menue(&bed)); // „weiter“ im Menü: ohne neuen Tag dann kein Hinweis aufs Menü (Format 9)
     PRUEFE(fx.n_spur == 1 && fx.spur[0] == satz + 1);
     PRUEFE(fx.hell_max[KB_BED_SCHWERT] == 255 && fx.hell_max[KB_BED_SCHILD] == 255 && fx.hell_max[KB_BED_LATERNE] == 255);
     PRUEFE(fx.aus_ms[KB_BED_SCHILD] >= t + 2500 && fx_jetzt(NULL) >= t + 2500 && fx_jetzt(NULL) < t + 2700);
@@ -1680,6 +1858,7 @@ static void teste_menue(const char *wurzel)
     skript(t, 6000, 6150, KB_BED_ERZAEHL);
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
     PRUEFE(buch == 2 && folge == 1 && stand.gespielt == 1u && kb_karte_lies_buch(wurzel) == 2);
+    PRUEFE(!kb_bed_weiter_aus_menue(&bed)); // die Erzähltaste, nicht „weiter“ im Menü
     PRUEFE(fx.n_spur == 3 && fx.spur[0] == satz + 1 && fx.spur[1] == kb_abt_buch_satz(&k, 2) + 1 &&
            fx.spur[2] == kb_abt_titel(&k, 1) + 1);
     PRUEFE(fx_jetzt(NULL) >= t + 6000);
@@ -1901,6 +2080,7 @@ int main(int argc, char **argv)
     teste_buecher(argv[1]);
     teste_menue(argv[1]);
     teste_hilfen(argv[1]);
+    teste_ende_und_dunkel(argv[1]);
     teste_vor_letztem(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);

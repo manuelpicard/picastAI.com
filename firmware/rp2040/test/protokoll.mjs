@@ -131,6 +131,10 @@ for (const zeile of readFileSync(logDatei, "utf8").split("\n")) {
     aus.push(`${rel()}  -- ${rest}`);
     continue;
   }
+  if (art === "DUNKEL" || art === "WACH" || art === "FEHLER") {
+    aus.push(`${rel()}  ${art === "DUNKEL" ? "Licht aus" : art === "WACH" ? "Licht an" : "FEHLER"}: ${rest}`);
+    continue;
+  }
   if (art === "LAUT") {
     aus.push(`${rel()}  (Lautstärke ${rest})`);
     continue;

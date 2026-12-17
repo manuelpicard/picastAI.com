@@ -6,7 +6,7 @@
 // Aufruf:  node firmware/rp2040/test/dauern.mjs <inhalt.json der Karte> > <Tonlängen>
 // Ausgabe: je Zeile "T <Nummer> <Sekunden>" oder "K <Nummer> <Sekunden>"; für das Stück mit dem Abendlied zusätzlich
 // "A <Nummer> <Sekunden>": so lange, bis die Stimme fertig ist und nur noch Musik spielt. Dazu Marken für feste Sätze
-// des Geräts, damit der Prüfstand mitzählt, was das Kind hört: "M <Nummer> buch|titel|menue|zweiter|hinweis".
+// des Geräts, damit der Prüfstand mitzählt, was das Kind hört: "M <Nummer> buch|titel|menue|zweiter|hinweis|keinneu".
 //
 // Die Länge der Stimme ist geschätzt, nach den echten Aufnahmen der Karte vom 11.12.2026 (Tag 1 bis 4, 1466 Stücke,
 // künstliche Stimme): Sekunden = a + b · Zeichen + c · Satzenden + d · Kommas und Striche. Mittlerer Fehler je
@@ -15,7 +15,7 @@
 // (Abendlied) 1,5 s vorher und spielt danach zu Ende.
 import { readFileSync } from "node:fs";
 import { alleFolgen, ladeFolge, ladeStaffel, titelSatz } from "../../../abenteuer/folge.mjs";
-import { BUCH_SAETZE, MENUE_HINWEIS_SATZ, MENUE_SATZ, ZWEITER_DRUCK_SATZ } from "../../../abenteuer/ton.mjs";
+import { BUCH_SAETZE, KEIN_NEUER_TAG_SATZ, MENUE_HINWEIS_SATZ, MENUE_SATZ, ZWEITER_DRUCK_SATZ } from "../../../abenteuer/ton.mjs";
 
 const ERZAEHLER = [-0.28, 0.0562, 0.7025, 0.3049];
 const FIGUREN = [-0.089, 0.0581, 0.565, 0.268];
@@ -59,7 +59,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
   }
   for (const k of inhalt.klaenge ?? []) zeilen.push(`K ${k.nummer} ${klangSekunden(k.name).toFixed(3)}`);
   const staffel = ladeStaffel();
-  const marken = new Map([[MENUE_SATZ, "menue"], [ZWEITER_DRUCK_SATZ, "zweiter"], [MENUE_HINWEIS_SATZ, "hinweis"]]);
+  const marken = new Map([[MENUE_SATZ, "menue"], [ZWEITER_DRUCK_SATZ, "zweiter"], [MENUE_HINWEIS_SATZ, "hinweis"], [KEIN_NEUER_TAG_SATZ, "keinneu"]]);
   for (const b of BUCH_SAETZE) marken.set(b, "buch");
   for (const datei of alleFolgen()) {
     const t = titelSatz(staffel, ladeFolge(datei));

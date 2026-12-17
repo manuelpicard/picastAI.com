@@ -144,10 +144,15 @@ typedef struct {
     int max_ampl, ton_ohne_verstaerker, stufe_min, stufe_max, pieps;
     int fehler_zeilen, einhaengen;
     int verstaerker_vorlauf_min_us; /**< kürzeste Zeit vom Einschalten des Verstärkers bis zum ersten Ton */
-    int satz[6];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_HINWEIS) */
+    int satz[7];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_KEIN_NEU) */
     int tag_beginn;       /**< so viele Tage begonnen */
     int pieps_stufe;      /**< Lautstärke des letzten Pieps (-1: keiner) */
     int letztes_stueck;   /**< so oft begann ein Stück mit Abendlied (das letzte des Tages) */
+    int licht_an_s;       /**< so lange leuchtete mindestens eine Taste (Sekunden) */
+    int dunkel_von_selbst;/**< so oft gingen alle Lichter aus (und blieben 2 s aus), weil KB_DUNKEL_S lang niemand
+                               drückte und nichts spielte */
+    int geweckt;          /**< so oft ging danach wieder ein Licht an */
+    int licht_zu_lang;    /**< Proben mit Licht, obwohl schon über KB_DUNKEL_S + 2 s niemand drückt und nichts spielt */
     char letzte[200];
 } ergebnis_t;
 
@@ -156,8 +161,8 @@ static float *g_dauer[2];
 static unsigned g_n_dauer[2];
 static float *g_ausklang; /**< je Tonstück: nach so vielen Sekunden spielt nur noch das Abendlied (sonst -1) */
 static unsigned g_n_ausklang; /**< so viele Tonstücke mit Abendlied hat die Karte */
-enum { M_KEINE = 0, M_BUCH, M_TITEL, M_MENUE, M_ZWEITER, M_HINWEIS };
-static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "hinweis" };
+enum { M_KEINE = 0, M_BUCH, M_TITEL, M_MENUE, M_ZWEITER, M_HINWEIS, M_KEIN_NEU };
+static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "hinweis", "keinneu" };
 static uint8_t g_marke[4096]; /**< je Tonstück: fester Satz des Geräts (M_...) */
 static int g_ampl_stufe[KB_TON_LAUT_STUFEN];
 static int g_ampl_pieps[KB_TON_LAUT_STUFEN];
@@ -211,6 +216,14 @@ static _Noreturn void strom_aus(int grund, const char *warum)
     _exit(0);
 }
 
+// Für „Licht aus, wenn niemand spielt“ (seit 17.12.2026): Was das Gerät wach hält, so wie der Prüfstand es sieht.
+static uint64_t g_zuletzt_gedrueckt_us; /**< zuletzt ging bei einer Abfrage eine Taste neu herunter */
+static uint64_t g_karte_gelesen_us;     /**< zuletzt hat die Firmware die Karte gelesen (danach ist das Licht wach) */
+static bool g_licht_war_an;
+static uint64_t g_licht_an_us;
+static uint64_t g_dunkel_seit_us;       /**< seit dann ist alles aus, nach langer Ruhe (0: nicht); zählt nach 2 s */
+static bool g_dunkel_gezaehlt;          /**< „dunkel von selbst“ gezählt: Das nächste Licht zählt als „geweckt“ */
+
 // --- Protokoll der Firmware (printf in kb_rp_main.c) ---
 
 static bool g_im_tag;
@@ -233,6 +246,9 @@ int sim_printf(const char *fmt, ...)
     }
     logz("LOG %s", b);
     snprintf(g_erg.letzte, sizeof(g_erg.letzte), "%.199s", b);
+    if (strncmp(b, "Karte gelesen", 13) == 0) {
+        g_karte_gelesen_us = g_us; // gleich danach weckt die Firmware das Licht (kb_bed_wecken)
+    }
     if (strstr(b, " beginnt") != NULL && strncmp(b, "Tag ", 4) == 0) {
         kind_tag_beginnt();
     } else if (strstr(b, " zu Ende:") != NULL) {
@@ -651,8 +667,55 @@ static lk_t klasse(unsigned led, unsigned proben)
 static lk_t g_lk_geloggt[4] = { 99, 99, 99, 99 }, g_lk_neu[4];
 static int g_lk_gleich;
 
+/**
+ * Licht aus, wenn niemand spielt (seit 17.12.2026): Leuchtet noch etwas, obwohl schon länger als KB_DUNKEL_S (und 2 s
+ * Spielraum) keine Taste neu gedrückt wurde, nichts zu hören war und keine Karte gelesen wurde, ist das ein Fehler.
+ * Gehen alle Lichter nach so langer Ruhe aus und bleiben 2 s aus, zählt das einmal als „dunkel von selbst“ (das Blinken
+ * ohne Karte geht dazwischen kurz aus und zählt nicht). Geht danach wieder ein Licht an, zählt das als „geweckt“.
+ */
+static void ruhe_pruefen(void)
+{
+    bool an = (g_hell[0] | g_hell[1] | g_hell[2] | g_hell[3]) != 0;
+    uint64_t wach = g_zuletzt_gedrueckt_us;
+    wach = g_zuletzt_hoerbar_us > wach ? g_zuletzt_hoerbar_us : wach;
+    wach = g_karte_gelesen_us > wach ? g_karte_gelesen_us : wach;
+    uint64_t ruhe = g_us > wach ? g_us - wach : 0;
+    if (an) {
+        g_licht_an_us += PROBE_US;
+        g_erg.licht_an_s = (int)(g_licht_an_us / 1000000u);
+    }
+    if (KB_DUNKEL_S > 0) {
+        uint64_t grenze = (uint64_t)KB_DUNKEL_S * 1000000u;
+        if (an && ruhe > grenze + 2000000u) {
+            if (g_erg.licht_zu_lang++ == 0) {
+                logz("FEHLER Licht an, obwohl seit %llu s niemand drückt und nichts spielt",
+                     (unsigned long long)(ruhe / 1000000u));
+            }
+        }
+        if (an) {
+            g_dunkel_seit_us = 0;
+            if (g_dunkel_gezaehlt) {
+                g_dunkel_gezaehlt = false;
+                g_erg.geweckt++;
+                logz("WACH ein Licht ist wieder an");
+            }
+        } else if (g_licht_war_an && ruhe + 1000000u >= grenze) {
+            g_dunkel_seit_us = g_us == 0 ? 1 : g_us;
+        } else if (g_dunkel_seit_us != 0 && g_us - g_dunkel_seit_us >= 2000000u) {
+            uint64_t ruhe_da = g_dunkel_seit_us > wach ? g_dunkel_seit_us - wach : 0;
+            g_dunkel_seit_us = 0;
+            g_dunkel_gezaehlt = true;
+            g_erg.dunkel_von_selbst++;
+            logz("DUNKEL seit %llu s drückt niemand und spielt nichts: alle Lichter aus (seit 2 s)",
+                 (unsigned long long)(ruhe_da / 1000000u));
+        }
+    }
+    g_licht_war_an = an;
+}
+
 static void licht_probe(void)
 {
+    ruhe_pruefen();
     memcpy(g_ring[g_ring_n % RING], g_hell, 4);
     g_ring_n++;
     if (g_ring_n % 10u != 0) {
@@ -812,6 +875,9 @@ static uint8_t kind_tasten(uint64_t t)
         }
     }
     g_n_druck = behalten;
+    if ((roh & (uint8_t)~g_roh_vorher) != 0) {
+        g_zuletzt_gedrueckt_us = t; // nur ein neuer Druck hält wach, keine Taste, die unten liegen bleibt
+    }
     g_roh_vorher = roh;
     return roh;
 }
@@ -1590,6 +1656,8 @@ static ergebnis_t start(const auftrag_t *a, int nr, uint64_t pause_s)
            e.stufe_min);
     PRUEFE(e.stufe_max <= KB_LAUT_MAX, "Einschalten %d: Lautstärke %d über der Obergrenze", nr, e.stufe_max);
     PRUEFE(e.fehler_zeilen == 0, "Einschalten %d: Fehler im Protokoll der Firmware (zuletzt „%s“)", nr, e.letzte);
+    PRUEFE(e.licht_zu_lang == 0, "Einschalten %d: Licht noch an, obwohl über %d s niemand drückt und nichts spielt "
+           "(%d Proben)", nr, KB_DUNKEL_S, e.licht_zu_lang);
     g_welt_us += e.zeit_us + pause_s * 1000000u;
     return e;
 }
@@ -2077,20 +2145,25 @@ static void sz_festhalten(void)
 
 // --- 9. Nach dem letzten Tag ---
 static const schritt_t ABLAUF_ENDE[] = {
-    { S_MARKE, 0, 0, 0, "Alle Tage sind gespielt. Das Kind drückt die Erzähltaste" },
-    { S_ZEIT, 3000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Alle Tage sind gespielt. Sechs Minuten drückt niemand (das Licht soll ausgehen)" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_ZEIT, 6 * 60 * 1000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Das Kind drückt die Erzähltaste, obwohl das Gerät dunkel ist" },
     { S_DRUECK, E, 150, 0, NULL },
-    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
     { S_MARKE, 0, 0, 0, "Noch einmal, fester" },
     { S_DRUECK, E, 300, 0, NULL },
-    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
     { S_MARKE, 0, 0, 0, "Erzähltaste lang: Menü" },
     { S_DRUECK, E, 1400, 0, NULL },
     { S_TON, 0, 0, 0, NULL },
     { S_STILL, 800, 0, 0, NULL },
     { S_MARKE, 0, 0, 0, "Menü: Schwert (weiter)" },
     { S_DRUECK, SW, 150, 0, NULL },
-    { S_ZEIT, 8000, 0, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
     { S_MARKE, 0, 0, 0, "Laterne" },
     { S_DRUECK, LA, 150, 0, NULL },
     { S_TON, 0, 0, 0, NULL },
@@ -2111,9 +2184,20 @@ static void sz_ende(void)
     }
     stand_pruefen(1, g_tage, "ende, nach allen Tagen");
     ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 1, 1008);
-    printf("  Erzähltaste zweimal und Menü „weiter“: %s; Laterne nennt Tag %d (%d), Erzähltaste spielt ihn noch einmal "
-           "(%d)\n", e.einhaengen >= 4 ? "still, die Karte wird nur neu gelesen" : "anders", g_tage, e.satz[M_TITEL],
-           e.tag_beginn);
+    printf("  sechs Minuten nichts: Licht %s, ein Druck macht es %s; Erzähltaste zweimal und Menü „weiter“: „kein "
+           "neuer Tag“ %d Mal gehört, Hinweis auf das Menü %d Mal; Laterne nennt Tag %d (%d), Erzähltaste spielt ihn "
+           "noch einmal (%d)\n",
+           e.dunkel_von_selbst > 0 ? "ging aus" : "blieb an", e.geweckt > 0 ? "wieder an" : "nicht an",
+           e.satz[M_KEIN_NEU], e.satz[M_HINWEIS], g_tage, e.satz[M_TITEL], e.tag_beginn);
+    // Seit 17.12.2026: Nach fünf Minuten ohne Druck geht das Licht aus, ein Druck macht es wieder an. Jeder Druck auf die
+    // Erzähltaste ohne neuen Tag bringt „In diesem Buch ist kein neuer Tag da.“ und den Hinweis auf das Menü (Karte
+    // Format 9); „weiter“ im Menü nur den ersten Satz, sonst schickte der Hinweis das Kind im Kreis ins Menü zurück.
+    PRUEFE(e.dunkel_von_selbst == 1, "ende: Nach sechs Minuten ohne Druck ging das Licht %d Mal aus, erwartet 1",
+           e.dunkel_von_selbst);
+    PRUEFE(e.geweckt == 1, "ende: Der Druck danach machte das Licht %d Mal wieder an, erwartet 1", e.geweckt);
+    PRUEFE(e.satz[M_KEIN_NEU] == 3, "ende: „kein neuer Tag“ %d Mal gehört, erwartet 3", e.satz[M_KEIN_NEU]);
+    PRUEFE(e.satz[M_HINWEIS] == 2, "ende: Hinweis auf das Menü %d Mal gehört, erwartet 2 (nicht nach „weiter“)",
+           e.satz[M_HINWEIS]);
     PRUEFE(e.satz[M_TITEL] == 1 && e.tag_beginn == 1, "ende: Titel %d Mal, %d Tage begonnen", e.satz[M_TITEL],
            e.tag_beginn);
     stand_pruefen(1, g_tage, "ende, nach dem alten Tag");
@@ -2147,17 +2231,25 @@ static void sz_vergessen(void)
     a.aus_bei_us = UINT64_MAX;
     a.grenze_us = 9ull * 3600u * 1000000u;
     ergebnis_t e = start(&a, 1, 60);
-    printf("  an gelassen: %.1f h an, Tage zu Ende %d, Lautstärke zuletzt %d\n", (double)e.zeit_us / 3600e6, e.tage_ende,
-           e.stufe_max);
+    printf("  an gelassen: %.1f h an, Licht davon %.1f min an, Tage zu Ende %d, Lautstärke zuletzt %d\n",
+           (double)e.zeit_us / 3600e6, e.licht_an_s / 60.0, e.tage_ende, e.stufe_max);
     PRUEFE(e.tage_ende == 1 && e.gespeichert == 1, "vergessen: %d Tage zu Ende, %d gespeichert", e.tage_ende,
            e.gespeichert);
+    // Seit 17.12.2026: Fünf Minuten nach dem Tag geht das Licht aus und bleibt aus (vorher leuchtete es die ganze Nacht).
+    PRUEFE(e.dunkel_von_selbst == 1 && e.geweckt == 0 && e.licht_an_s < 30 * 60,
+           "vergessen: Licht %d Mal von selbst aus, %d Mal wieder an, %d min an", e.dunkel_von_selbst, e.geweckt,
+           e.licht_an_s / 60);
     auftrag_t b = auftrag(P_BRAV, 99, 1102);
     b.ablauf = ABLAUF_VERGESSEN_PAUSE;
     b.aus_nach_ende_ms = -1;
     b.grenze_us = 10ull * 3600u * 1000000u;
     ergebnis_t e2 = start(&b, 2, 60);
-    printf("  Pause in Tag 2: %.1f h an, Tage zu Ende %d, gespeichert %d\n", (double)e2.zeit_us / 3600e6, e2.tage_ende,
-           e2.gespeichert);
+    printf("  Pause in Tag 2: %.1f h an, Licht davon %.1f min an, Tage zu Ende %d, gespeichert %d\n",
+           (double)e2.zeit_us / 3600e6, e2.licht_an_s / 60.0, e2.tage_ende, e2.gespeichert);
+    // Auch in der Pause geht das Licht nach fünf Minuten aus; der Druck am Morgen macht weiter wie sonst.
+    PRUEFE(e2.dunkel_von_selbst == 1 && e2.geweckt == 1 && e2.licht_an_s < 60 * 60,
+           "vergessen, Pause: Licht %d Mal von selbst aus, %d Mal wieder an, %d min an", e2.dunkel_von_selbst,
+           e2.geweckt, e2.licht_an_s / 60);
     // Die Pause endet nicht von selbst (seit 07.12.2026). Nach dem Weiter beginnt das Stück von vorn, der Tag zählt.
     PRUEFE(e2.tage_ende == 1 && e2.gespeichert == 1, "vergessen, Pause: %d Tage zu Ende, %d gespeichert", e2.tage_ende,
            e2.gespeichert);
