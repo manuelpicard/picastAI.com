@@ -91,6 +91,9 @@
 #ifndef KB_LANG_MS
 #define KB_LANG_MS 1000
 #endif
+#ifndef KB_DUNKEL_S
+#define KB_DUNKEL_S 300 /**< so lange ohne Druck und ohne Ton, dann sind alle Lichter aus (0 = nie; seit 17.12.2026) */
+#endif
 
 // --- Entwürfe: nur für Erwachsene (cmake -DKB_ENTWUERFE=ON). Das Grundgerät spielt nur freigegebene Folgen ---
 #ifndef KB_ENTWUERFE

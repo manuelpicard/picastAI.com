@@ -97,6 +97,17 @@ menu "Ritter Kunibert"
                 Bis zum Abwarten sind es so rund 10 + 2 + 6 = 18 s statt rund 32 s.
                 Vorläufig, am Gerät mit Erwachsenen zu prüfen.
 
+        config KB_S1_DUNKEL_S
+            int "Licht aus, wenn niemand spielt: nach so vielen Sekunden (0 = nie)"
+            default 300
+            range 0 3600
+            help
+                So lange ohne neuen Druck auf eine Taste und ohne Ton, dann sind alle Lichter aus
+                (bereit, Pause, ohne Karte, ohne neuen Tag). An einer Wahl, im Takt und im Menü
+                nie. Jeder neue Druck macht sie wieder an und zählt wie sonst. Seit 17.12.2026
+                (Gerätetest am Prüfstand: ein vergessenes Gerät leuchtete die ganze Nacht).
+                Vorläufig, am Gerät mit Erwachsenen zu prüfen.
+
         config KB_S1_LANG_MS
             int "Erzähltaste: ab wie vielen Millisekunden ein Druck lang ist"
             default 1000

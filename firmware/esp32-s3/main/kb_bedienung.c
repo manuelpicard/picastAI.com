@@ -255,6 +255,12 @@ void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint
     b->licht.vorgemerkt = -1;
     b->licht.blitz = KEIN_BLITZ;
     b->kopf_max = b->laut.max;
+    b->ruhig_seit = g->jetzt_ms(g->arg);
+}
+
+void kb_bed_dunkel_ms(kb_bed_t *b, uint32_t ms)
+{
+    b->dunkel_ms = ms;
 }
 
 void kb_bed_kopfhoerer_max(kb_bed_t *b, uint8_t max)
@@ -278,12 +284,37 @@ static uint32_t jetzt(const kb_bed_t *b)
     return b->g->jetzt_ms(b->g->arg);
 }
 
+/** Jemand drückt oder es spielt etwas: Die Zeit bis „Licht aus“ beginnt neu (kb_bed_dunkel_ms). */
+static void wach(kb_bed_t *b, uint32_t t)
+{
+    b->ruhig_seit = t;
+    b->dunkel = false;
+}
+
+void kb_bed_wecken(kb_bed_t *b)
+{
+    wach(b, jetzt(b));
+}
+
+/** An einer Wahl, im Takt und im Menü wartet das Gerät nur kurz: Dort geht das Licht nie aus (kb_bed_dunkel_ms). */
+static bool darf_dunkel(kb_licht_art_t art)
+{
+    return art == KB_LICHT_BEREIT || art == KB_LICHT_PROBE || art == KB_LICHT_KEINE_KARTE || art == KB_LICHT_NICHTS ||
+           art == KB_LICHT_PAUSE || art == KB_LICHT_ALT;
+}
+
 static void licht_zeigen(kb_bed_t *b)
 {
     uint32_t t = jetzt(b);
     b->licht.lang = kb_bed_tasten_lang_erreicht(&b->tasten, t);
     uint8_t h[KB_BED_TASTEN];
     kb_licht_berechne(&b->licht, t, h);
+    if (!b->dunkel && b->dunkel_ms != 0 && t - b->ruhig_seit >= b->dunkel_ms) {
+        b->dunkel = true; // bleibt, bis jemand drückt oder etwas spielt (auch nach einem Überlauf der Uhr)
+    }
+    if (b->dunkel && darf_dunkel(b->licht.art)) {
+        memset(h, 0, sizeof(h)); // niemand spielt: alle Lichter aus (seit 17.12.2026)
+    }
     if (!b->hell_gesendet || memcmp(h, b->hell, sizeof(h)) != 0) {
         memcpy(b->hell, h, sizeof(h));
         b->hell_gesendet = true;
@@ -307,7 +338,12 @@ static bool abfragen(kb_bed_t *b, bool immer)
         return false;
     }
     b->letzte_abfrage = t == 0 ? 1 : t;
-    kb_bed_tasten_abfrage(&b->tasten, b->g->tasten(b->g->arg), t);
+    uint8_t roh = b->g->tasten(b->g->arg);
+    if ((roh & (uint8_t)~b->roh_vorher) != 0) {
+        wach(b, t); // ein neuer Druck macht das Licht wieder an, auch auf eine Taste, die hier nichts bewirkt
+    }
+    b->roh_vorher = roh; // eine Taste, die unten liegen bleibt, hält nicht wach
+    kb_bed_tasten_abfrage(&b->tasten, roh, t);
     if (b->g->kopfhoerer != NULL) {
         bool kopf = b->g->kopfhoerer(b->g->arg);
         if (kopf && !b->kopf && b->laut.stufe > b->kopf_max) {
@@ -339,6 +375,7 @@ static bool spiele_block(kb_bed_t *b, const int16_t *werte, size_t n)
     }
     memcpy(b->puffer, werte, n * sizeof(werte[0]));
     kb_ton_stelle_leiser(b->puffer, n, kb_bed_stufe(b));
+    wach(b, jetzt(b)); // es spielt etwas: Das Licht bleibt an
     return b->g->ton(b->g->arg, b->puffer, n);
 }
 
@@ -500,6 +537,7 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
     bool rueckblick = naechste >= 0 && zuletzt >= 0 && kb_abt_rueckblick(k, (uint16_t)zuletzt, rueck) > 0;
     kb_bed_bereit_t ergebnis = KB_BED_BEREIT_ZEIT;
     *folge = naechste;
+    b->weiter_aus_menue = false;
     setze_licht(b, art, 0, -1);
     if (buch_ansage >= 1 && buch_ansage <= KB_ABT_BUECHER) {
         // Die Taste in der Farbe des Buchs leuchtet (Schwert rot, Schild grün, Laterne gelb: Taste = Buch).
@@ -536,6 +574,7 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
                 if (m == MENUE_WEITER) {
                     ergebnis = KB_BED_NEU;
                     *folge = naechste;
+                    b->weiter_aus_menue = true;
                     fertig = true;
                 } else if (m == MENUE_BUCH) {
                     ergebnis = KB_BED_NAECHSTES_BUCH;
@@ -969,4 +1008,29 @@ bool kb_bed_menue_hinweis(kb_bed_t *b, const char *wurzel, const kb_abt_lauf_t *
     }
     uint16_t satz = kb_abt_menue_hinweis_satz(l->k);
     return satz != KB_ABT_KEIN && kb_bed_spiele_stuecke(b, wurzel, &satz, 1) > 0;
+}
+
+bool kb_bed_weiter_aus_menue(const kb_bed_t *b)
+{
+    return b->weiter_aus_menue;
+}
+
+bool kb_bed_kein_neuer_tag(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, bool mit_hinweis)
+{
+    uint16_t satz = kb_abt_kein_neuer_tag_satz(k);
+    if (!b->mit_tasten || satz == KB_ABT_KEIN) {
+        return false;
+    }
+    setze_licht(b, KB_LICHT_NICHTS, 0, -1);
+    // Wie eine Ansage in der Bereitschaft: Ein Druck bricht ab und bleibt in der Schlange (lang: danach das Menü).
+    kb_spiel_t r = kb_karte_spiele(wurzel, false, satz, LAUT_HOECHSTE, senke_ansage, b);
+    bool gehoert = r == KB_SPIEL_FERTIG || r == KB_SPIEL_ABBRUCH;
+    uint16_t hinweis = kb_abt_menue_hinweis_satz(k);
+    // Danach, wenn niemand abgebrochen hat, wie man zum Menü kommt. Fehlt die Datei des ersten Satzes, kommt nur das.
+    if (mit_hinweis && r != KB_SPIEL_ABBRUCH && r != KB_SPIEL_LESEN && b->tasten.n == 0 && hinweis != KB_ABT_KEIN) {
+        kb_spiel_t h = kb_karte_spiele(wurzel, false, hinweis, LAUT_HOECHSTE, senke_ansage, b);
+        gehoert = gehoert || h == KB_SPIEL_FERTIG || h == KB_SPIEL_ABBRUCH;
+    }
+    b->g->ton_ende(b->g->arg);
+    return gehoert;
 }

@@ -51,11 +51,22 @@ export const MENUE_HINWEIS_SATZ = "Wenn du die Erzähltaste lange drückst, hör
 /** Nach so vielen ersten Tagen der Staffel kommt MENUE_HINWEIS_SATZ (Tag 1 und Tag 2). */
 export const MENUE_HINWEIS_TAGE = 2;
 /**
+ * Kein neuer Tag im Buch (seit 17.12.2026, Karte Format 9): Drückt das Kind die Erzähltaste (oder im Menü „Schwert:
+ * weiter“) und es gibt in diesem Buch keinen neuen Tag (alle gespielt, oder der nächste ist noch nicht freigegeben),
+ * sagt der Erzähler diesen Satz. Nach der Erzähltaste folgt MENUE_HINWEIS_SATZ (wie lange drücken), nach „weiter“ im
+ * Menü nicht: Wer aus dem Menü kommt, kennt es schon (sonst ein Kreis: Menü, weiter, „drück lange“, Menü). Vorher
+ * blieb das Gerät still, und ein Kind hält es dann für kaputt (Prüfstand von Prototyp 2). Text von Claude Fable
+ * (17.12.2026, nach der unabhängigen Prüfung auf den ersten Satz gekürzt): wahr in beiden Fällen, kein Versprechen auf
+ * mehr, kein Ich des Geräts (kb_bed_kein_neuer_tag).
+ */
+export const KEIN_NEUER_TAG_SATZ = "In diesem Buch ist kein neuer Tag da.";
+/**
  * Sätze, die der Abspieler selbst sagt und die in keiner Folge stehen. Seit 07.12.2026 gehören die beiden KI-Hinweise
  * dazu (abenteuer/ki-hinweis.mjs), damit `npm run abenteuer:vertonen-ki` sie mitspricht; seit 14.12.2026 die Sätze
- * der Bücher (BUCH_SAETZE) und der Satz des Menüs (MENUE_SATZ), dazu ZWEITER_DRUCK_SATZ und MENUE_HINWEIS_SATZ.
+ * der Bücher (BUCH_SAETZE) und der Satz des Menüs (MENUE_SATZ), dazu ZWEITER_DRUCK_SATZ und MENUE_HINWEIS_SATZ; seit
+ * 17.12.2026 KEIN_NEUER_TAG_SATZ.
  */
-export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, ...BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ];
+export const FESTE_SAETZE = [...TASTEN.map(werEntscheidet), KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, ...BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ];
 
 /**
  * Der Dateiname hängt nur vom Text und von der Stimme ab. Ändert sich ein Absatz, bekommt er eine

@@ -391,15 +391,20 @@ int main(void)
     kb_bed_nachfrage_ms(&s_bed, (uint32_t)KB_NACHFRAGE_S * 1000u);
     kb_bed_kopfhoerer_max(&s_bed, KB_KOPFHOERER_MAX);
     kb_bed_vor_letztem(&s_bed, vor_letztem, NULL);
+    kb_bed_dunkel_ms(&s_bed, (uint32_t)KB_DUNKEL_S * 1000u);
 
     bool karte_da = false;
+    bool kein_neuer = false; // die Erzähltaste fand keinen neuen Tag: nach dem neuen Lesen der Karte sagen, wenn es so bleibt
+    bool kein_neuer_hinweis = false; // danach den Hinweis auf das Menü (nicht nach „weiter“ im Menü, sonst ein Kreis)
     for (;;) {
         if (!karte_da) {
             karte_da = karte_einlegen();
             if (!karte_da) {
+                kein_neuer = false;
                 kb_bed_warte_auf_start(&s_bed, KB_LICHT_KEINE_KARTE, KB_KARTE_NEU_MS);
                 continue;
             }
+            kb_bed_wecken(&s_bed); // eine Karte ist da: Licht an, auch wenn es aus war
         }
         int folge = kb_karte_naechste_folge(&s_stand, &s_karte, KB_ENTWUERFE);
         if (folge == KB_KARTE_ALLE_GESPIELT) {
@@ -409,6 +414,14 @@ int main(void)
                    (unsigned)s_buch);
         } else {
             printf("Bereit. Buch %u, die Erzähltaste startet Tag %d, lang: Menü.\n", (unsigned)s_buch, folge + 1);
+        }
+        if (kein_neuer) {
+            kein_neuer = false;
+            if (folge < 0) { // auch nach dem neuen Lesen kein neuer Tag (Karte Format 9, seit 17.12.2026)
+                printf("Buch %u: kein neuer Tag. Der Erzähler sagt es%s.\n", (unsigned)s_buch,
+                       kein_neuer_hinweis ? " und nennt das Menü" : "");
+                kb_bed_kein_neuer_tag(&s_bed, KB_WURZEL, &s_karte, kein_neuer_hinweis);
+            }
         }
         int gewaehlt = -1;
         kb_bed_bereit_t was = kb_bed_bereit_buecher(&s_bed, KB_WURZEL, &s_karte, &s_buch, &s_stand, KB_ENTWUERFE, 0,
@@ -420,6 +433,8 @@ int main(void)
             kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, rueck, n);
         }
         if (gewaehlt < 0) {
+            kein_neuer = was == KB_BED_NEU; // Erzähltaste oder „weiter“ im Menü, aber kein neuer Tag da
+            kein_neuer_hinweis = !kb_bed_weiter_aus_menue(&s_bed);
             karte_auswerfen();
             karte_da = false;
             continue;
