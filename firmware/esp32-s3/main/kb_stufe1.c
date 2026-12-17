@@ -517,7 +517,8 @@ static bool spiele_tag(uint16_t folge, bool alt)
     }
     if (!s_tag_speicher_ok || tag.lesefehler) {
         // Karte neu einbinden; dabei wird der Stand neu gelesen. Auch nach einem Lesefehler im letzten Stück, als der Tag
-        // schon gespeichert war.
+        // schon gespeichert war. (Bricht das letzte Stück anders ab, etwa weil der Ton steht, bleibt der Tag gespeichert:
+        // Die Geschichte war entschieden.)
         return false;
     }
     // Nach Tag 1 und 2, wenn der Tag zählt und gedrückt wurde: „Wenn du die Erzähltaste lange drückst, hörst du, was du

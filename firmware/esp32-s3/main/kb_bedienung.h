@@ -223,7 +223,8 @@ uint8_t kb_bed_stufe(const kb_bed_t *b);
  * Vor dem letzten Stück eines Tages (seit 17.12.2026): kb_bed_spiele_tag ruft fn einmal je Tag, bevor das letzte Stück
  * beginnt (danach kommt das Ende; Logik wie kb_abt_naechstes, auf einer Kopie des Laufs). Dann ist die Geschichte
  * entschieden, es kommt nur noch der letzte Satz mit dem Abendlied. Die Firmware speichert hier den Tag, wenn er zählt:
- * Wer beim Abendlied ausschaltet, verliert ihn nicht. fn = NULL: keiner (Vorgabe nach kb_bed_init).
+ * Wer beim Abendlied ausschaltet, verliert ihn nicht. Nie während eines Takts (dort ändert ein Druck den Weg noch; dann
+ * wird nicht gerufen, und die Firmware speichert am Ende). fn = NULL: keiner (Vorgabe nach kb_bed_init).
  */
 void kb_bed_vor_letztem(kb_bed_t *b, kb_bed_vor_letztem_t fn, void *arg);
 

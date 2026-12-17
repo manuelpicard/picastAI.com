@@ -146,6 +146,7 @@ typedef struct {
     int satz[6];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_HINWEIS) */
     int tag_beginn;       /**< so viele Tage begonnen */
     int pieps_stufe;      /**< Lautstärke des letzten Pieps (-1: keiner) */
+    int letztes_stueck;   /**< so oft begann ein Stück mit Abendlied (das letzte des Tages) */
     char letzte[200];
 } ergebnis_t;
 
@@ -153,6 +154,7 @@ static char g_karte[1100];
 static float *g_dauer[2];
 static unsigned g_n_dauer[2];
 static float *g_ausklang; /**< je Tonstück: nach so vielen Sekunden spielt nur noch das Abendlied (sonst -1) */
+static unsigned g_n_ausklang; /**< so viele Tonstücke mit Abendlied hat die Karte */
 enum { M_KEINE = 0, M_BUCH, M_TITEL, M_MENUE, M_ZWEITER, M_HINWEIS };
 static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "hinweis" };
 static uint8_t g_marke[4096]; /**< je Tonstück: fester Satz des Geräts (M_...) */
@@ -1150,6 +1152,9 @@ FRESULT f_open(FIL *fp, const TCHAR *path, BYTE mode)
         }
         g_ton_offen_art = art;
         g_ton_offen_nr = nr;
+        if (art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
+            g_erg.letztes_stueck++;
+        }
         if (g_a.ton_aus_letztes && art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
             uint64_t aus = g_us + (uint64_t)((g_ausklang[nr] + 0.5f) * 1e6f);
             if (aus < g_a.aus_bei_us) {
@@ -1709,6 +1714,10 @@ static void sz_abendlied(void)
     if (!braucht("abendlied", 2)) {
         return;
     }
+    if (g_n_ausklang == 0) {
+        printf("abendlied: übersprungen, kein Stück der Karte hat ein Abendlied (Tonlängen ohne „A“-Zeile)\n");
+        return;
+    }
     neue_karte("abendlied");
     printf("abendlied: Das Kind schaltet aus, sobald das letzte Stück des Tages beginnt\n");
     auftrag_t a = auftrag(P_BRAV, 1, 401);
@@ -1722,6 +1731,9 @@ static void sz_abendlied(void)
     int t = stand_tage(1, &m, &neu);
     printf("  ausgeschaltet nach %.1f min, als nur noch das Abendlied spielte; Stand danach: %d Tag(e)\n",
            (double)e.zeit_us / 60e6, t);
+    // Wirklich beim letzten Stück ausgeschaltet: Es hatte begonnen, und der Tag lief nicht zu Ende.
+    PRUEFE(e.letztes_stueck == 1 && e.tage_ende == 0, "abendlied: nicht beim letzten Stück ausgeschaltet (%d Mal "
+           "begonnen, %d Tage zu Ende)", e.letztes_stueck, e.tage_ende);
     // Die Geschichte ist zu Ende, nur die Musik spielt noch: Der Tag muss gemerkt sein.
     PRUEFE(t == 2, "abendlied: Beim Abendlied ausgeschaltet, und Tag 2 ist verloren (Stand %d Tage)", t);
 }
@@ -2209,6 +2221,7 @@ static void lies_dauern(const char *datei)
         if (art == 'A') {
             if (nr < 4096u) {
                 g_ausklang[nr] = s;
+                g_n_ausklang++;
             }
             continue;
         }

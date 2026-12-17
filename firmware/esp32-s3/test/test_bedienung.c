@@ -273,6 +273,26 @@ static void teste_tasten(void)
     kb_bed_ereignis_t h1 = kb_bed_tasten_ereignis(&t), h2 = kb_bed_tasten_ereignis(&t), h3 = kb_bed_tasten_ereignis(&t);
     PRUEFE(h1.art == KB_BED_WAHL && h1.taste == KB_ABT_SCHWERT && h2.art == KB_BED_WAHL && h2.taste == KB_ABT_LATERNE &&
            h3.art == KB_BED_NICHTS);
+    // Erzähltaste gehalten, Schwert los und in der nächsten Abfrage Laterne: keine Hand, leiser und lauter zählen beide.
+    // Die gerade losgelassene Taste gilt noch als unten (Entprellen), sie zählt für die Hand nicht mit.
+    halte(&t, &z, E, 100);
+    halte(&t, &z, E | SW, 100);
+    halte(&t, &z, E | L, 100);
+    halte(&t, &z, E, 100);
+    halte(&t, &z, 0, 100);
+    h1 = kb_bed_tasten_ereignis(&t);
+    h2 = kb_bed_tasten_ereignis(&t);
+    h3 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(h1.art == KB_BED_LEISER && h2.art == KB_BED_LAUTER && h3.art == KB_BED_NICHTS);
+    // Und danach eine Wahltaste gleich nach dem Loslassen der Lautstärke: zählt.
+    halte(&t, &z, E | SW, 100);
+    halte(&t, &z, SW | L, 20);
+    halte(&t, &z, L, 100);
+    halte(&t, &z, 0, 100);
+    h1 = kb_bed_tasten_ereignis(&t);
+    h2 = kb_bed_tasten_ereignis(&t);
+    h3 = kb_bed_tasten_ereignis(&t);
+    PRUEFE(h1.art == KB_BED_LEISER && h2.art == KB_BED_WAHL && h2.taste == KB_ABT_LATERNE && h3.art == KB_BED_NICHTS);
 
     // Die Schlange läuft nicht über: höchstens acht Ereignisse, keins geht kaputt.
     for (unsigned i = 0; i < 20; i++) {
@@ -1173,6 +1193,13 @@ static void teste_bereit(const char *wurzel)
     t = fx_jetzt(NULL);
     skript(t, 100, 400, KB_BED_SCHILD);
     PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 3000, &folge) == KB_BED_BEREIT_ZEIT);
+    // Eine Hand: Schild zuerst (zählt schon), dann Schwert und Laterne dazu, alles 3 s lang. Kein Rückblick, nichts.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 3100, KB_BED_SCHILD);
+    skript(t, 200, 3100, KB_BED_SCHWERT);
+    skript(t, 200, 3100, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &stand, 2, 4000, &folge) == KB_BED_BEREIT_ZEIT && fx.n_spur == 0);
 
     // Der Rückblick selbst: drei Sätze; die Erzähltaste beendet den Rest.
     fx_neu(SPIELER_SKRIPT, "");
@@ -1554,6 +1581,41 @@ static void teste_vor_letztem(const char *wurzel)
 }
 
 /**
+ * Vor dem letzten Stück mit einem Takt, dessen Ziele ohne eigenen Absatz enden (Karte <Takt-Ordner>/takt-ende; echte
+ * Folgen lässt pruefen.mjs so nicht zu): Während des Takts kann ein Druck den Weg noch ändern. Darum wird dort nicht
+ * gerufen; die Firmware speichert dann am Ende. Gerufen wird nie mit einem anderen Stand als dem am Ende.
+ */
+static void teste_vor_letztem_takt(const char *takt_wurzel)
+{
+    char wurzel[400];
+    snprintf(wurzel, sizeof(wurzel), "%s/takt-ende", takt_wurzel);
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    if (kb_abt_oeffne(&k, daten, len) != KB_ABT_OK) {
+        fprintf(stderr, "%s: STAFFEL.KB lässt sich nicht öffnen\n", wurzel);
+        fehler++;
+        return;
+    }
+    schreibe_toene(wurzel, &k);
+    kb_karte_tag_t tag;
+    // Frage, Klang vorher, ein Stück vorher, Klang Fenster, ein Stück Fenster: Druck bei Stück 0 bis 4, 5 = nie.
+    unsigned gerufen = 0, im_takt = 0;
+    for (unsigned ziel = 0; ziel <= 5; ziel++) {
+        fx_neu(SPIELER_TAKT, "");
+        fx.takt_ziel = ziel;
+        spiele_mit_vor_letztem(wurzel, &k, 0, true, &tag);
+        PRUEFE(tag.zu_ende);
+        PRUEFE(vl.n == 0 || memcmp(&vl.heute, &lauf.heute, sizeof(vl.heute)) == 0);
+        gerufen += vl.n;
+        im_takt += kb_abt_weiss(&lauf.heute, 1u) ? 1u : 0u;
+    }
+    PRUEFE(gerufen == 0 && im_takt == 2); // nie während des Takts; zweimal im Takt gedrückt (Klang und Stück des Fensters)
+    free(daten);
+}
+
+/**
  * Das kleine Menü (14.12.2026): Erzähltaste lang im Bereitschaftszustand. Der Erzähler sagt den Satz des Menüs, ein
  * Druck wählt (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Die Tondateien hat teste_tage
  * geschrieben.
@@ -1842,6 +1904,7 @@ int main(int argc, char **argv)
     teste_vor_letztem(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
+    teste_vor_letztem_takt(argv[2]);
     if (fehler != 0) {
         fprintf(stderr, "%d Prüfungen gescheitert\n", fehler);
         return 1;

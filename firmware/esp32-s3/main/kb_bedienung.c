@@ -77,9 +77,11 @@ void kb_bed_tasten_abfrage(kb_bed_tasten_t *t, uint8_t roh, uint32_t jetzt)
 {
     // Hand auf den Tasten (seit 17.12.2026): Sind KB_BED_HAND_TASTEN Tasten zugleich unten, zählt nichts, bis alle
     // wieder oben sind, auch nicht das Loslassen der Erzähltaste. Gezählt wird roh, noch vor dem Entprellen: So greift die
-    // Regel schon in der Abfrage, in der die erste Taste der Hand zählen würde.
+    // Regel schon in der Abfrage, in der die erste Taste der Hand zählen würde. Nur roh: Eine Taste, die gerade
+    // losgelassen wurde und noch als unten gilt, zählt nicht mit (sonst wäre Erzähltaste halten, Schwert los und gleich
+    // Laterne eine Hand).
     uint8_t alle = (uint8_t)(roh & ((1u << KB_BED_TASTEN) - 1u));
-    if (!t->hand && anzahl((uint8_t)(alle | t->stabil)) >= KB_BED_HAND_TASTEN) {
+    if (!t->hand && anzahl(alle) >= KB_BED_HAND_TASTEN) {
         t->hand = true;
         t->erzaehl_benutzt = true;
     }
@@ -575,8 +577,10 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
         if (fertig) {
             break;
         }
-        // Schild halten: Rückblick. Zählt, sobald die Zeit erreicht ist (nicht erst beim Loslassen).
-        if (((b->tasten.stabil >> KB_BED_SCHILD) & 1u) == 0 || (b->tasten.stabil & (1u << KB_BED_ERZAEHL)) != 0) {
+        // Schild halten: Rückblick. Zählt, sobald die Zeit erreicht ist (nicht erst beim Loslassen). Kommt eine Hand dazu
+        // (Schild zuerst, dann die anderen Tasten), zählt das Halten nicht mehr.
+        if (((b->tasten.stabil >> KB_BED_SCHILD) & 1u) == 0 || (b->tasten.stabil & (1u << KB_BED_ERZAEHL)) != 0 ||
+            b->tasten.hand) {
             schild_unten = false;
         }
         if (schild_unten && rueckblick && gewaehlt < 0 && jetzt(b) - schild_seit >= b->tasten.lang_ms) {
@@ -908,7 +912,9 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
             continue;
         }
         b->takt = s.takt;
-        if (!vor_letztem_gerufen && b->vor_letztem != NULL) {
+        // Nicht während eines Takts: Dort kann ein Druck den Weg noch ändern (pruefen.mjs lässt einen Takt nie direkt ins
+        // Ende laufen, kb_abt_oeffne prüft das aber nicht).
+        if (!vor_letztem_gerufen && b->vor_letztem != NULL && s.takt == 0) {
             vor_letztem_gerufen = vor_letztem(b, l, aus);
         }
         kb_spiel_t r;

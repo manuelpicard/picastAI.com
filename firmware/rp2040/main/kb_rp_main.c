@@ -365,7 +365,8 @@ static bool spiele_tag(uint16_t folge, bool alt)
         s_tag_speicher_ok = speichere_tag(&s_lauf);
     }
     if (!s_tag_speicher_ok || tag.lesefehler) {
-        // Karte neu einbinden. Auch nach einem Lesefehler im letzten Stück, als der Tag schon gespeichert war.
+        // Karte neu einbinden. Auch nach einem Lesefehler im letzten Stück, als der Tag schon gespeichert war. (Bricht das
+        // letzte Stück anders ab, etwa weil der Ton steht, bleibt der Tag gespeichert: Die Geschichte war entschieden.)
         return false;
     }
     // Nach Tag 1 und 2: „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ (Karte Format 8, wie
