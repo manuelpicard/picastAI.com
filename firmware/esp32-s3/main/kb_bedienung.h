@@ -38,6 +38,12 @@
 //     Prototyp 2: 78 von 100 Mal) oder wählte einen alten Tag.
 //   - Vor dem letzten Stück eines Tages (seit 17.12.2026): Die Firmware kann den Tag schon speichern, bevor der letzte
 //     Satz mit dem Abendlied beginnt (kb_bed_vor_letztem). Wer beim Abendlied ausschaltet, verliert den Tag dann nicht.
+//   - Kein neuer Tag im Buch (seit 17.12.2026, Karte Format 9): Drückt das Kind die Erzähltaste, sagt der Erzähler „In
+//     diesem Buch ist kein neuer Tag da.“ und dann den Hinweis auf das Menü (kb_bed_kein_neuer_tag); nach „weiter“ im
+//     Menü nur den ersten Satz. Vorher blieb das Gerät nach dem letzten Tag der Staffel still.
+//   - Licht aus, wenn niemand spielt (seit 17.12.2026): Nach kb_bed_dunkel_ms ohne neuen Druck und ohne Ton sind alle
+//     Lichter aus, zum Beispiel wenn das Gerät nach dem Abend an bleibt oder in der Pause vergessen wird. Jeder neue
+//     Druck macht sie wieder an und zählt wie sonst auch (die Erzähltaste startet also gleich den nächsten Tag).
 //
 // Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
 // alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
@@ -197,6 +203,11 @@ typedef struct {
     kb_bed_vor_letztem_t vor_letztem; /**< kb_bed_vor_letztem; NULL: keiner */
     void *vor_letztem_arg;
     uint8_t kopf_max;    /**< lauteste Stufe, solange ein Kopfhörer steckt */
+    uint32_t dunkel_ms;  /**< so lange ohne Druck und ohne Ton, dann sind alle Lichter aus (0 = nie; kb_bed_dunkel_ms) */
+    uint32_t ruhig_seit; /**< seit dann drückt niemand und spielt nichts (letzter Druck, letzter Ton, kb_bed_wecken) */
+    bool dunkel;         /**< die Lichter sind aus, weil niemand spielt; der nächste Druck oder Ton macht sie wieder an */
+    uint8_t roh_vorher;  /**< die Tasten bei der letzten Abfrage (nur ein neuer Druck weckt das Licht) */
+    bool weiter_aus_menue; /**< die letzte Bereitschaft endete mit „weiter“ im kleinen Menü (kb_bed_weiter_aus_menue) */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
 
@@ -227,6 +238,22 @@ uint8_t kb_bed_stufe(const kb_bed_t *b);
  * wird nicht gerufen, und die Firmware speichert am Ende). fn = NULL: keiner (Vorgabe nach kb_bed_init).
  */
 void kb_bed_vor_letztem(kb_bed_t *b, kb_bed_vor_letztem_t fn, void *arg);
+
+/** Vorgabe der Firmware für kb_bed_dunkel_ms: 5 Minuten (vorläufig, 17.12.2026; am Gerät mit Erwachsenen zu prüfen). */
+#define KB_BED_DUNKEL_MS 300000u
+
+/**
+ * Licht aus, wenn niemand spielt (seit 17.12.2026): Nach ms Millisekunden ohne neuen Druck auf eine Taste und ohne Ton
+ * sind alle Lichter aus: bereit, in der Pause, ohne Karte, ohne neuen Tag, mit einem gewählten alten Tag. An einer
+ * Wahl, im Takt und im kleinen Menü nie, auch wenn die Wartezeiten länger eingestellt sind: Dort wartet das Gerät nur
+ * kurz und geht dann von selbst weiter. Jeder neue Druck und jeder Ton macht das Licht wieder an; der Druck zählt dabei
+ * wie sonst. Eine Taste, die unten liegen bleibt (das Gerät liegt in der Kiste auf ihr), hält nicht wach. ms = 0: nie
+ * (Vorgabe nach kb_bed_init).
+ */
+void kb_bed_dunkel_ms(kb_bed_t *b, uint32_t ms);
+
+/** Zählt wie ein Druck für das Licht (kb_bed_dunkel_ms): zum Beispiel, wenn eine Karte eingelegt und gelesen wurde. */
+void kb_bed_wecken(kb_bed_t *b);
 
 typedef enum {
     KB_BED_START = 0, /**< die Erzähltaste wurde gedrückt: Der nächste Tag soll beginnen */
@@ -309,3 +336,18 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
  * Rückgabe: true, wenn der Satz zu hören war.
  */
 bool kb_bed_menue_hinweis(kb_bed_t *b, const char *wurzel, const kb_abt_lauf_t *l, const kb_karte_tag_t *tag, bool alt);
+
+/** true, wenn die letzte Bereitschaft (kb_bed_bereit, kb_bed_bereit_buecher) mit „weiter“ im kleinen Menü endete. */
+bool kb_bed_weiter_aus_menue(const kb_bed_t *b);
+
+/**
+ * Kein neuer Tag im Buch (seit 17.12.2026, Karte Format 9): Der Erzähler sagt „In diesem Buch ist kein neuer Tag da.“
+ * (kb_abt_kein_neuer_tag_satz), mit mit_hinweis danach „Wenn du die Erzähltaste lange drückst, hörst du, was du noch
+ * tun kannst.“ (kb_abt_menue_hinweis_satz). Die Firmware ruft das, wenn die Erzähltaste (oder „weiter“ im Menü) keinen
+ * neuen Tag fand und auch nach dem neuen Lesen der Karte keiner da ist; den Hinweis nur nach der Erzähltaste
+ * (kb_bed_weiter_aus_menue), sonst wäre es ein Kreis. Die Erzähltaste leuchtet dabei schwach (KB_LICHT_NICHTS). Jeder
+ * Druck beendet die Sätze (auch Schwert oder die Lautstärke) und bleibt in der Schlange: Ein langer Druck öffnet danach
+ * in der Bereitschaft das Menü. Fehlt die Tondatei des ersten Satzes, kommt nur der Hinweis. Nur mit Tasten-Platine
+ * (ohne sie gibt es kein Menü). Rückgabe: true, wenn etwas davon zu hören war (auch abgebrochen).
+ */
+bool kb_bed_kein_neuer_tag(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, bool mit_hinweis);

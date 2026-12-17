@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
-import { DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ } from "./ton.mjs";
+import { DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
 
 const SPIELEN = fileURLToPath(new URL("./spielen.mjs", import.meta.url));
@@ -339,6 +339,9 @@ test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird
   const fertig = await starte(["--stand", datei]);
   assert.equal(fertig.status, 0, fertig.stderr);
   assert.match(fertig.stdout, /Alle Folgen sind gespielt/);
+  // Wie am Gerät (Karte Format 9): Der Erzähler sagt, dass im Buch kein neuer Tag da ist, und danach, wie man zum Menü
+  // kommt.
+  assert.ok(fertig.stdout.includes(`${KEIN_NEUER_TAG_SATZ}\n${MENUE_HINWEIS_SATZ}\n`), "der Satz für „kein neuer Tag“, dann der Hinweis");
   // Mitten im Tag ist die Eingabe zu Ende: Der Tag zählt nicht, die Datei bleibt, wie sie war.
   const abgebrochen = await starte(["--stand", datei, "--tag", "1"], "1\n");
   assert.equal(abgebrochen.status, 0, abgebrochen.stderr);
@@ -518,6 +521,7 @@ test("spielen.mjs --buch: jedes Buch hat seinen eigenen Stand; ohne Schalter Buc
   const eins = await spiele(["--buch", "1"]);
   assert.equal(eins.status, 0, eins.stderr);
   assert.match(eins.stdout, /Alle Folgen sind gespielt/);
+  assert.ok(eins.stdout.includes(`${KEIN_NEUER_TAG_SATZ}\n${MENUE_HINWEIS_SATZ}\n`));
   // Buch 3 ist noch leer: Tag 1 kommt.
   const gelb = await spiele(["--buch", "3"]);
   assert.equal(gelb.status, 0, gelb.stderr);

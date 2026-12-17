@@ -206,9 +206,11 @@ static void teste_format5(void)
     CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_GRUEN &&
           kb_abt_buch_satz(&k, 3) == F5_BUCH_GELB);
     CHECK(kb_abt_buch_satz(&k, 0) == KB_ABT_KEIN && kb_abt_buch_satz(&k, 4) == KB_ABT_KEIN);
-    // Dazu der Satz des kleinen Menüs als fester Satz 10, seit Format 8 die Sätze 11 und 12 (Bedienhilfen).
+    // Dazu der Satz des kleinen Menüs als fester Satz 10, seit Format 8 die Sätze 11 und 12 (Bedienhilfen), seit Format 9
+    // der Satz 13 („kein neuer Tag“).
     CHECK(kb_abt_menue_satz(&k) == F5_MENUE);
     CHECK(kb_abt_zweiter_druck_satz(&k) == F5_ZWEITER && kb_abt_menue_hinweis_satz(&k) == F5_MENUE_HINWEIS);
+    CHECK(kb_abt_kein_neuer_tag_satz(&k) == F5_KEIN_NEUER_TAG);
     kb_abt_wissen_t geduckt;
     memset(&geduckt, 0, sizeof(geduckt));
     kb_abt_merke(&geduckt, 0);
@@ -333,9 +335,9 @@ static void teste_format5(void)
     // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
     const uint8_t fremd[] = { 7 };
     CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
-    // Eine Karte im alten Format 7 oder in einem neueren lehnt diese Firmware ab.
-    const uint8_t format_alt[] = { 7, 0 };
-    const uint8_t format_neu[] = { 9, 0 };
+    // Eine Karte im alten Format 8 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { 8, 0 };
+    const uint8_t format_neu[] = { 10, 0 };
     CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
     CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
 

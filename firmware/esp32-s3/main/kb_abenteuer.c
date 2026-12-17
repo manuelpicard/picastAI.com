@@ -14,7 +14,9 @@ enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // 10 = der Satz des kleinen Menüs (kb_abt_menue_satz).
 // Seit Format 8: 11 = „Drück noch einmal, dann tut er es.“ (nach der Ansage eines ersten Drucks), 12 = der Hinweis auf
 // das Menü am Ende von Tag 1 und 2 (kb_abt_menue_hinweis_satz).
-enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, N_FEST = 13 };
+// Seit Format 9: 13 = „In diesem Buch ist kein neuer Tag da.“ (kb_abt_kein_neuer_tag_satz), wenn das Kind die
+// Erzähltaste drückt und es im Buch keinen neuen Tag gibt.
+enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, FEST_KEIN_NEUER_TAG = 13, N_FEST = 14 };
 
 #define KOPF        16u
 #define FOLGE_KOPF  (KB_ABT_ID_LAENGE + 8u)
@@ -820,6 +822,11 @@ uint16_t kb_abt_zweiter_druck_satz(const kb_abt_karte_t *k)
 uint16_t kb_abt_menue_hinweis_satz(const kb_abt_karte_t *k)
 {
     return k->d != NULL ? rd16(k->d, KOPF + 2u * FEST_MENUE_HINWEIS) : KB_ABT_KEIN;
+}
+
+uint16_t kb_abt_kein_neuer_tag_satz(const kb_abt_karte_t *k)
+{
+    return k->d != NULL ? rd16(k->d, KOPF + 2u * FEST_KEIN_NEUER_TAG) : KB_ABT_KEIN;
 }
 
 uint8_t kb_abt_rueckblick(const kb_abt_karte_t *k, uint16_t folge, uint16_t aus[KB_ABT_MAX_RUECKBLICK])

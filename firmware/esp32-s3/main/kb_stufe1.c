@@ -549,16 +549,21 @@ void app_main(void)
     kb_bed_nachfrage_ms(&s_bed, (uint32_t)CONFIG_KB_S1_NACHFRAGE_S * 1000u);
     kb_bed_kopfhoerer_max(&s_bed, CONFIG_KB_S1_KOPFHOERER_MAX);
     kb_bed_vor_letztem(&s_bed, vor_letztem, NULL);
+    kb_bed_dunkel_ms(&s_bed, (uint32_t)CONFIG_KB_S1_DUNKEL_S * 1000u);
 
     bool karte_da = false;
+    bool kein_neuer = false; // die Erzähltaste fand keinen neuen Tag: nach dem neuen Lesen der Karte sagen, wenn es so bleibt
+    bool kein_neuer_hinweis = false; // danach den Hinweis auf das Menü (nicht nach „weiter“ im Menü, sonst ein Kreis)
     for (;;) {
         if (!karte_da) {
             karte_da = karte_einlegen();
             if (!karte_da) {
                 // Erzähltaste blinkt; nach KB_KARTE_NEU_MS (oder auf einen Druck) wird die Karte neu versucht.
+                kein_neuer = false;
                 kb_bed_warte_auf_start(&s_bed, KB_LICHT_KEINE_KARTE, KB_KARTE_NEU_MS);
                 continue;
             }
+            kb_bed_wecken(&s_bed); // eine Karte ist da: Licht an, auch wenn es aus war (kb_bed_dunkel_ms)
         }
         int folge = kb_karte_naechste_folge(&s_stand, &s_karte, KB_ENTWUERFE);
         if (folge == KB_KARTE_ALLE_GESPIELT) {
@@ -575,8 +580,17 @@ void app_main(void)
         // erzählt erst, was zuletzt geschah (Karte Format 6). Erzähltaste halten und Schild drücken wechselt das Buch
         // (Format 7; kb_bed_bereit_buecher liest dann den Stand des Buchs und schreibt BUCH.TXT). Erzähltaste lang öffnet
         // das kleine Menü (Schwert weiter, Schild anderes Buch, Laterne gestern noch einmal). Ohne neuen Tag
-        // leuchtet die Erzähltaste schwach; dann liest ein Druck die Karte neu (vielleicht wurde sie getauscht).
-        (void)folge; // nur fürs Log; kb_bed_bereit_buecher bestimmt den Tag selbst (nach einem Buchwechsel ein anderer)
+        // leuchtet die Erzähltaste schwach; dann liest ein Druck die Karte neu (vielleicht wurde sie getauscht). Bleibt es
+        // ohne neuen Tag, sagt der Erzähler das und nennt danach das Menü (Karte Format 9, seit 17.12.2026); nach „weiter“
+        // im Menü sagt er nur den ersten Satz, sonst schickte ihn der Hinweis im Kreis zurück ins Menü.
+        if (kein_neuer) {
+            kein_neuer = false;
+            if (folge < 0) {
+                ESP_LOGI(TAG, "Buch %u: kein neuer Tag. Der Erzähler sagt es%s.", (unsigned)s_buch,
+                         kein_neuer_hinweis ? " und nennt das Menü" : "");
+                kb_bed_kein_neuer_tag(&s_bed, KB_WURZEL, &s_karte, kein_neuer_hinweis);
+            }
+        }
         int gewaehlt = -1;
         kb_bed_bereit_t was = kb_bed_bereit_buecher(&s_bed, KB_WURZEL, &s_karte, &s_buch, &s_stand, KB_ENTWUERFE, 0,
                                                     &gewaehlt);
@@ -589,6 +603,8 @@ void app_main(void)
             kb_bed_spiele_stuecke(&s_bed, KB_WURZEL, rueck, n);
         }
         if (gewaehlt < 0) {
+            kein_neuer = was == KB_BED_NEU; // Erzähltaste oder „weiter“ im Menü, aber kein neuer Tag da
+            kein_neuer_hinweis = !kb_bed_weiter_aus_menue(&s_bed);
             karte_auswerfen(); // kein neuer Tag: Karte neu lesen
             karte_da = false;
             continue;

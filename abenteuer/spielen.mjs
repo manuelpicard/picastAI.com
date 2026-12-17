@@ -15,6 +15,8 @@
 // Ist eine Taste einmal gedrückt und danach niemand mehr (auch nach der Nachfrage), nimmt Kunibert diese Taste.
 // Am Ende von Tag 1 und 2 (nicht, wenn der Tag schon gespielt war, und nur, wenn gedrückt wurde) kommt der Hinweis auf
 // das Menü: „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ (wie am Gerät, Karte Format 8).
+// Gibt es im Stand keinen neuen Tag mehr, sagt der Erzähler wie am Gerät nach der Erzähltaste (Karte Format 9): „In diesem
+// Buch ist kein neuer Tag da.“ und danach den Hinweis auf das Menü.
 // --neu fängt von vorn an.
 // --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, grüne, gelbe Buch; zum Beispiel für Geschwister). Buch 1
 // ist der bisherige Stand (ohne Schalter), Buch 2 und 3 haben eigene Dateien: stand-buch2.json, stand-<n>-buch2.json.
@@ -30,7 +32,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
-import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, TON_ORDNER } from "./ton.mjs";
+import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
@@ -67,8 +69,7 @@ if (wunsch !== undefined && !staffel.folgen[tag - 1]) {
   process.exit(1);
 }
 const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
-if (!id) { console.log("Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn."); process.exit(0); }
-const folge = folgen.find((f) => f.id === id);
+const folge = folgen.find((f) => f.id === id); // ohne neuen Tag undefined: Der Erzähler sagt es unten (sag)
 
 // Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
 const stimmenDatei = join(TON_ORDNER, "stimmen.json");
@@ -105,6 +106,14 @@ const sprichMitKlang = (t, klang, mischung) => {
 };
 if (mitTon && !existsSync(stimmenDatei) && !args.includes("--eigene-stimme")) console.log("(Noch keine Tondateien. Erst: npm run abenteuer:vertonen. Es bleibt beim Text.)");
 const sag = (text, zeile = text) => { console.log(zeile); sprich(ERZAEHLER, text); };
+// Kein neuer Tag (Karte Format 9): wie am Gerät, wenn die Erzähltaste keinen neuen Tag findet, mit dem Hinweis auf das
+// Menü danach. Dann ein Hinweis für Erwachsene.
+if (!id) {
+  sag(KEIN_NEUER_TAG_SATZ, `\n${KEIN_NEUER_TAG_SATZ}`);
+  sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
+  console.log("(Alle Folgen sind gespielt. Mit --tag <Nummer> einen Tag noch einmal erleben, mit --neu von vorn.)");
+  process.exit(0);
+}
 // Ein Absatz: der Text, dann Stück für Stück mit der Stimme der Figur. Ein Klang kommt wie auf der Karte
 // (mischen.mjs): "allein" und im Takt vor dem Absatz, "unter" mit dem ersten Stück, "ausklang" mit dem letzten.
 const erzaehle = (absatz, klaenge, { takt = false } = {}) => {

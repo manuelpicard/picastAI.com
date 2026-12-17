@@ -45,6 +45,7 @@ enum {
     F5_MENUE,        /**< seit Format 7: der Satz des kleinen Menüs */
     F5_ZWEITER,      /**< seit Format 8: „Drück noch einmal, dann tut er es.“ */
     F5_MENUE_HINWEIS, /**< seit Format 8: der Hinweis auf das Menü am Ende von Tag 1 und 2 */
+    F5_KEIN_NEUER_TAG, /**< seit Format 9: „In diesem Buch ist kein neuer Tag da. …“ */
     F5_STUECKE
 };
 
@@ -107,7 +108,8 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, 1);          // Wörter
     f5_16(k, F5_STUECKE); // Tonstücke
     f5_16(k, 1);          // Klänge
-    f5_16(k, 13);         // feste Sätze (seit Format 6 mit den KI-Hinweisen, seit 7 mit Büchern und Menü, seit 8 mit zwei Hilfen)
+    f5_16(k, 14);         // feste Sätze (seit Format 6 mit den KI-Hinweisen, seit 7 mit Büchern und Menü, seit 8 mit zwei
+                          // Hilfen, seit 9 mit „kein neuer Tag“)
     f5_16(k, F5_WER_SCHWERT);
     f5_16(k, F5_WER_SCHILD);
     f5_16(k, F5_WER_LATERNE);
@@ -121,6 +123,7 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, F5_MENUE);
     f5_16(k, F5_ZWEITER);
     f5_16(k, F5_MENUE_HINWEIS);
+    f5_16(k, F5_KEIN_NEUER_TAG);
     size_t folge_ort_feld = k->len;
     f5_32(k, 0);
     memcpy(k->d + k->len, "geduckt", 7);

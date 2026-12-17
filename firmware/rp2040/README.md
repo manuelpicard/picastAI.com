@@ -62,19 +62,24 @@ Die CI führt alle Szenarien aus (Job `pruefstand-rp2040` in `.github/workflows/
 | `hand`, `hand-oft` | flache Hand auf alle Tasten, einmal und 100 Mal | es geschieht nichts |
 | `entdecker` | probiert alles: Noch einmal, dabei, Lautstärke bis an die Grenzen, alte Tage, Menü, Rückblick, Pause | Grenzen halten, ein alter Tag ändert den Stand nicht |
 | `festhalten` | eine Taste bleibt lange unten (bis 120 s), auch an einer Wahl, dazu 60 s der Ellbogen auf allen Tasten | nichts hängt: der Tag läuft danach zu Ende und ist gespeichert |
-| `ende` | drückt nach Tag 7 weiter | nichts geht kaputt, alte Tage gehen noch |
-| `vergessen` | lässt das Gerät 8 Stunden an, auch in der Pause | kein Absturz |
+| `ende` | lässt das Gerät nach Tag 7 sechs Minuten liegen, drückt dann die Erzähltaste zweimal, öffnet das Menü und wählt „weiter“ | das Licht geht nach 5 Minuten aus, der erste Druck macht es wieder an; jeder dieser drei Drücke bringt „In diesem Buch ist kein neuer Tag da.“, die beiden Drücke auf die Erzähltaste danach den Hinweis auf das Menü, „weiter“ nicht (seit 17.12.2026); alte Tage gehen noch |
+| `vergessen` | lässt das Gerät 8 Stunden an, auch in der Pause | kein Absturz; 5 Minuten nach dem Tag und in der Pause geht das Licht aus und bleibt aus, bis der Druck am Morgen es wieder anmacht und weitermacht (seit 17.12.2026) |
 | `zufall` | 60 Kinder mit zufälliger Art, ausgeschaltet zu zufälligen Zeiten | kein Absturz, kein kaputter Stand |
+
+In jedem Szenario gilt außerdem (seit 17.12.2026): Leuchtet noch eine Taste, obwohl seit mehr als `KB_DUNKEL_S` (5 Minuten) und 2 s keine Taste neu gedrückt wurde, nichts zu hören war und keine Karte gelesen wurde, ist das ein Fehler. Im Protokoll steht, wann das Licht von selbst ausging („Licht aus“, gezählt, wenn es 2 s aus bleibt) und wann es wieder anging („Licht an“).
 
 **Grenzen.** Die Tondateien sind Töne mit der Länge des echten Satzes. Die Längen sind geschätzt (`test/dauern.mjs`, aus Zeichen, Sätzen und Kommas, abgeglichen mit der Karte vom 11.12.2026, im Mittel rund 6 % daneben). Echte Hardware fehlt: Verstärker, Lautsprecher, Tasten, Karte und Strom verhalten sich am Gerät anders. Der Prüfstand ersetzt die Abnahme unten nicht.
 
 **Was er am 17.12.2026 gefunden hat (behoben):** Erstens fehlte in `main/kb_rp_main.c` der Hinweis auf das Menü nach Tag 1 und 2 (`kb_bed_menue_hinweis`). Zweitens ging ein Tag verloren, wenn ein Kind beim Abendlied ausschaltete (rund 15 s am Ende jedes Tages): Gespeichert wurde erst danach. Jetzt speichern beide Firmwares kurz bevor das letzte Stück beginnt (`kb_bed_vor_letztem`). Drittens wechselte ein Schlag mit der flachen Hand auf alle Tasten in 78 von 100 Fällen das Buch und in 59 die Lautstärke. Jetzt zählt nichts, solange drei oder mehr Tasten zugleich unten sind (`KB_BED_HAND_TASTEN`). Beides gilt auch für den ESP32-S3 (`../esp32-s3/README.md`, „Die Tasten“).
 
+**Danach verbessert (17.12.2026, Auftrag des Betreibers „Verbessere es basierend von deinem test“):** Nach dem letzten Tag blieb das Gerät auf die Erzähltaste still; jetzt sagt der Erzähler „In diesem Buch ist kein neuer Tag da.“ und danach den Hinweis auf das Menü (nach „weiter“ im Menü nur den ersten Satz; Karte Format 9, `kb_bed_kein_neuer_tag`). Ein vergessenes Gerät leuchtete die ganze Nacht; jetzt gehen nach `KB_DUNKEL_S` (300 s) ohne neuen Druck und ohne Ton alle Lichter aus (nie an einer Wahl, im Takt oder im Menü), und jeder neue Druck macht sie wieder an (`kb_bed_dunkel_ms`). Beides auch im ESP32-S3. Eine unabhängige Prüfung (Claude Fable, nur der Diff) fand keinen Fehler; ihre Hinweise sind umgesetzt (kein Kreis im Menü, an einer Wahl nie dunkel, eine liegende Taste hält nicht wach, der Prüfstand zählt das Dunkelwerden genauer und prüft das Wecken).
+
 ## Abnahme am Gerät (offen)
 
 1. Spricht das Protokoll (USB-Konsole, 115200 Baud) beim Start „ohne Funk, ohne Mikrofon“?
-2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 8)?
+2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 9)?
 3. Klingt der Ton sauber, ohne Knacken zwischen den Stücken und beim Lesen der Karte?
 4. Leuchten die vier LEDs wie mit der Tasten-Platine (`../esp32-s3/README.md`, „Die Tasten“)?
 5. Wird `STAND.TXT` nach einem Tag geschrieben, und bleibt der Stand nach dem Ausschalten?
 6. Beim Abendlied ausschalten: Beginnt nach dem Einschalten der nächste Tag? Ist vor dem letzten Satz eine Lücke zu hören (dort wird jetzt gespeichert)? Mit der flachen Hand auf alle Tasten: Geschieht nichts? Nur Erwachsene.
+7. Nach dem letzten Tag die Erzähltaste drücken: Kommt „In diesem Buch ist kein neuer Tag da.“ und danach der Hinweis auf das Menü (vorher den Satz vertonen und die Karte neu bauen)? Das Gerät 5 Minuten liegen lassen: Gehen alle LEDs aus, und macht ein Druck sie wieder an? Nur Erwachsene.
