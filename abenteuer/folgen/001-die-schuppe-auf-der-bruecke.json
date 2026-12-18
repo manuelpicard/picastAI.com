@@ -62,7 +62,7 @@
       "text": [
         { "text": "„Erst das Pferd“, sagte Kunibert. Er nahm den Schild vom Rücken und hielt ihn so, dass der Braune die Schuppe nicht mehr sehen konnte.", "stimmen": ["kunibert"] },
         { "text": "„Ganz ruhig“, murmelte er. „Ich sehe das Ding auch nicht gern.“ Das Pferd schnaubte. Dann setzte es einen Huf vor den anderen, dicht neben Kunibert, bis sie drüben waren.", "stimmen": ["kunibert", "kunibert"] },
-        "Der Kutscher lachte vor Erleichterung. Kunibert ging noch einmal zurück, legte seinen Umhang doppelt, schob die Schuppe mit dem Schildrand hinein und knotete ihn zu. Da stupste ihn das Pferd mit der Nase an die Schulter.",
+        "Der Kutscher lachte, so froh war er. Kunibert ging noch einmal zurück, legte seinen Umhang doppelt, schob die Schuppe mit dem Schildrand hinein und knotete ihn zu. Da stupste ihn das Pferd mit der Nase an die Schulter.",
         { "text": "„Das macht er sonst bei keinem“, sagte der Kutscher. „Der vergisst dich nicht mehr.“", "stimmen": ["kutscher", "kutscher"] }
       ],
       "weiter": "wald"
@@ -157,8 +157,8 @@
     },
     "aufstieg": {
       "text": [
-        "Hinter dem Wald wurde der Boden steinig. Kunibert stieg den Pfad hinauf, den er schon dreimal gegangen war. Hoch über ihm lag der große Eingang der Höhle, dunkel und weit offen. Dahinter war nur eine leere Halle, schwarz von Ruß und Rauch. Dort hatte er dreimal gegen den Drachen gestanden. Wo der Drache schlief, wusste niemand.",
-        "Bei jedem Schritt klapperte Kunibert. Klipp, klapp. Klipp, klapp. So ist das, wenn einer eine Rüstung trägt und ein Schwert dazu. Irgendetwas klappert immer. Unten im Dorf störte das keinen. Aber hier oben wohnte einer, der das besser nicht hörte."
+        "Hinter dem Wald wurde der Boden steinig. Kunibert stieg den Pfad hinauf, den er schon dreimal gegangen war. Hoch über ihm lag der große Eingang der Höhle, dunkel und weit offen. Dahinter war nur eine leere Halle voller Ruß. Dort hatte er dreimal gegen den Drachen gestanden. Wo der Drache schlief, wusste niemand.",
+        "Bei jedem Schritt klapperte Kunibert. Klipp, klapp. Klipp, klapp. So ist das, wenn einer eine Rüstung trägt und ein Schwert dazu. Irgendetwas klappert immer. Aber hier oben wohnte einer, der es lieber nicht hören sollte."
       ],
       "frage": "Was tut Kunibert gegen das Klappern?",
       "nachfrage": "Na? Was tut Kunibert gegen das Klappern?",
@@ -184,7 +184,7 @@
     "klappern_schwert": {
       "text": [
         "Kunibert rannte los. Klipp, klapp, klipp, klapp, klipp, klapp! Jetzt klapperte er wie ein Wagen voller Töpfe. Und von den Felsen klapperte es zurück, als käme dort noch ein zweiter Ritter herauf.",
-        "Kunibert blieb stehen. Der zweite Ritter blieb auch stehen. Es war nur das Echo von den Felsen. Oben an der Höhle rührte sich nichts. Leise war das nicht, dachte Kunibert und schnaufte. Aber dafür bin ich schon ein gutes Stück weiter."
+        "Kunibert blieb stehen. Der zweite Ritter blieb auch stehen. Es war nur das Echo. Oben an der großen Höhle rührte sich nichts. Gar nichts. Leise war das nicht, dachte Kunibert und schnaufte. Hört mich da oben denn keiner?"
       ],
       "weiter": "berg"
     },
@@ -198,14 +198,14 @@
     "klappern_laterne": {
       "text": [
         "Kunibert blieb stehen und horchte. Er hob den linken Arm. Nichts. Den rechten. Nichts. Er nickte mit dem Kopf. Auch nichts.",
-        "Dann machte er einen einzigen Schritt und sah an sich hinunter. Klipp! Es war gar nicht die Rüstung. Es war das Schwert. Bei jedem Schritt schlug es ihm ans Bein. Kunibert hielt es mit der Hand fest und ging weiter. Kein Klipp mehr und kein Klapp."
+        "Dann machte er einen Schritt und sah an sich hinunter. Klipp! Es war gar nicht die Rüstung. Es war das Schwert. Bei jedem Schritt schlug es ihm ans Bein. Kunibert hielt es fest und ging weiter. Jetzt hatte er nur noch eine Hand frei. Aber kein Klipp mehr und kein Klapp."
       ],
       "weiter": "berg"
     },
     "klappern_warten": {
       "text": [
-        "Kunibert blieb stehen, mitten auf dem Pfad, und wartete. Solange er stand, klapperte nichts. Das war das Gute daran. Nur kam er so den Berg nicht hinauf.",
-        "Da löste sich über ihm ein Steinchen. Klick, klack, klick, hüpfte es den Pfad herunter, an Kunibert vorbei und immer weiter ins Tal. Kunibert sah ihm nach. Der Berg klappert ja selber, dachte er. Also ging er wieder los. Klipp, klapp, machte es, genau wie vorher."
+        "Kunibert blieb stehen, mitten auf dem Pfad, und wartete. Solange er stand, klapperte nichts. Nur kam er so den Berg nicht hinauf.",
+        "Da löste sich über ihm ein Steinchen. Klick, klack, klick, hüpfte es an Kunibert vorbei ins Tal. Der Berg klappert ja selber, dachte Kunibert. Da falle ich vielleicht gar nicht auf. Also ging er wieder los. Klipp, klapp, machte es, genau wie vorher."
       ],
       "weiter": "berg"
     },
@@ -238,8 +238,8 @@
           },
           "text": "Hier also verlor der Drache seine Schuppen. Wo er es verliert, da tut es ihm weh, hatte die alte Frau gesagt."
         },
-        { "wenn": { "nicht": { "eins": ["kratzer", "loch"] } }, "text": "„Autsch“, sagte Kunibert leise. „So eng. Da schabt er sich jedes Mal die Schuppen ab. Das also hat sie gemeint.“", "stimmen": ["kunibert", "kunibert"] },
-        { "wenn": "loch", "text": "„Da ist es ja, das enge Loch“, sagte Kunibert leise. „Hier schabt er sich die Schuppen ab. Autsch. Das also hat die alte Frau gemeint.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": { "nicht": { "eins": ["kratzer", "loch"] } }, "text": "„Autsch“, sagte Kunibert leise. „So eng. Da schabt er sich jedes Mal die Schuppen ab.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": "loch", "text": "„Da ist es ja, das enge Loch“, sagte Kunibert leise. „Hier schabt er sich die Schuppen ab, und das tut ihm weh. Autsch. Das also hat die alte Frau gemeint.“", "stimmen": ["kunibert", "kunibert"] },
         "Durch diesen Spalt war der Drache heute früh hinausgekrochen, kurz bevor es hell wurde. Danach war er wieder hineingekrochen. Und irgendwann, dachte Kunibert, kommt er hier wieder heraus.",
         { "text": "Da brüllte tief im Berg der Drache. Der Boden zitterte, und kleine Steine rollten den Hang hinunter. Kunibert sprang hinter einen großen Felsen. Sein Herz klopfte bis in den Helm.", "klang": "bruellen" }
       ],
@@ -304,19 +304,19 @@
         "Als die Sonne schon auf den Bergen saß, blieb es nach dem Brüllen still. Viel länger als sonst. Dann scharrte und kratzte es am Spalt.",
         { "text": "Und dann rauschte es, laut wie ein Sturm in den Bäumen. Kunibert zog den Kopf ein. Über den Hang glitt ein Schatten, so groß wie eine Scheune.", "klang": "fluegel" },
         "Der Drache flog. Eine einzige weite Runde über das Tal, mehr nicht. Dann kam er zurück, und zwar eilig, wie einer, der etwas auf dem Herd vergessen hat. Wieder scharrte und kratzte es am Spalt. Dann war er im Berg verschwunden.",
-        "Kunibert hielt immer noch die Luft an. Erst als es im Berg wieder brüllte, atmete er aus. So ist das also, dachte er. Wenn es dämmert, fliegt er aus. Aber nur ganz kurz.",
+        "Kunibert hielt immer noch die Luft an. Erst als es im Berg wieder brüllte, atmete er aus. So ist das also, dachte er. Wenn es Abend wird und dämmert, fliegt er aus. Aber nur ganz kurz.",
         "Jetzt musste er sich selbst beeilen. Er lief den Pfad hinunter und durch den Wald, in dem es schon dämmerte."
       ],
       "weiter": "heimfahrt"
     },
     "heimfahrt": {
       "text": [
-        { "wenn": { "nicht": "ausflug" }, "text": "Leise stieg Kunibert den Pfad wieder hinunter. Im Wald hörte er den Drachen noch lange brüllen. Als die Sonne tief stand, kam er müde zwischen den Bäumen hervor. Am Waldrand stand die Kutsche. Der Kutscher war wirklich wiedergekommen." },
+        { "wenn": { "nicht": "ausflug" }, "text": "Vorsichtig stieg Kunibert den Pfad wieder hinunter. Im Wald hörte er den Drachen noch lange brüllen. Als die Sonne tief stand, kam er müde zwischen den Bäumen hervor. Am Waldrand stand die Kutsche. Der Kutscher war wirklich wiedergekommen." },
         { "wenn": "ausflug", "text": "Am Waldrand brannte noch eine Laterne. Der Kutscher hatte gewartet, obwohl es schon dunkel wurde." },
         { "wenn": "pferd", "text": "Der Braune erkannte ihn schon von Weitem und wieherte." },
         { "wenn": "mut", "text": "„Na, Ritter, noch mehr Schuppen gesammelt?“, rief der Kutscher und lachte. Die Geschichte von der Brücke erzählte er an diesem Abend noch dreimal.", "stimmen": ["kutscher"] },
         "Zusammen fuhren sie zurück ins Dorf. Dort waren alle Fensterläden noch zu. Mitten auf der Straße blieb der Braune stehen. Vor seinen Hufen lag wieder etwas.",
-        "Diesmal war es ein kleiner Ritter aus Holz. Den hatte am Morgen wohl ein Kind verloren, als sich alle versteckten. Nur welches Kind?"
+        "Diesmal war es ein kleiner Ritter aus Holz. Den hatte wohl ein Kind verloren. Nur welches Kind? Heute traute sich ja keins hinaus."
       ],
       "frage": "Wie bringt Kunibert den kleinen Holzritter nach Hause?",
       "nachfrage": "Na? Wie bringt Kunibert den kleinen Holzritter nach Hause?",
@@ -327,7 +327,7 @@
           "ziel": "dorf_schwert"
         },
         "schild": {
-          "sagt": "Den Holzritter auf den Brunnen stellen, wo sein Kind ihn findet.",
+          "sagt": "Den Holzritter auf die Stufe am Brunnen stellen, wo sein Kind ihn findet.",
           "ziel": "dorf_schild"
         },
         "laterne": {
@@ -341,36 +341,38 @@
     },
     "dorf_schwert": {
       "text": [
-        { "text": "Kunibert stieg ab, hob den Holzritter auf und hielt ihn hoch über den Kopf. „Wem gehört dieser Ritter?“, rief er. Es schallte von Haus zu Haus. So laut war im Dorf den ganzen Tag keiner gewesen.", "stimmen": ["kunibert"] },
-        "Da flog eine Tür auf. Ein kleiner Junge kam herausgerannt, barfuß, und rief: Mir! Er nahm den Holzritter in beide Hände.",
-        "Der hat auch schon dreimal gegen den Drachen gekämpft, sagte der Junge. Und, hat er gewonnen?, fragte Kunibert. Noch nicht, sagte der Junge und rannte zurück ins Haus. Kunibert stieg wieder auf die Kutsche. Noch nicht, dachte er. Das gefiel ihm."
+        { "text": "Kunibert stieg ab, hob den Holzritter auf und hielt ihn hoch über den Kopf. „Wem gehört dieser Ritter?“, rief er. So laut war im Dorf den ganzen Tag keiner gewesen.", "stimmen": ["kunibert"] },
+        "Da flog eine Tür auf. Ein kleiner Junge kam herausgerannt, barfuß. Das war seiner! Er nahm den Holzritter in beide Hände.",
+        { "text": "Der hatte auch schon dreimal gegen den Drachen gekämpft, erzählte der Junge. „Und, hat er gewonnen?“, fragte Kunibert. Der Junge schüttelte den Kopf. Noch nicht. Dann rannte er zurück ins Haus. Kunibert stieg wieder auf. Noch nicht, dachte er. Das gefiel ihm.", "stimmen": ["kunibert"] }
       ],
       "weiter": "abend"
     },
     "dorf_schild": {
       "text": [
-        { "text": "Kunibert stieg ab und hob den Holzritter auf. Mit dem Daumen wischte er ihm den Staub vom Gesicht. Dann trug er ihn zum Brunnen und stellte ihn oben auf den Rand. Dort konnte kein Rad über ihn rollen. „So“, sagte Kunibert leise. „Hier findet dich dein Kind.“", "stimmen": ["kunibert", "kunibert"] },
-        "Er stieg wieder auf, und die Kutsche rollte weiter. Hinter ihnen knarrte eine Tür. Kleine Füße tappten über die Steine, hin und ganz schnell wieder zurück. Kunibert drehte sich um. Der Brunnenrand war leer."
+        { "text": "Kunibert stieg ab und hob den Holzritter auf. Mit dem Daumen wischte er ihm den Staub vom Gesicht. Dann trug er ihn zum Brunnen und stellte ihn auf die Stufe. Dort konnte kein Rad über ihn rollen. „So“, sagte Kunibert leise. „Hier findet dich dein Kind.“", "stimmen": ["kunibert", "kunibert"] },
+        "Er stieg wieder auf, und die Kutsche rollte weiter. Hinter ihnen knarrte eine Tür. Kleine Füße tappten über die Steine, hin und ganz schnell wieder zurück. Kunibert drehte sich um. Die Stufe am Brunnen war leer."
       ],
       "weiter": "abend"
     },
     "dorf_laterne": {
       "text": [
-        "Kunibert stieg ab, hob den Holzritter auf und sah ihn genau an. Als Helm trug er eine halbe Nussschale. Und an einem Arm waren kleine Abdrücke, einer neben dem anderen. Da hatte jemand hineingebissen. Mitten in der Reihe war eine Lücke.",
-        "Kunibert sah sich um. An einer Tür, weit unter der Klinke, schaute ein kleines Gesicht heraus. Es hatte eine Zahnlücke, genau in der Mitte. Kunibert stellte ihm den Holzritter vor die Tür, stieg wieder auf und zwinkerte hinüber. Das kleine Gesicht zwinkerte zurück, mit beiden Augen zugleich. Mit einem allein ging es wohl noch nicht."
+        "Kunibert stieg ab, hob den Holzritter auf und sah ihn genau an.",
+        { "wenn": "ausflug", "text": "Der Kutscher leuchtete ihm mit der Laterne." },
+        "An einem Arm waren kleine Abdrücke, einer neben dem anderen. Da hatte jemand hineingebissen. Und mitten in der Reihe war eine Lücke.",
+        "Kunibert sah sich um. Eine Tür stand einen Spalt offen, und Licht fiel heraus. Weit unter der Klinke grinste ein kleines Gesicht. Und mitten in dem Grinsen war auch eine Lücke. Kunibert stellte ihm den Holzritter vor die Tür, stieg wieder auf und zwinkerte hinüber. Das kleine Gesicht zwinkerte zurück, mit beiden Augen zugleich. Mit einem allein ging es wohl noch nicht."
       ],
       "weiter": "abend"
     },
     "dorf_warten": {
       "text": [
-        "Kunibert blieb auf der Kutsche sitzen und wartete. Vielleicht kam ja jemand und holte den kleinen Ritter. Aber es kam niemand. Hinter den Läden blieb es still. Nur der Braune scharrte mit dem Huf.",
+        "Kunibert blieb auf der Kutsche sitzen und wartete. Vielleicht kam ja jemand und holte den kleinen Ritter. Aber es kam niemand. Hinter den Fensterläden blieb es still. Nur der Braune scharrte mit dem Huf.",
         { "text": "„Den nehme ich mit“, sagte der Kutscher und kletterte hinunter. „Morgen früh fahre ich von Tür zu Tür und frage herum.“ Er steckte den Holzritter in die Jackentasche, so dass der Kopf oben herausschaute. So fuhr der kleine Ritter noch ein Stück Kutsche und sah sich dabei das Dorf an.", "stimmen": ["kutscher", "kutscher"] }
       ],
       "weiter": "abend"
     },
     "abend": {
       "text": [
-        "Vor dem Gasthaus hielt die Kutsche. Kunibert stieg ab und bedankte sich beim Kutscher.",
+        "Vor dem Gasthaus stieg Kunibert ab und bedankte sich beim Kutscher.",
         { "wenn": "pferd", "text": "Der Braune stupste ihn zum Abschied mit der Nase an und wieherte leise." },
         "In der Gaststube roch es nach Suppe. Die Wirtin stellte ihm einen vollen Teller hin und fragte nichts.",
         "Kunibert löffelte und dachte nach. Der Drache war noch immer da, oben in seinem Berg. Aber eines wusste Kunibert jetzt, und das wusste im Dorf sonst niemand: Der Berg hat einen zweiten Eingang.",
