@@ -102,7 +102,8 @@ export function staffelAus(argv, wurzel = HIER, { mitFolgen = false } = {}) {
 
 /**
  * Für Werkzeuge, die die Folgen einer Staffel brauchen (Probe-Seite, Karte, Vertonen, Aufnehmen): Staffel, Folgen und
- * die Prüfung zu --staffel <n> (ohne: die höchste Staffel, in der schon eine Folge steht). Die Wörter, die Kunibert aus
+ * die Prüfung zu --staffel <n> (ohne: die höchste Staffel, in der schon eine Folge steht; karte.mjs gibt ohne Angabe
+ * selbst --staffel 1 mit, seit 18.12.2026). Die Wörter, die Kunibert aus
  * der Staffel davor mitbringen kann (mitnehmenVor), kennt die Prüfung vom ersten Tag an. Falsche Angabe: Fehler.
  */
 export function ladeStaffelAus(argv, wurzel = HIER) {

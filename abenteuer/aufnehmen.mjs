@@ -5,7 +5,8 @@
 // --staffel <n>: diese Staffel (ohne: die höchste Staffel, in der schon eine Folge steht; ladeStaffelAus in folge.mjs).
 // Dann die angezeigte Adresse im Browser öffnen (nur auf diesem Rechner erreichbar) und das Mikrofon erlauben.
 // Die Aufnahmen liegen in abenteuer/ton-eigen/ (nie im Repo). Anhören: node abenteuer/spielen.mjs --ton --eigene-stimme
-// Auf die Karte: npm run abenteuer:karte -- --eigene-stimme (eigene Aufnahme vor künstlicher Stimme).
+// Auf die Karte: npm run abenteuer:karte -- --eigene-stimme (eigene Aufnahme vor künstlicher Stimme; ohne --staffel <n>
+// nimmt die Karte Staffel 1).
 // Jede Aufnahme wird beim Speichern auf denselben Sprachpegel gebracht. Ältere: npm run abenteuer:aufnehmen -- --angleichen
 // Über jedem Satz steht, wo er in der Geschichte liegt: Hauptweg oder Zweig, über welche Taste, Weiche oder welchen
 // Takt man hinkommt, und ob er nur erzählt wird, wenn Kunibert etwas weiß. Die Wegkarte zeigt den ganzen Tag.

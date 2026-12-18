@@ -427,6 +427,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let geladen;
   try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
   const { staffel, folgen: alle, fehler } = geladen;
+  // Die Karte nimmt ohne --staffel Staffel 1 (karte.mjs, seit 18.12.2026); für spätere Staffeln den Schalter nennen.
+  const aufDieKarte = `npm run abenteuer:karte${geladen.orte.nummer > 1 ? ` -- --staffel ${geladen.orte.nummer}` : ""}`;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const folgenFuer = fuerKarte(staffel, alle, { mitEntwuerfen: args.includes("--mit-entwuerfen") });
   const tag = Number(wert("--tag"));
@@ -474,7 +476,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     const nochUnsauber = nurZaehlen ? unsaubere.length : unsaubere.filter((s) => unsauber(readFileSync(join(TON_ORDNER, tonName(s.text, kennungen[figur(s.stimme)])))).length > 0).length;
     console.log(`Unsauber geschnitten: ${unsaubere.length} Sätze · ${nurZaehlen ? "würde einzeln sprechen" : `einzeln neu gesprochen: ${summe.erzeugt}`} · ${nurZaehlen ? "würde senden" : "gesendet"}: ${summe.zeichen} Zeichen${nurZaehlen ? "" : ` · danach noch unsauber: ${nochUnsauber}`}${summe.fehler ? ` · ${summe.fehler} mit Fehler` : ""}`);
-    console.log("Auf die Karte: npm run abenteuer:karte");
+    console.log(`Auf die Karte: ${aufDieKarte}`);
     process.exit(summe.fehler ? 1 : 0);
   }
   const e = await vertoneKi({
@@ -487,6 +489,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const fehlt = e.gesamt - e.vorhanden - e.erzeugt;
   console.log(`\rSätze: ${e.gesamt} · schon da: ${e.vorhanden} · neu erzeugt: ${e.erzeugt} · fehlen: ${fehlt}${e.fehler ? ` (${e.fehler} mit Fehler)` : ""} · ${nurZaehlen ? "würde senden" : "gesendet"}: ${e.zeichen} Zeichen (rund so viele Credits) · ${Math.round((Date.now() - start) / 1000)} s`);
   if (e.nochmal || e.rand) console.log(`Am Rand abgeschnitten: ${e.nochmal} Abschnitt(e) neu gesprochen${e.rand ? ` · noch abgeschnitten: ${e.rand} (später noch einmal mit --neu)` : ""}`);
-  if (!nurZaehlen) console.log(`Anhören: node abenteuer/spielen.mjs --ton${tag ? ` --tag ${tag}` : ""}. Auf die Karte: npm run abenteuer:karte`);
+  if (!nurZaehlen) console.log(`Anhören: node abenteuer/spielen.mjs --ton${tag ? ` --tag ${tag}` : ""}. Auf die Karte: ${aufDieKarte}`);
   process.exit(e.fehler ? 1 : 0);
 }
