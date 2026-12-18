@@ -155,7 +155,7 @@
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": { "sagt": "Sich mit dem Finger einen schwarzen Schnurrbart malen.", "ziel": "ms_bart" },
-        "schild": { "sagt": "Den Staub zusammenwischen, bevor die Wirtin es tun muss.", "ziel": "ms_wischen" },
+        "schild": { "sagt": "Den Staub zu einem Häufchen zusammenschieben und vor die Tür tragen.", "ziel": "ms_wischen" },
         "laterne": { "sagt": "Mit dem Finger den Berg in den Staub malen.", "ziel": "ms_berg" }
       },
       "warten": { "ziel": "ms_warten" }
@@ -585,7 +585,7 @@
     },
     "pg_warten": {
       "text": [
-        "Der Grashüpfer zirpte, und Kunibert wartete ab, wie lange er das wohl konnte. Lange. Dann warf der Köhler eine Schaufel Kohlen nach. Es prasselte, und mit einem einzigen Satz war der Grashüpfer fort, weit weg von der heißen Grube. Im hohen Gras zirpte er weiter."
+        "Der Grashüpfer zirpte, und Kunibert wartete ab, wie lange er das wohl konnte. Lange. Dann warf der Köhler eine Schaufel Kohlen nach. Es prasselte, und mit einem einzigen Sprung war der Grashüpfer fort, weit weg von der heißen Grube. Im hohen Gras zirpte er weiter."
       ],
       "weiter": "pt_umhang"
     },
@@ -993,7 +993,7 @@
     },
     "a_suppe": {
       "text": [
-        "Auf Kuniberts Suppe schwammen goldene Fettaugen, große und kleine, und alle sahen ihn an."
+        "Auf Kuniberts Suppe schwammen goldene Tupfen, große und kleine, rund wie Augen. Fettaugen heißen die. Und alle sahen ihn an."
       ],
       "frage": "Was tut Kunibert mit den Fettaugen?",
       "nachfrage": "Na? Was tut Kunibert mit den Fettaugen auf der Suppe?",
@@ -1007,7 +1007,7 @@
     },
     "as_warten": {
       "text": [
-        "Kunibert sah die Fettaugen an und wartete, wer zuerst blinzelte. Die Augen blinzelten nicht. Sie drehten sich nur ganz langsam im Kreis, eins hinter dem anderen. Kunibert blinzelte zuerst. Die Suppe hatte gewonnen. Dafür war sie jetzt nicht mehr so heiß, und er konnte sie löffeln, ohne zu pusten."
+        "Kunibert sah die Fettaugen an und wartete, wer zuerst blinzelte. Die Augen blinzelten nicht. Sie drehten sich nur ganz langsam im Kreis, eins hinter dem anderen. Kunibert blinzelte zuerst. Die Suppe hatte gewonnen. Kunibert löffelte sie trotzdem auf, Auge für Auge."
       ],
       "weiter": "abend"
     },
@@ -1027,8 +1027,8 @@
     },
     "as_zaehlen": {
       "text": [
-        "Kunibert zählte. Elf große Fettaugen und so viele kleine, dass er dreimal von vorn anfangen musste. Immer schwamm eins davon oder stieß mit einem anderen zusammen, und schon stimmte es nicht mehr.",
-        "Bei siebzehn gab er auf. Eine Suppe, die zurückschaut, dachte Kunibert, lässt sich nicht zählen. Sie schmeckte trotzdem."
+        "Kunibert zählte. Eins, zwei, drei. Immer schwamm eins davon oder stieß mit einem anderen zusammen, und schon stimmte es nicht mehr. Dreimal fing er von vorn an.",
+        "Dann gab er auf. Eine Suppe, die zurückschaut, dachte Kunibert, lässt sich nicht zählen. Sie schmeckte trotzdem."
       ],
       "weiter": "abend"
     },
