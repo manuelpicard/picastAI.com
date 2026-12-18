@@ -8,8 +8,9 @@
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
 //   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
 //   --bis-tag <n>      nur Tag 1 bis n (zum Beispiel, solange ein freigegebener Tag noch nicht vertont ist)
-//   --staffel <n>      diese Staffel auf die Karte (ohne: die höchste Staffel, in der schon eine Folge steht;
-//                      ladeStaffelAus in folge.mjs). Das Format der Karte bleibt dasselbe: Es kennt kein Wissen aus der
+//   --staffel <n>      diese Staffel auf die Karte (ohne: Staffel 1, seit 18.12.2026; die Karte hält eine Staffel, und
+//                      sobald die nächste Staffel einen Entwurf hat, sollen Karte, Prüfstand und CI nicht still
+//                      wechseln). Das Format der Karte bleibt dasselbe: Es kennt kein Wissen aus der
 //                      Staffel davor. Fragt eine Folge der Staffel nach einem solchen Wort (mitnehmen der Staffel davor),
 //                      baut karte.mjs die Karte nicht (startwissenFehlt; offen, abenteuer/README.md „Mehrere Staffeln“).
 //   --wurzel <Ordner>  Staffeln aus einem anderen Ordner (für die Tests)
@@ -331,7 +332,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   let geladen;
-  try { geladen = ladeStaffelAus(args, wert("--wurzel")); } catch (e) { console.error(e.message); process.exit(1); }
+  // Ohne --staffel: Staffel 1, nicht die höchste mit Folgen. Sonst bräche die Karte (und mit ihr der Prüfstand und die
+  // Firmware-Tests der CI) ab, sobald Tag 1 der nächsten Staffel als Entwurf dasteht (Prüfung von PR #294, 18.12.2026).
+  const mitStaffel = args.some((a) => a === "--staffel" || a.startsWith("--staffel=")) ? args : [...args, "--staffel", "1"];
+  try { geladen = ladeStaffelAus(mitStaffel, wert("--wurzel")); } catch (e) { console.error(e.message); process.exit(1); }
   const { orte, staffel, folgen: alle, mitgenommen, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
   const mitEntwuerfen = args.includes("--mit-entwuerfen");

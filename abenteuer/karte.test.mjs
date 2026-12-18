@@ -835,6 +835,14 @@ test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; o
   assert.equal(davor.status, 1);
   assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 9\)/);
   assert.ok(!existsSync(join(wurzel, "k3", "KUNIBERT", "STAFFEL.KB")));
-  // Ohne --staffel: die höchste Staffel mit Folgen (hier 2).
-  assert.match(baue("--mit-entwuerfen", "--ziel", join(wurzel, "k4")).stderr, /Staffel 2 fragt/);
+  // --staffel=2 (mit Gleichheitszeichen) wählt Staffel 2 wie --staffel 2.
+  assert.match(baue("--staffel=2", "--ziel", join(wurzel, "k6")).stderr, /Keine Folge ist freigegeben/);
+  // Ohne --staffel: Staffel 1, auch wenn Staffel 2 schon Folgen hat (seit 18.12.2026). Sonst bräche die Karte ab,
+  // sobald Tag 1 der nächsten Staffel als Entwurf dasteht, und mit ihr der Prüfstand und die Firmware-Tests der CI.
+  for (const [n, extra] of [["k4", []], ["k5", ["--mit-entwuerfen"]]]) {
+    const ohne = baue(...extra, "--ziel", join(wurzel, n));
+    assert.equal(ohne.status, 0, ohne.stderr);
+    assert.match(ohne.stdout, /Staffel 1, 1 Folgen/);
+    assert.deepEqual(JSON.parse(readFileSync(join(wurzel, n, "inhalt.json"), "utf8")).folgen.map((f) => f.id), zwei.staffel1.folgen);
+  }
 });
