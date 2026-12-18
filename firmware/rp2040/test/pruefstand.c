@@ -163,7 +163,10 @@ static float *g_ausklang; /**< je Tonstück: nach so vielen Sekunden spielt nur 
 static unsigned g_n_ausklang; /**< so viele Tonstücke mit Abendlied hat die Karte */
 enum { M_KEINE = 0, M_BUCH, M_TITEL, M_MENUE, M_ZWEITER, M_HINWEIS, M_KEIN_NEU };
 static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "hinweis", "keinneu" };
-static uint8_t g_marke[4096]; /**< je Tonstück: fester Satz des Geräts (M_...) */
+/** So viele Tonstücke kann die Karte haben (Nummern sind uint16_t, Dateinamen fünfstellig). Bis 18.12.2026 waren es
+ * 4096; Nummern darüber fielen still heraus, und der Prüfstand hörte die festen Sätze nicht mehr. */
+#define PS_MAX_STUECKE 65536u
+static uint8_t g_marke[PS_MAX_STUECKE]; /**< je Tonstück: fester Satz des Geräts (M_...) */
 static int g_ampl_stufe[KB_TON_LAUT_STUFEN];
 static int g_ampl_pieps[KB_TON_LAUT_STUFEN];
 static uint16_t g_pwm[256];
@@ -1246,15 +1249,15 @@ FRESULT f_open(FIL *fp, const TCHAR *path, BYTE mode)
         fp->groesse = KB_TON_KOPF + 2ull * fp->werte;
         fp->auf_us = g_us;
         logz("TON+ %c %u", art ? 'K' : 'T', nr);
-        if (art == 0 && nr < 4096u && g_marke[nr] != M_KEINE) {
+        if (art == 0 && nr < PS_MAX_STUECKE && g_marke[nr] != M_KEINE) {
             g_erg.satz[g_marke[nr]]++;
         }
         g_ton_offen_art = art;
         g_ton_offen_nr = nr;
-        if (art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
+        if (art == 0 && nr < PS_MAX_STUECKE && g_ausklang[nr] > 0) {
             g_erg.letztes_stueck++;
         }
-        if (g_a.ton_aus_letztes && art == 0 && nr < 4096u && g_ausklang[nr] > 0) {
+        if (g_a.ton_aus_letztes && art == 0 && nr < PS_MAX_STUECKE && g_ausklang[nr] > 0) {
             uint64_t aus = g_us + (uint64_t)((g_ausklang[nr] + 0.5f) * 1e6f);
             if (aus < g_a.aus_bei_us) {
                 g_a.aus_bei_us = aus;
@@ -2315,15 +2318,15 @@ static void lies_dauern(const char *datei)
         perror(datei);
         exit(2);
     }
-    unsigned groesse[2] = { 4096, 256 };
+    unsigned groesse[2] = { PS_MAX_STUECKE, 256 };
     for (int a = 0; a < 2; a++) {
         g_dauer[a] = malloc(sizeof(float) * groesse[a]);
         for (unsigned i = 0; i < groesse[a]; i++) {
             g_dauer[a][i] = -1;
         }
     }
-    g_ausklang = malloc(sizeof(float) * 4096u);
-    for (unsigned i = 0; i < 4096u; i++) {
+    g_ausklang = malloc(sizeof(float) * PS_MAX_STUECKE);
+    for (unsigned i = 0; i < PS_MAX_STUECKE; i++) {
         g_ausklang[i] = -1;
     }
     char z[200];
@@ -2333,8 +2336,12 @@ static void lies_dauern(const char *datei)
         float s = 0;
         char name[32] = "";
         if (sscanf(z, " M %u %31s", &nr, name) == 2) {
+            if (nr >= PS_MAX_STUECKE) {
+                fprintf(stderr, "%s: Tonstück %u liegt über %u\n", datei, nr, PS_MAX_STUECKE);
+                exit(2);
+            }
             for (unsigned m = 1; m < sizeof(M_NAME) / sizeof(M_NAME[0]); m++) {
-                if (nr < 4096u && strcmp(name, M_NAME[m]) == 0) {
+                if (strcmp(name, M_NAME[m]) == 0) {
                     g_marke[nr] = (uint8_t)m;
                 }
             }
@@ -2343,19 +2350,19 @@ static void lies_dauern(const char *datei)
         if (sscanf(z, " %c %u %f", &art, &nr, &s) != 3) {
             continue;
         }
+        int a = art == 'K';
+        if (nr >= (art == 'A' ? PS_MAX_STUECKE : groesse[a])) {
+            fprintf(stderr, "%s: Nummer %u (%c) liegt über der Grenze des Prüfstands\n", datei, nr, art);
+            exit(2);
+        }
         if (art == 'A') {
-            if (nr < 4096u) {
-                g_ausklang[nr] = s;
-                g_n_ausklang++;
-            }
+            g_ausklang[nr] = s;
+            g_n_ausklang++;
             continue;
         }
-        int a = art == 'K';
-        if (nr < groesse[a]) {
-            g_dauer[a][nr] = s;
-            if (nr + 1u > g_n_dauer[a]) {
-                g_n_dauer[a] = nr + 1u;
-            }
+        g_dauer[a][nr] = s;
+        if (nr + 1u > g_n_dauer[a]) {
+            g_n_dauer[a] = nr + 1u;
         }
     }
     fclose(f);
