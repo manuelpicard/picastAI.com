@@ -8,10 +8,11 @@ Der Text im Kasten steht in jeder der vier geplanten Aufgaben „Kunibert Autopi
 | --- | --- | --- |
 | Kunibert Autopilot · Bauen | Bauen | Claude Opus 5.5 (claude-opus-5-5), seit 06.12.2026 (vorher Fable 5.2) |
 | Kunibert Autopilot · Prüfen | Prüfen | Claude Opus 5.5 (claude-opus-5-5), seit 06.12.2026 (vorher Fable 5.2) |
+| Kunibert Autopilot · Bauen (Nacht vor dem Neustart) | Bauen | Projekt-Modell (Feld leer), seit 18.12.2026; nur freitags 01:37 und 04:37 (Schlussrunde) |
 | Kunibert Autopilot · Recherche | Recherche | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
 | Kunibert Autopilot · Planen & Bericht | Planen & Bericht | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
 
-Zeiten seit 04.12.2026 (Fassung 9 des Auftrags, Wort des Betreibers, 09:54): „Bauen“ täglich 06:37 und 15:37, „Prüfen“ täglich 23:23, „Recherche“ samstags 11:53, „Planen & Bericht“ täglich 18:07 (Europe/Berlin). Der Text im Kasten ist mit Fassung 9 nicht geändert: Was die Rollen jetzt tun (Fable nur an der Geschichte, Notbremse, Prüfen nach Risiko), steht im Auftrag. Ob der Kasten noch Wort für Wort zu den vier Aufgaben passt, ist am 04.12.2026 nicht geprüft.
+Seit 18.12.2026 (Fassung 18, Wort des Betreibers, 10:03) gibt es dazu „Bauen (Nacht vor dem Neustart)“ mit demselben Kasten, freitags 01:37 und 04:37. Zeiten seit 04.12.2026 (Fassung 9 des Auftrags, Wort des Betreibers, 09:54): „Bauen“ täglich 06:37 und 15:37, „Prüfen“ täglich 23:23, „Recherche“ samstags 11:53, „Planen & Bericht“ täglich 18:07 (Europe/Berlin). Der Text im Kasten ist mit Fassung 9 nicht geändert: Was die Rollen jetzt tun (Fable nur an der Geschichte, Notbremse, Prüfen nach Risiko), steht im Auftrag. Ob der Kasten noch Wort für Wort zu den vier Aufgaben passt, ist am 04.12.2026 nicht geprüft.
 
 **Seit 11.12.2026, 14:20 (Claude im Chat, vorläufig):** Jede der drei aktiven Aufgaben (Bauen, Prüfen, Planen & Bericht) startet bei jedem Termin einen frischen Thread im Projekt „Ritter Kunibert“. Nach dem Umzug ins Projekt am 11.12.2026 liefen sie zuerst in je einer dauerhaften Sitzung; dort wäre der Kontext von Lauf zu Lauf gewachsen und jeder Schritt teurer geworden. Die alten Aufgaben sind ausgeschaltet, nicht gelöscht. Der Text im Kasten ist unverändert. Neue Aufgaben des Autopiloten immer so anlegen, dass jeder Lauf frisch startet.
 

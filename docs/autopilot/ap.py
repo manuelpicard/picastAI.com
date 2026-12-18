@@ -51,9 +51,10 @@ FAHRPLAN_TOLERANZ_MIN = 120
 # main() liest die Zeile „Neustart des Wochenlimits: So 17:30“ aus fahrplan.md.
 NEUSTART = (4, 8, 0)
 ENDSPURT_DAUER = timedelta(hours=25)
-# Schlussrunde (seit 15.12.2026, Wort des Betreibers): In den letzten zwei Stunden vor dem Neustart bremsen
-# weder Wochenbudget noch Notbremse. Der letzte Lauf der Woche (Bauen Fr 06:37) verbraucht, was übrig ist.
-SCHLUSSRUNDE_DAUER = timedelta(hours=2)
+# Schlussrunde (seit 15.12.2026, Wort des Betreibers): Vor dem Neustart bremsen weder Wochenbudget noch Notbremse.
+# Seit 18.12.2026 (Wort des Betreibers: „das wochenlimit sollte immer aufgebraucht werden“) zehn Stunden statt zwei
+# (Do 22:00 bis Fr 07:59): Prüfen 23:23, Bauen 01:37, 04:37 und 06:37 verbrauchen, was übrig ist.
+SCHLUSSRUNDE_DAUER = timedelta(hours=10)
 # Ziel für die Arbeitsliste: Darüber entstehen neue Punkte nur noch für Prio 1 und 2 (Regeln in backlog.md).
 LISTE_ZIEL = 80
 ISSUE_BERICHTE = "Wochen-Autopilot: Berichte"
@@ -831,7 +832,7 @@ def befehl_fahrplan(rolle: str) -> int:
     arbeiten, meldung = entscheide_fahrplan(lies_fahrplan(text), rolle, zeitpunkt)
     print(meldung)
     if arbeiten and in_schlussrunde(zeitpunkt):
-        print("Schlussrunde (letzte zwei Stunden vor dem Neustart): kein Wochenbudget, keine Notbremse. "
+        print("Schlussrunde (letzte zehn Stunden vor dem Neustart): kein Wochenbudget, keine Notbremse. "
               "Verbrauche, was vom Wochenlimit übrig ist; nach dem Neustart keinen neuen Punkt beginnen. Der Lauf arbeitet.")
         return 0
     if arbeiten:
