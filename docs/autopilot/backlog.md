@@ -139,3 +139,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (14.12.2026, 18:25, Planung): N1214-1252-a ist mit PR #310 gemergt (14.12.2026). Den Wunsch nach mehr Wahlen überall setzt N1214-1631-a um. Offen für das Wort des Betreibers bleiben vor allem: Tag 6 beim ersten Versuch zu leicht, Tag 7 nach einer Umkehr ohne Hahn und Dank.
 - Dazu (14.12.2026, 13:10, Chat): Befund 4 (Tag 5 und 7 mit nur einer Wahl) und der Teil von Befund 8 zum Drachen setzt N1214-1252-a um, ebenso Befund 2 (Köhler oder Schmied), weil die Folgen dafür ohnehin offen sind. Die anderen Befunde warten weiter auf das Wort des Betreibers.
 
+
+### N1218-1807-a · Karte ohne `--staffel`: Staffel 1 statt der höchsten Staffel mit Folgen
+- Rolle: Planen & Bericht · Prio: 1 · Status: offen · Bezug: Prüfung von PR #294 (18.12.2026); `abenteuer/karte.mjs`; Auftrag Abschnitt 7 („Planen & Bericht“: Werkzeug, ohne das die Werkstatt steht)
+- Ziel: `karte.mjs` nahm ohne `--staffel` die höchste Staffel, in der schon eine Folge steht. Sobald Tag 1 von Staffel 2 als Entwurf in `staffel-2.json` steht (nächste Station der Werkstatt), bricht `firmware/rp2040/test/pruefstand.sh` (Karte ohne `--mit-entwuerfen`) mit „Keine Folge ist freigegeben“ ab; der CI-Job `pruefstand-rp2040` wird rot, und die Station könnte nicht gemergt werden. Die Firmware-Tests mit `--mit-entwuerfen` wechselten still auf eine Karte mit Staffel 2. Ohne `--staffel` gilt jetzt Staffel 1.
+- Fertig, wenn: gemergt, Test in `abenteuer/karte.test.mjs`, `abenteuer/README.md` angepasst.
+- Angelegt (18.12.2026, 18:50, Lauf „Planen & Bericht“, vorläufig).
