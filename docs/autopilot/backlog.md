@@ -130,6 +130,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-2.md` überarbeitet und mit Station 2 freigegeben, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle. Staffel 3 bekommt danach einen eigenen Punkt.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): damit die Stationen ab Station 4 eine ID haben.
 - Dazu (14.12.2026, 16:40, Chat, N1214-1631-a): Ab Staffel 2 gilt „Oft wählen“ (Messlatte, Abschnitt 2): mindestens 4 Wahlen je Weg, spätestens alle rund 300 Wörter eine. Plant das Gerüst weniger große Wahlen, ergänzt Station 1 kleine Wahlen; das Gerüst muss dafür nicht neu.
+- Dazu (18.12.2026, 18:50, Planung, vorläufig): N1214-1631-a ist erledigt (PR #346, alle sieben Tage mit mindestens 4 Wahlen je Weg). Damit ist Staffel 2 Tag 1, Entwurf, die nächste Station. `karte.mjs` nimmt ohne `--staffel` seit PR #347 Staffel 1; der Entwurf von Tag 1 bricht darum den Prüfstand der CI (`pruefstand-rp2040`) nicht mehr. Tag 1 bis 3 von Staffel 1 sind vertont und brauchen nach den neuen Wahlen neue Tondateien (Chat, mit dem Betreiber).
 
 ### N1213-0638-a · Staffel 1: Befunde der Spielprobe, Entscheidung des Betreibers (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: blockiert (wartet auf das Wort des Betreibers: Die Tage sind freigegeben, ohne seine Rückmeldung ändert kein Lauf sie) · Bezug: Station 3, PR #306; `docs/Abenteuer-Staffel-1.md`, Abschnitt „Spielprobe der Staffel“
