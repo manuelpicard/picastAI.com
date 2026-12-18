@@ -418,8 +418,9 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Prüfen", b(2026, 11, 30, 23, 25), verbrauch=60), 0)
         self.assertEqual(self.rufe("Recherche", b(2026, 11, 30, 11, 55), verbrauch=500), 0)  # Opus: nicht gebremst
         # Seit 11.12.2026 bremst das Budget auch im Endspurt (Reserve für den Betreiber).
-        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 10)  # Fr 00:40: Endspurt
-        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=140), 0)   # erlaubt etwa 145
+        # Seit 18.12.2026 beginnt die Schlussrunde Do 22:00; davor bremst es noch.
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 3, 20, 40), verbrauch=500), 10)  # Do 20:40: Endspurt
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 3, 20, 40), verbrauch=120), 0)   # erlaubt etwa 140
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 0, 40)), 10)               # Tabelle: Pause
 
     def test_notbremse(self):
@@ -437,19 +438,21 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
 
     def test_schlussrunde_ohne_bremse(self):
-        # Seit 15.12.2026: In den letzten zwei Stunden vor dem Neustart (Fr 06:00 bis 07:59) bremsen weder
-        # Budget noch Notbremse; der Lauf verbraucht, was vom Wochenlimit übrig ist.
+        # Seit 15.12.2026 bremsen vor dem Neustart weder Budget noch Notbremse; seit 18.12.2026 in den letzten
+        # zehn Stunden (Do 22:00 bis Fr 07:59): Die Läufe verbrauchen, was vom Wochenlimit übrig ist.
         gefunden = [(b(2026, 12, 3, 15, 37), "Bauen")]
-        ausgabe = io.StringIO()
-        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 6, 40), verbrauch=5000, abbrueche=gefunden, ausgabe=ausgabe), 0)
-        self.assertIn("Schlussrunde", ausgabe.getvalue())
-        self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
-        self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 0, 40), verbrauch=500), 10, "Fr 00:40: noch gebremst")
+        for zeit in (b(2026, 12, 4, 6, 40), b(2026, 12, 4, 1, 40), b(2026, 12, 3, 23, 25)):
+            ausgabe = io.StringIO()
+            rolle = "Prüfen" if zeit.hour == 23 else "Bauen"
+            self.assertEqual(self.rufe(rolle, zeit, verbrauch=5000, abbrueche=gefunden, ausgabe=ausgabe), 0, zeit)
+            self.assertIn("Schlussrunde", ausgabe.getvalue())
+            self.assertNotIn("NOTBREMSE", ausgabe.getvalue())
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 3, 15, 40), verbrauch=5000), 10, "Do 15:40: noch gebremst")
         aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 4, 6, 40), schalter=aus), 10, "aus bleibt aus")
-        self.assertTrue(ap.in_schlussrunde(b(2026, 12, 4, 6, 0)))
+        self.assertTrue(ap.in_schlussrunde(b(2026, 12, 3, 22, 0)))
         self.assertTrue(ap.in_schlussrunde(b(2026, 12, 4, 7, 59)))
-        self.assertFalse(ap.in_schlussrunde(b(2026, 12, 4, 5, 59)))
+        self.assertFalse(ap.in_schlussrunde(b(2026, 12, 3, 21, 59)))
         self.assertFalse(ap.in_schlussrunde(b(2026, 12, 4, 8, 0)), "nach dem Neustart: neue Woche")
 
     def test_notbremse_gilt_auch_im_endspurt(self):
