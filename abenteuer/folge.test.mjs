@@ -882,14 +882,14 @@ test("Staffeln: Orte, Nummern, aktuelle Staffel und --staffel", async () => {
 // (ap.py lage liest die Staffel der Werkstatt aus den Plänen, die Werkzeuge aus staffel-<n>.json: beide müssen passen).
 test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zusammen", async () => {
   const { readdirSync: liste } = await import("node:fs");
-  const { staffeln: alleNummern, staffelOrte: orte } = await import("./folge.mjs");
+  const { staffeln: alleNummern, staffelOrte: orte, mitnehmenVor: vor } = await import("./folge.mjs");
   const nummern = alleNummern();
   assert.equal(nummern[0], 1);
   const ids = new Map();
   for (const n of nummern) {
     const o = orte(n);
     const fs = alleFolgen(o.folgen).map(ladeFolge);
-    assert.deepEqual(pruefeStaffel(ladeStaffel(o.staffel), fs), [], `Staffel ${n}`);
+    assert.deepEqual(pruefeStaffel(ladeStaffel(o.staffel), fs, { mitgenommen: vor(n) }), [], `Staffel ${n}`);
     for (const f of fs) {
       assert.ok(!ids.has(f.id), `${f.id} steht in Staffel ${ids.get(f.id)} und in Staffel ${n}`);
       ids.set(f.id, n);
