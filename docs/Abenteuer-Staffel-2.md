@@ -44,7 +44,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Der Bach steht still: Der Bach ist stumm, der Brunnen fast leer, im Berg wohnen Wölfe. Teich, Dorfbrunnen oder die alte Frau. Gerüst: `abenteuer/geruest-2/001-der-bach-steht-still.json` | offen |
+| 1 | Der Bach steht still: Der Bach ist stumm, der Brunnen fast leer, im Berg wohnen Wölfe. Teich, Dorfbrunnen oder die alte Frau. Gerüst: `abenteuer/geruest-2/001-der-bach-steht-still.json` | Entwurf (in Arbeit) |
 | 2 | Spuren im Schnee: Wölfe am Spalt, der Köhler, der Riss bei den Dohlen. Abwarten ist am Spalt klug. Gerüst: `abenteuer/geruest-2/002-spuren-im-schnee.json` | offen |
 | 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | offen |
 | 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | offen |
