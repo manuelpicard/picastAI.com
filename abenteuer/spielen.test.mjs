@@ -326,7 +326,7 @@ test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird
     // Ohne --tag kommt die nächste Folge, mit dem Wissen aus der Datei. Gespielt wird der Weg, der am meisten bringt.
     const vorher = [...wissenVor(stand, folge.id)];
     const weg = wege(folge, vorher).reduce((a, b) => (b.heute.length > a.heute.length ? b : a));
-    const lauf = await starte(["--stand", datei, ...(i === 0 ? ["--neu"] : [])], tippe(weg.tasten));
+    const lauf = await starte([...echt.schalter, "--stand", datei, ...(i === 0 ? ["--neu"] : [])], tippe(weg.tasten));
     assert.equal(lauf.status, 0, lauf.stderr);
     const gelesen = lies(lauf.stdout);
     assert.equal(gelesen.kopf, kopfzeile(i + 1, folge));
@@ -336,20 +336,20 @@ test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird
     assert.deepEqual(stand.tage[folge.id], weg.heute);
   }
   const gespeichert = readFileSync(datei, "utf8");
-  const fertig = await starte(["--stand", datei]);
+  const fertig = await starte([...echt.schalter, "--stand", datei]);
   assert.equal(fertig.status, 0, fertig.stderr);
   assert.match(fertig.stdout, /Alle Folgen sind gespielt/);
   // Wie am Gerät (Karte Format 9): Der Erzähler sagt, dass im Buch kein neuer Tag da ist, und danach, wie man zum Menü
   // kommt.
   assert.ok(fertig.stdout.includes(`${KEIN_NEUER_TAG_SATZ}\n${MENUE_HINWEIS_SATZ}\n`), "der Satz für „kein neuer Tag“, dann der Hinweis");
   // Mitten im Tag ist die Eingabe zu Ende: Der Tag zählt nicht, die Datei bleibt, wie sie war.
-  const abgebrochen = await starte(["--stand", datei, "--tag", "1"], "1\n");
+  const abgebrochen = await starte([...echt.schalter, "--stand", datei, "--tag", "1"], "1\n");
   assert.equal(abgebrochen.status, 0, abgebrochen.stderr);
   assert.match(abgebrochen.stdout, /Eingabe zu Ende, der Tag ist nicht gespeichert/);
   assert.equal(readFileSync(datei, "utf8"), gespeichert);
   // Tag 1 noch einmal, diesmal drückt niemand: Sein Wissen ersetzt das alte, und die späteren Tage verfallen.
   const still = wege(echt.folgen[0], []).find((w) => w.tasten.every((t) => t === WARTEN || t === TAKT.weiter));
-  const wieder = await starte(["--stand", datei, "--tag", "1"], tippe(still.tasten));
+  const wieder = await starte([...echt.schalter, "--stand", datei, "--tag", "1"], tippe(still.tasten));
   assert.equal(wieder.status, 0, wieder.stderr);
   assert.deepEqual(JSON.parse(readFileSync(datei, "utf8")), { tage: { [echt.folgen[0].id]: still.heute } });
 });
@@ -368,7 +368,7 @@ test("spielen.mjs: vertippte Eingaben und Windows-Zeilenenden ändern nichts; mi
   // Drei Spieler am ersten echten Tag: dieselbe Spur, dazu vor jeder Frage der Satz, wer entscheidet, reihum.
   const tag1 = echt.folgen[0];
   const weg = wege(tag1, []).find((w) => w.tasten.includes(WARTEN) && w.tasten.some((t) => TASTEN.includes(t)));
-  const zuDritt = await starte(["--tag", "1", "--neu", "--spieler", "3", "--stand", standDatei()], tippe(weg.tasten));
+  const zuDritt = await starte([...echt.schalter, "--tag", "1", "--neu", "--spieler", "3", "--stand", standDatei()], tippe(weg.tasten));
   assert.equal(zuDritt.status, 0, zuDritt.stderr);
   const gelesen = ohne(lies(zuDritt.stdout).spur, "K");
   const wer = TASTEN.map(werEntscheidet);
@@ -426,7 +426,7 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
   assert.equal(lauf.stdout, "", "kein Satz der Folge wird erzählt");
   assert.ok(!existsSync(datei), "und kein Stand geschrieben");
   for (const tag of [String(echt.folgen.length + 1), "0", "morgen"]) {
-    const fremd = await starte(["--tag", tag, "--neu", "--stand", datei]);
+    const fremd = await starte([...echt.schalter, "--tag", tag, "--neu", "--stand", datei]);
     assert.equal(fremd.status, 1, tag);
     assert.match(fremd.stderr, new RegExp(`Tag ${tag} gibt es nicht \\(Tage 1 bis ${echt.folgen.length}\\)`));
     assert.equal(fremd.stdout, "");

@@ -2,7 +2,9 @@
   "id": "staffel-2",
   "titel": "Der Bach steht still",
   "tagesansage": "Es ist Winter im Tal.",
-  "folgen": [],
+  "folgen": [
+    "001-der-bach-steht-still"
+  ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
