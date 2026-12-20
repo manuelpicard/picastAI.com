@@ -1,7 +1,7 @@
 # Freigegebene Fassungen
 
 Hier liegt je freigegebener Folge eine Kopie der Datei, so wie sie freigegeben wurde. Die Kopie ändert niemand.
-Gespielt und geprüft wird nur, was in `../folgen/` liegt; dieser Ordner ist ein Beleg.
+Gespielt und geprüft wird nur, was in `../folgen/` (und `../folgen-2/` usw.) liegt; dieser Ordner ist ein Beleg.
 
 | Datei | Freigegeben | Stand |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Gespielt und geprüft wird nur, was in `../folgen/` liegt; dieser Ordner ist ein
 | `003-kiefern-dohlen-und-das-gruene.vor-mehr-wahlen-2026-12-17.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 3, wie er auf `main` lag (`94bfc21`), bevor die kleinen Wahlen dazukamen |
 | `005-die-probe.vor-mehr-wahlen-2026-12-18.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 5, wie er auf `main` lag (`4e48dce`), bevor er von 3 auf 4 kleine Wahlen je Weg kam |
 | `001-die-schuppe-auf-der-bruecke.vor-mehr-wahlen-2026-12-18.json` | Kopie vor der Änderung, Rückmeldung des Betreibers 14.12.2026, 16:31 („zu wenig Optionen zum selbst auswählen“), Punkt N1214-1631-a | Tag 1, wie er auf `main` lag (`f5f2608`), bevor die kleinen Wahlen dazukamen |
+| `001-der-bach-steht-still.freigegeben-2026-12-20.json` | automatisch, Station 2, PR #350 (Wort des Betreibers 07.12.2026, 12:54) | Staffel 2, Tag 1. Fassung von PR #350 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR); die Folge liegt in `../folgen-2/` |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
 Seit 07.12.2026 gibt Station 2 der Folgen-Werkstatt einen Tag frei (`docs/autopilot/auftrag.md`, Abschnitt 6). Eine freigegebene Folge ändert sich nur auf eine Rückmeldung des Betreibers, in einem eigenen PR mit Lektorat; vorher kommt eine Kopie der alten Fassung hierher.
