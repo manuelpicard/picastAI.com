@@ -43,6 +43,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (01.12.2026, 12:05, Planung im Lauf „Recherche“, vorläufig): PR #72 (firebase-admin 14.5.0 auf 14.5.1) hat der Chat „Aufräumen“ gemergt. Seitdem ist kein Dependabot-PR offen.
 - Dazu (07.12.2026, 19:30, Planung, vorläufig): PR #235 (websocket-driver 0.8.2 auf 0.8.3) hat ein Chat am 07.12. gemergt. Jetzt ist kein Dependabot-PR offen.
 - Dazu (04.12.2026, 18:40, Planung, vorläufig): Am 04.12. vormittags hat ein Chat die Dependabot-PRs #220 (websocket-driver 0.7.5 auf 0.8.2), #224 (fast-xml-parser 5.12.0 auf 5.12.1) und #225 (npm-Gruppe, zwei Updates) gemergt. Jetzt ist keiner offen. Seit Fassung 9 prüft kein Lauf mit Fable Code: Dependabot-PRs sichtet ein Lauf mit Opus oder ein Chat.
+- Dazu (21.12.2026, 18:40, Planung, vorläufig): Offen sind PR #286 (actions/upload-artifact 4 auf 7, seit 11.12.; ein Major-Update) und PR #345 (npm-Gruppe, vier Updates, seit 18.12.). Der Lauf „Prüfen“ arbeitet seit Fassung 9 nur an der Geschichte, „Recherche“ ruht, und „Planen & Bericht“ baut keinen Code. Darum sichtet sie ein Chat. Kein Lauf mergt sie.
 
 ### N1122-1825-c · Herkunft von `stuart_bell` bis zum Ursprung klären
 - Rolle: Recherche · Prio: 2 · Status: blockiert (Betreiber liest die Seite im Browser) · Bezug: H5 (Risiko R1)
