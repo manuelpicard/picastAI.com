@@ -227,7 +227,7 @@ Was die Zahlen sagen (Einschätzung): Der erste Versuch ist etwas öfter gewinnb
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder.
 
-**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 5 bei der Arbeit, wenn nichts mehr fehlt; Tag 4 an jedem Ort, wenn Kunibert das Wort schon kennt. Die Folge erzählt dann trotzdem etwas Schönes und verspricht nichts, was nicht kommt. „Tag 5, morgen“ (die Dohle) nennt das Skript unter „Scheinwahl im Stand“; das ist gewollt, sie bringt Erlebnis, kein Wissen. „Tag 3, wohin“ steht dort zu Unrecht (Abschnitt „Offen“).
+**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 5 bei der Arbeit, wenn nichts mehr fehlt; Tag 4 an jedem Ort, wenn Kunibert das Wort schon kennt. Die Folge erzählt dann trotzdem etwas Schönes und verspricht nichts, was nicht kommt. „Tag 5, morgen“ (die Dohle) nennt das Skript unter „Scheinwahl im Stand“; das ist gewollt, sie bringt Erlebnis, kein Wissen. „Tag 3, wohin“ stand dort bis 22.12.2026 zu Unrecht (Abschnitt „Offen“). Seitdem steht dort „Tag 3, m_abwarten“, eine kleine Wahl, die mit Absicht nichts merkt.
 
 ## Neue Wörter (stehen in `abenteuer/staffel-2.json`)
 
@@ -320,7 +320,7 @@ Zahlen vorher und nachher: erster Versuch gewinnbar 64,4 % → 63,2 % (mit Taste
 - **Feuer hat keinen Weg zum Sieg.** Bei Frage 3 hilft das Schwert nur mit dem warmen Wasser der Quelle. Das ist der Rückschlag des Bogens. Ob ein Kind die Ansage „Das Eis auftauen“ als Falle empfindet, zeigt die Hörprobe; der Hinweis (die Laterne lässt das Eis knacken) steht direkt davor.
 - **Zwei Stellen mit Wolf und Abwarten** (Tag 2, großer Tag): Ob das eine schöne Wiederkehr ist oder eine Wiederholung, muss ein Leser sagen.
 - **Was aus Staffel 1 mitkommt, wirkt an einem Tag** (Tag 5, dazu Sätze an Tag 1, 2, 3, 6 und 7). Wer alle drei mitbringt, hat an Tag 6 schon drei Teile. Stellschraube: nur ein Teil je Helfer, oder erst am Morgen von Tag 6.
-- **Behoben am 22.12.2026** (`scheinwahlen` in `abenteuer/geruest.mjs`; der Stand davor zum Nachlesen): **Das Skript nennt „Tag 3, wohin“ zu Unrecht als Scheinwahl.** Vor dieser Wahl steht der Takt, und `zaehleScheinwahlen` in `abenteuer/geruest.mjs` zählt den Ausgang des Takts wie die Taste der Wahl. Das ändert keine Zahl, die ein Test prüft. Die Änderung am Code ist beschrieben, nicht gemacht (dieser Lauf schreibt keinen Code).
+- **Behoben am 22.12.2026** (`scheinwahlen` in `abenteuer/geruest.mjs`; der Stand davor zum Nachlesen): **Das Skript nennt „Tag 3, wohin“ zu Unrecht als Scheinwahl.** Vor dieser Wahl steht der Takt, und `zaehleScheinwahlen` in `abenteuer/geruest.mjs` zählt den Ausgang des Takts wie die Taste der Wahl. Das ändert keine Zahl, die ein Test prüft. Die Änderung am Code war damals nur beschrieben.
 - **Musik nach dem Sieg heißt weiter `berg_kalt`.** Ein eigener Name bräuchte eine Änderung an `MUSIK` in `abenteuer/folge.mjs`.
 - **`vorlesen.mjs` liest keine Gerüste.** Für das Gegenlesen von Station 4 wäre das bequem; nötig ist es nicht.
 - **Sechsjährige und Wölfe:** Der Bogen fragt, ob Wölfe für einen Sechsjährigen allein gut hörbar sind. Das Gerüst hält sie leise (Regel 10); geprüft ist es nicht.
