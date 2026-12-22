@@ -253,7 +253,7 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 
 ## Nachtrag 22.12.2026: was sich geändert hat
 
-Auftrag: Texte prüfen und verbessern; bis dahin hatte sie niemand gelesen. Alles vorläufig (Claude). Danach hat ein Leser, der nur Packung und Anleitung bekam, zwölf Fragen dazu beantwortet, und ein zweiter Prüfer hat jeden Satz gegen den Code gehalten. Beide sind Claude, keine Menschen. Was sie fanden, ist eingearbeitet oder steht unter „Offen“.
+Auftrag: Texte prüfen und verbessern. Den ersten Entwurf hatte der Betreiber angenommen (11.12.2026, 13:25: „ok passt“); die neue Fassung ist vorläufig (Claude). Die Fassung davor bleibt im Verlauf des Repos (Commit `61b6053`) und als Kopie im Claude-Projekt (`claude/archiv/Packung-und-Anleitung-vor-2026-12-22.md`). Danach hat ein Leser, der nur Packung und Anleitung bekam, zwölf Fragen dazu beantwortet, und ein zweiter Prüfer hat jeden Satz gegen den Code gehalten. Beide sind Claude, keine Menschen. Was sie fanden, ist eingearbeitet oder steht unter „Offen“.
 
 - **Anderes Gerät:** Prototyp 2 statt Prototyp 1 (Akku, Schieber, Ladelicht, blauer Schild, Reihenfolge der Tasten, Karte innen).
 - **Falsch war:** „Jede Wahl hat Folgen“ (kleine Wahlen seit 14.12. ändern nur eine Szene); „erinnert am Anfang eines Tages“ (kommt nach jedem ersten Druck, bis einmal mit dem zweiten Druck entschieden ist); „Tag zählt erst, wenn er zu Ende gehört ist“ (seit 17.12. ab dem Abendlied); die Packung nannte vorn alle Geräusche KI, hinten nur die meisten.
@@ -263,7 +263,7 @@ Auftrag: Texte prüfen und verbessern; bis dahin hatte sie niemand gelesen. Alle
 
 ## Nicht geprüft
 
-- Kein Mensch hat die Anleitung gelesen oder mit ihr ein Gerät bedient.
+- Kein Mensch hat die neue Fassung gelesen oder mit ihr ein Gerät bedient.
 - Am echten Gerät: alles, was Prototyp 2 betrifft (Licht, Laden, Akku, Schieber, Dauer). Er ist noch nicht gebaut.
 - Ob das Ladelicht bei vollem Akku ausgeht und was kurz vor leerem Akku geschieht (nach meinem Wissen über die Bauteile).
 - Ob „Jones“ auf der Aufnahme eines echten Sprechers beruht; der Text sagt darum nur „mit KI erzeugt“, nicht „erfunden“.
