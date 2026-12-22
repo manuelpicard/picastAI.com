@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import { ladeTage, pruefeTage, rechne, tagWege, planFuer, planNachKnoten, ersteFragen, teilmengen, kleineWahl, SIEG, SPEICHER_MB } from "./geruest.mjs";
 import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor, woerterIn } from "./folge.mjs";
 
-/** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md): Danach geht nichts mehr in eine nächste mit. */
-const LETZTE_STAFFEL = 4;
+/** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md, seit 11.12.2026 der Epilog): Danach geht nichts mehr in eine nächste mit. */
+const LETZTE_STAFFEL = 5;
 // Das Durchrechnen einer Staffel braucht viel Speicher. Darum rechnet jede in einem eigenen Prozess (dieselbe Datei mit
 // GERUEST_STAFFEL=<n>), mit der Speichergrenze, die auch geruest.mjs setzt (SPEICHER_MB).
 // GERUEST_LAST=1: nur der Lasttest (Staffel 1 mit drei mitgebrachten Wörtern, rund vier bis sechs Minuten; CI-Job geruest-last).
@@ -142,8 +142,7 @@ if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: einmal gerechnet gi
   }
 });
 
-// Dasselbe für die ganze Rechnung (rechne), mit kleinen Wahlen vor dem ersten Versuch (auch an einem Tag mit Takt, dort
-// einzeln gerechnet), am Versuchstag und danach, mit und ohne mitgebrachte Wörter: alle Zahlen gleich.
+// Dasselbe für die ganze Rechnung (rechne), mit kleinen Wahlen vor dem ersten Versuch (auch an einem Tag mit Takt), am Versuchstag und danach, mit und ohne mitgebrachte Wörter: alle Zahlen gleich.
 if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: rechne gibt mit und ohne Zusammenlegen dasselbe", () => {
   const ende = (merkt) => ({ text: "x", ende: true, ...(merkt ? { merkt } : {}) });
   // Eine kleine Wahl "n" vor "weiter" (mit Abwarten, wenn warten): n und ihre Absätze n_schwert …
@@ -168,6 +167,142 @@ if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: rechne gibt mit und
     assert.equal(JSON.stringify(a), JSON.stringify(b));
     assert.ok(a.scheinwahl.length && a.verschenkt.length && a.siegWege && a.plaene.length > 1);
   }
+});
+
+// Vor dem ersten Versuch fasst rechne die Wege eines Tags zusammen (vorVersuch, seit 15.12.2026) und rechnet jeden Tag je
+// Wissen nur einmal. Hier rechnet eine zweite, einfache Fassung ohne jede Abkürzung nach: jeder Stand, jeder Weg, jede
+// Taste einzeln (Prüfung von PR #324, Befund 1). Zufällige kleine Staffeln mit fester Startzahl: Weichen, Takte, kleine
+// und große Wahlen, mit und ohne Abwarten, mitgebrachte Wörter, Wörter, die an zwei Tagen vorkommen.
+if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengefasst (vorVersuch): dasselbe wie jeder Weg einzeln", () => {
+  const TASTEN = ["schwert", "schild", "laterne"];
+  let zahl = 22122026;
+  const zufall = (n) => { zahl = (Math.imul(zahl, 1103515245) + 12345) >>> 0; return (zahl >>> 8) % n; };
+  const eins = (liste) => liste[zufall(liste.length)];
+  const oft = (prozent) => zufall(100) < prozent;
+  /** Eine zufällige Folge, von hinten nach vorn gebaut: Jeder Knoten führt nur zu schon gebauten (kein Kreis). */
+  const folge = (nr, { sieg, davor, worte }) => {
+    const knoten = {}, ziele = [];
+    const merkt = (prozent) => (oft(prozent) ? { merkt: eins(worte) } : {});
+    const ziel = () => ziele[ziele.length - 1 - zufall(Math.min(ziele.length, 5))];
+    const dazu = (name, k) => { knoten[name] = { text: "x", ...k }; ziele.push(name); };
+    for (let i = 0; i < 3; i++) dazu(`ende${i}`, { ende: true, ...merkt(50) });
+    if (sieg) dazu("ende_sieg", { ende: true, merkt: SIEG });
+    const anzahl = 4 + zufall(3);
+    for (let i = 0; i < anzahl; i++) {
+      const name = `k${i}`, art = zufall(100), tasten = TASTEN.slice(0, 2 + zufall(2)), abwarten = oft(60);
+      if (art < 40) {
+        const weiter = ziel(); // eine kleine Wahl
+        for (const t of [...tasten, ...(abwarten ? ["warten"] : [])]) knoten[`${name}_${t}`] = { text: "x", weiter };
+        dazu(name, { wahl: Object.fromEntries(tasten.map((t) => [t, { ziel: `${name}_${t}` }])), ...(abwarten ? { warten: { ziel: `${name}_warten` } } : {}), ohne_wahl: eins(tasten) });
+      } else if (art < 70) dazu(name, { ...merkt(20), wahl: Object.fromEntries(tasten.map((t) => [t, { ziel: ziel(), ...merkt(35) }])), ...(abwarten ? { warten: { ziel: ziel(), ...merkt(35) } } : {}), ohne_wahl: eins(tasten) });
+      else if (art < 80) dazu(name, { takt: { frueh: ziel(), ziel: ziel() }, weiter: ziel() });
+      else if (art < 93) { const wort = eins([...davor, ...worte]); dazu(name, { weiche: [{ wenn: oft(30) ? { nicht: wort } : wort, ziel: ziel() }, { ziel: ziel() }] }); }
+      else dazu(name, { weiter: ziel(), ...merkt(35) });
+    }
+    return { nr, quelle: "Gerüst", folge: { id: `00${nr}-zufall`, start: `k${anzahl - 1}`, knoten } };
+  };
+
+  /** Dieselben Zahlen wie rechne, ohne Abkürzung. Ein Stand: was jeder Tag bisher Neues gebracht hat (verlauf). */
+  const einzeln = (tage, mitgenommen) => {
+    const versuch = tage.findIndex((t) => merkbar(t.folge).has(SIEG));
+    const z = { wegeJeTag: [], wahlenHoechstens: {}, alleWege: 0, siegWege: 0, alleWegeTasten: 0, siegWegeTasten: 0, siegRaten: 0, siegOhneDruecken: false, siegGuteNacht: false, wegeVorVersuch: 0, sofort: 0, wegeVorVersuchTasten: 0, sofortTasten: 0 };
+    const gezaehlt = { siegAmTag: {}, plaene: {}, scheinwahl: {}, verschenkt: {}, bringt: {} };
+    const dazu = (was, k, n) => { gezaehlt[was][k] = (gezaehlt[was][k] ?? 0) + n; };
+    const anfaenge = teilmengen(mitgenommen);
+    let staende = anfaenge.map((mit) => ({ verlauf: [mit], wissen: new Set(mit), wege: 1, wegeTasten: 1, p: 1 / anfaenge.length, still: true, ruhig: true }));
+    for (const [i, t] of tage.entries()) {
+      const danach = new Map();
+      let wegeHeute = 0, laengster = 0;
+      for (const s of staende) {
+        const wege = tagWege(t.folge, [...s.wissen]); // ohne Optionen: jeder Weg einzeln, mit Tasten und Knoten
+        const jeWahl = new Map(); // je Wahl und Tasten davor: Taste → was an den Enden dahinter neu ist
+        for (const w of wege) {
+          wegeHeute += s.wege;
+          laengster = Math.max(laengster, w.tasten.length);
+          const gedrueckt = !w.tasten.includes("warten");
+          const siegHeute = w.heute.has(SIEG) && !s.wissen.has(SIEG);
+          if (siegHeute) { dazu("siegAmTag", t.nr, s.wege); dazu("plaene", planNachKnoten(w, s.wissen, t.folge), s.wege); }
+          const neu = [...w.heute].filter((x) => !s.wissen.has(x)).sort().join(" ");
+          let n = 0;
+          for (const name of w.knoten) {
+            const k = t.folge.knoten[name];
+            if (!k.wahl && !k.takt) continue;
+            const ort = JSON.stringify([name, w.tasten.slice(0, n)]), taste = w.tasten[n++];
+            if (k.takt || taste === "warten") continue;
+            const e = jeWahl.get(ort) ?? jeWahl.set(ort, { name, tasten: {} }).get(ort);
+            (e.tasten[taste] ??= new Set()).add(neu);
+          }
+          const verlauf = [...s.verlauf, [...w.heute].sort()], k = JSON.stringify(verlauf);
+          const d = danach.get(k) ?? danach.set(k, { verlauf, wissen: new Set(verlauf.flat()), wege: 0, wegeTasten: 0, p: 0, still: false, ruhig: false }).get(k);
+          d.wege += s.wege;
+          if (gedrueckt) d.wegeTasten += s.wegeTasten;
+          d.p += s.p * w.p;
+          d.still ||= s.still && w.still;
+          d.ruhig ||= s.ruhig && w.ruhig;
+        }
+        if (i === versuch) {
+          z.wegeVorVersuch += s.wege;
+          z.wegeVorVersuchTasten += s.wegeTasten;
+          if (wege.some((w) => w.heute.has(SIEG))) { z.sofort += s.wege; z.sofortTasten += s.wegeTasten; }
+        }
+        if (i >= versuch) continue;
+        for (const { name, tasten } of jeWahl.values()) {
+          const ort = `Tag ${t.nr}, ${name}`, enden = Object.values(tasten).map((x) => JSON.stringify([...x].sort()));
+          if (new Set(enden).size < enden.length) dazu("scheinwahl", ort, 1);
+          for (const [taste, x] of Object.entries(tasten)) if (x.size === 1 && x.has("")) dazu("verschenkt", `${ort}, ${taste}`, 1);
+        }
+        // Abwarten: rechne kennt dabei nur Wörter, nach denen heute oder später noch eine Weiche fragt. Ein Wort, das
+        // Kunibert schon hat und nach dem niemand mehr fragt, gilt dort als neu; darum hier dasselbe gekürzte Wissen.
+        const gefragt = new Set(tage.slice(i).flatMap((x) => Object.values(x.folge.knoten)).flatMap((k) => k.weiche ?? []).filter((x) => x.wenn !== undefined).flatMap((x) => [...woerterIn(x.wenn)]));
+        const { warten } = tagWege(t.folge, [...s.wissen].filter((x) => gefragt.has(x)));
+        for (const name of new Set(warten.filter((e) => e.bringt).map((e) => e.name))) dazu("bringt", `Tag ${t.nr}, ${name}`, s.wege);
+      }
+      z.wegeJeTag.push(wegeHeute);
+      z.wahlenHoechstens[t.nr] = laengster;
+      staende = [...danach.values()];
+    }
+    for (const s of staende) {
+      const sieg = s.wissen.has(SIEG);
+      z.alleWege += s.wege;
+      z.alleWegeTasten += s.wegeTasten;
+      if (!sieg) continue;
+      z.siegWege += s.wege;
+      z.siegWegeTasten += s.wegeTasten;
+      z.siegRaten += s.p;
+      z.siegOhneDruecken ||= s.still;
+      z.siegGuteNacht ||= s.ruhig;
+    }
+    return { ...z, ...gezaehlt };
+  };
+
+  const kam = { klein: 0, taktDavor: 0, scheinwahl: 0, verschenkt: 0, bringt: 0, sieg: 0 };
+  for (let n = 0; n < 150; n++) {
+    const mitgenommen = eins([[], ["m1"], ["m1", "m2"]]);
+    const tage = [];
+    let davor = [...mitgenommen];
+    for (let nr = 1; nr <= 4; nr++) {
+      const worte = [`w${nr}a`, `w${nr}b`, ...(davor.length && oft(40) ? [eins(davor)] : [])];
+      tage.push(folge(nr, { sieg: nr >= 3, davor, worte }));
+      davor = [...new Set([...davor, ...worte])];
+    }
+    const versuch = tage.findIndex((t) => merkbar(t.folge).has(SIEG));
+    const soll = einzeln(tage, mitgenommen);
+    for (const klein of [true, false]) {
+      const ist = rechne(tage, { plan: planNachKnoten, mitgenommen, klein });
+      const was = `Staffel ${n}, kleine Wahlen zusammengelegt: ${klein}`;
+      assert.ok(Math.abs(ist.siegRaten - soll.siegRaten) < 1e-9, `${was}: Raten ${ist.siegRaten} statt ${soll.siegRaten}`);
+      for (const k of Object.keys(soll).filter((x) => x !== "siegRaten")) {
+        const wert = k === "bringt" ? Object.fromEntries(ist.warten.bringt) : Array.isArray(ist[k]) && k !== "wegeJeTag" ? Object.fromEntries(ist[k]) : ist[k];
+        assert.deepEqual(wert, soll[k], `${was}: ${k}`);
+      }
+    }
+    kam.klein += tage.slice(0, versuch).some((t) => Object.keys(t.folge.knoten).some((x) => kleineWahl(t.folge, x)));
+    kam.taktDavor += tage.slice(0, versuch).some((t) => Object.values(t.folge.knoten).some((k) => k.takt));
+    for (const k of ["scheinwahl", "verschenkt", "bringt"]) kam[k] += Object.keys(soll[k]).length > 0;
+    kam.sieg += soll.siegWege > 0;
+  }
+  // Der Zufall trifft alles, was vorkommen kann, oft genug.
+  for (const [k, n] of Object.entries(kam)) assert.ok(n >= 10, `${k} kam nur in ${n} von 150 Staffeln vor`);
 });
 
 if (LAST) {
