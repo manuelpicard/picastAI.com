@@ -2,6 +2,8 @@
 // Die Staffel am Rechner durchspielen: als Text, mit --ton auch zum Anhören.
 // Aufruf: node abenteuer/spielen.mjs [--tag 2] [--spieler 1..3] [--gute-nacht] [--neu] [--stand <Datei>] [--ton]
 // --ton spielt zu jedem Absatz die Tondatei aus abenteuer/ton/, wenn es sie gibt (erzeugen: npm run abenteuer:vertonen).
+// Mit --ton klingt auch jede Wahltaste: beim ersten Druck ihr Klang, beim zweiten die Bestätigung (erzeugen: npm run
+// abenteuer:tastenklang). Fehlen die Dateien, bleibt es still. --klang <Ordner>: Geräusche aus einem anderen Ordner (für die Tests).
 // --eigene-stimme (mit --ton): erst die eigene Aufnahme aus abenteuer/ton-eigen/ (npm run abenteuer:aufnehmen), sonst die künstliche Stimme.
 // Fehlt eine Datei, bleibt es bei diesem Absatz beim Text.
 // Tasten: 1 = Schwert, 2 = Schild, 3 = Laterne. Der erste Druck sagt an, was die Taste hier bedeutet,
@@ -34,6 +36,7 @@ import { fileURLToPath } from "node:url";
 import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
+import { tastenklangName } from "./tastenklang.mjs";
 import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const args = process.argv.slice(2);
@@ -79,7 +82,7 @@ const kuenstlich = kennungen ? sprecher(kennungen) : () => false;
 const mitEigener = mitTon && args.includes("--eigene-stimme");
 const spieleEigen = mitEigener ? abspieler() : () => false;
 const sprich = (stimme, text) => spieleEigen(eigeneDatei(text)) || kuenstlich(stimme, text);
-const waehleKlang = mitTon ? klangWahl() : () => null;
+const waehleKlang = mitTon ? klangWahl({ ordner: wert("--klang") }) : () => null;
 const spiele = mitTon ? abspieler() : () => false;
 const kling = (klang) => { const datei = waehleKlang(klang); return datei ? spiele(datei) : false; };
 // Die Datei, die sprich() spielen würde (für das Mischen mit einem Klang), oder null.
@@ -201,6 +204,8 @@ for (;;) {
     } else {
       const druck = druecke(lauf, TASTEN[Number(eingabe) - 1]);
       if (druck.art !== "nichts") gedrueckt = true;
+      // Tastenklang (tastenklang.mjs): erster Druck = der Klang der Taste vor der Ansage, zweiter Druck = die Bestätigung.
+      if (druck.art !== "nichts") kling(tastenklangName(druck.taste, druck.art === "entschieden" ? "wahl" : "druck"));
       if (druck.art === "ansage") sag(druck.sagt, `  ${GROSS(druck.taste)}: ${druck.sagt}`);
       if (druck.art === "ansage" && druck.zweimal) sag(ZWEITER_DRUCK_SATZ, `  ${ZWEITER_DRUCK_SATZ}`);
       if (druck.art === "entschieden") ziel = druck.ziel;
