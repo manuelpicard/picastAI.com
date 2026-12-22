@@ -1,0 +1,265 @@
+{
+ "id": "005-ein-korb-voll-glut",
+ "titel": "Gerüst Tag 5: Ein Korb voll Glut",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Kunibert wacht spät auf. Unter der Linde ist es entschieden: Übermorgen bei Tagesanbruch fährt der Kutscher die alte Frau über die Brücke. Kunibert geht hin und sagt: Gebt mir eine Nacht. Ich zeige euch den Dieb, mit euren eigenen Augen. Der Schmied sieht in die Runde. Eine Nacht. Aber dann wachen wir alle, und wehe, es kommt keiner.",
+    "Heute Nacht wird es nichts: Am Grat hängen schwere Wolken, und bei Regen kommt keiner, das weiß inzwischen jedes Kind im Dorf. Also morgen Nacht. Heute wird vorbereitet.",
+    "Der Köhler kommt vom Hang, auf dem Rücken einen Korb: Glut, mit Asche und nassen Säcken zugedeckt. Er stellt ihn Kunibert vor die Füße. Für deine Falle. Sie hält bis morgen Nacht, wenn keiner darin herumstochert.",
+    "Die Dohle: Sie stochert sofort darin herum, klaut ein Stück Holzkohle, lässt es fallen, weil es heiß ist, und schimpft mit dem Korb."
+   ],
+   "weiter": "h_pferd"
+  },
+  "h_pferd": {
+   "text": [
+    "Vor dem Stall."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "pferd",
+       {
+        "nicht": "laternen"
+       }
+      ]
+     },
+     "ziel": "h_pferd_ja"
+    },
+    {
+     "ziel": "h_koehler"
+    }
+   ]
+  },
+  "h_pferd_ja": {
+   "text": [
+    "Mit pferd: Der Braune stupst Kunibert so lange mit der Nase, bis er vor der Stallwand steht, an der die zwei großen Kutschenlaternen hängen. Der Kutscher lacht: Der Gaul hat recht. Nimm sie. Klappen zu, und keiner sieht sie brennen. Ein Zug an der Schnur, und beide springen auf einmal auf. Ich komme mit, und die zweite nimmt der Schmied."
+   ],
+   "merkt": "laternen",
+   "weiter": "h_koehler"
+  },
+  "h_koehler": {
+   "text": [
+    "Der Köhler rückt den Korb zurecht."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "wiedergut",
+       {
+        "nicht": "scheu"
+       }
+      ]
+     },
+     "ziel": "h_koehler_ja"
+    },
+    {
+     "ziel": "h_alte"
+    }
+   ]
+  },
+  "h_koehler_ja": {
+   "text": [
+    "Mit wiedergut: Der Köhler redet mit Kunibert wie mit einem, der schon zweimal mit angepackt hat. Lass sie zugedeckt. Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei; das habe ich an meinem Meiler gesehen. Er sagt er und nicht sie. Kunibert hört es."
+   ],
+   "merkt": "scheu",
+   "weiter": "h_alte"
+  },
+  "h_alte": {
+   "text": [
+    "Am Waldrand steht ein Kind und winkt."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "bezahlt",
+       {
+        "nicht": "glutbauch"
+       }
+      ]
+     },
+     "ziel": "h_alte_ja"
+    },
+    {
+     "ziel": "arbeit"
+    }
+   ]
+  },
+  "h_alte_ja": {
+   "text": [
+    "Mit bezahlt: Das Kind hat im Wald Holz gesammelt und soll etwas ausrichten, von der alten Frau, Wort für Wort: Wer Glut frisst, dem scheint sie durch die Rippen. Das Kind weiß nicht, was es heißt. Kunibert auch noch nicht. Er merkt es sich Wort für Wort. (Das Rätsel löst sich hörbar erst in der langen Nacht.)"
+   ],
+   "merkt": "glutbauch",
+   "weiter": "arbeit"
+  },
+  "arbeit": {
+   "text": [
+    "Ein Tag Zeit. Drei Dinge wären zu tun, und Kunibert kann nur eines selbst machen."
+   ],
+   "frage": "Wobei packt Kunibert heute an?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit dem Köhler durchs Tal gehen und einen Platz für die Glut suchen.",
+     "ziel": "w_platz"
+    },
+    "schild": {
+     "sagt": "Mit dem Schmied bauen, was in der Nacht helfen kann.",
+     "ziel": "w_schmied"
+    },
+    "laterne": {
+     "sagt": "Durchs Dorf gehen und hören, wer in der Nacht etwas gesehen hat.",
+     "ziel": "w_dorf"
+    }
+   },
+   "warten": {
+    "ziel": "w_abwarten"
+   }
+  },
+  "w_platz": {
+   "text": [
+    "Mit dem Köhler durchs Tal: über den Dorfplatz, durch den Hof der Schmiede, hinunter an den Bach."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": "anflug"
+     },
+     "ziel": "wp_bach"
+    },
+    {
+     "wenn": {
+      "nicht": "scheu"
+     },
+     "ziel": "wp_scheu"
+    },
+    {
+     "ziel": "wp_nichts"
+    }
+   ]
+  },
+  "wp_bach": {
+   "text": [
+    "Am Bach bleibt der Köhler bei der alten Weide stehen. Geknickte Äste hoch oben, tiefe Tritte im Ufer. Bachaufwärts nichts. Er zeigt mit dem Kinn den Bach hinauf, zum Grat: Von da kommt er. Tief über dem Wasser, im Nebel. Hier landet er, und von hier geht er zu Fuß."
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "wp_scheu": {
+   "text": [
+    "Wo er landet, weiß Kunibert schon. Auf dem Dorfplatz bleibt der Köhler stehen, wo die Kinder Holz für ein Feuer schichten, und schüttelt den Kopf. Kein Feuer. Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei; das habe ich an meinem Meiler gesehen. Deck sie zu, dann kommt er."
+   ],
+   "merkt": "scheu",
+   "weiter": "abend"
+  },
+  "wp_nichts": {
+   "text": [
+    "Sie gehen alle drei Plätze ab. Kunibert erfährt nichts, was er nicht schon weiß; aber er hat jeden Platz noch einmal bei Tag gesehen. Der Köhler brummt zum Abschied: Du weißt ja schon, was du tust."
+   ],
+   "weiter": "abend"
+  },
+  "w_schmied": {
+   "text": [
+    "In der Schmiede. Der Schmied brummt: Damit du siehst, dass sie es ist. Aber er krempelt die Ärmel hoch."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": "glutkasten"
+     },
+     "ziel": "ws_kasten"
+    },
+    {
+     "wenn": {
+      "nicht": "laternen"
+     },
+     "ziel": "ws_laternen"
+    },
+    {
+     "ziel": "ws_nichts"
+    }
+   ]
+  },
+  "ws_laternen": {
+   "text": [
+    "Der Schmied holt die zwei großen Kutschenlaternen aus dem Stall und richtet ihre Klappen: Zu sieht man nicht, dass sie brennen. Ein Zug an der Schnur, und beide springen auf einmal auf, hell wie zwei Monde. Der Kutscher nimmt die eine, der Schmied die andere. Der Schmied: Wenn sie kommt, will ich ihr Gesicht sehen."
+   ],
+   "merkt": "laternen",
+   "weiter": "abend"
+  },
+  "ws_kasten": {
+   "text": [
+    "Der Schmied: Wenn du schon Glut auslegst, dann in Eisen. Sie nieten einen Kasten, so groß wie ein Brotlaib, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Deckel fällt zu wie ein Maul. Kunibert darf ihn mitnehmen."
+   ],
+   "merkt": "glutkasten",
+   "weiter": "abend"
+  },
+  "ws_nichts": {
+   "text": [
+    "Der Schmied ölt Scharniere und zieht Nieten nach. Kunibert hält die Zange. Etwas Neues bauen sie nicht; was die Schmiede für die Nacht geben kann, hat Kunibert schon."
+   ],
+   "weiter": "abend"
+  },
+  "w_dorf": {
+   "text": [
+    "Durchs Dorf, von Tür zu Tür."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": "zeuge"
+     },
+     "ziel": "wd_zeuge"
+    },
+    {
+     "wenn": {
+      "nicht": "stunde"
+     },
+     "ziel": "wd_stunde"
+    },
+    {
+     "ziel": "wd_nichts"
+    }
+   ]
+  },
+  "wd_zeuge": {
+   "text": [
+    "Die Bäckerin winkt ihn in die Backstube und macht die Tür zu. Sie hat in der Nacht etwas gesehen und es keinem gesagt. Sie sagt es auch jetzt nicht. Aber: Ich dränge mich nicht vor. Wenn du mich morgen aufrufst, vor allen, dann stehe ich auf und sage es. Sie gibt ihm die Hand, voll Mehl."
+   ],
+   "merkt": "zeuge",
+   "weiter": "abend"
+  },
+  "wd_stunde": {
+   "text": [
+    "Die Bäckerin zeigt ihm ihr Stundenglas. Der Hahn kräht jede klare Nacht im selben Glas: gleich nachdem der Mond untergegangen ist, in der kältesten Stunde. Davor kommt nichts und danach nichts. Sie sagt: Wer vorher wacht, friert umsonst."
+   ],
+   "merkt": "stunde",
+   "weiter": "abend"
+  },
+  "wd_nichts": {
+   "text": [
+    "Kunibert klopft an viele Türen. Die einen wollen nichts gesehen haben, die anderen haben schon gesagt, was sie wissen. Etwas Neues erfährt er nicht. Aber das halbe Dorf hat ihn heute gesehen, und keiner hat die Tür zugeschlagen."
+   ],
+   "weiter": "abend"
+  },
+  "w_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis er weiß, was das Wichtigste ist. Er sitzt in der Gaststube und denkt nach, den Kopf in den Händen. Als er es weiß, regnet es schon, und der Tag ist um."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Der Regen trommelt aufs Dach. Heute Nacht fehlt nirgends Glut, und der Hahn bleibt still. Suppe; die Wirtin fragt nichts. Der Korb des Köhlers steht zugedeckt neben dem Herd. Im Hof steht schon der Wagen des Kutschers, noch ohne Pferd.",
+    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage. Morgen Nacht wird es klar."
+   ],
+   "ende": true
+  }
+ }
+}

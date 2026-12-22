@@ -1,0 +1,223 @@
+{
+ "id": "001-der-kalte-herd",
+ "titel": "Gerüst Tag 1: Der kalte Herd",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen im Dachzimmer, schiefer Balken. Der Hahn kräht. Es ist Frühling: Es tropft vom Dach, und der Bach rauscht bis ins Zimmer herauf. Die Wirtin sagt ihre zwei Sätze über das Tal: Der Bach fließt wieder. Und die Wölfe sind im Wald geblieben.",
+    "Aber in der Gaststube ist es kalt. Der Herd ist aus. Die Wirtin kniet davor und schlägt Funken. Gestern Abend hat sie die Glut wie immer unter die Asche geschoben; heute früh war die Asche auseinandergewühlt und die Glut fort, bis auf ein einziges Scheit, das noch brannte. Es gibt kaltes Brot statt Grütze.",
+    "Die Dohle sitzt auf dem kalten Schornstein und schimpft hinein. Dann klaut sie der Wirtin den Zunderschwamm aus der Schürze. Die Wirtin: Du bist mir auch so eine. Die Dohle spricht nicht, ist kein Freund des Hörers und hilft nie beim Rätsel.",
+    "Der Schmied kommt herein, ohne zu grüßen. Bei ihm ist die Esse zum dritten Mal kalt, und beim Köhler ist der Meiler aufgebrochen. Im Dorf heißt es: Der Drache ist fort, den haben alle nach Süden fliegen sehen. Und dieser Dieb brüllt nicht und brennt nichts an; der ist leise. Der Schmied sagt als Erster, was viele denken: die Alte im Wald. Ihr Topf wird nie kalt, und den Stein des Drachen hat sie auch. Die Wirtin sagt nichts dazu. Sie bläst in den Zunder. (Das Kind darf hier schon mehr ahnen als das Dorf; der Erzähler sagt das Wort Drache nicht selbst.)"
+   ],
+   "frage": "Wo sieht Kunibert sich um?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Beim Köhler am Hang, am aufgebrochenen Meiler.",
+     "ziel": "meiler"
+    },
+    "schild": {
+     "sagt": "Hier im Gasthaus, am kalten Herd und am Schornstein.",
+     "ziel": "herd"
+    },
+    "laterne": {
+     "sagt": "In der Schmiede, an der kalten Esse.",
+     "ziel": "esse"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab. Die Wirtin drückt ihm den Blasebalg in die Hand, und er bläst den halben Vormittag, bis der Herd wieder brennt. Bis dahin ist die Asche gefegt, der Meiler geflickt und die Esse ausgekehrt: Zu sehen gibt es heute nichts mehr. Dafür gibt es mittags warme Grütze."
+   ],
+   "weiter": "abend"
+  },
+  "meiler": {
+   "text": [
+    "Am Hang. Der Meiler ist an der Seite aufgerissen: ein Loch, so groß wie ein Wagenrad, die Erde weit verstreut. Innen ist die Glut wie ausgelöffelt. Der Köhler steht daneben und sagt nichts. Vom Loch führt eine breite Schleifspur hangabwärts, auf den Bach zu. Über dem Grat zieht ein Frühlingsschauer auf.",
+    {
+     "wenn": "wiedergut",
+     "text": "Mit wiedergut: Der Köhler nickt Kunibert zu wie einem, der schon einmal mit angepackt hat, und hält ihm gleich die zweite Schaufel hin."
+    },
+    {
+     "wenn": {
+      "nicht": "wiedergut"
+     },
+     "text": "Ohne wiedergut: Der Köhler sieht kaum auf. Höflich, wie zu einem Nachbarn."
+    }
+   ],
+   "frage": "Was tut Kunibert am Meiler?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Der Schleifspur nachlaufen, bevor der Regen kommt.",
+     "ziel": "me_spur"
+    },
+    "schild": {
+     "sagt": "Dem Köhler helfen, das Loch zu flicken.",
+     "ziel": "me_flicken"
+    },
+    "laterne": {
+     "sagt": "Mit der Laterne in das Loch leuchten und sich die Glut genau ansehen.",
+     "ziel": "me_rand"
+    }
+   },
+   "warten": {
+    "ziel": "me_abwarten"
+   }
+  },
+  "me_spur": {
+   "text": [
+    "Die Spur führt hinunter an den Bach, bis zur alten Weide. Dort ist Schluss. Im Uferschlamm stehen tiefe Abdrücke, hoch oben in der Weide sind frische Äste geknickt, und bachaufwärts ist nichts: kein Tritt, kein Halm gebogen. Wer hier ankommt, kommt nicht zu Fuß. Er kommt den Bach herunter, tief über dem Wasser, und landet an der Weide; das letzte Stück geht er. Dann rauscht der Schauer herunter und wäscht den Schlamm glatt. Kunibert hat es gesehen, zeigen kann er es keinem mehr."
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "me_flicken": {
+   "text": [
+    "Sie flicken den Meiler mit Grassoden und Erde, bis nichts mehr raucht. Der Köhler redet erst, als die Arbeit getan ist: In der Nacht hat er den Hahn krähen hören, vom Dorf bis hier herauf, mitten im Dunkeln. Der Mond war eben hinter den Grat gerutscht, es war die kälteste Stunde. Da ist er hinaus, und das Loch war schon da. Er misst das Loch mit beiden Armen aus und sagt einen einzigen Satz zur alten Frau: Die hat kleine Hände. Mehr sagt er nicht."
+   ],
+   "merkt": [
+    "wiedergut",
+    "stunde"
+   ],
+   "weiter": "abend"
+  },
+  "me_rand": {
+   "text": [
+    "Im Licht der Laterne: Am Rand des Lochs, wo ein paar Scheite noch mit heller Flamme brennen, ist nichts angerührt. Genommen ist nur, was still und dunkel geglüht hat. Und in der festen Erde stehen Furchen, drei nebeneinander, wie von Krallen; schmaler als die im Herbst. Kunibert denkt: Wer das war, mag keine Flammen. Der nimmt nur, was still glimmt. Der Köhler brummt: Die Alte hat auch nie eine Fackel dabei. (Das Dorf dreht jede Spur zu seinem Verdacht hin; das ist nicht böse, nur bequem.)"
+   ],
+   "merkt": "scheu",
+   "weiter": "abend"
+  },
+  "me_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und sieht sich alles erst einmal von weitem an. Der Schauer kommt, wäscht die Schleifspur vom Hang, und der Köhler flickt das Loch allein. Er sagt nichts, auch nicht zum Abschied."
+   ],
+   "weiter": "abend"
+  },
+  "herd": {
+   "text": [
+    "Im Gasthaus. Vor dem Herd liegt die Asche weit verstreut, bis unter die Bank. Das eine Scheit, das noch brannte, liegt an der Seite. Im Kamin ist der Ruß in langen Streifen abgeschabt, von oben nach unten. Zwischen der Asche glitzert feiner grauer Staub, der keine Asche ist."
+   ],
+   "frage": "Was tut Kunibert im Gasthaus?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Aufs Dach steigen und in den Schornstein sehen.",
+     "ziel": "he_dach"
+    },
+    "schild": {
+     "sagt": "Sich zur Wirtin setzen und fragen, was sie in der Nacht gehört hat.",
+     "ziel": "he_wirtin"
+    },
+    "laterne": {
+     "sagt": "Mit der Laterne in den Herd leuchten.",
+     "ziel": "he_scheit"
+    }
+   },
+   "warten": {
+    "ziel": "he_abwarten"
+   }
+  },
+  "he_dach": {
+   "text": [
+    "Auf dem Dach, neben dem Schornstein: eine Schindel mit einem Abdruck aus Ruß. Drei lange Zehen und eine Ferse, größer als Kuniberts Hand mit gespreizten Fingern. Er löst die Schindel, um sie mitzunehmen. Dabei rutscht er, schlittert auf dem Hosenboden bis zur Dachrinne und landet weich im Hühnerhof. Der Hahn ist empört. Die Schindel ist heil. Die Wirtin, vom Fenster: Die brauche ich wieder, Ritter, wenn es regnet."
+   ],
+   "merkt": "abdruck",
+   "weiter": "abend"
+  },
+  "he_wirtin": {
+   "text": [
+    "Die Wirtin fragt nie etwas, aber sie antwortet. Sie ist wach geworden, weil es kalt wurde. Der Mond war eben hinter dem Grat verschwunden; kälter wird es in keiner Stunde der Nacht. Im Kamin hat etwas geschlürft, lang und tief, wie einer, der heiße Suppe trinkt. Dann hat der Hahn gekräht, mitten im Dunkeln. Das Dorf sagt, der Hahn sei verrückt geworden. Die Wirtin: Der Hahn ist nicht verrückt. Der hat etwas gesehen."
+   ],
+   "merkt": "stunde",
+   "weiter": "abend"
+  },
+  "he_scheit": {
+   "text": [
+    "Im Licht der Laterne: Rund um das brennende Scheit liegt die Asche eine Handbreit weit glatt und unberührt. Überall sonst ist sie durchwühlt. Genommen ist nur die dunkle Glut, die still unter der Asche lag. Kunibert denkt: Wer das war, ist um die Flamme herumgegangen. Der mag kein Licht."
+   ],
+   "merkt": "scheu",
+   "weiter": "abend"
+  },
+  "he_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab. Die Wirtin wartet nicht: Sie muss kochen. Sie fegt den Herd sauber, kehrt den grauen Staub mit hinaus und holt Glut vom Backofen der Bäckerin. Zu sehen gibt es danach nichts mehr."
+   ],
+   "weiter": "abend"
+  },
+  "esse": {
+   "text": [
+    "In der Schmiede. Der Schmied ist laut vor Ärger: zum dritten Mal eine kalte Esse, und ohne Glut kein Hufeisen, kein Nagel, kein Pflug. Das Kohlenbett ist ausgehöhlt wie eine leere Schüssel. In der Asche liegt etwas Graues, dünn wie ein Blatt. Schlacke, sagt der Schmied, ohne hinzusehen. Im offenen Fenster sitzt die Dohle und sieht sehr genau hin."
+   ],
+   "frage": "Was tut Kunibert in der Schmiede?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Schnell zugreifen und das graue Ding einstecken, bevor die Dohle es holt.",
+     "ziel": "es_schuppe"
+    },
+    "schild": {
+     "sagt": "Mit dem Schmied etwas bauen, das die Glut in der nächsten Nacht schützt.",
+     "ziel": "es_kasten"
+    },
+    "laterne": {
+     "sagt": "Das graue Ding ins Licht der Laterne halten.",
+     "ziel": "es_naht"
+    }
+   },
+   "warten": {
+    "ziel": "es_abwarten"
+   }
+  },
+  "es_schuppe": {
+   "text": [
+    "Kunibert ist schneller als die Dohle. Das Ding ist eine Schuppe: grau wie Asche, leicht wie ein trockenes Blatt, mit einem feinen Rand. Der Schmied: Schlacke. Kunibert: Schlacke ist schwer. Er steckt sie in die Tasche; sie klirrt leise. Die Dohle schimpft ihm bis zum Gasthaus hinterher."
+   ],
+   "merkt": "schuppe",
+   "weiter": "abend"
+  },
+  "es_kasten": {
+   "text": [
+    "Sie nieten einen Kasten aus Eisen, so groß wie ein Brotlaib, mit einem Deckel an einer Kette und Löchern für die Luft, klein wie Nagelköpfe. Glut hinein, Deckel zu. Der Schmied nimmt den Kasten heute Nacht mit ans Bett. Er sagt: Soll sie doch kommen. Und zu Kunibert: Wenn du so einen brauchst, sag es. (Was ihn in der Nacht geweckt hat, erzählt er nicht; am Morgen ist seine Glut noch da.)"
+   ],
+   "merkt": "glutkasten",
+   "weiter": "abend"
+  },
+  "es_naht": {
+   "text": [
+    "Im Licht der Laterne ist das Ding eine Schuppe, grau wie Asche. Aber an ihrem Rand glimmt noch eine feine rote Naht, von innen, wie Glut unter Asche. Sie verlischt, während Kunibert hinsieht. Er denkt: Wer die verloren hat, dem hat die Glut durch die Haut geschienen. Da stößt die Dohle herab, tschack, und die Schuppe ist fort. Gesehen hat es nur Kunibert."
+   ],
+   "merkt": "glutbauch",
+   "weiter": "abend"
+  },
+  "es_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis der Schmied sich ausgeschimpft hat. So lange wartet die Dohle nicht: Sie holt sich das graue Ding. Der Schmied kehrt die Esse aus und fängt von vorn an."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Der Herd brennt wieder, die Suppe ist heiß; die Wirtin fragt nichts. In der Gaststube reden sie über die alte Frau, noch leise. Die Wirtin stellt den Lautesten die Teller hin: Wer reden will, isst erst auf. Heute Nacht schiebt sie einen eisernen Topf über die Glut.",
+    {
+     "wenn": "schuppe",
+     "text": "Mit schuppe: Kunibert legt die graue Schuppe aufs Fensterbrett und stellt seinen Stiefel darauf, wegen der Dohle."
+    },
+    {
+     "wenn": "abdruck",
+     "text": "Mit abdruck: Die Schindel mit dem Rußabdruck lehnt neben dem Bett an der Wand."
+    },
+    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

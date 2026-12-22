@@ -1,0 +1,207 @@
+{
+ "id": "002-der-hahn-kraeht-in-der-nacht",
+ "titel": "Gerüst Tag 2: Der Hahn kräht in der Nacht",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Mitten in der Nacht hat der Hahn gekräht, im Stockdunkeln; Kunibert ist davon wach geworden und wieder eingeschlafen. Am Morgen kräht der Hahn noch einmal, heiser. Der Topf der Wirtin hat gehalten, ihr Herd ist warm. Dafür fehlt die Glut im Waschhaus, unter dem großen Kessel.",
+    "Die Dohle: Sie bringt heute etwas. Auf dem Fensterbrett liegt ein angekohltes Hölzchen. Kunibert weiß nicht, woher.",
+    "Das Gerede wird lauter. Der Müller erzählt in der Gaststube, er habe die alte Frau gesehen: nachts, am Meiler des Köhlers, mit einem Topf unter dem Arm. Er lügt nicht. Einer sagt: Man müsste mit ihr reden. Ein anderer: Man müsste sie fortschicken.",
+    "Die Wirtin, für alle (Hinweis vor der klugen Stelle beim Hirtenjungen; er gilt nur dem Jungen und ist kein Tipp für später): Der Hirtenjunge redet nicht, wenn man ihn drängt. Bei dem muss man warten können, wie er bei seinen Schafen. Und sie sagt, wer nachts wach ist im Dorf: die Bäckerin am Ofen, der Hirtenjunge bei den Lämmern. Und die Kinder, die nicht im Bett bleiben und etwas an die Brunnenmauer gemalt haben."
+   ],
+   "frage": "Zu wem geht Kunibert heute?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zur Bäckerin, die jede Nacht am Ofen steht.",
+     "ziel": "baeckerin"
+    },
+    "schild": {
+     "sagt": "Zum Hirtenjungen auf die Bachwiese.",
+     "ziel": "hirte"
+    },
+    "laterne": {
+     "sagt": "Zu den Kindern am Brunnen und ihrem Bild an der Mauer.",
+     "ziel": "kinder"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und bleibt in der Gaststube. Er hört den Müller seine Geschichte dreimal erzählen, jedes Mal ist der Topf ein wenig größer. Etwas Neues erfährt er nicht."
+   ],
+   "weiter": "abend"
+  },
+  "baeckerin": {
+   "text": [
+    "In der Backstube ist es warm, es riecht nach Brot. Die Bäckerin knetet und sieht nicht auf. Sie hat in der Nacht etwas gesehen und es keinem gesagt. Dem Müller hat sie nicht widersprochen. Sie hat nur nichts gesagt. Auf dem Brett über dem Ofen steht ihr Stundenglas."
+   ],
+   "frage": "Was tut Kunibert bei der Bäckerin?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Geradeheraus fragen, was sie gesehen hat.",
+     "ziel": "b_glimmer"
+    },
+    "schild": {
+     "sagt": "Ihr beim Kneten helfen und sie bitten, es auch dem Dorf zu sagen.",
+     "ziel": "b_zeuge"
+    },
+    "laterne": {
+     "sagt": "Sich zeigen lassen, wie sie in der Nacht die Stunden misst.",
+     "ziel": "b_glas"
+    }
+   },
+   "warten": {
+    "ziel": "b_abwarten"
+   }
+  },
+  "b_glimmer": {
+   "text": [
+    "Die Bäckerin, leise: ein rotes Glimmen, tief über dem Bach, vom Waschhaus fort. Wie eine Laterne mit rotem Glas, nur dass keiner sie trug. Es stieg in den Nebel und war weg. Sie sagt: Die Alte hat keine rote Laterne. Und fliegen kann sie auch nicht. Glaube ich. Mehr will sie nicht sagen, schon gar nicht vor dem ganzen Dorf: Wer glaubt einer Bäckerin, die nachts Gespenster sieht."
+   ],
+   "merkt": "glutbauch",
+   "weiter": "abend"
+  },
+  "b_zeuge": {
+   "text": [
+    "Kunibert knetet, bis ihm die Arme zittern, und trägt die Mehlsäcke aus dem Keller. Er fragt nicht, was sie gesehen hat. Er fragt, ob sie es sagen würde. Die Bäckerin wischt sich die Hände ab: Ich dränge mich nicht vor. Aber wenn du mich aufrufst, vor allen, dann stehe ich auf und sage, was ich gesehen habe. Dafür gibt sie ihm die Hand, voll Mehl."
+   ],
+   "merkt": "zeuge",
+   "weiter": "abend"
+  },
+  "b_glas": {
+   "text": [
+    "Die Bäckerin dreht das Stundenglas für jedes Blech einmal um. Der Hahn kräht jede Nacht im selben Glas: gleich nachdem der Mond untergegangen ist, in der kältesten Stunde, wenn sie die Ofentür schließt, damit ihr die Hitze bleibt. Davor kommt nichts und danach nichts. Und in den Nächten, in denen es regnet, kräht der Hahn gar nicht, und am Morgen fehlt nirgends Glut."
+   ],
+   "merkt": "stunde",
+   "weiter": "abend"
+  },
+  "b_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, ob die Bäckerin von selbst anfängt. Sie redet vom Wetter und vom Mehlpreis und schenkt ihm ein warmes Brötchen. Was sie gesehen hat, behält sie für sich."
+   ],
+   "weiter": "abend"
+  },
+  "hirte": {
+   "text": [
+    "Auf der Bachwiese. Über dem Bach hängt noch der Nebel der Nacht, bis zur alten Weide. Die Schafe grasen, die Lämmer springen, der Hund liegt mit dem Rücken zum Bach. Der Hirtenjunge schnitzt an einem Stock und sagt nichts. Am Ufer blökt ein Lamm, das im Schlamm feststeckt."
+   ],
+   "frage": "Was tut Kunibert auf der Bachwiese?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Am Bach entlanggehen bis zur alten Weide.",
+     "ziel": "h_weide"
+    },
+    "schild": {
+     "sagt": "Dem Jungen helfen, das Lamm aus dem Schlamm zu ziehen.",
+     "ziel": "h_lamm"
+    },
+    "laterne": {
+     "sagt": "Sich den Hund ansehen, der nicht zum Bach hin will.",
+     "ziel": "h_hund"
+    }
+   },
+   "warten": {
+    "ziel": "h_warten",
+    "gut": true
+   }
+  },
+  "h_weide": {
+   "text": [
+    "An der alten Weide: Hoch oben sind frische Äste geknickt, armdick. Im Uferschlamm stehen tiefe Tritte. Von der Weide führt ein niedergetretener Streifen durchs Gras auf das Dorf zu. Bachaufwärts ist nichts. Kunibert denkt: Der kommt nicht über die Wiese. Der kommt den Bach herunter, im Nebel, und landet hier."
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "h_lamm": {
+   "text": [
+    "Sie ziehen zu zweit, das Lamm schmatzt aus dem Schlamm und rennt zur Mutter. Das Loch, in dem es steckte, ist ein Tritt: drei Zehen, jede so lang wie Kuniberts Unterarm, und eine Ferse. Kunibert sticht den Tritt mit dem Messer aus dem Lehm, einen Klumpen so schwer wie ein Brotlaib, und trägt ihn auf einem Brett nach Hause. Der Junge sieht ihm nach und sagt immer noch nichts."
+   ],
+   "merkt": "abdruck",
+   "weiter": "abend"
+  },
+  "h_hund": {
+   "text": [
+    "Der Hund geht keinen Schritt auf die Weide zu, auch nicht für ein Stück Wurst. Der Junge sagt vier Wörter: Jede klare Nacht. Nie bei Regen. Kunibert bekommt den Rest mit Mühe aus ihm heraus: Wenn der Mond untergegangen ist und es am kältesten wird, knurrt der Hund zum Bach hin, und die Schafe drängen sich zusammen. Dann kräht im Dorf der Hahn."
+   ],
+   "merkt": "stunde",
+   "weiter": "abend"
+  },
+  "h_warten": {
+   "text": [
+    "Abwarten (klug): Kunibert setzt sich neben den Jungen ins Gras und fragt nichts. Die Schafe grasen. Es dauert so lange, bis der Stock fertig geschnitzt ist. Dann redet der Junge von selbst: Er war nachts draußen, mit einem Lamm auf dem Arm. Am Waschhaus war etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und die Augen zu. Wie der Hahn, wenn er kräht. Der Junge ist an ihm vorbeigegangen. Erst als es zu schnuppern anfing, gingen die Augen auf, gelb, und er ist gerannt. Und: Wenn du mich fragst, sage ich es auch den Großen."
+   ],
+   "merkt": [
+    "zeuge",
+    "augenzu"
+   ],
+   "weiter": "abend"
+  },
+  "kinder": {
+   "text": [
+    "Am Brunnen. An der Mauer ein Bild aus Kreide und Kohle: etwas Langes, Graues mit einem roten Bauch. Die Waschfrauen lachen: Kinder malen viel. Drei Kinder stehen davor, das kleinste mit verschränkten Armen. Sie waren nachts draußen, Frösche fangen, und das soll keiner weitersagen."
+   ],
+   "frage": "Was tut Kunibert bei den Kindern?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Sich zeigen lassen, von wo es kam.",
+     "ziel": "ki_bach"
+    },
+    "schild": {
+     "sagt": "Die Kinder fragen, wie nah sie ihm waren.",
+     "ziel": "ki_augen"
+    },
+    "laterne": {
+     "sagt": "Sich das Bild an der Mauer genau ansehen.",
+     "ziel": "ki_bild"
+    }
+   },
+   "warten": {
+    "ziel": "ki_abwarten"
+   }
+  },
+  "ki_bach": {
+   "text": [
+    "Die Kinder ziehen Kunibert auf die Brücke. Von hier haben sie es gesehen: Es kam den Bach herunter, im Nebel, ganz tief, die Flügel breit, und man hörte nichts. An der alten Weide ist es gelandet, und dann ist es gelaufen, ins Dorf hinein. Das Große sagt: Es fliegt wie ein nasses Tuch. Kunibert merkt sich die Weide."
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "ki_augen": {
+   "text": [
+    "Das Kleinste war am nächsten dran: hinter dem Waschtrog, zwei Schritte weit. Es sagt: Es hat mich nicht gesehen. Es hat die Augen zugemacht beim Trinken. Wie unser Kater an der Milch. Vorher, beim Schnuppern, waren die Augen auf, gelb und überall. Da habe ich mich nicht gerührt. Die Großen nicken. Kunibert merkt sich: beim Schnuppern Augen auf, beim Schlürfen Augen zu."
+   ],
+   "merkt": "augenzu",
+   "weiter": "abend"
+  },
+  "ki_bild": {
+   "text": [
+    "Außen graue Kreide, innen rot. Kunibert fragt: Wieso ist der Bauch rot? Das Kleinste: Weil er geleuchtet hat. Erst war es grau, und man hat fast nichts gesehen. Dann hat es getrunken, und dann war es innen rot, zwischen den Platten, bis zum Hals hinauf. Wie eine Laterne. Die Waschfrauen lachen wieder. Kunibert lacht nicht."
+   ],
+   "merkt": "glutbauch",
+   "weiter": "abend"
+  },
+  "ki_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis die Waschfrauen fort sind. So lange warten Kinder nicht: Sie rennen zum Bach. Und eine Waschfrau wischt das Bild mit dem nassen Lappen von der Mauer."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Suppe; die Wirtin fragt nichts. In der Gaststube erzählt der Müller seine Geschichte noch einmal, und diesmal hören mehr zu. Einer sagt: Morgen gehen wir hin. Die Wirtin: Morgen regnet es. Sie hat recht, die Wolken hängen schon am Grat.",
+    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage. In der Nacht fängt der Regen an, und der Hahn bleibt still."
+   ],
+   "ende": true
+  }
+ }
+}

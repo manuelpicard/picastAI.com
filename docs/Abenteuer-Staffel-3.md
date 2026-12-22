@@ -1,0 +1,84 @@
+# Staffel 3: Wer nimmt die Glut? (Plan)
+
+**Stand:** 22.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, im Chat gebaut). Es ist durchgerechnet. Gegengelesen hat es noch niemand. Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
+
+Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 3, Frühling: Wer nimmt die Glut?“. Das Gerüst mit allen Wahlen, Wörtern und Zahlen: [`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md) und `abenteuer/geruest-3/`. Maß für jede Folge: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Muster: [`Abenteuer-Staffel-2.md`](Abenteuer-Staffel-2.md).
+
+## Worum es geht
+
+Es ist Frühling im Tal. Der Bach fließt wieder. Aber nachts verschwindet Glut: aus dem Meiler des Köhlers, aus der Esse des Schmieds, aus dem Herd der Wirtin. Das Dorf verdächtigt die alte Frau im Wald. Ihr Topf wird nie kalt, und den Stein des Drachen hat sie auch. Das Dorf will sie mit dem Wagen über die Brücke fahren.
+
+Sie war es nicht. Es ist der Drache: dünn, grau, ohne Feuer, zu schwach für den weiten Weg nach Süden. Er kommt heimlich in der kältesten Stunde und frisst Glut. Kunibert sichert Spuren, findet Zeugen und stellt eine Falle mit Glut als Köder. Am Ende sieht das ganze Dorf den Drachen mit eigenen Augen, und er flieht über den Grat.
+
+Die Staffel ist Spannung statt Rätsel: Das Kind ahnt früh, wer es ist. Das Dorf glaubt es nicht. Die Frage ist, wie Kunibert es zeigt, bevor der Wagen fährt.
+
+## Was „echte Herausforderung“ hier heißt
+
+Es gelten die Punkte aus Staffel 1 und 2, mit diesen Unterschieden:
+
+1. **Wissen statt Glück.** Wer zuhört, findet alles. Die eine Stelle, an der der Augenblick zählt, ist die Wache an der Esse an Tag 4; was man dort verpasst, bekommt man später noch.
+2. **Es reicht nicht, recht zu haben.** Was Kunibert allein im Dunkeln sieht, zählt im Dorf nicht. Er braucht Zeugen, etwas zum Vorzeigen oder Leute, die für ihn einstehen.
+3. **Die Falle ist zu stellen, aber schwer.** An Tag 6 versucht Kunibert es. Muss er umkehren, hilft ihm am Abend jemand mit dem, was gefehlt hat, und an Tag 7 versucht er es noch einmal. Nach einer Umkehr ist Tag 7 immer zu gewinnen.
+4. **Der Erzähler verrät nicht, was fehlt,** und er tadelt nie.
+5. **Der Drache bleibt böse, und niemand wird verletzt.** Kunibert überlistet ihn eine Nacht lang. Niemand schlägt, niemand wirft etwas. Das Schwert heißt mutig vorangehen.
+6. **Das Dorf irrt, aber es ist nicht grausam.** Keiner fasst die alte Frau an. Der Schmied entschuldigt sich als Erster.
+
+## Die lange Nacht
+
+Der Dieb hat Regeln, und das Kind findet sie an den Tagen 1 bis 5 heraus: Er kommt nur in klaren Nächten, gleich nach dem Untergang des Mondes. Er kommt den Bach herunter und landet an der alten Weide. Er mag kein Licht und nimmt nur stille Glut. Beim Schlürfen hat er die Augen zu. Und wenn er gefressen hat, leuchtet er von innen.
+
+| Was | Die Frage am großen Tag | Wege |
+| --- | --- | --- |
+| **Wer** kommt mit | Wie bringt er das Dorf dazu, mit ihm zu wachen? | Einen Zeugen aufrufen; vorzeigen, was er gefunden hat; für die alte Frau bürgen, wenn einer neben ihm steht |
+| **Wo** und **Wann** | Wo legt er die Glut aus? | Auf dem Dorfplatz, zugedeckt und ohne Feuer; im Hof der Schmiede im Kasten aus Eisen; am Bach unter der Weide. Wer die Stunde kennt, lässt das Dorf bis dahin schlafen |
+| **Die alte Frau** | Sie kommt mit einem Topf, und das Dorf will aufspringen. Was tut er? | Ihr entgegengehen; den Schmied festhalten; im Dunkeln hinsehen, ohne Licht zu machen |
+| **Was** und **Womit** | Der Dieb ist da. Wie zeigt er ihn dem Dorf? | Den Deckel zuschlagen; beide Kutschenlaternen auf einmal; die eigene Laterne, während er die Augen zu hat; warten, bis er leuchtet (Abwarten) |
+
+Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die beste.
+
+## Was neu ist
+
+- **Fragen an Menschen:** Zwei der vier Fragen der langen Nacht gelten dem Dorf und der alten Frau, nicht dem Dieb.
+- **Die Wache an der Esse** (Tag 4): die einzige Takt-Stelle. Erst schnuppert es, dann schlürft es. Wer beim Schlürfen die Laterne aufdeckt, sieht den Drachen. Nichts greift an.
+- **Die Wende:** Am Tag des Siegs erzählt die alte Frau, dass sie den Stein einst aus den Feuerbergen geholt hat. Ihr Satz aus dem Herbst kommt wörtlich wieder. Sie bleibt zweideutig.
+- **Dohle und Hahn** leben klein weiter. Der Hahn kräht nachts und hat recht. Die Dohle klaut graue Schuppen.
+- **Was aus Herbst und Winter mitkommt:** das Pferd, der Köhler, der bezahlte Preis. Wem Kunibert geholfen hat, der hilft an Tag 5 von selbst und steht in der langen Nacht neben ihm. Wer nichts mitbringt, kann alle drei in diesem Frühling noch gewinnen.
+
+## Die Tage
+
+| Tag | Folge | Stand |
+| --- | --- | --- |
+| 1 | Der kalte Herd: Die Glut ist fort, das Dorf verdächtigt die alte Frau. Meiler, Herd oder Esse. Gerüst: `abenteuer/geruest-3/001-der-kalte-herd.json` | offen |
+| 2 | Der Hahn kräht in der Nacht: Wer war nachts wach? Bäckerin, Hirtenjunge oder die Kinder am Brunnen. Abwarten ist beim Hirtenjungen klug. Gerüst: `abenteuer/geruest-3/002-der-hahn-kraeht-in-der-nacht.json` | offen |
+| 3 | Rauch über dem Wald: Nach einer Regennacht fehlt nichts. Die alte Frau, der Schmied oder der Stall. Abwarten ist beim Braunen klug. Gerüst: `abenteuer/geruest-3/003-rauch-ueber-dem-wald.json` | offen |
+| 4 | Die Wache an der Esse: Das Dorf setzt eine Frist. Kunibert wacht allein in der Schmiede (Takt, für alle). Gerüst: `abenteuer/geruest-3/004-die-wache-an-der-esse.json` | offen |
+| 5 | Ein Korb voll Glut: Kunibert bekommt eine Nacht. Der Köhler bringt Glut, das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-3/005-ein-korb-voll-glut.json` | offen |
+| 6 | Die lange Nacht: der erste Versuch. Vier Fragen: das Dorf, der Platz, die alte Frau, der Dieb. Gerüst: `abenteuer/geruest-3/006-die-lange-nacht.json` | offen |
+| 7 | Der Wagen vor dem Gasthaus: nach einer Umkehr der zweite Versuch; nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-3/007-der-wagen-vor-dem-gasthaus.json` | offen |
+
+Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
+
+**Werkstatt:** offen (seit 22.12.2026; das Gerüst steht, noch kein Tag ist geschrieben. Erst wenn Staffel 2 fertig ist: Tag 1 als Entwurf.)
+
+**Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
+
+## Regeln für neue Folgen dieser Staffel
+
+- Jede Folge folgt ihrem Gerüst. Wer abweichen will, ändert zuerst das Gerüst und rechnet es durch (`node abenteuer/geruest.mjs --staffel 3`).
+- Die Folgen liegen in `abenteuer/folgen-3/`, mit `"freigabe": "entwurf"` bis Station 2. Ihre Nummern stehen dann in `abenteuer/staffel-3.json` unter `folgen`.
+- Die Tagesansage heißt „Es ist Frühling im Tal.“ Tag 1 beginnt mit zwei Sätzen der Wirtin über das, was im Winter geschehen ist.
+- Die Regeln für den Drachen, das Dorf, die alte Frau, Takt und Abwarten stehen im Gerüst, Abschnitt „Regeln für die Folgen-Werkstatt“.
+- Es gilt [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md): Das Gerät ist kein Freund, es gibt keine Punkte und keine Belohnung, und es misst nichts über das Kind.
+
+## Nicht geprüft
+
+- Kein Mensch, kein Kind und kein zweiter Leser hat das Gerüst gelesen oder gehört.
+- Ob die Nächte für einen Sechsjährigen, der allein hört, gut sind. Das Gerüst hält sie leise; geprüft ist es nicht.
+- Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
+- Bis zur Rechtsprüfung testen nur Erwachsene.
+
+## Nächste Schritte
+
+- **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (der Drache im Frühling, die alte Frau und die Wende, Stimmen für Bäckerin und Kind).
+- **Claude:** das Gerüst gegenlesen lassen und danach überarbeiten.
+- **Claude (Wochen-Autopilot):** erst Staffel 2 fertig schreiben. Dann hier Tag 1 als Entwurf (Station 1).
