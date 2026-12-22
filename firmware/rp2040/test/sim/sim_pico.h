@@ -44,6 +44,7 @@ typedef struct {
 } pio_hw_t;
 typedef pio_hw_t *PIO;
 extern pio_hw_t sim_pio0;
+extern uint32_t sim_ton_rate; /**< so viele Wörter je Sekunde gibt die Zustandsmaschine aus (kb_i2s_init) */
 #define pio0 (&sim_pio0)
 typedef struct {
     const uint16_t *instructions;
@@ -59,6 +60,8 @@ void pio_sm_set_enabled(PIO pio, uint sm, bool enabled);
 enum dma_channel_transfer_size { DMA_SIZE_8 = 0, DMA_SIZE_16 = 1, DMA_SIZE_32 = 2 };
 typedef struct {
     uint32_t ctrl;
+    uint kette;     /**< dieser Kanal startet, wenn der eigene fertig ist (er selbst: keiner) */
+    uint ring_bits; /**< die Adresse, von der gelesen wird, läuft in 2 hoch ring_bits Byte im Kreis (0: gar nicht) */
 } dma_channel_config;
 int dma_claim_unused_channel(bool required);
 dma_channel_config dma_channel_get_default_config(uint channel);
@@ -66,10 +69,12 @@ void channel_config_set_transfer_data_size(dma_channel_config *c, enum dma_chann
 void channel_config_set_read_increment(dma_channel_config *c, bool incr);
 void channel_config_set_write_increment(dma_channel_config *c, bool incr);
 void channel_config_set_dreq(dma_channel_config *c, uint dreq);
+void channel_config_set_ring(dma_channel_config *c, bool write, uint size_bits);
+void channel_config_set_chain_to(dma_channel_config *c, uint chain_to);
 void dma_channel_configure(uint channel, const dma_channel_config *config, volatile void *write_addr,
                            const volatile void *read_addr, uint transfer_count, bool trigger);
+void dma_channel_start(uint channel);
 void dma_channel_set_irq1_enabled(uint channel, bool enabled);
-void dma_channel_transfer_from_buffer_now(uint channel, const volatile void *read_addr, uint32_t transfer_count);
 bool dma_channel_get_irq1_status(uint channel);
 void dma_channel_acknowledge_irq1(uint channel);
 
@@ -78,7 +83,4 @@ void dma_channel_acknowledge_irq1(uint channel);
 typedef void (*irq_handler_t)(void);
 void irq_add_shared_handler(uint num, irq_handler_t handler, uint8_t order_priority);
 void irq_set_enabled(uint num, bool enabled);
-
-uint32_t save_and_disable_interrupts(void);
-void restore_interrupts(uint32_t status);
 void __wfi(void);

@@ -179,11 +179,11 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > Die Speicherkarte steckt innen im Gerät, hinter der verschraubten Bodenplatte. Im Alltag braucht man sie nicht. [offen: wie Erwachsene an die Karte kommen; bei Prototyp 2 muss dafür auch die Platine heraus]
 >
-> Alle Folgen liegen offen darauf, im Ordner `KUNIBERT`, als viele kurze, nummerierte Tondateien. Das Gerät braucht keinen Server und spielt auch dann, wenn es picastAI.com nicht mehr gibt. Wer an die Karte geht, sichert am besten diesen Ordner einmal auf einem Computer. Formatieren Sie die Karte nicht, sonst sind die Folgen weg. Ist eine Karte kaputt: den gesicherten Ordner `KUNIBERT` auf eine neue kopieren (microSD, höchstens 32 GB, Format FAT32). Der Hinweis zu KI liegt auch auf der Karte: `KI-HINWEIS.TXT`.
+> Alle Folgen liegen offen darauf, im Ordner `KUNIBERT`, als viele kurze, nummerierte Tondateien. Das Gerät braucht keinen Server und spielt auch dann, wenn es picastAI.com nicht mehr gibt. Wer an die Karte geht, sichert am besten diesen Ordner einmal auf einem Computer. Formatieren Sie die Karte nicht, sonst sind die Folgen weg. Ist eine Karte kaputt: den gesicherten Ordner `KUNIBERT` auf eine neue kopieren (microSD mit 4 bis 32 GB, Format FAT32; kleinere Karten liest das Gerät nicht). Der Hinweis zu KI liegt auch auf der Karte: `KI-HINWEIS.TXT`.
 >
-> Das Gerät schreibt nur zwei Dinge auf die Karte: wie weit Kunibert in jedem Buch ist und was er dort weiß (`STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`), und welches Buch gerade gilt (`BUCH.TXT`). Keine Uhrzeit, keine Namen, nichts über Ihr Kind.
+> Das Gerät schreibt nur zwei Dinge auf die Karte, beide in den Ordner `STAND` im Ordner `KUNIBERT`: wie weit Kunibert in jedem Buch ist und was er dort weiß (`STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`), und welches Buch gerade gilt (`BUCH.TXT`). Keine Uhrzeit, keine Namen, nichts über Ihr Kind.
 >
-> **Ein Buch ganz von vorn beginnen:** Das geht nur an einem Computer. Löschen Sie im Ordner `KUNIBERT` die Datei des Buchs: `STAND.TXT` (rot), `STAND2.TXT` (blau) oder `STAND3.TXT` (gelb). Liegt daneben eine Datei mit demselben Namen und der Endung `.NEU`, löschen Sie auch diese. Danach beginnt dieses Buch wieder mit Tag 1. Die anderen Bücher bleiben, wie sie sind.
+> **Ein Buch ganz von vorn beginnen:** Das geht nur an einem Computer. Öffnen Sie im Ordner `KUNIBERT` den Ordner `STAND` und löschen Sie dort die Datei des Buchs: `STAND.TXT` (rot), `STAND2.TXT` (blau) oder `STAND3.TXT` (gelb). Liegt daneben eine Datei mit demselben Namen und der Endung `.NEU`, löschen Sie auch diese. Danach beginnt dieses Buch wieder mit Tag 1. Die anderen Bücher bleiben, wie sie sind.
 >
 > ## Sicherheit
 >
@@ -232,8 +232,10 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
-| Dateien auf der Karte, `.NEU` | `kb_karte.c` (`stand_pfade`, `kb_karte_lies_stand_buch`) |
-| 10 bis 15 Minuten je Tag, mit viel Bedenkzeit länger | Prüfstand: sechs Kinder-Arten, je sieben Tage: 9:17 bis 16:19 Minuten, 39 von 42 Tagen zwischen 10 und 15 Minuten. Sprechzeiten geschätzt |
+| Ordner `KUNIBERT` und `STAND`, Dateien auf der Karte, `.NEU` | `kb_karte.c` (`stand_pfade`, `kb_karte_lies_stand_buch`), Karte Format 10; Emulator (`firmware/rp2040/README.md`): Ordner auf der nachgebildeten Karte nach jedem Szenario gelesen |
+| Karte mit 4 bis 32 GB, FAT32 | `firmware/rp2040/README.md`, „Die Speicherkarte“: Karten bis 2 GB kann der Kartentreiber nicht lesen. Größere sind ab Werk anders formatiert (exFAT) und nicht geprüft |
+| Keine Uhrzeit auf der Karte | Das Gerät hat keine gestellte Uhr. Emulator, Szenario `tag`: Die Dateien im Ordner `STAND` tragen weder Datum noch Uhrzeit |
+| 10 bis 15 Minuten je Tag, mit viel Bedenkzeit länger | Prüfstand: sechs Kinder-Arten, je sieben Tage: 9:28 bis 16:09 Minuten, 40 von 42 Tagen zwischen 10 und 15 Minuten. Sprechzeiten geschätzt |
 | Karte hinter der verschraubten Bodenplatte | `hardware/platine/README.md`, „Was auf die Platine kommt“; `hardware/sockel-treppe/README.md`, „Zusammenbauen“ |
 | KI-Hinweis | `abenteuer/ki-hinweis.mjs` (`KI_HINWEIS_DATEI`) |
 
@@ -263,6 +265,7 @@ Auftrag: Texte prüfen und verbessern. Den ersten Entwurf hatte der Betreiber an
 - **Neu gebaut:** fünf Schritte zum Loslegen, eine Tabelle für die Erzähltaste, mehr Zeilen in „Wenn etwas nicht geht“, Computer-Dinge ans Ende.
 - **Danach, am selben Tag (vorläufig):** Kerzenlicht beim Erzählen, Herunterbrennen nach dem Abendlied, Klänge der Tasten und der Ton zur Lautstärke. Die Fassung, die der Betreiber um 10:56 genehmigt hat, liegt als Kopie im Claude-Projekt (`claude/archiv/Packung-und-Anleitung-vor-kerzenlicht-2026-12-22.md`).
 - **KI-Hinweis:** „die Musik und die meisten Geräusche“ steht jetzt überall gleich, auch in `KI-HINWEIS.TXT` (`abenteuer/ki-hinweis.mjs`). Alle Musik ist mit KI erzeugt; berechnet sind nur einzelne Geräusche.
+- **Karte Format 10 (selber Tag, später, Test des ganzen Geräts):** Der Stand liegt jetzt im Ordner `STAND`; die Karte braucht 4 bis 32 GB statt nur „höchstens 32 GB“. Geändert ist nur der Abschnitt „Für Erwachsene mit Computer: die Speicherkarte“.
 
 ## Nicht geprüft
 

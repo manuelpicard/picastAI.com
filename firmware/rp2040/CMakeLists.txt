@@ -16,6 +16,10 @@ if(NOT KB_FATFS_PATH)
     message(FATAL_ERROR "KB_FATFS_PATH fehlt: -DKB_FATFS_PATH=<Ordner von no-OS-FatFS-SD-SDIO-SPI-RPi-Pico>")
 endif()
 add_subdirectory(${KB_FATFS_PATH}/src fatfs)
+# Den Kartentreiber der Bibliothek (sd_card_spi.c) übersetzt main/kb_rp_sd.c mit, dort bekommt er drei Ergänzungen.
+get_target_property(KB_FATFS_QUELLEN no-OS-FatFS-SD-SDIO-SPI-RPi-Pico INTERFACE_SOURCES)
+list(FILTER KB_FATFS_QUELLEN EXCLUDE REGEX "/SPI/sd_card_spi[.]c$")
+set_target_properties(no-OS-FatFS-SD-SDIO-SPI-RPi-Pico PROPERTIES INTERFACE_SOURCES "${KB_FATFS_QUELLEN}")
 
 # Die Logik ist dieselbe wie auf dem ESP32-S3 und liegt dort.
 set(KB_GEMEINSAM ${CMAKE_CURRENT_LIST_DIR}/../esp32-s3/main)
@@ -24,6 +28,8 @@ add_executable(kunibert
     main/kb_rp_main.c
     main/kb_rp_datei.c
     main/hw_config.c
+    main/kb_rp_sd.c
+    main/kb_rp_hoch.c
     ${KB_GEMEINSAM}/kb_abenteuer.c
     ${KB_GEMEINSAM}/kb_karte.c
     ${KB_GEMEINSAM}/kb_bedienung.c

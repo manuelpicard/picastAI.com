@@ -93,7 +93,14 @@ export class SdKarte {
    *                 geschriebenen Block beschäftigt; initRunden: so oft sagt die Karte beim Anmelden „noch nicht fertig“;
    *                 haenger: { jeder, ms }: jeder n-te Lesebefehl dauert so lange (eine Karte, die innen aufräumt);
    *                 klein: eine alte Karte bis 2 GB (SDSC): Sie nennt Adressen in Byte statt in Sektoren und
-   *                 beschreibt ihre Größe anders (CSD, Fassung 1)
+   *                 beschreibt ihre Größe anders (CSD, Fassung 1);
+   *                 pruefsummen: "ja" (Vorgabe); "abgelehnt": Die Karte kennt den Befehl „Prüfsummen an“ (CMD59) nicht,
+   *                 schickt aber richtige mit; "leer": Sie kennt ihn nicht und schickt statt der Prüfsumme 0xFFFF.
+   *                 Die SD-Vorschrift erlaubt beides: Solange Prüfsummen aus sind, zählen sie nicht. Eine Karte, die
+   *                 CMD59 ablehnt, gibt es im Projekt (Intenso 16 GB, 07.12.2026, firmware/esp32-s3/main/kb_sd_crc.c);
+   *                 stoerung: { lesen, schreiben, schreibenNur }: In jedem n-ten gelesenen oder geschriebenen Block
+   *                 (oder nur im n-ten geschriebenen) kippt unterwegs ein Bit: ein Wackler auf der Leitung. Die
+   *                 Prüfsumme passt dann nicht mehr
    */
   constructor(abbild, uhr, optionen = {}) {
     this.abbild = abbild;
@@ -106,11 +113,13 @@ export class SdKarte {
     this.schreibNs = (optionen.schreibMs ?? 3) * 1e6;
     this.initRunden = optionen.initRunden ?? 2;
     this.haenger = optionen.haenger ?? null;
+    this.pruefsummen = optionen.pruefsummen ?? "ja";
+    this.stoerung = optionen.stoerung ?? null;
     /** Vor jedem geschriebenen Sektor gefragt: "ok" schreibt, "weg" schreibt nicht, "halb" schreibt nur die erste Hälfte. */
     this.beiSchreiben = null;
     /** Nach jedem gelesenen Sektor gerufen (zum Zählen). */
     this.beiLesen = null;
-    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0 };
+    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0, gestoertLesen: 0, gestoertSchreiben: 0, empfangen: 0 };
     this.verstoesse = [];
     this.strom();
   }
@@ -165,7 +174,7 @@ export class SdKarte {
 
   /** Hängt einen Datenblock an die Antwort: eine Lücke, die Marke 0xFE, die Daten, die Prüfsumme. */
   #daten(bytes, warteNs = 0) {
-    const c = crc16(bytes);
+    const c = this.pruefsummen === "leer" ? 0xffff : crc16(bytes);
     if (warteNs > 0) {
       this.stillAb = this.aus.length;
       this.stillBis = this.uhr() + warteNs;
@@ -186,8 +195,18 @@ export class SdKarte {
       this.pos = 0;
       this.stillAb = -1;
     }
-    this.#daten(this.abbild.lies(sektor));
+    this.#sektorDaten(sektor);
+  }
+
+  /** Einen Sektor des Inhalts an die Antwort hängen. Eine Störung auf der Leitung kippt darin ein Bit. */
+  #sektorDaten(sektor, warteNs = 0) {
+    this.#daten(this.abbild.lies(sektor), warteNs);
     this.zaehler.gelesen++;
+    if (this.stoerung?.lesen && this.zaehler.gelesen % this.stoerung.lesen === 0) {
+      // Das oberste Bit eines ungeraden Bytes: In einer Prüf-Tondatei wird daraus ein negativer Wert, also hörbar falsch.
+      this.aus[this.aus.length - 2 - SEKTOR + 301] ^= 0x80;
+      this.zaehler.gestoertLesen++;
+    }
     if (this.beiLesen) this.beiLesen(sektor);
   }
 
@@ -238,6 +257,13 @@ export class SdKarte {
     this.pos = 0;
     this.stillAb = -1;
     if (!mehr) this.schreiben = null;
+    this.zaehler.empfangen++;
+    const gestoert = this.stoerung?.schreibenNur ? this.zaehler.empfangen === this.stoerung.schreibenNur
+      : this.stoerung?.schreiben ? this.zaehler.empfangen % this.stoerung.schreiben === 0 : false;
+    if (gestoert) {
+      d[301] ^= 0x80;
+      this.zaehler.gestoertSchreiben++;
+    }
     if (this.crcAn && crc16(d) !== crc) {
       this.zaehler.crcFehler++;
       this.aus = [0xeb];
@@ -297,6 +323,10 @@ export class SdKarte {
         this.#antwort(leer, [0x00, 0x00, k[3] & 0x0f, k[4]]);
         return;
       case 59:
+        if (this.pruefsummen !== "ja") {
+          this.#antwort(UNBEKANNT | leer);
+          return;
+        }
         this.crcAn = (arg & 1) === 1;
         this.#antwort(leer);
         return;
@@ -352,9 +382,7 @@ export class SdKarte {
         let warte = this.leseNs;
         if (this.haenger && this.zaehler.lesebefehle % this.haenger.jeder === 0) warte = this.haenger.ms * 1e6;
         this.#antwort(0);
-        this.#daten(this.abbild.lies(sektor), warte);
-        this.zaehler.gelesen++;
-        if (this.beiLesen) this.beiLesen(sektor);
+        this.#sektorDaten(sektor, warte);
         if (nummer === 18) this.lesen = { sektor: sektor + 1 };
         return;
       }
