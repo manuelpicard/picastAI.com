@@ -25,7 +25,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KLANG_ORDNER, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
+import { KLANG_ORDNER, klangVarianten, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
+import { istMusik } from "./folge.mjs";
 import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, KLANG_MAX_STUECK_DB, abschnitte, lautestesStueck, sprachPegel } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { wavKopf } from "./wind.mjs";
@@ -421,6 +422,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       console.log(`${frei[0]}: ${zahl(e.sekunden)} s, Pegel ${zahl(e.pegelDb)} dB, lautestes Stück ${zahl(e.stueckDb)} dB, Spitze ${zahl(e.spitze, 2)} (${stimme}) → ${kurz(e.ziel)}`);
       console.log(`  eingeblendet ${sek(e.ein)} s, ausgeblendet ${sek(e.aus)} s`);
       for (const h of e.hinweise) console.log(`  Hinweis: ${h}`);
+      const alt = klangVarianten(frei[0], { ordner: ordner ?? KLANG_ORDNER }) - 1;
+      if (alt > 0) console.log(`  Hinweis: Daneben liegen noch ${alt} ältere Varianten (${frei[0]}.2.wav …). ${istMusik(frei[0]) ? "Musik spielt nur die neue." : "Sie spielen abwechselnd mit. Soll nur die neue gelten, die Dateien löschen."}`);
       console.log(`Anhören in PowerShell: start "${kurz(e.ziel)}"`);
     }
   } catch (err) {
