@@ -166,7 +166,7 @@ footer { color: var(--leise); font-size: 0.92rem; }
     <p>Zeilen mit ♪ sind Stellen für einen Klang. Jeder Tag hört mit denselben leisen Tönen auf.</p>
     <p>„Gute Nacht: an“ zeigt den Tag so, wie er im Gute-Nacht-Modus klingt: Niemand muss drücken, Kunibert entscheidet an jeder Wahl selbst. Der Tag beginnt dann neu.</p>
     <p>Die Seite merkt sich auf diesem Gerät, welche Tage gespielt sind. „Alles von vorn“ löscht das.</p>
-    <p id="stimme-hinweis" hidden>Vorlesen nutzt die Stimme dieses Geräts, je Figur etwas höher oder tiefer, und einfache Platzhalter-Klänge. So klingt Kunibert später nicht. Es zeigt nur, wer spricht und wo ein Klang sitzt.</p>
+    <p id="stimme-hinweis" hidden>Vorlesen nutzt die Stimme dieses Geräts, je Figur etwas höher oder tiefer, und einfache Platzhalter-Klänge. So klingt Kunibert später nicht. Es zeigt nur, wer spricht und wo ein Klang sitzt. Auch jede Taste klingt: beim ersten Druck nach Schwert, Schild oder Laterne, beim zweiten zur Bestätigung.</p>
   </footer>
 </main>
 
@@ -292,7 +292,19 @@ const KLANG = {
   topf: (c) => { for (let i = 0; i < 9; i++) ton(c, { f: 170 + Math.random() * 60, f2: 330, t: Math.random() * 1.5, dauer: 0.1, laut: 0.16 }); return 1.7; },
   fluegel: (c) => { for (const t of [0, 0.6, 1.2]) rausch(c, { braun: 1, filter: "bandpass", freq: 260, t, dauer: 0.5, laut: 0.8, an: 0.2 }); return 1.9; },
   abendlied: (c) => { [440, 392, 330, 262].forEach((f, i) => ton(c, { f, t: i * 0.5, dauer: 0.9, laut: 0.09, an: 0.06 })); return 2.6; },
+  // Tastenklänge (einfach nachgebaut nach abenteuer/tastenklang.mjs): Jede Wahltaste klingt nach ihrem Ding. Erster
+  // Druck: anfassen. Zweiter Druck ("_wahl"): benutzen, die Wahl ist entschieden. Schild tief, Laterne hoch und rein, Schwert rau.
+  taste_schwert: (c) => { rausch(c, { filter: "bandpass", freq: 3600, q: 0.8, dauer: 0.12, laut: 0.1, an: 0.012 }); stahl(c, 0.035, 0.8); return 0.4; },
+  taste_schwert_wahl: (c) => { rausch(c, { filter: "bandpass", freq: 3400, q: 0.6, dauer: 0.26, laut: 0.12, an: 0.2 }); stahl(c, 0.2, 1.7); return 0.78; },
+  taste_schild: (c) => { holz(c, 0, 430, 0.16); return 0.26; },
+  taste_schild_wahl: (c) => { holz(c, 0, 430, 0.13); holz(c, 0.17, 345, 0.2); return 0.56; },
+  taste_laterne: (c) => { glas(c, 0, 2093, 0.07); return 0.44; },
+  taste_laterne_wahl: (c) => { rausch(c, { filter: "bandpass", freq: 950, q: 0.7, dauer: 0.34, laut: 0.07, an: 0.16 }); glas(c, 0.2, 2093, 0.06); glas(c, 0.38, 2637, 0.07); return 0.78; },
 };
+// Stahl: Teiltöne, die nicht zueinander passen. Holz: ein kurzer Körper, dessen Tonhöhe fällt, und ein Klick. Glas: ein reiner hoher Ton.
+function stahl(c, t, lang) { for (const [faktor, laut, dauer] of [[1, 0.07, 0.34], [1.72, 0.06, 0.28], [2.756, 0.05, 0.2], [3.78, 0.03, 0.14]]) ton(c, { f: 1040 * faktor, t, dauer: dauer * lang, laut, an: 0.006 }); }
+function holz(c, t, f, laut) { ton(c, { f: f * 1.35, f2: f, t, dauer: 0.14, laut, an: 0.005 }); ton(c, { f: f * 2.31, t, dauer: 0.07, laut: laut * 0.4, an: 0.005 }); rausch(c, { filter: "bandpass", freq: 1900, q: 0.9, t, dauer: 0.03, laut: laut * 0.5, an: 0.005 }); }
+function glas(c, t, f, laut) { ton(c, { f, t, dauer: 0.4, laut, an: 0.006 }); ton(c, { f: f * 2, t, dauer: 0.2, laut: laut * 0.14, an: 0.006 }); }
 function kling(name) {
   const c = werk();
   if (!c || !KLANG[name]) return 0;
@@ -332,8 +344,9 @@ function absatz(text, klasse) {
   el("geschichte").appendChild(p);
   return p;
 }
-function erzaehle(vorweg) {
+function erzaehle(vorweg, vorklang) {
   // Läuft, bis eine Wahl oder das Ende kommt. "weiter" und "weiche" brauchen keine Taste.
+  // vorklang: der Bestätigungsklang der Taste, mit der gerade entschieden wurde. Er kommt nur jetzt, nicht beim Wiederholen.
   const neu = vorweg ? [erzaehler(vorweg)] : [];
   for (;;) {
     const k = folge.knoten[name];
@@ -353,7 +366,7 @@ function erzaehle(vorweg) {
   }
   letzteAbsaetze = neu;
   zeigeWissen();
-  sag(neu);
+  sag(vorklang ? [{ klang: vorklang }, ...neu] : neu);
 }
 // Im Takt drücken (wie TAKT in abenteuer/folge.mjs): Frage, „vorher“, „Fenster“; drei Ausgänge.
 function zeigeTakt(k, neu) {
@@ -459,16 +472,19 @@ function druecke(taste) {
   // Erster Druck: Ansage. Zweiter Druck auf dieselbe Taste: entscheiden.
   const k = folge.knoten[name];
   if (!k || !k.wahl || !k.wahl[taste]) return;
-  if (vorgemerkt === taste) { bestaetigt = true; waehle(taste, false); return; }
+  if (vorgemerkt === taste) { bestaetigt = true; waehle(taste, false, true); return; }
   vorgemerkt = taste;
   for (const t of TASTEN) {
     const knopf = el("t-" + t);
     knopf.classList.toggle("vorgemerkt", t === taste);
     knopf.querySelector("span").textContent = t === taste ? k.wahl[t].sagt + " Noch einmal drücken: entscheiden." : "";
   }
-  sag([erzaehler(k.wahl[taste].sagt), ...(bestaetigt ? [] : [erzaehler(ZWEITER_DRUCK_SATZ)])]);
+  // Erst der Klang der Taste, dann die Ansage.
+  sag([{ klang: "taste_" + taste }, erzaehler(k.wahl[taste].sagt), ...(bestaetigt ? [] : [erzaehler(ZWEITER_DRUCK_SATZ)])]);
 }
-function waehle(taste, selbst) {
+// gedrueckt: Die Wahl kam durch den zweiten Druck auf die Taste. Nur dann klingt die Bestätigung, nicht, wenn Kunibert
+// selbst entscheidet oder die vorgemerkte Taste nimmt.
+function waehle(taste, selbst, gedrueckt) {
   const k = folge.knoten[name];
   if (!k || !k.wahl || !k.wahl[taste]) return;
   vorgemerkt = null;
@@ -479,7 +495,7 @@ function waehle(taste, selbst) {
   const p = absatz((selbst ? "Niemand drückt. " : "") + GROSS[taste] + ": " + w.sagt, "gewaehlt " + taste);
   name = w.ziel;
   merke(folge.knoten[name].merkt);
-  erzaehle(vorweg);
+  erzaehle(vorweg, gedrueckt ? "taste_" + taste + "_wahl" : null);
   p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 // Abwarten (wie WARTEN in abenteuer/folge.mjs): Niemand drückt, auch nicht nach der Nachfrage. Kein fester Satz:

@@ -44,6 +44,9 @@ abenteuer/karte/
 abenteuer/klang/
 abenteuer/klang-eigen/
 
+# Druckvorlagen als PDF und Bild (node abenteuer/druck/pdf.mjs)
+abenteuer/druck/aus/
+
 # Fühlringe: erzeugte STL-Dateien (python3 hardware/fuehlringe/fuehlringe.py)
 hardware/fuehlringe/stl/
 # Burgsockel: erzeugte STL-Dateien (python3 hardware/sockel/sockel.py)
