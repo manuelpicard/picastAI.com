@@ -23,6 +23,8 @@ const MUSTER = 0xa5;
 // für ihre Nummer, danach nur positive Werte. So erkennt der Emulator am Tonausgang, welche Datei spielt, ob sie ganz
 // spielt und ob mittendrin Stille war: gleich, wie laut das Gerät gestellt ist.
 export const KOPF_WERTE = 36;
+/** So viele Wörter gehen für jeden Wert der Datei an den Verstärker (main/kb_rp_hoch.h). */
+export const HOCH_FAKTOR = 2;
 
 /** Liest am Tonausgang mit und schreibt auf, was zu hören war. */
 class Mithoerer {
@@ -37,7 +39,6 @@ class Mithoerer {
 
   wert(wort, ms) {
     const hoch = wort >>> 16;
-    if (hoch !== (wort & 0xffff)) this.ungleich++;
     const w = hoch & 0x8000 ? hoch - 0x10000 : hoch;
     if (this.art === "ruhe") {
       if (w === 0) {
@@ -222,9 +223,13 @@ export class Geraet {
           if (abstand > 2.5 * t.rahmenNs) t.stockt++;
         }
         t.letzterNs = ns;
-        t.werte++;
+        if ((wort >>> 16) !== (wort & 0xffff)) this.hoerer.ungleich++;
+        // Am Verstärker kommen 48 kHz an. Jedes zweite Wort ist ein Wert der Datei (24 kHz), dazwischen liegen
+        // berechnete (main/kb_rp_hoch.h): Der Mithörer bekommt nur die aus der Datei. Alle Blöcke der Firmware sind
+        // gerade lang, darum bleibt es dabei, welches Wort welches ist.
+        if (t.werte % HOCH_FAKTOR === 0) this.hoerer.wert(wort >>> 0, ns / 1e6);
         if (this.optionen.pins) t.woerter.push(wort >>> 0);
-        this.hoerer.wert(wort >>> 0, ns / 1e6);
+        t.werte++;
         return wort;
       };
     }

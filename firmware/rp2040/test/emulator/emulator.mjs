@@ -5,17 +5,18 @@
 //
 // Aufruf (emulator.sh baut alles und ruft dies):
 //   node emulator.mjs --firmware <kunibert.uf2|.bin> --bootrom <bootrom.ts oder .bin> [--elf <kunibert.elf>]
-//                     [--ordner <Arbeitsordner>] [--tempo <n>] [--zeigen] [Szenario …]
-// Ohne Szenario laufen alle. Ende mit 0, wenn alles bestanden ist.
+//                     [--ordner <Arbeitsordner>] [--tempo <n>] [--zeigen] [--gruppe <1 bis 4>] [Szenario …]
+// Ohne Szenario laufen alle, mit --gruppe die dieser Gruppe (emulator.sh startet alle vier nebeneinander). Ende mit 0,
+// wenn alles bestanden ist.
 import { execFileSync } from "node:child_process";
 import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Geraet } from "./geraet.mjs";
+import { Geraet, HOCH_FAKTOR } from "./geraet.mjs";
 import { baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
 import { Abbild } from "./sd-karte.mjs";
 
 // --- Aufruf lesen ---
-const wahl = { firmware: null, bootrom: null, elf: null, ordner: "/tmp/kb_emulator", tempo: 30, zeigen: false, szenarien: [] };
+const wahl = { firmware: null, bootrom: null, elf: null, ordner: "/tmp/kb_emulator", tempo: 30, gruppe: null, zeigen: false, szenarien: [] };
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === "--zeigen") wahl.zeigen = true;
@@ -188,8 +189,10 @@ function stapelBericht(g) {
 const geteilt = { schreiben: [], endeAbbild: null };
 
 // --- Szenarien ---
+// gruppe: 1 bis 4, so dass alle vier etwa gleich lange brauchen (strom-weg allein rund zwei Minuten).
 const szenarien = {
   "ohne-karte": {
+    gruppe: 3,
     titel: "Einschalten ohne Karte, dann Karte einstecken",
     lauf() {
       const g = neuesGeraet(null);
@@ -215,6 +218,7 @@ const szenarien = {
   },
 
   tag: {
+    gruppe: 1,
     titel: "Zwei Tage spielen, Buch wechseln, aus und wieder an",
     lauf() {
       const abbild = new Abbild(karte.abbild);
@@ -299,6 +303,7 @@ const szenarien = {
   },
 
   "strom-weg": {
+    gruppe: 1,
     titel: "Strom weg bei jedem Sektor, den das Gerät schreibt",
     braucht: "tag",
     lauf() {
@@ -358,6 +363,7 @@ const szenarien = {
   },
 
   "karte-ziehen": {
+    gruppe: 4,
     titel: "Karte ziehen und wieder einstecken, bei laufendem Gerät",
     lauf() {
       const abbild = new Abbild(karte.abbild);
@@ -404,6 +410,7 @@ const szenarien = {
   },
 
   bedienung: {
+    gruppe: 1,
     titel: "Menü, Bücher, gestern noch einmal, Rückblick",
     braucht: "tag",
     lauf() {
@@ -467,6 +474,7 @@ const szenarien = {
   },
 
   takt: {
+    gruppe: 3,
     titel: "Der Tonausgang an den Pins (I2S)",
     lauf() {
       const g = neuesGeraet(new Abbild(karte.abbild));
@@ -476,6 +484,7 @@ const szenarien = {
       g.laufe(1200); // der erste Satz läuft
       g.optionen.pins = true;
       const abWort = g.ton.woerter.length;
+      const ausDatei0 = g.ton.werte % HOCH_FAKTOR; // 0: Das erste gemessene Wort ist ein Wert der Datei
       const t0 = g.ms;
       g.laufe(250);
       g.optionen.pins = false;
@@ -499,14 +508,30 @@ const szenarien = {
       pruefe(falsch === 0, `${falsch} von ${n} Werten kamen an den Pins anders an`);
       pruefe(erwartet.some((w) => w !== 0), "in der Messzeit spielte Ton");
       const rate = (links.length / dauer) * 1000;
-      pruefe(Math.abs(rate - 24000) < 240, `Abtastrate an den Pins ${rate.toFixed(0)} Hz statt 24000`);
+      pruefe(Math.abs(rate - 48000) < 480, `Abtastrate an den Pins ${rate.toFixed(0)} Hz statt 48000 (der Verstärker MAX98357A kann 24000 nicht)`);
+      // Die Datei hat 24.000 Werte je Sekunde. Jedes zweite Wort ist ein Wert der Datei, dazwischen liegt je einer, den
+      // die Firmware aus den sechs davor und den sechs danach berechnet (main/kb_rp_hoch.c). Hier dieselbe Rechnung noch
+      // einmal, ohne Rücksicht darauf, wo in der Firmware ein Block endet: Eine Naht zwischen zwei Blöcken fiele auf.
+      const GEWICHT = [10283, -3022, 1395, -653, 268, -79];
+      const wert = (i) => (woerter[i] << 16) >> 16;
+      let berechnet = 0;
+      let andersBerechnet = 0;
+      for (let i = 11 + ((11 + ausDatei0) % 2 === 0 ? 1 : 0); i + 11 < woerter.length; i += 2) {
+        let summe = 8192;
+        GEWICHT.forEach((gewicht, k) => (summe += gewicht * (wert(i - 1 - 2 * k) + wert(i + 1 + 2 * k))));
+        const soll = Math.max(-32768, Math.min(32767, summe >> 14));
+        berechnet++;
+        if (soll !== wert(i)) andersBerechnet++;
+      }
+      pruefe(berechnet > 1000 && andersBerechnet === 0, `${andersBerechnet} von ${berechnet} Zwischenwerten sind anders als berechnet`);
       pruefe(g.verstaerkerAn(), "der Verstärker ist an, solange Ton spielt");
       zahlen.abtastrateHz = Math.round(rate);
-      sag(`${n} Werte an den Pins gelesen: alle richtig, links und rechts gleich, ${rate.toFixed(0)} Hz`);
+      sag(`${n} Werte an den Pins gelesen: alle richtig, links und rechts gleich, ${rate.toFixed(0)} Hz; ${berechnet} Zwischenwerte nachgerechnet`);
     },
   },
 
   "langsame-karte": {
+    gruppe: 4,
     titel: "Eine träge Karte, die immer wieder hängt",
     lauf() {
       const g = neuesGeraet(new Abbild(karte.abbild), { sd: { leseMs: 2, schreibMs: 150, haenger: { jeder: 250, ms: 250 } } });
@@ -526,6 +551,7 @@ const szenarien = {
   },
 
   ruhe: {
+    gruppe: 3,
     titel: "Warten und liegen lassen: Licht aus, Verstärker aus, der Prozessor schläft",
     lauf() {
       const g = neuesGeraet(new Abbild(karte.abbild));
@@ -580,6 +606,7 @@ const szenarien = {
   },
 
   "andere-karten": {
+    gruppe: 4,
     titel: "Andere Karten: eine alte kleine (bis 2 GB) und eine anders formatierte",
     lauf() {
       // 1. Eine alte kleine Karte (SDSC, bis 2 GB): Der Treiber der Karte kann sie nicht. Das Gerät muss das sagen,
@@ -627,7 +654,106 @@ const szenarien = {
     },
   },
 
+  pruefsummen: {
+    gruppe: 2,
+    titel: "Eine Karte, die keine Prüfsummen kann",
+    lauf() {
+      // 1. Die Karte lehnt „Prüfsummen an“ (CMD59) ab und schickt statt der Prüfsumme 0xFFFF. Die SD-Vorschrift erlaubt
+      //    das. Das Gerät muss sie trotzdem lesen, spielen und beschreiben.
+      const abbild = new Abbild(karte.abbild);
+      const g = neuesGeraet(abbild, { sd: { pruefsummen: "leer" } });
+      const z = schalteEin(g);
+      if (pruefe(bereit(z)?.tag === 1, `eine Karte ohne Prüfsummen wird gelesen (${z?.text ?? "keine Meldung"})`)) {
+        g.laufe(300);
+        const t = spieleTag(g);
+        pruefe(t.ende && / 0 fehlten/.test(t.ende.text), `Tag 1 auf der Karte ohne Prüfsummen: ${t.ende?.text ?? "ging nicht zu Ende"}`);
+        pruefe(bereit(g.warteAufZeile(/^Bereit\./, 8000))?.tag === 2, "auch diese Karte speichert den Tag");
+        pruefeImmer(g, "Karte ohne Prüfsummen");
+      }
+      g.aus();
+      abbild.speichere(join(wahl.ordner, "ohne-pruefsummen.img"));
+      pruefe(pruefeDateisystem(join(wahl.ordner, "ohne-pruefsummen.img")).sauber, "das Dateisystem der Karte ohne Prüfsummen ist danach sauber");
+      const wieder = neuesGeraet(abbild, { sd: { pruefsummen: "leer" } });
+      pruefe(bereit(schalteEin(wieder))?.tag === 2, "nach Aus und An ist Tag 2 dran");
+
+      // 2. Danach eine gewöhnliche Karte, ohne Aus- und Einschalten: Jetzt gelten Prüfsummen wieder.
+      wieder.karte(null);
+      wieder.laufe(200);
+      wieder.tippe("erzaehl");
+      wieder.warteAufZeile(/^(Keine Speicherkarte|KUNIBERT\/STAFFEL)/, 12000);
+      wieder.karte(new Abbild(karte.abbild), {});
+      pruefe(bereit(wieder.warteAufZeile(/^Bereit\./, 20000))?.tag === 1, "danach liest das Gerät eine gewöhnliche Karte");
+      pruefe(wieder.sd.crcAn, "und schaltet bei ihr die Prüfsummen wieder ein");
+      pruefeImmer(wieder, "gewöhnliche Karte danach");
+      wieder.aus();
+
+      // 3. Eine Karte, die CMD59 ablehnt, aber richtige Prüfsummen schickt.
+      const g3 = neuesGeraet(new Abbild(karte.abbild), { sd: { pruefsummen: "abgelehnt" } });
+      pruefe(bereit(schalteEin(g3))?.tag === 1, "eine Karte, die CMD59 ablehnt und trotzdem Prüfsummen schickt, wird gelesen");
+      pruefeImmer(g3, "Karte lehnt CMD59 ab");
+      g3.aus();
+      sag("Karte ohne Prüfsummen: gelesen, Tag 1 gespielt und gespeichert; danach bei einer gewöhnlichen Karte wieder mit Prüfsummen");
+    },
+  },
+
+  stoerung: {
+    gruppe: 2,
+    titel: "Eine gestörte Leitung zur Karte: Unterwegs kippen Bits",
+    lauf() {
+      // 1. Lesen: In jedem 40. Block kippt ein Bit. Dank Prüfsumme merkt es der Treiber und liest noch einmal.
+      const g = neuesGeraet(new Abbild(karte.abbild), { sd: { stoerung: { lesen: 40 } } });
+      if (pruefe(bereit(schalteEin(g))?.tag === 1, "mit gestörter Leitung wird die Karte gelesen")) {
+        g.laufe(300);
+        const t = spieleTag(g, { maxMs: 20000 }); // ein Stück des Tages reicht
+        const stuecke = g.gehoert.filter((x) => x.art === "T" || x.art === "K");
+        const falsch = g.gehoert.filter((x) => x.art === "unbekannt" || ((x.art === "T" || x.art === "K") && !x.ganz));
+        pruefe(stuecke.length >= 15 && falsch.length === 0, `mit gestörter Leitung kamen ${falsch.length} von ${stuecke.length} Tonstücken falsch an${t.ende ? " (der Tag ging zu Ende)" : ""}`);
+        pruefe(g.sd.zaehler.gestoertLesen >= 10, `nur ${g.sd.zaehler.gestoertLesen} Störungen beim Lesen`);
+        sag(`Lesen: ${g.sd.zaehler.gestoertLesen} Blöcke verfälscht, alle bemerkt und noch einmal gelesen; ${stuecke.length} Tonstücke, keines falsch`);
+      }
+      g.aus();
+
+      // 2. Schreiben: Das Buch wechseln schreibt BUCH.TXT. Erst zählen, wie viele Blöcke das sind, dann jeden einmal
+      //    verfälschen. Danach muss das Buch trotzdem gespeichert und das Dateisystem heil sein. Das gilt auch für eine
+      //    Karte ohne Prüfsummen: Sie nimmt den falschen Block an und merkt nichts.
+      const wechsle = (sd) => {
+        const abbild = new Abbild(karte.abbild);
+        const h = neuesGeraet(abbild, { sd });
+        if (bereit(schalteEin(h))?.buch !== 1) return { gut: false, was: "die Karte wird nicht gelesen" };
+        h.laufe(300);
+        h.druecke("erzaehl");
+        h.laufe(150);
+        h.tippe("schild");
+        h.laufe(100);
+        h.lasse("erzaehl");
+        h.laufe(1200);
+        const { empfangen, gestoertSchreiben } = h.sd.zaehler;
+        h.aus();
+        const bild = join(wahl.ordner, "gestoert.img");
+        abbild.speichere(bild);
+        const buch = liesAusAbbild(bild, "KUNIBERT/STAND/BUCH.TXT")?.toString() ?? null;
+        const sauber = pruefeDateisystem(bild).sauber;
+        return { gut: buch === "2\n" && sauber, was: `BUCH.TXT ${JSON.stringify(buch)}, Dateisystem ${sauber ? "sauber" : "beschädigt"}`, empfangen, gestoert: gestoertSchreiben };
+      };
+      const heil = wechsle({});
+      pruefe(heil.gut && heil.empfangen >= 3, `ohne Störung: ${heil.was}, ${heil.empfangen} Blöcke geschrieben`);
+      for (const [art, sd] of [["Karte mit Prüfsummen", {}], ["Karte ohne Prüfsummen", { pruefsummen: "leer" }]]) {
+        let verloren = 0;
+        for (let n = 1; n <= heil.empfangen; n++) {
+          const r = wechsle({ ...sd, stoerung: { schreibenNur: n } });
+          if (!r.gut || r.gestoert !== 1) {
+            verloren++;
+            if (verloren <= 3) pruefe(false, `${art}, Block ${n} von ${heil.empfangen} beim Schreiben verfälscht: ${r.was}${r.gestoert === 1 ? "" : " (nicht gestört)"}`);
+          }
+        }
+        pruefe(verloren === 0, `${art}: ${verloren} von ${heil.empfangen} verfälschten Blöcken blieben unbemerkt`);
+        if (verloren === 0) sag(`Schreiben, ${art}: jeden der ${heil.empfangen} Blöcke einmal verfälscht, jedes Mal bemerkt und noch einmal geschrieben`);
+      }
+    },
+  },
+
   "ohne-stand-ordner": {
+    gruppe: 4,
     titel: "Eine Karte ohne den Ordner STAND",
     lauf() {
       const k = baueKarte({ ziel: join(wahl.ordner, "karte-ohne"), tempo: Number(wahl.tempo), ohneStandOrdner: true });
@@ -656,7 +782,10 @@ const szenarien = {
 };
 
 // --- Lauf ---
-const namen = wahl.szenarien.length ? wahl.szenarien : Object.keys(szenarien);
+const ohneGruppe = Object.keys(szenarien).filter((n) => ![1, 2, 3, 4].includes(szenarien[n].gruppe));
+if (ohneGruppe.length) throw new Error(`Ohne Gruppe liefe es nie mit: ${ohneGruppe.join(", ")}`);
+const namen = wahl.szenarien.length ? wahl.szenarien
+  : Object.keys(szenarien).filter((n) => wahl.gruppe === null || szenarien[n].gruppe === Number(wahl.gruppe));
 const gelaufen = new Set();
 const laufe = (name) => {
   const s = szenarien[name];

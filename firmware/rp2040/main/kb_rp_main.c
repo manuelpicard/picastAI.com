@@ -3,15 +3,17 @@
 //
 // Der RP2040 hat kein WLAN und kein Bluetooth: Funk gibt es auf diesem Gerät auch in der Hardware nicht. Es gibt kein
 // Mikrofon; der Verstärker bekommt nur einen Ausgang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT,
-// STAND2.TXT, STAND3.TXT und BUCH.TXT), nichts über das Kind.
+// STAND2.TXT, STAND3.TXT und BUCH.TXT im Ordner KUNIBERT/STAND), nichts über das Kind.
 //
 // Die Logik ist dieselbe wie auf dem ESP32-S3 und wird von dort übernommen (firmware/esp32-s3/main): kb_abenteuer.c
 // (Ablauf einer Folge), kb_karte.c (Dateien, Ton, Stand), kb_bedienung.c (Tasten, Licht, Lautstärke, ein Tag mit
 // Tasten). Alle drei sind auf dem Rechner getestet. Hier steht nur, was das Gerät selbst braucht, und der Ablauf aus
 // kb_stufe1.c, ohne Tasten-Platine: Die vier Tasten und ihre LEDs hängen direkt am RP2040.
 // Auf keinem Gerät gelaufen.
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "ff.h"
 #include "hardware/dma.h"
@@ -26,14 +28,17 @@
 #include "kb_bedienung.h"
 #include "kb_karte.h"
 #include "kb_rp_config.h"
+#include "kb_rp_hoch.h"
 #include "kb_rp_i2s.pio.h"
 #include "kb_seesaw.h" // nur kb_seesaw_pwm: dieselbe Helligkeitskurve wie mit der Tasten-Platine
 
 #define KB_WURZEL         "" /**< FatFs: "/KUNIBERT/…" liegt auf der einzigen Karte */
 #define KB_KARTE_NEU_MS   5000
 #define KB_START_PAUSE_MS 1500 /**< Zeit für ein Protokoll-Fenster am PC, sich nach dem Start zu verbinden */
-#define KB_TON_PUFFER     8    /**< so viele Blöcke von je KB_TON_BLOCK Abtastwerten hält das Gerät vor (rund 170 ms) */
-#define KB_TON_STILLE     64   /**< Länge des Blocks Stille, der läuft, wenn nichts zu spielen ist */
+#define KB_TON_VORRAT     4096 /**< so viele Werte Ton hält das Gerät vor (171 ms); eine Zweierpotenz */
+#define KB_TON_STUECK     64   /**< so viele davon spielt ein DMA-Kanal am Stück (2,7 ms) */
+#define KB_TON_RING_BITS  9    /**< ein Stück am Ausgang hat 2 hoch 9 Byte: 64 Werte, je zwei Wörter, je 4 Byte */
+#define KB_TON_ANLAUF     192  /**< so viel Stille (8 ms) kommt zuerst: Der Verstärker braucht nach dem Einschalten bis 7,5 ms */
 #define KB_TON_WARTE_MS   2000 /**< länger wartet ein Block nie auf Platz; dann stimmt etwas nicht */
 
 _Static_assert(KB_LAUT_START <= KB_LAUT_MAX, "KB_LAUT_START darf nicht über KB_LAUT_MAX liegen");
@@ -41,6 +46,9 @@ _Static_assert(KB_LAUT_MAX < KB_TON_LAUT_STUFEN, "KB_LAUT_MAX: höchstens Stufe 
 _Static_assert(KB_KOPFHOERER_MAX >= KB_LAUT_MIN, "KB_KOPFHOERER_MAX darf nicht unter KB_LAUT_MIN liegen");
 _Static_assert(KB_LAUT_MIN <= KB_LAUT_START, "KB_LAUT_MIN darf nicht über KB_LAUT_START liegen");
 _Static_assert(KB_PIN_I2S_BCLK + 1 < 30, "LRCLK liegt auf dem Pin nach BCLK");
+_Static_assert(KB_TON_STUECK <= KB_HOCH_BLOCK, "Ein Stück Ton muss in kb_rp_hoch passen");
+_Static_assert(KB_TON_STUECK * KB_HOCH_FAKTOR * sizeof(uint32_t) == 1u << KB_TON_RING_BITS, "KB_TON_RING_BITS passt nicht zum Stück");
+_Static_assert((KB_TON_VORRAT & (KB_TON_VORRAT - 1)) == 0 && KB_TON_VORRAT >= 2 * KB_TON_BLOCK, "KB_TON_VORRAT: Zweierpotenz, mindestens zwei Blöcke");
 
 static const uint TASTE_PIN[KB_BED_TASTEN] = { KB_PIN_TASTE_ERZAEHL, KB_PIN_TASTE_SCHWERT, KB_PIN_TASTE_SCHILD,
                                                KB_PIN_TASTE_LATERNE };
@@ -56,58 +64,77 @@ static uint8_t s_buch = 1;
 static kb_abt_lauf_t s_lauf;
 static kb_bed_t s_bed;
 
-// --- Ton: PIO (I2S) und DMA. Eine Schlange von Blöcken; ist sie leer, läuft Stille (wie auto_clear beim ESP32) ---
+// --- Ton: ein Vorrat, zwei DMA-Kanäle im Wechsel und eine PIO-Zustandsmaschine (I2S) ---
+//
+// ton_block legt die Werte der Datei (24 kHz) in den Vorrat. Am Ausgang spielen zwei DMA-Kanäle abwechselnd je ein Stück
+// von 2,7 ms und stoßen sich gegenseitig an: Der Takt zum Verstärker setzt nie aus, auch wenn der Prozessor gerade
+// etwas anderes tut. Ist ein Stück gespielt, füllt die Unterbrechung es neu, mit dem, was im Vorrat liegt, auf 48 kHz
+// hochgerechnet (warum: kb_rp_hoch.h). Dafür hat sie Zeit, solange das andere Stück spielt. Ist der Vorrat leer, wird
+// das Stück still (wie auto_clear beim ESP32).
 
 static PIO s_pio = pio0;
 static uint s_sm;
-static int s_dma = -1;
-static uint32_t s_puffer[KB_TON_PUFFER][KB_TON_BLOCK];
-static uint16_t s_laenge[KB_TON_PUFFER];
-static volatile uint8_t s_lesen;      /**< dieser Block spielt gerade oder als Nächstes */
-static volatile uint8_t s_schreiben;  /**< hierhin kommt der nächste Block */
-static volatile uint8_t s_voll;       /**< so viele Blöcke warten oder spielen */
-static volatile bool s_spielt_block;  /**< die DMA spielt gerade einen Block aus der Schlange (sonst Stille) */
-static const uint32_t STILLE[KB_TON_STILLE] = { 0 };
+static uint s_dma[2];
+static uint32_t s_aus[2][KB_TON_STUECK * KB_HOCH_FAKTOR] __attribute__((aligned(1u << KB_TON_RING_BITS)));
+static int16_t s_vorrat[KB_TON_VORRAT];
+static _Atomic uint32_t s_geschrieben; /**< so viele Werte kamen bisher in den Vorrat (zählt nur ton_lege weiter) */
+static _Atomic uint32_t s_gelesen;     /**< so viele davon sind heraus (zählt nur die Unterbrechung weiter) */
+static _Atomic uint32_t s_stuecke;     /**< so viele Stücke sind gespielt */
+static kb_rp_hoch_t s_hoch;            /**< nur in der Unterbrechung benutzt */
 static bool s_ton_an;
 
-static void ton_naechster(void)
+/** Füllt ein Stück am Ausgang (in der Unterbrechung). */
+static void ton_fuelle(uint32_t *aus)
 {
-    if (s_voll > 0) {
-        s_spielt_block = true;
-        dma_channel_transfer_from_buffer_now((uint)s_dma, s_puffer[s_lesen], s_laenge[s_lesen]);
-    } else {
-        s_spielt_block = false;
-        dma_channel_transfer_from_buffer_now((uint)s_dma, STILLE, KB_TON_STILLE);
+    static int16_t ein[KB_TON_STUECK];
+    static unsigned leer = 3; // so viele Stücke hintereinander kam nichts mehr aus dem Vorrat (3 heißt: und beide sind still)
+    uint32_t ort = atomic_load_explicit(&s_gelesen, memory_order_relaxed);
+    uint32_t da = atomic_load_explicit(&s_geschrieben, memory_order_acquire) - ort;
+    if (da == 0 && leer > 0) {
+        if (leer < 3) { // Schon das Stück davor war leer: Auch im Filter ist nur noch Stille.
+            memset(aus, 0, sizeof(s_aus[0]));
+            leer++;
+        }
+        return;
     }
+    leer = da == 0 ? 1 : 0;
+    for (uint32_t i = 0; i < KB_TON_STUECK; i++) {
+        ein[i] = i < da ? s_vorrat[(ort + i) % KB_TON_VORRAT] : 0;
+    }
+    kb_rp_hoch(&s_hoch, ein, KB_TON_STUECK, aus);
+    atomic_store_explicit(&s_gelesen, ort + (da < KB_TON_STUECK ? da : KB_TON_STUECK), memory_order_release);
 }
 
 static void ton_dma_fertig(void)
 {
-    if (!dma_channel_get_irq1_status((uint)s_dma)) {
-        return; // ein anderer Kanal
+    for (unsigned i = 0; i < 2; i++) {
+        if (dma_channel_get_irq1_status(s_dma[i])) { // sonst war es ein anderer Kanal
+            dma_channel_acknowledge_irq1(s_dma[i]);
+            ton_fuelle(s_aus[i]);
+            atomic_store_explicit(&s_stuecke, atomic_load_explicit(&s_stuecke, memory_order_relaxed) + 1u, memory_order_release);
+        }
     }
-    dma_channel_acknowledge_irq1((uint)s_dma);
-    if (s_spielt_block) {
-        s_lesen = (uint8_t)((s_lesen + 1u) % KB_TON_PUFFER);
-        s_voll--;
-    }
-    ton_naechster();
 }
 
 static void ton_init(void)
 {
     uint offset = pio_add_program(s_pio, &kb_i2s_program);
     s_sm = (uint)pio_claim_unused_sm(s_pio, true);
-    kb_i2s_init(s_pio, s_sm, offset, KB_PIN_I2S_DATEN, KB_PIN_I2S_BCLK, KB_ABT_TON_RATE);
+    kb_i2s_init(s_pio, s_sm, offset, KB_PIN_I2S_DATEN, KB_PIN_I2S_BCLK, KB_ABT_TON_RATE * KB_HOCH_FAKTOR);
 
-    s_dma = dma_claim_unused_channel(true);
-    dma_channel_config c = dma_channel_get_default_config((uint)s_dma);
-    channel_config_set_transfer_data_size(&c, DMA_SIZE_32);
-    channel_config_set_read_increment(&c, true);
-    channel_config_set_write_increment(&c, false);
-    channel_config_set_dreq(&c, pio_get_dreq(s_pio, s_sm, true));
-    dma_channel_configure((uint)s_dma, &c, &s_pio->txf[s_sm], STILLE, KB_TON_STILLE, false);
-    dma_channel_set_irq1_enabled((uint)s_dma, true);
+    s_dma[0] = (uint)dma_claim_unused_channel(true);
+    s_dma[1] = (uint)dma_claim_unused_channel(true);
+    for (unsigned i = 0; i < 2; i++) {
+        dma_channel_config c = dma_channel_get_default_config(s_dma[i]);
+        channel_config_set_transfer_data_size(&c, DMA_SIZE_32);
+        channel_config_set_read_increment(&c, true);
+        channel_config_set_write_increment(&c, false);
+        channel_config_set_dreq(&c, pio_get_dreq(s_pio, s_sm, true));
+        channel_config_set_ring(&c, false, KB_TON_RING_BITS); // am Ende des Stücks zeigt der Kanal wieder auf seinen Anfang
+        channel_config_set_chain_to(&c, s_dma[1 - i]);        // danach spielt der andere
+        dma_channel_configure(s_dma[i], &c, &s_pio->txf[s_sm], s_aus[i], KB_TON_STUECK * KB_HOCH_FAKTOR, false);
+        dma_channel_set_irq1_enabled(s_dma[i], true);
+    }
     irq_add_shared_handler(DMA_IRQ_1, ton_dma_fertig, PICO_SHARED_IRQ_HANDLER_DEFAULT_ORDER_PRIORITY);
     irq_set_enabled(DMA_IRQ_1, true);
 
@@ -117,7 +144,7 @@ static void ton_init(void)
         gpio_put(KB_PIN_VERSTAERKER_AN, 0); // aus, bis etwas zu hören ist
     }
     pio_sm_set_enabled(s_pio, s_sm, true);
-    ton_naechster(); // ab jetzt läuft der Takt; ohne Ton ist es Stille
+    dma_channel_start(s_dma[0]); // ab jetzt läuft der Takt; ohne Ton ist es Stille
 }
 
 static void verstaerker(bool an)
@@ -127,38 +154,43 @@ static void verstaerker(bool an)
     }
 }
 
-/** Ein Block Ton an den Verstärker; wartet, bis in der Schlange Platz ist. So bestimmt der Verstärker das Tempo. */
+/** Legt n Werte in den Vorrat (werte NULL: Stille). Wartet, bis Platz ist; so bestimmt der Verstärker das Tempo. */
+static bool ton_lege(const int16_t *werte, size_t n)
+{
+    uint32_t ort = atomic_load_explicit(&s_geschrieben, memory_order_relaxed);
+    while (n > 0) {
+        uint32_t m = n < KB_TON_BLOCK ? (uint32_t)n : KB_TON_BLOCK;
+        absolute_time_t bis = make_timeout_time_ms(KB_TON_WARTE_MS);
+        while (KB_TON_VORRAT - (ort - atomic_load_explicit(&s_gelesen, memory_order_acquire)) < m) {
+            if (time_reached(bis)) {
+                printf("Der Ton steht: Der Verstärker nimmt seit %d ms nichts an.\n", KB_TON_WARTE_MS);
+                return false;
+            }
+            __wfi(); // die DMA meldet sich nach jedem Stück
+        }
+        for (uint32_t i = 0; i < m; i++) {
+            s_vorrat[(ort + i) % KB_TON_VORRAT] = werte != NULL ? werte[i] : 0;
+        }
+        ort += m;
+        atomic_store_explicit(&s_geschrieben, ort, memory_order_release);
+        werte = werte != NULL ? werte + m : NULL;
+        n -= m;
+    }
+    return true;
+}
+
+/** Ein Block Ton an den Verstärker; schaltet ihn beim ersten Block ein. */
 static bool ton_block(void *arg, const int16_t *werte, size_t n)
 {
     (void)arg;
     if (!s_ton_an) {
         verstaerker(true);
         s_ton_an = true;
-    }
-    while (n > 0) {
-        absolute_time_t bis = make_timeout_time_ms(KB_TON_WARTE_MS);
-        while (s_voll >= KB_TON_PUFFER) {
-            if (time_reached(bis)) {
-                printf("Der Ton steht: Der Verstärker nimmt seit %d ms nichts an.\n", KB_TON_WARTE_MS);
-                return false;
-            }
-            __wfi(); // die DMA meldet sich, sobald ein Block gespielt ist
+        if (!ton_lege(NULL, KB_TON_ANLAUF)) {
+            return false;
         }
-        size_t m = n < KB_TON_BLOCK ? n : KB_TON_BLOCK;
-        uint32_t *ziel = s_puffer[s_schreiben];
-        for (size_t i = 0; i < m; i++) {
-            uint16_t w = (uint16_t)werte[i];
-            ziel[i] = ((uint32_t)w << 16) | w; // mono auf beide Kanäle, gleich, auf welchen der Verstärker hört
-        }
-        s_laenge[s_schreiben] = (uint16_t)m;
-        s_schreiben = (uint8_t)((s_schreiben + 1u) % KB_TON_PUFFER);
-        uint32_t zustand = save_and_disable_interrupts();
-        s_voll++;
-        restore_interrupts(zustand);
-        werte += m;
-        n -= m;
     }
-    return true;
+    return ton_lege(werte, n);
 }
 
 /** Den Rest ausspielen und den Verstärker schweigen lassen. */
@@ -169,10 +201,17 @@ static void ton_ende(void *arg)
         return;
     }
     absolute_time_t bis = make_timeout_time_ms(KB_TON_WARTE_MS);
-    while ((s_voll > 0 || s_spielt_block) && !time_reached(bis)) {
+    uint32_t alles = atomic_load_explicit(&s_geschrieben, memory_order_relaxed);
+    while (atomic_load_explicit(&s_gelesen, memory_order_acquire) != alles && !time_reached(bis)) {
         __wfi();
     }
-    sleep_ms(5); // ein paar Blöcke Stille, damit der Verstärker nicht mitten in einem Ton abschaltet
+    // Der Vorrat ist leer, aber noch nicht alles zu hören: Ein Stück spielt gerade, das letzte aus dem Vorrat wartet, und
+    // der Rest aus dem Filter kommt erst mit dem danach. Nach vieren ist auch noch ein Stück Stille durch. So schaltet der
+    // Verstärker nie mitten in einem Ton ab.
+    uint32_t ab = atomic_load_explicit(&s_stuecke, memory_order_acquire);
+    while (atomic_load_explicit(&s_stuecke, memory_order_acquire) - ab < 4 && !time_reached(bis)) {
+        __wfi();
+    }
     verstaerker(false);
     s_ton_an = false;
 }
@@ -261,7 +300,7 @@ static void karte_auswerfen(void)
         f_unmount("");
         s_eingebunden = false;
     }
-    kb_rp_sd_neu_anmelden(); // die Karte kann inzwischen gezogen und wieder eingesteckt sein (hw_config.c)
+    kb_rp_sd_neu_anmelden(); // die Karte kann inzwischen gezogen und wieder eingesteckt sein (kb_rp_sd.c)
 }
 
 static bool karte_einlegen(void)
@@ -270,7 +309,7 @@ static bool karte_einlegen(void)
     if (fr != FR_OK) {
         // Der Treiber der Karte kann nur Karten ab 4 GB (SDHC); alte kleine Karten bis 2 GB meldet er als „nicht bereit“.
         printf("Keine Speicherkarte (FatFs-Fehler %d). Karte einstecken: microSD mit 4 bis 32 GB, FAT32.\n", (int)fr);
-        kb_rp_sd_neu_anmelden(); // beim nächsten Versuch ganz von vorn (hw_config.c)
+        kb_rp_sd_neu_anmelden(); // beim nächsten Versuch ganz von vorn (kb_rp_sd.c)
         return false;
     }
     s_eingebunden = true;

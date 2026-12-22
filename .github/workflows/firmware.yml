@@ -192,7 +192,7 @@ jobs:
           fi
           echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz oder Aufnahme."
       # Genau die Datei, die unten hochgeladen wird, auf einem nachgebildeten RP2040 mit nachgebildeter Speicherkarte.
-      - name: Die fertige Firmware im Emulator (zehn Szenarien, rund 5 Minuten)
+      - name: Die fertige Firmware im Emulator (zwölf Szenarien, rund 3 Minuten)
         run: |
           sudo apt-get install -y -q dosfstools mtools
           KB_FIRMWARE_UF2=firmware/rp2040/build/kunibert.uf2 KB_FIRMWARE_ELF=firmware/rp2040/build/kunibert.elf \

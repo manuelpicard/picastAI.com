@@ -3,7 +3,8 @@
 # simuliertes Kind spielen. Erklärung: firmware/rp2040/README.md, Abschnitt „Prüfstand“.
 #
 # Aufruf (aus dem Hauptordner des Repos):
-#   bash firmware/rp2040/test/pruefstand.sh [Szenario ...]     ohne Szenario: alle
+#   bash firmware/rp2040/test/pruefstand.sh [Szenario ...]     ohne Szenario: alle, vier Gruppen nebeneinander
+#                                                              (knapp 2 Minuten mit vier Kernen)
 # Protokolle: $KB_PRUEFSTAND (Vorgabe /tmp/kb_pruefstand), je Szenario <Name>.log. Lesbar machen:
 #   node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json
 set -euo pipefail
@@ -21,6 +22,9 @@ CF=(-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -std=gnu11 -Wall -Wextra -Werror -g -O
     "-fsanitize=address,undefined" "-fno-sanitize-recover=undefined" -I "$S" -I "$F/rp2040/main" -I "$M")
 cc "${CF[@]}" -Dmain=kb_geraet_main -Dprintf=sim_printf -include "$S/sim_printf.h" -c "$F/rp2040/main/kb_rp_main.c" -o "$ORDNER/obj/kb_rp_main.o"
 cc "${CF[@]}" -c "$F/rp2040/main/kb_rp_datei.c" -o "$ORDNER/obj/kb_rp_datei.o"
+# Das Hochrechnen des Tons läuft für jeden Wert jedes Satzes. Ohne Speicherwächter ist der Prüfstand dreimal so schnell;
+# mit Speicherwächter prüft es test_hoch (unten).
+cc -std=gnu11 -Wall -Wextra -Werror -O2 -I "$F/rp2040/main" -c "$F/rp2040/main/kb_rp_hoch.c" -o "$ORDNER/obj/kb_rp_hoch.o"
 cc "${CF[@]}" -include "$F/rp2040/main/kb_rp_datei.h" -c "$M/kb_karte.c" -o "$ORDNER/obj/kb_karte.o"
 for d in kb_abenteuer kb_bedienung kb_seesaw; do
   cc "${CF[@]}" -c "$M/$d.c" -o "$ORDNER/obj/$d.o"
@@ -28,7 +32,45 @@ done
 cc "${CF[@]}" -c "$F/rp2040/test/pruefstand.c" -o "$ORDNER/obj/pruefstand.o"
 cc "${CF[@]}" -o "$ORDNER/pruefstand" "$ORDNER"/obj/*.o
 
+# Der Ton von 24 auf 48 kHz für sich (main/kb_rp_hoch.c).
+cc "${CF[@]}" -o "$ORDNER/test_hoch" "$F/rp2040/test/test_hoch.c" "$F/rp2040/main/kb_rp_hoch.c" -lm
+"$ORDNER/test_hoch"
+
 rm -rf "$ORDNER/karte"
 node abenteuer/karte.mjs --nur-daten --ziel "$ORDNER/karte" > /dev/null
 node "$F/rp2040/test/dauern.mjs" "$ORDNER/karte/inhalt.json" > "$ORDNER/tonlaengen.txt"
-"$ORDNER/pruefstand" "$ORDNER/karte" "$ORDNER/tonlaengen.txt" "$ORDNER" "$@" | grep -v -e '^Karte gelesen' -e '^Buch ' -e '^Bereit' -e '^Ritter'
+spiele() { # Szenarien; ohne Namen alle
+  "$ORDNER/pruefstand" "$ORDNER/karte" "$ORDNER/tonlaengen.txt" "$ORDNER" "$@" | grep -v -e '^Karte gelesen' -e '^Buch ' -e '^Bereit' -e '^Ritter'
+}
+if [ "$#" -gt 0 ]; then
+  spiele "$@"
+  exit
+fi
+
+# Alle Szenarien: vier Gruppen, die etwa gleich lange brauchen. Jedes Szenario hat seine eigene Karte und sein eigenes
+# Protokoll, keins braucht ein anderes.
+GRUPPEN=(
+  "brav mutig vorsichtig neugierig ungeduldig gruebler still klein"
+  "strom abendlied geschwister hand hand-oft entdecker festhalten ende vergessen uhr"
+  "zufall"
+  "zufall-2"
+)
+# Steht ein Szenario im Prüfstand, aber in keiner Gruppe (oder umgekehrt), liefe es hier still nicht mit.
+alle="$(grep -o 'WENN("[^"]*")' "$F/rp2040/test/pruefstand.c" | cut -d '"' -f 2 | sort)"
+if [ "$alle" != "$(printf '%s\n' "${GRUPPEN[@]}" | tr ' ' '\n' | sort)" ]; then
+  echo "Die Gruppen in pruefstand.sh passen nicht zu den Szenarien in pruefstand.c." >&2
+  exit 2
+fi
+laeufe=()
+for i in "${!GRUPPEN[@]}"; do
+  read -r -a namen <<< "${GRUPPEN[$i]}"
+  spiele "${namen[@]}" > "$ORDNER/gruppe-$((i + 1)).txt" 2>&1 &
+  laeufe+=("$!")
+done
+schlecht=0
+for i in "${!GRUPPEN[@]}"; do
+  wait "${laeufe[$i]}" || schlecht=1
+  cat "$ORDNER/gruppe-$((i + 1)).txt"
+done
+if [ "$schlecht" = 0 ]; then echo "Alle Szenarien: BESTANDEN"; else echo "Alle Szenarien: NICHT BESTANDEN"; fi
+exit "$schlecht"
