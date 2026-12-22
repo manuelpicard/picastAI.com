@@ -16,6 +16,7 @@ enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // das Menü am Ende von Tag 1 und 2 (kb_abt_menue_hinweis_satz).
 // Seit Format 9: 13 = „In diesem Buch ist kein neuer Tag da.“ (kb_abt_kein_neuer_tag_satz), wenn das Kind die
 // Erzähltaste drückt und es im Buch keinen neuen Tag gibt.
+// Format 10: STAFFEL.KB wie in Format 9; neu ist, wo Tondateien und Stand auf der Karte liegen (kb_karte.h).
 enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, FEST_KEIN_NEUER_TAG = 13, N_FEST = 14 };
 
 #define KOPF        16u
