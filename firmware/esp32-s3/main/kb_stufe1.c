@@ -13,6 +13,7 @@
 // Rechner getestet. Hier steht nur, was das Gerät selbst braucht.
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -423,6 +424,12 @@ static bool karte_einlegen(void)
         ESP_LOGW(TAG, "STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 neueres Format, 3 beschädigt).", (int)geprueft);
         karte_auswerfen();
         return false;
+    }
+    // Der Ordner für den Stand (Karte Format 10). abenteuer/karte.mjs legt ihn an; fehlt er trotzdem, legt ihn das
+    // Gerät einmal an. Klappt das nicht (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
+    char ordner[KB_KARTE_WURZEL_MAX + 32];
+    if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
+        (void)mkdir(ordner, 0775); // gibt es ihn schon, ändert das nichts
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);
     fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);

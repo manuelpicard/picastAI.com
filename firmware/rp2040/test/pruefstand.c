@@ -131,6 +131,7 @@ typedef struct {
     const schritt_t *ablauf; /**< fester Ablauf oder NULL */
     uint64_t saat;
     int ton_aus_letztes;   /**< schaltet aus, sobald das letzte Stück des Tages (mit dem Abendlied) beginnt */
+    uint32_t uhr_start_ms; /**< so steht die Uhr der Firmware (Millisekunden, 32 Bit) beim Einschalten; sonst 0 */
 } auftrag_t;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -404,7 +405,9 @@ absolute_time_t get_absolute_time(void)
 }
 uint32_t to_ms_since_boot(absolute_time_t t)
 {
-    return (uint32_t)(t / 1000u);
+    // Wie am Gerät: 32 Bit, läuft nach 49,7 Tagen über. Mit uhr_start_ms beginnt die Uhr kurz vor dem Überlauf
+    // (Szenario „uhr“): So, als wäre das Gerät schon wochenlang an.
+    return (uint32_t)(t / 1000u) + g_a.uhr_start_ms;
 }
 absolute_time_t make_timeout_time_ms(uint32_t ms)
 {
@@ -1193,9 +1196,12 @@ static void schnittpunkt(const char *was, const char *name)
 static bool ist_ton(const char *pfad, int *art, unsigned *nr)
 {
     char a = 0;
+    unsigned o = 0;
     unsigned v = 0;
     int len = 0;
-    if (sscanf(pfad, "/KUNIBERT/%c/%5u.WAV%n", &a, &v, &len) == 2 && (size_t)len == strlen(pfad) && (a == 'T' || a == 'K')) {
+    // Karte Format 10: je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner (T/042/04217.WAV)
+    if (sscanf(pfad, "/KUNIBERT/%c/%3u/%5u.WAV%n", &a, &o, &v, &len) == 3 && (size_t)len == strlen(pfad) && (a == 'T' || a == 'K')
+        && o == v / KB_KARTE_TON_JE_ORDNER) {
         *art = a == 'T' ? 0 : 1;
         *nr = v;
         return true;
@@ -1409,7 +1415,7 @@ FRESULT f_close(FIL *fp)
             fclose(f);
         }
         logz("DATEI geschrieben %s %zu", fp->name, fp->n);
-        if (strcmp(fp->name, "KUNIBERT/BUCH.TXT") == 0) {
+        if (strcmp(fp->name, "KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT") == 0) {
             g_erg.buch_geschrieben++;
         }
         free(fp->puffer);
@@ -1458,6 +1464,28 @@ FRESULT f_rename(const TCHAR *path_old, const TCHAR *path_new)
         g_erg.gespeichert++;
     }
     return FR_OK;
+}
+
+/** Ordner anlegen (die Firmware tut das nach dem Einbinden für KUNIBERT/STAND, falls er fehlt). */
+FRESULT f_mkdir(const TCHAR *path)
+{
+    if (!g_eingehaengt || !g_karte_drin) {
+        return FR_NOT_READY;
+    }
+    char p[1200];
+    snprintf(p, sizeof(p), "%s%s%s", g_karte, path[0] == '/' ? "" : "/", path);
+    struct stat st;
+    if (stat(p, &st) == 0) {
+        return FR_EXIST;
+    }
+    schnittpunkt("Ordner anlegen", path);
+    logz("ORDNER angelegt %s", path[0] == '/' ? path + 1 : path);
+    return mkdir(p, 0755) == 0 ? FR_OK : FR_DENIED;
+}
+
+/** hw_config.c des Geräts: Die Karte beim nächsten Einbinden neu anmelden. Der Prüfstand hat keinen Kartentreiber. */
+void kb_rp_sd_neu_anmelden(void)
+{
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1524,9 +1552,9 @@ static int stand_tage(int buch, unsigned *maske, bool *neu_da)
     static const char *const NEU[3] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
     char p[1200];
     struct stat st;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, NEU[buch - 1]);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, NEU[buch - 1]);
     *neu_da = stat(p, &st) == 0;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, TXT[buch - 1]);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, TXT[buch - 1]);
     *maske = 0;
     FILE *f = fopen(p, "rb");
     if (f == NULL) {
@@ -1555,7 +1583,7 @@ static int stand_tage(int buch, unsigned *maske, bool *neu_da)
 static int buch_auf_karte(void)
 {
     char p[1200];
-    snprintf(p, sizeof(p), "%s/KUNIBERT/BUCH.TXT", g_karte);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT", g_karte);
     FILE *f = fopen(p, "rb");
     if (f == NULL) {
         return 1;
@@ -1592,7 +1620,8 @@ static void neue_karte(const char *name)
 {
     char p[4400];
     snprintf(g_karte, sizeof(g_karte), "%s/karte-%s", g_ordner, name);
-    snprintf(p, sizeof(p), "rm -rf '%s' && mkdir -p '%s/KUNIBERT' && cp '%s' '%s/KUNIBERT/STAFFEL.KB'", g_karte, g_karte,
+    // Der Ordner für den Stand ist da, wie auf jeder Karte von abenteuer/karte.mjs.
+    snprintf(p, sizeof(p), "rm -rf '%s' && mkdir -p '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "' && cp '%s' '%s/KUNIBERT/STAFFEL.KB'", g_karte, g_karte,
              g_staffel_kb, g_karte);
     if (system(p) != 0) {
         fprintf(stderr, "Karte für %s ließ sich nicht anlegen\n", name);
@@ -1756,7 +1785,7 @@ static void sz_strom(void)
     start(&a, 1, 60);
     stand_pruefen(1, 1, "strom, nach Tag 1");
     char sicher[2400];
-    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-tag1.txt'", g_karte, g_ordner);
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT' '%s/stand-tag1.txt'", g_karte, g_ordner);
     if (system(sicher) != 0) {
         printf("  (Sicherung des Stands ging nicht)\n");
     }
@@ -1764,7 +1793,7 @@ static void sz_strom(void)
     for (long k = 1; k <= 12; k++) {
         // zurück auf den Stand nach Tag 1
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'", g_karte,
                  g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -1794,7 +1823,7 @@ static void sz_strom(void)
     int verloren = 0;
     for (int i = 0; i < 12; i++) {
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'", g_karte,
                  g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -1955,14 +1984,14 @@ static void sz_hand_oft(int n)
     }
     stand_pruefen(1, 2, "hand-oft, nach zwei Tagen");
     char sicher[2400];
-    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-hand.txt'", g_karte, g_ordner);
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT' '%s/stand-hand.txt'", g_karte, g_ordner);
     if (system(sicher) != 0) {
         printf("  (Sicherung des Stands ging nicht)\n");
     }
     int buch = 0, alt = 0, menue = 0, laut = 0, tag = 0, nichts = 0;
     for (int i = 1; i <= n; i++) {
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* '%s'/KUNIBERT/BUCH.TXT && cp '%s/stand-hand.txt' '%s/KUNIBERT/STAND.TXT'",
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT && cp '%s/stand-hand.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'",
                  g_karte, g_karte, g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -2259,7 +2288,64 @@ static void sz_vergessen(void)
     stand_pruefen(1, 2, "vergessen zum Schluss");
 }
 
-// --- 11. Zufall: viele Kinder, viele Abende ---
+// --- 11. Uhr: Die Uhr der Firmware (Millisekunden, 32 Bit) läuft nach 49,7 Tagen über ---
+// Ein Gerät am Ladekabel kann so lange an sein. Der Überlauf fällt hier in jede Lage: mitten ins Erzählen, an eine
+// Wahl, ins Speichern, in die Minuten nach dem Tag, in die Zeit, in der das Licht schon aus ist. Jedes Mal muss der
+// Abend genauso gelingen wie sonst: ein Tag zu Ende, gespeichert, Licht nach KB_DUNKEL_S aus und nie wieder an.
+static const schritt_t ABLAUF_UHR_WECKEN[] = {
+    { S_MARKE, 0, 0, 0, "Eingeschaltet und liegen gelassen: Nach fünf Minuten geht das Licht aus" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_ZEIT, 7 * 60 * 1000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Dann die Erzähltaste: Der Tag beginnt wie sonst" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_uhr(void)
+{
+    printf("uhr: Die Uhr des Geräts läuft über (nach 49,7 Tagen am Strom), zu 33 verschiedenen Zeitpunkten\n");
+    int gut = 0;
+    // Der Überlauf kommt 1 bis 30 Minuten nach dem Einschalten; das Gerät bleibt 40 Minuten an.
+    for (int minute = 1; minute <= 30; minute++) {
+        char name[32];
+        snprintf(name, sizeof(name), "uhr-%02d", minute);
+        neue_karte(name);
+        auftrag_t a = auftrag(P_BRAV, 1, 1300);
+        a.aus_nach_ende_ms = -1;
+        a.grenze_us = 40ull * 60u * 1000000u;
+        a.uhr_start_ms = 0u - (uint32_t)minute * 60000u - 137u; // 137: nicht genau auf einer Abfrage der Tasten
+        ergebnis_t e = start(&a, minute, 60);
+        bool ok = e.tage_ende == 1 && e.gespeichert == 1 && e.dunkel_von_selbst == 1 && e.geweckt == 0;
+        PRUEFE(ok, "uhr, Überlauf nach %d min: %d Tage zu Ende, %d gespeichert, Licht %d Mal von selbst aus, %d Mal wieder an",
+               minute, e.tage_ende, e.gespeichert, e.dunkel_von_selbst, e.geweckt);
+        stand_pruefen(1, 1, name);
+        gut += ok ? 1 : 0;
+    }
+    printf("  Überlauf nach 1 bis 30 Minuten: %d von 30 Abenden wie sonst (Tag zu Ende, gespeichert, Licht aus)\n", gut);
+    // Der Überlauf, während das Gerät wartet (Licht atmet), im Dunkeln, und im Tag nach dem Wecken.
+    static const int NACH_S[3] = { 120, 360, 480 };
+    for (int i = 0; i < 3; i++) {
+        char name[32];
+        snprintf(name, sizeof(name), "uhr-wecken-%d", i + 1);
+        neue_karte(name);
+        auftrag_t a = auftrag(P_BRAV, 99, 1310);
+        a.ablauf = ABLAUF_UHR_WECKEN;
+        a.aus_nach_ende_ms = -1;
+        a.grenze_us = 60ull * 60u * 1000000u;
+        a.uhr_start_ms = 0u - (uint32_t)NACH_S[i] * 1000u - 137u;
+        ergebnis_t e = start(&a, i + 1, 60);
+        PRUEFE(e.dunkel_von_selbst == 1 && e.geweckt == 1 && e.tage_ende == 1 && e.gespeichert == 1,
+               "uhr, wecken, Überlauf nach %d s: Licht %d Mal von selbst aus, %d Mal geweckt, %d Tage zu Ende, %d gespeichert",
+               NACH_S[i], e.dunkel_von_selbst, e.geweckt, e.tage_ende, e.gespeichert);
+        stand_pruefen(1, 1, name);
+        printf("  Überlauf nach %d s, Druck nach 7 min: Licht von selbst aus %d, geweckt %d, Tag zu Ende %d, gespeichert %d\n",
+               NACH_S[i], e.dunkel_von_selbst, e.geweckt, e.tage_ende, e.gespeichert);
+    }
+}
+
+// --- 12. Zufall: viele Kinder, viele Abende ---
 static void sz_zufall(int laeufe)
 {
     neue_karte("zufall");
@@ -2415,6 +2501,7 @@ int main(int argc, char **argv)
     if (WENN("festhalten")) sz_festhalten();
     if (WENN("ende")) sz_ende();
     if (WENN("vergessen")) sz_vergessen();
+    if (WENN("uhr")) sz_uhr();
     if (WENN("zufall")) sz_zufall(60);
     printf("%s: %d Fehler\n", g_fehler ? "NICHT BESTANDEN" : "BESTANDEN", g_fehler);
     return g_fehler ? 1 : 0;

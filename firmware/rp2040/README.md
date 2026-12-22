@@ -1,8 +1,8 @@
 # Firmware für das Grundgerät auf dem RP2040 (Prototyp 2)
 
-**Stand:** 14.12.2026, Claude. Wort des Betreibers (14.12.2026, 19:59): neues Setup mit RP2040 (ohne Funk), Lautsprecher 4 Ω / 3 W und kleinen Leuchttasten. Die Platine: [`../../hardware/platine/README.md`](../../hardware/platine/README.md).
+**Stand:** 22.12.2026, Claude. Wort des Betreibers (14.12.2026, 19:59): neues Setup mit RP2040 (ohne Funk), Lautsprecher 4 Ω / 3 W und kleinen Leuchttasten. Die Platine: [`../../hardware/platine/README.md`](../../hardware/platine/README.md).
 
-**Baut in der CI (Job `build-rp2040`). Auf keinem Gerät gelaufen.**
+**Baut in der CI (Job `build-rp2040`). Auf keinem Gerät gelaufen.** Seit 22.12.2026 läuft die fertig gebaute Firmware in der CI auf einem nachgebildeten Chip mit nachgebildeter Speicherkarte (Job `emulator-rp2040`, Abschnitt „Emulator“).
 
 ## Was sie tut
 
@@ -17,6 +17,10 @@ Dasselbe wie das Grundgerät auf dem ESP32-S3 (`../esp32-s3/README.md`, Abschnit
 | `main/kb_rp_config.h` | Pins und Einstellungen; jeder Wert lässt sich mit `-D…` beim Bauen ändern |
 
 Unterschiede zum ESP32-S3: keine Tasten-Platine (die Tasten gibt es also immer); Protokoll über USB und UART0 (GP0, GP1); keine Kopfhörerbuchse (`KB_PIN_KOPFHOERER=-1`).
+
+**Die Speicherkarte:** microSD mit 4 bis 32 GB (SDHC), FAT32, gebaut von `abenteuer/karte.mjs` (Karte Format 10). Ältere kleine Karten bis 2 GB (SDSC) kann der Treiber der Karte nicht (gefunden am 22.12.2026 im Emulator; am ESP32-S3 gehen sie). Das Gerät meldet dann im Protokoll „Keine Speicherkarte … microSD mit 4 bis 32 GB, FAT32“. Die Karte lässt sich im Betrieb ziehen und wieder einstecken.
+
+**Speicher:** Der Stapel hat 4 KB (`PICO_STACK_SIZE=0x1000` in `CMakeLists.txt`; gemessen werden rund 2,5 KB, die Vorgabe des SDK von 2 KB reichte nicht). Der Quarz der Platine bekommt beim Einschalten 64 ms zum Anschwingen (`PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64`; die Vorgabe des SDK sind rund 1 ms, für den Quarz ABLS in der Bauform HC-49 ist das knapp).
 
 ## Bauen
 
@@ -42,7 +46,7 @@ Solange keine Platine da ist, läuft die **echte Firmware** auf dem Rechner: `ma
 Ein simuliertes Kind sieht nur, was ein Kind sieht (welche Taste wie leuchtet, ob etwas zu hören ist), und drückt, wie Kinder drücken: Tasten prellen, es drückt schon während der Frage, doppelt, zu lange, mit der flachen Hand, es schaltet mitten im Satz aus, Geschwister wechseln das Buch, manche drücken nie. Nach jedem Einschalten prüft der Prüfstand den Stand auf der Karte.
 
 ```bash
-bash firmware/rp2040/test/pruefstand.sh               # alle Szenarien, rund 1 Minute
+bash firmware/rp2040/test/pruefstand.sh               # alle Szenarien, rund 1,5 Minuten
 bash firmware/rp2040/test/pruefstand.sh hand strom    # nur diese
 # Was das Kind hört und sieht (Zeit, Licht, Sätze), und je Tag Länge, Zeit bis zur ersten Frage, längste Strecke ohne Frage:
 node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json
@@ -64,6 +68,7 @@ Die CI führt alle Szenarien aus (Job `pruefstand-rp2040` in `.github/workflows/
 | `festhalten` | eine Taste bleibt lange unten (bis 120 s), auch an einer Wahl, dazu 60 s der Ellbogen auf allen Tasten | nichts hängt: der Tag läuft danach zu Ende und ist gespeichert |
 | `ende` | lässt das Gerät nach Tag 7 sechs Minuten liegen, drückt dann die Erzähltaste zweimal, öffnet das Menü und wählt „weiter“ | das Licht geht nach 5 Minuten aus, der erste Druck macht es wieder an; jeder dieser drei Drücke bringt „In diesem Buch ist kein neuer Tag da.“, die beiden Drücke auf die Erzähltaste danach den Hinweis auf das Menü, „weiter“ nicht (seit 17.12.2026); alte Tage gehen noch |
 | `vergessen` | lässt das Gerät 8 Stunden an, auch in der Pause | kein Absturz; 5 Minuten nach dem Tag und in der Pause geht das Licht aus und bleibt aus, bis der Druck am Morgen es wieder anmacht und weitermacht (seit 17.12.2026) |
+| `uhr` | spielt einen Abend, während die Uhr des Geräts überläuft (die Millisekunden-Uhr hat 32 Bit und beginnt nach 49,7 Tagen am Strom wieder bei null); der Überlauf fällt an 33 Stellen: ins Erzählen, an eine Wahl, ins Speichern, in die Minuten danach, ins Dunkle | jeder Abend gelingt wie sonst: Tag zu Ende, gespeichert, Licht nach 5 Minuten aus, ein Druck weckt (seit 22.12.2026; mit einem absichtlich falschen Zeitvergleich schlägt das Szenario an) |
 | `zufall` | 60 Kinder mit zufälliger Art, ausgeschaltet zu zufälligen Zeiten | kein Absturz, kein kaputter Stand |
 
 In jedem Szenario gilt außerdem (seit 17.12.2026): Leuchtet noch eine Taste, obwohl seit mehr als `KB_DUNKEL_S` (5 Minuten) und 2 s keine Taste neu gedrückt wurde, nichts zu hören war und keine Karte gelesen wurde, ist das ein Fehler. Im Protokoll steht, wann das Licht von selbst ausging („Licht aus“, gezählt, wenn es 2 s aus bleibt) und wann es wieder anging („Licht an“).
@@ -74,12 +79,62 @@ In jedem Szenario gilt außerdem (seit 17.12.2026): Leuchtet noch eine Taste, ob
 
 **Danach verbessert (17.12.2026, Auftrag des Betreibers „Verbessere es basierend von deinem test“):** Nach dem letzten Tag blieb das Gerät auf die Erzähltaste still; jetzt sagt der Erzähler „In diesem Buch ist kein neuer Tag da.“ und danach den Hinweis auf das Menü (nach „weiter“ im Menü nur den ersten Satz; Karte Format 9, `kb_bed_kein_neuer_tag`). Ein vergessenes Gerät leuchtete die ganze Nacht; jetzt gehen nach `KB_DUNKEL_S` (300 s) ohne neuen Druck und ohne Ton alle Lichter aus (nie an einer Wahl, im Takt oder im Menü), und jeder neue Druck macht sie wieder an (`kb_bed_dunkel_ms`). Beides auch im ESP32-S3. Eine unabhängige Prüfung (Claude Fable, nur der Diff) fand keinen Fehler; ihre Hinweise sind umgesetzt (kein Kreis im Menü, an einer Wahl nie dunkel, eine liegende Taste hält nicht wach, der Prüfstand zählt das Dunkelwerden genauer und prüft das Wecken).
 
+## Emulator: die fertige Firmware auf einem nachgebildeten Chip (seit 22.12.2026)
+
+Der Prüfstand ersetzt das Pico-SDK und FatFs. Fehler in den Treibern sieht er darum nicht. Der Emulator schließt diese Lücke: Dieselbe Datei `kunibert.uf2`, die später auf das Gerät kommt, läuft auf einem nachgebildeten RP2040 ([rp2040js](https://github.com/wokwi/rp2040js) 1.4.4, MIT-Lizenz, nur zum Testen, kommt nicht in die Firmware). Echt sind damit auch das Pico-SDK, FatFs, der Treiber der Speicherkarte, die Tonausgabe über PIO und DMA, die Uhr und alle Unterbrechungen.
+
+Nachgebaut ist die Welt um den Chip (`test/emulator/`):
+
+| Datei | Was |
+| --- | --- |
+| `sd-karte.mjs` | eine Speicherkarte am SPI-Bus: Anmeldung, Prüfsummen, Lesen und Schreiben einzelner und mehrerer Blöcke; einstellbar träge, mit Hängern, als alte kleine Karte (SDSC); schreibt mit, was die Firmware schreibt |
+| `karte-bauen.mjs` | baut aus `abenteuer/karte.mjs` ein echtes FAT32-Abbild (`mkfs.vfat`, `mcopy`); die Tondateien sind Töne, deren Werte die Nummer des Stücks tragen: So erkennt der Test an den Pins, welches Stück läuft |
+| `geraet.mjs` | der Chip mit Karte, vier Tasten, vier LEDs (Helligkeit aus dem PWM), Verstärker-Pin, ein Mithörer an den I2S-Pins, die Protokollzeilen; misst Stapel, Arbeitsspeicher und wie lange der Prozessor schläft |
+| `emulator.mjs` | die Szenarien |
+| `emulator.sh` | baut die Firmware, holt das Start-Programm des Chips (Boot-ROM B1, aus rp2040js, mit Prüfsumme; liegt nicht im Repo) und startet alles |
+
+```bash
+bash firmware/rp2040/test/emulator/emulator.sh                    # baut die Firmware und spielt alle Szenarien, rund 5 Minuten
+bash firmware/rp2040/test/emulator/emulator.sh tag karte-ziehen   # nur diese
+bash firmware/rp2040/test/emulator/emulator.sh --kann             # sagt nur, ob hier alles Nötige da ist
+```
+
+Braucht: alles aus „Bauen“ (Pico-SDK in `/tmp/pico-sdk` oder `PICO_SDK_PATH`, FatFs in `/tmp/fatfs` oder `KB_FATFS_PATH`), dazu `node`, `curl` und die Pakete `dosfstools` und `mtools`. Mit `KB_FIRMWARE_UF2=<Datei>` und `KB_FIRMWARE_ELF=<Datei>` läuft eine schon gebaute Firmware. So macht es die CI (Job `emulator-rp2040`): Sie prüft genau die Datei, die sie als Artefakt `kunibert-rp2040-uf2` anbietet. Ergebnisse und Zahlen liegen danach in `/tmp/kb_emulator/ergebnis.json` (`KB_EMULATOR`).
+
+| Szenario | Was geschieht | Geprüft wird |
+| --- | --- | --- |
+| `ohne-karte` | Einschalten ohne Karte, dann Karte einstecken | Meldung im Protokoll, die Erzähltaste blinkt, kein Ton; nach dem Einstecken und einem Druck ist das Gerät bereit |
+| `tag` | Tag 1 und Tag 2 mit Tastendrücken an jeder Wahl, Buch wechseln, aus und wieder an | jedes Tonstück kommt vollständig und ohne Stille mittendrin an den Pins an; kein Stück fehlt; Suchen auf der Karte höchstens 40 Lesebefehle je Stück und Pause zwischen zwei Stücken im Mittel höchstens 30 ms; der Tag wird vor dem letzten Stück gespeichert; Dateisystem danach sauber (`fsck.fat`); `STAND/STAND.TXT` und `STAND/BUCH.TXT` stimmen; kein `STAND.NEU` bleibt liegen; keine Datei trägt eine Uhrzeit; Stapel höchstens drei Viertel von 4 KB; mindestens 64 KB Arbeitsspeicher frei |
+| `strom-weg` | Der Test zeichnet auf, was die Firmware beim Speichern eines Tages auf die Karte schreibt, und schaltet nach jedem Schreibschritt den Strom ab; dazu je Schritt ein Block mit Datenmüll (Strom weg mitten im Schreiben) | Das Gerät wird jedes Mal wieder bereit; der Stand ist der alte oder der neue, nie ein halber. Mit Datenmüll darf der Stand verloren gehen, die Geschichte (`STAFFEL.KB`, Tondateien) bleibt immer lesbar |
+| `karte-ziehen` | Karte mitten im Tag ziehen und wieder einstecken; Karte tauschen, während das Gerät wartet | der Tag bricht ab und zählt nicht; das Gerät liest die Karte wieder, ohne Aus- und Einschalten; der Tag lässt sich neu starten |
+| `bedienung` | Menü, Bücher wechseln auf beiden Wegen, „gestern noch einmal“, Rückblick mit gehaltenem Schild | die richtigen Sätze, die richtigen Lichter, `BUCH.TXT`, Stand nach Aus und An, Stapel |
+| `takt` | Ton läuft | an den Pins kommt jeder Wert so an, wie ihn die Firmware schickt (links und rechts gleich), Abtastrate 24.000 Hz, Verstärker an |
+| `langsame-karte` | eine träge Karte (2 ms je Lesebefehl) mit Hängern von 250 ms | der Tag läuft zu Ende und wird gespeichert; Stille mitten in einem Stück höchstens 300 ms |
+| `ruhe` | Das Gerät wartet 10 s, dann 5 Minuten niemand | wartend: Die Erzähltaste atmet, die Wahltasten sind aus, der Verstärker ist aus, der Prozessor schläft über 98 % der Zeit, die Karte bleibt in Ruhe; nach 5 Minuten alle Lichter aus; ein Druck startet den Tag |
+| `andere-karten` | eine alte kleine Karte (512 MB, SDSC), dann eine Karte mit 4 GB ohne Partitionstabelle und mit 4-KB-Clustern | kleine Karte: klare Meldung, kein Ton, und die nächste Karte wird ohne Aus- und Einschalten gelesen; andere Formatierung: Tag 1 spielt, wird gespeichert, Dateisystem sauber |
+| `ohne-stand-ordner` | eine Karte, auf der der Ordner `KUNIBERT/STAND` fehlt | das Gerät legt ihn an und speichert hinein |
+
+**Was er am 22.12.2026 gefunden hat (behoben, beide Firmwares, wo es beide betrifft):**
+
+1. **Karte gezogen und wieder eingesteckt: Das Gerät fand sie nie wieder** („Keine Speicherkarte (FatFs-Fehler 1)“ bis zum Aus- und Einschalten). Der Treiber merkte sich „Karte angemeldet“. Jetzt meldet die Firmware die Karte nach jedem Fehler ab (`kb_rp_sd_neu_anmelden` in `main/hw_config.c`). Ohne diese Korrektur schlägt `karte-ziehen` mit 5 Fehlern an.
+2. **Die Pausen zwischen den Sätzen wuchsen mit der Staffel.** Alle rund 4.200 Tondateien lagen in einem Ordner; FatFs sucht dort der Reihe nach. Am Ende der Staffel waren das bis zu 253 zusätzliche Lesebefehle je Satz (28.899 statt 4.605 Lesebefehle an einem Tag): rund 0,1 s Pause mit einer schnellen Karte, rund 0,5 s mit einer trägen (2 ms je Lesebefehl), der Tag wurde damit 70 % länger. Seit Karte Format 10 liegen die Tondateien zu je 100 in Unterordnern (`T/042/04217.WAV`): rund 10 Lesebefehle je Satz, die Pause ist nicht mehr messbar.
+3. **Der Stapel war zu klein.** Das SDK gibt 2 KB vor, gebraucht werden bis zu 2.552 Byte (tiefste Stelle: die Tonausgabe unterbricht das Lesen der Karte). Darunter liegt der Arbeitsspeicher von `malloc`; getroffen hätte es die Karte im Speicher. Jetzt 4 KB, und der Test misst den Verbrauch bei jedem Lauf.
+4. **Die Staffel-Datei brauchte doppelt so viel Arbeitsspeicher wie nötig** (der Puffer wuchs durch Verdoppeln auf 64 KB für 41 KB). Jetzt fragt `kb_karte.c` zuerst die Größe: 49 KB statt 74 KB belegt.
+5. **Der Stand lag im selben Ordner wie die Geschichte.** Strom weg mitten im Schreiben eines Ordner-Eintrags kann den ganzen Block treffen. Seit Format 10 liegt der Stand in `KUNIBERT/STAND/`: Im schlimmsten Fall geht der Stand verloren, die Geschichte nicht.
+6. **Alte kleine Karten (bis 2 GB) gehen nicht.** Der Treiber kann sie nicht. Die Meldung nennt jetzt die passende Karte.
+
+Gemessen mit der verbesserten Firmware (Emulator, 22.12.2026): Stapel höchstens 2.544 Byte von 4.096; 49 KB mit `malloc` belegt, 186 KB frei; wartend und im Dunkeln schläft der Prozessor 99,9 % der Zeit; das Gerät schreibt beim Speichern eines Tages 24 Blöcke und nie eine Uhrzeit.
+
+**Grenzen.** Der Emulator rechnet, er misst keinen Strom und keine Spannung: Verstärker, Lautsprecher, LEDs, Akku, Laden und der Quarz sind nicht dabei. Die Karte ist ein Modell: Echte Karten sind verschieden schnell und haben eigene Fehler. USB ist nicht nachgebildet (das Protokoll kommt über UART0). Die Tondateien sind um den Faktor 30 gekürzt (`--tempo`), sonst dauerte ein Lauf zu lange. Der Emulator ersetzt die Abnahme unten nicht.
+
 ## Abnahme am Gerät (offen)
 
 1. Spricht das Protokoll (USB-Konsole, 115200 Baud) beim Start „ohne Funk, ohne Mikrofon“?
-2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 9)?
+2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 10, microSD mit 4 bis 32 GB)?
 3. Klingt der Ton sauber, ohne Knacken zwischen den Stücken und beim Lesen der Karte?
 4. Leuchten die vier LEDs wie mit der Tasten-Platine (`../esp32-s3/README.md`, „Die Tasten“)?
-5. Wird `STAND.TXT` nach einem Tag geschrieben, und bleibt der Stand nach dem Ausschalten?
+5. Wird `KUNIBERT/STAND/STAND.TXT` nach einem Tag geschrieben, und bleibt der Stand nach dem Ausschalten?
 6. Beim Abendlied ausschalten: Beginnt nach dem Einschalten der nächste Tag? Ist vor dem letzten Satz eine Lücke zu hören (dort wird jetzt gespeichert)? Mit der flachen Hand auf alle Tasten: Geschieht nichts? Nur Erwachsene.
 7. Nach dem letzten Tag die Erzähltaste drücken: Kommt „In diesem Buch ist kein neuer Tag da.“ und danach der Hinweis auf das Menü (vorher den Satz vertonen und die Karte neu bauen)? Das Gerät 5 Minuten liegen lassen: Gehen alle LEDs aus, und macht ein Druck sie wieder an? Nur Erwachsene.
+8. Karte mitten im Tag ziehen und wieder einstecken (seit 22.12.2026): Bricht der Tag ab, und spielt das Gerät nach einem Druck auf die Erzähltaste wieder, ohne Aus- und Einschalten? Nur Erwachsene.
+9. Zwanzigmal aus- und einschalten, auch mit fast leerem Akku: Startet das Gerät jedes Mal (Quarz)? Wie lange hält ein voller Akku, wenn das Gerät eingeschaltet liegen bleibt (das Licht geht aus, der Chip schläft noch nicht tief; Schätzung: ein bis zwei Tage)?

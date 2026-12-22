@@ -1,0 +1,676 @@
+#!/usr/bin/env node
+// Prototyp 2 im Emulator: Die fertig gebaute Firmware (kunibert.uf2 oder kunibert.bin) läuft auf einem nachgebildeten
+// RP2040, mit einer nachgebildeten Speicherkarte (FAT32), und ein Skript drückt die Tasten. Erklärung:
+// firmware/rp2040/README.md, Abschnitt „Emulator“.
+//
+// Aufruf (emulator.sh baut alles und ruft dies):
+//   node emulator.mjs --firmware <kunibert.uf2|.bin> --bootrom <bootrom.ts oder .bin> [--elf <kunibert.elf>]
+//                     [--ordner <Arbeitsordner>] [--tempo <n>] [--zeigen] [Szenario …]
+// Ohne Szenario laufen alle. Ende mit 0, wenn alles bestanden ist.
+import { execFileSync } from "node:child_process";
+import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { Geraet } from "./geraet.mjs";
+import { baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
+import { Abbild } from "./sd-karte.mjs";
+
+// --- Aufruf lesen ---
+const wahl = { firmware: null, bootrom: null, elf: null, ordner: "/tmp/kb_emulator", tempo: 30, zeigen: false, szenarien: [] };
+for (let i = 2; i < process.argv.length; i++) {
+  const a = process.argv[i];
+  if (a === "--zeigen") wahl.zeigen = true;
+  else if (a.startsWith("--") && a.slice(2) in wahl) wahl[a.slice(2)] = process.argv[++i];
+  else if (a.startsWith("--")) throw new Error(`Unbekannter Schalter ${a}`);
+  else wahl.szenarien.push(a);
+}
+if (!wahl.firmware || !wahl.bootrom) {
+  console.error("Aufruf: node emulator.mjs --firmware <kunibert.uf2|.bin> --bootrom <bootrom.ts|.bin> [--elf <kunibert.elf>] [--ordner <Ordner>] [Szenario …]");
+  process.exit(2);
+}
+mkdirSync(wahl.ordner, { recursive: true });
+
+/**
+ * Liest die Firmware: als Speicherbild (kunibert.bin) oder als UF2-Datei (kunibert.uf2). Die UF2-Datei ist die, die
+ * später auf das Gerät gezogen wird: 512-Byte-Blöcke, jeder mit Zieladresse und bis zu 476 Byte Inhalt. So prüft die
+ * CI genau die Datei, die sie zum Herunterladen anbietet.
+ */
+function liesFirmware(pfad) {
+  const datei = readFileSync(pfad);
+  if (datei.length < 512 || datei.readUInt32LE(0) !== 0x0a324655) return datei;
+  const FLASH = 0x10000000;
+  const teile = [];
+  let ende = 0;
+  if (datei.length % 512 !== 0) throw new Error(`${pfad}: keine ganze Zahl von UF2-Blöcken`);
+  for (let ort = 0; ort < datei.length; ort += 512) {
+    const kopfGut = datei.readUInt32LE(ort) === 0x0a324655 && datei.readUInt32LE(ort + 4) === 0x9e5d5157 && datei.readUInt32LE(ort + 508) === 0x0ab16f30;
+    if (!kopfGut) throw new Error(`${pfad}: Block ${ort / 512} ist kein UF2-Block`);
+    const merker = datei.readUInt32LE(ort + 8);
+    const ziel = datei.readUInt32LE(ort + 12);
+    const laenge = datei.readUInt32LE(ort + 16);
+    if (merker & 0x1) continue; // „nicht für den Hauptspeicher“
+    if ((merker & 0x2000) && datei.readUInt32LE(ort + 28) !== 0xe48bff56) throw new Error(`${pfad}: Block ${ort / 512} ist nicht für den RP2040`);
+    if (laenge > 476 || ziel < FLASH || ziel + laenge > FLASH + 16 * 1024 * 1024) throw new Error(`${pfad}: Block ${ort / 512} liegt außerhalb des Programmspeichers`);
+    teile.push({ ab: ziel - FLASH, daten: datei.subarray(ort + 32, ort + 32 + laenge) });
+    ende = Math.max(ende, ziel - FLASH + laenge);
+  }
+  if (teile.length === 0 || !teile.some((t) => t.ab === 0)) throw new Error(`${pfad}: Die UF2-Datei beginnt nicht am Anfang des Programmspeichers`);
+  const bild = Buffer.alloc(ende, 0xff);
+  for (const t of teile) t.daten.copy(bild, t.ab);
+  return bild;
+}
+const firmware = liesFirmware(wahl.firmware);
+// Das Start-Programm des RP2040: als Binärdatei oder so, wie es rp2040js mitbringt (demo/bootrom.ts, eine Liste von Zahlen).
+const bootrom = wahl.bootrom.endsWith(".ts")
+  ? new Uint32Array(readFileSync(wahl.bootrom, "utf8").replace(/^[^[]*\[/s, "").match(/0x[0-9a-fA-F]+/g).map((x) => parseInt(x, 16)))
+  : new Uint32Array(readFileSync(wahl.bootrom).buffer.slice(0));
+
+// Adressen aus der ELF-Datei (wenn da): wie weit malloc gewachsen ist, wo der Stapel enden darf, welche Funktion wo liegt.
+let symbole = null;
+let funktionen = [];
+if (wahl.elf) {
+  const nm = execFileSync("arm-none-eabi-nm", ["-n", wahl.elf]).toString().split("\n").map((z) => z.match(/^([0-9a-f]{8}) (\w) (\S+)$/)).filter(Boolean);
+  const adresse = (name) => parseInt(nm.find((m) => m[3] === name)?.[1] ?? "0", 16);
+  symbole = { heap_end: adresse("heap_end.0"), end: adresse("end"), stapelUnten: adresse("__StackBottom") };
+  funktionen = nm.filter((m) => /[tT]/.test(m[2])).map((m) => ({ adresse: parseInt(m[1], 16), name: m[3] }));
+}
+const funktionBei = (pc) => {
+  let name = "?";
+  for (const f of funktionen) {
+    if (f.adresse > pc) break;
+    name = f.name;
+  }
+  return name;
+};
+
+// --- Hilfen ---
+let fehler = 0;
+let szenarioFehler = 0;
+const zahlen = {};
+function pruefe(gut, text) {
+  if (!gut) {
+    fehler++;
+    szenarioFehler++;
+    console.log(`  FEHLER: ${text}`);
+  }
+  return gut;
+}
+const sag = (text) => console.log(`  ${text}`);
+
+console.log("Karte bauen …");
+const karte = baueKarte({ ziel: join(wahl.ordner, "karte"), tempo: Number(wahl.tempo), rueckwaerts: true });
+const stueck = (text) => karte.inhalt.stuecke.find((s) => s.text === text)?.nummer ?? -1;
+const SATZ = {
+  menue: stueck("Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal."),
+  buch: ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."].map(stueck),
+};
+
+function neuesGeraet(abbild, mehr = {}) {
+  return new Geraet(firmware, bootrom, { abbild, laengen: karte.laengen, symbole, zeigen: wahl.zeigen, ...mehr });
+}
+
+const ERSTE_ZEILE = /^(Bereit\.|Keine Speicherkarte|KUNIBERT\/STAFFEL|STAFFEL\.KB passt|Der Stand von|Buch \d+: )/;
+/** Einschalten und warten, bis das Gerät sagt, woran es ist. Liefert die Zeile (oder null nach 12 s). */
+function schalteEin(g) {
+  g.an();
+  return g.warteAufZeile(ERSTE_ZEILE, 12000);
+}
+/** Liest aus „Bereit. Buch 2, die Erzähltaste startet Tag 3, lang: Menü.“ Buch und Tag. */
+function bereit(zeile) {
+  const m = zeile?.text.match(/^Bereit\. Buch (\d+), die Erzähltaste startet Tag (\d+)/);
+  return m ? { buch: Number(m[1]), tag: Number(m[2]) } : null;
+}
+
+const WAHL = ["schwert", "schild", "laterne"];
+/**
+ * Spielt einen Tag wie ein Kind, das mitmacht: Erzähltaste, dann bei jeder Wahl reihum eine der leuchtenden Tasten,
+ * zweimal (der zweite Druck bestätigt). Liefert { ende, wahlen }.
+ */
+function spieleTag(g, { maxMs = 900000, erste = 0, taste = "erzaehl" } = {}) {
+  const ab = g.zeilen.length;
+  if (taste) g.tippe(taste);
+  let wahlen = 0;
+  let seit = 0;
+  const schluss = g.ms + maxMs;
+  while (g.ms < schluss) {
+    g.laufe(100);
+    const ende = g.zeilen.slice(ab).find((z) => /^Tag \d+ zu Ende/.test(z.text));
+    if (ende) return { ende, wahlen };
+    const hell = g.licht();
+    const an = WAHL.filter((w) => hell[w] > 0.15);
+    seit = an.length >= 2 ? seit + 100 : 0;
+    if (seit >= 600) {
+      const w = an[(erste + wahlen) % an.length];
+      g.tippe(w);
+      g.laufe(1500);
+      const danach = g.licht();
+      if (WAHL.some((x) => danach[x] > 0.15)) g.tippe(w);
+      wahlen++;
+      seit = 0;
+    }
+  }
+  return { ende: null, wahlen };
+}
+
+function pausen(gehoert) {
+  const p = gehoert.slice(1).map((x) => x.pauseMs).sort((a, b) => a - b);
+  const q = (f) => (p.length ? p[Math.min(p.length - 1, Math.floor(p.length * f))] : 0);
+  return { median: q(0.5), p90: q(0.9), max: q(1) };
+}
+
+/** Was nach einem Lauf immer stimmen muss: kein Verstoß gegen das Protokoll der Karte, keine falsche Prüfsumme, Ton im Takt. */
+function pruefeImmer(g, was) {
+  if (g.sd) {
+    pruefe(g.sd.verstoesse.length === 0, `${was}: Die Firmware spricht falsch mit der Karte: ${g.sd.verstoesse.slice(0, 3).join("; ")}`);
+    pruefe(g.sd.zaehler.crcFehler === 0, `${was}: ${g.sd.zaehler.crcFehler} Prüfsummen zwischen Firmware und Karte stimmten nicht`);
+  }
+  pruefe(g.ton.stockt === 0, `${was}: Der Tonausgang stockte ${g.ton.stockt} Mal (der Takt zum Verstärker setzte aus)`);
+  pruefe(g.hoerer.ungleich === 0, `${was}: links und rechts waren ${g.hoerer.ungleich} Mal verschieden`);
+  pruefe(!g.zeilen.some((z) => /Der Ton steht/.test(z.text)), `${was}: „Der Ton steht“ im Protokoll`);
+}
+
+/**
+ * Das Gerät hat keine Uhr und schreibt keine Zeit auf die Karte: An allem, was es im Ordner STAND anlegt, steht
+ * „keine Zeit“ (FAT: 1980-00-00, 0:00). So verrät die Karte nicht, wann gespielt wurde.
+ */
+function pruefeOhneZeit(abbild, was, partitionBytes) {
+  const liste = zeitstempel(abbild, "KUNIBERT/STAND", partitionBytes);
+  pruefe(liste.length >= 1, `${was}: im Ordner KUNIBERT/STAND liegt nichts`);
+  const mitZeit = liste.filter((d) => d.datum !== "1980-00-00" || d.zeit !== "0:00");
+  pruefe(mitZeit.length === 0, `${was}: Das Gerät hat eine Zeit auf die Karte geschrieben (${mitZeit.map((d) => `${d.name} ${d.datum} ${d.zeit}`).join(", ")})`);
+}
+
+function stapelBericht(g) {
+  const s = g.speicher();
+  return { ...s, tiefsteStelle: funktionBei(g.spTiefPc ?? 0) };
+}
+
+// Was die Szenarien einander weitergeben
+const geteilt = { schreiben: [], endeAbbild: null };
+
+// --- Szenarien ---
+const szenarien = {
+  "ohne-karte": {
+    titel: "Einschalten ohne Karte, dann Karte einstecken",
+    lauf() {
+      const g = neuesGeraet(null);
+      const z = schalteEin(g);
+      pruefe(z && /^Keine Speicherkarte/.test(z.text), `ohne Karte meldet das Gerät: ${z?.text ?? "nichts"}`);
+      let min = 1;
+      let max = 0;
+      for (let i = 0; i < 40; i++) {
+        g.laufe(100);
+        const h = g.licht().erzaehl;
+        min = Math.min(min, h);
+        max = Math.max(max, h);
+      }
+      pruefe(max - min > 0.2, `ohne Karte soll die Erzähltaste blinken (Helligkeit ${min.toFixed(2)} bis ${max.toFixed(2)})`);
+      pruefe(g.gehoert.length === 0 && !g.verstaerkerAn(), "ohne Karte bleibt das Gerät still");
+      g.karte(new Abbild(karte.abbild));
+      const gelesen = g.warteAufZeile(/^Karte gelesen/, 12000);
+      const b = bereit(g.warteAufZeile(ERSTE_ZEILE, 3000));
+      pruefe(gelesen && b?.buch === 1 && b?.tag === 1, `nach dem Einstecken: ${gelesen?.text ?? "Karte nicht gelesen"}`);
+      pruefeImmer(g, "ohne-karte");
+      sag(`ohne Karte blinkt die Erzähltaste; ${gelesen ? ((gelesen.ms - 4000) / 1000).toFixed(1) : "?"} s nach dem Einstecken ist die Karte gelesen`);
+    },
+  },
+
+  tag: {
+    titel: "Zwei Tage spielen, Buch wechseln, aus und wieder an",
+    lauf() {
+      const abbild = new Abbild(karte.abbild);
+      const g = neuesGeraet(abbild);
+      let b = bereit(schalteEin(g));
+      pruefe(b?.buch === 1 && b?.tag === 1, "frische Karte: Buch 1, Tag 1");
+      g.sd.beiSchreiben = (sektor, daten) => {
+        geteilt.schreiben.push({ sektor, daten: Buffer.from(daten) });
+        return "ok";
+      };
+      g.laufe(300);
+      const vorher = { ...g.sd.zaehler };
+      const t1 = spieleTag(g);
+      pruefe(t1.ende && / 0 fehlten/.test(t1.ende.text), `Tag 1: ${t1.ende?.text ?? "ging nicht zu Ende"}`);
+      pruefe(g.zeilen.some((z) => /^Tag vor dem letzten Stück gespeichert\.$/.test(z.text)), "Tag 1 wurde vor dem letzten Stück gespeichert");
+      const tag1 = g.gehoert.slice();
+      const stuecke = tag1.filter((x) => x.art === "T" || x.art === "K");
+      pruefe(stuecke.length >= 30, `Tag 1: nur ${stuecke.length} Tonstücke gehört`);
+      pruefe(tag1.every((x) => x.art === "T" || x.art === "K"), `Tag 1: ${tag1.filter((x) => x.art !== "T" && x.art !== "K").length} Mal Ton, der zu keiner Datei passt`);
+      pruefe(stuecke.every((x) => x.luecken === 0), `Tag 1: ${stuecke.filter((x) => x.luecken).length} Tonstücke mit Stille mittendrin`);
+      const halb = stuecke.filter((x) => !x.ganz).length;
+      pruefe(halb <= t1.wahlen, `Tag 1: ${halb} Tonstücke brachen ab (mehr als die ${t1.wahlen} Tastendrücke erklären)`);
+      // Suchen auf der Karte: Lesebefehle, die keine Tondaten holen, je Tonstück. Die Firmware liest Ton in Stücken von
+      // zwei Sektoren; alles darüber ist Suchen in Ordnern. Vor Karte Format 10 waren es hier rund 250 je Tonstück.
+      const befehle = g.sd.zaehler.lesebefehle - vorher.lesebefehle;
+      const tonSektoren = stuecke.reduce((a, x) => a + Math.ceil((44 + 2 * x.gespielt) / 512), 0);
+      const suchen = (befehle - tonSektoren / 2) / stuecke.length;
+      const p = pausen(tag1);
+      zahlen.suchenJeStueck = Math.round(suchen * 10) / 10;
+      zahlen.pauseMedianMs = Math.round(p.median);
+      pruefe(suchen <= 40, `Suchen: ${suchen.toFixed(1)} Lesebefehle je Tonstück (erlaubt 40): Die Pausen zwischen den Sätzen werden hörbar`);
+      pruefe(p.median <= 30, `Pause zwischen zwei Tonstücken im Mittel ${p.median.toFixed(0)} ms (erlaubt 30)`);
+      b = bereit(g.warteAufZeile(/^Bereit\./, 8000));
+      pruefe(b?.buch === 1 && b?.tag === 2, "nach Tag 1 ist Tag 2 dran");
+
+      const t2 = spieleTag(g, { erste: 1 });
+      pruefe(t2.ende && / 0 fehlten/.test(t2.ende.text), `Tag 2: ${t2.ende?.text ?? "ging nicht zu Ende"}`);
+      b = bereit(g.warteAufZeile(/^Bereit\./, 8000));
+      pruefe(b?.buch === 1 && b?.tag === 3, "nach Tag 2 ist Tag 3 dran");
+
+      // Das nächste Buch: Erzähltaste halten, Schild drücken. Der Erzähler nennt das grüne Buch.
+      g.laufe(1500);
+      const ab = g.gehoert.length;
+      g.druecke("erzaehl");
+      g.laufe(300);
+      g.tippe("schild");
+      g.laufe(200);
+      g.lasse("erzaehl");
+      g.laufe(4000);
+      pruefe(g.gehoert.slice(ab).some((x) => x.art === "T" && x.nummer === SATZ.buch[1]), "nach Erzähltaste + Schild sagt der Erzähler „Das grüne Buch.“");
+      const speicher = stapelBericht(g);
+      pruefeImmer(g, "tag");
+      g.aus();
+
+      abbild.speichere(join(wahl.ordner, "nach-tag.img"));
+      const fs = pruefeDateisystem(join(wahl.ordner, "nach-tag.img"));
+      pruefe(fs.sauber, `Dateisystem nach zwei Tagen nicht sauber: ${fs.text.split("\n").filter((x) => x.trim()).slice(1, 4).join(" | ")}`);
+      const buch = liesAusAbbild(join(wahl.ordner, "nach-tag.img"), "KUNIBERT/STAND/BUCH.TXT")?.toString();
+      pruefe(buch === "2\n", `KUNIBERT/STAND/BUCH.TXT nach dem Wechsel: ${JSON.stringify(buch)}`);
+      pruefe(liesAusAbbild(join(wahl.ordner, "nach-tag.img"), "KUNIBERT/STAND/STAND.TXT") !== null, "KUNIBERT/STAND/STAND.TXT liegt auf der Karte");
+      pruefe(liesAusAbbild(join(wahl.ordner, "nach-tag.img"), "KUNIBERT/STAND/STAND.NEU") === null, "kein STAND.NEU bleibt liegen");
+      pruefeOhneZeit(join(wahl.ordner, "nach-tag.img"), "nach zwei Tagen");
+
+      const wieder = neuesGeraet(abbild);
+      b = bereit(schalteEin(wieder));
+      pruefe(b?.buch === 2 && b?.tag === 1, `nach Aus und An: ${b ? `Buch ${b.buch}, Tag ${b.tag}` : "nicht bereit"} (erwartet Buch 2, Tag 1)`);
+      wieder.aus();
+      geteilt.endeAbbild = abbild;
+
+      zahlen.stapelBytes = speicher.stapelZeiger;
+      zahlen.haufenBytes = speicher.haufenBytes;
+      zahlen.freiBytes = speicher.freiZwischen;
+      if (pruefe(symbole !== null, "ohne --elf sind Stapel und Arbeitsspeicher nicht gemessen")) {
+        const erlaubt = Math.floor(((0x20042000 - symbole.stapelUnten) * 3) / 4);
+        pruefe(speicher.stapelZeiger <= erlaubt, `Stapel: ${speicher.stapelZeiger} Byte gebraucht, erlaubt sind ${erlaubt} (drei Viertel von PICO_STACK_SIZE); tiefste Stelle in ${speicher.tiefsteStelle}`);
+        pruefe(speicher.freiZwischen >= 64 * 1024, `Arbeitsspeicher: nur ${speicher.freiZwischen} Byte frei zwischen malloc und Stapel`);
+      }
+      sag(`Tag 1: ${stuecke.length} Tonstücke, ${t1.wahlen} Wahlen, keine Stille mittendrin; Tag 2: ${t2.wahlen} Wahlen; ${geteilt.schreiben.length} Sektoren geschrieben`);
+      sag(`Suchen ${suchen.toFixed(1)} Lesebefehle je Tonstück; Pause zwischen Tonstücken: Mitte ${p.median.toFixed(0)} ms, 90 % unter ${p.p90.toFixed(0)} ms`);
+      sag(`Stapel ${speicher.stapelZeiger} Byte (tiefste Stelle: ${speicher.tiefsteStelle}), malloc ${speicher.haufenBytes} Byte, frei ${speicher.freiZwischen} Byte`);
+    },
+  },
+
+  "strom-weg": {
+    titel: "Strom weg bei jedem Sektor, den das Gerät schreibt",
+    braucht: "tag",
+    lauf() {
+      const log = geteilt.schreiben;
+      pruefe(log.length >= 10, `nur ${log.length} Schreibvorgänge aufgezeichnet`);
+      // Was das Gerät der Reihe nach erreicht hat: Buch 1 Tag 1 → Tag 2 → Tag 3 → Buch 2 Tag 1.
+      const stufen = ["1/1", "1/2", "1/3", "2/1"];
+      const zustand = (k, art) => {
+        const a = new Abbild(karte.abbild);
+        for (let i = 0; i < k; i++) a.schreibe(log[i].sektor, log[i].daten);
+        if (art === "halb") {
+          const alt = Buffer.from(a.lies(log[k].sektor));
+          alt.set(log[k].daten.subarray(0, 256), 0);
+          a.schreibe(log[k].sektor, alt);
+        } else if (art === "muell") {
+          a.schreibe(log[k].sektor, Buffer.alloc(512, 0xa5));
+        }
+        return a;
+      };
+      let rangVorher = 0;
+      let unsauber = 0;
+      let verloren = 0;
+      let faelle = 0;
+      for (let k = 0; k <= log.length; k++) {
+        for (const art of ["ganz", "halb", "muell"]) {
+          if (art !== "ganz" && k === log.length) continue;
+          faelle++;
+          const a = zustand(k, art);
+          const was = art === "ganz" ? `nach ${k} Sektoren` : art === "halb" ? `Sektor ${k + 1} nur halb geschrieben` : `Sektor ${k + 1} verdorben`;
+          if (art === "ganz") {
+            a.speichere(join(wahl.ordner, "schnitt.img"));
+            if (!pruefeDateisystem(join(wahl.ordner, "schnitt.img")).sauber) unsauber++;
+          }
+          const g = neuesGeraet(a);
+          const z = schalteEin(g);
+          const b = bereit(z);
+          g.laufe(300);
+          pruefeImmer(g, was);
+          g.aus();
+          if (!pruefe(b !== null, `${was}: Das Gerät wird nicht bereit (${z?.text ?? "keine Meldung"})`)) continue;
+          const rang = stufen.indexOf(`${b.buch}/${b.tag}`);
+          if (art === "muell") {
+            if (rang < rangVorher) verloren++;
+            continue;
+          }
+          pruefe(rang >= rangVorher && rang <= rangVorher + 1, `${was}: Buch ${b.buch}, Tag ${b.tag} passt nicht (vorher Stufe ${stufen[rangVorher]})`);
+          if (art === "ganz" && rang > rangVorher) rangVorher = rang;
+        }
+      }
+      pruefe(rangVorher === stufen.length - 1, `am Ende der Aufzeichnung steht Stufe ${stufen[rangVorher]} statt ${stufen.at(-1)}`);
+      zahlen.schnitte = faelle;
+      zahlen.verdorbenStandWeg = verloren;
+      sag(`${faelle} Fälle (${log.length} Sektoren: ganz, halb, verdorben): Das Gerät wurde jedes Mal bereit, der Stand war nie halb`);
+      sag(`${unsauber} Zwischenstände sind für fsck.fat nicht sauber (verlorene Cluster, zweite FAT noch alt): Das Gerät stört es nicht`);
+      sag(`verdorbener Sektor: ${verloren} Mal ging dabei ein Stand verloren, die Geschichte blieb jedes Mal lesbar`);
+    },
+  },
+
+  "karte-ziehen": {
+    titel: "Karte ziehen und wieder einstecken, bei laufendem Gerät",
+    lauf() {
+      const abbild = new Abbild(karte.abbild);
+      const g = neuesGeraet(abbild);
+      pruefe(bereit(schalteEin(g))?.tag === 1, "frische Karte: Tag 1");
+      g.laufe(300);
+      g.tippe("erzaehl");
+      g.laufe(4000);
+      const vorher = g.gehoert.length;
+      pruefe(vorher >= 1, "der Tag hat begonnen");
+      g.karte(null);
+      const zaehltNicht = g.warteAufZeile(/^Der Tag zählt nicht/, 5000);
+      pruefe(zaehltNicht !== null, "nach dem Ziehen bricht der Tag ab und zählt nicht");
+      g.laufe(8000);
+      g.karte(abbild);
+      const gelesen = g.warteAufZeile(/^Karte gelesen/, 12000);
+      pruefe(gelesen !== null, "nach dem Wiedereinstecken liest das Gerät die Karte wieder (ohne Aus- und Einschalten)");
+      pruefe(bereit(g.warteAufZeile(/^Bereit\./, 3000))?.tag === 1, "danach ist wieder Tag 1 dran");
+      g.laufe(500);
+      const ab = g.gehoert.length;
+      g.tippe("erzaehl");
+      g.laufe(5000);
+      pruefe(g.gehoert.length > ab, "und der Tag lässt sich wieder starten");
+
+      // Gezogen und wieder eingesteckt, während das Gerät nur wartet: Es merkt nichts. Der erste Druck scheitert,
+      // das Gerät liest die Karte neu, der zweite Druck spielt.
+      const g2 = neuesGeraet(abbild);
+      schalteEin(g2);
+      g2.laufe(500);
+      g2.karte(null);
+      g2.laufe(2000);
+      g2.karte(abbild);
+      g2.laufe(1000);
+      g2.tippe("erzaehl");
+      const neu = g2.warteAufZeile(/^Bereit\./, 15000);
+      pruefe(neu !== null, "im Warten getauscht: Nach dem ersten Druck liest das Gerät die Karte neu");
+      g2.laufe(500);
+      const ab2 = g2.gehoert.length;
+      g2.tippe("erzaehl");
+      g2.laufe(5000);
+      pruefe(g2.gehoert.length > ab2, "im Warten getauscht: Der zweite Druck spielt den Tag");
+      sag(`gezogen: Tag bricht nach ${zaehltNicht ? ((zaehltNicht.ms - g.zeilen.find((z) => /^Tag 1 beginnt/.test(z.text)).ms - 4000) / 1000).toFixed(1) : "?"} s ab; wieder eingesteckt: Karte gelesen, Tag startet`);
+    },
+  },
+
+  bedienung: {
+    titel: "Menü, Bücher, gestern noch einmal, Rückblick",
+    braucht: "tag",
+    lauf() {
+      const abbild = geteilt.endeAbbild.kopie();
+      const g = neuesGeraet(abbild);
+      const b = bereit(schalteEin(g));
+      pruefe(b?.buch === 2, "Start im grünen Buch");
+      g.laufe(800);
+      // Was vom Druck an zu hören ist (die Sätze sind auf der Prüfkarte sehr kurz: Sie können schon während des Drucks enden).
+      const hoere = (druck, ms) => {
+        const ab = g.gehoert.length;
+        druck();
+        g.laufe(ms);
+        return g.gehoert.slice(ab);
+      };
+      const beide = () => {
+        g.druecke("erzaehl");
+        g.laufe(300);
+        g.tippe("schild");
+        g.laufe(200);
+        g.lasse("erzaehl");
+      };
+      // Menü: Erzähltaste lang. Schild im Menü: das nächste Buch (gelb).
+      pruefe(hoere(() => g.tippe("erzaehl", 1300), 3000).some((x) => x.art === "T" && x.nummer === SATZ.menue), "Erzähltaste lang: Der Erzähler sagt das Menü an");
+      const hell = g.licht();
+      pruefe(hell.schwert > 0.5 && hell.schild > 0.5, "im Menü leuchten Schwert und Schild");
+      pruefe(hoere(() => g.tippe("schild"), 3500).some((x) => x.art === "T" && x.nummer === SATZ.buch[2]), "Schild im Menü: „Das gelbe Buch.“");
+      // Erzähltaste halten und Schild drücken: weiter zum roten Buch. Dort sind zwei Tage gespielt.
+      pruefe(hoere(beide, 4000).some((x) => x.art === "T" && x.nummer === SATZ.buch[0]), "Erzähltaste + Schild: „Das rote Buch.“");
+      // Menü, Laterne: gestern noch einmal. Der Stand bleibt.
+      hoere(() => g.tippe("erzaehl", 1300), 3000);
+      pruefe(g.licht().laterne > 0.5, "im roten Buch leuchtet im Menü auch die Laterne (es gibt ein Gestern)");
+      const abZeile = g.zeilen.length;
+      g.tippe("laterne");
+      g.laufe(4000);
+      pruefe(g.zeilen.slice(abZeile).some((z) => /^Tag 2 beginnt noch einmal/.test(z.text)), "Menü, Laterne: Tag 2 beginnt noch einmal (der Stand bleibt)");
+      const speicher = stapelBericht(g);
+      pruefeImmer(g, "bedienung");
+      g.aus();
+      abbild.speichere(join(wahl.ordner, "nach-bedienung.img"));
+      const buch = liesAusAbbild(join(wahl.ordner, "nach-bedienung.img"), "KUNIBERT/STAND/BUCH.TXT")?.toString();
+      pruefe(buch === "1\n", `BUCH.TXT nach zwei Wechseln: ${JSON.stringify(buch)}`);
+
+      // Rückblick: Schild halten, wenn ein neuer Tag dran ist. Erst der Rückblick, dann der neue Tag.
+      const g2 = neuesGeraet(abbild);
+      const b2 = bereit(schalteEin(g2));
+      pruefe(b2?.buch === 1 && b2?.tag === 3, "nach Aus und An: rotes Buch, Tag 3");
+      g2.laufe(800);
+      g2.tippe("schild", 1300);
+      const tag3 = g2.warteAufZeile(/^Tag 3 beginnt/, 30000);
+      pruefe(tag3 !== null && g2.gehoert.length >= 1, "Schild halten: Rückblick, dann beginnt Tag 3");
+      const speicher2 = stapelBericht(g2);
+      pruefeImmer(g2, "rückblick");
+      zahlen.stapelBedienungBytes = Math.max(speicher.stapelZeiger, speicher2.stapelZeiger);
+      if (symbole) {
+        const erlaubt = Math.floor(((0x20042000 - symbole.stapelUnten) * 3) / 4);
+        pruefe(zahlen.stapelBedienungBytes <= erlaubt, `Stapel bei Menü und Büchern: ${zahlen.stapelBedienungBytes} Byte, erlaubt ${erlaubt}`);
+      }
+      sag(`Menü, drei Bücher, gestern noch einmal, Rückblick: wie beschrieben; Stapel dabei höchstens ${zahlen.stapelBedienungBytes} Byte`);
+    },
+  },
+
+  takt: {
+    titel: "Der Tonausgang an den Pins (I2S)",
+    lauf() {
+      const g = neuesGeraet(new Abbild(karte.abbild));
+      schalteEin(g);
+      g.laufe(300);
+      g.tippe("erzaehl");
+      g.laufe(1200); // der erste Satz läuft
+      g.optionen.pins = true;
+      const abWort = g.ton.woerter.length;
+      const t0 = g.ms;
+      g.laufe(250);
+      g.optionen.pins = false;
+      const dauer = g.ms - t0;
+      const { links, rechts } = g.i2sWorte();
+      const woerter = g.ton.woerter.slice(abWort);
+      const erwartet = woerter.map((w) => w >>> 16);
+      // Die Pins hinken dem Lesen aus der Schlange ein Wort hinterher: die Stelle suchen, ab der beide gleich laufen.
+      let versatz = -1;
+      for (let v = 0; v < 4 && versatz < 0; v++) {
+        let gleich = links.length > 200;
+        for (let i = 2; i < 200 && gleich; i++) gleich = links[i + v] === erwartet[i];
+        if (gleich) versatz = v;
+      }
+      pruefe(versatz >= 0, "an den Pins kommen die Werte so an, wie die Firmware sie schickt (linker Kanal)");
+      let falsch = 0;
+      const n = Math.min(links.length - 4, rechts.length - 4, erwartet.length - 4);
+      for (let i = 2; i < n && versatz >= 0; i++) {
+        if (links[i + versatz] !== erwartet[i] || rechts[i + versatz] !== (woerter[i] & 0xffff)) falsch++;
+      }
+      pruefe(falsch === 0, `${falsch} von ${n} Werten kamen an den Pins anders an`);
+      pruefe(erwartet.some((w) => w !== 0), "in der Messzeit spielte Ton");
+      const rate = (links.length / dauer) * 1000;
+      pruefe(Math.abs(rate - 24000) < 240, `Abtastrate an den Pins ${rate.toFixed(0)} Hz statt 24000`);
+      pruefe(g.verstaerkerAn(), "der Verstärker ist an, solange Ton spielt");
+      zahlen.abtastrateHz = Math.round(rate);
+      sag(`${n} Werte an den Pins gelesen: alle richtig, links und rechts gleich, ${rate.toFixed(0)} Hz`);
+    },
+  },
+
+  "langsame-karte": {
+    titel: "Eine träge Karte, die immer wieder hängt",
+    lauf() {
+      const g = neuesGeraet(new Abbild(karte.abbild), { sd: { leseMs: 2, schreibMs: 150, haenger: { jeder: 250, ms: 250 } } });
+      pruefe(bereit(schalteEin(g))?.tag === 1, "die träge Karte wird gelesen");
+      g.laufe(300);
+      const t = spieleTag(g);
+      pruefe(t.ende && / 0 fehlten/.test(t.ende.text), `Tag 1 auf der trägen Karte: ${t.ende?.text ?? "ging nicht zu Ende"}`);
+      const stuecke = g.gehoert.filter((x) => x.art === "T" || x.art === "K");
+      const mitStille = stuecke.filter((x) => x.luecken > 0);
+      const laengste = Math.max(0, ...stuecke.map((x) => x.laengsteLuecke)) / 24;
+      pruefe(laengste <= 300, `längste Stille mitten in einem Tonstück ${laengste.toFixed(0)} ms (die Karte hing 250 ms)`);
+      pruefe(bereit(g.warteAufZeile(/^Bereit\./, 8000))?.tag === 2, "auch die träge Karte speichert den Tag");
+      pruefeImmer(g, "langsame-karte");
+      zahlen.traegeKarteStille = mitStille.length;
+      sag(`Tag 1 lief durch und ist gespeichert; ${mitStille.length} von ${stuecke.length} Tonstücken hatten kurz Stille (längste ${laengste.toFixed(0)} ms): Das Gerät spielt danach weiter`);
+    },
+  },
+
+  ruhe: {
+    titel: "Warten und liegen lassen: Licht aus, Verstärker aus, der Prozessor schläft",
+    lauf() {
+      const g = neuesGeraet(new Abbild(karte.abbild));
+      pruefe(bereit(schalteEin(g))?.tag === 1, "frische Karte: Tag 1");
+      g.laufe(2000);
+      // Bereit: Die Erzähltaste atmet, die Wahltasten sind aus, der Verstärker ist aus.
+      let min = 1;
+      let max = 0;
+      const wach0 = g.wachNs;
+      const schlaf0 = g.schlafNs;
+      const lesen0 = g.sd.zaehler.befehle;
+      let andereAn = 0;
+      for (let i = 0; i < 100; i++) {
+        g.laufe(100);
+        const h = g.licht();
+        min = Math.min(min, h.erzaehl);
+        max = Math.max(max, h.erzaehl);
+        andereAn = Math.max(andereAn, h.schwert, h.schild, h.laterne);
+      }
+      const wachBereit = (g.wachNs - wach0) / (g.wachNs - wach0 + g.schlafNs - schlaf0);
+      pruefe(max > 0.05 && max - min > 0.03, `bereit: Die Erzähltaste atmet (Helligkeit ${min.toFixed(2)} bis ${max.toFixed(2)})`);
+      pruefe(andereAn === 0, "bereit: Die drei Wahltasten sind aus");
+      pruefe(!g.verstaerkerAn(), "bereit: Der Verstärker ist aus");
+      pruefe(wachBereit < 0.02, `bereit: Der Prozessor arbeitet ${(wachBereit * 100).toFixed(1)} % der Zeit (erlaubt 2 %; der Rest ist Schlaf)`);
+      pruefe(g.sd.zaehler.befehle === lesen0, `bereit: Die Firmware lässt die Karte in Ruhe (${g.sd.zaehler.befehle - lesen0} Befehle in 10 s)`);
+
+      // Liegen lassen: Nach KB_DUNKEL_S (300 s) ohne Druck und ohne Ton sind alle Lichter aus.
+      g.laufe(300000);
+      const wach1 = g.wachNs;
+      const schlaf1 = g.schlafNs;
+      let hellste = 0;
+      for (let i = 0; i < 100; i++) {
+        g.laufe(100);
+        hellste = Math.max(hellste, ...Object.values(g.licht()));
+      }
+      const wachDunkel = (g.wachNs - wach1) / (g.wachNs - wach1 + g.schlafNs - schlaf1);
+      pruefe(hellste === 0, `nach 5 Minuten ohne Druck sind alle Lichter aus (hellstes: ${hellste.toFixed(3)})`);
+      pruefe(!g.verstaerkerAn(), "im Dunkeln ist der Verstärker aus");
+      pruefe(wachDunkel < 0.02, `im Dunkeln arbeitet der Prozessor ${(wachDunkel * 100).toFixed(1)} % der Zeit (erlaubt 2 %)`);
+
+      // Ein Druck weckt: Das Licht ist wieder da, und der Druck zählt wie immer (der Tag beginnt).
+      g.tippe("erzaehl");
+      const beginnt = g.warteAufZeile(/^Tag 1 beginnt/, 5000);
+      pruefe(beginnt !== null, "ein Druck auf das dunkle Gerät startet den Tag");
+      g.laufe(1500);
+      pruefe(g.gehoert.length >= 1 && g.verstaerkerAn(), "danach ist etwas zu hören, der Verstärker ist an");
+      pruefeImmer(g, "ruhe");
+      zahlen.wachBereitProzent = Math.round(wachBereit * 1000) / 10;
+      zahlen.wachDunkelProzent = Math.round(wachDunkel * 1000) / 10;
+      sag(`bereit: Erzähltaste atmet, Verstärker aus, der Prozessor arbeitet ${(wachBereit * 100).toFixed(1)} % der Zeit; nach 5 Minuten alles dunkel (${(wachDunkel * 100).toFixed(1)} %); ein Druck weckt`);
+    },
+  },
+
+  "andere-karten": {
+    titel: "Andere Karten: eine alte kleine (bis 2 GB) und eine anders formatierte",
+    lauf() {
+      // 1. Eine alte kleine Karte (SDSC, bis 2 GB): Der Treiber der Karte kann sie nicht. Das Gerät muss das sagen,
+      //    darf nicht hängen, und eine passende Karte danach muss ohne Aus- und Einschalten gehen.
+      const leer = join(wahl.ordner, "klein-leer.img");
+      const fd = openSync(leer, "w");
+      ftruncateSync(fd, 512 * 1024 * 1024);
+      closeSync(fd);
+      const g = neuesGeraet(new Abbild(leer), { sd: { klein: true } });
+      const z = schalteEin(g);
+      pruefe(z && /^Keine Speicherkarte/.test(z.text) && /4 bis 32 GB/.test(z.text), `kleine Karte: Das Gerät sagt, welche Karte es braucht (${z?.text ?? "keine Meldung"})`);
+      g.laufe(3000);
+      pruefe(g.gehoert.length === 0 && !g.verstaerkerAn(), "kleine Karte: Das Gerät bleibt still");
+      pruefeImmer(g, "kleine Karte");
+      g.karte(new Abbild(karte.abbild), {});
+      const gelesen = g.warteAufZeile(/^Karte gelesen/, 12000);
+      pruefe(gelesen !== null, "nach der kleinen Karte liest das Gerät eine passende Karte, ohne Aus- und Einschalten");
+      pruefe(bereit(g.warteAufZeile(/^Bereit\./, 3000))?.tag === 1, "und ist bereit für Tag 1");
+      pruefeImmer(g, "passende Karte nach der kleinen");
+      g.aus();
+
+      // 2. Anders formatiert: FAT32 mit kleinen Clustern (4 KB, wie frisch am Rechner formatiert) und ohne
+      //    Partitionstabelle (das Dateisystem beginnt im ersten Sektor).
+      const k = baueKarte({ ziel: join(wahl.ordner, "karte-anders"), tempo: Number(wahl.tempo), groesseMb: 4096, clusterKb: 4, ohnePartition: true });
+      const abbild = new Abbild(k.abbild);
+      const g2 = neuesGeraet(abbild, { laengen: k.laengen });
+      pruefe(bereit(schalteEin(g2))?.tag === 1, "die anders formatierte Karte wird gelesen");
+      g2.laufe(300);
+      const t = spieleTag(g2);
+      pruefe(t.ende && / 0 fehlten/.test(t.ende.text), `Tag 1 auf der anders formatierten Karte: ${t.ende?.text ?? "ging nicht zu Ende"}`);
+      const stuecke = g2.gehoert.filter((x) => x.art === "T" || x.art === "K");
+      pruefe(stuecke.length >= 30 && stuecke.every((x) => x.luecken === 0), `Tag 1: ${stuecke.length} Tonstücke, ${stuecke.filter((x) => x.luecken).length} mit Stille mittendrin`);
+      pruefe(bereit(g2.warteAufZeile(/^Bereit\./, 8000))?.tag === 2, "auch diese Karte speichert den Tag");
+      pruefeImmer(g2, "andere-karten");
+      g2.aus();
+      abbild.speichere(join(wahl.ordner, "anders.img"));
+      pruefe(liesAusAbbild(join(wahl.ordner, "anders.img"), "KUNIBERT/STAND/STAND.TXT", 0) !== null, "KUNIBERT/STAND/STAND.TXT liegt auf der Karte");
+      pruefe(pruefeDateisystem(join(wahl.ordner, "anders.img"), 0).sauber, "das Dateisystem ist danach sauber");
+      pruefeOhneZeit(join(wahl.ordner, "anders.img"), "anders formatierte Karte", 0);
+      const wieder = neuesGeraet(abbild, { laengen: k.laengen });
+      pruefe(bereit(schalteEin(wieder))?.tag === 2, "nach Aus und An ist Tag 2 dran");
+      wieder.aus();
+      sag("kleine Karte bis 2 GB: Das Gerät sagt, dass es 4 bis 32 GB braucht, und liest danach eine passende Karte");
+      sag(`FAT32 mit 4-KB-Clustern, ohne Partitionstabelle: Tag 1 lief durch (${stuecke.length} Tonstücke) und ist gespeichert`);
+    },
+  },
+
+  "ohne-stand-ordner": {
+    titel: "Eine Karte ohne den Ordner STAND",
+    lauf() {
+      const k = baueKarte({ ziel: join(wahl.ordner, "karte-ohne"), tempo: Number(wahl.tempo), ohneStandOrdner: true });
+      const abbild = new Abbild(k.abbild);
+      const g = neuesGeraet(abbild);
+      pruefe(bereit(schalteEin(g))?.tag === 1, "die Karte ohne Ordner STAND wird gelesen");
+      g.laufe(800);
+      g.druecke("erzaehl");
+      g.laufe(300);
+      g.tippe("schild");
+      g.laufe(200);
+      g.lasse("erzaehl");
+      g.laufe(3000);
+      pruefeImmer(g, "ohne-stand-ordner");
+      g.aus();
+      abbild.speichere(join(wahl.ordner, "ohne.img"));
+      const buch = liesAusAbbild(join(wahl.ordner, "ohne.img"), "KUNIBERT/STAND/BUCH.TXT")?.toString();
+      pruefe(buch === "2\n", `das Gerät legt den Ordner an und schreibt hinein (BUCH.TXT: ${JSON.stringify(buch)})`);
+      pruefe(pruefeDateisystem(join(wahl.ordner, "ohne.img")).sauber, "das Dateisystem ist danach sauber");
+      pruefeOhneZeit(join(wahl.ordner, "ohne.img"), "Ordner vom Gerät angelegt");
+      const ordner = zeitstempel(join(wahl.ordner, "ohne.img"), "KUNIBERT").find((d) => d.name === "STAND");
+      pruefe(ordner?.datum === "1980-00-00" && ordner?.zeit === "0:00", `der Ordner STAND selbst trägt keine Zeit (${ordner ? `${ordner.datum} ${ordner.zeit}` : "fehlt"})`);
+      sag("das Gerät legt KUNIBERT/STAND selbst an und merkt sich das Buch");
+    },
+  },
+};
+
+// --- Lauf ---
+const namen = wahl.szenarien.length ? wahl.szenarien : Object.keys(szenarien);
+const gelaufen = new Set();
+const laufe = (name) => {
+  const s = szenarien[name];
+  if (!s) throw new Error(`Szenario ${name} gibt es nicht (${Object.keys(szenarien).join(", ")})`);
+  if (gelaufen.has(name)) return;
+  if (s.braucht) laufe(s.braucht);
+  gelaufen.add(name);
+  szenarioFehler = 0;
+  const t0 = Date.now();
+  console.log(`${name}: ${s.titel}`);
+  s.lauf();
+  console.log(`  ${szenarioFehler ? "NICHT BESTANDEN" : "bestanden"} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+};
+for (const name of namen) laufe(name);
+writeFileSync(join(wahl.ordner, "ergebnis.json"), `${JSON.stringify({ fehler, zahlen }, null, 2)}\n`);
+console.log(`${fehler ? "NICHT BESTANDEN" : "BESTANDEN"}: ${fehler} Fehler`);
+process.exit(fehler ? 1 : 0);

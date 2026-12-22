@@ -234,6 +234,24 @@ static size_t rueckblick_ort(const kb_abt_karte_t *k, uint16_t folge)
     return folge_ort(k, folge) + FOLGE_KOPF + 4u * n_knoten_von(k, folge);
 }
 
+/**
+ * Ein Name auf der Karte (Wort oder Kennung einer Folge) in einem Feld fester Länge: nicht leer, mit Null am Ende,
+ * nur sichtbare ASCII-Zeichen und kein Doppelpunkt. In der Stand-Datei trennen Doppelpunkt, Leerzeichen und
+ * Zeilenende die Namen; ein Name mit einem dieser Zeichen käme beim Lesen nicht mehr heil an.
+ */
+static bool name_gueltig(const uint8_t *name, size_t laenge)
+{
+    if (name[0] == 0 || name[laenge - 1] != 0) {
+        return false;
+    }
+    for (size_t i = 0; name[i] != 0; i++) {
+        if (name[i] < 0x21 || name[i] > 0x7e || name[i] == ':') {
+            return false;
+        }
+    }
+    return true;
+}
+
 kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
 {
     memset(k, 0, sizeof(*k));
@@ -256,9 +274,16 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
     }
     size_t nach_woertern = dabei_ort(k);
     verlange(&r, nach_woertern <= len);
+    // Wörter und Kennungen der Folgen stehen als Text in der Stand-Datei (kb_abt_stand_schreibe). Darum gilt für
+    // beide: nur sichtbare ASCII-Zeichen ohne Doppelpunkt, und kein Name zweimal. Sonst läse das Gerät nach dem
+    // Ausschalten einen anderen Stand, als es geschrieben hat (gefunden am 22.12.2026 mit test/fuzz: eine beschädigte
+    // Karte mit zwei gleichen Wörtern). abenteuer/karte.mjs baut nur Karten, die das einhalten.
     for (uint16_t w = 0; w < k->n_woerter && r.ok; w++) {
         const uint8_t *name = d + woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * w;
-        verlange(&r, name[0] != 0 && name[KB_ABT_WORT_LAENGE - 1] == 0);
+        verlange(&r, name_gueltig(name, KB_ABT_WORT_LAENGE));
+        for (uint16_t v = 0; v < w && r.ok; v++) {
+            verlange(&r, strcmp((const char *)name, (const char *)(d + woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * v)) != 0);
+        }
     }
     if (r.ok) {
         r.pos = nach_woertern;
@@ -278,7 +303,10 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
         uint16_t n_knoten = rd16(d, ort + KB_ABT_ID_LAENGE);
         uint8_t n_rueck = d[ort + KB_ABT_ID_LAENGE + 5];
         uint16_t titel = rd16(d, ort + KB_ABT_ID_LAENGE + 6);
-        verlange(&r, d[ort] != 0 && d[ort + KB_ABT_ID_LAENGE - 1] == 0 && n_knoten >= 1 && rd16(d, ort + KB_ABT_ID_LAENGE + 2) < n_knoten);
+        verlange(&r, name_gueltig(d + ort, KB_ABT_ID_LAENGE) && n_knoten >= 1 && rd16(d, ort + KB_ABT_ID_LAENGE + 2) < n_knoten);
+        for (uint16_t g = 0; g < f && r.ok; g++) { // keine Kennung zweimal (die Folgen davor sind schon geprüft)
+            verlange(&r, strcmp((const char *)(d + ort), (const char *)(d + folge_ort(k, g))) != 0);
+        }
         // Format 6: Titel (oder KEIN) und höchstens KB_ABT_MAX_RUECKBLICK Rückblick-Sätze hinter der Tabelle.
         verlange(&r, (titel == KB_ABT_KEIN || titel < k->n_stuecke) && n_rueck <= KB_ABT_MAX_RUECKBLICK);
         verlange(&r, (len - ort - FOLGE_KOPF) / 4 >= n_knoten && len - ort - FOLGE_KOPF - 4u * n_knoten >= 2u * n_rueck);

@@ -261,13 +261,16 @@ static void karte_auswerfen(void)
         f_unmount("");
         s_eingebunden = false;
     }
+    kb_rp_sd_neu_anmelden(); // die Karte kann inzwischen gezogen und wieder eingesteckt sein (hw_config.c)
 }
 
 static bool karte_einlegen(void)
 {
     FRESULT fr = f_mount(&s_fs, "", 1);
     if (fr != FR_OK) {
-        printf("Keine Speicherkarte (FatFs-Fehler %d). Karte einstecken: FAT32, höchstens 32 GB.\n", (int)fr);
+        // Der Treiber der Karte kann nur Karten ab 4 GB (SDHC); alte kleine Karten bis 2 GB meldet er als „nicht bereit“.
+        printf("Keine Speicherkarte (FatFs-Fehler %d). Karte einstecken: microSD mit 4 bis 32 GB, FAT32.\n", (int)fr);
+        kb_rp_sd_neu_anmelden(); // beim nächsten Versuch ganz von vorn (hw_config.c)
         return false;
     }
     s_eingebunden = true;
@@ -284,6 +287,12 @@ static bool karte_einlegen(void)
         printf("STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 neueres Format, 3 beschädigt).\n", (int)geprueft);
         karte_auswerfen();
         return false;
+    }
+    // Der Ordner für den Stand (Karte Format 10). abenteuer/karte.mjs legt ihn an; fehlt er trotzdem, legt ihn das
+    // Gerät einmal an. Klappt das nicht (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
+    char ordner[KB_KARTE_WURZEL_MAX + 32];
+    if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
+        (void)f_mkdir(ordner);
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);
     fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);

@@ -34,6 +34,14 @@ pico_generate_pio_header(kunibert ${CMAKE_CURRENT_LIST_DIR}/main/kb_rp_i2s.pio)
 if(KB_ENTWUERFE)
     target_compile_definitions(kunibert PRIVATE KB_ENTWUERFE=1)
 endif()
+# Stapel: Das SDK rechnet sonst mit 2 KB. Gemessen sind bis zu 2,6 KB (test/emulator, 22.12.2026: ein Tag mit
+# Speichern, Menü, Bücher). Der Stapel liegt in SCRATCH_Y (4 KB), darunter bleibt SCRATCH_X frei (kein zweiter Kern).
+# Der Emulator-Test schlägt an, wenn mehr als drei Viertel der 4 KB gebraucht werden.
+target_compile_definitions(kunibert PRIVATE PICO_STACK_SIZE=0x1000)
+# Quarz: Die Platine hat einen ABLS-12.000MHZ (Bauform HC49), nicht den Quarz der Raspberry-Pi-Vorlage. Solche Quarze
+# schwingen langsamer an. Das SDK wartet sonst 6 ms; mit 64 wartet es rund 64 ms, wie andere Platinen mit eigenem
+# Quarz (zum Beispiel boards/adafruit_feather_rp2040.h). Kostet beim Einschalten eine Zwanzigstelsekunde.
+target_compile_definitions(kunibert PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
 target_compile_options(kunibert PRIVATE $<$<COMPILE_LANGUAGE:C>:-Wall -Wextra>)
 # kb_karte.c liest und schreibt mit fopen, remove und rename: auf dem RP2040 über FatFs (kb_rp_datei.h).
 set_source_files_properties(${KB_GEMEINSAM}/kb_karte.c PROPERTIES

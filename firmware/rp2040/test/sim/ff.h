@@ -49,7 +49,7 @@ typedef struct {
     int art;          /**< 1 Datei auf dem Rechner (lesen), 2 Tondatei des Prüfstands, 3 schreiben */
     FILE *f;
     char pfad[1200];
-    char name[64];    /**< Name auf der Karte, zum Beispiel KUNIBERT/T/00012.WAV */
+    char name[64];    /**< Name auf der Karte, zum Beispiel KUNIBERT/T/000/00012.WAV */
     uint8_t *puffer;  /**< beim Schreiben: steht erst nach f_close auf der Karte */
     size_t n, platz;
     FSIZE_t pos, groesse;
@@ -68,3 +68,4 @@ FSIZE_t f_tell(FIL *fp);
 FSIZE_t f_size(FIL *fp);
 FRESULT f_unlink(const TCHAR *path);
 FRESULT f_rename(const TCHAR *path_old, const TCHAR *path_new);
+FRESULT f_mkdir(const TCHAR *path);

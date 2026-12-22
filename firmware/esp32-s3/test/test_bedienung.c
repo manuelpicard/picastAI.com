@@ -640,6 +640,8 @@ static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
     ordner(name);
     snprintf(name, sizeof(name), "%s/KUNIBERT/K", wurzel);
     ordner(name);
+    snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER, wurzel); // wie auf jeder Karte von karte.mjs
+    ordner(name);
     static uint8_t datei[44 + 2 * STUECK_WERTE];
     memcpy(datei, "RIFF", 4);
     w32(datei, 4, 36 + 2 * STUECK_WERTE);
@@ -661,7 +663,10 @@ static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
             for (unsigned i = 1; i < STUECK_WERTE; i++) {
                 w16(datei, 44 + 2 * i, (uint16_t)(int16_t)kennung);
             }
-            snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%05u.WAV", wurzel, klang ? "K" : "T", nr);
+            // Karte Format 10: je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner
+            snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%03u", wurzel, klang ? "K" : "T", nr / KB_KARTE_TON_JE_ORDNER);
+            ordner(name);
+            snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%03u/%05u.WAV", wurzel, klang ? "K" : "T", nr / KB_KARTE_TON_JE_ORDNER, nr);
             FILE *f = fopen(name, "wb");
             if (f == NULL || fwrite(datei, 1, sizeof(datei), f) != sizeof(datei)) {
                 fprintf(stderr, "%s lässt sich nicht schreiben\n", name);
@@ -939,7 +944,7 @@ static void teste_tage(const char *wurzel)
 
     // 8. Fehlende Tondateien werden übersprungen, wie ohne Tasten.
     char name[600];
-    snprintf(name, sizeof(name), "%s/KUNIBERT/T/00000.WAV", wurzel);
+    snprintf(name, sizeof(name), "%s/KUNIBERT/T/000/00000.WAV", wurzel);
     remove(name);
     fx_neu(SPIELER_KEINER, "");
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
@@ -1288,7 +1293,7 @@ static void schreibe_datei_text(const char *wurzel, const char *name, const char
 
 static void buecher_aufraeumen(const char *wurzel)
 {
-    static const char *const NAMEN[] = { "STAND.TXT", "STAND.NEU", "STAND2.TXT", "STAND2.NEU", "STAND3.TXT", "STAND3.NEU", "BUCH.TXT" };
+    static const char *const NAMEN[] = { KB_KARTE_STAND_ORDNER "/STAND.TXT", KB_KARTE_STAND_ORDNER "/STAND.NEU", KB_KARTE_STAND_ORDNER "/STAND2.TXT", KB_KARTE_STAND_ORDNER "/STAND2.NEU", KB_KARTE_STAND_ORDNER "/STAND3.TXT", KB_KARTE_STAND_ORDNER "/STAND3.NEU", KB_KARTE_STAND_ORDNER "/BUCH.TXT" };
     for (size_t i = 0; i < sizeof(NAMEN) / sizeof(NAMEN[0]); i++) {
         remove(datei_auf(wurzel, NAMEN[i]));
     }
@@ -1322,7 +1327,7 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 1, &s1) == KB_KARTE_OK);
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 2, &s2) == KB_KARTE_OK);
     static char stand1_vorher[8192];
-    snprintf(stand1_vorher, sizeof(stand1_vorher), "%s", text_von(wurzel, "STAND.TXT"));
+    snprintf(stand1_vorher, sizeof(stand1_vorher), "%s", text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND.TXT"));
     PRUEFE(strstr(stand1_vorher, "#ENDE") != NULL);
 
     // BUCH.TXT fehlt: Buch 1. Erzähltaste halten, Schild drücken: grünes Buch. Der Erzähler sagt „Das grüne Buch.“ und
@@ -1340,13 +1345,13 @@ static void teste_buecher(const char *wurzel)
     skript(t, 5000, 5150, KB_BED_ERZAEHL);
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
     PRUEFE(buch == 2 && folge == 1 && stand.gespielt == 1u);
-    PRUEFE(strcmp(text_von(wurzel, "BUCH.TXT"), "2\n") == 0 && kb_karte_lies_buch(wurzel) == 2);
+    PRUEFE(strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT"), "2\n") == 0 && kb_karte_lies_buch(wurzel) == 2);
     PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_buch_satz(&k, 2) + 1 && fx.spur[1] == kb_abt_titel(&k, 1) + 1);
     PRUEFE(fx.hell_max[KB_BED_SCHILD] == 255 && fx.hell_max[KB_BED_SCHWERT] == 0 && fx.hell_max[KB_BED_LATERNE] == 0);
     PRUEFE(fx.aus_ms[KB_BED_SCHILD] >= t + 300 + KB_BED_BUCH_LICHT_MS && fx.aus_ms[KB_BED_SCHILD] < t + 3000); // kurz
     PRUEFE(fx_jetzt(NULL) >= t + 5150 && fx_jetzt(NULL) < t + 5300); // erst der neue Druck startet
     PRUEFE(fx.hell[0] == 0 && fx.hell[KB_BED_SCHILD] == 0); // beim Verlassen aus
-    PRUEFE(strcmp(text_von(wurzel, "STAND.TXT"), stand1_vorher) == 0);
+    PRUEFE(strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND.TXT"), stand1_vorher) == 0);
 
     // Wie kb_stufe1.c: den Tag spielen (ohne Tasten-Platine entscheidet Kunibert selbst) und im gewählten Buch speichern.
     kb_abt_wissen_t vorher;
@@ -1361,8 +1366,8 @@ static void teste_buecher(const char *wurzel)
     kb_abt_tag_beenden(&stand, &lauf);
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, buch, &stand) == KB_KARTE_OK);
     PRUEFE(kb_karte_lies_stand_buch(wurzel, &k, 2, &gelesen) == KB_KARTE_OK && gelesen.gespielt == 3u);
-    PRUEFE(strcmp(text_von(wurzel, "STAND.TXT"), stand1_vorher) == 0); // das rote Buch bleibt, wie es war
-    PRUEFE(text_von(wurzel, "STAND3.TXT")[0] == '\0');
+    PRUEFE(strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND.TXT"), stand1_vorher) == 0); // das rote Buch bleibt, wie es war
+    PRUEFE(text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND3.TXT")[0] == '\0');
 
     // Zweimal wechseln: grün → gelb → rot. Der zweite Druck kommt nach der Ansage des gelben Buchs (Tag 1, weil dort
     // noch nichts gespielt ist). Das rote Buch hat wieder seinen Stand: Tag 3 kommt.
@@ -1406,7 +1411,7 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(buch == 3 && folge == 0 && stand.gespielt == 0u && fx.n_spur == 2);
 
     // BUCH.TXT kaputt: Buch 1. Ein ungültiges Buch im Speicher gilt auch als Buch 1.
-    schreibe_datei_text(wurzel, "BUCH.TXT", "kaputt\n");
+    schreibe_datei_text(wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT", "kaputt\n");
     buch = kb_karte_lies_buch(wurzel);
     PRUEFE(buch == 1);
     buch = 0;
@@ -1416,11 +1421,11 @@ static void teste_buecher(const char *wurzel)
     skript(t, 100, 1500, KB_BED_ERZAEHL);
     skript(t, 300, 400, KB_BED_SCHILD);
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 3000, &folge) == KB_BED_BEREIT_ZEIT);
-    PRUEFE(buch == 2 && strcmp(text_von(wurzel, "BUCH.TXT"), "2\n") == 0);
+    PRUEFE(buch == 2 && strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT"), "2\n") == 0);
 
     // Der Stand des nächsten Buchs lässt sich nicht lesen (STAND3.TXT ist ein Ordner): Das grüne Buch bleibt, BUCH.TXT
     // bleibt, und der Erzähler nennt das grüne Buch.
-    ordner(datei_auf(wurzel, "STAND3.TXT"));
+    ordner(datei_auf(wurzel, KB_KARTE_STAND_ORDNER "/STAND3.TXT"));
     PRUEFE(kb_karte_lies_stand_buch(wurzel, &k, 2, &stand) == KB_KARTE_OK);
     fx_neu(SPIELER_SKRIPT, "");
     t = fx_jetzt(NULL);
@@ -1430,7 +1435,7 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 0, &folge) == KB_BED_NEU);
     PRUEFE(buch == 2 && folge == 2 && stand.gespielt == 3u && kb_karte_lies_buch(wurzel) == 2);
     PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_buch_satz(&k, 2) + 1);
-    remove(datei_auf(wurzel, "STAND3.TXT"));
+    remove(datei_auf(wurzel, KB_KARTE_STAND_ORDNER "/STAND3.TXT"));
 
     // Alles gespielt im roten Buch: Nach dem Wechsel dorthin sagt der Erzähler nur das Buch (kein neuer Tag), und die
     // Erzähltaste liefert folge = -1 (Karte neu lesen). Mit Entwürfen: Licht zum Probehören.
@@ -1580,7 +1585,7 @@ static void teste_ende_und_dunkel(const char *wurzel)
     // Fehlt die Tondatei des Satzes (Karte vor dem Vertonen), kommt nach der Erzähltaste nur der Hinweis, nach „weiter“
     // nichts (still wie vorher). Ohne Karte und ohne Tasten-Platine (dann gibt es kein Menü) bleibt es still.
     char wav[600], weg[620];
-    snprintf(wav, sizeof(wav), "%s/KUNIBERT/T/%05u.WAV", wurzel, (unsigned)satz);
+    snprintf(wav, sizeof(wav), "%s/KUNIBERT/T/%03u/%05u.WAV", wurzel, (unsigned)satz / KB_KARTE_TON_JE_ORDNER, (unsigned)satz);
     snprintf(weg, sizeof(weg), "%s.weg", wav);
     PRUEFE(rename(wav, weg) == 0);
     fx_neu(SPIELER_SKRIPT, "");

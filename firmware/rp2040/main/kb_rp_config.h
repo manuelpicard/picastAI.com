@@ -99,3 +99,9 @@
 #ifndef KB_ENTWUERFE
 #define KB_ENTWUERFE 0
 #endif
+
+/**
+ * hw_config.c: Die Karte beim nächsten Einbinden neu anmelden. Nötig nach jedem Auswerfen, weil der Kartenschlitz
+ * nicht meldet, ob die Karte gezogen und wieder eingesteckt wurde.
+ */
+void kb_rp_sd_neu_anmelden(void);

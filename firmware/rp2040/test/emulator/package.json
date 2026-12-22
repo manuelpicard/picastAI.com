@@ -1,0 +1,10 @@
+{
+  "name": "kunibert-emulator",
+  "private": true,
+  "description": "Prototyp 2 im Emulator: die fertige RP2040-Firmware mit nachgebildeter Speicherkarte (README.md)",
+  "type": "module",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "rp2040js": "1.4.4"
+  }
+}

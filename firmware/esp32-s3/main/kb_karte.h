@@ -18,6 +18,22 @@
 #define KB_KARTE_STAFFEL_MAX (256u * 1024u)
 /** Größer wird der Stand nicht gelesen und nicht geschrieben. */
 #define KB_KARTE_STAND_MAX   (64u * 1024u)
+/**
+ * So viele Tondateien liegen in einem Unterordner (seit Karte Format 10): Tonstück 4217 ist T/042/04217.WAV, Klang 3
+ * ist K/000/00003.WAV. Wie TON_JE_ORDNER in abenteuer/karte.mjs.
+ *
+ * Warum: FAT sucht eine Datei, indem es den Ordner von vorn durchliest. Lagen alle 4290 Tonstücke einer Staffel in
+ * einem Ordner, las das Gerät für die hinteren bis zu 270 Sektoren, bevor der Ton begann. Im Emulator (echte
+ * RP2040-Firmware, 22.12.2026) gab das am Ende der Staffel zwischen allen Sätzen eine Pause von 0,1 s (schnelle
+ * Karte) bis 0,5 s (2 ms je Sektor). Mit Unterordnern sind es höchstens rund 10 Sektoren.
+ */
+#define KB_KARTE_TON_JE_ORDNER 100u
+/**
+ * In diesem Ordner unter KUNIBERT liegen der Stand und das gewählte Buch (seit Karte Format 10). Das Gerät schreibt
+ * nur hier. So ändert es nie den Ordner, in dem STAFFEL.KB und die Ordner T und K eingetragen sind: Fällt der Strom
+ * mitten im Schreiben aus und die Karte verdirbt dabei den Sektor, trifft es höchstens den Stand, nie die Geschichte.
+ */
+#define KB_KARTE_STAND_ORDNER "STAND"
 /** Letzte Zeile von STAND.NEU und STAND.TXT (ebenso STAND2 und STAND3): Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
 #define KB_KARTE_STAND_ENDE  "#ENDE\n"
 
@@ -38,6 +54,14 @@ typedef enum {
 kb_karte_fehler_t kb_karte_lies_staffel(const char *wurzel, uint8_t **daten, size_t *len);
 
 // --- Stand: wo die Geschichte steht. Nichts über das Kind. ---
+
+/**
+ * Schreibt "<wurzel>/KUNIBERT/STAND" nach aus (platz Bytes). Reines C kann keinen Ordner anlegen: Das Gerät legt ihn
+ * nach dem Einbinden der Karte selbst an, falls er fehlt (ESP-IDF: mkdir, RP2040: f_mkdir). abenteuer/karte.mjs legt
+ * ihn auf jeder Karte an. Fehlt er, ist der Stand leer, und Schreiben meldet KB_KARTE_SCHREIBEN.
+ * false: Die Wurzel ist zu lang oder der Platz reicht nicht.
+ */
+bool kb_karte_stand_ordner(const char *wurzel, char *aus, size_t platz);
 
 /**
  * Liest den Stand. Gibt es keine Datei, ist der Stand leer (erster Tag) und das Ergebnis KB_KARTE_OK.
@@ -68,9 +92,9 @@ kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte
 // --- Bücher: eigene Spielstände für Geschwister (seit 14.12.2026) ---
 //
 // Drei Bücher in den Farben der Wahltasten: 1 rot (Schwert), 2 grün (Schild), 3 gelb (Laterne). Jedes Buch ist nur
-// ein Stand der Geschichte, ohne Namen und ohne etwas über das Kind. Buch 1 liegt in STAND.TXT (wie vor den Büchern:
-// alte Karten laufen unverändert), Buch 2 in STAND2.TXT, Buch 3 in STAND3.TXT, je mit eigenem .NEU zum sicheren
-// Schreiben. Welches Buch gilt, steht in KUNIBERT/BUCH.TXT (eine Ziffer). Fehlt die Datei oder ist sie kaputt: Buch 1.
+// ein Stand der Geschichte, ohne Namen und ohne etwas über das Kind. Buch 1 liegt in STAND.TXT, Buch 2 in STAND2.TXT,
+// Buch 3 in STAND3.TXT, je mit eigenem .NEU zum sicheren Schreiben. Welches Buch gilt, steht in BUCH.TXT (eine
+// Ziffer). Fehlt die Datei oder ist sie kaputt: Buch 1. Alle liegen in KUNIBERT/STAND (KB_KARTE_STAND_ORDNER).
 
 #define KB_KARTE_BUECHER KB_ABT_BUECHER
 
@@ -144,7 +168,7 @@ typedef enum {
 } kb_spiel_t;
 
 /**
- * Spielt ein Tonstück (<wurzel>/KUNIBERT/T/<nummer>.WAV) oder, mit klang = true, einen Klang (…/K/…),
+ * Spielt ein Tonstück (<wurzel>/KUNIBERT/T/<nummer / 100>/<nummer>.WAV) oder, mit klang = true, einen Klang (…/K/…),
  * in der Lautstärke "stufe". Es wird nie mehr gespielt, als der Kopf ansagt, und nie mehr, als da ist.
  * Kommt dabei kein einziger Abtastwert an (die Datei endet nach dem Kopf), ist das KB_SPIEL_FORMAT.
  */
