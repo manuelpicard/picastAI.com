@@ -146,6 +146,18 @@ test("erzeugeKlaenge speichert Stereo-Antworten als Mono mit der bestellten Län
   assert.equal((wav.length - 44) / 2 / 24000, 1.5);
 });
 
+test("erzeugeKlaenge: Lässt sich nicht speichern, wird nichts gekauft; Bezahltes ohne Ton zählt zu den Kosten", async () => {
+  const klaenge = { a: { text: "x", sekunden: 1, anzahl: 3 }, b: { text: "y", sekunden: 1, anzahl: 3 } };
+  const datei = join(mkdtempSync(join(tmpdir(), "kunibert-klang-ki-")), "kein-ordner");
+  writeFileSync(datei, "x");
+  let n = 0;
+  const voll = await erzeugeKlaenge({ klaenge, ordner: datei, erzeuge: async () => { n++; return { pcm: Buffer.alloc(100), kosten: 40 }; } });
+  assert.deepEqual([n, voll.erzeugt, voll.fehler, voll.abgebrochen], [0, 0, 1, true]);
+  assert.match(Object.keys(voll.gruende)[0], /^Datei nicht gespeichert/);
+  const leer = await erzeugeKlaenge({ klaenge, ordner: mkdtempSync(join(tmpdir(), "kunibert-klang-ki-")), erzeuge: async () => ({ pcm: Buffer.alloc(0), kosten: 40 }) });
+  assert.deepEqual([leer.erzeugt, leer.kosten, leer.gruende], [0, 200, { "Antwort nicht brauchbar": 5 }]);
+});
+
 test("Befehl: erzeugt nur, was genannt ist; ohne Schalter, mit --liste oder mit Tippfehler wird nichts gesendet", async () => {
   const lauf = async (argv, umgebung = {}) => {
     const zeilen = [], anfragen = [], sag = (z) => zeilen.push(z);

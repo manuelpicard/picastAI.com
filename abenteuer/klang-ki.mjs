@@ -12,13 +12,13 @@
 // Die Versuche landen als klang-eigen/<name>/versuch-<n>.wav auf freien Nummern (nie im Repo); eigene Aufnahmen
 // bleiben unberührt. Auswählen und fürs Gerät aufbereiten wie bisher im Tonstudio („Geräusche und Musik“):
 // npm run abenteuer:aufnehmen.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KLANG_AUFGABEN, KLANG_EIGEN_ORDNER, versuchDatei } from "./aufnehmen.mjs";
 import { ZIEL_RATE } from "./ton.mjs";
 import { leseSchalter } from "./schalter.mjs";
-import { ABBRECHEN_BEI, alsWav, API, DienstFehler, fehlerGrund, FEHLER_HINTEREINANDER } from "./vertonen-ki.mjs";
+import { ABBRECHEN_BEI, alsWav, AntwortFehler, API, DateiFehler, DienstFehler, fehlerGrund, FEHLER_HINTEREINANDER, pruefeSchreibbar, schreibeGanz } from "./vertonen-ki.mjs";
 
 /** Was der Betreiber bei einem Status tun kann. */
 export function fehlerHilfe(status) {
@@ -120,7 +120,7 @@ export function freieNummern(name, anzahl, ordner = KLANG_EIGEN_ORDNER) {
 /**
  * Erzeugt für jedes Geräusch in "klaenge" so viele Versuche, wie noch fehlen ("anzahl" minus vorhandene Versuche).
  * Rückgabe: { erzeugt, fehler, kosten, sekunden, fehlen, gruende, abgebrochen }. Ein Fehler hält die anderen nicht auf,
- * außer der Schlüssel taugt nicht oder das Guthaben ist leer (ABBRECHEN_BEI): Dann hört der Lauf gleich auf, ebenso nach
+ * außer der Schlüssel taugt nicht, das Guthaben ist leer (ABBRECHEN_BEI) oder die Datei lässt sich nicht speichern: Dann hört der Lauf gleich auf, ebenso nach
  * FEHLER_HINTEREINANDER Fehlern hintereinander.
  */
 export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_ORDNER, nurZaehlen = false, melde = () => undefined }) {
@@ -135,23 +135,21 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
     if (nurZaehlen) continue;
     for (const n of nummern) {
       try {
+        pruefeSchreibbar(dirname(versuchDatei(name, n, ordner))); // erst prüfen, dann kaufen
         const antwort = await erzeuge({ text: k.text, sekunden: k.sekunden });
-        const kosten = antwort.kosten;
-        if (antwort.pcm.length < 2) throw new Error("leer");
+        ergebnis.kosten += antwort.kosten; // bezahlt ist bezahlt, auch wenn danach etwas schiefgeht
+        if (antwort.pcm.length < 2) throw new AntwortFehler("leer");
         const pcm = zuMono(antwort.pcm, k.sekunden);
         const datei = versuchDatei(name, n, ordner);
-        mkdirSync(dirname(datei), { recursive: true });
-        writeFileSync(`${datei}.teil`, alsWav(pcm.subarray(0, pcm.length - (pcm.length % 2))));
-        renameSync(`${datei}.teil`, datei);
+        schreibeGanz(datei, alsWav(pcm.subarray(0, pcm.length - (pcm.length % 2))));
         ergebnis.erzeugt++;
-        ergebnis.kosten += kosten;
         hintereinander = 0;
       } catch (e) {
         ergebnis.fehler++;
         const grund = fehlerGrund(e);
         ergebnis.gruende[grund] = (ergebnis.gruende[grund] ?? 0) + 1;
         if (e instanceof DienstFehler && ABBRECHEN_BEI.has(e.status)) { ergebnis.abgebrochen = true; ergebnis.abbruchStatus = e.status; break; }
-        if (++hintereinander >= FEHLER_HINTEREINANDER) { ergebnis.abgebrochen = true; break; }
+        if (e instanceof DateiFehler || ++hintereinander >= FEHLER_HINTEREINANDER) { ergebnis.abgebrochen = true; break; }
       }
       melde(`${name} ${n}`);
     }

@@ -518,7 +518,7 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
   const aufgabe = (name) => klaenge.find((k) => k.name === name);
   const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
   // Nach einem Fehler (Platte voll, Datei gerade offen) läuft der Server weiter: Die Aufnahme bleibt im Browser, und
-  // „Speichern“ geht noch einmal.
+  // „Noch einmal speichern“ schickt sie noch einmal.
   const sicher = (res, tu) => { try { return tu(); } catch (e) { return res.headersSent ? res.destroy() : antwort(res, 500, "text/plain", `nicht gespeichert (${e?.code ?? "Fehler"})`); } };
   return createServer((req, res) => sicher(res, () => {
     if (!vonHier(req.headers)) return antwort(res, 403, "text/plain", "nur von der Aufnahme-Seite auf diesem Rechner");

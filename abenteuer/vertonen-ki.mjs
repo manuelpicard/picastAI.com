@@ -35,7 +35,7 @@
 // Die Dateien liegen in abenteuer/ton/ (nie im Repo), mit denselben Namen, die spielen.mjs und karte.mjs erwarten.
 // Was schon da ist, wird nicht neu erzeugt und nicht überschrieben. Die Konsole zeigt nur Zahlen, keine Texte.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ERZAEHLER, ladeStaffel, ladeStaffelAus, staffeln, staffelOrte } from "./folge.mjs";
@@ -102,8 +102,24 @@ export class DienstFehler extends Error {
 /** Die Antwort von ElevenLabs ist angekommen, lässt sich aber nicht verwenden (Form, Zeitmarken). */
 export class AntwortFehler extends Error {}
 
-/** Kurzer Grund eines Fehlers für die Konsole: nur Status oder Art, nie Fließtext des Dienstes. */
-export const fehlerGrund = (e) => (e instanceof DienstFehler ? `Status ${e.status}` : e instanceof AntwortFehler ? "Antwort nicht brauchbar" : e?.message === "leer" ? "leere Antwort" : "keine Verbindung");
+/** Eine Datei ließ sich nicht schreiben (Platte voll, Ordner gesperrt). Dann hilft kein weiterer Kauf. */
+export class DateiFehler extends Error {
+  constructor(e) { super(`Datei nicht gespeichert (${e?.code ?? "Fehler"})`); this.code = e?.code; }
+}
+
+/** Kurzer Grund eines Fehlers für die Konsole: nur Status oder Art, nie Fließtext des Dienstes und nie ein Pfad. */
+export const fehlerGrund = (e) => (e instanceof DienstFehler ? `Status ${e.status}` : e instanceof AntwortFehler ? "Antwort nicht brauchbar" : e instanceof DateiFehler ? e.message : "keine Verbindung");
+
+/** Lässt sich in diesem Ordner schreiben? Vor der ersten bezahlten Anfrage, sonst wäre die Antwort weg. Sonst DateiFehler. */
+export function pruefeSchreibbar(ordner) {
+  const probe = join(ordner, ".schreibprobe");
+  try { mkdirSync(ordner, { recursive: true }); writeFileSync(probe, "x"); rmSync(probe); } catch (e) { throw new DateiFehler(e); }
+}
+
+/** Erst unter anderem Namen schreiben: Ein abgebrochener Lauf hinterlässt keine halbe Datei, die als fertig gilt. */
+export function schreibeGanz(datei, inhalt) {
+  try { writeFileSync(`${datei}.teil`, inhalt); renameSync(`${datei}.teil`, datei); } catch (e) { throw new DateiFehler(e); }
+}
 
 /**
  * Sucht die IDs der Stimmen nach ihrem Namen im eigenen Konto (GET /v2/voices, seitenweise).
@@ -155,7 +171,9 @@ export function dialog({ schluessel, modell, sprache, holen = fetch }) {
       body: JSON.stringify({ inputs, model_id: modell, language_code: sprache }),
     });
     if (!antwort.ok) throw new DienstFehler(antwort.status);
-    return ausAntwort(await antwort.json());
+    let daten;
+    try { daten = await antwort.json(); } catch { throw new AntwortFehler("Antwort ist kein JSON"); } // Status 200: bezahlt
+    return ausAntwort(daten);
   };
 }
 
@@ -180,9 +198,8 @@ export function mitSpeicher(sprich, { ordner = ROH_ORDNER, modell, sprache }) {
   const name = (inputs) => join(ordner, `${createHash("sha256").update(JSON.stringify({ modell, sprache, inputs })).digest("hex").slice(0, 24)}.json`);
   const merke = (inputs, roh) => {
     const datei = name(inputs);
-    mkdirSync(ordner, { recursive: true });
-    writeFileSync(`${datei}.teil`, JSON.stringify(roh));
-    renameSync(`${datei}.teil`, datei);
+    // Der Speicher ist nur ein Helfer: Geht er nicht, wird die bezahlte Antwort trotzdem geschnitten.
+    try { mkdirSync(ordner, { recursive: true }); schreibeGanz(datei, JSON.stringify(roh)); } catch { gespeichert.nichtGemerkt++; }
   };
   // neu: am Speicher vorbei neu sprechen (für eine Antwort, die am Rand abgeschnitten ist).
   const lies = (inputs) => {
@@ -197,6 +214,7 @@ export function mitSpeicher(sprich, { ordner = ROH_ORDNER, modell, sprache }) {
     if (brauchbar(inputs, r)) merke(inputs, r.roh);
     return r;
   };
+  gespeichert.nichtGemerkt = 0;
   /** Liegt die Antwort auf diese Anfrage schon da (kostet nichts)? */
   gespeichert.hat = (inputs) => lies(inputs) !== null;
   // Ist die neue Antwort nicht besser, kommt die alte wieder in den Speicher.
@@ -432,11 +450,6 @@ function merkeAbgeschnittene(ordner, { dazu, weg }) {
   if (neu.size === alt.size && [...neu].every((n) => alt.has(n))) return;
   schreibeGanz(join(ordner, ABGESCHNITTEN_DATEI), `${JSON.stringify([...neu].sort(), null, 2)}\n`);
 }
-/** Erst unter anderem Namen schreiben: Ein abgebrochener Lauf hinterlässt keine halbe Datei, die als fertig gilt. */
-function schreibeGanz(datei, inhalt) {
-  writeFileSync(`${datei}.teil`, inhalt);
-  renameSync(`${datei}.teil`, datei);
-}
 
 /**
  * Erzeugt fehlende Tondateien.
@@ -449,13 +462,16 @@ function schreibeGanz(datei, inhalt) {
  * - frisch: am Speicher vorbei neu sprechen (für --einzeln: Die aufgehobene Antwort ist ja die unsaubere)
  * - nochmal: Beginnt oder endet eine Antwort mitten in der Sprache (amRand) und gehört der Rand zu einem Satz, der
  *   geschrieben wird, wird sie einmal neu gesprochen (sprich(inputs, { neu: true })); genommen wird die Antwort mit
- *   weniger abgeschnittenen Rändern. Scheitert der zweite Versuch, gilt der erste: Er ist bezahlt.
- * - hoechstens: so viele Zeichen gehen höchstens an ElevenLabs; davor hört der Lauf auf.
- * Rückgabe: { gesamt, vorhanden, erzeugt, fehler, zeichen, zeichenFehlend, nochmal, rand, gruende, abgebrochen }.
+ *   weniger abgeschnittenen Rändern. Scheitert der zweite Versuch oder ist er unbrauchbar, gilt der erste: Er ist
+ *   bezahlt. Eine Antwort aus dem Speicher wird nie noch einmal gekauft (sie hatte ihren zweiten Versuch schon):
+ *   Ihr abgeschnittener Satz steht danach für --einzeln bereit, das kostet nur diesen Satz.
+ * - hoechstens: so viele Zeichen gehen höchstens an ElevenLabs; davor hört der Lauf auf ("naechster": so viele
+ *   Zeichen braucht der Abschnitt, vor dem er aufgehört hat).
+ * Rückgabe: { gesamt, vorhanden, erzeugt, fehler, zeichen, zeichenFehlend, nochmal, rand, gruende, abgebrochen, naechster }.
  * "nochmal": so viele Anfragen wurden neu gesprochen; "rand": so viele sind danach noch am Rand abgeschnitten (ihre Sätze
  * stehen in ABGESCHNITTEN_DATEI). "zeichen" sind die Zeichen, die an ElevenLabs gehen (oder gingen); Antworten aus dem
  * Speicher zählen nicht. "zeichenFehlend": so lang sind die fehlenden Sätze allein. "abgebrochen": null oder der Grund
- * („Status 402“, „Grenze“, „zu viele Fehler“). Sonst hält ein Fehler in einem Abschnitt die anderen nicht auf; ohne
+ * („Status 402“, „Grenze“, „zu viele Fehler“, „Datei nicht gespeichert (…)“). Sonst hält ein Fehler in einem Abschnitt die anderen nicht auf; ohne
  * "ersetzen" bleiben vorhandene Dateien unberührt.
  */
 export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner = TON_ORDNER, nurZaehlen = false, ersetzen = false, frisch = false, nochmal = true, hoechstens = Infinity, melde = () => undefined }) {
@@ -473,10 +489,21 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
     drin.add(d);
     reihe.push({ ...s, stimme: figur(s.stimme), datei: d });
   }
-  const ergebnis = { gesamt: gebraucht.size, vorhanden: 0, erzeugt: 0, fehler: 0, zeichen: 0, zeichenFehlend: 0, nochmal: 0, rand: 0, gruende: {}, abgebrochen: null };
+  const ergebnis = { gesamt: gebraucht.size, vorhanden: 0, erzeugt: 0, fehler: 0, zeichen: 0, zeichenFehlend: 0, nochmal: 0, rand: 0, gruende: {}, abgebrochen: null, naechster: 0 };
   const alsInputs = (saetze) => saetze.map((s) => ({ text: s.text, voice_id: ids[s.stimme] }));
   const laenge = (saetze) => saetze.reduce((z, s) => z + s.text.length, 0);
   const umsonst = (saetze) => !frisch && (sprich?.hat?.(alsInputs(saetze)) ?? false);
+  // Jede Antwort mit Status 200 ist bezahlt und zählt, auch wenn sie sich nicht verwenden lässt.
+  const sende = async (saetze, inputs, optionen) => {
+    try {
+      const a = await sprich(inputs, optionen);
+      if (!a.ausSpeicher) ergebnis.zeichen += laenge(saetze);
+      return a;
+    } catch (e) {
+      if (e instanceof AntwortFehler) ergebnis.zeichen += laenge(saetze);
+      throw e;
+    }
+  };
   const teile = abschnitte(reihe);
   let hintereinander = 0;
   let i = 0;
@@ -492,26 +519,26 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
       const zeichen = laenge(saetze);
       const kostet = umsonst(saetze) ? 0 : zeichen;
       if (nurZaehlen) { ergebnis.zeichen += kostet; continue; }
-      if (ergebnis.zeichen + kostet > hoechstens) { ergebnis.abgebrochen = "Grenze"; break; }
+      if (ergebnis.zeichen + kostet > hoechstens) { ergebnis.abgebrochen = "Grenze"; ergebnis.naechster = kostet; break; }
       const schreibe = saetze.filter((s) => fehlen.has(s));
       const scheitert = (e) => {
         const grund = fehlerGrund(e); // kein Text und keine Meldung des Dienstes in die Konsole
         ergebnis.gruende[grund] = (ergebnis.gruende[grund] ?? 0) + 1;
-        if (e instanceof DienstFehler && ABBRECHEN_BEI.has(e.status)) ergebnis.abgebrochen = grund;
+        if ((e instanceof DienstFehler && ABBRECHEN_BEI.has(e.status)) || e instanceof DateiFehler) ergebnis.abgebrochen = grund;
         else if (++hintereinander >= FEHLER_HINTEREINANDER) ergebnis.abgebrochen = "zu viele Fehler";
       };
       try {
         const inputs = alsInputs(saetze);
         // Ein abgeschnittener Rand zählt nur, wenn sein Satz geschrieben wird; ein Nachbar ist nur für den Zusammenhang da.
         const randVon = (a) => { const r = amRand(a.pcm); return { vorn: r.vorn && fehlen.has(saetze[0]), hinten: r.hinten && fehlen.has(saetze.at(-1)) }; };
-        let antwort = await (frisch ? sprich(inputs, { neu: true }) : sprich(inputs));
-        if (!antwort.ausSpeicher) ergebnis.zeichen += zeichen;
+        let antwort = await (frisch ? sende(saetze, inputs, { neu: true }) : sende(saetze, inputs));
+        if (antwort.pcm.length < 2) throw new AntwortFehler("Antwort ohne Ton");
         let rand = randVon(antwort);
-        if (randZahl(rand) && nochmal && ergebnis.zeichen + zeichen <= hoechstens) {
+        if (randZahl(rand) && nochmal && !antwort.ausSpeicher && ergebnis.zeichen + zeichen <= hoechstens) {
           ergebnis.nochmal++;
           try {
-            const zweite = await sprich(inputs, { neu: true });
-            ergebnis.zeichen += zeichen;
+            const zweite = await sende(saetze, inputs, { neu: true });
+            if (!brauchbar(inputs, zweite)) throw new AntwortFehler("zweite Antwort nicht brauchbar");
             const rand2 = randVon(zweite);
             if (randZahl(rand2) <= randZahl(rand)) { antwort = zweite; rand = rand2; } else if (antwort.roh) sprich.merke?.(inputs, antwort.roh);
           } catch (e) { scheitert(e); }
@@ -539,8 +566,9 @@ export async function vertoneKi({ liste, stuecke, kennungen, ids, sprich, ordner
 }
 
 /** Was der Betreiber tun kann, wenn der Lauf abgebrochen ist. */
-export function abbruchHilfe(grund) {
-  if (grund === "Grenze") return "Die Grenze aus --hoechstens ist erreicht. Derselbe Befehl macht dort weiter.";
+export function abbruchHilfe(grund, { zeichen = 0, naechster = 0 } = {}) {
+  if (grund === "Grenze") return zeichen > 0 ? "Die Grenze aus --hoechstens ist erreicht. Derselbe Befehl macht dort weiter." : `Die Grenze aus --hoechstens ist zu klein: Der nächste Abschnitt braucht ${naechster} Zeichen (Sätze werden zusammen gesprochen, damit sie zusammen klingen).`;
+  if (grund?.startsWith("Datei nicht gespeichert")) return "Der Ton lässt sich nicht speichern. Ist die Platte voll oder eine Tondatei gerade offen? Danach macht derselbe Befehl dort weiter.";
   if (grund === "Status 401" || grund === "Status 402") return "Das Guthaben ist wohl leer (oder der Schlüssel falsch). Was fertig ist, bleibt; derselbe Befehl macht später dort weiter.";
   if (grund === "Status 403") return "Der Schlüssel darf das nicht. Auf elevenlabs.io unter Developers, API Keys „Text to Speech“ und „Voices“ (lesen) erlauben.";
   if (grund === "zu viele Fehler") return `${FEHLER_HINTEREINANDER} Fehler hintereinander. Ist das Netz da? Derselbe Befehl macht dort weiter.`;
@@ -548,6 +576,7 @@ export function abbruchHilfe(grund) {
 }
 
 const zahl = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const NOCH_EIN_VERSUCH = "Schneidet ElevenLabs einen Rand ab, spricht das Werkzeug diesen Abschnitt einmal neu. Das kommt dazu (höchstens noch einmal so viel; --hoechstens begrenzt beides).";
 const HILFE = "Aufruf: node abenteuer/vertonen-ki.mjs --staffel <n> [--tag <n> | --feste | --einzeln] [--liste] [--hoechstens <Zeichen>] [--neu] [--mit-entwuerfen] [--neue-stimmen]";
 
 /**
@@ -622,6 +651,9 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   const dauer = () => `${Math.round((Date.now() - start) / 1000)} s`;
   const gruende = (g) => Object.entries(g).map(([k, z]) => `${k} (${z}×)`).join(", ");
 
+  // Lässt sich der Ton gar nicht speichern, wird auch nichts gekauft.
+  if (!nurZaehlen) try { pruefeSchreibbar(ordner); } catch (e) { warne(`${e.message}. Nichts erzeugt.`); return 1; }
+
   if (sch.an.has("einzeln")) {
     // Je unsauber geschnittenen Satz eine eigene Anfrage: Ein Abschnitt aus einem Satz muss nicht geschnitten werden.
     const figur = (st) => (kennungen[st] ? st : ERZAEHLER);
@@ -633,17 +665,19 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
     const unsaubere = stuecke.filter(istUnsauber);
     const summe = { erzeugt: 0, zeichen: 0, fehler: 0 };
     const alleGruende = {};
-    let abgebrochen = null;
+    let abgebrochen = null, naechster = 0;
     for (const s of unsaubere) {
       const r = await vertoneKi({ liste: [s], stuecke: [s], kennungen, ids, nurZaehlen, ersetzen: true, frisch: true, sprich, ordner, hoechstens: (hoechstens ?? Infinity) - summe.zeichen });
       for (const k of Object.keys(summe)) summe[k] += r[k];
       for (const [k, z] of Object.entries(r.gruende)) alleGruende[k] = (alleGruende[k] ?? 0) + z;
       abgebrochen = r.abgebrochen;
+      naechster = r.naechster;
       if (abgebrochen) break;
     }
     const nochUnsauber = unsaubere.filter(istUnsauber).length;
     sag(`${umfang}: unsauber geschnitten ${unsaubere.length} Sätze · ${nurZaehlen ? "würde einzeln sprechen" : `einzeln neu gesprochen: ${summe.erzeugt}`} · ${nurZaehlen ? "würde senden" : "gesendet"}: ${zahl(summe.zeichen)} Zeichen${nurZaehlen ? "" : ` · danach noch unsauber: ${nochUnsauber}`}${summe.fehler ? ` · ${summe.fehler} mit Fehler: ${gruende(alleGruende)}` : ""}`);
-    if (abgebrochen) warne(`Abgebrochen. ${abbruchHilfe(abgebrochen)}`);
+    if (nurZaehlen && summe.zeichen) sag(NOCH_EIN_VERSUCH);
+    if (abgebrochen) warne(`Abgebrochen. ${abbruchHilfe(abgebrochen, { zeichen: summe.zeichen, naechster })}`);
     else if (!nurZaehlen) sag(`Auf die Karte: ${aufDieKarte}`);
     return summe.fehler || abgebrochen ? 1 : 0;
   }
@@ -653,6 +687,7 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   if (nurZaehlen) {
     sag(`${umfang}: ${zahl(vorher.gesamt)} Sätze · ${ersetzen ? "würde alle neu schneiden" : `schon da: ${zahl(vorher.vorhanden)} · fehlen: ${zahl(vorher.gesamt - vorher.vorhanden)}`}`);
     sag(`Würde senden: ${zahl(vorher.zeichen)} Zeichen (rund so viele Credits; die Sätze selbst: ${zahl(vorher.zeichenFehlend)}, der Rest sind Nachbarsätze für den Zusammenhang)`);
+    if (vorher.zeichen) sag(NOCH_EIN_VERSUCH);
     return 0;
   }
   if (!tag && !nurFeste && hoechstens === undefined && vorher.zeichen > OHNE_GRENZE) {
@@ -666,7 +701,8 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   const fehlt = e.gesamt - e.vorhanden - e.erzeugt;
   sag(`\rSätze: ${zahl(e.gesamt)} · schon da: ${zahl(e.vorhanden)} · neu erzeugt: ${zahl(e.erzeugt)} · fehlen: ${zahl(fehlt)}${e.fehler ? ` (${e.fehler} mit Fehler: ${gruende(e.gruende)})` : ""} · gesendet: ${zahl(e.zeichen)} Zeichen (rund so viele Credits) · ${dauer()}`);
   if (e.nochmal || e.rand) sag(`Am Rand abgeschnitten: ${e.nochmal} Anfrage(n) neu gesprochen${e.rand ? ` · noch abgeschnitten: ${e.rand} (später noch einmal mit --einzeln)` : ""}`);
-  if (e.abgebrochen) warne(`Abgebrochen. ${abbruchHilfe(e.abgebrochen)}`);
+  if (sprich.nichtGemerkt) warne(`${sprich.nichtGemerkt} Antwort(en) ließen sich nicht aufheben (${basename(rohOrdner)}/): Die Sätze sind da, neu schneiden mit --neu würde sie noch einmal kosten.`);
+  if (e.abgebrochen) warne(`Abgebrochen. ${abbruchHilfe(e.abgebrochen, e)}`);
   else if (!nurFeste) sag(`Anhören: node abenteuer/spielen.mjs --staffel ${orte.nummer} --ton${tag ? ` --tag ${tag}` : ""}. Auf die Karte: ${aufDieKarte}`);
   return e.fehler || e.abgebrochen ? 1 : 0;
 }

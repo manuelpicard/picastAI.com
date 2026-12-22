@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { abgeschnittene, abschnitte, alsWav, amRand, unsauber, dialog, DienstFehler, FEHLER_HINTEREINANDER, haupt, kiKennung, ladeKiStimmen, mitSpeicher, nurFehlende, OHNE_GRENZE, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
+import { abgeschnittene, abschnitte, alsWav, amRand, unsauber, dialog, DienstFehler, FEHLER_HINTEREINANDER, haupt, kiKennung, ladeKiStimmen, MIN_SEK_JE_ZEICHEN, mitSpeicher, nurFehlende, OHNE_GRENZE, pruefeKiStimmen, schneide, stimmenIds, vertoneKi, zeitenDerSaetze } from "./vertonen-ki.mjs";
 import { alleFolgen, ERZAEHLER, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, FESTE_SAETZE, tonName, ZIEL_RATE } from "./ton.mjs";
 import { aufnahmeListe } from "./aufnehmen.mjs";
@@ -120,7 +120,7 @@ test("vertoneKi schreibt je Satz eine Datei für das Gerät, mit dem Namen, den 
   const { sprich, aufrufe } = falscherDialog();
   const meldungen = [];
   const e = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich, ordner, melde: (m) => meldungen.push(m) });
-  assert.deepEqual(e, { gesamt: 3, vorhanden: 0, erzeugt: 3, fehler: 0, zeichen: liste.reduce((z, s) => z + s.text.length, 0), zeichenFehlend: liste.reduce((z, s) => z + s.text.length, 0), nochmal: 0, rand: 0, gruende: {}, abgebrochen: null });
+  assert.deepEqual(e, { gesamt: 3, vorhanden: 0, erzeugt: 3, fehler: 0, zeichen: liste.reduce((z, s) => z + s.text.length, 0), zeichenFehlend: liste.reduce((z, s) => z + s.text.length, 0), nochmal: 0, rand: 0, gruende: {}, abgebrochen: null, naechster: 0 });
   assert.equal(aufrufe.length, 1);
   // Die Wirtin hat keine eigene Stimme in diesem Test: Sie spricht wie der Erzähler.
   assert.deepEqual(aufrufe[0].map((i) => i.voice_id), ["idErz", "idKun", "idErz"]);
@@ -264,7 +264,7 @@ test("schneide gibt dem ersten und letzten Satz Luft, wenn die Antwort keine hat
   assert.equal(leiseAmRand(a) && leiseAmRand(b), true);
 });
 
-test("vertoneKi spricht einen am Rand abgeschnittenen Abschnitt einmal neu, auch aus dem Speicher, und nimmt den besseren", async () => {
+test("vertoneKi spricht einen am Rand abgeschnittenen Abschnitt einmal neu und nimmt den besseren; aus dem Speicher kauft es nie nach", async () => {
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-ki-"));
   const roh = mkdtempSync(join(tmpdir(), "kunibert-ki-roh-"));
   const liste = [{ tag: 1, knoten: "a", stimme: "erzaehler", text: "Eins." }, { tag: 1, knoten: "a", stimme: "kunibert", text: "„Zwei.“" }];
@@ -279,13 +279,22 @@ test("vertoneKi spricht einen am Rand abgeschnittenen Abschnitt einmal neu, auch
   const gespeichert = mitSpeicher(dienst, { ordner: roh, modell: "eleven_v4", sprache: "de" });
   const erst = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, nochmal: false });
   assert.deepEqual([erst.erzeugt, erst.nochmal, erst.rand, aufrufe], [2, 0, 1, 1]);
-  // --neu: Der abgeschnittene Abschnitt kommt aus dem Speicher und wird noch einmal gesprochen (kostet seine Zeichen).
-  const neu = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
-  assert.deepEqual([neu.erzeugt, neu.nochmal, neu.rand, neu.zeichen, aufrufe], [2, 1, 0, 12, 2]);
-  assert.equal(leiseAmRand(readFileSync(join(ordner, tonName("„Zwei.“", kennungen.kunibert))).subarray(44)), true);
+  // --neu: Der abgeschnittene Abschnitt kommt aus dem Speicher. Wie angekündigt kostet das nichts; der Satz steht für --einzeln bereit.
+  const auftrag = { liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true };
+  assert.equal((await vertoneKi({ ...auftrag, nurZaehlen: true })).zeichen, 0);
+  const neu = await vertoneKi(auftrag);
+  assert.deepEqual([neu.erzeugt, neu.nochmal, neu.rand, neu.zeichen, aufrufe], [2, 0, 1, 0, 1]);
+  assert.deepEqual([...abgeschnittene(ordner)], [tonName("„Zwei.“", kennungen.kunibert)]);
+  // Frisch gekauft (leerer Speicher, neuer Ordner): Die erste Antwort ist abgeschnitten, die zweite gilt.
+  aufrufe = 0;
+  const frisch = neuerOrdner();
+  const kauf = { ...auftrag, sprich: mitSpeicher(dienst, { ordner: neuerOrdner(), modell: "eleven_v4", sprache: "de" }), ordner: frisch };
+  const erste = await vertoneKi(kauf);
+  assert.deepEqual([erste.erzeugt, erste.nochmal, erste.rand, erste.zeichen, aufrufe], [2, 1, 0, 24, 2]);
+  assert.equal(leiseAmRand(readFileSync(join(frisch, tonName("„Zwei.“", kennungen.kunibert))).subarray(44)), true);
   // Die saubere Antwort liegt jetzt im Speicher: Noch einmal --neu kostet nichts.
-  const wieder = await vertoneKi({ liste, stuecke: liste, kennungen, ids, sprich: gespeichert, ordner, ersetzen: true });
-  assert.deepEqual([wieder.nochmal, wieder.zeichen, aufrufe], [0, 0, 2]);
+  const wieder = await vertoneKi(kauf);
+  assert.deepEqual([wieder.nochmal, wieder.rand, wieder.zeichen, aufrufe], [0, 0, 0, 2]);
 });
 
 test("unsauber erkennt abgeschnittene Satzenden und einen fremden Satzanfang am Ende, nicht aber eine gewollte Pause", () => {
@@ -381,6 +390,47 @@ test("Scheitert der zweite Versuch, gilt die bezahlte erste Antwort; ihr abgesch
   assert.deepEqual([...abgeschnittene(ordner)], []);
 });
 
+test("Ein unbrauchbarer zweiter Versuch verdrängt nie den ersten; Antworten ohne Ton gelten nie als fertig; bezahlt zählt immer", async () => {
+  const liste = zehn.slice(0, 2), zeichen = liste[0].text.length + liste[1].text.length;
+  const { sprich } = falscherDialog();
+  const abgeschnitten = (r) => r.pcm.subarray(0, r.pcm.length - Math.round(0.6 * RATE) * 2);
+  for (const kaputt of [(r) => ({ pcm: r.pcm, segmente: r.segmente.slice(0, 1) }), (r) => ({ pcm: Buffer.alloc(0), segmente: r.segmente })]) {
+    let n = 0;
+    const e = await vertoneKi({ liste, stuecke: liste, kennungen, ids, ordner: neuerOrdner(), sprich: async (x) => { const r = await sprich(x); return ++n === 1 ? { pcm: abgeschnitten(r), segmente: r.segmente } : kaputt(r); } });
+    assert.deepEqual([e.erzeugt, e.fehler, e.rand, e.zeichen, e.gruende], [2, 0, 1, 2 * zeichen, { "Antwort nicht brauchbar": 1 }]);
+  }
+  const ordner = neuerOrdner();
+  const still = await vertoneKi({ liste, stuecke: liste, kennungen, ids, ordner, sprich: async (x) => ({ pcm: Buffer.alloc(0), segmente: (await sprich(x)).segmente }) });
+  assert.deepEqual([still.erzeugt, still.fehler, still.zeichen, readdirSync(ordner)], [0, 2, zeichen, []]);
+  // Status 200 mit falscher Form oder ohne JSON ist auch bezahlt.
+  for (const json of [async () => ({}), async () => { throw new SyntaxError("kein JSON"); }]) {
+    const e = await vertoneKi({ liste, stuecke: liste, kennungen, ids, ordner: neuerOrdner(), sprich: dialog({ schluessel: "x", modell: "m", sprache: "de", holen: async () => ({ ok: true, json }) }) });
+    assert.deepEqual([e.erzeugt, e.zeichen, e.gruende], [0, zeichen, { "Antwort nicht brauchbar": 1 }]);
+  }
+});
+
+test("Lässt sich der Speicher nicht schreiben, werden die Sätze trotzdem fertig; lässt sich der Ton nicht schreiben, wird nichts mehr gekauft", async () => {
+  const { sprich } = falscherDialog();
+  const datei = join(neuerOrdner(), "kein-ordner"); // eine Datei, wo ein Ordner sein soll
+  writeFileSync(datei, "x");
+  const dienst = async (x) => { const r = await sprich(x); return { ...r, roh: { audio_base64: r.pcm.toString("base64"), voice_segments: r.segmente } }; };
+  const gespeichert = mitSpeicher(dienst, { ordner: datei, modell: "m", sprache: "de" });
+  const e = await vertoneKi({ liste: zehn, stuecke: zehn, kennungen, ids, ordner: neuerOrdner(), sprich: gespeichert });
+  assert.deepEqual([e.erzeugt, e.fehler], [10, 0]);
+  assert.ok(gespeichert.nichtGemerkt > 0);
+  const b = await befehl(["--feste"], { ordner: datei });
+  assert.deepEqual([b.code, b.stand.anfragen], [1, 0]);
+  assert.match(b.text, /Datei nicht gespeichert \(\w+\)\. Nichts erzeugt/);
+  assert.equal(b.text.includes(datei), false, "kein Pfad in der Ausgabe");
+  // Erst mitten im Lauf nicht mehr schreibbar: nach dem ersten Fehler Schluss.
+  const viele = Array.from({ length: 20 }, (_, i) => ({ tag: 1, knoten: `k${i}`, stimme: "erzaehler", text: `Satz ${String(i).padStart(2, "0")}.` }));
+  const ordner = neuerOrdner();
+  let n = 0;
+  const voll = await vertoneKi({ liste: viele, stuecke: viele, kennungen, ids, ordner, sprich: async (x) => { if (++n === 3) mkdirSync(join(ordner, `${tonName(x[0].text, kennungen.erzaehler)}.teil`)); return sprich(x); } });
+  assert.deepEqual([voll.erzeugt, n], [2, 3]);
+  assert.match(voll.abgebrochen, /^Datei nicht gespeichert/);
+});
+
 test("Ein abgeschnittener Rand am Nachbarsatz kostet keinen zweiten Versuch", async () => {
   const ordner = neuerOrdner();
   legeAn(ordner, zehn.filter((_, i) => i !== 0));
@@ -417,8 +467,8 @@ test("stimmenIds: Gibt es einen Namen doppelt, gilt die schon benutzte Stimme, s
 // ---------- Der Befehl selbst, mit einer Attrappe für ElevenLabs ----------
 
 /** Ein ElevenLabs, das nur Stille und Töne liefert und zählt, was gesendet wurde. guthaben: danach Status 402. */
-function attrappe({ guthaben = Infinity, stimme = (name) => `id-${name.length}-${[...name].reduce((s, c) => s + c.charCodeAt(0), 0)}` } = {}) {
-  const { sprich } = falscherDialog({ dauer: 0.2, pause: 0.3 });
+function attrappe({ guthaben = Infinity, dauer = 0.2, stimme = (name) => `id-${name.length}-${[...name].reduce((s, c) => s + c.charCodeAt(0), 0)}` } = {}) {
+  const { sprich } = falscherDialog({ dauer, pause: 0.3 });
   const stand = { gesendet: 0, anfragen: 0, texte: [] };
   const holen = async (url, opt = {}) => {
     if (new URL(url).pathname === "/v2/voices") return { ok: true, json: async () => ({ voices: Object.values(ladeKiStimmen().stimmen).map((name) => ({ name, voice_id: stimme(name) })), has_more: false }) };
@@ -475,7 +525,15 @@ test("Befehl: --feste spricht die festen Sätze, ein zweiter Lauf sendet nichts;
   const neu = await befehl(["--staffel=1", "--tag=1", "--neu", "--hoechstens=3000"], { ordner: eins.ordner, rohOrdner: eins.rohOrdner });
   assert.ok(neu.stand.gesendet > 0 && neu.stand.gesendet <= 3000);
   assert.equal(neu.stand.texte.some((t) => FESTE_SAETZE.includes(t)), false);
-  assert.match(neu.text, /Grenze aus --hoechstens/);
+  assert.match(neu.text, /Grenze aus --hoechstens ist erreicht/);
+  // Der ganze Tag: Auch am Ende, wo Sätze ohne Platz in der Geschichte stehen, kommt kein fester Satz.
+  const ganz = await befehl(["--staffel=1", "--tag=1", "--neu"], { ordner: eins.ordner, rohOrdner: eins.rohOrdner });
+  assert.deepEqual([ganz.code, ganz.stand.texte.some((t) => FESTE_SAETZE.includes(t))], [0, false]);
+  assert.ok(ganz.stand.gesendet > 3000);
+  // Eine Grenze, in die nicht einmal der nächste Abschnitt passt: sagen, wie viel es braucht, statt „weiter mit demselben Befehl“.
+  const klein = await befehl(["--staffel=2", "--tag=1", "--hoechstens=5"], { ordner: eins.ordner, rohOrdner: eins.rohOrdner });
+  assert.equal(klein.stand.anfragen, 0);
+  assert.match(klein.text, /zu klein: Der nächste Abschnitt braucht \d+ Zeichen/);
 });
 
 test("Befehl: leeres Guthaben bricht ab und sagt es; der nächste Lauf macht dort weiter", async () => {
@@ -508,14 +566,22 @@ test("Befehl: Hat eine Figur plötzlich eine andere Stimme, hält er an und läs
 });
 
 test("Befehl: --einzeln spricht gemerkte abgeschnittene Sätze neu, auch am Speicher vorbei", async () => {
-  const eins = await befehl(["--feste"]);
+  // Lange Töne: Keine Datei fällt schon auf, weil sie zu kurz für ihren Text ist.
+  const lang = () => attrappe({ dauer: Math.ceil(Math.max(...FESTE_SAETZE.map((s) => s.length)) * MIN_SEK_JE_ZEICHEN) + 1 });
+  const eins = await befehl(["--feste"], { dienst: lang() });
+  const orte = { ordner: eins.ordner, rohOrdner: eins.rohOrdner };
   const kennung = JSON.parse(readFileSync(join(eins.ordner, "stimmen.json"), "utf8")).erzaehler;
   const satz = FESTE_SAETZE[0];
-  writeFileSync(join(eins.ordner, "abgeschnitten.json"), JSON.stringify([tonName(satz, kennung)]));
   const nurSatz = ["--staffel", "1", "--tag", "1", "--einzeln"];
-  const liste = await befehl([...nurSatz, "--liste"], { ordner: eins.ordner });
-  assert.equal(liste.stand.anfragen, 0);
-  const lauf = await befehl(nurSatz, { ordner: eins.ordner });
-  assert.ok(lauf.stand.texte.includes(satz));
-  assert.equal(abgeschnittene(eins.ordner).has(tonName(satz, kennung)), false);
+  assert.equal((await befehl(nurSatz, { ...orte, dienst: lang() })).stand.anfragen, 0, "alles sauber: nichts zu tun");
+  // Beim zweiten Mal liegt die Antwort auf genau diesen Satz schon im Speicher. Sie ist ja die unsaubere: trotzdem neu.
+  for (const mal of [1, 2]) {
+    writeFileSync(join(eins.ordner, "abgeschnitten.json"), JSON.stringify([tonName(satz, kennung)]));
+    const liste = await befehl([...nurSatz, "--liste"], { ...orte, dienst: lang() });
+    assert.equal(liste.stand.anfragen, 0);
+    assert.match(liste.text, new RegExp(`würde senden: ${satz.length} Zeichen`));
+    const lauf = await befehl(nurSatz, { ...orte, dienst: lang() });
+    assert.deepEqual(lauf.stand.texte, [satz], `Mal ${mal}`);
+    assert.equal(abgeschnittene(eins.ordner).has(tonName(satz, kennung)), false);
+  }
 });
