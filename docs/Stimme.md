@@ -2,7 +2,9 @@
 
 **Stand:** 30.11.2026, 14:55, Nachtrag 15:45 (Wort des Betreibers: selbst einsprechen), Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:35): „auch das mit der stimme sollten wir klären. ich überlege es selbst einzusprechen wenn die ki stimme zu kacke ist.“ Grundlage: [`recherche/sprecher-und-geraeusche.md`](recherche/sprecher-und-geraeusche.md) (Lauf „Recherche“, 30.11.2026). Keine Rechtsberatung.
 
-## Entscheidung (Claude, vorläufig)
+> **Was heute gilt (22.12.2026):** Alle Folgen spricht eine KI-Stimme von ElevenLabs. Erzähler ist „Jones“ aus der Stimmenbibliothek (Wort des Betreibers, 07.12.2026), jede Figur hat eine eigene Stimme aus dem Stimmendesign (06.12.2026). Einen gesprochenen KI-Hinweis gibt es nicht (07.12.2026, 17:44). Der erste Teil dieses Dokuments (selbst einsprechen, eine Stimme, die sich verstellt) ist Geschichte. Womit vertont wird: [`abenteuer/README.md`](../abenteuer/README.md), „KI-Stimme mit ElevenLabs“.
+
+## Entscheidung (Claude, vorläufig; überholt seit 06.12.2026)
 
 1. **Zum Probehören bleibt die künstliche Stimme** (Pocket TTS auf dem eigenen Rechner). Sie kostet nichts, und jede Textänderung ist sofort hörbar. So werden die Folgen fertig.
 2. **Ins Gerät für Kinder kommt eine echte Stimme.** Gründe: Eine Gute-Nacht-Geschichte lebt von Wärme und Pausen; die künstliche Stimme hat offene Fragen bei Lizenz, Einwilligung des Sprechers hinter der Stimme und Kennzeichnung (Recherche, Kurzfassung); und das Versprechen „Es ist ehrlich“ ([`Kunibert-Versprechen.md`](Kunibert-Versprechen.md), Satz 8) ist mit einem Menschen am einfachsten zu halten.
@@ -171,7 +173,7 @@ Quellen: [Art. 50 im Service Desk der Kommission](https://ai-act-service-desk.ec
 - **Ausnahme für erfundene Werke:** Bei erkennbar künstlerischen oder erfundenen Werken bleibt die Pflicht, aber nur „in geeigneter Weise, die die Darstellung oder den Genuss des Werks nicht beeinträchtigt“ (Abs. 4; Leitlinien Rn. 119–123). Das gilt für Kunibert.
 - **Abs. 5, wie und wann:** klar und erkennbar, **spätestens beim ersten Hören**, barrierefrei; wenn Kinder zum Publikum gehören, so, dass Kinder es verstehen (Leitlinien Rn. 142). Ein Hinweis am Anfang reicht, soll aber wiederholt werden, wenn man den Anfang verpassen kann (Rn. 143).
 - **Verhaltenskodex für reinen Ton (freiwillig):** kurzer gesprochener Hinweis in einfacher Sprache am Anfang; bei langem Ton Erinnerungen nach Unterbrechungen; wo ein Bildschirm ist, zusätzlich sichtbar. Ein EU-Symbol für Ton gibt es noch nicht.
-- **Abs. 1 (Gespräch mit einer KI)** gilt für Stufe 1 nicht: Das Gerät hat keine KI, es spielt Dateien. Für den Live-Modus (Stufe 2) gilt Abs. 1 später zusätzlich: Das Kind muss erfahren, dass es mit einer KI spricht (offen, ruht).
+- **Abs. 1 (Gespräch mit einer KI)** gilt für Stufe 1 nicht: Das Gerät hat keine KI, es spielt Dateien. (Der Live-Modus, für den Abs. 1 zusätzlich gegolten hätte, ist seit 12.12.2026 gestrichen.)
 - **Strafen:** Verstöße gegen Art. 50 können nach meinem Wissen bis 15 Mio. € oder 3 % des Jahresumsatzes kosten (Art. 99 Abs. 4; für kleine Firmen der niedrigere Wert). Zuständig in Deutschland ist nach Seite der Bundesnetzagentur sie selbst (nicht geprüft, ob schon per Gesetz bestimmt).
 
 ### 3. Umsetzung (Vorschlag)
@@ -218,8 +220,8 @@ Ja, mit dem Vorschlag oben. Satz 8 sagt: Wo eine KI mitgearbeitet hat (Entwurf e
 
 - Das Gesetz verlangt den Hinweis sicher nur für den Erzähler. Satz 8 verlangt ihn für alles: Figuren, Geräusche, Entwürfe. Darum nennt der Vorschlag alles.
 - Der Klon klingt wie du. Ehrlich heißt: nie so tun, als läsest du selbst vor („Manuel liest dir vor“ wäre falsch). Der Hinweis sagt, dass die Stimme vom Computer kommt.
-- Die alte Begründung in Punkt 2 der Entscheidung oben („mit einem Menschen am einfachsten zu halten“) ist damit erledigt: Satz 8 hält auch mit KI-Stimme, wenn der Hinweis jeden Tag kommt und auf der Packung steht.
-- Der Wortlaut von Satz 8 muss sich nicht ändern (Einschätzung). Die Frage in `Kunibert-Versprechen.md` unter „Nicht geprüft“ („ob Satz 8 mehr verlangt als einen Hinweis auf der Packung“) ist damit beantwortet: ja, einen gesprochenen Hinweis.
+- Die alte Begründung in Punkt 2 der Entscheidung oben („mit einem Menschen am einfachsten zu halten“) ist damit erledigt: Satz 8 hält auch mit KI-Stimme, wenn der Hinweis jeden Tag kommt und auf der Packung steht. (Seit 07.12.2026, 17:44 kommt er nicht mehr jeden Tag, sondern steht nur auf Packung, Anleitung und Karte; Restrisiko siehe „Offen“ oben.)
+- Der Wortlaut von Satz 8 muss sich nicht ändern (Einschätzung). Die Frage in `Kunibert-Versprechen.md` unter „Nicht geprüft“ („ob Satz 8 mehr verlangt als einen Hinweis auf der Packung“) war damit beantwortet: ja, einen gesprochenen Hinweis. Der Betreiber hat danach anders entschieden (07.12.2026, 17:44: kein gesprochener Hinweis).
 
 ### Neue Risiken (zusammen)
 

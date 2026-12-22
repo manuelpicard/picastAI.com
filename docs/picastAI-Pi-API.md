@@ -1,5 +1,7 @@
 # picastAI.com Geräte-Gegenstelle für Raspberry Pi
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 Die Node.js-Gegenstelle stellt die Prototyp-API für den Raspberry-Pi-Client bereit.
 
 ## Endpunkte

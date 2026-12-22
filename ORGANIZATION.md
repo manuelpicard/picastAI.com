@@ -4,10 +4,17 @@ Dieses Repository `picastAI.com` ist der zentrale Produktbereich von **picastAI.
 
 ## Bereiche
 
-- `src/` — Web-Oberfläche und Produkt-UI
-- `server-api/` und `server.ts` — Backend/API
-- `docs/` — Produkt-, Hardware-, Software- und Kanon-Dokumentation
-- `firebase-*` — Firebase-Konfiguration und Sicherheitsregeln
+- `abenteuer/` — die Folgen, Prüfer, Abspieler und der Bau der Speicherkarte
+- `firmware/` — Firmware für Prototyp 2 (`rp2040/`) und Prototyp 1 (`esp32-s3/`, dort liegt auch die gemeinsame Logik)
+- `hardware/` — Platine, Sockel und Figur
+- `docs/` — Produkt-, Hardware-, Software- und Kanon-Dokumentation, dazu der Wochen-Autopilot
+
+Geparkt seit 12.12.2026 (früherer Live-Modus, wird nicht weiterentwickelt):
+
+- `src/` — Web-Simulator und Dashboard
+- `server-api/` und `server.ts` — Server
+- `pi-client/` und `deploy/` — Client für den Raspberry Pi und Einrichtung des Servers
+- `firebase-*` und `firestore.rules` — Firebase-Konfiguration und Sicherheitsregeln
 
 ## Zugehörige Repositories
 
