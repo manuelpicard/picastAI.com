@@ -61,12 +61,12 @@
     },
     "stube": {
       "text": [
-        "Kunibert schüttelte den Stiefel. Nichts. Die Eichel klemmte ganz vorn in der Spitze. Unten rief schon der Kutscher nach einem zweiten Becher. Also zog Kunibert die Stiefel an. Bei jedem Schritt drückte es am großen Zeh.",
+        "Kunibert schüttelte den Stiefel. Nichts. Die Eichel klemmte ganz vorn in der Spitze. Unten rief schon der Kutscher nach dem Ritter. Also zog Kunibert die Stiefel an. Bei jedem Schritt drückte es am großen Zeh.",
         { "text": "In der Gaststube stellte die Wirtin ihm die Grütze hin, dazu den Kochlöffel, groß wie eine kleine Schaufel. In allen Töpfen schmolz Schnee. „Aus dem Brunnen kommt seit heute früh nur noch Schlamm“, sagte sie leise.", "stimmen": ["wirtin"] },
         { "text": "Der Kutscher saß am Herd. „Ritter, hör zu“, rief er. „Gestern war ich Holz holen, oben bei den zwei krummen Kiefern. Dort kommt sonst der Bach aus dem Berg. Jetzt steckt in dem Loch ein Wulst aus Eis, ein Klumpen, so dick wie ein Baum. Und dahinter gluckert es!“", "stimmen": ["kutscher", "kutscher"] },
-        { "text": "Er hob den Finger. „Aber der Hang davor ist blank gefroren, glatt wie ein Teller. Der Braune hätte gern ein fünftes Bein gehabt. Und aus dem Berg pfeift ein Wind, der hat mir die Laterne ausgeblasen. Dreimal!“", "stimmen": ["kutscher"] },
+        { "text": "Er hob den Finger. „Aber der Hang davor ist blank gefroren, glatt wie ein Teller. Mein Pferd, der Braune, hätte gern ein fünftes Bein gehabt. Und aus dem Berg pfeift ein Wind, der hat mir die Laterne ausgeblasen. Dreimal!“", "stimmen": ["kutscher"] },
         "Kunibert zählte an den Fingern ab, was einer dort oben brauchte. Etwas für das Eis unter den Füßen. Etwas für das Eis vor dem Bach. Und ein Licht, das der Wind nicht ausbläst. Drei Finger. Und noch ein vierter: Leute, die helfen.",
-        { "text": "Der Kutscher stand auf. „Dann komm mit zur Schmiede“, sagte er. „Dort wärmt sich heute das halbe Dorf, und mein Stall ist gleich daneben.“", "stimmen": ["kutscher", "kutscher"] },
+        { "text": "Der Kutscher stand auf. „Dann komm mit zur Schmiede“, sagte er. „Dort wärmt sich heute das halbe Dorf. Und der Braune steht seit gestern gleich daneben im Stall, da hat er es wärmer.“", "stimmen": ["kutscher", "kutscher"] },
         "Auf der Gasse dorthin hatten die Kinder den Schnee blank gerutscht. Eine Schlitterbahn, lang und glatt wie ein Spiegel. Der Kutscher stapfte außen herum. Kunibert blieb am Anfang der Bahn stehen. Seine Stiefel hatten glatte Sohlen."
       ],
       "frage": "Wie kommt Kunibert über die Schlitterbahn?",
@@ -118,7 +118,7 @@
       "text": [
         "Im Hof der Schmiede lag tiefer Schnee. Aus der Werkstatt klang der Hammer. Vor der offenen Tür standen die Leute und wärmten sich, denn drinnen glühte die Esse, das große Feuer des Schmieds.",
         "Mitten im Hof stand der Strohritter. Das war eine Puppe aus Stroh auf einem Pfahl, und sie konnte sich drehen. Als Helm trug sie einen alten Kochtopf. Am ausgestreckten Arm hing an einem Strick ein Sandsack. Auf dem Kochtopf saß die Dohle. An dem Strohritter übten die Großen. Zusehen durften alle Kinder.",
-        { "text": "Der Schmied kam heraus, den Hammer in der Hand. „Ritter! Erst warm werden, dann weiter“, sagte er und drückte Kunibert ein Holzschwert in die Hand. Er machte es zweimal vor. Er stieß den Strohritter an, ließ den Sandsack vorbeisausen und stach dann zu, genau unter den Arm.", "stimmen": ["schmied"] },
+        { "text": "Der Schmied kam heraus, den Hammer in der Hand. „Ritter! Erst warm werden, dann weiter“, sagte er und drückte Kunibert ein Holzschwert in die Hand. Er machte es zweimal vor. Er stieß den Strohritter an, ließ den Sandsack zweimal vorbeisausen und stach erst dann zu, genau in die Lücke unter dem Arm.", "stimmen": ["schmied"] },
         { "text": "Dann zeigte der Schmied mit dem Hammer auf seinen Amboss, den dicken Eisenklotz gleich an der Tür. „Wer zu früh zusticht, dem haut der Sandsack von hinten auf den Helm“, sagte er. „Die Lücke ist offen, solange mein Hammer klingt. Saust der Sack, dann warte. Klingt der Hammer, dann stich zu.“", "stimmen": ["schmied", "schmied"] },
         "Kunibert stellte sich vor den Strohritter und hob das Holzschwert. Jetzt kam es auf den richtigen Augenblick an."
       ],
@@ -208,7 +208,7 @@
     },
     "rueben_schwert": {
       "text": [
-        "Kunibert schälte los, dass die Schalen flogen. Eine landete im Eimer, eine auf dem Herd und eine auf der Katze. Dass sie mitmachte, hatte die Wirtin gar nicht gesagt. Sie setzte sich einfach dazu und schälte, ohne hinzusehen und ohne Eile. Als Kunibert bei seiner vierten Rübe war, legte sie ihre zwölfte in den Topf. Sie sagte nichts. Nur ihr Mundwinkel zuckte."
+        "Kunibert schälte los, dass die Schalen flogen. Eine landete im Eimer, eine auf dem Herd und eine auf der Katze. Von einer Wette hatte die Wirtin nichts gesagt. Sie setzte sich einfach dazu und schälte, ohne hinzusehen und ohne Eile. Als Kunibert bei seiner vierten Rübe war, legte sie ihre zwölfte in den Topf. Sie sagte nichts. Nur ihr Mundwinkel zuckte."
       ],
       "weiter": "m_abend"
     },
@@ -232,7 +232,7 @@
     },
     "m_abend": {
       "text": [
-        "Als die Rüben im Topf waren, war es draußen dunkel. Etwas für die Füße, etwas für den Bach, ein Licht und Leute, die helfen: Davon hatte Kunibert jetzt so viel wie am Morgen. Dafür roch das ganze Haus nach Rübensuppe."
+        "Als die Rüben im Topf waren, war es draußen dunkel. Kunibert zählte noch einmal an den Fingern. Etwas für die Füße. Etwas für das Eis vor dem Bach. Ein Licht. Leute, die helfen. Vier Finger, und für keinen hatte er heute etwas bekommen. Dafür roch das ganze Haus nach Rübensuppe."
       ],
       "weiter": "abend"
     },
@@ -269,7 +269,7 @@
         "Kunibert trat. Auf und ab, auf und ab. Die Kohlen wurden weiß, das Eisen wurde rot, und der Schmied hämmerte. Kunibert trat, bis sein rechtes Bein lahm war. Dann nahm er das linke. Das war das mit der Eichel.",
         "Zum Schluss steckte der Schmied das glühende Eisen in den Schnee vor der Tür. Es zischte. Dann hielt er Kunibert den Meißel hin, ein Eisen so lang wie eine Hand, vorn breit und scharf. Einen kleinen Hammer gab er dazu.",
         { "wenn": "schlag", "text": "Vor der Tür lag ein Eisblock vom Teich. Kunibert setzte den Meißel an. Er dachte an den Strohritter und wartete einen Atemzug lang. Dann schlug er zu, einmal und gar nicht fest. Ein Stück Eis sprang ab, groß wie ein Brot. Der Schmied brummte zufrieden." },
-        { "wenn": { "nicht": "schlag" }, "text": "Vor der Tür lag ein Eisblock vom Teich. Kunibert setzte den Meißel an und schlug zu, so fest er konnte. Der Meißel rutschte ab. Es spritzten nur ein paar Splitter. Der Schmied sah zu. „Am Meißel liegt es nicht“, sagte er, und dann rief schon der Müller nach ihm.", "stimmen": ["schmied"] },
+        { "wenn": { "nicht": "schlag" }, "text": "Vor der Tür lag ein Eisblock vom Teich. Kunibert setzte den Meißel an und schlug gleich zu. Der Meißel rutschte ab. Es spritzten nur ein paar Splitter. Der Schmied sah zu. „Das Eisen ist gut“, sagte er. „Der Rest ist Übung.“ Dann rief schon der Müller nach ihm.", "stimmen": ["schmied","schmied"] },
         "Als Kunibert heimging, dämmerte es. An die Schlitterbahn dachte er nicht mehr. Seine Sohlen waren so glatt wie am Morgen. Die halbe Bahn fuhr er auf dem Hosenboden, den Meißel hoch über dem Kopf."
       ],
       "merkt": "meissel",
@@ -313,8 +313,8 @@
         { "text": "Er klopfte seinem Pferd den Hals. „Der Braune mag keine Eile“, sagte er. „Wer ihm Zeit lässt, hat einen Freund.“", "stimmen": ["kutscher", "kutscher"] },
         "Da landete die Dohle auf dem Futtersack. Sie pickte ein einziges Haferkorn heraus. Der Braune schnaubte, dass ihr die Federn flogen. Fort war sie, mit dem Korn.",
         { "wenn": "pferd", "text": "Dann rieb der Braune den Kopf an Kuniberts Schulter, einmal auf und einmal ab. Die beiden kannten sich aus dem Herbst." },
-        { "wenn": { "nicht": "pferd" }, "text": "Kunibert sah der Braune nur kurz an, mit einem Auge. Dann kaute er weiter." },
-        { "text": "Auf dem Schlitten vor der Tür lag ein Sack. „Knochen aus der Küche“, sagte der Kutscher. „Dahinter läuft jeder Wolf her. Damit könnte man sie vom Berg weglocken. Nur dreht mir der Braune am Waldrand um.“ Dann zeigte er auf das lange Seil an der Wand. „Und das letzte Eis muss auch noch vom Teich. Aufladen, festbinden, und der Braune muss dafür hinaus aufs Eis.“", "stimmen": ["kutscher", "kutscher", "kutscher"] }
+        { "wenn": { "nicht": "pferd" }, "text": "Der Braune sah Kunibert nur kurz an, mit einem Auge. Dann kaute er weiter." },
+        { "text": "Auf dem Schlitten vor der Tür lag ein Sack. „Knochen aus der Küche“, sagte der Kutscher. „Dahinter läuft jeder Wolf her. Damit könnte man sie vom Berg weglocken. Nur dreht mir der Braune am Waldrand um.“ Dann zeigte er auf das lange Seil an der Wand. „Und Eis muss heute auch noch vom Teich. Viel ist nicht mehr da. Aufladen, festbinden, und der Braune muss dafür hinaus aufs Eis.“", "stimmen": ["kutscher", "kutscher", "kutscher"] }
       ],
       "frage": "Was tut Kunibert beim Kutscher?",
       "nachfrage": "Na? Was tut Kunibert beim Kutscher?",
@@ -355,8 +355,8 @@
     "st_schleppe": {
       "text": [
         "Am Waldrand lief eine Spur quer über den Weg, viele Pfoten hintereinander. Sie roch nach Wolf. Der Braune legte die Ohren an. Kunibert legte ihm die Hand auf den Hals und ging einfach weiter. Der Braune schnaufte. Dann ging er mit.",
-        "Der Wind trug den Geruch der Knochen den Hang hinauf. Weit oben am Berg kamen graue Punkte hervor und hoben die Nasen. Dann trabten sie der Schleppe nach, einer hinter dem anderen, klein wie Katzen, so weit weg waren sie. Den Schlitten sahen sie gar nicht an. Und wenn die Schellen lauter klingelten, blieben sie noch weiter zurück.",
-        { "text": "Tief im Wald ließen sie den Sack liegen und fuhren in einem großen Bogen heim. Vor dem Stall sagte der Kutscher: „So locke ich sie vom Berg weg, wenn du in den Berg musst. Du wartest oben am Spalt hinter dem großen Felsen, ich unten am Waldrand. Wenn es so weit ist, tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los.“", "stimmen": ["kutscher"] },
+        "Der Wind trug den Geruch der Knochen den Hang hinauf. Weit oben am Berg kamen graue Punkte hervor und hoben die Nasen. Dann trabten sie der Schleppe nach, einer hinter dem anderen, klein wie Katzen, so weit weg waren sie. Hinter Kunibert liefen sie nicht her. Sie liefen hinter den Suppenknochen her. Und wenn die Schellen lauter klingelten, blieben sie noch weiter zurück.",
+        { "text": "Tief im Wald ließen sie den Sack liegen und fuhren in einem großen Bogen heim. Vor dem Stall sagte der Kutscher: „So locke ich sie vom Berg weg, wenn du in den Berg musst. Oben am Spalt liegt ein großer Felsen. Dahinter wartest du, und ich warte unten am Waldrand. Wenn es so weit ist, tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los.“", "stimmen": ["kutscher"] },
         "Kunibert hob den Arm, zur Probe."
       ],
       "merkt": "schleppe",
@@ -380,10 +380,10 @@
     },
     "st_seil": {
       "text": [
-        "Sie fuhren hinaus zum Teich an der Brücke. Viel Eis war dort nicht mehr. Der Kutscher sägte die letzten Blöcke heraus, und Kunibert schleppte sie zum Schlitten. An manchen klebte unten schon Schlamm.",
+        "Sie fuhren hinaus zum Teich an der Brücke. Viel Eis war dort nicht mehr. Der Kutscher sägte ein paar Blöcke heraus, und Kunibert schleppte sie zum Schlitten. An manchen klebte unten schon Schlamm.",
         { "text": "Dann nahm der Kutscher das lange Seil und band die Ladung fest. „Schau her, Ritter“, sagte er. „Einmal herum. Einmal unten durch. Dann zieht er sich selber zu. Das ist der Knoten, der hält.“", "stimmen": ["kutscher", "kutscher"] },
         "Kunibert machte ihn nach. Beim ersten Mal ging der Knoten auf, und ein Eisblock rutschte ihm auf den Stiefel. Auf den mit der Eichel. Beim dritten Mal hielt er, bis vor den Stall.",
-        { "text": "Dort rollte Kunibert das Seil auf. „Leihst du mir das?“, fragte er. Der Kutscher wischte sich die Hände ab. „Behalt es“, sagte er. „Du hast mir das letzte Eis vom Teich geholt. Das Seil reicht für eine Felswand, so hoch wie drei Häuser. Und den Knoten kannst du jetzt.“", "stimmen": ["kunibert", "kutscher", "kutscher"] },
+        { "text": "Dort rollte Kunibert das Seil auf. „Leihst du mir das?“, fragte er. Der Kutscher wischte sich die Hände ab. „Behalt es“, sagte er. „Du hast mir heute das Eis vom Teich geholt. Das Seil reicht für eine Felswand, so hoch wie drei Häuser. Und den Knoten kannst du jetzt.“", "stimmen": ["kunibert", "kutscher", "kutscher"] },
         "Der Sack mit den Knochen lag immer noch auf dem Schlitten. Zum Waldrand waren sie nicht gekommen."
       ],
       "merkt": "seil",
@@ -464,7 +464,7 @@
     },
     "d_staub": {
       "text": [
-        "Bis Kunibert den Staub aus dem Helm und die Federn aus dem Kragen hatte, wurde es unter dem Dach schon dunkel. Die anderen Ecken sah er nicht mehr. Er trug die Stange hinüber ins Dachzimmer, in jeder Hand eine Hälfte."
+        "Kunibert klopfte sich den Staub aus dem Helm. Dann stopften sie zu zweit die Federbetten zurück in den Korb. Die Federn flogen überallhin. Als die letzte gefangen war, wurde es unter dem Dach schon dunkel. Die anderen Ecken sah er nicht mehr. Er trug die Stange hinüber ins Dachzimmer, in jeder Hand eine Hälfte."
       ],
       "merkt": "stange",
       "weiter": "abend"
@@ -475,7 +475,7 @@
         { "wenn": { "nicht": "jagdzeit" }, "text": "„Unter dieser Decke habe ich als Kind gelegen“, sagte sie. „Jeden Abend habe ich die Wölfe gehört. Wenn die Sonne hinter den Berg rutscht, laufen sie los in den Wald, zum Jagen. Und heim kommen sie erst, wenn der Mond über dem Wald steht.“", "stimmen": ["wirtin", "wirtin"] },
         { "wenn": { "nicht": "jagdzeit" }, "text": "„Jeden Abend?“, fragte Kunibert. Die Wirtin biss den Faden ab. „Jeden. Damals wohnten sie im Wald, jetzt wohnen sie im Berg. Aber ihre Stunde ist dieselbe geblieben.“ Kunibert stach sich in den Daumen und merkte es kaum. Wenn die Sonne hinter den Berg rutscht, laufen sie los. Wenn der Mond über dem Wald steht, kommen sie heim.", "stimmen": ["kunibert", "wirtin"] },
         { "wenn": "jagdzeit", "text": "„Unter dieser Decke habe ich als Kind gelegen“, sagte sie. „Jeden Abend habe ich die Wölfe gehört.“ Kunibert sah von seinem Loch auf. „Wenn die Sonne hinter den Berg rutscht“, sagte er. Die Wirtin nickte. „Dann laufen sie los. Und heim kommen sie, wenn der Mond über dem Wald steht. Das war schon so, als mein Großvater klein war.“", "stimmen": ["wirtin", "wirtin", "kunibert", "wirtin"] },
-        { "wenn": "jagdzeit", "text": "Das wusste Kunibert also schon. Neu war nur, wie alt es war. Die Wölfe hielten ihre Stunde ein, seit so vielen Wintern, wie keiner mehr zählen konnte." }
+        { "wenn": "jagdzeit", "text": "Kunibert nickte. Neu war ihm nur, wie lange das schon so ging. Die Wölfe hielten ihre Stunde ein, seit so vielen Wintern, wie keiner mehr zählen konnte." }
       ],
       "weiter": "d_decken"
     },
@@ -500,7 +500,7 @@
       "text": [
         "Kunibert blieb an der Tür stehen und wartete ab, was die Wirtin fand.",
         "Die Wirtin fand Löcher. In jeder Decke, die sie aufschlug, waren welche, große und kleine. Die Motten hatten einen guten Sommer gehabt. Sie hielt eine Decke gegen das Licht, und Kunibert sah durch drei Löcher zugleich ihr Gesicht.",
-        "Die Wirtin sagte nichts. Sie drückte ihm Nadel und Faden in die Hand. Der Fingerhut war ja fort. Kunibert nähte und stach sich, nähte und stach sich. Die dritte Decke nähte er aus Versehen an seinem Umhang fest. Die Wirtin trennte es wieder auf, ohne ein Wort. Die Truhe und die dunklen Ecken sah er sich an diesem Tag nicht mehr an."
+        "Die Wirtin sagte nichts. Sie lud ihm die Decken auf die Arme, eine nach der anderen, bis er nicht mehr darüber hinwegsah. So stand Kunibert an der Tür, ein Stapel mit Stiefeln. Die Wirtin nähte. Der Fingerhut war ja fort. Sie stach sich und schimpfte leise auf die Dohle. Die Truhe und die dunklen Ecken sah er sich an diesem Tag nicht mehr an."
       ],
       "weiter": "abend"
     },
@@ -510,13 +510,13 @@
         { "wenn": { "nicht": "jagdzeit" }, "text": "Draußen heulte es, weit weg am Waldrand, lang und hoch. Wie gestern, wie vorgestern. Immer dann, wenn die Sonne hinter dem Berg verschwunden war.", "klang": "wolfsheulen" },
         { "wenn": "jagdzeit", "text": "Draußen heulte es, weit weg am Waldrand. Die Sonne war hinter dem Berg verschwunden. Jetzt liefen die Wölfe zum Jagen, wie jeden Abend.", "klang": "wolfsheulen" },
         "Die Stube war warm, und die Wölfe waren weit fort. Mit dem Kochlöffel war Kunibert nach drei Löffeln fertig.",
-        "Oben im Dachzimmer zog er die Stiefel aus. Aus dem linken kullerte die Eichel. Kunibert legte sie aufs Fensterbrett, neben den krummen Nagel. Das Fenster machte er heute fest zu.",
+        "Oben im Dachzimmer zog er die Stiefel aus. Aus dem linken kullerte die Eichel. Kunibert legte sie aufs Fensterbrett, neben den krummen Nagel. Das Fenster machte er heute ganz zu.",
         { "wenn": "meissel", "text": "Den Meißel und den kleinen Hammer legte er auf den Stuhl." },
         { "wenn": "eisnaegel", "text": "Die Stiefel mit den Nägeln standen neben dem Bett." },
         { "wenn": "windlicht", "text": "Die Sturmlaterne hängte er an den Bettpfosten. Er pustete dagegen, nur so. Sie brannte weiter. Zum Ausmachen musste er erst das Türchen öffnen." },
         { "wenn": "seil", "text": "Das lange Seil legte er aufgerollt neben das Bett." },
         { "wenn": "schleppe", "text": "Hervortreten und den Arm heben, dachte er." },
-        { "wenn": "schlag", "text": "Nicht fest, klang es ihm noch im Ohr. Im rechten Augenblick." },
+        { "wenn": "schlag", "text": "Der Hammer des Schmieds klang ihm noch im Ohr. Nicht fest zuschlagen. Im rechten Augenblick." },
         { "text": "An der Scheibe wuchsen neue Eisblumen. Kunibert zog die Decke bis zur Nase, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied" }
       ],
       "ende": true
