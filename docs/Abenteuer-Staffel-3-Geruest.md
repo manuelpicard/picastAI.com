@@ -96,7 +96,7 @@ Der Hahn hat im Stockdunkeln gekräht. Die Glut im Waschhaus fehlt. Der Müller 
 
 **Was Kunibert schon weiß, entdeckt er nicht noch einmal** (gilt an Tag 2 bis 4): Kennt er die Weide schon (`anflug`), sagt er es selbst, und die Szene bestätigt es nur. An der Weide vergleicht er: Die Äste sind frisch geknickt, neue Tritte stehen über den alten. Auf der Brücke sagt er es vor den Kindern, und sie staunen, dass ein Großer das weiß. Erzählt der Hirtenjunge von selbst, merkt sich das Gerüst `z_hirte`: Dann ist er Kuniberts Zeuge und nicht die Bäckerin.
 
-Kleine Wahlen: (a) In der Nacht, als der Hahn kräht: ans Fenster springen (nur Nebel), die Decke über den Kopf ziehen oder im Dunkeln horchen. Keine Taste bringt Wissen. (b) Der Müller erzählt seine Geschichte: widersprechen, höflich nicken oder fragen, wie groß der Topf war (er wird jedes Mal größer). (c) Was Kunibert mitbringt, wenn er jemanden besucht: nichts, ein Brot der Wirtin oder einen Apfel für das Lamm.
+Kleine Wahlen: (a) In der Nacht, als der Hahn kräht: ans Fenster springen (nur Nebel), die Decke über den Kopf ziehen oder im Dunkeln horchen (weit weg ein leises Schlürfen: derselbe Klang wie an Tag 4 und in der langen Nacht, und niemand erklärt ihn). Keine Taste bringt Wissen. (b) Der Müller erzählt seine Geschichte: widersprechen, höflich nicken oder fragen, wie groß der Topf war (er wird jedes Mal größer). (c) Was Kunibert mitbringt, wenn er jemanden besucht: nichts, ein Brot der Wirtin oder einen Apfel für das Lamm.
 
 ### Tag 3: Rauch über dem Wald
 
@@ -238,15 +238,15 @@ Beide leben klein weiter und helfen nie beim Rätsel. Sie sprechen nicht und sin
 
 | Tag | Die Dohle |
 | --- | --- |
-| 1 | Klaut der Wirtin den Zunderschwamm. An der Esse will sie die graue Schuppe |
+| 1 | Klaut der Wirtin den Zunderschwamm. Ein Kind ruft: „Vielleicht war es die Dohle!“, und alle lachen. An der Esse will sie die graue Schuppe |
 | 2 | Bringt ein angekohltes Hölzchen |
 | 3 | Klaut den Korken vom Tintenfass des Schmieds |
 | 4 | Zieht dem Hahn beim Krähen eine Feder aus. In ihrer Dachrinne liegen zwei graue Schuppen |
-| 5 | Stochert im Korb des Köhlers, lässt die heiße Kohle fallen und schimpft |
+| 5 | Stochert im Korb des Köhlers, lässt die heiße Kohle fallen und schimpft. Die Wirtin: „Die war es also wirklich nicht.“ |
 | 6 | Legt eine Schuppe aufs Fensterbrett und nimmt sie wieder mit |
 | 7 | Nach einer Umkehr: lässt das „verlorene“ Hufeisen in den Brunneneimer fallen. Nach dem Sieg geht der Witz auf: Die Dachrinne läuft über, heraus kommen Knopf, Zunderschwamm, Korken und eine Handvoll Schuppen. Die Wirtin: „Du hast es die ganze Zeit gewusst, du Diebin. Dich jagt keiner fort.“ |
 
-Der Witz hat diesmal einen Sinn: Das Dorf hat eine Diebin, die jeder kennt und keiner fortjagt.
+Der Witz hat diesmal einen Sinn: Das Dorf hat eine Diebin, die jeder kennt und keiner fortjagt. Am ersten Morgen ist sie zum Lachen mit verdächtig, am letzten liegt der Beweis in ihrer Dachrinne.
 
 **Der Hahn** kräht jede klare Nacht im Dunkeln, und das Dorf hält ihn für verrückt. Er hat recht: Er kräht, wenn der Dieb kommt. Nach dem Sieg lacht keiner mehr über ihn. Er kräht mit zugekniffenen Augen (Faden für den Epilog) und sieht dabei nichts, genau wie der Dieb beim Schlürfen.
 
@@ -258,54 +258,57 @@ Jede Wahl hat den Weg „niemand drückt“. Klug ist er an vier festen Stellen:
 | --- | --- | --- |
 | Tag 2, Hirtenjunge | Er redet nur, wenn man ihn nicht drängt | Die Wirtin am Morgen |
 | Tag 3, Stall | Der Braune mag keine Eile | Der Kutscher beim Frühstück |
-| Tag 6 und 7, Frage 4 | Wer den Dieb fressen lässt, sieht ihn leuchten | Das Rätsel der alten Frau, das Bild der Kinder, die Bäckerin |
+| Tag 6 und 7, Frage 4 | Wer den Dieb fressen lässt, sieht ihn leuchten. An der Weide gewinnt das Warten auch ohne das Rätsel | Das Rätsel der alten Frau, das Bild der Kinder, die Bäckerin; an der Weide der Nebel, der beim ersten Schluck rosa wird |
 
 Überall sonst kostet Abwarten etwas Kleines und bringt kein Wort, das dort keine Taste bringt. An den Versuchstagen geht Zögern nur an der ersten Frage noch gut aus, und es kostet den Zweifel des Dorfs. Der Gute-Nacht-Modus nimmt bei Frage 2 den Bach (`ohne_wahl`: Laterne) und sonst das Schild; so gewinnt er nie.
 
 ## Was das Skript zeigt
 
-Stand 22.12.2026, gerechnet in dieser Sitzung: alle sieben Tage als Gerüst, acht Anfänge (jede Auswahl aus `pferd`, `wiedergut`, `bezahlt`). Daneben Staffel 2, am selben Tag gerechnet (Tag 1 bis 3 als Folge, Tag 4 bis 7 als Gerüst).
+Stand 22.12.2026, nach der Überarbeitung gerechnet in dieser Sitzung: alle sieben Tage als Gerüst, acht Anfänge (jede Auswahl aus `pferd`, `wiedergut`, `bezahlt`). Die Spalte für Staffel 2 stammt vom Entwurf am selben Tag (Tag 1 bis 3 als Folge, Tag 4 bis 7 als Gerüst); sie ist bei der Überarbeitung nicht neu gerechnet.
 
 | Frage | Staffel 3 | Staffel 2 |
 | --- | --- | --- |
-| Wege durch die Staffel mit Tasten | 128 428 922 | 310 944 611 322 |
-| davon mit Sieg (Tag 6 oder 7) | 39 497 638 (30,8 %) | 33,6 % |
-| Wege mit dem Abwarten als vierter Wahl | 1 308 280 251, davon mit Sieg 34,1 % | 60 439 832 395 776, davon mit Sieg 23,9 % |
-| verschiedene Pläne, die gewinnen | 80 | 135 |
-| Sieg gleich beim ersten Versuch möglich | 76,3 % der Wege mit Tasten; 59,0 % aller Wege | 63,2 %; 31,7 % |
-| Nach einer Umkehr an Tag 6: Sieg an Tag 7 möglich | immer (100 %) | immer |
+| Wege durch die Staffel mit Tasten | 157 279 282 | 310 944 611 322 |
+| davon mit Sieg (Tag 6 oder 7) | 47 901 853 (30,5 %) | 33,6 % |
+| Wege mit dem Abwarten als vierter Wahl | 1 860 355 491, davon mit Sieg 34,8 % | 60 439 832 395 776, davon mit Sieg 23,9 % |
+| verschiedene Pläne, die gewinnen | 160: 80 an Tag 6 und 80 an Tag 7. Die Fragen von Tag 7 sind jetzt eigene Fragen und zählen darum eigens | 135 |
+| Sieg gleich beim ersten Versuch möglich | 84,7 % der Wege mit Tasten (Grenze der Tests: 85 %); 69,0 % aller Wege | 63,2 %; 31,7 % |
+| Nach einer Umkehr an Tag 6: Sieg an Tag 7 möglich | immer (27 614 411 von 27 614 411 Fällen) | immer |
 | Wer muss einen früheren Tag wiederholen? | niemand | niemand |
 | Sackgassen nach Tag 1 bis 6 | keine | keine |
-| Sieg durch Raten an Tag 6, wenn dort möglich | im Mittel 6,7 % (je nach Stand bis 49,4 %) | 4,9 % (bis 29,6 %) |
+| Sieg durch Raten an Tag 6, wenn dort möglich | im Mittel 6,0 % (je nach Stand 0,0 % bis 49,4 %) | 4,9 % (bis 29,6 %) |
 | Sieg durch Raten an allen Tagen, über beide Versuche | 18,2 % (Grenze: 20 %) | 11,7 % |
 | Immer dieselbe Taste an Tag 6 | Schwert 0 %, Schild 0 %, Laterne 0 % | 2,1 %, 9,0 %, 4,3 % |
 | Sieg, wenn nie jemand drückt | nein (Abwarten und Gute Nacht) | nein |
 | Abwarten vor Tag 6 bringt etwas, das dort keine Taste bringt | nur an den zwei klugen Stellen (Tag 2 Hirtenjunge, Tag 3 Stall) | nur an den zwei klugen Stellen |
 | Abwarten an Tag 6 und 7: danach noch ein Sieg möglich | bei Frage 4 (klug) und bei Frage 1 (das Dorf zweifelt dann nicht) | bei Frage 4 und Frage 1 |
-| Wahlen je Weg, höchstens | Tag 1 bis 3: 2; Tag 4: 2 (mit dem Takt); Tag 5: 1; Tag 6 und 7: 4 | Tag 6 und 7: 4 |
+| Wahlen je Weg, höchstens | Tag 1 bis 3: 2; Tag 4: 2 (mit dem Takt); Tag 5: 1; Tag 6 und 7: 4 (die kleine Wahl beim Alleinwachen steht nur auf kurzen Wegen) | Tag 6 und 7: 4 |
 | Wörter ohne Wirkung | keine | keine |
 | Zwei Tasten mit demselben Ziel | keine | keine |
 
-Was die Zahlen sagen (Einschätzung): Der erste Versuch ist öfter gewinnbar als im Winter, weil jede Regel des Diebs viele Quellen hat. Dafür gewinnt keine einzelne Taste, und wer nur rät, gewinnt an Tag 6 selten. Raten über beide Versuche liegt mit 18,2 % nah an der Grenze von 20 %; das kommt von der Hilfe am Morgen von Tag 7. **Stellschrauben, wenn es zu leicht oder zu schwer wirkt:** die Hilfe am Morgen von Tag 7; was das Mitgebrachte an Tag 5 von selbst bringt; ob Bürgen bei Frage 1 das Dorf zweifeln lässt.
+Was die Zahlen sagen (Einschätzung): Der erste Versuch ist viel öfter gewinnbar als im Winter. Jede Regel des Diebs hat viele Quellen, und an der Weide gewinnt das Warten jetzt auch ohne das Rätsel. Der Wert liegt knapp unter der Grenze der Tests (85 %): Wer noch eine Quelle für ein Wort dazunimmt, reißt sie leicht. Dafür gewinnt keine einzelne Taste (Grund im Abschnitt „Die lange Nacht: vier Fragen“), und wer nur rät, gewinnt an Tag 6 selten. Die 49,4 % (40 von 81 Tastenfolgen) gelten nur für Kinder, die fast alles gefunden haben: Wer alles hat, kann kaum noch falsch drücken. Raten über beide Versuche liegt mit 18,2 % nah an der Grenze von 20 %; das kommt von der Hilfe am Morgen von Tag 7. **Stellschrauben, wenn es zu leicht oder zu schwer wirkt:** die Hilfe am Morgen von Tag 7; was das Mitgebrachte an Tag 5 von selbst bringt; ob Bürgen bei Frage 1 das Dorf zweifeln lässt; ob das Warten an der Weide ohne `glutbauch` gewinnt.
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder.
 
-**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 5 bei der Arbeit, wenn nichts mehr fehlt; Tag 2 und 3, wenn Kunibert das Wort schon kennt; Tag 3 im Stall beim Abwarten, wenn er `pferd` schon hat. Die Folge erzählt dann trotzdem etwas Schönes und verspricht nichts, was nicht kommt.
+**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 5 bei der Arbeit, wenn nichts mehr fehlt; Tag 2 bis 4, wenn Kunibert das Wort schon kennt; Tag 3 im Stall beim Abwarten, wenn er `pferd` schon hat. Für die Weide, den Kasten, den Ritt und die Schuppe stehen dafür eigene Fassungen im Gerüst: Kunibert sagt, was er weiß, und die Szene bestätigt es. Überall sonst erzählt die Folge trotzdem etwas Schönes und verspricht nichts, was nicht kommt.
 
 ## Neue Wörter (stehen in `abenteuer/staffel-3.json`)
 
 | Wort | Ab Tag | Wirkt |
 | --- | --- | --- |
-| `zeuge`, `schuppe`, `abdruck` | 1, 2 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf) |
+| `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne) |
+| `z_hirte` | 2 | Nur für den Text an Tag 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
 | `scheu` | 1 | Tag 5 (Hilfe), Tag 6 und 7, Frage 2 (Dorfplatz) und Frage 3 (Laterne) |
-| `glutkasten` | 1 | Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel) |
-| `anflug` | 1 | Tag 5, Tag 6 und 7, Frage 2 (Bach) |
-| `stunde` | 1 | Tag 5, Tag 6 und 7, die Stunden vor Frage 3 |
+| `glutkasten` | 1 | Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel) |
+| `anflug` | 1 | Tag 2 und 3 (eigene Fassungen), Tag 5, Tag 6 und 7, Frage 2 (Bach) |
+| `stunde` | 1 | Tag 4 (Text in der Wache), Tag 5, Tag 6: die Stunden vor Frage 3. An Tag 7 bringt die Wirtin sie am Morgen, wenn sie fehlt |
 | `laternen`, `augenzu`, `glutbauch` | 3, 2, 1 | Tag 6 und 7, Frage 4 |
 | `pferd`, `wiedergut`, `bezahlt` | mitgebracht oder 3, 1, 3 | Tag 5 (Hilfe von selbst), Tag 6 und 7, Frage 1 und 3; `pferd` auch an Tag 3 |
 | `v_mehl`, `v_glas` | 4 | Nur für die Nacht an der Esse: Am Morgen bringen sie `abdruck` und `stunde` |
 | `zweifel`, `k_platz`, `k_kasten`, `k_weide` | 6 | Nur für den Tag. An Tag 7 heißen sie `zweifel2` und so weiter |
+| `g_dorf`, `g_glut`, `g_frau`, `g_dieb` | 6 | Wie weit Kunibert beim ersten Versuch gekommen ist (Frage 1, 2, 3 oder 4). Nur für den Text an Tag 7: Er erinnert sich an gestern. `g_glut` stellt an Tag 6 dazu eine Weiche (nach dem Streit um die Esse bringt der Schmied den Kasten) |
 | `o_kasten`, `o_licht`, `o_laterne`, `o_glut` | 6 | Wie Kunibert gewonnen hat; je ein Satz an Tag 7 |
+| `o_glut2` | 7 | Nur für den Tag: Wer an Tag 7 durch Abwarten gewonnen hat, hört das Rätsel bei der Flucht nicht ein zweites Mal |
 | `sieg` | 6 oder 7 | Tag 7 beginnt danach anders |
 
 `mitnehmen` für Staffel 4: `pferd`, `wiedergut`, `bezahlt`, wie bisher. Was Kunibert bei sich hat (`dabei`): Kasten, Laternen, Schuppe, Tritt.
@@ -317,28 +320,61 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | 1 | Die Krallenfurchen sind schmaler als im Herbst | Der Drache ist schwach (Staffel 4: im Sommer wieder stark) |
 | 3 | Auf dem Dach der alten Frau fehlt das Moos, als hätte dort etwas Schweres gesessen. Der kalte Stein liegt auf dem Rußfleck | Staffel 4: Der Drache will seinen Stein |
 | 3 | Sie liest eine Linie des Steins: „Das hier ist euer Bach.“ | Der Faden „Sie kann die Linien lesen“ aus dem Bogen; Staffel 4: der Weg |
-| 3, 6 | „Wer Glut frisst, dem scheint sie durch die Rippen.“ | Auflösung in dieser Staffel (Frage 4, Abwarten) |
+| 3, 6 oder 7 | „Wer Glut frisst, dem scheint sie durch die Rippen.“ | Auflösung in dieser Staffel, auf jedem Weg zum Sieg: beim Abwarten an Frage 4, sonst bei der Flucht über dem Grat |
+| 3, 6 oder 7 | „Was der Drache verliert, das vermisst er nicht. Aber ich.“ An Tag 3 dreht das Dorf den Satz gegen sie | Die Wende: Der Stein war ihrer, lange bevor der Drache kam |
 | 1, 3, 5, 7 | Der Kasten des Schmieds: „Einen Kasten, der hält, was heiß ist, den kann ich jetzt.“ | Staffel 4: der Kasten für den Stein; Epilog: Glut tragen |
 | 5 | Der Köhler hält Glut einen Tag lang unter Asche und nassen Säcken | Staffel 4: Glut für die kalten Nächte; Epilog |
 | 6 oder 7 | Die Wende: die Feuerberge, der Stein, „Aber ich“. Ob es ihr leidtut, sagt sie nicht | Staffel 4: die Reise |
-| 6 oder 7 | Der Drache flieht über den Grat, nach Süden | Staffel 4: die Richtung |
+| 6 oder 7 | Der Drache flieht über den Grat, nach Süden. „Hier findet er nachts keine Glut mehr.“ Ob er wiederkommt, sagt niemand | Staffel 4: die Richtung; im Sommer ist er wieder stark |
 | alle | Ihr Topf wird nie kalt; der Hahn kräht mit zugekniffenen Augen; die Wirtin fragt nichts; kein Fest | Epilog |
 
 ## Regeln für die Folgen-Werkstatt
 
 1. Jede Folge folgt ihrem Gerüst: dieselben Wörter an denselben Tasten, dieselben Weichen. Wer abweichen will, ändert zuerst das Gerüst und rechnet es durch.
-2. **Der Drache bleibt böse und wird kein Opfer.** Er ist dünn und grau, aber der Erzähler bedauert ihn nie. Er nimmt, was andere zum Leben brauchen. Er faucht heiser und ohne Feuer; mehr tut er nicht. Er greift niemanden an, läuft niemandem nach und kommt nie auf Kunibert oder ein Kind zu. Niemand verletzt ihn, niemand wirft etwas.
+2. **Der Drache bleibt böse und wird kein Opfer.** Er ist dünn und grau, aber der Erzähler bedauert ihn nie. Er nimmt, was andere zum Leben brauchen. Er faucht heiser und ohne Feuer; mehr tut er nicht. Er greift niemanden an, läuft niemandem nach und kommt nie auf Kunibert oder ein Kind zu. Nach dem Sieg faucht er Lichter an, keine Menschen; ein Zaun knickt um oder ein leerer Korb fliegt, mehr nicht. Niemand verletzt ihn, niemand wirft etwas.
 3. **Das Wort „Drache“** sagt der Erzähler vor dem Sieg nur an Tag 4, wenn Kunibert im Takt aufdeckt. Sonst heißt er „der Dieb“, „etwas Graues“, „es“. Das Dorf sagt das Wort nur, um es abzutun („Der Drache ist fort“). Das Kind darf mehr wissen als das Dorf.
 4. **Das Dorf irrt, aber es ist nicht grausam.** Keiner fasst die alte Frau an, keiner beschimpft sie, keiner geht nachts zu ihrem Haus. Der Wagen soll sie fortbringen, mit allem, was ihr gehört. Der Schmied ist der Lauteste und entschuldigt sich als Erster.
 5. **Die alte Frau bleibt zweideutig.** Sie verteidigt sich nicht. Was sie nachts mit dem Topf am Meiler wollte, erfährt niemand. Ob sie den Dieb von Anfang an kannte, sagt sie nicht. In der Wende erzählt sie, was der Bogen festlegt, und kein Wort mehr.
-6. Das Rätsel mit den Rippen erklärt niemand vor der langen Nacht. Es löst sich hörbar, wenn Kunibert bei Frage 4 abwartet: erst die drei tiefen Töne, dann das Leuchten, dann ihr Satz.
-7. Tag 6 und 7 nennen nie, was fehlt. Die Umkehr zeigt es, und am Abend kommt Hilfe. Der Erzähler tadelt nie.
-8. Jede Umkehr endet ruhig: Heimweg, Gaststube, Suppe, Dachzimmer. Kein Tag endet gleich nach dem Fauchen.
+6. Das Rätsel mit den Rippen erklärt niemand vor der langen Nacht. Es löst sich auf jedem Weg zum Sieg hörbar: beim Abwarten an Frage 4 (erst die drei tiefen Töne, dann das Leuchten, dann ihr Satz), sonst bei der Flucht über dem Grat.
+7. Tag 6 und 7 nennen nie, was fehlt. Die Umkehr zeigt es. An Tag 6 hilft noch in der Nacht jemand mit dem einen Ding; an Tag 7 zeigt jemand auf das, was Kunibert schon hat. Der Erzähler tadelt nie.
+8. Jede Umkehr endet ruhig und in derselben Nacht: Heimweg, Licht im Gasthaus, Suppe, Dachzimmer. Kein Tag endet gleich nach dem Fauchen, und kein Tag erzählt über seine Nacht hinaus.
 9. **Für ein Kind von sechs Jahren, das allein hört:** Die Nächte sind still, nicht gruselig. Zu hören sind Schnuppern, Schlürfen, ein heiseres Fauchen, Flügel. Kein Schrei, kein Brüllen, kein plötzlicher Lärm. Die gelben Augen sehen nie den Hörer an.
 10. Genau eine Takt-Stelle: die Wache an Tag 4. An Tag 6 und 7 gibt es keinen Takt; dort zählt Wissen.
 11. Die Wirtin fragt nichts. Kein Fest vor dem Epilog.
 12. Bäckerin, Hirtenjunge, Kinder und Müller haben keine eigene Stimme (Abschnitt „Offen“). Bis das entschieden ist, gibt der Erzähler wieder, was sie sagen.
-13. Höchstens sieben Klänge je Weg. Neu sind `schnuppern`, `schluerfen`, `fauchen`, `fluegel` und `regen`.
+13. Höchstens sieben Klänge je Weg. Neu sind `schnuppern`, `schluerfen`, `fauchen`, `fluegel` und `regen`. Vorschlag: Das Schlürfen ist der Klang des Diebs. Es kommt leise schon in der Nacht von Tag 2 vor und wird nie erklärt.
+14. **Was Kunibert weiß oder hat, das sagt und nutzt er.** Findet er etwas, das er schon kennt, sagt er es selbst, und die Szene bestätigt es nur (die Fassungen `…_kennt` an Tag 2 bis 4). Keine Figur erklärt ihm, was er selbst erlebt hat, und niemand schenkt ihm, was er schon hat. Bleibt an Tag 6 oder 7 etwas ungenutzt, sagt ein Satz, warum es nicht geholfen hat.
+15. **Tag 7 nach einer Umkehr ist nie Tag 6 noch einmal.** Er hat einen eigenen Ort (den Wagen) und eigene Bilder. Kein Satz kommt wörtlich wieder, außer der Wende. Kunibert erinnert sich an gestern (`g_dorf`, `g_glut`, `g_frau`, `g_dieb`).
+16. **Der Kalender steht fest:** Tag 5 ist der Regentag, die Nacht von Tag 6 die lange Nacht, der Morgen von Tag 7 der Morgen des Wagens. Tag 7 muss wahr bleiben, so oft ein Kind ihn spielt: Darum nennt er keine neue Frist, und darum hat der Braune vier Hufe.
+17. **Ein Wort, ein Ding:** `abdruck` ist immer ein Tritt mit drei Zehen und einer Ferse und heißt nach dem Tag des Funds nur „der Tritt“. `zeuge` ist die Bäckerin, mit `z_hirte` der Hirtenjunge. Der Kasten ist so groß wie ein Melkeimer.
+18. **Der Satz der alten Frau** heißt überall: „Was der Drache verliert, das vermisst er nicht. Aber ich.“ Er fällt an Tag 3 für alle und in der Wende; dort sagt Kunibert laut, was er heißt.
+
+## Lektorat
+
+22.12.2026: Ein unabhängiger Leser (Claude Opus), der die Absichten nicht kannte, hat das Gerüst gelesen und zehn Befunde und drei freie Ideen aufgeschrieben. Danach hat Claude Fable es überarbeitet (zuerst Tag 1 bis 6, dann Tag 7, Doku und Zahlen) und neu gerechnet (`node abenteuer/geruest.mjs --staffel 3`, in dieser Sitzung). Die Überarbeitung selbst hat niemand ein zweites Mal gegengelesen.
+
+| Nr. | Befund | Was geändert ist |
+| --- | --- | --- |
+| 1 | Tag 7 nach einer Umkehr war Tag 6 noch einmal: 59 von 64 gemeinsamen Knoten wortgleich, auch alle Siege und Umkehren | Tag 7 ist ein eigener Tag am Wagen. Die alte Frau sitzt vom Morgen an oben auf ihrem Topf. Die vier Fragen haben eine neue Form, die dritte ist ganz neu (der Dieb zögert am Rand). Alle Siege und Umkehren haben eigene Bilder. Wörter und Weichen sind geblieben, die Zahlen damit auch. Vier Wörter nur für den Text (`g_dorf`, `g_glut`, `g_frau`, `g_dieb`): Kunibert erinnert sich an gestern. Anders als vorgeschlagen: Bei der Laterne an Frage 3 löscht er kein helles Fenster, sondern stülpt den Helm über das Lämpchen des Müllers (auf dem Platz hat er schon bei Frage 2 jedes Licht löschen lassen). Dazu eine eigene Lösung für den Abend: An Tag 7 schenkt niemand mehr etwas, es gibt nur Hinweise auf das, was Kunibert hat. Grund: Das Gerät vergisst beim Wiederholen, was der Tag gebracht hat |
+| 2 | Der Kalender ging nach einer Umkehr nicht auf: Der Fahrtag verging stumm. Dazu „seine Esse ist kalt“, und drei Absätze später ein Korb Glut | Jede Umkehr an Tag 6 endet in derselben Nacht („Im Gasthaus brennt noch Licht“, der Helfer ist schon da, Schlaf im Morgengrauen). Tag 7 beginnt am Morgen des Wagens. Die kalte Esse ist gestrichen. **Verworfen: „Ein Eisen? Das dauert bis heute Abend, und im Dunkeln fährt keiner.“** Grund: Dann wäre die zweite Nacht geschenkt und die erste Frage von Tag 7 leer. Jetzt schenkt das Eisen eine Stunde („Das ist in einer Stunde drauf. Dann fahrt ihr.“). Wer die erste Frage nicht schafft, dem hilft der Kutscher mit immer neuen lockeren Eisen bis zum Abend, und der Tag endet mit „Der Braune hat vier Hufe, Ritter.“ |
+| 3 | Kunibert vergaß, was er an Tag 4 erlebte: Er sah den Mond untergehen, aber `stunde` gab es nur mit dem Stundenglas | Die Läden der Schmiede sind zu, vom Himmel sieht er nichts. Wer die Stunde kennt, döst bis dahin; wer sie nicht kennt, weiß nicht, wie spät es ist. Nur das Stundenglas löst sie auf |
+| 4 | Frage 1 widersprach Tag 5 („Aber dann wachen wir alle“), und für rund 70 % der Wege endete die lange Nacht vor der Nacht | Tag 5, der Schmied: „Eine Nacht. So lange steht der Wagen. Wer mit dir friert, das frag die Leute morgen selbst.“ Wer an Frage 1 scheitert (oder im Hof keinen Kasten hat), wacht allein am Korb: eine Nachtszene mit kleiner Wahl ohne Wort (`allein`). Auch an Tag 7 hat dieser Weg seine Nacht: Kunibert sitzt bei der alten Frau am Wagen |
+| 5 | Die Weide war für Kinder ohne `glutbauch` eine unsichtbare Falle | Für alle an der Weide: Beim ersten Schluck wird der Nebel ein wenig rosa. Abwarten gewinnt dort auch ohne `glutbauch` (`sieg_rosa`, an beiden Tagen). **Nicht übernommen, wie der Leser selbst geraten hat: die eigene Laterne an der Weide freigeben.** Grund: Raten läge dann bei 20,8 %, über der Grenze von 20 % |
+| 6 | Am Abend bekam Kunibert Dinge, die er schon hatte (11 % aller Umkehren) | Zwei Fassungen: Hat er das Ding, sagt die Figur, was nicht zusammengepasst hat („Hab ich dir den gebaut, damit er danebensteht?“, „Ich war schon halb aufgestanden, Ritter. Gerufen hast du mich nicht.“, „Warum macht ihr denn Licht? Es leuchtet doch selber.“). Wer gebürgt hat und Zeuge und Fund besitzt, bekommt kein Wort. An Tag 7 gibt es am Abend gar keine Geschenke |
+| 7 | Auf dem Dorfplatz saß das Dorf an zwei Orten zugleich (in den Stuben und draußen) | Alle Fenster sind finster, in den Stuben ist keiner. Das Dorf hockt draußen: an Tag 6 unter der Linde und hinter der Brunnenmauer, an Tag 7 um den Wagen und darunter |
+| 8 | Rätsel und Topf wurden nicht auf jedem Weg eingelöst | Rätsel: Wer `glutbauch` hat und nicht durch Abwarten gewinnt, sieht den Drachen bei der Flucht über dem Grat rot zwischen den Rippen leuchten („Durch die Rippen. Das hat sie gemeint.“). Wer an der Weide ohne das Rätsel wartet, hört den Satz von ihr selbst. Topf: „So habe ich am Meiler auch gesessen.“ (Tag 6, wenn sie sich setzt; Tag 7 am Morgen für alle). Warum sie schwieg, bleibt offen |
+| 9 | Schluss und Bogen: „kommt er nicht wieder“; „faucht die Kinder an“; der Satz aus dem Herbst in anderem Wortlaut | „Hier findet er nachts keine Glut mehr.“ Ob er wiederkommt, sagt niemand. Er faucht die Lichter an; ein Zaun knickt um (Tag 7: ein leerer Korb fliegt). Der Satz heißt überall „Was der Drache verliert, das vermisst er nicht. Aber ich.“ Er ist an Tag 3 für alle gesät, und in der Wende sagt Kunibert laut, was er heißt |
+| 10 | Ein Wort für mehrere Dinge, Entdeckungen doppelt | `z_hirte`: Der Zeuge ist der Hirtenjunge, sonst die Bäckerin. `abdruck` ist immer ein Tritt mit drei Zehen und einer Ferse und heißt nach dem Fund nur „der Tritt“. Eigene Fassungen, wenn Kunibert etwas schon kennt (Weide an Tag 2 und 3, Kasten und Ritt an Tag 3, Schuppe an Tag 4). „Schon einmal mit angepackt.“ Der Kasten ist so groß wie ein Melkeimer. Dazu die Regeln 14 und 17. **Nicht umgebaut:** `abdruck` bleibt ein einziges Wort für vier Fundorte. Eigene Textwörter je Fundort hätten die Stände vervielfacht und nichts hörbar besser gemacht |
+| Idee | Hör-Beweis: Bei jedem Diebstahl derselbe leise Klang; wer zugehört hat, weiß, welchem Zeugen er glauben kann | **Als Bauteil verworfen:** Das Gerüst hat keinen falschen Zeugen, und ein Klang als Beweis wäre eine zweite Stelle, an der das Ohr entscheidet (Regel 10). Als Vorschlag übernommen: Das Schlürfen ist schon in der Nacht von Tag 2 leise zu hören und wird nie erklärt (Tag 2, kleine Wahl a; Regel 13) |
+| Idee | Die Dachrinne: Die Dohle ist zuerst mit verdächtig, und in der Rinne liegt eine graue Schuppe | Die Schuppen in der Rinne gab es schon (Tag 4, Tag 7). Neu: An Tag 1 ruft ein Kind „Vielleicht war es die Dohle!“, an Tag 5 sagt die Wirtin „Die war es also wirklich nicht.“ |
+| Idee | Takt-Stelle umgekehrt: Das Zeichen ist die Stille nach dem Klang | **Verworfen.** „Beim Schlürfen sind die Augen zu“ ist das Wissen, das bei Frage 4 wiederkommt; ein Zeichen in der Stille würde es umdrehen. Und Stille trifft ein Kind schwerer als einen Klang |
+| klein | Ohne Befund, beim Überarbeiten gefunden | Tag 6, nach dem Sieg: Der Drache faucht „die Lichter an, die jetzt überall aufgehen“ statt „die Laternen“; so stimmt der Satz auch, wenn Kunibert ohne Laternen gewinnt. Tag 7: Die Weiche für die Stunden vor Frage 3 ist fort, weil am Morgen jeder die Stunde bekommt |
+
+Der Leser schrieb außerdem: Am schwersten für Sechsjährige ist Frage 3, weil der Zweifel des Dorfs unsichtbar aus Frage 1 kommt. Das ist nicht umgebaut. An Tag 7 macht es ein Sinnesreiz vor der Frage hörbar (der Schmied stellt einen Fuß auf und sieht sich nach Kunibert um), und nach der Umkehr sagt der Schmied: „Ich hätte ja gewartet. Es hat mir nur keiner gesagt, dass ich soll.“ Es steht weiter unter „Offen“.
+
+Die Hinweise am Abend von Tag 7 sind eigens nachgerechnet (kleines Skript außerhalb des Repos, nicht eingecheckt): 523 901 Wege durch Tag 7, aus allen 8 192 Ständen der dreizehn Wörter (bei drei der vier Erinnerungswörter aus jedem siebten Stand). Jede Umkehr hat einen Hinweis; jeder Hinweis zeigt auf etwas, das Kunibert in diesem Stand hat; und wo der Hinweis auf eine Taste derselben Frage zeigt, kommt diese Taste über die Frage hinaus oder gewinnt. Kein Knoten bleibt auf einem Weg ohne Text.
+
+Zahlen vorher und nachher: erster Versuch gewinnbar 76,3 % → 84,7 % (mit Tasten), 59,0 % → 69,0 % (alle Wege); Raten am ersten Versuch 6,7 % → 6,0 %; Raten über alle Tage 18,2 % → 18,2 %; immer dieselbe Taste 0 % → 0 %; Pläne 80 → 160 (80 je Versuchstag, weil Tag 7 jetzt eigene Fragen hat); Wege mit Tasten 128 428 922 → 157 279 282 (die Nachtszene beim Alleinwachen hat eine Wahl), davon mit Sieg 30,8 % → 30,5 %; Sackgassen 0 → 0; Tag 7 nach Umkehr 100 % → 100 %. Der Sprung beim ersten Versuch kommt von Befund 5 (das Warten an der Weide).
 
 ## Offen
 
@@ -346,14 +382,19 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 - **Klänge:** `schnuppern` und `schluerfen` tragen die Takt-Stelle und die lange Nacht. Sie sind noch nicht gemacht. Das Fenster des Takts muss lang genug sein (das Schlürfen).
 - **Wer früh errät, wie es geht:** Wer an Tag 4 im Takt drückt, hat den Drachen gesehen und kennt `augenzu`. Das ist gewollt, aber es macht Tag 6 für diese Kinder leichter.
 - **Bürgen bringt keinen Zweifel:** Wer bei Frage 1 bürgt, braucht bei Frage 3 `bezahlt` oder `scheu`. Ob ein Kind das als gerecht empfindet, muss die Hörprobe zeigen. Der Sinnesreiz vor Frage 3 („Hab ich es nicht gesagt?“) soll es hörbar machen.
-- **Die Weide ist der schwerste Platz:** Dort gewinnt nur das Abwarten mit `glutbauch`. Der Nebel wird vorher deutlich gesagt. Ob das reicht, zeigt die Hörprobe.
-- **Der Topf am Meiler** bleibt unerklärt. Wenn der Betreiber eine Erklärung will, gehört sie in Staffel 4 oder in den Epilog.
-- **Tag 4 und Tag 6 enden am frühen Morgen** statt am Abend. Das Abendlied passt trotzdem (Kunibert geht schlafen); prüfen, wenn die Folgen stehen.
+- **Die Weide:** Dort gewinnt nur das Abwarten, jetzt auch ohne das Rätsel. Der Nebel wird vorher deutlich gesagt, und er wird beim ersten Schluck rosa. Ob ein Kind das als Einladung zum Warten hört, zeigt die Hörprobe.
+- **Der erste Versuch ist sehr oft gewinnbar** (84,7 %, Grenze 85 %). Das ist die Folge von Befund 5. Wenn es zu leicht wirkt: Stellschrauben im Abschnitt „Was das Skript zeigt“.
+- **Der Wagen fährt nie:** Wer an Tag 7 scheitert, sieht den Kutscher wieder ein Eisen locker finden. Das ist gewollt (kein böses Ende), nimmt der Frist aber beim dritten Mal den Ernst. Ob das stört, zeigt die Hörprobe.
+- **Am Abend von Tag 7 gibt es nur noch Hinweise,** keine Geschenke. Ob ein Kind sie versteht, zeigt die Hörprobe. Die Hilfe am Morgen bleibt stark.
+- **Tag 7 braucht den Müller, die Bäckerin und den Hirtenjungen oft.** Ohne eigene Stimmen gibt der Erzähler viele Sätze wieder; das spricht für die Stimmen oben.
+- **Der Topf am Meiler:** Sie hat dort gesessen und gewartet; das sagt sie jetzt. Worauf sie gewartet hat und warum sie schwieg, bleibt offen. Wenn der Betreiber mehr will, gehört es in Staffel 4 oder in den Epilog.
+- **Tag 4, Tag 6 und nach einer Umkehr auch Tag 7 enden in der Nacht oder am frühen Morgen** statt am Abend. Das Abendlied passt trotzdem (Kunibert geht schlafen); prüfen, wenn die Folgen stehen.
 - **Musik:** Der Klang `berg_kalt` heißt weiter so, steht hier aber für den Augenblick, in dem der Dieb flieht.
 
 ## Nicht geprüft
 
-- Kein Mensch, kein Kind und kein zweiter Leser hat dieses Gerüst gelesen. Es gab kein Lektorat.
+- Kein Mensch und kein Kind hat dieses Gerüst gelesen. Ein zweiter Leser (Claude Opus) hat den Entwurf gelesen. Die Überarbeitung hat niemand ein zweites Mal gelesen; das gilt vor allem für Tag 7, der neu geschrieben ist, und für die Nachtszene an Tag 6.
+- Die Spalte für Staffel 2 in der Tabelle der Zahlen ist bei der Überarbeitung nicht neu gerechnet.
 - Ob ein Sechsjähriger die Nächte allein gut hört. Das Gerüst hält sie leise; geprüft ist es nicht.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
 - Ob die Klänge des Takts gut zu unterscheiden sind.
@@ -361,6 +402,6 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 
 ## Nächste Schritte
 
-- **Betreiber, im Chat:** sagen, ob die Welt so stimmt (der Drache im Frühling, die Rolle der alten Frau, die Wende im Wortlaut, Stimmen für Bäckerin und Kind).
-- **Claude:** das Gerüst von einem unabhängigen Leser gegenlesen lassen (wie bei Staffel 2), dann überarbeiten und neu durchrechnen.
+- **Betreiber, im Chat:** sagen, ob die Welt so stimmt (der Drache im Frühling, die Rolle der alten Frau, die Wende im Wortlaut, der zweite Versuch am Wagen, Stimmen für Bäckerin und Kind).
+- **Claude:** Tag 7 und die Nachtszene an Tag 6 noch einmal von einem unabhängigen Leser lesen lassen; beide sind neu.
 - **Folgen-Werkstatt:** erst wenn Staffel 2 fertig ist. Dann Tag 1 als Entwurf.
