@@ -8,6 +8,7 @@
   "morgen": {
    "text": [
     "Es hat die ganze Nacht geregnet. Der Hahn hat nicht gekräht, und am Morgen fehlt nirgends Glut. Im Dorf sagen sie: Bei Regen bleibt die Alte eben daheim. Vom Fenster aus sieht Kunibert über dem Wald Rauch aufsteigen, dünn und gerade, wie jeden Tag. Ihr Topf wird nie kalt. Das halbe Dorf hat in dieser Woche kalt gegessen.",
+    "Und einer will noch wissen, was sie im Herbst gesagt hat, als sie den kalten Stein des Drachen nahm: Was der Drache verliert, das vermisst er nicht. Aber ich. Der Schmied: Da hört ihr es. Die vermisst immer etwas. (Spur für die Wende, für alle und im Wortlaut des Herbstes: Das Dorf dreht ihren Satz gegen sie. Was er wirklich heißt, sagt erst der Tag des Siegs.)",
     "Die Dohle: Sie sitzt nass auf dem Fensterbrett und klaut heute den Korken vom Tintenfass des Schmieds, mitten aus der Gaststube.",
     "Der Kutscher, beim Frühstück, für alle (Hinweis vor der klugen Stelle im Stall; er gilt nur dem Pferd und ist kein Tipp für später): Der Braune mag keine Eile. Wer bei dem etwas will, setzt sich hin und will erst einmal gar nichts.",
     {
@@ -95,9 +96,29 @@
   },
   "a_linien": {
    "text": [
-    "Sie nimmt den Stein vom Regal und fährt mit dem Fingernagel eine rote Linie entlang. Das hier ist euer Bach. Hier die Brücke. Hier steht eine Weide. Wer müde ist und über den Grat kommt, fällt den Bach herunter wie ein Blatt und bleibt an der Weide hängen. Kunibert: Woher weißt du das? Sie: Ich kann lesen. Sie legt den Stein zurück auf den Rußfleck. Mehr sagt sie nicht. (Faden des großen Bogens: Sie kann die Linien lesen. Wer da müde ist, sagt sie nicht.)"
+    "Sie nimmt den Stein vom Regal."
+   ],
+   "weiche": [
+    {
+     "wenn": "anflug",
+     "ziel": "a_linien_kennt"
+    },
+    {
+     "ziel": "a_linien_neu"
+    }
+   ]
+  },
+  "a_linien_neu": {
+   "text": [
+    "Sie fährt mit dem Fingernagel eine rote Linie entlang. Das hier ist euer Bach. Hier die Brücke. Hier steht eine Weide. Wer müde ist und über den Grat kommt, fällt den Bach herunter wie ein Blatt und bleibt an der Weide hängen. Kunibert: Woher weißt du das? Sie: Ich kann lesen. Sie legt den Stein zurück auf den Rußfleck. Mehr sagt sie nicht. (Faden des großen Bogens: Sie kann die Linien lesen. Wer da müde ist, sagt sie nicht.)"
    ],
    "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "a_linien_kennt": {
+   "text": [
+    "Mit anflug: Sie fährt mit dem Fingernagel eine rote Linie entlang. Das hier ist euer Bach. Hier die Brücke. Kunibert legt den Finger daneben: Und hier steht die Weide. Dort landet er. Sie sieht zum ersten Mal auf. Dann kannst du ja auch lesen, Ritter. Sie legt den Stein zurück auf den Rußfleck. Mehr sagt sie nicht. (Faden des großen Bogens: Sie kann die Linien lesen. Kunibert kennt den Platz schon; sie bestätigt ihn nur.)"
+   ],
    "weiter": "abend"
   },
   "a_abwarten": {
@@ -108,7 +129,7 @@
   },
   "schmied": {
    "text": [
-    "In der Schmiede. Der Schmied schlägt aus dem Takt, so wütend ist er. Er will morgen unter der Linde das große Wort führen. Die Esse brennt heute hoch und hell, weil er drei Tage Arbeit aufholen muss. Am eisernen Rand der Esse sind Kratzer, die gestern noch keiner beachtet hat."
+    "In der Schmiede. Der Schmied schlägt aus dem Takt, so wütend ist er. Er will morgen unter der Linde das große Wort führen. Die Esse brennt heute hoch und hell, weil er drei Tage Arbeit aufholen muss. Im festgestampften Lehm vor der Esse ist eine Mulde, die bisher keiner beachtet hat."
    ],
    "frage": "Was tut Kunibert in der Schmiede?",
    "ohne_wahl": "schild",
@@ -122,7 +143,7 @@
      "ziel": "s_scheu"
     },
     "laterne": {
-     "sagt": "Die Kratzer am Rand der Esse ableuchten.",
+     "sagt": "Die Mulde im Lehm vor der Esse ableuchten.",
      "ziel": "s_abguss"
     }
    },
@@ -132,9 +153,29 @@
   },
   "s_kasten": {
    "text": [
-    "Kunibert hält die Zange, der Schmied schlägt, und nach dem zweiten Niet stimmt der Takt wieder. Es wird ein Kasten aus Eisen, so groß wie ein Brotlaib, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Schmied: Glut gehört in Eisen. Nimm ihn mit, wenn du ihn brauchst. Dann seht ihr ja, wer den Deckel aufmacht."
+    "Kunibert krempelt die Ärmel hoch."
+   ],
+   "weiche": [
+    {
+     "wenn": "glutkasten",
+     "ziel": "s_kasten_kennt"
+    },
+    {
+     "ziel": "s_kasten_neu"
+    }
+   ]
+  },
+  "s_kasten_neu": {
+   "text": [
+    "Kunibert hält die Zange, der Schmied schlägt, und nach dem zweiten Niet stimmt der Takt wieder. Es wird ein Kasten aus Eisen, so groß wie ein Melkeimer, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Schmied: Glut gehört in Eisen. Nimm ihn mit, wenn du ihn brauchst. Dann seht ihr ja, wer den Deckel aufmacht."
    ],
    "merkt": "glutkasten",
+   "weiter": "abend"
+  },
+  "s_kasten_kennt": {
+   "text": [
+    "Mit glutkasten: Den ersten Kasten hat der Schmied am Bett stehen. Kunibert sagt, was der Schmied ihm angeboten hat: Jetzt brauche ich so einen. Der Schmied holt ihn herüber, ölt die Kette und zieht zwei Nieten nach; nach dem zweiten Schlag stimmt sein Takt wieder. Nimm ihn mit. Dann seht ihr ja, wer den Deckel aufmacht. Neu gebaut wird nichts; aber von heute an trägt Kunibert den Kasten selbst."
+   ],
    "weiter": "abend"
   },
   "s_scheu": {
@@ -146,7 +187,7 @@
   },
   "s_abguss": {
    "text": [
-    "Drei Kratzer im Eisen, tief und nebeneinander. Kunibert fragt: Welcher Fingernagel kratzt Eisen? Der Schmied brummt. Dann gießt er, weil er es selbst wissen will, flüssiges Zinn über die Stelle und hebt den Abguss ab: drei Grate, jeder so dick wie ein Daumen. Kunibert darf ihn behalten. Der Schmied: Dann hat sie eben eine Harke."
+    "Drei lange Furchen und eine Ferse, tief in den harten Boden gedrückt. Kunibert fragt: Wer tritt so tief? Der Schmied brummt. Dann gießt er, weil er es selbst wissen will, flüssiges Zinn in die Mulde und hebt den Abguss heraus: ein Tritt aus Zinn, drei Zehen, jede so dick wie ein Daumen. Kunibert darf ihn behalten. Der Schmied: Dann hat sie eben eine Harke. (abdruck ist immer ein Tritt mit drei Zehen und einer Ferse: auf der Schindel, im Lehm, in Zinn oder im Mehl. Nach dem Tag des Funds heißt er überall nur der Tritt.)"
    ],
    "merkt": "abdruck",
    "weiter": "abend"
@@ -192,6 +233,15 @@
    ],
    "weiche": [
     {
+     "wenn": {
+      "alle": [
+       "pferd",
+       "anflug"
+      ]
+     },
+     "ziel": "st_ritt_kennt"
+    },
+    {
      "wenn": "pferd",
      "ziel": "st_ritt"
     },
@@ -205,6 +255,12 @@
     "Mit pferd: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. An der alten Weide bleibt er stehen, schnaubt und geht keinen Schritt unter den Baum. Kunibert sieht, warum: geknickte Äste hoch oben, tiefe Tritte im Ufer, und von hier ein niedergetretener Streifen zum Dorf. Bachaufwärts nichts. Der Dieb kommt den Bach herunter und landet hier."
    ],
    "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "st_ritt_kennt": {
+   "text": [
+    "Mit pferd und anflug: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. Kunibert weiß, wohin: zur alten Weide. Der Braune bleibt zehn Schritte davor stehen, schnaubt und geht nicht weiter. Die Äste sind frisch geknickt, die Tritte neu. Kunibert kennt den Platz; jetzt kennt ihn der Braune auch und will ihn nicht noch einmal sehen."
+   ],
    "weiter": "abend"
   },
   "st_rutsch": {

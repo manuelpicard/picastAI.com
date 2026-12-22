@@ -7,10 +7,14 @@
  "knoten": {
   "morgen": {
    "text": [
-    "Kunibert wacht spät auf. Unter der Linde ist es entschieden: Übermorgen bei Tagesanbruch fährt der Kutscher die alte Frau über die Brücke. Kunibert geht hin und sagt: Gebt mir eine Nacht. Ich zeige euch den Dieb, mit euren eigenen Augen. Der Schmied sieht in die Runde. Eine Nacht. Aber dann wachen wir alle, und wehe, es kommt keiner.",
-    "Heute Nacht wird es nichts: Am Grat hängen schwere Wolken, und bei Regen kommt keiner, das weiß inzwischen jedes Kind im Dorf. Also morgen Nacht. Heute wird vorbereitet.",
+    "Kunibert wacht spät auf. Unter der Linde ist es entschieden: Übermorgen bei Tagesanbruch fährt der Kutscher die alte Frau über die Brücke. Kunibert geht hin und sagt: Gebt mir eine Nacht. Ich zeige euch den Dieb, mit euren eigenen Augen. Der Schmied sieht in die Runde. Eine Nacht. So lange steht der Wagen. Wer mit dir friert, das frag die Leute morgen selbst.",
+    "Heute Nacht wird es nichts: Am Grat hängen schwere Wolken, und bei Regen kommt keiner, das weiß inzwischen jedes Kind im Dorf. Also morgen Nacht: Es ist die letzte Nacht, bevor der Wagen fährt. Heute wird vorbereitet.",
     "Der Köhler kommt vom Hang, auf dem Rücken einen Korb: Glut, mit Asche und nassen Säcken zugedeckt. Er stellt ihn Kunibert vor die Füße. Für deine Falle. Sie hält bis morgen Nacht, wenn keiner darin herumstochert.",
-    "Die Dohle: Sie stochert sofort darin herum, klaut ein Stück Holzkohle, lässt es fallen, weil es heiß ist, und schimpft mit dem Korb."
+    {
+     "wenn": "glutkasten",
+     "text": "Mit glutkasten: Neben dem Korb steht heute der Kasten aus Eisen. Der Schmied hat nachgesehen, ob der Deckel noch leicht fällt, und sagt dazu nichts. (Wer den Kasten nur von Tag eins kennt, hat ihn von jetzt an bei sich.)"
+    },
+    "Die Dohle: Sie stochert sofort darin herum, klaut ein Stück Holzkohle, lässt es fallen, weil es heiß ist, und schimpft mit dem Korb. Die Wirtin: Die war es also wirklich nicht."
    ],
    "weiter": "h_pferd"
   },
@@ -65,7 +69,7 @@
   },
   "h_koehler_ja": {
    "text": [
-    "Mit wiedergut: Der Köhler redet mit Kunibert wie mit einem, der schon zweimal mit angepackt hat. Lass sie zugedeckt. Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei; das habe ich an meinem Meiler gesehen. Er sagt er und nicht sie. Kunibert hört es."
+    "Mit wiedergut: Der Köhler redet mit Kunibert wie mit einem, der schon einmal mit angepackt hat. Lass sie zugedeckt. Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei; das habe ich an meinem Meiler gesehen. Er sagt er und nicht sie. Kunibert hört es."
    ],
    "merkt": "scheu",
    "weiter": "h_alte"
@@ -195,7 +199,7 @@
   },
   "ws_kasten": {
    "text": [
-    "Der Schmied: Wenn du schon Glut auslegst, dann in Eisen. Sie nieten einen Kasten, so groß wie ein Brotlaib, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Deckel fällt zu wie ein Maul. Kunibert darf ihn mitnehmen."
+    "Der Schmied: Wenn du schon Glut auslegst, dann in Eisen. Sie nieten einen Kasten, so groß wie ein Melkeimer, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Deckel fällt zu wie ein Maul. Kunibert darf ihn mitnehmen."
    ],
    "merkt": "glutkasten",
    "weiter": "abend"

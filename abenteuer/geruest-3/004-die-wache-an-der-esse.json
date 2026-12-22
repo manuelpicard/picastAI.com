@@ -35,9 +35,29 @@
   },
   "v_rinne": {
    "text": [
+    "Kunibert steigt aufs Dach des Gasthauses."
+   ],
+   "weiche": [
+    {
+     "wenn": "schuppe",
+     "ziel": "v_rinne_kennt"
+    },
+    {
+     "ziel": "v_rinne_neu"
+    }
+   ]
+  },
+  "v_rinne_neu": {
+   "text": [
     "In der Dachrinne des Gasthauses liegt der Schatz der Dohle: ein Knopf, der Zunderschwamm, ein Korken, eine Schnalle. Und zwei graue Schuppen, dünn wie Blätter. Kunibert nimmt eine und legt dafür einen blanken Nagel hin. Die Dohle schimpft trotzdem. Die Schuppe klirrt leise in seiner Tasche."
    ],
    "merkt": "schuppe",
+   "weiter": "wache"
+  },
+  "v_rinne_kennt": {
+   "text": [
+    "Mit schuppe: In der Dachrinne liegt der Schatz der Dohle: ein Knopf, der Zunderschwamm, ein Korken, eine Schnalle. Und zwei graue Schuppen, dünn wie Blätter. Kunibert hält seine eigene daneben: Sie passen aneinander wie Dachziegel. Er lässt der Dohle ihre zwei. Eine Schuppe hat er schon; aber jetzt weiß er, dass es viele sind und dass sie überall im Dorf liegen, wo Glut fehlt."
+   ],
    "weiter": "wache"
   },
   "v_streuen": {
@@ -60,7 +80,17 @@
   },
   "wache": {
    "text": [
-    "Nacht in der Schmiede. Die Esse ist zugedeckt wie jede Nacht: Die Glut liegt dunkel und still unter der Asche. Kunibert sitzt hinter dem Amboss, die Laterne neben sich, die Klappe zu. Der Mond rutscht hinter den Grat. Es wird so kalt, dass der Atem dampft. Im Dorf kräht der Hahn, mitten im Dunkeln.",
+    "Nacht in der Schmiede. Die Esse ist zugedeckt wie jede Nacht: Die Glut liegt dunkel und still unter der Asche. Kunibert sitzt hinter dem Amboss, die Laterne neben sich, die Klappe zu. Die Läden sind zu; vom Himmel sieht er nichts. Es wird so kalt, dass der Atem dampft.",
+    {
+     "wenn": "stunde",
+     "text": "Mit stunde: Kunibert weiß, wann es kommt: wenn der Mond unter ist. Bis dahin hat er gedöst. Jetzt ist er hellwach und zählt seine Atemzüge. Dann kräht im Dorf der Hahn, mitten im Dunkeln."
+    },
+    {
+     "wenn": {
+      "nicht": "stunde"
+     },
+     "text": "Ohne stunde: Kunibert nickt fast ein und weiß nicht, wie spät es ist. Da kräht im Dorf der Hahn, mitten im Dunkeln. (Welche Stunde das ist, sieht er hinter den Läden nicht. Das zeigt am Morgen nur das Stundenglas.)"
+    },
     "Dann schiebt sich etwas durch das große Tor: lang und grau, leise wie eine Katze, aber so lang wie die ganze Schmiede. Kunibert sieht nur einen Schatten. Wenn er jetzt Licht macht, kann er sehen, wer es ist. (Für ein Kind von sechs Jahren: Nichts greift an, nichts kommt auf Kunibert zu. Es geht nur ums Hinhören.)"
    ],
    "takt": {
