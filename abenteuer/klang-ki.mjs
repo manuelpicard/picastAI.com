@@ -1,8 +1,10 @@
 // Erzeugt Geräusche (Soundeffekte) und Musik (Eleven Music) mit ElevenLabs als Versuche für das Tonstudio
 // (Wort des Betreibers, 06.12.2026: Geräusche 20:57, Musik 21:32 „musik mach ich nicht selbst“).
-// Aufruf im Repo-Ordner:  npm run abenteuer:klang-ki [-- --nur bruellen] [--liste]
+// Aufruf im Repo-Ordner, am sichersten ohne npm (npm verschluckt Schalter, wenn das „--“ davor fehlt):
+//   node abenteuer/klang-ki.mjs --nur bruellen
 //   --nur <name>   nur dieses Geräusch oder Stück (zum Beispiel bruellen oder morgenlied)
-//   --liste        nichts erzeugen, nur zeigen, was fehlt
+//   --alle         alles, was fehlt (kostet rund 40 Credits je Sekunde)
+//   --liste        nichts erzeugen, nur zeigen, was fehlt (auch ohne jeden Schalter)
 // Braucht den Schlüssel von ElevenLabs in ELEVENLABS_API_KEY (wie npm run abenteuer:vertonen-ki). Er steht nie im
 // Repo und nie in der Konsole.
 // Was erzeugt wird, steht in abenteuer/klang-ki.json (Beschreibung auf Englisch, Länge, Zahl der Versuche):
@@ -15,13 +17,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KLANG_AUFGABEN, KLANG_EIGEN_ORDNER, versuchDatei } from "./aufnehmen.mjs";
 import { ZIEL_RATE } from "./ton.mjs";
-import { alsWav, API, DienstFehler } from "./vertonen-ki.mjs";
-
-/** Bei diesen Antworten hilft kein weiterer Versuch: Schlüssel falsch oder ohne Recht für Soundeffekte, Guthaben leer. */
-export const ABBRECHEN_BEI = new Set([401, 402, 403]);
-
-/** Kurzer Grund eines Fehlers für die Konsole: nur Status oder Art, nie Fließtext des Dienstes. */
-export const fehlerGrund = (e) => (e instanceof DienstFehler ? `Status ${e.status}` : e?.message === "leer" ? "leere Antwort" : "keine Verbindung");
+import { leseSchalter } from "./schalter.mjs";
+import { ABBRECHEN_BEI, alsWav, API, DienstFehler, fehlerGrund, FEHLER_HINTEREINANDER } from "./vertonen-ki.mjs";
 
 /** Was der Betreiber bei einem Status tun kann. */
 export function fehlerHilfe(status) {
@@ -123,10 +120,12 @@ export function freieNummern(name, anzahl, ordner = KLANG_EIGEN_ORDNER) {
 /**
  * Erzeugt für jedes Geräusch in "klaenge" so viele Versuche, wie noch fehlen ("anzahl" minus vorhandene Versuche).
  * Rückgabe: { erzeugt, fehler, kosten, sekunden, fehlen, gruende, abgebrochen }. Ein Fehler hält die anderen nicht auf,
- * außer der Schlüssel taugt nicht oder das Guthaben ist leer (ABBRECHEN_BEI): Dann hört der Lauf gleich auf.
+ * außer der Schlüssel taugt nicht oder das Guthaben ist leer (ABBRECHEN_BEI): Dann hört der Lauf gleich auf, ebenso nach
+ * FEHLER_HINTEREINANDER Fehlern hintereinander.
  */
 export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_ORDNER, nurZaehlen = false, melde = () => undefined }) {
   const ergebnis = { erzeugt: 0, fehler: 0, kosten: 0, sekunden: 0, fehlen: 0, gruende: {}, abgebrochen: false };
+  let hintereinander = 0;
   for (const [name, k] of Object.entries(klaenge)) {
     if (ergebnis.abgebrochen) break;
     const da = MAX_VERSUCHE - freieNummern(name, MAX_VERSUCHE, ordner).length;
@@ -146,11 +145,13 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
         renameSync(`${datei}.teil`, datei);
         ergebnis.erzeugt++;
         ergebnis.kosten += kosten;
+        hintereinander = 0;
       } catch (e) {
         ergebnis.fehler++;
         const grund = fehlerGrund(e);
         ergebnis.gruende[grund] = (ergebnis.gruende[grund] ?? 0) + 1;
         if (e instanceof DienstFehler && ABBRECHEN_BEI.has(e.status)) { ergebnis.abgebrochen = true; ergebnis.abbruchStatus = e.status; break; }
+        if (++hintereinander >= FEHLER_HINTEREINANDER) { ergebnis.abgebrochen = true; break; }
       }
       melde(`${name} ${n}`);
     }
@@ -158,37 +159,41 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
   return ergebnis;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+/** Der Befehl. Rückgabe: 0 in Ordnung, 1 nicht. Für Tests lassen sich Umgebung, Netz (holen), Ordner und Ausgabe ersetzen. */
+export async function haupt(argv, { umgebung = process.env, holen = fetch, ordner = KLANG_EIGEN_ORDNER, sag = (z) => console.log(z), warne = (z) => console.error(z), melde = (z) => process.stdout.write(`\r${z}   `) } = {}) {
+  let sch;
+  try { sch = leseSchalter(argv, { mitWert: ["nur"], ohneWert: ["alle", "liste"], umgebung, skript: "abenteuer/klang-ki.mjs" }); } catch (e) { warne(`${e.message}\nNichts erzeugt.`); return 1; }
   const ki = ladeKlangKi();
   const falsch = pruefeKlangKi(ki);
-  if (falsch.length) { console.error(`${falsch.join("\n")}\nNichts erzeugt.`); process.exit(1); }
-  const nur = wert("--nur");
+  if (falsch.length) { warne(`${falsch.join("\n")}\nNichts erzeugt.`); return 1; }
+  const nur = sch.werte.nur;
   const stuecke = ki.musik?.stuecke ?? {};
   const alle = { ...ki.klaenge, ...stuecke };
-  if (nur && !alle[nur]) { console.error(`„${nur}“ steht nicht in abenteuer/klang-ki.json. Da stehen: ${Object.keys(alle).join(", ")}`); process.exit(1); }
+  if (nur && !alle[nur]) { warne(`„${nur}“ steht nicht in abenteuer/klang-ki.json. Da stehen: ${Object.keys(alle).join(", ")}`); return 1; }
   const nurDas = (liste) => (nur ? (liste[nur] ? { [nur]: liste[nur] } : {}) : liste);
-  const nurZaehlen = args.includes("--liste");
-  const schluessel = process.env.ELEVENLABS_API_KEY?.trim();
+  const nurZaehlen = sch.an.has("liste") || !(nur || sch.an.has("alle"));
+  const schluessel = umgebung.ELEVENLABS_API_KEY?.trim();
   if (!schluessel && !nurZaehlen) {
-    console.error("ELEVENLABS_API_KEY fehlt. In PowerShell einmalig: setx ELEVENLABS_API_KEY \"<Schlüssel>\" und ein neues Fenster öffnen. Nichts erzeugt.");
-    process.exit(1);
+    warne("ELEVENLABS_API_KEY fehlt. In PowerShell einmalig: setx ELEVENLABS_API_KEY \"<Schlüssel>\" und ein neues Fenster öffnen. Nichts erzeugt.");
+    return 1;
   }
-  const melde = (z) => process.stdout.write(`\r${z}   `);
-  const g = await erzeugeKlaenge({ klaenge: nurDas(ki.klaenge), nurZaehlen, melde, erzeuge: soundeffekt({ schluessel, modell: ki.modell, einfluss: ki.einfluss }) });
+  const g = await erzeugeKlaenge({ klaenge: nurDas(ki.klaenge), ordner, nurZaehlen, melde, erzeuge: soundeffekt({ schluessel, modell: ki.modell, einfluss: ki.einfluss, holen }) });
   const m = g.abgebrochen
     ? { erzeugt: 0, fehler: 0, kosten: 0, sekunden: 0, fehlen: 0, gruende: {}, abgebrochen: false }
-    : await erzeugeKlaenge({ klaenge: nurDas(stuecke), nurZaehlen, melde, erzeuge: musikstueck({ schluessel, modell: ki.musik?.modell }) });
+    : await erzeugeKlaenge({ klaenge: nurDas(stuecke), ordner, nurZaehlen, melde, erzeuge: musikstueck({ schluessel, modell: ki.musik?.modell, holen }) });
   const e = { erzeugt: g.erzeugt + m.erzeugt, fehler: g.fehler + m.fehler, kosten: g.kosten + m.kosten, sekunden: g.sekunden + m.sekunden, fehlen: g.fehlen + m.fehlen, abgebrochen: g.abgebrochen || m.abgebrochen, abbruchStatus: g.abbruchStatus ?? m.abbruchStatus, gruende: { ...g.gruende } };
   for (const [k, z] of Object.entries(m.gruende)) e.gruende[k] = (e.gruende[k] ?? 0) + z;
-  if (nurZaehlen) console.log(`Fehlen: ${e.fehlen} Versuche, zusammen ${g.sekunden} s Geräusch und ${m.sekunden} s Musik.`);
-  else {
-    const gruende = Object.entries(e.gruende).map(([g, z]) => `${g} (${z}×)`).join(", ");
-    console.log(`\rNeue Versuche: ${e.erzeugt}${e.fehler ? ` · ${e.fehler} mit Fehler: ${gruende}` : ""}${e.abgebrochen ? " · abgebrochen" : ""} · Kosten laut ElevenLabs: ${e.kosten ? `${e.kosten} Credits` : "nicht genannt"}. Anhören und auswählen: npm run abenteuer:aufnehmen (Geräusche und Musik)`);
-    const status = e.abbruchStatus ?? Number(Object.keys(e.gruende).find((g) => g.startsWith("Status "))?.slice(7));
-    const hilfe = fehlerHilfe(status);
-    if (hilfe) console.log(hilfe);
+  if (nurZaehlen) {
+    sag(`Fehlen: ${e.fehlen} Versuche, zusammen ${g.sekunden} s Geräusch und ${m.sekunden} s Musik.`);
+    if (!sch.an.has("liste")) sag("Nichts erzeugt. Zum Erzeugen: --nur <name> für eines oder --alle für alles, was fehlt.");
+    return 0;
   }
-  process.exit(e.fehler ? 1 : 0);
+  const gruende = Object.entries(e.gruende).map(([k, z]) => `${k} (${z}×)`).join(", ");
+  sag(`\rNeue Versuche: ${e.erzeugt}${e.fehler ? ` · ${e.fehler} mit Fehler: ${gruende}` : ""}${e.abgebrochen ? " · abgebrochen" : ""} · Kosten laut ElevenLabs: ${e.kosten ? `${e.kosten} Credits` : "nicht genannt"}. Anhören und auswählen: npm run abenteuer:aufnehmen (Geräusche und Musik)`);
+  const status = e.abbruchStatus ?? Number(Object.keys(e.gruende).find((k) => k.startsWith("Status "))?.slice(7));
+  const hilfe = fehlerHilfe(status);
+  if (hilfe) sag(hilfe);
+  return e.fehler ? 1 : 0;
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = await haupt(process.argv.slice(2));

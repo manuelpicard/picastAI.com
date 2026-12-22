@@ -15,11 +15,12 @@
 // Die Konsole zeigt nur Zahlen, keine Texte.
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ladeStaffelAus, ohneStaffelSchalter, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
+import { ladeStaffelAus, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
 import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER, MAX_VARIANTEN, varianteDatei } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
+import { ganzeZahl, leseSchalter } from "./schalter.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const EIGEN_ORDNER = join(HIER, "ton-eigen");
@@ -59,7 +60,8 @@ export function sprachPegel(wav) {
 /**
  * Gleicht eine Aufnahme an: Die Sprache bekommt denselben Pegel wie alle anderen Sätze (ZIEL_SPRACHE_DB), damit kurze
  * Rufe und lange Erzählsätze gleich laut klingen. Die Spitze bleibt unter MAX_SPITZE; dann bleibt sie lieber etwas leiser.
- * Gibt eine neue WAV-Datei zurück (gleicher Kopf). Zweimal angeglichen ist wie einmal.
+ * Gibt eine neue WAV-Datei zurück (gleicher Kopf). Zweimal angeglichen ist wie einmal, außer eine einzelne Spitze ragte
+ * so weit heraus, dass der Begrenzer ans Ende kam (MAX_BEGRENZEN_DB): Dann wird die Aufnahme beim zweiten Mal noch lauter.
  */
 export function angleichen(wav) {
   const { db, spitze } = sprachPegel(wav);
@@ -456,11 +458,15 @@ export function klangAufbereiten(wav, { pegelDb, maxSpitze = KLANG_MAX_SPITZE, m
  * Alle Versuche eines Klangs nehmen (Wort des Betreibers, 07.12.2026, 11:22): Jeder Versuch mit hörbarem Inhalt wird
  * aufbereitet wie bei „Diesen nehmen“ und wird eine Variante: der erste klang/<name>.wav, die weiteren klang/<name>.2.wav,
  * .3.wav usw. Ältere Varianten darüber hinaus fallen weg. Rückgabe: [{ versuch, variante, sekunden }].
+ * Musik spielt immer nur Variante 1 (gespielteVarianten in ton.mjs): Dort bleibt der gewählte Versuch Variante 1. Vorher
+ * nahm der Befehl still Versuch 1, und jeder Morgen hätte anders geklungen als ausgesucht (22.12.2026).
  */
 export function alleNehmen(name, { aufgaben = KLANG_AUFGABEN, klangEigen = KLANG_EIGEN_ORDNER, klangOrdner = KLANG_ORDNER } = {}) {
   const a = aufgaben.find((k) => k.name === name);
   if (!a) throw new Error(`„${name}“ gibt es im Tonstudio nicht`);
-  const versuche = klangStand([a], klangEigen)[name].versuche;
+  const stand = klangStand([a], klangEigen)[name];
+  const gewaehlt = a.art === "musik" ? stand.gewaehlt : null;
+  const versuche = gewaehlt ? [gewaehlt, ...stand.versuche.filter((v) => v !== gewaehlt)] : stand.versuche;
   const [ein, aus] = KLANG_BLENDE[name] ?? KLANG_BLENDE[a.art] ?? [0.03, 0.03];
   const pegelDb = name === "abendlied" ? KLANG_PEGEL.abendlied : KLANG_PEGEL[a.art];
   const fertig = [];
@@ -511,14 +517,18 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
   mkdirSync(ordner, { recursive: true });
   const aufgabe = (name) => klaenge.find((k) => k.name === name);
   const antwort = (res, status, typ, inhalt) => { res.writeHead(status, { "content-type": typ, "cache-control": "no-store" }); res.end(inhalt); };
-  return createServer((req, res) => {
+  // Nach einem Fehler (Platte voll, Datei gerade offen) läuft der Server weiter: Die Aufnahme bleibt im Browser, und
+  // „Speichern“ geht noch einmal.
+  const sicher = (res, tu) => { try { return tu(); } catch (e) { return res.headersSent ? res.destroy() : antwort(res, 500, "text/plain", `nicht gespeichert (${e?.code ?? "Fehler"})`); } };
+  return createServer((req, res) => sicher(res, () => {
     if (!vonHier(req.headers)) return antwort(res, 403, "text/plain", "nur von der Aufnahme-Seite auf diesem Rechner");
-    const url = new URL(req.url, "http://127.0.0.1");
+    let url;
+    try { url = new URL(req.url, "http://127.0.0.1"); } catch { return antwort(res, 400, "text/plain", "keine gültige Adresse"); }
     const m = /^\/ton\/(\d+)$/.exec(url.pathname);
     const eintrag = m ? liste[Number(m[1])] : undefined;
     if (req.method === "GET" && url.pathname === "/") return antwort(res, 200, "text/html; charset=utf-8", seite);
     if (req.method === "GET" && url.pathname === "/liste") {
-      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, wege, wissen, klaenge: klaenge.map((k) => { const st = klangStand([k], klangEigen)[k.name]; return { ...k, versuche_da: st.versuche, gewaehlt: st.gewaehlt }; }), klaengeAndere: KLANG_ANDERE, liste: liste.map((e) => ({ ...e, da: existsSync(eigeneDatei(e.text, ordner)) })) }));
+      return antwort(res, 200, "application/json", JSON.stringify({ figuren, stimmen, wege, wissen, klaenge: klaenge.map((k) => { const st = klangStand([k], klangEigen)[k.name]; return { ...k, versuche_da: st.versuche, gewaehlt: st.gewaehlt }; }), klaengeAndere: KLANG_ANDERE, liste: liste.map((e) => ({ ...e, datei: basename(eigeneDatei(e.text, ordner)), da: existsSync(eigeneDatei(e.text, ordner)) })) }));
     }
     const k = /^\/klang\/([a-z0-9_]+)\/(?:(waehle)\/)?([1-9])$/.exec(url.pathname);
     if (k) {
@@ -544,14 +554,14 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
         const stuecke = [];
         let groesse = 0;
         req.on("data", (s) => { groesse += s.length; if (groesse <= MAX_BYTES) stuecke.push(s); });
-        req.on("end", () => {
+        req.on("end", () => sicher(res, () => {
           if (groesse > MAX_BYTES) return antwort(res, 413, "text/plain", "zu groß");
           const roh = Buffer.concat(stuecke);
           if (!passtZumGeraet(roh)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
           mkdirSync(join(klangEigen, name), { recursive: true });
           writeFileSync(`${datei}.teil`, roh); renameSync(`${datei}.teil`, datei);
           return antwort(res, 200, "application/json", JSON.stringify({ ok: true }));
-        });
+        }));
         return undefined;
       }
       return antwort(res, 405, "text/plain", "nicht erlaubt");
@@ -562,10 +572,13 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
       return existsSync(datei) ? antwort(res, 200, "audio/wav", readFileSync(datei)) : antwort(res, 404, "text/plain", "noch nicht aufgenommen");
     }
     if (req.method === "POST" && eintrag) {
+      // Ein alter Browser-Tab kennt noch die Nummern von vorher (anderer Tag, geänderter Text): Dann nie überschreiben.
+      const soll = url.searchParams.get("datei");
+      if (soll !== null && soll !== basename(eigeneDatei(eintrag.text, ordner))) return antwort(res, 409, "text/plain", "Die Seite ist von einem früheren Start. Bitte neu laden.");
       const stuecke = [];
       let groesse = 0;
       req.on("data", (s) => { groesse += s.length; if (groesse <= MAX_BYTES) stuecke.push(s); });
-      req.on("end", () => {
+      req.on("end", () => sicher(res, () => {
         if (groesse > MAX_BYTES) return antwort(res, 413, "text/plain", "zu groß");
         const roh = Buffer.concat(stuecke);
         if (!passtZumGeraet(roh)) return antwort(res, 400, "text/plain", "keine WAV-Datei, wie das Gerät sie spielt (mono, 16 Bit, 24 000 Hz)");
@@ -574,23 +587,29 @@ export function aufnahmeServer({ liste, figuren = {}, stimmen = {}, wege = {}, w
         writeFileSync(`${datei}.teil`, wav); // erst ganz schreiben, dann umbenennen: keine halbe Datei
         renameSync(`${datei}.teil`, datei);
         return antwort(res, 200, "application/json", JSON.stringify({ ok: true }));
-      });
+      }));
       return undefined;
     }
     return antwort(res, 405, "text/plain", "nicht erlaubt");
-  });
+  }));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  let geladen;
-  try { geladen = ladeStaffelAus(args); } catch (e) { console.error(e.message); process.exit(1); }
+  let geladen, sch, tag, port;
+  try {
+    sch = leseSchalter(process.argv.slice(2), { mitWert: ["staffel", "tag", "port"], ohneWert: ["alle-nehmen", "angleichen"], frei: Infinity, skript: "abenteuer/aufnehmen.mjs" });
+    if (sch.frei.length && !sch.an.has("alle-nehmen")) throw new Error(`Mit „${sch.frei[0]}“ kann das Werkzeug nichts anfangen (Namen von Klängen gehören zu --alle-nehmen).`);
+    tag = ganzeZahl(sch.werte.tag, "tag");
+    port = ganzeZahl(sch.werte.port, "port", { max: 65535 }) ?? 8765;
+    geladen = ladeStaffelAus(sch.argv);
+    const fremd = sch.frei.filter((n) => !KLANG_AUFGABEN.some((k) => k.name === n));
+    if (fremd.length) throw new Error(`Diese Klänge gibt es im Tonstudio nicht: ${fremd.join(", ")}`);
+  } catch (e) { console.error(e.message); process.exit(1); }
   const { staffel, folgen, fehler } = geladen;
   if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
-  if (args.includes("--alle-nehmen")) {
+  if (sch.an.has("alle-nehmen")) {
     // Alle Versuche jedes Klangs (oder nur der genannten) als Varianten nehmen: npm run abenteuer:klang-alle [-- topf hammer]
-    const namen = ohneStaffelSchalter(args).filter((a) => !a.startsWith("--"));
+    const namen = sch.frei;
     const stand = klangStand(KLANG_AUFGABEN);
     for (const { name } of KLANG_AUFGABEN.filter((k) => (namen.length ? namen.includes(k.name) : stand[k.name].versuche.length > 0))) {
       const v = alleNehmen(name);
@@ -598,7 +617,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     process.exit(0);
   }
-  if (args.includes("--angleichen")) {
+  if (sch.an.has("angleichen")) {
     // Ältere Aufnahmen (vor dem 30.11.2026, 16:40) auf denselben Sprachpegel bringen.
     const dateien = existsSync(EIGEN_ORDNER) ? readdirSync(EIGEN_ORDNER).filter((n) => n.endsWith(".wav")) : [];
     for (const n of dateien) {
@@ -609,9 +628,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`Angeglichen: ${dateien.length} Aufnahmen.`);
     process.exit(0);
   }
-  const tag = Number(wert("--tag")) || undefined;
   const liste = aufnahmeListe(staffel, folgen, { tag });
-  const port = Number(wert("--port")) || 8765;
   const server = aufnahmeServer({
     liste, figuren: staffel.figuren ?? {}, stimmen: ladeStimmen(),
     wege: wegeJeTag(staffel, folgen, { tag }), wissen: wissenMitHerkunft(staffel, folgen),

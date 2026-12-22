@@ -441,7 +441,7 @@ async function stoppe() {
     const e = a.eintrag;
     const hinweise = urteile(roh, ton, a.rate, e.text, rauschen);
     zeigeUrteil(hinweise);
-    const r = await fetch("/ton/" + e.nr, { method: "POST", body: alsWav(normiere(await umrechnen(ton, a.rate))) });
+    const r = await fetch("/ton/" + e.nr + "?datei=" + e.datei, { method: "POST", body: alsWav(normiere(await umrechnen(ton, a.rate))) });
     if (!r.ok) { el("status").textContent = "Nicht gespeichert: " + await r.text(); return; }
     e.da = true; daten.liste[e.nr].da = true;
     seitPause++;
