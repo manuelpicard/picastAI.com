@@ -19,7 +19,9 @@
 // (je 100 Tondateien ein Unterordner, seit Format 10) und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am
 // Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT (Hinweis zu KI für Erwachsene, abenteuer/ki-hinweis.mjs; die Firmware
 // liest sie nicht) und der leere Ordner <Ziel>/KUNIBERT/STAND für den Stand des Geräts.
-// Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND/STAND.TXT und andere)
+// Dazu <Ziel>/KUNIBERT/TASTEN mit den sechs Klängen der Wahltasten (seit 22.12.2026, abenteuer/tastenklang.mjs): aus
+// abenteuer/klang/taste_….wav, sonst frisch gerechnet; darum fehlen sie nie. Mit --nur-daten kommen auch sie nicht mit.
+// Neu entstehen nur STAFFEL.KB und die Ordner T, K und TASTEN. Der Stand des Geräts (KUNIBERT/STAND/STAND.TXT und andere)
 // bleibt liegen, auch wenn --ziel direkt auf die Speicherkarte zeigt. inhalt.json liegt dann auch dort; das Gerät
 // liest sie nicht, und sie enthält nur Sätze und Nummern.
 // Das Format der Datei steht in firmware/esp32-s3/README.md, Abschnitt „Stufe 1“.
@@ -31,6 +33,7 @@ import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
+import { alleTastenklaenge } from "./tastenklang.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -57,6 +60,10 @@ export const FORMAT = 10;
 export const TON_JE_ORDNER = 100;
 /** Der Ordner für den Stand des Geräts (wie KB_KARTE_STAND_ORDNER in kb_karte.h). */
 export const STAND_ORDNER = "STAND";
+/** Klänge der Wahltasten (kb_karte.h, KB_KARTE_TASTEN_ORDNER). Kein neues Format: Eine alte Firmware liest den Ordner nicht. */
+export const TASTEN_ORDNER = "TASTEN";
+/** Datei eines Tastenklangs auf der Karte: SCHWERT1.WAV beim ersten Druck, SCHWERT2.WAV nach dem zweiten. */
+export const tastenDatei = (taste, art) => `${taste.toUpperCase()}${art === "wahl" ? 2 : 1}.WAV`;
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -286,7 +293,7 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
   const karte = packe(staffel, folgen, { varianten });
   const wurzel = join(ziel, "KUNIBERT");
   // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (Ordner STAND) bleibt.
-  for (const alt of ["T", "K", "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
+  for (const alt of ["T", "K", TASTEN_ORDNER, "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
   for (const [ordner, anzahl] of [["T", karte.stuecke.length], ["K", karte.klaenge.length]]) {
     mkdirSync(join(wurzel, ordner), { recursive: true });
     for (let n = 0; n < anzahl; n += TON_JE_ORDNER) mkdirSync(join(wurzel, ordner, dateiName(n).split("/")[0]), { recursive: true });
@@ -329,16 +336,23 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
     if (da) ergebnis.mitKlang++;
     return { nummer, datei: `K/${dateiName(nummer)}`, name, ton: da };
   });
+  // Jede Wahltaste klingt (tastenklang.mjs): die Datei aus dem Klang-Ordner, sonst frisch gerechnet. Fehlen kann keine.
+  const tasten = nurDaten ? [] : alleTastenklaenge().map(({ taste, art, name, wav }) => {
+    const datei = `${TASTEN_ORDNER}/${tastenDatei(taste, art)}`;
+    mkdirSync(join(wurzel, TASTEN_ORDNER), { recursive: true });
+    if (!kopiere(join(klangOrdner, `${name}.wav`), join(wurzel, datei))) writeFileSync(join(wurzel, datei), wav);
+    return { datei, taste, art };
+  });
   // Lauter für den kleinen Lautsprecher (seit 07.12.2026): ein Gewinn für die ganze Karte, Spitzen weich begrenzt.
   if (lauter && !nurDaten) {
     const sprache = inhalt.filter((s) => s.ton).map((s) => join(wurzel, s.datei));
     ergebnis.gewinnDb = gewinnFuerKarte(sprache.map((d) => lautheitDb(readFileSync(d))));
     if (ergebnis.gewinnDb > 0) {
-      const alle = [...sprache, ...klangInhalt.filter((k) => k.ton).map((k) => join(wurzel, k.datei))];
+      const alle = [...sprache, ...[...klangInhalt.filter((k) => k.ton), ...tasten].map((k) => join(wurzel, k.datei))];
       for (const d of alle) writeFileSync(d, machLauter(readFileSync(d), ergebnis.gewinnDb));
     }
   }
-  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ format: FORMAT, folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt }, null, 1)}\n`);
+  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ format: FORMAT, folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt, tasten }, null, 1)}\n`);
   return ergebnis;
 }
 

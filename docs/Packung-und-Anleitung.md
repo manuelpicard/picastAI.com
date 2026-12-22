@@ -69,7 +69,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > 1. **Einschalten:** den kleinen Schieber vorn unten links umlegen [offen: welche Seite „an“ ist].
 > 2. **Warten,** bis die weiße Erzähltaste langsam heller und dunkler wird. Das dauert ein paar Sekunden.
-> 3. **Die Erzähltaste kurz drücken.** Der Tag beginnt. Während erzählt wird, leuchtet keine Taste. Das ist richtig so.
+> 3. **Die Erzähltaste kurz drücken.** Der Tag beginnt. Während erzählt wird, glimmt nur die Erzähltaste, ganz schwach wie eine Kerze. Schwert, Schild und Laterne bleiben dunkel. Das ist richtig so.
 > 4. **Wenn der Erzähler fragt,** leuchten Tasten. Einmal drücken: Sie hören, was Kunibert dann tun würde. Dieselbe Taste noch einmal drücken: Er tut es.
 > 5. **Nach dem Abendlied** ist der Tag zu Ende. Dann das Gerät mit dem Schieber ausschalten.
 >
@@ -104,8 +104,8 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > **Starten:** Die Erzähltaste kurz drücken. Der Erzähler nennt den Tag, dann geht es los. Ein Tag ist eine Folge und dauert rund 10 bis 15 Minuten, mit viel Bedenkzeit etwas länger.
 >
 > **Entscheiden:** Wenn der Erzähler fragt, leuchten die Tasten, die gerade gehen.
-> - **Erster Druck:** Der Erzähler sagt, was Kunibert mit dieser Taste tun würde. Die Taste blinkt.
-> - **Zweiter Druck auf dieselbe Taste:** Kunibert tut es.
+> - **Erster Druck:** Die Taste klingt und blinkt, und der Erzähler sagt, was Kunibert mit ihr tun würde.
+> - **Zweiter Druck auf dieselbe Taste:** Sie klingt noch einmal, etwas anders, und Kunibert tut es.
 > - **Doch lieber anders?** Eine andere leuchtende Taste drücken. Auch sie gilt erst beim zweiten Druck.
 >
 > Am Anfang jedes Tages hilft der Erzähler. Nach dem ersten Druck sagt er: „Drück noch einmal, dann tut er es.“ Das sagt er so lange, bis an diesem Tag zum ersten Mal mit dem zweiten Druck entschieden wurde.
@@ -126,13 +126,13 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > Nach einer Pause beginnt das Stück, das gerade lief, noch einmal. Während einer Frage gibt es keine Pause: erst entscheiden, dann anhalten.
 >
-> **Leiser und lauter:** Das geht jederzeit, auch mitten in der Geschichte. Die Erzähltaste festhalten und dazu das Schwert drücken: leiser. Oder die Laterne: lauter. Jeder Druck ist eine Stufe. Dann die Erzähltaste loslassen; die Geschichte läuft weiter. Nach jedem Einschalten beginnt das Gerät mit mittlerer Lautstärke.
+> **Leiser und lauter:** Das geht jederzeit, auch mitten in der Geschichte. Die Erzähltaste festhalten und dazu das Schwert drücken: leiser. Oder die Laterne: lauter. Jeder Druck ist eine Stufe. Dann die Erzähltaste loslassen; die Geschichte läuft weiter. Wird gerade nichts erzählt, zeigt ein kurzer Ton die neue Lautstärke: je lauter, desto höher. Nach jedem Einschalten beginnt das Gerät mit mittlerer Lautstärke.
 >
 > ## Am Ende eines Tages
 >
-> Nach dem Abendlied hört das Gerät auf. Den nächsten Tag startet erst ein neuer Druck auf die Erzähltaste. Das geht auch sofort: Wie viel an einem Abend gehört wird, bestimmen Sie.
+> Nach dem Abendlied hört das Gerät auf. Drückt dann niemand mehr, brennt die Erzähltaste langsam herunter wie eine Kerze und ist nach 2 Minuten aus. Den nächsten Tag startet erst ein neuer Druck auf die Erzähltaste. Das geht auch sofort: Wie viel an einem Abend gehört wird, bestimmen Sie.
 >
-> **Bitte ausschalten.** Nach 5 Minuten ohne Druck und ohne Ton gehen alle Lichter aus, auch in einer Pause. Das Gerät ist dann aber noch an und verbraucht Strom. Sie wollen nur nachsehen? Kurz das Schwert drücken: Es macht das Licht an, mehr nicht. Die Erzähltaste startet dagegen gleich den nächsten Tag. War gerade Pause, geht die Geschichte weiter.
+> **Bitte ausschalten.** Auch wenn alle Lichter aus sind, ist das Gerät noch an und verbraucht Strom. Sonst, zum Beispiel in einer Pause, gehen die Lichter nach 5 Minuten ohne Druck und ohne Ton aus. Sie wollen nur nachsehen? Kurz das Schwert drücken: Es macht das Licht an, mehr nicht. Die Erzähltaste startet dagegen gleich den nächsten Tag. War gerade Pause, geht die Geschichte weiter.
 >
 > **Wenn Ihr Kind einschläft:** Am besten gleich ausschalten. Dann beginnt dieser Tag beim nächsten Mal von vorn. Bleibt das Gerät an, erzählt es den Tag allein zu Ende, und Kunibert wartet an jeder Frage ab.
 >
@@ -225,6 +225,8 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Nachfrage nach 10 s, dann 6 s, dann Abwarten oder die schon gedrückte Taste | `kb_rp_config.h` (`KB_WARTE_S`, `KB_NACHFRAGE_S`), `kb_bedienung.c` (`warte_an_wahl`) |
 | Pause, das Stück beginnt von vorn; Schwert macht in der Pause und vor dem Start nur Licht (außer ein alter Tag ist gewählt; das verfällt nach 60 s) | `kb_bedienung.c` (`pausiere`, `bereit`) |
 | Lichter aus nach 5 Minuten, Gerät bleibt an, jeder Druck weckt und zählt | `KB_DUNKEL_S`; Prüfstand, Szenario `vergessen` |
+| Erzähltaste glimmt beim Erzählen und ist 2 Minuten nach dem Abendlied aus | `kb_bedienung.c` (`kerze`, `kb_licht_brennt_herunter`); Prüfstand, Szenarien `vergessen` und `uhr` |
+| Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Prüfstand, Szenarien der Kinder-Arten |
 | Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
 | „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
@@ -259,6 +261,7 @@ Auftrag: Texte prüfen und verbessern. Den ersten Entwurf hatte der Betreiber an
 - **Falsch war:** „Jede Wahl hat Folgen“ (kleine Wahlen seit 14.12. ändern nur eine Szene); „erinnert am Anfang eines Tages“ (kommt nach jedem ersten Druck, bis einmal mit dem zweiten Druck entschieden ist); „Tag zählt erst, wenn er zu Ende gehört ist“ (seit 17.12. ab dem Abendlied); die Packung nannte vorn alle Geräusche KI, hinten nur die meisten.
 - **Es fehlte:** Licht aus nach 5 Minuten, obwohl das Gerät an bleibt; der Satz nach dem letzten Tag; ein Tag ohne Druck zählt nicht; Einschlafen; beim Erzählen leuchtet nichts; keine Pause während einer Frage; Hand auf allen Tasten; was tun, wenn der Drache nicht besiegt ist.
 - **Neu gebaut:** fünf Schritte zum Loslegen, eine Tabelle für die Erzähltaste, mehr Zeilen in „Wenn etwas nicht geht“, Computer-Dinge ans Ende.
+- **Danach, am selben Tag (vorläufig):** Kerzenlicht beim Erzählen, Herunterbrennen nach dem Abendlied, Klänge der Tasten und der Ton zur Lautstärke. Die Fassung, die der Betreiber um 10:56 genehmigt hat, liegt als Kopie im Claude-Projekt (`claude/archiv/Packung-und-Anleitung-vor-kerzenlicht-2026-12-22.md`).
 - **KI-Hinweis:** „die Musik und die meisten Geräusche“ steht jetzt überall gleich, auch in `KI-HINWEIS.TXT` (`abenteuer/ki-hinweis.mjs`). Alle Musik ist mit KI erzeugt; berechnet sind nur einzelne Geräusche.
 
 ## Nicht geprüft

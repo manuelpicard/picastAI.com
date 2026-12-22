@@ -145,6 +145,7 @@ typedef struct {
     int max_ampl, ton_ohne_verstaerker, stufe_min, stufe_max, pieps;
     int fehler_zeilen, einhaengen;
     int verstaerker_vorlauf_min_us; /**< kürzeste Zeit vom Einschalten des Verstärkers bis zum ersten Ton */
+    int tastenklang[2];   /**< so oft begann ein Tastenklang: [0] beim ersten Druck, [1] nach der Entscheidung */
     int satz[7];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_KEIN_NEU) */
     int tag_beginn;       /**< so viele Tage begonnen */
     int pieps_stufe;      /**< Lautstärke des letzten Pieps (-1: keiner) */
@@ -223,6 +224,7 @@ static _Noreturn void strom_aus(int grund, const char *warum)
 // Für „Licht aus, wenn niemand spielt“ (seit 17.12.2026): Was das Gerät wach hält, so wie der Prüfstand es sieht.
 static uint64_t g_zuletzt_gedrueckt_us; /**< zuletzt ging bei einer Abfrage eine Taste neu herunter */
 static uint64_t g_karte_gelesen_us;     /**< zuletzt hat die Firmware die Karte gelesen (danach ist das Licht wach) */
+static uint64_t g_abend_us;             /**< zuletzt war ein Tag zu Ende (0: noch keiner); beim Start eines Tages wieder 0 */
 static bool g_licht_war_an;
 static uint64_t g_licht_an_us;
 static uint64_t g_dunkel_seit_us;       /**< seit dann ist alles aus, nach langer Ruhe (0: nicht); zählt nach 2 s */
@@ -254,9 +256,11 @@ int sim_printf(const char *fmt, ...)
         g_karte_gelesen_us = g_us; // gleich danach weckt die Firmware das Licht (kb_bed_wecken)
     }
     if (strstr(b, " beginnt") != NULL && strncmp(b, "Tag ", 4) == 0) {
+        g_abend_us = 0;
         kind_tag_beginnt();
     } else if (strstr(b, " zu Ende:") != NULL) {
         g_erg.tage_ende++;
+        g_abend_us = g_us;
         kind_tag_endet();
     } else if (strncmp(b, "Bereit.", 7) == 0 || strstr(b, "sind gespielt") != NULL || strstr(b, "Entwurf.") != NULL) {
         g_erg.bereit++;
@@ -676,6 +680,7 @@ static int g_lk_gleich;
 /**
  * Licht aus, wenn niemand spielt (seit 17.12.2026): Leuchtet noch etwas, obwohl schon länger als KB_DUNKEL_S (und 2 s
  * Spielraum) keine Taste neu gedrückt wurde, nichts zu hören war und keine Karte gelesen wurde, ist das ein Fehler.
+ * Nach dem Ende eines Tages gilt statt KB_DUNKEL_S die kürzere Zeit KB_BED_HERUNTER_MS (seit 22.12.2026).
  * Gehen alle Lichter nach so langer Ruhe aus und bleiben 2 s aus, zählt das einmal als „dunkel von selbst“ (das Blinken
  * ohne Karte geht dazwischen kurz aus und zählt nicht). Geht danach wieder ein Licht an, zählt das als „geweckt“.
  */
@@ -691,7 +696,11 @@ static void ruhe_pruefen(void)
         g_erg.licht_an_s = (int)(g_licht_an_us / 1000000u);
     }
     if (KB_DUNKEL_S > 0) {
-        uint64_t grenze = (uint64_t)KB_DUNKEL_S * 1000000u;
+        // Nach dem Abendlied brennt das Licht schneller herunter (KB_BED_HERUNTER_MS), solange niemand drückt. Die
+        // letzten Sekunden davor ist es schon so schwach, dass es als aus gilt.
+        bool abend = g_abend_us != 0 && g_zuletzt_gedrueckt_us <= g_abend_us && g_karte_gelesen_us <= g_abend_us;
+        uint64_t grenze = abend ? KB_BED_HERUNTER_MS * 1000ull : (uint64_t)KB_DUNKEL_S * 1000000u;
+        uint64_t frueher = abend ? 5000000u : 1000000u;
         if (an && ruhe > grenze + 2000000u) {
             if (g_erg.licht_zu_lang++ == 0) {
                 logz("FEHLER Licht an, obwohl seit %llu s niemand drückt und nichts spielt",
@@ -705,7 +714,7 @@ static void ruhe_pruefen(void)
                 g_erg.geweckt++;
                 logz("WACH ein Licht ist wieder an");
             }
-        } else if (g_licht_war_an && ruhe + 1000000u >= grenze) {
+        } else if (g_licht_war_an && ruhe + frueher >= grenze) {
             g_dunkel_seit_us = g_us == 0 ? 1 : g_us;
         } else if (g_dunkel_seit_us != 0 && g_us - g_dunkel_seit_us >= 2000000u) {
             uint64_t ruhe_da = g_dunkel_seit_us > wach ? g_dunkel_seit_us - wach : 0;
@@ -1209,8 +1218,15 @@ static bool ist_ton(const char *pfad, int *art, unsigned *nr)
     return false;
 }
 
-static int g_ton_offen_art = -1;
+static int g_ton_offen_art = -1; /**< 0 Tonstück, 1 Klang, 2 Tastenklang */
 static unsigned g_ton_offen_nr;
+
+/** Tastenklänge (KB_KARTE_TASTEN_ORDNER): Nummer 2 · Taste, +1 für den zweiten Druck. So lang wie in tastenklang.mjs. */
+static const struct { const char *pfad; uint32_t ms; } TASTENKLANG[] = {
+    { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/SCHWERT1.WAV", 400 }, { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/SCHWERT2.WAV", 780 },
+    { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/SCHILD1.WAV", 260 },  { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/SCHILD2.WAV", 560 },
+    { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/LATERNE1.WAV", 440 }, { "/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/LATERNE2.WAV", 780 },
+};
 
 FRESULT f_mount(FATFS *fs, const TCHAR *path, BYTE opt)
 {
@@ -1271,6 +1287,19 @@ FRESULT f_open(FIL *fp, const TCHAR *path, BYTE mode)
             logz("KIND Der letzte Satz des Tages. Wenn nur noch Musik spielt, schaltet es aus.");
         }
         return FR_OK;
+    }
+    for (unsigned i = 0; mode == FA_READ && i < sizeof(TASTENKLANG) / sizeof(TASTENKLANG[0]); i++) {
+        if (strcmp(path, TASTENKLANG[i].pfad) == 0) {
+            fp->art = 2;
+            fp->werte = TASTENKLANG[i].ms * (KB_ABT_TON_RATE / 1000u);
+            fp->groesse = KB_TON_KOPF + 2ull * fp->werte;
+            fp->auf_us = g_us;
+            logz("TON+ G %u", i);
+            g_erg.tastenklang[i % 2]++;
+            g_ton_offen_art = 2;
+            g_ton_offen_nr = i;
+            return FR_OK;
+        }
     }
     snprintf(fp->pfad, sizeof(fp->pfad), "%s%s", g_karte, path);
     if (mode & FA_WRITE) {
@@ -1402,7 +1431,7 @@ FRESULT f_close(FIL *fp)
         fclose(fp->f);
     } else if (fp->art == 2) {
         unsigned gelesen = fp->pos > KB_TON_KOPF ? (unsigned)((fp->pos - KB_TON_KOPF) / 2u) : 0;
-        logz("TON- %c %u %u %d", g_ton_offen_art ? 'K' : 'T', g_ton_offen_nr, gelesen * 1000u / KB_ABT_TON_RATE,
+        logz("TON- %c %u %u %d", "TKG"[g_ton_offen_art < 0 ? 0 : g_ton_offen_art], g_ton_offen_nr, gelesen * 1000u / KB_ABT_TON_RATE,
              fp->pos >= fp->groesse);
         g_ton_offen_art = -1;
     } else if (fp->art == 3) {
@@ -1720,8 +1749,13 @@ static void sz_staffel(const char *name, int profil, uint64_t saat)
         // Nach Tag 1 und 2 sagt der Erzähler, dass die lange Erzähltaste ein Menü hat (Karte Format 8), danach nicht mehr.
         PRUEFE(e.satz[M_HINWEIS] == (tag <= 2 ? 1 : 0), "Abend %d: Hinweis auf das Menü %d Mal gehört, erwartet %d", tag,
                e.satz[M_HINWEIS], tag <= 2 ? 1 : 0);
-        printf("  Abend %d: %d Tag(e) zu Ende, gespeichert %d, %.1f min an, Lautstärke %d bis %d, Pieps %d\n", tag,
-               e.tage_ende, e.gespeichert, (double)e.zeit_us / 60e6, e.stufe_min, e.stufe_max, e.pieps);
+        // Jede Entscheidung beginnt mit einem ersten Druck, und beide klingen (seit 22.12.2026). Der Grübler drückt nie
+        // zweimal: Kunibert nimmt dann seine Taste, ohne Klang.
+        PRUEFE(e.tastenklang[0] >= e.tastenklang[1] && (e.tastenklang[1] > 0) == (profil != P_GRUEBLER), "Abend %d: Tastenklänge %d beim ersten Druck, "
+               "%d nach der Entscheidung", tag, e.tastenklang[0], e.tastenklang[1]);
+        printf("  Abend %d: %d Tag(e) zu Ende, gespeichert %d, %.1f min an, Lautstärke %d bis %d, Pieps %d, Tastenklänge "
+               "%d und %d\n", tag, e.tage_ende, e.gespeichert, (double)e.zeit_us / 60e6, e.stufe_min, e.stufe_max, e.pieps,
+               e.tastenklang[0], e.tastenklang[1]);
     }
 }
 
@@ -2474,9 +2508,14 @@ int main(int argc, char **argv)
         int16_t w = TON_AMPL;
         kb_ton_stelle_leiser(&w, 1, (uint8_t)s);
         g_ampl_stufe[s] = w;
-        w = 8000; // Höhe des Pieps (kb_bedienung.c)
-        kb_ton_stelle_leiser(&w, 1, (uint8_t)s);
-        g_ampl_pieps[s] = w;
+        // Der Pieps ist ein gezupfter Ton, je Stufe ein anderer (kb_bed_pieps): so hoch wie im ersten Block.
+        static int16_t pieps[KB_TON_BLOCK];
+        kb_bed_pieps(pieps, KB_TON_BLOCK, 0, (uint8_t)s);
+        kb_ton_stelle_leiser(pieps, KB_TON_BLOCK, (uint8_t)s);
+        g_ampl_pieps[s] = 0;
+        for (unsigned i = 0; i < KB_TON_BLOCK; i++) {
+            g_ampl_pieps[s] = abs(pieps[i]) > g_ampl_pieps[s] ? abs(pieps[i]) : g_ampl_pieps[s];
+        }
     }
     for (unsigned h = 0; h < 256; h++) {
         g_pwm[h] = kb_seesaw_pwm((uint8_t)h);

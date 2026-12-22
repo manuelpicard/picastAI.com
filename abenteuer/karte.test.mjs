@@ -3,13 +3,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, kiHinweis, titelSatz, rueckblick, zuletztGespielt } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, FESTE_SAETZE, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER } from "./karte.mjs";
+import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER, TASTEN_ORDNER } from "./karte.mjs";
+import { machLauter } from "./lauter.mjs";
+import { alleTastenklaenge } from "./tastenklang.mjs";
 import { mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI } from "./ki-hinweis.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
@@ -223,6 +225,40 @@ test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate
   assert.equal(mitEigen.eigen, 1);
   assert.equal(mitEigen.mitTon, 3);
   assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(1))));
+});
+
+test("Karte: jede Wahltaste hat ihre zwei Klänge auf der Karte, auch ohne Dateien im Klang-Ordner", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-tasten-"));
+  const tonOrdner = join(ordner, "ton"), klangOrdner = join(ordner, "klang"), ziel = join(ordner, "karte");
+  mkdirSync(tonOrdner); mkdirSync(klangOrdner);
+  const auf = (datei) => join(ziel, "KUNIBERT", datei);
+  const bau = (mehr = {}) => schreibeKarte({ staffel, folgen, ziel, kennungen: { [ERZAEHLER]: "stimme-a" }, tonOrdner, klangOrdner, ...mehr });
+  // Ohne Dateien: frisch gerechnet, dieselben wie im Klang-Ordner. Sie zählen nicht als Tonstück und nicht als Klang.
+  assert.equal(bau().mitKlang, 0);
+  const klaenge = alleTastenklaenge();
+  const dateien = ["SCHWERT1.WAV", "SCHWERT2.WAV", "SCHILD1.WAV", "SCHILD2.WAV", "LATERNE1.WAV", "LATERNE2.WAV"];
+  assert.deepEqual(readdirSync(auf(TASTEN_ORDNER)).sort(), [...dateien].sort());
+  dateien.forEach((d, i) => assert.ok(readFileSync(auf(`${TASTEN_ORDNER}/${d}`)).equals(klaenge[i].wav), d));
+  assert.ok(klaenge.every((k) => passtZumGeraet(k.wav)));
+  const inhalt = () => JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8")).tasten;
+  assert.deepEqual(inhalt()[1], { datei: "TASTEN/SCHWERT2.WAV", taste: "schwert", art: "wahl" });
+  // Eine eigene Datei im Klang-Ordner geht vor; im falschen Format zählt sie nicht.
+  writeFileSync(join(klangOrdner, "taste_schild.wav"), wav());
+  writeFileSync(join(klangOrdner, "taste_laterne.wav"), wav(16000));
+  assert.equal(bau().falschesFormat, 1);
+  assert.ok(readFileSync(auf("TASTEN/SCHILD1.WAV")).equals(wav()));
+  assert.ok(readFileSync(auf("TASTEN/LATERNE1.WAV")).equals(klaenge[4].wav));
+  // Lauter für den kleinen Lautsprecher: derselbe Gewinn wie für die Stimme, sonst gingen die Klänge unter.
+  const leise = wav();
+  for (let i = 44; i + 1 < leise.length; i += 2) leise.writeInt16LE(i % 4 ? 2000 : -2000, i);
+  writeFileSync(join(tonOrdner, tonName(karte.stuecke[0].text, "stimme-a")), leise);
+  const { gewinnDb } = bau({ lauter: true });
+  assert.ok(gewinnDb > 5);
+  assert.ok(readFileSync(auf("TASTEN/SCHWERT1.WAV")).equals(machLauter(klaenge[0].wav, gewinnDb)));
+  // Nur die Daten: keine Tondateien, auch diese nicht (und alte sind weg).
+  bau({ nurDaten: true });
+  assert.ok(!existsSync(auf(TASTEN_ORDNER)));
+  assert.deepEqual(inhalt(), []);
 });
 
 test("Karte: passtZumGeraet lehnt ab, was das Gerät stumm überspringen würde", () => {

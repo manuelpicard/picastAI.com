@@ -6,6 +6,7 @@
 
 #define BLITZ_MS        150u
 #define KEIN_BLITZ      0xFFu
+#define KEIN_KLANG      0xFFu
 #define PIEPS_RUHE_MS   500u /**< so lange nach einem Pieps bleibt der Verstärker an (für den nächsten Druck) */
 #define ATEM_MS         3000u
 #define LAUT_HOECHSTE   (KB_TON_LAUT_STUFEN - 1)
@@ -143,28 +144,49 @@ bool kb_bed_laut_aendern(kb_bed_laut_t *l, bool lauter)
 
 // --- Licht ---
 
+/** Steigt in der ersten Hälfte von 0 auf hoch und fällt in der zweiten wieder. */
+static uint32_t dreieck(uint32_t t, uint32_t dauer, uint32_t hoch)
+{
+    uint32_t p = t % dauer;
+    return (p < dauer / 2 ? p : dauer - p) * hoch / (dauer / 2);
+}
+
+/**
+ * Kerzenlicht: KB_LICHT_KERZE_MIN bis KB_LICHT_KERZE_MAX. Zwei langsame Wellen (2,6 s und 4,2 s) übereinander treffen
+ * sich erst nach fast einer Minute wieder gleich, das wirkt wie eine Flamme und nicht wie ein Blinken. In Schritten von 100 ms: So geht höchstens
+ * zehnmal je Sekunde eine neue Helligkeit an die Tasten-Platine.
+ */
+static uint8_t kerze(uint32_t t)
+{
+    uint32_t s = t - t % 100u;
+    return (uint8_t)(KB_LICHT_KERZE_MIN + dreieck(s, 2600u, 7u) + dreieck(s, 4200u, KB_LICHT_KERZE_MAX - KB_LICHT_KERZE_MIN - 7u));
+}
+
+uint8_t kb_licht_brennt_herunter(uint32_t jetzt, uint32_t seit_ms)
+{
+    if (seit_ms >= KB_BED_HERUNTER_MS) {
+        return 0;
+    }
+    uint32_t rest = (KB_BED_HERUNTER_MS - seit_ms) / 100u; // in Zehntelsekunden: 1200 bis 1
+    return (uint8_t)((16u + kerze(jetzt)) * rest / (KB_BED_HERUNTER_MS / 100u));
+}
+
 void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_TASTEN])
 {
     memset(hell, 0, KB_BED_TASTEN);
     switch (z->art) {
     case KB_LICHT_BEREIT:
     case KB_LICHT_PAUSE:
-    case KB_LICHT_PROBE: {
-        uint32_t p = jetzt % ATEM_MS;
-        uint32_t dreieck = p < ATEM_MS / 2 ? p : ATEM_MS - p; // 0 bis 1500
-        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck * 235u / (ATEM_MS / 2));
+    case KB_LICHT_PROBE:
+        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck(jetzt, ATEM_MS, 235u));
         if (z->art == KB_LICHT_PROBE) {
             hell[KB_BED_LATERNE] = (jetzt / 500u) % 2u == 0 ? 255 : 0;
         }
         break;
-    }
-    case KB_LICHT_ALT: {
-        uint32_t p = jetzt % ATEM_MS;
-        uint32_t dreieck = p < ATEM_MS / 2 ? p : ATEM_MS - p;
-        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck * 235u / (ATEM_MS / 2));
+    case KB_LICHT_ALT:
+        hell[KB_BED_ERZAEHL] = (uint8_t)(20u + dreieck(jetzt, ATEM_MS, 235u));
         hell[KB_BED_LATERNE] = (jetzt / 600u) % 2u == 0 ? 200 : 40; // gewählt ist ein alter Tag
         break;
-    }
     case KB_LICHT_KEINE_KARTE:
         hell[KB_BED_ERZAEHL] = (jetzt / 400u) % 2u == 0 ? 255 : 0;
         break;
@@ -191,8 +213,10 @@ void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_
     case KB_LICHT_TAKT:
         hell[KB_BED_SCHWERT] = hell[KB_BED_SCHILD] = hell[KB_BED_LATERNE] = 255;
         break;
-    case KB_LICHT_AUS:
     case KB_LICHT_ERZAEHLT:
+        hell[KB_BED_ERZAEHL] = kerze(jetzt); // sie wirkt jetzt: kurz drücken heißt Pause
+        break;
+    case KB_LICHT_AUS:
     default:
         break;
     }
@@ -204,23 +228,48 @@ void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_
     }
 }
 
-// --- Pieps ---
+// --- Pieps: ein gezupfter Ton ---
 
-/** Eine Schwingung bei 1000 Hz sind 24 Abtastwerte; Höhe 8000 (rund −12 dB unter voll). */
-static const int16_t SINUS[24] = { 0,     2071,  4000,  5657,  6928,  7727,  8000,  7727,  6928,  5657,  4000,  2071,
-                                   0,     -2071, -4000, -5657, -6928, -7727, -8000, -7727, -6928, -5657, -4000, -2071 };
-#define PIEPS_RAMPE 240u /**< 10 ms ein- und ausblenden, sonst knackt es */
+/** Eine Sinus-Schwingung in 64 Schritten, Höhe 8192; dazwischen wird gerade verbunden. */
+static const int16_t SINUS[64] = {
+    0,     803,   1598,  2378,  3135,  3862,  4551,  5197,  5793,  6333,  6811,  7225,  7568,  7839,  8035,  8153,
+    8192,  8153,  8035,  7839,  7568,  7225,  6811,  6333,  5793,  5197,  4551,  3862,  3135,  2378,  1598,  803,
+    0,     -803,  -1598, -2378, -3135, -3862, -4551, -5197, -5793, -6333, -6811, -7225, -7568, -7839, -8035, -8153,
+    -8192, -8153, -8035, -7839, -7568, -7225, -6811, -6333, -5793, -5197, -4551, -3862, -3135, -2378, -1598, -803,
+};
 
-size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start)
+/**
+ * Tonhöhe je Lautstärke: g, a, c, d, e, g, a, c, d, e, g (392 bis 1568 Hz, fünf Töne je Oktave: Jede Folge klingt gut).
+ * Je Abtastwert so viel von einer Schwingung; 2^32 ist eine ganze (Hz · 2^32 / 24 000).
+ */
+static const uint32_t PIEPS_SCHRITT[KB_TON_LAUT_STUFEN] = { 70151133u,  78741067u,  93639235u,  105106798u,
+                                                            117979172u, 140300475u, 157482134u, 187278470u,
+                                                            210213595u, 235956555u, 280600951u };
+#define PIEPS_ANSTIEG 96u /**< 4 ms einblenden, sonst knackt es */
+
+static int32_t sinus(uint32_t phase)
 {
+    int32_t a = SINUS[phase >> 26];
+    int32_t c = SINUS[((phase >> 26) + 1u) & 63u];
+    return a + (c - a) * (int32_t)((phase >> 11) & 0x7FFFu) / 32768;
+}
+
+size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start, uint8_t stufe)
+{
+    uint32_t schritt = PIEPS_SCHRITT[stufe < KB_TON_LAUT_STUFEN ? stufe : LAUT_HOECHSTE];
     size_t k = 0;
     for (; k < n && start + k < KB_BED_PIEPS_WERTE; k++) {
-        size_t i = start + k;
-        int32_t v = SINUS[i % 24u];
-        size_t rest = KB_BED_PIEPS_WERTE - 1u - i;
-        size_t rand = i < rest ? i : rest;
-        if (rand < PIEPS_RAMPE) {
-            v = v * (int32_t)rand / (int32_t)PIEPS_RAMPE;
+        uint32_t i = (uint32_t)(start + k);
+        // Wie eine Saite: Der Grundton klingt langsam ab, die Obertöne schneller. Alles aus i gerechnet, ohne Zustand.
+        int32_t rest = (int32_t)((KB_BED_PIEPS_WERTE - 1u - i) * 1024u / (KB_BED_PIEPS_WERTE - 1u)); // 1024 bis 0
+        int32_t h2 = rest * rest / 1024;
+        int32_t h4 = h2 * h2 / 1024;
+        int32_t h8 = h4 * h4 / 1024;
+        uint32_t phase = i * schritt; // läuft mit Absicht über: ganze Schwingungen fallen weg
+        int32_t v = sinus(phase) * h2 / 1024 + sinus(2u * phase) * h4 / 1024 * 3 / 8 + sinus(3u * phase) * h8 / 1024 / 6;
+        v = v * 3 / 4;
+        if (i < PIEPS_ANSTIEG) {
+            v = v * (int32_t)i / (int32_t)PIEPS_ANSTIEG;
         }
         werte[k] = (int16_t)v;
     }
@@ -254,6 +303,7 @@ void kb_bed_init(kb_bed_t *b, const kb_bed_geraet_t *g, kb_bed_laut_t laut, uint
     b->licht.art = KB_LICHT_AUS;
     b->licht.vorgemerkt = -1;
     b->licht.blitz = KEIN_BLITZ;
+    b->tastenklang = KEIN_KLANG;
     b->kopf_max = b->laut.max;
     b->ruhig_seit = g->jetzt_ms(g->arg);
 }
@@ -293,6 +343,7 @@ static void wach(kb_bed_t *b, uint32_t t)
 
 void kb_bed_wecken(kb_bed_t *b)
 {
+    b->abend = false;
     wach(b, jetzt(b));
 }
 
@@ -314,6 +365,9 @@ static void licht_zeigen(kb_bed_t *b)
     }
     if (b->dunkel && darf_dunkel(b->licht.art)) {
         memset(h, 0, sizeof(h)); // niemand spielt: alle Lichter aus (seit 17.12.2026)
+    } else if (b->abend && !b->licht.lang && (b->licht.art == KB_LICHT_BEREIT || b->licht.art == KB_LICHT_NICHTS)) {
+        h[KB_BED_ERZAEHL] = kb_licht_brennt_herunter(t, t - b->ruhig_seit); // nach dem Abendlied (seit 22.12.2026)
+        b->dunkel = t - b->ruhig_seit >= KB_BED_HERUNTER_MS;
     }
     if (!b->hell_gesendet || memcmp(h, b->hell, sizeof(h)) != 0) {
         memcpy(b->hell, h, sizeof(h));
@@ -341,6 +395,7 @@ static bool abfragen(kb_bed_t *b, bool immer)
     uint8_t roh = b->g->tasten(b->g->arg);
     if ((roh & (uint8_t)~b->roh_vorher) != 0) {
         wach(b, t); // ein neuer Druck macht das Licht wieder an, auch auf eine Taste, die hier nichts bewirkt
+        b->abend = false; // jemand ist noch da: Die Erzähltaste atmet wieder
     }
     b->roh_vorher = roh; // eine Taste, die unten liegen bleibt, hält nicht wach
     kb_bed_tasten_abfrage(&b->tasten, roh, t);
@@ -379,15 +434,19 @@ static bool spiele_block(kb_bed_t *b, const int16_t *werte, size_t n)
     return b->g->ton(b->g->arg, b->puffer, n);
 }
 
+/** Der Ton zur neuen Lautstärke. Tasten und Licht laufen dabei weiter: Ein schneller zweiter Druck geht nicht verloren. */
 static void pieps(kb_bed_t *b)
 {
     int16_t block[KB_TON_BLOCK];
+    uint8_t stufe = kb_bed_stufe(b);
     for (size_t start = 0; start < KB_BED_PIEPS_WERTE;) {
-        size_t n = kb_bed_pieps(block, KB_TON_BLOCK, start);
+        size_t n = kb_bed_pieps(block, KB_TON_BLOCK, start, stufe);
         if (n == 0 || !spiele_block(b, block, n)) {
             return;
         }
         start += n;
+        abfragen(b, false);
+        licht_zeigen(b);
     }
 }
 
@@ -760,7 +819,20 @@ static bool ereignis_im_tag(kb_bed_t *b, kb_bed_ereignis_t e, bool wartet)
         if (((kb_abt_wahl_tasten(l) >> e.taste) & 1u) == 0) {
             return false; // diese Taste leuchtet nicht
         }
-        return kb_abt_taste(l, e.taste) != KB_ABT_NICHTS;
+        switch (kb_abt_taste(l, e.taste)) {
+        case KB_ABT_ANSAGE:
+            b->tastenklang = (uint8_t)(2u * e.taste); // sie klingt, bevor die Ansage kommt
+            return true;
+        case KB_ABT_ENTSCHIEDEN:
+            b->tastenklang = (uint8_t)(2u * e.taste + 1u);
+            // Die anderen Tasten gehen aus, diese leuchtet noch kurz: Das ist jetzt entschieden.
+            b->licht.blitz = (uint8_t)(e.taste + 1u);
+            b->licht.blitz_bis = jetzt(b) + KB_BED_NACHLEUCHTEN_MS;
+            return true;
+        case KB_ABT_NICHTS:
+        default:
+            return false;
+        }
     case KB_BED_KURZ:
         if (b->takt != 0) {
             return false; // im Takt zählt die Erzähltaste nicht
@@ -891,6 +963,29 @@ static bool warte_an_wahl(kb_bed_t *b)
     }
 }
 
+/**
+ * Spielt den Klang der gerade gedrückten Taste (kb_karte_spiele_taste), wenn einer wartet. Ein neuer Druck bricht ihn
+ * ab und zählt wie sonst; hat der wieder einen Klang, kommt der als Nächstes. Fehlt die Datei, bleibt es still.
+ * true: Währenddessen hat jemand etwas bewirkt.
+ */
+static bool spiele_tastenklang(kb_bed_t *b, const char *wurzel)
+{
+    bool bewegt = false;
+    while (b->tastenklang != KEIN_KLANG) {
+        uint8_t klang = b->tastenklang;
+        b->tastenklang = KEIN_KLANG;
+        b->unterbrochen = false;
+        b->pause_gewuenscht = false;
+        licht_zum_lauf(b);
+        kb_karte_spiele_taste(wurzel, klang / 2u, klang % 2u == 1u, LAUT_HOECHSTE, senke_mit_tasten, b);
+        if (b->pause_gewuenscht) {
+            pausiere(b);
+        }
+        bewegt = bewegt || b->unterbrochen;
+    }
+    return bewegt;
+}
+
 void kb_bed_vor_letztem(kb_bed_t *b, kb_bed_vor_letztem_t fn, void *arg)
 {
     b->vor_letztem = fn;
@@ -924,6 +1019,8 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     b->abgewartet = 0;
     b->pausen = 0;
     b->pause_gewuenscht = false;
+    b->tastenklang = KEIN_KLANG;
+    b->abend = false;
     // Die Obergrenze gilt für die Schritte seit dem letzten Druck, der etwas bewirkt hat: Eine Karte mit einem Kreis
     // hört so von selbst auf, ein Kind, das oft „Noch einmal“ drückt, aber nicht.
     unsigned schritte = 0;
@@ -932,6 +1029,10 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
         if (++schritte > KB_KARTE_TAG_SCHRITTE_MAX) {
             aus->abgebrochen = true;
             break;
+        }
+        if (spiele_tastenklang(b, wurzel)) {
+            schritte = 0;
+            b->nachgefragt = false;
         }
         kb_abt_schritt_t s = kb_abt_naechstes(l);
         if (l->fehler) {
@@ -996,8 +1097,10 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     aus->niemand_da = b->mit_tasten && b->abgewartet > 0 && !b->gedrueckt;
     b->takt = 0;
     b->lauf = NULL;
+    b->licht.blitz = KEIN_BLITZ;
     setze_licht(b, KB_LICHT_AUS, 0, -1);
     b->g->ton_ende(b->g->arg);
+    b->abend = aus->zu_ende; // das Abendlied ist aus: Das Licht brennt herunter, statt zum nächsten Tag zu rufen
 }
 
 bool kb_bed_menue_hinweis(kb_bed_t *b, const char *wurzel, const kb_abt_lauf_t *l, const kb_karte_tag_t *tag, bool alt)

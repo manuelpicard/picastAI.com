@@ -828,6 +828,27 @@ int main(int argc, char **argv)
     PRUEFE(kb_karte_spiele(ordner, true, 60001, 10, sammle, &z) == KB_SPIEL_FEHLT);
     PRUEFE(kb_karte_spiele(lang, false, 60000, 10, sammle, &z) == KB_SPIEL_LESEN); // Wurzel zu lang
 
+    // --- Tastenklänge: je Taste zwei Dateien; fehlt der Ordner oder eine Datei, bleibt es still ---
+    PRUEFE(kb_karte_spiele_taste(ordner, KB_ABT_SCHWERT, false, 10, sammle, &z) == KB_SPIEL_FEHLT);
+    static const char *const TASTE[] = { "SCHWERT1", "SCHWERT2", "SCHILD1", "SCHILD2", "LATERNE1", "LATERNE2" };
+    char taste_wav[40];
+    ordner_anlegen(auf_karte(KB_KARTE_TASTEN_ORDNER));
+    for (unsigned i = 0; i < 6; i++) {
+        PRUEFE(kb_karte_spiele_taste(ordner, (uint8_t)(i / 2), i % 2 == 1, 10, sammle, &z) == KB_SPIEL_FEHLT);
+        snprintf(taste_wav, sizeof(taste_wav), KB_KARTE_TASTEN_ORDNER "/%s.WAV", TASTE[i]);
+        wav_datei(auf_karte(taste_wav), 2 * (600 + i), 600 + i, 20 + i, KB_ABT_TON_RATE, 1, false);
+        z = sammler(20 + i, 5); // in der eingestellten Lautstärke
+        PRUEFE(kb_karte_spiele_taste(ordner, (uint8_t)(i / 2), i % 2 == 1, 5, sammle, &z) == KB_SPIEL_FERTIG);
+        PRUEFE(z.n == 600 + i && !z.falsch);
+    }
+    z = sammler(20, 10);
+    PRUEFE(kb_karte_spiele_taste(ordner, KB_ABT_TASTEN, false, 10, sammle, &z) == KB_SPIEL_LESEN && z.n == 0);
+    for (unsigned i = 0; i < 6; i++) {
+        snprintf(taste_wav, sizeof(taste_wav), KB_KARTE_TASTEN_ORDNER "/%s.WAV", TASTE[i]);
+        remove(auf_karte(taste_wav));
+    }
+    remove(auf_karte(KB_KARTE_TASTEN_ORDNER));
+
     // --- Ein Tag ohne Tasten ---
     kb_karte_tag_t tag;
     z = sammler(0, 10);

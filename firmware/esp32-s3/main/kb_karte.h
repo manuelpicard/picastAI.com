@@ -34,6 +34,12 @@
  * mitten im Schreiben aus und die Karte verdirbt dabei den Sektor, trifft es höchstens den Stand, nie die Geschichte.
  */
 #define KB_KARTE_STAND_ORDNER "STAND"
+/**
+ * Klänge der Wahltasten (seit 22.12.2026, abenteuer/tastenklang.mjs): SCHWERT1.WAV, SCHILD1.WAV, LATERNE1.WAV für den
+ * ersten Druck, SCHWERT2.WAV, SCHILD2.WAV, LATERNE2.WAV für den zweiten. Der Ordner darf fehlen (Karten von vorher):
+ * Dann bleiben die Tasten still. Darum hat sich die Formatnummer der Karte nicht geändert.
+ */
+#define KB_KARTE_TASTEN_ORDNER "TASTEN"
 /** Letzte Zeile von STAND.NEU und STAND.TXT (ebenso STAND2 und STAND3): Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
 #define KB_KARTE_STAND_ENDE  "#ENDE\n"
 
@@ -174,6 +180,14 @@ typedef enum {
  */
 kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
                            void *arg);
+
+/**
+ * Spielt den Klang einer Wahltaste (KB_ABT_SCHWERT, KB_ABT_SCHILD, KB_ABT_LATERNE) aus KB_KARTE_TASTEN_ORDNER: beim
+ * ersten Druck (zweiter = false) oder nach der Entscheidung (zweiter = true). Sonst wie kb_karte_spiele. Gibt es die
+ * Datei nicht: KB_SPIEL_FEHLT, nichts zu hören. Eine unbekannte Taste: KB_SPIEL_LESEN.
+ */
+kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter, uint8_t stufe, kb_ton_senke_t senke,
+                                 void *arg);
 
 // --- Ein Tag ohne Wahltasten (Teil 2 der Firmware; die Tasten kommen mit Teil 4) ---
 

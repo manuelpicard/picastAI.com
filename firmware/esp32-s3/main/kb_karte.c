@@ -17,7 +17,7 @@ int KB_KARTE_UMBENENNEN(const char *alt, const char *neu);
 #define KB_KARTE_UMBENENNEN rename
 #endif
 
-/** Platz für "<wurzel>/KUNIBERT/T/000/00000.WAV" und "<wurzel>/KUNIBERT/STAND/STAND3.NEU" mit der längsten Wurzel. */
+/** Platz für "<wurzel>/KUNIBERT/TASTEN/LATERNE1.WAV" (der längste Name) mit der längsten Wurzel. */
 #define PFAD_LAENGE (KB_KARTE_WURZEL_MAX + 32)
 /** So groß wird der Puffer zuerst; reicht er nicht, wird er verdoppelt, bis zur Grenze der Datei. */
 #define ANFANG_PUFFER 2048u
@@ -417,17 +417,9 @@ void kb_ton_stelle_leiser(int16_t *werte, size_t n, uint8_t stufe)
     }
 }
 
-kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
-                           void *arg)
+/** Spielt eine Tondatei: Kopf prüfen, dann Block für Block an die Senke. */
+static kb_spiel_t spiele_datei(const char *name, uint8_t stufe, kb_ton_senke_t senke, void *arg)
 {
-    char teil[20];
-    char name[PFAD_LAENGE];
-    // Je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner (Karte Format 10): T/042/04217.WAV.
-    int t = snprintf(teil, sizeof(teil), "%s/%03u/%05u.WAV", klang ? "K" : "T",
-                     (unsigned)nummer / KB_KARTE_TON_JE_ORDNER, (unsigned)nummer);
-    if (t <= 0 || (size_t)t >= sizeof(teil) || !pfad(name, wurzel, teil)) {
-        return KB_SPIEL_LESEN;
-    }
     errno = 0;
     FILE *f = fopen(name, "rb");
     if (f == NULL) {
@@ -477,6 +469,35 @@ kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint
         ergebnis = KB_SPIEL_FORMAT; // nichts zu hören: zählt wie eine kaputte Datei
     }
     return ergebnis;
+}
+
+kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
+                           void *arg)
+{
+    char teil[20];
+    char name[PFAD_LAENGE];
+    // Je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner (Karte Format 10): T/042/04217.WAV.
+    int t = snprintf(teil, sizeof(teil), "%s/%03u/%05u.WAV", klang ? "K" : "T",
+                     (unsigned)nummer / KB_KARTE_TON_JE_ORDNER, (unsigned)nummer);
+    if (t <= 0 || (size_t)t >= sizeof(teil) || !pfad(name, wurzel, teil)) {
+        return KB_SPIEL_LESEN;
+    }
+    return spiele_datei(name, stufe, senke, arg);
+}
+
+kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter, uint8_t stufe, kb_ton_senke_t senke,
+                                 void *arg)
+{
+    static const char *const NAME[KB_ABT_TASTEN][2] = {
+        { KB_KARTE_TASTEN_ORDNER "/SCHWERT1.WAV", KB_KARTE_TASTEN_ORDNER "/SCHWERT2.WAV" },
+        { KB_KARTE_TASTEN_ORDNER "/SCHILD1.WAV", KB_KARTE_TASTEN_ORDNER "/SCHILD2.WAV" },
+        { KB_KARTE_TASTEN_ORDNER "/LATERNE1.WAV", KB_KARTE_TASTEN_ORDNER "/LATERNE2.WAV" },
+    };
+    char name[PFAD_LAENGE];
+    if (taste >= KB_ABT_TASTEN || !pfad(name, wurzel, NAME[taste][zweiter ? 1 : 0])) {
+        return KB_SPIEL_LESEN;
+    }
+    return spiele_datei(name, stufe, senke, arg);
 }
 
 // --- Ein Tag ohne Wahltasten ---
