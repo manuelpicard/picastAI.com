@@ -54,7 +54,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Als Nächstes der Entwurf von Tag 3.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Der Entwurf von Tag 3 ist seit 22.12.2026 in Arbeit.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
