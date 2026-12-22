@@ -16,6 +16,7 @@ Aufrufe im Repo-Ordner:
   python3 docs/autopilot/ap.py notbremse [stand|loesen]    Notbremse ansehen oder lösen (lösen nur im Chat mit dem Betreiber)
 
 Rückgabe von `fahrplan`: 0 arbeiten, 10 Pause (auch wenn der Autopilot aus ist).
+Rückgabe von `lauf … start`: 0 eingetragen, 10 Pause (ein anderer Lauf arbeitet noch an der Werkstatt).
 Rückgabe von `mergen`: 0 gemergt, 1 rot, 2 läuft noch, 3 erst main einmergen,
 4 nicht erlaubt, 5 gemergt, aber main danach rot. Sonst: 0 gut, 1 Fehler.
 """
@@ -67,9 +68,10 @@ ARBEITSLISTE = ORDNER / "backlog.md"
 ARCHIV = ORDNER / "backlog-archiv.md"
 STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
 # Mehrere Staffeln (seit 07.12.2026, Punkt N1205-1300-a): Der Plan jeder Staffel steht in docs/Abenteuer-Staffel-<n>.md.
-# Die Werkstatt arbeitet an der höchsten Staffel, zu der es einen Plan gibt. Nach Staffel 4 endet sie (Auftrag, Abschnitt 6).
+# Die Werkstatt arbeitet an der höchsten Staffel, zu der es einen Plan gibt. Nach Staffel 5
+# (Epilog mit drei Tagen, Wort des Betreibers, 11.12.2026, 13:27) endet sie (Auftrag, Abschnitt 6).
 PLAN_NAME_RE = re.compile(r"^Abenteuer-Staffel-([1-9]\d*)\.md$")
-LETZTE_STAFFEL = 4
+LETZTE_STAFFEL = 5
 WERKZEUGE_PUNKT = "N1205-1300-a"   # Werkzeuge für mehrere Staffeln: vor Station 4 erledigt
 # Auftrag und Kopf der Läufe ändert nur Claude im Chat auf das Wort des Betreibers. `mergen` mergt einen PR,
 # der eine dieser Dateien ändert, nur mit --chat. So schreibt sich kein Lauf seinen Auftrag selbst um.
@@ -391,12 +393,12 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
 
     Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
-    Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 4 fertig ist (Auftrag, Abschnitt 6).
+    Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 5 (Epilog) fertig ist (Auftrag, Abschnitt 6).
     """
     for tag, _, stand in tage:
         if stand.lower().startswith("entwurf"):
             return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
-                    "Prüfen, frühestens 6 Stunden nach dem Merge des Entwurfs und nie der Lauf, der ihn schrieb)")
+                    "Prüfen, nie der Lauf, der ihn schrieb; Wartezeit nach dem Merge des Entwurfs: Auftrag, Abschnitt 6)")
     for tag, _, stand in tage:
         if stand.lower().startswith("offen"):
             return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
@@ -504,8 +506,9 @@ GEWICHT = {"bauen": 2.0, "prüfen": 2.0, "recherche": 1.0}
 GEBREMST = {"bauen", "prüfen"}
 ABGEBROCHEN_MIN = 45       # ein Start ohne Ende zählt so viele Minuten
 LAUF_HOECHSTENS_MIN = 240  # mehr zählt ein einzelner Lauf nicht
-# Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen (der längste Lauf bisher: 110 Minuten).
-ABBRUCH_NACH = timedelta(minutes=150)
+# Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen (der längste Lauf bisher: 159 Minuten,
+# Mi 16.12.2026). Seit 22.12.2026 175 statt 150 Minuten: knapp unter dem Abstand von drei Stunden zwischen zwei Terminen.
+ABBRUCH_NACH = timedelta(minutes=175)
 NOTBREMSE_GELOEST_RE = re.compile(r"^\s*Notbremse\s*·\s*gelöst\b", re.IGNORECASE)
 GEWICHTE_RE = re.compile(r"^[ \t>*_-]*Gewichte im Wochenbudget\b[^:\n]*:[ \t*_]*(.+)$", re.IGNORECASE | re.MULTILINE)
 
@@ -559,12 +562,55 @@ def endspurt_beginn(beginn: datetime) -> datetime:
     return beginn + timedelta(days=7) - ENDSPURT_DAUER
 
 
+ZEITRAUM = r"(\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}) bis (\d{2}\.\d{2}\.\d{4} \d{2}:\d{2})"
+AKTION_RE = re.compile(r"^Nutzung zählt anders: " + ZEITRAUM + r" · mal (\d+(?:[.,]\d+)?)[ \t]*$", re.MULTILINE)
+OHNE_BREMSE_RE = re.compile(r"^Ohne Bremse: " + ZEITRAUM + r"[ \t]*$", re.MULTILINE)
+# Zeiträume, in denen eine Minute anders zählt (Aktionen von Anthropic): (von, bis, Faktor). main() liest sie aus fahrplan.md.
+AKTIONEN: list[tuple[datetime, datetime, float]] = []
+
+
+def _zeitraum(von: str, bis: str) -> tuple[datetime, datetime] | None:
+    try:
+        a, e = (datetime.strptime(t, "%d.%m.%Y %H:%M").replace(tzinfo=BERLIN) for t in (von, bis))
+    except ValueError:
+        return None
+    return (a, e) if a < e else None
+
+
+def lies_aktionen(text: str) -> list[tuple[datetime, datetime, float]]:
+    """Zeilen „Nutzung zählt anders: 21.12.2026 20:00 bis 04.01.2027 01:00 · mal 0,5“ in fahrplan.md (Europe/Berlin)."""
+    aktionen = []
+    for von, bis, faktor in AKTION_RE.findall(text or ""):
+        raum, zahl = _zeitraum(von, bis), float(faktor.replace(",", "."))
+        if raum and 0.1 <= zahl <= 10:
+            aktionen.append((*raum, zahl))
+    return aktionen
+
+
+def aktionsfaktor(start: datetime) -> float:
+    """Faktor für einen Lauf, der um `start` begann (außerhalb jeder Aktion 1)."""
+    for von, bis, faktor in AKTIONEN:
+        if von <= start < bis:
+            return faktor
+    return 1.0
+
+
+def ohne_bremse_bis(text: str, zeitpunkt: datetime) -> datetime | None:
+    """Ende des Zeitraums „Ohne Bremse: … bis …“ in fahrplan.md, in dem `zeitpunkt` liegt, sonst None."""
+    for von, bis in OHNE_BREMSE_RE.findall(text or ""):
+        raum = _zeitraum(von, bis)
+        if raum and raum[0] <= zeitpunkt < raum[1]:
+            return raum[1]
+    return None
+
+
 def wochenverbrauch(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt: datetime) -> float:
     """Gewichtete Minuten der Läufe, die zwischen `beginn` und `bis` gestartet sind.
 
     Grundlage sind die Kommentare im Laufprotokoll („Start · Rolle · …“ und „Ende · Rolle · …“) mit
     ihrer Zeit `created_at`. Ein Start ohne Ende zählt ABGEBROCHEN_MIN Minuten (läuft er noch, die Zeit
-    seit dem Start, höchstens ABGEBROCHEN_MIN).
+    seit dem Start, höchstens ABGEBROCHEN_MIN). In einer Aktion (AKTIONEN) zählt der Lauf mit deren Faktor;
+    es gilt die Zeit des Starts.
     """
     zeilen = []
     for eintrag in eintraege:
@@ -576,23 +622,23 @@ def wochenverbrauch(eintraege: list[dict], beginn: datetime, bis: datetime, zeit
     offen: dict[str, datetime] = {}
     summe = 0.0
 
-    def anrechnen(rolle: str, minuten: float) -> None:
+    def anrechnen(rolle: str, start: datetime, minuten: float) -> None:
         nonlocal summe
-        summe += GEWICHT[rolle] * max(0.0, min(minuten, LAUF_HOECHSTENS_MIN))
+        summe += aktionsfaktor(start) * GEWICHT[rolle] * max(0.0, min(minuten, LAUF_HOECHSTENS_MIN))
 
     for zeit, art, rolle in zeilen:
         if rolle not in GEWICHT:
             continue
         if art == "start":
             if rolle in offen:
-                anrechnen(rolle, ABGEBROCHEN_MIN)
-                del offen[rolle]
+                anrechnen(rolle, offen.pop(rolle), ABGEBROCHEN_MIN)
             if beginn <= zeit < bis:
                 offen[rolle] = zeit
         elif rolle in offen:
-            anrechnen(rolle, (zeit - offen.pop(rolle)).total_seconds() / 60)
+            start = offen.pop(rolle)
+            anrechnen(rolle, start, (zeit - start).total_seconds() / 60)
     for rolle, start in offen.items():
-        anrechnen(rolle, min(ABGEBROCHEN_MIN, (zeitpunkt - start).total_seconds() / 60))
+        anrechnen(rolle, start, min(ABGEBROCHEN_MIN, (zeitpunkt - start).total_seconds() / 60))
     return summe
 
 
@@ -642,6 +688,29 @@ def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt:
             offen.pop(rolle, None)
     gefunden += [eintrag for eintrag in offen.values() if zeitpunkt - eintrag[0] > ABBRUCH_NACH]
     return sorted(gefunden, key=lambda e: e[0])
+
+
+def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> tuple[datetime, str] | None:
+    """Der Lauf „Bauen“ oder „Prüfen“, der gestartet ist, noch kein Ende gemeldet hat und nicht als abgebrochen gilt.
+
+    Seit 22.12.2026 liegen die Termine nur noch rund drei Stunden auseinander. Startet ein Lauf, während der vorige
+    noch arbeitet, gäbe es zwei Läufe an derselben Folge, und die Notbremse hielte den ersten für abgebrochen.
+    """
+    offen: dict[str, tuple[datetime, str]] = {}
+    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
+        treffer = LAUF_ZEILE_RE.match((eintrag.get("body") or "").split("\n", 1)[0])
+        zeit = iso(eintrag.get("created_at"))
+        if not treffer or not zeit:
+            continue
+        rolle = normale_rolle(treffer.group(2))
+        if rolle not in GEBREMST:
+            continue
+        if treffer.group(1).lower() == "start":
+            offen[rolle] = (zeit, treffer.group(2).strip())
+        else:
+            offen.pop(rolle, None)
+    laufend = [e for e in offen.values() if zeitpunkt - e[0] <= ABBRUCH_NACH]
+    return max(laufend, key=lambda e: e[0]) if laufend else None
 
 
 def notbremse_text(gefunden: list[tuple[datetime, str]], rolle: str) -> tuple[bool, str]:
@@ -809,7 +878,9 @@ def abbrueche_der_woche(zeitpunkt: datetime) -> list[tuple[datetime, str]]:
 
 
 def gewichte_text() -> str:
-    return ", ".join(f"{rolle.capitalize()} ×{gewicht:g}" for rolle, gewicht in GEWICHT.items())
+    text = ", ".join(f"{rolle.capitalize()} ×{gewicht:g}" for rolle, gewicht in GEWICHT.items())
+    faktor = aktionsfaktor(jetzt())
+    return text + (f"; Aktion: jeder Lauf zählt mal {faktor:g}" if faktor != 1 else "")
 
 
 def wochenbudget_zeile(budget: int, zeitpunkt: datetime) -> tuple[bool, str]:
@@ -834,6 +905,10 @@ def befehl_fahrplan(rolle: str) -> int:
     if arbeiten and in_schlussrunde(zeitpunkt):
         print("Schlussrunde (letzte zehn Stunden vor dem Neustart): kein Wochenbudget, keine Notbremse. "
               "Verbrauche, was vom Wochenlimit übrig ist; nach dem Neustart keinen neuen Punkt beginnen. Der Lauf arbeitet.")
+        return 0
+    if arbeiten and (bis := ohne_bremse_bis(text, zeitpunkt)):
+        print(f"Ohne Bremse bis {berlin(bis)} (fahrplan.md): kein Wochenbudget, keine Notbremse. "
+              "Je Lauf höchstens zwei Stationen (Auftrag, Abschnitt 6). Der Lauf arbeitet.")
         return 0
     if arbeiten:
         try:
@@ -1072,7 +1147,10 @@ def befehl_lage() -> int:
         bericht_da = any((k.get("body") or "").startswith("Ende · Planen") for k in seit_neustart)
         print("Wochenbericht fällig: " + ("nein (seit dem Neustart lief „Planen & Bericht“ schon)" if bericht_da
                                           else "ja (erster Lauf „Planen & Bericht“ seit dem Neustart)"))
-    budget = lies_wochenbudget(FAHRPLAN.read_text(encoding="utf-8")) if FAHRPLAN.exists() else None
+    fahrplan_text = FAHRPLAN.read_text(encoding="utf-8") if FAHRPLAN.exists() else ""
+    budget = lies_wochenbudget(fahrplan_text)
+    if bis := ohne_bremse_bis(fahrplan_text, zeitpunkt):
+        print(f"Ohne Bremse bis {berlin(bis)}: Wochenbudget und Notbremse gelten bis dahin nicht.")
     if budget:
         try:
             print(wochenbudget_zeile(budget, zeitpunkt)[1] + ".")
@@ -1237,6 +1315,16 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
                       "Fehlt die Ende-Zeile, hat meist das Nutzungslimit den Lauf abgebrochen. "
                       "Siehe `docs/autopilot/README.md`."),
     )
+    if art == "start" and normale_rolle(rolle) in GEBREMST:
+        try:
+            laufend = laufende_werkstatt(eigene_kommentare(nummer, seit=zeitpunkt - ABBRUCH_NACH, seiten=3), zeitpunkt)
+        except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
+            print(f"Laufprotokoll nicht lesbar ({fehler}); der Lauf arbeitet.")
+            laufend = None
+        if laufend:
+            print(f"Pause: Der Lauf „{laufend[1]}“ von {berlin(laufend[0])} arbeitet noch an der Werkstatt. "
+                  "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
+            return 10
     zeile = f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
     gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
     print(zeile)
@@ -1385,11 +1473,12 @@ def main(argumente: list[str] | None = None) -> int:
     p.add_argument("wert", nargs="?", default="stand", choices=["stand", "loesen"])
     p.add_argument("grund", nargs="?", default="")
     a = parser.parse_args(argumente)
-    global NEUSTART, GEWICHT
+    global NEUSTART, GEWICHT, AKTIONEN
     if FAHRPLAN.exists():
         fahrplan_text = FAHRPLAN.read_text(encoding="utf-8")
         NEUSTART = lies_neustart(fahrplan_text) or NEUSTART
         GEWICHT = lies_gewichte(fahrplan_text) or GEWICHT
+        AKTIONEN = lies_aktionen(fahrplan_text)
     try:
         if a.befehl == "lage":
             return befehl_lage()
