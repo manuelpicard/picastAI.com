@@ -153,11 +153,17 @@ jobs:
 
   # Grundgerät auf dem RP2040 (Prototyp 2, seit 14.12.2026): ohne Funk auch in der Hardware. Dieselbe Logik wie oben
   # (kb_abenteuer.c, kb_karte.c, kb_bedienung.c aus firmware/esp32-s3/main), eigene Treiber in firmware/rp2040/.
+  # Seit 22.12.2026 läuft die fertige Firmware danach im Emulator (firmware/rp2040/README.md, Abschnitt „Emulator“):
+  # Die Datei zum Herunterladen gibt es nur, wenn sie dort alle Szenarien besteht. Läuft auch bei Folgen-PRs
+  # (abenteuer/**): Die Karte mit den neuen Folgen muss in den Arbeitsspeicher des Chips passen.
   build-rp2040:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - name: Werkzeuge (ARM-Compiler) und Pico-SDK 2.3.0, FatFs-Bibliothek v3.6.2 in festen Fassungen
         run: |
           sudo apt-get update -q
@@ -185,6 +191,12 @@ jobs:
             exit 1
           fi
           echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz oder Aufnahme."
+      # Genau die Datei, die unten hochgeladen wird, auf einem nachgebildeten RP2040 mit nachgebildeter Speicherkarte.
+      - name: Die fertige Firmware im Emulator (zehn Szenarien, rund 5 Minuten)
+        run: |
+          sudo apt-get install -y -q dosfstools mtools
+          KB_FIRMWARE_UF2=firmware/rp2040/build/kunibert.uf2 KB_FIRMWARE_ELF=firmware/rp2040/build/kunibert.elf \
+            bash firmware/rp2040/test/emulator/emulator.sh
       - uses: actions/upload-artifact@v7
         with:
           name: kunibert-rp2040-uf2

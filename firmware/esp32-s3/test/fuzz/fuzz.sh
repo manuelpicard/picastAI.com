@@ -7,8 +7,10 @@
 #
 # Aufruf (aus dem Hauptordner des Repos):
 #   bash firmware/esp32-s3/test/fuzz/fuzz.sh [Sekunden je Ziel]     Vorgabe: 60
-# Braucht clang (mit libFuzzer) und node. Arbeitsordner: $KB_FUZZ (Vorgabe /tmp/kb_fuzz); dort wächst der Korpus,
-# und ein Fund liegt als crash-… daneben. Ende mit 0, wenn nichts gefunden wurde.
+#   bash firmware/esp32-s3/test/fuzz/fuzz.sh --kann                 sagt nur, ob clang mit libFuzzer da ist (Ende 0)
+# Braucht clang mit libFuzzer (Debian/Ubuntu: Pakete clang und libclang-rt-dev) und node.
+# Arbeitsordner: $KB_FUZZ (Vorgabe /tmp/kb_fuzz); dort wächst der Korpus, und ein Fund liegt als crash-… oder
+# timeout-… daneben. Ende mit 0, wenn nichts gefunden wurde, mit 1 bei einem Fund, mit 2, wenn etwas fehlt.
 set -euo pipefail
 
 cd "$(dirname "$0")/../../../.."
@@ -17,8 +19,31 @@ SEKUNDEN="${1:-60}"
 M=firmware/esp32-s3/main
 Z=firmware/esp32-s3/test/fuzz
 
-command -v clang > /dev/null 2>&1 || { echo "clang fehlt (Paket clang)." >&2; exit 2; }
+# Geht hier Fuzzing? clang allein reicht nicht: Die Laufzeit-Bibliothek (libclang-rt) ist ein eigenes Paket.
+kann() {
+  command -v clang > /dev/null 2>&1 || { echo "clang fehlt (Paket clang)."; return 1; }
+  command -v node > /dev/null 2>&1 || { echo "node fehlt."; return 1; }
+  local probe
+  probe="$(mktemp -d)"
+  printf 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }\n' > "$probe/p.c"
+  if clang "-fsanitize=fuzzer,address,undefined" -o "$probe/p" "$probe/p.c" > /dev/null 2>&1; then
+    rm -rf "$probe"
+    return 0
+  fi
+  rm -rf "$probe"
+  echo "clang ist da, aber libFuzzer fehlt (Paket libclang-rt-dev)."
+  return 1
+}
+if [ "${1:-}" = "--kann" ]; then
+  kann && echo "Fuzzing geht hier."
+  exit $?
+fi
+kann >&2 || exit 2
+case "$SEKUNDEN" in
+  '' | *[!0-9]*) echo "Aufruf: fuzz.sh [Sekunden je Ziel] oder fuzz.sh --kann" >&2; exit 2 ;;
+esac
 mkdir -p "$ORDNER"
+rm -f "$ORDNER"/crash-* "$ORDNER"/timeout-* "$ORDNER"/oom-* "$ORDNER"/leak-*
 
 CF=(-std=c11 -g -O1 -Wall -Wextra -Werror "-fsanitize=fuzzer,address,undefined" "-fno-sanitize-recover=undefined" -I "$M")
 clang "${CF[@]}" -o "$ORDNER/fuzz_abenteuer" "$Z/fuzz_abenteuer.c" "$M/kb_abenteuer.c"
