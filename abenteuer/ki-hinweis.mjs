@@ -23,7 +23,7 @@ export const KI_HINWEIS_DATEI = [
   "",
   "Diese Hörabenteuer sind mit künstlicher Intelligenz (KI) gemacht.",
   "Alle Stimmen sind mit KI von ElevenLabs erzeugt. Die Erzählerstimme ist eine fertige KI-Stimme aus der Stimmenbibliothek von ElevenLabs; die Stimmen der Figuren wurden dort am Computer neu gestaltet.",
-  "Die Geräusche und die Musik sind größtenteils mit KI von ElevenLabs erzeugt; einzelne Geräusche berechnet ein eigenes Programm.",
+  "Die Musik und die meisten Geräusche sind mit KI von ElevenLabs erzeugt; einzelne Geräusche berechnet ein eigenes Programm.",
   "Die Geschichten schreibt die KI Claude von Anthropic nach einem Plan von picastAI.com mit.",
   "Das Gerät selbst enthält keine KI, kein Mikrofon und keinen Internetzugang. Es spielt nur die Dateien dieser Speicherkarte ab und hört nicht zu.",
   "",

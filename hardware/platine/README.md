@@ -126,6 +126,14 @@ Wort des Betreibers (12:28): „mach keine fehler und stell sicher, dass das der
 - **Angebot (JLCONE, 15.12., 12:33):** Platine 5 Stück 3,20 $, Bestückung 2 Stück 67,25 $ (darin Teile 17,88 $, Rüstgebühr für 12 Sonderteile 37,08 $, Einrichtung 8,24 $), Versand Global Standard Direct Line 11,12 $ (9–11 Werktage), Gutschein −10 $: Zwischensumme 71,57 $; Mehrwertsteuer und Zoll zeigt erst die Kasse (offen).
 - **Lage der Teile:** „Teileplatzierung bestätigen“ ist an und „nicht automatisch bestätigen“ angehakt: JLCPCB zeigt die geprüfte Lage vor der Fertigung, und es geht erst nach unserer Bestätigung weiter.
 
+### Nachtrag 22.12.2026: Verbindungen nachgeprüft (Claude, vorläufig)
+
+Anlass: zweite Prüfung von PR #325. Aus `kicad/kunibert-p2.kicad_pcb` sind alle Verbindungen ausgelesen und mit der Tabelle „Pins“, mit `firmware/rp2040/main/kb_rp_config.h` und mit den Anschlüssen der Chips verglichen (Anschlüsse nach Claudes Wissen, die Datenblätter waren nicht offen).
+
+- **Kein Fehler gefunden:** Tasten, LEDs, Verstärker, Speicherkarte, Flash, Regler, Lade-Chip und Akku-Umschaltung sind so verbunden, wie Firmware und Tabelle es erwarten. Stückliste und Bestückungsplan nennen dieselben 74 Teile.
+- **Beim ersten Einschalten messen:** Nur mit Akku, ohne USB, soll an C20 (VBUS) weniger als 1 V liegen. Grund: R14 (100 kΩ) zieht VBUS auf Masse. Lässt die Diode D1 rückwärts zu viel Strom durch, steigt VBUS, und Q1 schaltet den Akku nur halb durch; bei fast leerem Akku ginge das Gerät dann zu früh aus (Einschätzung). Abhilfe wäre R14 = 10 kΩ, auch für die Serie.
+- **Nicht geprüft:** ob die Gerber-Dateien genau dieser Platine entsprechen, die Drehung der Teile (zeigt die Vorschau von JLCPCB) und alles, was man nur messen kann.
+
 ## Nicht geprüft
 
 - Nichts davon ist gebaut, gelötet oder gemessen. Die Firmware baut, ist aber auf keinem Gerät gelaufen.

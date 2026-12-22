@@ -19,21 +19,33 @@ Das Wochenlimit beginnt freitags um 08:00 neu (Wort des Betreibers, 22.11.2026, 
 - **Tageslimit:** Höchstens 15 geplante Aufgaben starten am Tag, alle zusammen (auch Läufe mit Pause und die anderen Aufgaben des Betreibers). Der Autopilot hat seit 05.12.2026 drei Termine am Tag, montags, mittwochs und freitags vier (vorher vier, samstags fünf). Die Restlimit-Aufgaben hat der Betreiber am 22.11.2026 gelöscht.
 - **Wochenbudget (seit 11.12.2026 für die ganze Woche):** Ein Budget an Laufzeit bremst die Läufe mit Fable, also „Bauen“ und „Prüfen“ (bis 04.12.2026 nur „Bauen“). Recherche und Planen & Bericht laufen immer, wenn die Tabelle „arbeiten“ sagt; Recherche zählt aber zum Verbrauch. Das Budget wächst gleichmäßig vom Neustart bis zum nächsten Neustart (bis 11.12.2026: bis zum Endspurt, danach ohne Grenze). Ein Lauf arbeitet nur, solange der Verbrauch der Woche unter dem bis dahin erlaubten Anteil liegt; sonst hat er Pause, auch wenn die Tabelle „arbeiten“ sagt (Ausnahme: Schlussrunde). So verteilt sich die Arbeit gleichmäßig über die ganze Woche. `ap.py fahrplan` rechnet den Verbrauch aus dem Laufprotokoll aus: Minuten von „Start“ bis „Ende“, mal dem Gewicht der Rolle (Zeile unten); ein Start ohne Ende zählt 45 Minuten. Planen & Bericht zählt nicht mit. `ap.py lage` zeigt den Stand.
 - **Gewichte (seit 04.12.2026):** Eine Minute mit Fable verbraucht mehr vom Wochenlimit als eine Minute mit Opus. Darum zählen „Bauen“ und „Prüfen“ (Fable) doppelt und „Recherche“ (Opus) einfach. Der Faktor 2 ist ein Schätzwert von Claude; gemessen ist er nicht. Wechselt eine Rolle das Modell, ändert Claude im Chat die Zeile unten (Fable 2, Opus 1, Sonnet 0,5); `ap.py` liest sie.
-- **Notbremse (seit 04.12.2026):** Meldet ein Lauf kein Ende (meist: vom Nutzungslimit abgebrochen), arbeitet bis zum Neustart nur noch die Folgen-Werkstatt: „Bauen“ und „Prüfen“ machen höchstens eine Station und sonst nichts, „Recherche“ hat Pause, niemand prüft gemergte PRs, „Planen & Bericht“ schreibt nur den Bericht. `ap.py fahrplan` und `ap.py lage` melden „NOTBREMSE“. Ein Lauf gilt nach 150 Minuten ohne Ende-Zeile als abgebrochen, oder sobald dieselbe Rolle neu startet. War es ein Absturz und nicht das Limit, löst Claude im Chat die Notbremse mit `python3 docs/autopilot/ap.py notbremse loesen "<Grund>"`; kein Lauf löst sie. Seit 11.12.2026 gilt sie auch im Endspurt, seit 15.12.2026 aber nicht in der Schlussrunde: Dort darf das Limit greifen.
+- **Notbremse (seit 04.12.2026):** Meldet ein Lauf kein Ende (meist: vom Nutzungslimit abgebrochen), arbeitet bis zum Neustart nur noch die Folgen-Werkstatt: „Bauen“ und „Prüfen“ machen höchstens eine Station und sonst nichts, „Recherche“ hat Pause, niemand prüft gemergte PRs, „Planen & Bericht“ schreibt nur den Bericht. `ap.py fahrplan` und `ap.py lage` melden „NOTBREMSE“. Ein Lauf gilt nach 175 Minuten (bis 22.12.2026: 150) ohne Ende-Zeile als abgebrochen, oder sobald dieselbe Rolle neu startet. War es ein Absturz und nicht das Limit, löst Claude im Chat die Notbremse mit `python3 docs/autopilot/ap.py notbremse loesen "<Grund>"`; kein Lauf löst sie. Seit 11.12.2026 gilt sie auch im Endspurt, seit 15.12.2026 aber nicht in der Schlussrunde: Dort darf das Limit greifen.
 
 Wochenbudget für die ganze Woche: 1750 Minuten
 
 Gewichte im Wochenbudget: Bauen 2 · Prüfen 2 · Recherche 1
 
+Weihnachts-Aktion von Anthropic (Wort des Betreibers, 22.12.2026, 09:25; Quelle: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion, abgerufen 22.12.2026): Vom 21.12.2026, 11:00 bis 03.01.2027, 16:00 (Pacific Time) zählt jede Nutzung nur halb für das 5-Stunden-Limit und das Wochenlimit, auch Fable (im Max-Tarif). Die Neustart-Zeiten bleiben. Dazu gibt es einmal „Limit zurücksetzen“ (Claude-App, Einstellungen → Nutzung), gültig bis Fr 25.12.2026, 08:59 (Europe/Berlin); das drückt nur der Betreiber. `ap.py` liest die zwei Zeilen darunter (Europe/Berlin); nach dem Ende wirken sie nicht mehr.
+
+Nutzung zählt anders: 21.12.2026 20:00 bis 04.01.2027 01:00 · mal 0,5
+
+Ohne Bremse: 22.12.2026 09:00 bis 25.12.2026 08:00
+
 | Rolle | Zeit | Wochenmodus | Endspurt |
 |---|---|---|---|
 | Prüfen | 23:23 | arbeiten | arbeiten |
 | Bauen | 01:37 | Pause | arbeiten Fr |
+| Bauen | 02:37 | arbeiten | arbeiten |
 | Bauen | 04:37 | Pause | arbeiten Fr |
 | Bauen | 06:37 | arbeiten | arbeiten |
+| Bauen | 09:37 | arbeiten | arbeiten |
 | Recherche | 11:53 | Pause | Pause |
+| Bauen | 12:37 | arbeiten | arbeiten |
 | Bauen | 15:37 | arbeiten | arbeiten |
 | Planen & Bericht | 18:07 | arbeiten Mo Mi Fr | arbeiten Mo Mi Fr |
+| Bauen | 18:37 | arbeiten | arbeiten |
+
+Die Termine 02:37, 09:37, 12:37 und 18:37 gehören zur geplanten Aufgabe „Kunibert Autopilot · Bauen (Weihnachts-Aktion)“ und gelten nur bis Mo 04.01.2027. Zusammen starten damit höchstens 10 Aufgaben des Autopiloten am Tag (freitags; sonst 7 bis 8).
 
 Seit 04.12.2026 (Fassung 9): „Bauen“ startet zweimal am Tag statt viermal, „Recherche“ nur samstags. Die drei Läufe mit Fable liegen rund acht Stunden auseinander (06:37, 15:37, 23:23). So passt nach jedem Entwurf der Abstand von sechs Stunden bis zur Hörprobe, und der nächste Lauf mit Fable kann sie machen.
 
@@ -49,7 +61,8 @@ Ziel (seit 18.12.2026, Wort des Betreibers, 10:03: „das wochenlimit sollte ime
 4. So pendelt das Budget knapp unter dem Limit: Greift es zu früh, geht es ein Stück zurück; greift es nicht, wächst es schneller wieder. Ein vom Limit abgebrochener Lauf in der Schlussrunde ist das Ziel, vorher ist er das Zeichen zum Zurückstellen.
 5. War der Autopilot in der Woche zusammen länger als sechs Stunden aus (Kommentare „Schalter · aus“ und „Schalter · an“ im Issue „Wochen-Autopilot: Schalter“): nichts ändern, gleich wann das Limit griff. Die Woche sagt dann nichts über das Budget. Im Verlauf vermerken.
 6. Die Zeile „Gewichte im Wochenbudget“ ändert kein Lauf. Das macht nur Claude im Chat.
-7. Höchstens ein Schritt je Woche. Ändere nur die Zahl in der Zeile „Wochenbudget für die ganze Woche: … Minuten“. Trag den Schritt unten im Verlauf ein: Datum, wann das Limit griff, alter und neuer Wert. Die Änderung geht mit dem Planungs-PR.
+7. **Woche bis Fr 25.12.2026: kein Schritt.** Sie lief ab Di 22.12. ohne Bremse, und der Betreiber kann das Limit einmal zurücksetzen; sie sagt nichts über das Budget. Die Wochen bis 01.01. und 08.01.2027 stellst du normal nach: `ap.py` rechnet die Aktion ein.
+8. Höchstens ein Schritt je Woche. Ändere nur die Zahl in der Zeile „Wochenbudget für die ganze Woche: … Minuten“. Trag den Schritt unten im Verlauf ein: Datum, wann das Limit griff, alter und neuer Wert. Die Änderung geht mit dem Planungs-PR.
 
 ## Verlauf
 
@@ -75,3 +88,4 @@ Ziel (seit 18.12.2026, Wort des Betreibers, 10:03: „das wochenlimit sollte ime
 - 18.12.2026, 08:15, Claude (Chat): Wochenbudget nach dem Neustart wie angekündigt zurück auf 1750 Minuten (Eintrag 17.12.2026, 19:55). Die Woche bis Fr 18.12., 08:00 lief ab Do 19:53 ohne Bremse: zusätzlicher Lauf „Bauen“ Do 19:53 bis 21:43, „Prüfen“ Do 23:23 bis Fr 01:10, Schlussrunde „Bauen“ ab Fr 06:38. Kein Lauf meldete bis 08:11 einen Abbruch. Ob die letzten 15 % ganz verbraucht wurden, zeigt nur die Seite „Nutzung“ der Claude-App (offen). Beim Nachstellen am Fr 18.12. gilt: Die Eichung (1750) ist der Ausgangswert dieser Woche, kein weiterer Schritt.
 - 18.12.2026, 10:20, Claude (Chat): Schlussrunde zehn Stunden statt zwei (Do 22:00 bis Fr 07:59), dazu die geplante Aufgabe „Kunibert Autopilot · Bauen (Nacht vor dem Neustart)“ mit Läufen Fr 01:37 und 04:37 (am 18.12. angelegt, erster Lauf Fr 25.12. 01:37). Wort des Betreibers (18.12.2026, 10:03): „das sollte nicht passieren. das wochenlimit sollte imemr aufgebraucht werden“. Anlass: Am Do 17.12. um 19:43 waren noch 15 % frei; bis zum Neustart liefen nur drei Läufe, und ob alles verbraucht wurde, ist offen (der Betreiber nimmt an: nein). Nachstellen: Ziel ist jetzt, dass das Limit in der Schlussrunde greift; griff es gar nicht, 15 % mehr (bisher 10 %). Wochenbudget bleibt 1750 Minuten (Eichung 17.12.).
 - 18.12.2026, 18:50, Lauf „Planen & Bericht“, vorläufig: Nachstellen für die Woche bis Fr 18.12., 08:00: kein Schritt. Das Limit griff laut Laufprotokoll nicht: Jeder gestartete Lauf meldete ein Ende (auch „Bauen“ Mi 16.12. 15:37, um 18:16; die Notbremse vom Mi war damit ein Fehlalarm), keiner brach mit dem Limit ab. Ob alles verbraucht wurde, ist offen. Nach Schritt 3 wären es 15 % mehr; es gilt aber der Eintrag von Claude im Chat vom 18.12.2026, 08:15: Die Eichung (1750 Minuten) ist der Ausgangswert dieser Woche, kein weiterer Schritt. Wochenbudget bleibt 1750 Minuten.
+- 22.12.2026, 09:50, Claude (Chat), vorläufig: Weihnachts-Aktion (Wort des Betreibers, 09:25: „Wegen der erhöhtem Nutzungsguthaben wegen dem Claude Weihnachtsgeschenk willl ich dass du den autopilot dementsprechend anpasst und das Geschichte bauen höher taktest“). Stand um 09:25: 1127 gewichtete Minuten verbraucht, erlaubt 1015 von 1750, die Läufe hätten also Pause gehabt. Geändert: (1) Läufe seit Mo 21.12., 20:00 zählen halb, bis Mo 04.01.2027, 01:00. (2) Bis Fr 25.12., 08:00 keine Bremse: Bis dahin ist das doppelte Restlimit da und, wenn der Betreiber das Limit einmal zurücksetzt, dazu eine ganze doppelte Woche. Danach bremst wieder das Budget von 1750 Minuten, das in der Aktion für rund doppelt so viel Arbeit reicht. (3) Vier zusätzliche Termine „Bauen“ am Tag (02:37, 09:37, 12:37, 18:37). (4) Keine Wartezeit vor Station 2 (`auftrag.md`, Abschnitt 6); mit sechs Stunden wären höchstens rund zwei bis drei Tage der Geschichte am Tag möglich. (5) `ap.py lauf … start` lässt nur einen Lauf zugleich an die Werkstatt; ein Lauf gilt erst nach 175 statt 150 Minuten als abgebrochen.
