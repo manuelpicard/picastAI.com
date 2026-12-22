@@ -46,7 +46,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 | --- | --- | --- |
 | 1 | Der Bach steht still: Der Bach ist stumm, der Brunnen fast leer, im Berg wohnen Wölfe. Teich, Dorfbrunnen oder die alte Frau. Gerüst: `abenteuer/geruest-2/001-der-bach-steht-still.json` | überarbeitet (PR #350), freigegeben (automatisch, PR #350, 20.12.2026) |
 | 2 | Spuren im Schnee: Wölfe am Spalt, der Köhler, der Riss bei den Dohlen. Abwarten ist am Spalt klug. Gerüst: `abenteuer/geruest-2/002-spuren-im-schnee.json` | überarbeitet (PR #353), freigegeben (automatisch, PR #353, 22.12.2026) |
-| 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | offen |
+| 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | Entwurf (PR #354) |
 | 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | offen |
 | 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | offen |
 | 6 | Der kürzeste Tag: der erste Versuch. Vier Fragen: Wölfe, Eis, Wasser, wieder die Wölfe. Gerüst: `abenteuer/geruest-2/006-der-kuerzeste-tag.json` | offen |
@@ -54,7 +54,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Als Nächstes der Entwurf von Tag 3.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354. Als Nächstes die Hörprobe von Tag 3.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -75,5 +75,5 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nächste Schritte
 
-- **Claude (Wochen-Autopilot):** Tag 3: Entwurf (Station 1), dann seine Hörprobe (Station 2).
+- **Claude (Wochen-Autopilot):** Tag 3: Hörprobe und Überarbeitung (Station 2), frühestens 6 Stunden nach dem Merge des Entwurfs.
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.
