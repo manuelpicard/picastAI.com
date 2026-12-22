@@ -58,6 +58,7 @@
     "wiedergut": "Kunibert hat dem Köhler geholfen. Der Köhler hilft ihm auch.",
     "bezahlt": "Kunibert hat der alten Frau ihren Preis bezahlt. Bei ihr ist er nichts mehr schuldig.",
     "zeuge": "Jemand im Dorf hat nachts etwas Graues gesehen und steht auf, wenn Kunibert ihn aufruft.",
+    "z_hirte": "Kuniberts Zeuge ist der Hirtenjunge. Sonst ist es die Bäckerin.",
     "schuppe": "Kunibert hat eine graue Schuppe, dünn wie ein Blatt. Schlacke ist schwerer.",
     "abdruck": "Kunibert hat einen Tritt des Diebs: drei lange Zehen und eine Ferse.",
     "scheu": "Der Dieb mag kein Licht. Um Flammen geht er herum; er nimmt nur Glut, die still und dunkel glimmt.",
@@ -73,6 +74,10 @@
     "k_platz": "Beim ersten Versuch lag die Glut auf dem Dorfplatz, still und zugedeckt.",
     "k_kasten": "Beim ersten Versuch lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
     "k_weide": "Beim ersten Versuch lag die Glut am Bach unter der alten Weide.",
+    "g_dorf": "Beim ersten Versuch kam das Dorf nicht mit. Kunibert hat allein gewacht.",
+    "g_glut": "Beim ersten Versuch stimmte der Platz für die Glut nicht.",
+    "g_frau": "Beim ersten Versuch war der Dieb schon über den Dächern und drehte ab.",
+    "g_dieb": "Beim ersten Versuch stand der Dieb an der Glut, und keiner hat ihn richtig gesehen.",
     "o_kasten": "Beim ersten Versuch hat Kunibert den Deckel zugeschlagen, und das Dorf sah den Drachen mit dem Kasten auf der Nase.",
     "o_licht": "Beim ersten Versuch sprangen beide Kutschenlaternen auf, und das Dorf sah den Drachen im doppelten Licht.",
     "o_laterne": "Beim ersten Versuch hat Kunibert dem Drachen die eigene Laterne vor die Schnauze gehalten.",
@@ -81,7 +86,8 @@
     "zweifel2": "Beim zweiten Versuch hat das Dorf an seinem Verdacht gezweifelt.",
     "k_platz2": "Beim zweiten Versuch lag die Glut auf dem Dorfplatz, still und zugedeckt.",
     "k_kasten2": "Beim zweiten Versuch lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
-    "k_weide2": "Beim zweiten Versuch lag die Glut am Bach unter der alten Weide."
+    "k_weide2": "Beim zweiten Versuch lag die Glut am Bach unter der alten Weide.",
+    "o_glut2": "Beim zweiten Versuch hat Kunibert gewartet, bis der Drache von innen leuchtete."
   },
   "rueckblick": {}
 }

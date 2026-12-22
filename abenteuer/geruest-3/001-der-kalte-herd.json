@@ -9,7 +9,7 @@
    "text": [
     "Erwachen im Dachzimmer, schiefer Balken. Der Hahn kräht. Es ist Frühling: Es tropft vom Dach, und der Bach rauscht bis ins Zimmer herauf. Die Wirtin sagt ihre zwei Sätze über das Tal: Der Bach fließt wieder. Und die Wölfe sind im Wald geblieben.",
     "Aber in der Gaststube ist es kalt. Der Herd ist aus. Die Wirtin kniet davor und schlägt Funken. Gestern Abend hat sie die Glut wie immer unter die Asche geschoben; heute früh war die Asche auseinandergewühlt und die Glut fort, bis auf ein einziges Scheit, das noch brannte. Es gibt kaltes Brot statt Grütze.",
-    "Die Dohle sitzt auf dem kalten Schornstein und schimpft hinein. Dann klaut sie der Wirtin den Zunderschwamm aus der Schürze. Die Wirtin: Du bist mir auch so eine. Die Dohle spricht nicht, ist kein Freund des Hörers und hilft nie beim Rätsel.",
+    "Die Dohle sitzt auf dem kalten Schornstein und schimpft hinein. Dann klaut sie der Wirtin den Zunderschwamm aus der Schürze. Die Wirtin: Du bist mir auch so eine. Ein Kind in der Tür ruft: Vielleicht war es die Dohle! Da lachen alle, zum einzigen Mal an diesem Morgen. (Der Witz läuft bis zum letzten Tag: Das Dorf hat eine Diebin, die jeder kennt und keiner fortjagt. An Tag fünf lässt sie die heiße Kohle fallen.) Die Dohle spricht nicht, ist kein Freund des Hörers und hilft nie beim Rätsel.",
     "Der Schmied kommt herein, ohne zu grüßen. Bei ihm ist die Esse zum dritten Mal kalt, und beim Köhler ist der Meiler aufgebrochen. Im Dorf heißt es: Der Drache ist fort, den haben alle nach Süden fliegen sehen. Und dieser Dieb brüllt nicht und brennt nichts an; der ist leise. Der Schmied sagt als Erster, was viele denken: die Alte im Wald. Ihr Topf wird nie kalt, und den Stein des Drachen hat sie auch. Die Wirtin sagt nichts dazu. Sie bläst in den Zunder. (Das Kind darf hier schon mehr ahnen als das Dorf; der Erzähler sagt das Wort Drache nicht selbst.)"
    ],
    "frage": "Wo sieht Kunibert sich um?",
@@ -128,7 +128,7 @@
   },
   "he_dach": {
    "text": [
-    "Auf dem Dach, neben dem Schornstein: eine Schindel mit einem Abdruck aus Ruß. Drei lange Zehen und eine Ferse, größer als Kuniberts Hand mit gespreizten Fingern. Er löst die Schindel, um sie mitzunehmen. Dabei rutscht er, schlittert auf dem Hosenboden bis zur Dachrinne und landet weich im Hühnerhof. Der Hahn ist empört. Die Schindel ist heil. Die Wirtin, vom Fenster: Die brauche ich wieder, Ritter, wenn es regnet."
+    "Auf dem Dach, neben dem Schornstein: eine Schindel mit einem Abdruck aus Ruß. Drei lange Zehen und eine Ferse, größer als Kuniberts Hand mit gespreizten Fingern. Er löst die Schindel, um sie mitzunehmen. Dabei rutscht er, schlittert auf dem Hosenboden bis zur Dachrinne und landet weich im Hühnerhof. Der Hahn ist empört. Die Schindel ist heil. Die Wirtin, vom Fenster: Nimm sie nur, Ritter. Ich lege eine neue auf, bevor es regnet."
    ],
    "merkt": "abdruck",
    "weiter": "abend"
@@ -186,7 +186,7 @@
   },
   "es_kasten": {
    "text": [
-    "Sie nieten einen Kasten aus Eisen, so groß wie ein Brotlaib, mit einem Deckel an einer Kette und Löchern für die Luft, klein wie Nagelköpfe. Glut hinein, Deckel zu. Der Schmied nimmt den Kasten heute Nacht mit ans Bett. Er sagt: Soll sie doch kommen. Und zu Kunibert: Wenn du so einen brauchst, sag es. (Was ihn in der Nacht geweckt hat, erzählt er nicht; am Morgen ist seine Glut noch da.)"
+    "Sie nieten einen Kasten aus Eisen, so groß wie ein Melkeimer, mit einem Deckel an einer Kette und Löchern für die Luft, klein wie Nagelköpfe. Glut hinein, Deckel zu. Der Schmied nimmt den Kasten heute Nacht mit ans Bett. Er sagt: Soll sie doch kommen. Und zu Kunibert: Wenn du so einen brauchst, sag es. Dann bekommst du ihn. (Was ihn in der Nacht geweckt hat, erzählt er nicht; am Morgen ist seine Glut noch da.)"
    ],
    "merkt": "glutkasten",
    "weiter": "abend"

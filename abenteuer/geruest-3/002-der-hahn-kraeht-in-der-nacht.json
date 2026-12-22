@@ -116,14 +116,34 @@
   },
   "h_weide": {
    "text": [
+    "Kunibert geht am Bach entlang, bis zur alten Weide."
+   ],
+   "weiche": [
+    {
+     "wenn": "anflug",
+     "ziel": "h_weide_kennt"
+    },
+    {
+     "ziel": "h_weide_neu"
+    }
+   ]
+  },
+  "h_weide_neu": {
+   "text": [
     "An der alten Weide: Hoch oben sind frische Äste geknickt, armdick. Im Uferschlamm stehen tiefe Tritte. Von der Weide führt ein niedergetretener Streifen durchs Gras auf das Dorf zu. Bachaufwärts ist nichts. Kunibert denkt: Der kommt nicht über die Wiese. Der kommt den Bach herunter, im Nebel, und landet hier."
    ],
    "merkt": "anflug",
    "weiter": "abend"
   },
+  "h_weide_kennt": {
+   "text": [
+    "Mit anflug: Die Weide kennt Kunibert schon, und er sagt es auch. Er sucht darum nicht, er vergleicht: Die geknickten Äste sind frisch, von dieser Nacht, und im Uferschlamm stehen neue Tritte über den alten. Der niedergetretene Streifen führt wieder auf das Dorf zu. Der Dieb landet jede Nacht am selben Platz. Neu ist das nicht, aber jetzt ist es sicher. (Dieselbe Entdeckung steht nie an zwei Tagen als neu da.)"
+   ],
+   "weiter": "abend"
+  },
   "h_lamm": {
    "text": [
-    "Sie ziehen zu zweit, das Lamm schmatzt aus dem Schlamm und rennt zur Mutter. Das Loch, in dem es steckte, ist ein Tritt: drei Zehen, jede so lang wie Kuniberts Unterarm, und eine Ferse. Kunibert sticht den Tritt mit dem Messer aus dem Lehm, einen Klumpen so schwer wie ein Brotlaib, und trägt ihn auf einem Brett nach Hause. Der Junge sieht ihm nach und sagt immer noch nichts."
+    "Sie ziehen zu zweit, das Lamm schmatzt aus dem Schlamm und rennt zur Mutter. Das Loch, in dem es steckte, ist ein Tritt: drei Zehen, jede so lang wie Kuniberts Unterarm, und eine Ferse. Kunibert sticht den Tritt mit dem Messer aus dem Lehm, einen Klumpen so schwer wie ein Pflasterstein, und trägt ihn auf einem Brett nach Hause. Der Junge sieht ihm nach und sagt immer noch nichts."
    ],
    "merkt": "abdruck",
    "weiter": "abend"
@@ -137,10 +157,12 @@
   },
   "h_warten": {
    "text": [
-    "Abwarten (klug): Kunibert setzt sich neben den Jungen ins Gras und fragt nichts. Die Schafe grasen. Es dauert so lange, bis der Stock fertig geschnitzt ist. Dann redet der Junge von selbst: Er war nachts draußen, mit einem Lamm auf dem Arm. Am Waschhaus war etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und die Augen zu. Wie der Hahn, wenn er kräht. Der Junge ist an ihm vorbeigegangen. Erst als es zu schnuppern anfing, gingen die Augen auf, gelb, und er ist gerannt. Und: Wenn du mich fragst, sage ich es auch den Großen."
+    "Abwarten (klug): Kunibert setzt sich neben den Jungen ins Gras und fragt nichts. Die Schafe grasen. Es dauert so lange, bis der Stock fertig geschnitzt ist. Dann redet der Junge von selbst: Er war nachts draußen, mit einem Lamm auf dem Arm. Am Waschhaus war etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und die Augen zu. Wie der Hahn, wenn er kräht. Der Junge ist an ihm vorbeigegangen. Erst als es zu schnuppern anfing, gingen die Augen auf, gelb, und er ist gerannt. Und: Wenn du mich fragst, sage ich es auch den Großen.",
+    "Nur für den Text merkt sich das Gerüst hier z_hirte: Dann ist Kuniberts Zeuge der Hirtenjunge und nicht die Bäckerin."
    ],
    "merkt": [
     "zeuge",
+    "z_hirte",
     "augenzu"
    ],
    "weiter": "abend"
@@ -171,9 +193,29 @@
   },
   "ki_bach": {
    "text": [
-    "Die Kinder ziehen Kunibert auf die Brücke. Von hier haben sie es gesehen: Es kam den Bach herunter, im Nebel, ganz tief, die Flügel breit, und man hörte nichts. An der alten Weide ist es gelandet, und dann ist es gelaufen, ins Dorf hinein. Das Große sagt: Es fliegt wie ein nasses Tuch. Kunibert merkt sich die Weide."
+    "Die Kinder ziehen Kunibert auf die Brücke."
+   ],
+   "weiche": [
+    {
+     "wenn": "anflug",
+     "ziel": "ki_bach_kennt"
+    },
+    {
+     "ziel": "ki_bach_neu"
+    }
+   ]
+  },
+  "ki_bach_neu": {
+   "text": [
+    "Von hier haben sie es gesehen: Es kam den Bach herunter, im Nebel, ganz tief, die Flügel breit, und man hörte nichts. An der alten Weide ist es gelandet, und dann ist es gelaufen, ins Dorf hinein. Das Große sagt: Es fliegt wie ein nasses Tuch. Kunibert merkt sich die Weide."
    ],
    "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "ki_bach_kennt": {
+   "text": [
+    "Mit anflug: Von der Brücke zeigen die Kinder den Bach hinauf. Kunibert sagt es vor ihnen: Und an der alten Weide ist es gelandet. Die Kinder staunen, dass ein Großer das weiß. Das Große nickt: Es fliegt wie ein nasses Tuch. Die Kinder bestätigen nur, was er schon gesehen hat; dafür glaubt ihnen jetzt einer."
+   ],
    "weiter": "abend"
   },
   "ki_augen": {
