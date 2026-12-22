@@ -556,6 +556,18 @@ test("erspielt: die gespielten Wege liegen im Rahmen, immer dieselben, und jeder
   assert.ok(zahlen.includes(e.min) && zahlen.includes(e.max));
 });
 
+test("Wörter gegen den Kanon: schlägt an, auch mitten im Wort, und lässt harmlose Wörter durch", () => {
+  // Jedes Wort steht in einem eigenen Absatz; die Prüfung meldet je Absatz.
+  const gemeldet = (woerter) => {
+    const alle = folgen().map((f) => structuredClone(f));
+    Object.values(alle[0].knoten).find((x) => x.ende).text.push(...woerter.map((w) => `Da stand das Wort ${w} im Buch.`));
+    return pruefeStaffel(ladeStaffel(), alle).flatMap((f) => /Wort "([^"]+)" passt nicht zum Kanon/.exec(f)?.[1] ?? []);
+  };
+  const schlimm = ["Blut", "blutig", "geblutet", "Drachenblut", "Nasenbluten", "tot", "mausetot", "tote", "totgeschlagen", "Totschlag", "Tod", "Todesangst", "todkrank", "tödlich", "töten", "sterben", "gestorben", "Mord", "Mörder", "ermordet", "Leiche", "umgebracht", "erschlagen", "ertrunken"];
+  assert.deepEqual(gemeldet(schlimm), schlimm);
+  assert.deepEqual(gemeldet(["Mordshunger", "Mordsspaß", "mordsmäßig", "Totem", "Sterbenswörtchen", "Blutbuche", "Blüte", "total", "Boot", "tosen", "Törtchen", "erschrocken", "Hammerschlag"]), []);
+});
+
 test("eine Datei mit einem Tippfehler im JSON wird beim Namen genannt", async () => {
   const { mkdtempSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");

@@ -105,13 +105,14 @@ export function ausgabe(tag, folge, tasten = [], vorher = [], { nurGehoert = fal
 const kopfzeile = (tag, folge, vorher) => `Tag ${tag}: ${folge.titel} (${folge.freigabe})${vorher.length ? ` · Kunibert weiß schon: ${vorher.join(", ")}` : " · ohne Vorwissen"}`;
 
 function haupt(args) {
-  let sch, orte, staffel, folgen;
+  let sch, orte, staffel, folgen, mitgenommen;
   try {
     sch = leseSchalter(args, { mitWert: ["staffel", "tag", "tasten", "weiss", "wurzel"], ohneWert: ["wege", "nur-gehoert", "gute-nacht"], skript: "abenteuer/vorlesen.mjs" });
     if (sch.an.has("wege") && ["tasten", "nur-gehoert", "gute-nacht"].some((n) => sch.an.has(n))) throw new SchalterFehler("--wege zeigt alle Wege in der Übersicht. --tasten, --nur-gehoert und --gute-nacht gelten dort nicht.");
     orte = staffelAus(sch.argv, sch.werte.wurzel, { mitFolgen: true });
     staffel = ladeStaffel(orte.staffel);
     folgen = alleFolgen(orte.folgen).map(ladeFolge);
+    mitgenommen = mitnehmenVor(orte.nummer, sch.werte.wurzel);
   } catch (fehler) { console.error(fehler.message); return 1; }
   const wert = (name) => sch.werte[name];
   const teile = (name) => (wert(name) === undefined ? [] : wert(name).split(",").map((t) => t.trim()));
@@ -130,7 +131,6 @@ function haupt(args) {
   // Eine leere Stelle („schwert,,laterne“) rückte früher still alle Tasten danach um eine Wahl nach vorn.
   for (const name of ["tasten", "weiss"]) if (teile(name).includes("")) { console.error(`--${name}: Zwischen zwei Kommas steht nichts.${name === "tasten" ? " Niemand drückt heißt „-“." : ""}`); return 1; }
   const vorher = teile("weiss");
-  const mitgenommen = mitnehmenVor(orte.nummer, wert("wurzel"));
   const fremd = vorher.filter((w) => !(w in (staffel.wissen ?? {})) && !mitgenommen.includes(w));
   if (fremd.length) { console.error(`Unbekanntes Wissen: ${fremd.join(", ")} (Wörter stehen in abenteuer/${basename(orte.staffel)}${mitgenommen.length ? `; aus der Staffel davor: ${mitgenommen.join(", ")}` : ""}).`); return 1; }
   if (sch.an.has("wege")) {
