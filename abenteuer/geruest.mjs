@@ -89,8 +89,8 @@ export function pruefeTage(tage, staffel = ladeStaffel(), { mitgenommen = [] } =
  * für jede ihrer Tasten gleich. Die Ergebnisse der anderen Tasten entstehen aus dieser einen Rechnung, in derselben
  * Reihenfolge wie beim Durchgehen jeder Taste (so bleiben alle Zahlen aufs Bit gleich). klein: false schaltet das ab
  * (für den Test, der beides vergleicht).
- * Mit vorVersuch (für rechne vor dem ersten Versuch, ohne kompakt): auch dort kleine Wahlen nur einmal (außer an einem
- * Tag mit Takt: Dort zählt scheinwahlen die Tasten anders). Die Wege kommen dann ohne die anderen Tasten kleiner Wahlen,
+ * Mit vorVersuch (für rechne vor dem ersten Versuch, ohne kompakt): auch dort kleine Wahlen nur einmal (seit 22.12.2026
+ * auch an einem Tag mit Takt). Die Wege kommen dann ohne die anderen Tasten kleiner Wahlen,
  * je mit "klein" (die kleinen Wahlen auf dem Weg: Stelle in knoten und die Wahl; p, still, ruhig und anzahl dieser Wege
  * gelten dann nicht); dazu "gruppen": die Wege je Neuem, wie vorVersuch sie zusammenfasst, mit allen Tasten.
  */
@@ -98,9 +98,9 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon, klein =
   // Dieselben Regeln wie beginne und schritt in folge.mjs, aber auf Tempo gebaut (der Versuchstag hat sehr viele Wege):
   // die Folge einmal vorbereitet (vorbereitet()), ein Stapel für Knoten und Tasten, je Wort ein Zähler. Was heute
   // gemerkt ist, steht dazu als eine Zahl (Summe aus zwei hoch Wortnummer): So ist „dasselbe Neue“ ein Zahlenvergleich.
-  const { woerter, nr, knoten: plan, siegNr, bits, heuteJe, mitTakt } = vorbereitet(folge);
+  const { woerter, nr, knoten: plan, siegNr, bits, heuteJe } = vorbereitet(folge);
   if (kompakt && vv) throw new Error("tagWege: kompakt und vorVersuch schließen sich aus");
-  const zusammenlegen = klein && (kompakt || (vv && !mitTakt));
+  const zusammenlegen = klein && (kompakt || vv);
   const aus = [];
   const warten = [];
   const vor = new Set(vorher);
@@ -286,7 +286,7 @@ function vorbereitet(folge) {
     knoten[name] = e;
   }
   for (const [name, e] of Object.entries(knoten)) e.klein = kleineWahl(folge, name);
-  v = { woerter, nr, knoten, siegNr: nr.get(SIEG) ?? -1, bits: new Map(), heuteJe: new Map(), mitTakt: Object.values(folge.knoten).some((k) => k.takt) };
+  v = { woerter, nr, knoten, siegNr: nr.get(SIEG) ?? -1, bits: new Map(), heuteJe: new Map() };
   vorbereitetCache.set(folge, v);
   return v;
 }
@@ -767,11 +767,15 @@ function scheinwahlen(tag, wissen, wege) {
     let mal = 1, ki = 0;
     for (let j = 0; j < w.knoten.length - 1; j++) {
       const name = w.knoten[j];
-      if (!tag.folge.knoten[name].wahl) continue;
+      const k = tag.folge.knoten[name];
+      // Auch ein Takt steht in w.tasten (sein Ausgang). Er ist keine Wahl, zählt hier aber mit, sonst bekäme die Wahl
+      // danach den Ausgang des Takts als Taste (bis 22.12.2026 so: „Tag 3, wohin“ in Staffel 2 galt zu Unrecht als Scheinwahl).
+      if (!k.wahl && !k.takt) continue;
       const taste = w.tasten[wahlNr];
       const praefix = `${name}|${bisher}`;
       bisher = wahlNr === 0 ? `${w.tasten[0] ?? ""}` : `${bisher},${w.tasten[wahlNr] ?? ""}`;
       wahlNr++;
+      if (k.takt) continue;
       const klein = w.klein && ki < w.klein.length && w.klein[ki][0] === j ? w.klein[ki++][1] : null;
       if (!klein && taste === WARTEN) continue; // Abwarten zählt eigens (zaehleWarten)
       let e = jeWahl.get(praefix);
