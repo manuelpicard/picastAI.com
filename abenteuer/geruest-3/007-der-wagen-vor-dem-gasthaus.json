@@ -381,7 +381,7 @@
   },
   "u_allein": {
    "text": [
-    "Ohne pferd und ohne wiedergut: Der Braune kennt Kunibert nicht gut genug. Er schnaubt und geht einen Schritt zurück, und der Wagen ruckt. Der Müller: Ein Ritter, vor dem das Pferd weicht, bürgt für eine, vor der das Dorf weicht. Ein paar lachen, nicht böse. Das Dorf geht an seine Arbeit.",
+    "Ohne pferd und ohne wiedergut: Der Braune kennt Kunibert nicht gut genug. Er schnaubt und weicht einen Schritt zurück. Der Müller: Ein Ritter, vor dem das Pferd weicht, bürgt für eine, vor der das Dorf weicht. Ein paar lachen, nicht böse. Das Dorf geht an seine Arbeit.",
     {
      "wenn": {
       "eins": [
@@ -698,7 +698,7 @@
      },
      "text": "Mit g_frau oder g_dieb: Gestern Nacht ist er verjagt worden, bevor er satt war. Das hat er nicht vergessen."
     },
-    "Unter dem Wagen hält das Dorf die Luft an. Aber lange hält ein Dorf das nicht aus. Einer hustet in seinen Ärmel. Der Müller flüstert und zeigt hinauf zur alten Frau, die sich nicht rührt: Sie gibt ihm Zeichen.",
+    "Rund um den Wagen hält das Dorf die Luft an. Aber lange hält ein Dorf das nicht aus. Einer hustet in seinen Ärmel. Der Müller flüstert und zeigt hinauf zur alten Frau, die sich nicht rührt: Sie gibt ihm Zeichen.",
     {
      "wenn": "bezahlt",
      "text": "Erinnerung an bezahlt, als Sinnesreiz: Die alte Frau rückt auf dem Kutschbock ein Stück zur Seite, ohne herzusehen. Neben ihr ist Platz für einen."
@@ -754,7 +754,7 @@
   },
   "c3_platz": {
    "text": [
-    "Mit bezahlt: Sie hat schon Platz gemacht. Von hier oben sieht man alles: die Glut, den Schatten am Rand, das zappelnde Dorf. Sie beugt sich hinunter und sagt, nicht laut, aber so trocken, dass es jeder unter dem Wagen hört: Wer jetzt aufsteht, den fahre ich morgen selber über die Brücke. Der Schmied setzt sich auf seine Hände. Keiner rührt sich mehr. Kunibert sitzt neben ihr, und jeder im Dorf sieht, wo sie ist und bei wem. Als es still ist, lässt er sich leise wieder hinunter an seinen Platz."
+    "Mit bezahlt: Sie hat schon Platz gemacht. Von hier oben sieht man alles: die Glut, den Schatten am Rand, das zappelnde Dorf. Sie beugt sich hinunter und sagt, nicht laut, aber so trocken, dass es jeder am Wagen hört: Wer jetzt aufsteht, den fahre ich morgen selber über die Brücke. Der Schmied setzt sich auf seine Hände. Keiner rührt sich mehr. Kunibert sitzt neben ihr, und jeder im Dorf sieht, wo sie ist und bei wem. Als es still ist, lässt er sich leise wieder hinunter an seinen Platz."
    ],
    "weiter": "kommt"
   },
@@ -930,7 +930,7 @@
   },
   "dieb": {
    "text": [
-    "Er schnuppert noch einmal, lange, mit gelben Augen, die über den Boden wandern, über die Räder, über die Deichsel. Dann senkt er die Schnauze in die Glut und schlürft, tief und lang. Jetzt ist er da. Aber im Dunkeln ist er nur ein langer Schatten, und unter dem Wagen flüstert der Müller schon: ein Kalb. Wer das Dorf überzeugen will, muss ihn zeigen, ganz und deutlich.",
+    "Er schnuppert noch einmal, lange, mit gelben Augen, die über den Boden wandern, über die Räder, über die Deichsel. Dann senkt er die Schnauze in die Glut und schlürft, tief und lang. Jetzt ist er da. Aber im Dunkeln ist er nur ein langer Schatten, und am Wagen flüstert der Müller schon: ein Kalb. Wer das Dorf überzeugen will, muss ihn zeigen, ganz und deutlich.",
     {
      "wenn": "g_dieb",
      "text": "Mit g_dieb: So weit war Kunibert gestern auch. Heute soll es anders ausgehen."
@@ -1055,7 +1055,7 @@
   },
   "c4_abwarten": {
    "text": [
-    "Abwarten (klug): Kunibert tut nichts. Unter dem Wagen zischt der Schmied: Und jetzt?"
+    "Abwarten (klug): Kunibert tut nichts. Am Wagenrad zischt der Schmied: Und jetzt?"
    ],
    "weiche": [
     {
@@ -1142,7 +1142,7 @@
   },
   "u_stueckwerk": {
    "text": [
-    "Ohne laternen: Licht ruft sich leicht. Unter dem Wagen kramt jeder nach Zunder und Stein. Ein Lämpchen hier, eine Kerze da, eines nach dem anderen, und jedes zeigt nur ein Stück: einen Schwanz, eine Kralle, einen Flügel. Als alle brennen, ist er fort. Der Müller hat eine Schlange gesehen, der Schmied einen großen Vogel, die Kinder einen Hund mit Flügeln. Jeder hat recht, und keiner glaubt dem anderen."
+    "Ohne laternen: Licht ruft sich leicht. Rund um den Wagen kramt jeder nach Zunder und Stein. Ein Lämpchen hier, eine Kerze da, eines nach dem anderen, und jedes zeigt nur ein Stück: einen Schwanz, eine Kralle, einen Flügel. Als alle brennen, ist er fort. Der Müller hat eine Schlange gesehen, der Schmied einen großen Vogel, die Kinder einen Hund mit Flügeln. Jeder hat recht, und keiner glaubt dem anderen."
    ],
    "weiter": "h4"
   },
@@ -1155,7 +1155,7 @@
   },
   "u_augen_auf": {
    "text": [
-    "Ohne augenzu: Kunibert weiß nicht, wann er gehen darf. Er zählt bis drei und geht los, mitten ins Schnuppern hinein. Nach zwei Schritten stehen zwei gelbe Augen auf ihm. Er rührt sich nicht. Ein heiseres Fauchen, ohne Feuer, und der Schatten ist fort, noch bevor die Klappe offen ist. Das Licht fällt auf einen leeren Fleck Asche."
+    "Ohne augenzu: Kunibert weiß nicht, wann er gehen darf. Er zählt bis drei und geht los, mitten ins Schnuppern hinein. Nach zwei Schritten stehen zwei gelbe Augen auf ihm. Er rührt sich nicht. Ein heiseres Fauchen, ohne Feuer, und der Schatten ist fort, noch bevor die Klappe offen ist. Das Licht fällt auf die Glut und sonst auf nichts."
    ],
    "weiter": "h4"
   },
