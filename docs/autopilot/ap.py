@@ -68,7 +68,8 @@ ARBEITSLISTE = ORDNER / "backlog.md"
 ARCHIV = ORDNER / "backlog-archiv.md"
 STAFFEL_PLAN = ORDNER.parent / "Abenteuer-Staffel-1.md"
 # Mehrere Staffeln (seit 07.12.2026, Punkt N1205-1300-a): Der Plan jeder Staffel steht in docs/Abenteuer-Staffel-<n>.md.
-# Die Werkstatt arbeitet an der höchsten Staffel, zu der es einen Plan gibt. Nach Staffel 5
+# Die Werkstatt arbeitet an der ersten Staffel, die noch nicht fertig ist (alle Tage überarbeitet, Spielprobe erledigt).
+# So darf das Gerüst der nächsten Staffel schon dastehen, während die Folgen davor entstehen (seit 22.12.2026). Nach Staffel 5
 # (Epilog mit drei Tagen, Wort des Betreibers, 11.12.2026, 13:27) endet sie (Auftrag, Abschnitt 6).
 PLAN_NAME_RE = re.compile(r"^Abenteuer-Staffel-([1-9]\d*)\.md$")
 LETZTE_STAFFEL = 5
@@ -388,19 +389,53 @@ def staffel_plaene(ordner: Path | None = None) -> list[tuple[int, Path]]:
     return sorted((int(t.group(1)), d) for d in ordner.iterdir() if (t := PLAN_NAME_RE.match(d.name)))
 
 
-def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielprobe: bool = False,
-                     werkzeuge: bool = False) -> str:
-    """Folgen entstehen eine nach der anderen: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
+def aktuelle_staffel(plaene: list[tuple[int, Path]]) -> tuple[int, Path]:
+    """Die erste Staffel, die noch nicht fertig ist. Sind alle fertig: die höchste (danach kommt Station 4).
+    Ein Plan ohne lesbare Tabelle gilt als nicht fertig; so fällt er auf."""
+    for nummer, plan in plaene:
+        text = plan.read_text(encoding="utf-8")
+        tage = lies_tage(text)
+        if not tage or not lies_spielprobe(text) or any(
+                stand.lower().startswith(("offen", "entwurf")) for _, _, stand in tage):
+            return nummer, plan
+    return plaene[-1]
 
+
+TAG_IM_TITEL_RE = re.compile(r"Staffel\s+(\d+),\s*(Tage?\s+\d+(?:(?:\s*,\s*|\s+und\s+|\s+bis\s+)\d+)*)")
+
+
+def belegte_tage(titel: str | None, staffel: int) -> set[int]:
+    """Welche Tage einer Staffel nennt der Titel eines PR? „Staffel 2, Tag 4: Entwurf“, „Staffel 2, Tag 5 und 6“,
+    „Staffel 2, Tag 4 bis 7“."""
+    tage: set[int] = set()
+    for nummer, teil in TAG_IM_TITEL_RE.findall(titel or ""):
+        if int(nummer) != staffel:
+            continue
+        for von, bis in re.findall(r"(\d+)(?:\s+bis\s+(\d+))?", teil):
+            tage.update(range(int(von), int(bis or von) + 1))
+    return tage
+
+
+def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielprobe: bool = False,
+                     werkzeuge: bool = False, belegt: frozenset[int] | set[int] = frozenset()) -> str:
+    """Die nächste freie Station: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
+
+    Seit 22.12.2026 (Fassung 20) dürfen Tage nebeneinander entstehen. Ein Tag ist belegt, wenn ein offener PR ihn im
+    Titel nennt (`belegt`) oder seine Spalte „Stand“ „in Arbeit“ enthält (dann schreibt ihn Claude im Chat).
     Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
     Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 5 (Epilog) fertig ist (Auftrag, Abschnitt 6).
     """
-    for tag, _, stand in tage:
-        if stand.lower().startswith("entwurf"):
+    offen = [(tag, stand.lower()) for tag, _, stand in tage if stand.lower().startswith(("offen", "entwurf"))]
+    frei = [(tag, stand) for tag, stand in offen if tag not in belegt and "in arbeit" not in stand]
+    if offen and not frei:
+        return ("keine frei: " + ", ".join(f"Tag {tag}" for tag, _ in offen)
+                + " in Arbeit (offener PR oder im Chat). Keine Station, der Lauf endet")
+    for tag, stand in frei:
+        if stand.startswith("entwurf"):
             return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
                     "Prüfen, nie der Lauf, der ihn schrieb; Wartezeit nach dem Merge des Entwurfs: Auftrag, Abschnitt 6)")
-    for tag, _, stand in tage:
-        if stand.lower().startswith("offen"):
+    for tag, stand in frei:
+        if stand.startswith("offen"):
             return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
     if not spielprobe:
         return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf mit Fable, Bauen oder Prüfen; "
@@ -420,8 +455,9 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
 
 
 def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
-                 ruht_anderswo: tuple[bool, str] | None = None) -> str:
-    """Die Zeile „Folgen“ für `lage`. ruht_anderswo: ruht die Werkstatt laut dem Plan einer anderen Staffel?"""
+                 ruht_anderswo: tuple[bool, str] | None = None, belegt: frozenset[int] | set[int] = frozenset()) -> str:
+    """Die Zeile „Folgen“ für `lage`. ruht_anderswo: ruht die Werkstatt laut dem Plan einer anderen Staffel?
+    belegt: Tage, die ein offener PR im Titel nennt."""
     tage = lies_tage(text)
     if not tage:
         return f"Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-{staffel}.md lesen)."
@@ -432,7 +468,7 @@ def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
     if ruht:
         return (f"Folgen (Staffel {staffel}): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine "
                 "Station, kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
-    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge)
+    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, belegt)
     return f"Folgen (Staffel {staffel}): {stand}. Nächste Station: {station}."
 
 
@@ -509,6 +545,7 @@ LAUF_HOECHSTENS_MIN = 240  # mehr zählt ein einzelner Lauf nicht
 # Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen (der längste Lauf bisher: 159 Minuten,
 # Mi 16.12.2026). Seit 22.12.2026 175 statt 150 Minuten: knapp unter dem Abstand von drei Stunden zwischen zwei Terminen.
 ABBRUCH_NACH = timedelta(minutes=175)
+WERKSTATT_ZUGLEICH = 3   # so viele Läufe „Bauen“ und „Prüfen“ dürfen zugleich arbeiten (Fassung 20)
 NOTBREMSE_GELOEST_RE = re.compile(r"^\s*Notbremse\s*·\s*gelöst\b", re.IGNORECASE)
 GEWICHTE_RE = re.compile(r"^[ \t>*_-]*Gewichte im Wochenbudget\b[^:\n]*:[ \t*_]*(.+)$", re.IGNORECASE | re.MULTILINE)
 
@@ -690,13 +727,14 @@ def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt:
     return sorted(gefunden, key=lambda e: e[0])
 
 
-def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> tuple[datetime, str] | None:
-    """Der Lauf „Bauen“ oder „Prüfen“, der gestartet ist, noch kein Ende gemeldet hat und nicht als abgebrochen gilt.
+def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> list[tuple[datetime, str]]:
+    """Die Läufe „Bauen“ und „Prüfen“, die gestartet sind, noch kein Ende gemeldet haben und nicht als abgebrochen
+    gelten, der älteste zuerst. Ein Ende gehört zum ältesten offenen Start derselben Rolle.
 
-    Seit 22.12.2026 liegen die Termine nur noch rund drei Stunden auseinander. Startet ein Lauf, während der vorige
-    noch arbeitet, gäbe es zwei Läufe an derselben Folge, und die Notbremse hielte den ersten für abgebrochen.
+    Seit 22.12.2026 (Fassung 20) dürfen mehrere Läufe zugleich arbeiten, jeder an einem anderen Tag (den Tag belegt
+    der offene PR). Mehr als WERKSTATT_ZUGLEICH lässt `lauf … start` nicht zu.
     """
-    offen: dict[str, tuple[datetime, str]] = {}
+    offen: list[tuple[datetime, str]] = []
     for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
         treffer = LAUF_ZEILE_RE.match((eintrag.get("body") or "").split("\n", 1)[0])
         zeit = iso(eintrag.get("created_at"))
@@ -706,11 +744,12 @@ def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> tuple[date
         if rolle not in GEBREMST:
             continue
         if treffer.group(1).lower() == "start":
-            offen[rolle] = (zeit, treffer.group(2).strip())
+            offen.append((zeit, treffer.group(2).strip()))
         else:
-            offen.pop(rolle, None)
-    laufend = [e for e in offen.values() if zeitpunkt - e[0] <= ABBRUCH_NACH]
-    return max(laufend, key=lambda e: e[0]) if laufend else None
+            erster = next((e for e in offen if normale_rolle(e[1]) == rolle), None)
+            if erster:
+                offen.remove(erster)
+    return [e for e in offen if zeitpunkt - e[0] <= ABBRUCH_NACH]
 
 
 def notbremse_text(gefunden: list[tuple[datetime, str]], rolle: str) -> tuple[bool, str]:
@@ -1071,6 +1110,7 @@ def befehl_lage() -> int:
     offene = gh(f"repos/{REPO}/pulls?state=open&per_page=100") or []
     belegt: set[str] = set()
     eigene_offen = 0
+    titel_belegt: list[str] = []   # Titel der offenen eigenen PRs, die nicht verwaist sind
     print("Offene PRs:" if offene else "Offene PRs: keine")
     for pr in offene:
         kategorie, text = einstufen(
@@ -1083,6 +1123,9 @@ def befehl_lage() -> int:
             belegt.update(belegte_ids(pr.get("title")))
             if kategorie != "blockiert":
                 eigene_offen += 1
+        # Auch ein PR aus dem Chat („andere“) belegt seinen Tag; nur Fremde und Verwaiste zählen nicht.
+        if kategorie not in ("fremd", "verwaist"):
+            titel_belegt.append(pr.get("title") or "")
         print(f"  #{pr['number']} [{kategorie}] {text} · {kurz(pr.get('title'))}")
     grenze = 6 if name == "Endspurt" else 3
     erlaubt = "ja" if eigene_offen < grenze else "nein, erst einen fertig machen"
@@ -1111,12 +1154,13 @@ def befehl_lage() -> int:
 
     plaene = staffel_plaene()
     if plaene:
-        staffel_nr, plan = plaene[-1]   # die Staffel, an der die Werkstatt gerade arbeitet
+        staffel_nr, plan = aktuelle_staffel(plaene)   # die Staffel, an der die Werkstatt gerade arbeitet
         # „Werkstatt: ruht“ gilt, egal im Plan welcher Staffel es steht (der Auftrag nennt den Plan von Staffel 1).
         ruht = next(((True, f"Plan Staffel {n}: {grund}" if n != staffel_nr else grund)
                      for n, p in plaene for ruht_hier, grund in [lies_werkstatt(p.read_text(encoding="utf-8"))]
                      if ruht_hier), None)
-        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht))
+        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht,
+                           set().union(*(belegte_tage(t, staffel_nr) for t in titel_belegt))))
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
@@ -1320,9 +1364,10 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             laufend = laufende_werkstatt(eigene_kommentare(nummer, seit=zeitpunkt - ABBRUCH_NACH, seiten=3), zeitpunkt)
         except (GhFehler, OSError, ValueError, KeyError, TypeError) as fehler:
             print(f"Laufprotokoll nicht lesbar ({fehler}); der Lauf arbeitet.")
-            laufend = None
-        if laufend:
-            print(f"Pause: Der Lauf „{laufend[1]}“ von {berlin(laufend[0])} arbeitet noch an der Werkstatt. "
+            laufend = []
+        if len(laufend) >= WERKSTATT_ZUGLEICH:
+            wer = ", ".join(f"{name} {berlin(zeit)}" for zeit, name in laufend)
+            print(f"Pause: Es arbeiten schon {len(laufend)} Läufe an der Werkstatt ({wer}). "
                   "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
             return 10
     zeile = f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
