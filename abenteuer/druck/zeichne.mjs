@@ -327,11 +327,11 @@ function schwert(s, x, y, f = 1) {
   for (const [a, b, c, d] of [[8, 2, 13, -1], [8.5, 9, 14, 9], [8, 16, 13, 19]]) s.linie([p(a, b), p(c, d)], { dick: 0.5 }).linie([p(-a, b), p(-c, d)], { dick: 0.5 });
 }
 function schild(s, x, y, f = 1) {
-  const kontur = (k) => kurve([[-22, -26], [0, -31], [22, -26], [23, -2], [15, 17], [0, 31], [-15, 17], [-23, -2], [-22, -26]], 5).map(([a, b]) => [x + a * k * f, y + b * k * f]);
+  // Drei Kanten einzeln, damit alle Ecken gleich spitz bleiben: oben, rechts, links.
+  const kontur = (k) => [[[-22, -26], [0, -31], [22, -26]], [[22, -26], [23, -2], [15, 17], [0, 31]], [[0, 31], [-15, 17], [-23, -2], [-22, -26]]].flatMap((kante) => kurve(kante, 5).slice(0, -1)).map(([a, b]) => [x + a * k * f, y + b * k * f]);
   s.form(kontur(1), { gerade: false, dick: 1, wackel: 0.12 });
   s.form(kontur(0.84), { gerade: false, dick: 0.5, wackel: 0.1 });
   for (const [a, b] of [[-20, -23], [20, -23], [-20.4, -2], [20.4, -2], [0, 27.6], [0, -28.4], [-12.6, 15.8], [12.6, 15.8]]) s.form(bogen(x + a * f, y + b * f, 1.1, 1.1, 0, 360, 7), { gerade: false, dick: 0.45, wackel: 0.05 });
-  s.text(x, y - 3.4 * f, "Male hier", { gross: 4.6, anker: "middle", kursiv: true }).text(x, y + 2.4 * f, "dein Zeichen", { gross: 4.6, anker: "middle", kursiv: true });
 }
 function laterne(s, x, y, f = 1) {
   const p = (a, b) => [x + a * f, y + b * f];
@@ -348,10 +348,10 @@ function laterne(s, x, y, f = 1) {
 
 function rollenkarten() {
   const s = new Stift(20261223);
-  s.text(105, 17.5, "Spielt ihr zu mehreren? Schneidet die Karten aus. Jeder nimmt eine.", { gross: 5, anker: "middle", fett: true });
+  s.text(105, 17.5, "Hört ihr zusammen zu? Schneidet die Karten aus. Jeder nimmt eine.", { gross: 5, anker: "middle", fett: true });
   const karten = [
     { wort: "Schwert", bild: schwert, farbe: "rot", satz: ["Du gehst mutig voran."] },
-    { wort: "Schild", bild: schild, farbe: "blau", satz: ["Du bist behutsam", "und beschützt andere."] },
+    { wort: "Schild", bild: schild, farbe: "blau", satz: ["Du bist behutsam", "und beschützt andere."], dazu: "Auf den Schild passt dein eigenes Zeichen." },
     { wort: "Laterne", bild: laterne, farbe: "gelb", satz: ["Du siehst genau hin", "und fragst nach."] },
   ];
   karten.forEach((k, i) => {
@@ -361,10 +361,11 @@ function rollenkarten() {
     k.bild(s, 54, y + h / 2 + (i === 0 ? 1.6 : i === 2 ? 4.5 : 0), i === 0 ? 0.82 : i === 1 ? 0.93 : 0.92);
     s.buchstaben(94, y + 30, k.wort, { gross: 15 });
     k.satz.forEach((z, n) => s.text(94, y + 43 + n * 7.4, z, { gross: 6.4 }));
-    s.text(94, y + 62.5, `Die Taste leuchtet ${k.farbe}. Male die Karte so an.`, { gross: 4.3, kursiv: true });
+    s.text(94, y + (k.dazu ? 60 : 62.5), `Die Taste leuchtet ${k.farbe}. Male die Karte so an.`, { gross: 4.3, kursiv: true });
+    if (k.dazu) s.text(94, y + 65.6, k.dazu, { gross: 4.3, kursiv: true });
   });
   const y = 259.5;
-  ["Die Wahl geht reihum: erst Schwert, dann Schild, dann Laterne, dann wieder von vorn.", "Wer dran ist, entscheidet und darf jede Taste drücken. Die anderen dürfen raten und helfen.", "Zählt selbst mit, wer dran ist. Das Gerät weiß nicht, wie viele ihr seid."].forEach((z, i) => s.text(105, y + 6 + i * 6.6, z, { gross: 4.6, anker: "middle" }));
+  ["Die Wahl geht reihum: erst Schwert, dann Schild, dann Laterne, dann wieder von vorn.", "Wer dran ist, entscheidet und darf jede Taste drücken. Die anderen dürfen raten und helfen.", "Seid ihr zu zweit? Dann legt eine Karte weg. Seid ihr mehr als drei? Dann teilt euch eine.", "Zählt selbst mit, wer dran ist. Das Gerät weiß nicht, wie viele ihr seid."].forEach((z, i) => s.text(105, y + 6 + i * 6.6, z, { gross: 4.6, anker: "middle" }));
   return alsSvg({ breite: 210, hoehe: 297, stift: s, titel: "Rollenkarten: Schwert, Schild, Laterne", beschreibung: "Drei Karten zum Ausschneiden und Ausmalen, eine je Taste, mit einer Regel für mehrere Kinder." });
 }
 
@@ -373,7 +374,7 @@ function rollenkarten() {
 function merkzettel() {
   const s = new Stift(20261224);
   s.buchstaben(105 - wortBreite("Kuniberts Merkzettel") * 0.59 + 0.9, 33.5, "Kuniberts Merkzettel", { gross: 11.8 });
-  s.text(105, 44.5, "Was weiß Kunibert jetzt, das er gestern noch nicht wusste? Schreib es auf oder male es.", { gross: 4.5, anker: "middle" });
+  s.text(105, 44.5, "Was hat Kunibert heute herausgefunden? Schreib es auf oder male es.", { gross: 4.5, anker: "middle" });
   const h = 30;
   for (let k = 0; k < 7; k++) {
     const y = 50 + k * (h + 1.9);
@@ -391,6 +392,7 @@ export const BLAETTER = { "karte.svg": karte, "rollenkarten.svg": rollenkarten, 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf("--ziel"), ziel = i >= 0 ? process.argv[i + 1] : HIER;
+  if (!ziel) { console.error("Nach --ziel fehlt der Ordner."); process.exit(1); }
   mkdirSync(ziel, { recursive: true });
   for (const [name, zeichne] of Object.entries(BLAETTER)) {
     const svg = zeichne();

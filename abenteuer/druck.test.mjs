@@ -52,6 +52,8 @@ test("Die Karte: Platz für den eigenen Namen, drei leere Bänder und sieben Tag
   assert.ok(t.includes("Diese Karte gehört:"));
   assert.ok(t.some((z) => /leeren Bänder sind für Namen/.test(z)));
   for (let k = 1; k <= 7; k++) assert.ok(t.includes(`Tag ${k}`), `Tag ${k}`);
+  const skript = readFileSync(join(ORDNER, "zeichne.mjs"), "utf8").match(/^function karte\(\)[\s\S]*?^}/m)[0];
+  assert.equal([...skript.matchAll(/^ {2}band\(s, /gm)].length, 4, "Titel und drei leere Bänder");
 });
 
 test("Die Rollenkarten: je Taste eine Karte mit der Farbe ihres Lichts, und der Satz, dass das Gerät die Kinder nicht zählt", () => {
@@ -59,6 +61,7 @@ test("Die Rollenkarten: je Taste eine Karte mit der Farbe ihres Lichts, und der 
   for (const farbe of ["rot", "blau", "gelb"]) assert.equal(t.filter((z) => z === `Die Taste leuchtet ${farbe}. Male die Karte so an.`).length, 1, farbe);
   assert.ok(t.some((z) => /Das Gerät weiß nicht, wie viele ihr seid\./.test(z)));
   assert.ok(t.some((z) => /darf jede Taste drücken/.test(z)), "Eine Rolle sperrt keine Taste");
+  assert.ok(t.some((z) => /zu zweit\?.*mehr als drei\?/.test(z)), "Die Regel geht nicht nur mit drei Kindern auf");
 });
 
 test("Kein Blatt verrät etwas aus der Geschichte, legt Offenes fest oder lockt mit Belohnungen", () => {

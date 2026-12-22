@@ -7,7 +7,7 @@ Drei Blätter, die das Spiel vom Gerät weg an den Tisch holen. Alles ist schwar
 | Blatt | Papier | Was das Kind damit tut |
 | --- | --- | --- |
 | [`karte.svg`](karte.svg) | A3 quer, geht auch auf A4 | Kuniberts Karte ausmalen und weitermalen: das Dorf mit dem Gasthaus, die steinerne Brücke, der Wald, der Berg. Drei leere Bänder sind für Namen, die sich das Kind ausdenkt. Unten ist für jeden Tag ein Feld |
-| [`rollenkarten.svg`](rollenkarten.svg) | A4 hoch | Schwert, Schild und Laterne ausschneiden. Für mehrere Kinder: Die Wahl geht reihum |
+| [`rollenkarten.svg`](rollenkarten.svg) | A4 hoch | Schwert, Schild und Laterne ausschneiden. Für mehrere Kinder: Die Wahl geht reihum. Zu zweit bleibt eine Karte liegen, ab vier teilen sich zwei eine |
 | [`merkzettel.svg`](merkzettel.svg) | A4 hoch | Aufschreiben oder malen, was Kunibert neu weiß. Das hilft beim Rätseln: Was Kunibert an einem Tag lernt, kann Tage später zählen |
 
 ## Drucken

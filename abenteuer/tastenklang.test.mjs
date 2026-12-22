@@ -124,3 +124,20 @@ test("Tastenklang: Die Hörprobe enthält alle sechs und ist nur zum Anhören la
   assert.ok(sprachPegel(probe).spitze <= 0.9);
   assert.ok(lautestesStueck(probe).db > TASTENKLANG_PEGEL_DB, "lauter als die Dateien fürs Gerät");
 });
+
+test("Tastenklang: Die Probe-Seite kennt alle sechs Klänge und spielt sie nur bei einem Druck", () => {
+  const seite = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
+  for (const k of alle) assert.match(seite, new RegExp(`^ {2}${k.name}: \\(c\\) => \\{`, "m"), k.name);
+  assert.match(seite, /\{ klang: "taste_" \+ taste \}/, "erster Druck: Klang vor der Ansage");
+  assert.match(seite, /gedrueckt \? "taste_" \+ taste \+ "_wahl" : null/, "zweiter Druck: nur, wenn wirklich gedrückt wurde");
+});
+
+test("Tastenklang: Fehlt nach einem Schalter die Angabe, sagt der Befehl es und schreibt nichts", () => {
+  const befehl = fileURLToPath(new URL("./tastenklang.mjs", import.meta.url));
+  for (const [args, was] of [[["--ziel"], /Nach --ziel fehlt der Ordner/], [["--ziel", "--probe", "x.wav"], /Nach --ziel fehlt der Ordner/], [["--probe"], /Nach --probe fehlt die Datei/]]) {
+    const lauf = spawnSync(process.execPath, [befehl, ...args], { encoding: "utf8" });
+    assert.equal(lauf.status, 1, args.join(" "));
+    assert.match(lauf.stderr, was);
+    assert.equal(lauf.stdout, "");
+  }
+});

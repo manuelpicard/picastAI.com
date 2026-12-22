@@ -39,7 +39,7 @@ export const TASTENKLANG_PEGEL_DB = -21;
 export const TASTENKLANG_MAX_SPITZE = 0.5;
 /** Fester Zufall für alles Rauschen (Schaben, Klick, Flamme): dieselbe Datei bei jedem Lauf. */
 export const TASTENKLANG_SAMEN = 20261222;
-/** Was man hört, je Klang ein Satz (für Tonstudio, Probe-Seite und Doku). */
+/** Was man hört, je Klang ein Satz (der Befehl unten zeigt ihn neben den Maßen). */
 export const TASTENKLANG_TEXT = {
   schwert: { druck: "Ein kurzes helles Sching: die Hand am Schwert.", wahl: "Das Schwert fährt aus der Scheide und klingt nach." },
   schild: { druck: "Ein hölzernes Tock: die Hand am Schild.", wahl: "Tock-tock: Der Schild sitzt fest am Arm." },
@@ -53,8 +53,6 @@ const TAU = 2 * Math.PI;
 
 /** Weiche Blende von 0 auf 1 in "dauer" Sekunden ab "ab" (halber Kosinus). */
 const ein = (t, ab, dauer) => (t <= ab ? 0 : t >= ab + dauer ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * (t - ab) / dauer));
-/** Abklingen ab "ab" mit der Zeit "tau" (Sekunden bis auf rund ein Drittel). */
-const ab = (t, von, tau) => (t < von ? 0 : Math.exp(-(t - von) / tau));
 
 /**
  * Teiltöne, die einzeln abklingen: [{ hz, laut, tau, schweb?, zwilling? }]. "schweb" (Hz) gibt einem Teilton einen leicht
@@ -282,8 +280,12 @@ export function hoerprobe({ pauseSekunden = 0.8 } = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const wert = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
-  const ziel = wert("--ziel") ?? KLANG_ORDNER;
+  const wert = (name, was) => {
+    const i = process.argv.indexOf(name), v = i >= 0 ? process.argv[i + 1] : undefined;
+    if (i >= 0 && (!v || v.startsWith("--"))) { console.error(`Nach ${name} fehlt ${was}.`); process.exit(1); }
+    return v;
+  };
+  const ziel = wert("--ziel", "der Ordner") ?? KLANG_ORDNER, probe = wert("--probe", "die Datei");
   mkdirSync(ziel, { recursive: true });
   for (const k of alleTastenklaenge()) {
     writeFileSync(join(ziel, `${k.name}.wav`), k.wav);
@@ -291,7 +293,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`${k.name}.wav: ${m.sekunden.toFixed(2)} s, lautestes Stück ${m.stueckDb.toFixed(1)} dB, Spitze ${m.spitze.toFixed(2)}, Schwerpunkt ${Math.round(m.schwerpunktHz)} Hz. ${k.text}`);
   }
   console.log(`Sechs Tastenklänge → ${ziel}`);
-  const probe = wert("--probe");
   if (probe) {
     mkdirSync(dirname(probe), { recursive: true });
     writeFileSync(probe, hoerprobe());
