@@ -69,7 +69,9 @@ export function pruefeTage(tage, staffel = ladeStaffel(), { mitgenommen = [] } =
   const bekannt = new Set(mitgenommen);
   const namen = { figuren: Object.keys(staffel.figuren ?? {}), klaenge: Object.keys(staffel.klaenge ?? {}) };
   for (const t of tage) {
-    for (const e of pruefeFolge(t.folge, bekannt, namen)) fehler.push(`Tag ${t.nr}: ${e}`);
+    // Der Arbeitstitel eines Gerüsts („Gerüst Tag 4: Der leere Berg“) wird nie vorgelesen; geprüft wird der Titel dahinter.
+    const folge = t.quelle === "Gerüst" ? { ...t.folge, titel: String(t.folge.titel ?? "").replace(/^Gerüst Tag \d+: /, "") } : t.folge;
+    for (const e of pruefeFolge(folge, bekannt, namen)) fehler.push(`Tag ${t.nr}: ${e}`);
     for (const w of merkbar(t.folge)) bekannt.add(w);
   }
   return fehler;

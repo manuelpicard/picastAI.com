@@ -5,21 +5,23 @@ Hier liegen Kunibert-Folgen, bei denen das Kind mit drei Tasten mitentscheidet. 
 ## Ausprobieren
 
 ```bash
-node abenteuer/pruefen.mjs                 # prüft die Staffel und alle Folgen
+node abenteuer/pruefen.mjs                 # prüft alle Staffeln und alle Folgen, spielt jede Staffel 2.000 Mal durch
 node abenteuer/spielen.mjs                 # den nächsten Tag als Text spielen: 1 Schwert, 2 Schild, 3 Laterne
-node abenteuer/spielen.mjs --tag 1         # einen Tag noch einmal erleben (spätere Tage sind danach wieder offen)
+node abenteuer/spielen.mjs --staffel 1 --tag 1   # einen Tag noch einmal erleben (spätere Tage sind danach wieder offen)
 node abenteuer/spielen.mjs --spieler 3     # mehrere Kinder: die Wahl geht reihum
 node abenteuer/spielen.mjs --gute-nacht    # niemand muss drücken: Kunibert entscheidet an jeder Wahl selbst; Absätze mit "gute_nacht" richten sich danach
 node abenteuer/spielen.mjs --neu           # von vorn
-# an einer Wahl: n = noch einmal hören (letzter Absatz und Frage), d = was Kunibert dabeihat
-node abenteuer/vorlesen.mjs --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
-node abenteuer/vorlesen.mjs --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
-node abenteuer/vorlesen.mjs --tag 2 --tasten schild,warten     # "warten" oder "-": Niemand drückt, der Erzähler fragt nach, Kunibert wartet ab
-node abenteuer/vorlesen.mjs --tag 1 --gute-nacht               # der Tag, wie er im Gute-Nacht-Modus klingt (ohne --tasten; geht mit --nur-gehoert)
+# an einer Wahl: n = noch einmal hören (letzter Absatz und Frage), d = was Kunibert dabeihat; im Takt: t oder 1 bis 3 = jetzt drücken
+node abenteuer/vorlesen.mjs --staffel 1 --tag 2 --wege # alle Wege eines Tages: Tasten, Wörter, was Kunibert am Abend weiß
+node abenteuer/vorlesen.mjs --staffel 1 --tag 2 --tasten laterne,schwert   # ein Weg im Wortlaut, ohne Eingabe (für Lektorat und Hörprobe)
+node abenteuer/vorlesen.mjs --staffel 1 --tag 2 --tasten schild,warten     # "warten" oder "-": Niemand drückt, der Erzähler fragt nach, Kunibert wartet ab
+node abenteuer/vorlesen.mjs --staffel 1 --tag 1 --gute-nacht               # der Tag, wie er im Gute-Nacht-Modus klingt (ohne --tasten; geht mit --nur-gehoert)
 node abenteuer/geruest.mjs                 # die ganze Staffel durchrechnen: Sieg, Sackgassen, Wirkung jedes Worts (docs/Abenteuer-Staffel-1-Geruest.md)
 ```
 
-Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen (Vorlage: `probe-vorlage.html`). Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser. „Niemand drückt“ zeigt und spricht beim ersten Mal die Nachfrage der Wahl. Der Knopf „Gute Nacht: aus/an“ beginnt den Tag neu und zeigt ihn so, wie er im Gute-Nacht-Modus klingt: Kunibert entscheidet an jeder Wahl selbst, und die Absätze richten sich danach.
+**Welche Staffel?** Ohne `--staffel <n>` nehmen `spielen.mjs`, `vorlesen.mjs` und `probe.mjs` die höchste Staffel, in der schon eine Folge steht. Ein Tippfehler in einem Schalter ist seit 22.12.2026 ein Fehler; vorher spielte zum Beispiel `--tag=2` still einen anderen Tag.
+
+Zum Durchklicken im Browser, auch am Handy: `node abenteuer/probe.mjs` schreibt `abenteuer/probe.html`, eine einzelne Datei mit allen Folgen einer Staffel (Vorlage: `probe-vorlage.html`). Die Seite lädt nichts aus dem Netz und merkt sich je Staffel, welche Tage gespielt sind. Sie zeigt auch Entwürfe und ist für Erwachsene zum Ausprobieren, nicht für Kinder. Mit „Vorlesen: an“ spricht die Stimme des Geräts jede Figur etwas höher oder tiefer, und an den Stellen mit ♪ erklingen einfache Platzhalter-Klänge aus dem Browser. „Niemand drückt“ zeigt und spricht beim ersten Mal die Nachfrage der Wahl. Der Knopf „Gute Nacht: aus/an“ beginnt den Tag neu und zeigt ihn so, wie er im Gute-Nacht-Modus klingt: Kunibert entscheidet an jeder Wahl selbst, und die Absätze richten sich danach.
 
 Am Rechner: 1, 2 oder 3 einmal tippen, um die Bedeutung zu hören, noch einmal dieselbe Zahl, um zu entscheiden. Leere Eingabe heißt „niemand drückt“: Der Erzähler fragt einmal nach (mit der `nachfrage` der Wahl, sonst mit der Frage), dann wartet Kunibert ab (Abschnitt „Abwarten“). Der Stand liegt in `abenteuer/stand.json` (nicht im Repo). Mit Ton: Abschnitt „Anhören“.
 
@@ -202,9 +204,10 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - `nachfrage` gibt es nur an einer Wahl, höchstens 160 Zeichen. `gute_nacht` gibt es nur in der Bedingung eines Absatzes, nie in einer Weiche, in `staffel.dabei`, in `merkt` oder als Wort in `staffel.wissen`.
 - Jede Wahl bedeutet etwas: Jede Taste bringt etwas Eigenes (ein Ding, ein Wissen, einen Helfer) oder kostet etwas, und kein Weg ist ein anderer Weg mit Zugabe. Sonst wäre eine Taste einfach die bessere.
 - Hinweise sind fair: Was eine Wahl gefährlich macht, steht vorher in der Geschichte (zum Beispiel der mürbe Fels am Rand).
+- `pruefen.mjs` zeigt je Tag die Wörter je Weg zweimal: gerechnet ohne und mit allem Vorwissen, und „beim Durchspielen“, also mit dem Vorwissen, das im Spiel wirklich vorkommt (`erspielt` in `folge.mjs`, immer dieselben 2.000 Läufe mit zufälligen Tasten). Die zweite Angabe ist die ehrlichere: Alles zu wissen kommt oft gar nicht vor, und manches dazwischen ist kürzer oder länger. Sie ist eine Stichprobe: Einzelne seltene Wege können etwas kürzer oder länger sein.
 - `pruefen.mjs` nennt am Ende die Wörter, die gemerkt werden und nach denen noch keine Folge fragt („noch ohne Wirkung“). Das ist kein Fehler, aber jedes dieser Wörter braucht einen späteren Tag, der es aufgreift (Plan: [`docs/Abenteuer-Staffel-1.md`](../docs/Abenteuer-Staffel-1.md)).
 - Der Erzähler erzählt von Kunibert. Das Gerät ist nicht Kunibert und spielt keinen Freund.
-- Der Abspieler am Rechner erzählt einen Weg so, wie `vorlesen.mjs --nur-gehoert` ihn zeigt: `abenteuer/spielen.test.mjs` startet `spielen.mjs` wie am Rechner des Betreibers und tippt Tasten, Abwarten, „Noch einmal“, „Was Kunibert dabeihat“ und den Takt; der Stand geht dabei von Tag zu Tag mit. Jede neue Folge läuft dort von selbst mit: bis 24 Wege alle, sonst eine feste Auswahl, die jeden Knoten mit jeder Taste, jedem Abwarten und jedem Ausgang im Takt spielt und jede Zeile erzählt, die man an dem Tag hören kann. Für die Test-Folgen hat `spielen.mjs` die Schalter `--staffel <Datei>` und `--folgen <Ordner>`.
+- Der Abspieler am Rechner erzählt einen Weg so, wie `vorlesen.mjs --nur-gehoert` ihn zeigt: `abenteuer/spielen.test.mjs` startet `spielen.mjs` wie am Rechner des Betreibers und tippt Tasten, Abwarten, „Noch einmal“, „Was Kunibert dabeihat“ und den Takt; der Stand geht dabei von Tag zu Tag mit. Jede neue Folge läuft dort von selbst mit: bis 24 Wege alle, sonst eine feste Auswahl, die jeden Knoten mit jeder Taste, jedem Abwarten und jedem Ausgang im Takt spielt und jede Zeile erzählt, die man an dem Tag hören kann. Spätere Staffeln laufen auch mit (ein Weg je Knoten, Taste und hörbarer Zeile). Für die Test-Folgen hat `spielen.mjs` die Schalter `--staffel-datei <Datei>` und `--folgen <Ordner>`.
 
 ## Wie Folgen entstehen
 
