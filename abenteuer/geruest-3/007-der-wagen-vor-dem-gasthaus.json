@@ -24,15 +24,15 @@
     "Kunibert hat kaum geschlafen. Es ist der Morgen, an dem der Wagen fahren soll. Er steht vor dem Gasthaus, und oben auf dem Kutschbock sitzt schon die alte Frau: auf ihrem umgedrehten Topf, ein Bündel neben sich. Keiner hat sie geholt. Sie ist vor dem Hahn aus dem Wald gekommen. Ihr wolltet fahren. Ich bin da. (Ein eigener Tag mit einem eigenen Ort: Alles spielt heute am Wagen und um den Wagen. Kein Satz von gestern kommt wörtlich wieder.)",
     "Das Dorf steht um den Wagen herum und sieht auf seine Schuhe. Die Bäckerin stellt einen Korb Brot auf das Wagenbrett, für unterwegs, und sieht die alte Frau dabei nicht an.",
     "Der Müller zeigt hinauf: Seht ihr, wie sie sitzt? So saß sie nachts am Meiler, auf dem Topf! Sie: So habe ich am Meiler auch gesessen. Mehr sagt sie nicht. (Für alle an diesem Tag: Am Meiler hat sie auf ihrem Topf gesessen und gewartet. Worauf, und warum sie es keinem gesagt hat, bleibt offen.)",
-    "Der Braune steht schon in der Deichsel. Aber der Kutscher spannt nicht an: Der Gaul hat über Nacht ein Eisen verloren, sagt er und sieht dabei in die Luft. Der Schmied hebt den Huf an und brummt: Ein Eisen? Das ist in einer Stunde drauf. Dann fahrt ihr. (Der Kalender: Es ist der Morgen des Wagens, wie an Tag fünf angesagt. Das Eisen schenkt eine Stunde. Die Nacht muss Kunibert selbst gewinnen. Wer diesen Tag noch einmal spielt, hört nichts Falsches.)",
+    "Der Braune steht schon neben der Deichsel. Aber der Kutscher schirrt ihn nicht an: Der Gaul hat über Nacht ein Eisen verloren, sagt er und sieht dabei in die Luft. Der Schmied hebt den Huf an und brummt: Ein Eisen? Das ist in einer Stunde drauf. Dann fahrt ihr. (Der Kalender: Es ist der Morgen des Wagens, wie an Tag fünf angesagt. Das Eisen schenkt eine Stunde. Die Nacht muss Kunibert selbst gewinnen. Wer diesen Tag noch einmal spielt, hört nichts Falsches.)",
     "Die Dohle lässt etwas in den Brunneneimer fallen, plonk: ein Hufeisen. Der Kutscher fischt es heraus und steckt es sehr schnell ein. Die Wirtin sieht es, stellt ein doppeltes Frühstück auf die Bank vor dem Haus und fragt nichts.",
     {
      "wenn": "g_dorf",
-     "text": "Mit g_dorf (gestern kam das Dorf nicht mit; Kunibert erinnert sich): Er hat die Nacht allein am Korb gesessen. Zum Kutscher sagt er, wie es war: Gesehen hat es wieder nur einer. Heute brauche ich alle. Der Kutscher: Dann fang bei denen an, die hier schon stehen."
+     "text": "Mit g_dorf (gestern kam das Dorf nicht mit; Kunibert erinnert sich): Er hat die Nacht allein am Korb gewacht. Zum Kutscher sagt er, wie es war: Allein wachen hilft nicht. Heute brauche ich alle. Der Kutscher: Dann fang bei denen an, die hier schon stehen."
     },
     {
      "wenn": "g_glut",
-     "text": "Mit g_glut (gestern stimmte der Platz für die Glut nicht; Kunibert erinnert sich): Er sieht den neuen Korb an und weiß: An den Leuten lag es gestern nicht. Die Glut lag falsch. Heute überlegt er zuerst, was er über den Dieb weiß, und dann erst, wohin sie gehört."
+     "text": "Mit g_glut (gestern stimmte der Platz für die Glut nicht; Kunibert erinnert sich): Er sieht den neuen Korb an und weiß: Gestern hat es an der Glut gelegen. Sie hatte nicht den rechten Platz. Heute überlegt er zuerst, was er über den Dieb weiß, und dann erst, wohin sie gehört."
     },
     {
      "wenn": "g_frau",
@@ -424,7 +424,7 @@
    "text": [
     "Den Wagen hält an diesem Tag ein anderer auf. Der Schmied schlägt das Eisen auf, und der Kutscher findet das nächste locker, und danach noch eines. Als das letzte sitzt, steht die Sonne am Grat. Der Kutscher: Im Dunkeln fährt keiner über die Brücke. Das Dorf geht heim. Gewacht wird heute nicht. (Auch dieser Weg hat seine Nacht, und der Fahrtag vergeht nicht stumm.)",
     "Die alte Frau bleibt sitzen. Kunibert bringt ihr eine Decke und eine Schüssel Suppe hinauf und setzt sich auf das Trittbrett. So sitzen zwei am Wagen, als der Mond untergeht. Der Hahn kräht im Dunkeln. Dann schlürft es, weit weg, hinter den Häusern. Sie: Hörst du. Ich sitze hier. Und dort schlürft es. Kunibert: Ich weiß. Sie: Dann weißt du jetzt, wie das ist, wenn es einer weiß und keiner glaubt es. (Kein Vorwurf; sie sagt es beinahe freundlich. Nichts kommt in die Nähe des Wagens.)",
-    "Kunibert geht hinein. Im Gasthaus brennt noch Licht. Am zweiten Abend schenkt ihm niemand mehr etwas. Er hat, was er braucht; er muss nur darauf kommen. (Faden nach dem Fehlschlag: Am Abend von Tag sieben zeigt einer auf das, was Kunibert schon hat und heute nicht gebraucht hat. Grund: Das Gerät vergisst beim Wiederholen, was dieser Tag gebracht hat. Ein Geschenk vom Abend wäre am nächsten Morgen fort.)"
+    "Kunibert geht hinein. Im Gasthaus brennt noch Licht; die Wirtin stellt ihm die Suppe hin und fragt nichts. Am zweiten Abend schenkt ihm niemand mehr etwas. Er hat, was er braucht; er muss nur darauf kommen. (Faden nach dem Fehlschlag: Am Abend von Tag sieben zeigt einer auf das, was Kunibert schon hat und heute nicht gebraucht hat. Grund: Das Gerät vergisst beim Wiederholen, was dieser Tag gebracht hat. Ein Geschenk vom Abend wäre am nächsten Morgen fort.)"
    ],
    "weiche": [
     {
@@ -451,7 +451,7 @@
      "wenn": {
       "nicht": "z_hirte"
      },
-     "text": "Mit zeuge: In der Gaststube sitzt die Bäckerin vor einem Becher, der kalt geworden ist. Mein Brot hast du gegessen, Ritter. Mein Wort hast du liegen lassen."
+     "text": "Mit zeuge: In der Gaststube sitzt die Bäckerin vor einem Becher, der kalt geworden ist. Den Brotkorb hast du gesehen, Ritter. Mich nicht."
     },
     {
      "wenn": "z_hirte",
@@ -541,7 +541,7 @@
   },
   "c2_platz": {
    "text": [
-    "Der Wagen bleibt vor dem Gasthaus stehen."
+    "Der Wagen bleibt, wo er ist: vor dem Gasthaus, am Dorfplatz."
    ],
    "weiche": [
     {
@@ -617,7 +617,7 @@
   },
   "u_furt": {
    "text": [
-    "Ohne anflug: Der Bach ist lang. Kunibert lässt den Wagen dorthin rollen, wo der Weg ans Wasser stößt: an die Furt. Dort sinken die Räder ein, bis zur Achse. Das halbe Dorf schiebt, und der Wagen rührt sich nicht. Die Glut liegt daneben am Ufer. Der Mond geht unter, der Hahn kräht. Weit bachaufwärts knacken Äste; etwas Schweres landet. Wenig später schlürft es, aber oben im Dorf: Er ist außen um sie herumgegangen. Die Glut an der Furt hat keiner angerührt. Der Wagen steckt bis zum Morgen. Die alte Frau: Ich sitze gut."
+    "Ohne anflug: Der Bach ist lang. Kunibert lässt den Wagen dorthin rollen, wo der Weg ans Wasser stößt: an die Furt. Dort sinken die Räder ein, bis zur Achse. Das halbe Dorf schiebt, und der Wagen rührt sich nicht. Die Glut liegt daneben am Ufer. Der Mond geht unter, der Hahn kräht. Weit bachaufwärts knacken Äste; etwas Schweres landet. Wenig später schlürft es, aber oben im Dorf: Er ist außen um sie herumgegangen. Die Glut an der Furt hat keiner angerührt. Der Wagen steckt bis zum Morgen. Die alte Frau: Von hier oben sieht man wenigstens die Sterne."
    ],
    "weiter": "h2"
   },
@@ -652,7 +652,7 @@
   },
   "h2_kasten": {
    "text": [
-    "Mit glutkasten: Der Kasten aus Eisen steht neben seinem Teller. Kunibert klappt den Deckel auf und zu, auf und zu. Glut gehört in Eisen, hat der Schmied gesagt. Und sein Hof hat Mauern."
+    "Mit glutkasten: Kunibert holt den Kasten aus Eisen vom Wagenbrett herein und stellt ihn neben seinen Teller. Er klappt den Deckel auf und zu, auf und zu. Glut gehört in Eisen, hat der Schmied gesagt. Und sein Hof hat Mauern."
    ],
    "weiter": "bett"
   },
@@ -754,7 +754,7 @@
   },
   "c3_platz": {
    "text": [
-    "Mit bezahlt: Sie hat schon Platz gemacht. Von hier oben sieht man alles: die Glut, den Schatten am Rand, das zappelnde Dorf. Sie beugt sich hinunter und sagt, nicht laut, aber so trocken, dass es jeder unter dem Wagen hört: Wer jetzt aufsteht, den fahre ich morgen selber über die Brücke. Der Schmied setzt sich auf seine Hände. Keiner rührt sich mehr. Kunibert sitzt neben ihr, und jeder im Dorf sieht, wo sie ist und bei wem."
+    "Mit bezahlt: Sie hat schon Platz gemacht. Von hier oben sieht man alles: die Glut, den Schatten am Rand, das zappelnde Dorf. Sie beugt sich hinunter und sagt, nicht laut, aber so trocken, dass es jeder unter dem Wagen hört: Wer jetzt aufsteht, den fahre ich morgen selber über die Brücke. Der Schmied setzt sich auf seine Hände. Keiner rührt sich mehr. Kunibert sitzt neben ihr, und jeder im Dorf sieht, wo sie ist und bei wem. Als es still ist, lässt er sich leise wieder hinunter an seinen Platz."
    ],
    "weiter": "kommt"
   },
@@ -969,7 +969,7 @@
     },
     {
      "wenn": "k_kasten2",
-     "text": "Mit dem Kasten: Die Schnauze steckt tief im Eisen. Der Deckel hängt an seiner Kette, eine Armlänge von Kunibert."
+     "text": "Mit dem Kasten: Die Schnauze steckt tief im Eisen. Der Deckel hängt offen an seiner Kette. Drei Schritte, mehr sind es nicht."
     }
    ],
    "frage": "Der Dieb frisst. Wie zeigt Kunibert ihn dem Dorf?",
