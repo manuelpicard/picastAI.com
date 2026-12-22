@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { request } from "node:http";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, begrenzerHuelle, MAX_BEGRENZEN_DB, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART, alleNehmen } from "./aufnehmen.mjs";
@@ -56,6 +56,18 @@ test("Aufnahme-Server: Seite, Liste, Speichern nur als WAV fürs Gerät, nie au�
     assert.deepEqual((await (await fetch(`${basis}/liste`)).json()).liste.map((e) => e.da), [false, true, false]);
     assert.equal((await fetch(`${basis}/ton/1`)).headers.get("content-type"), "audio/wav");
     assert.equal((await fetch(`${basis}/ton/7`, { method: "POST", body: wav() })).status, 404);
+    // Eine alte Seite (anderer Tag) kennt denselben Platz mit einem anderen Satz: nie überschreiben.
+    assert.equal(vorher.liste[1].datei, basename(datei));
+    assert.equal((await fetch(`${basis}/ton/1?datei=${vorher.liste[1].datei}`, { method: "POST", body: wav() })).status, 200);
+    assert.equal((await fetch(`${basis}/ton/0?datei=${vorher.liste[1].datei}`, { method: "POST", body: wav() })).status, 409);
+    assert.equal(existsSync(eigeneDatei(liste[0].text, ordner)), false);
+    // Eine unlesbare Adresse und ein Fehler beim Speichern beenden den Server nicht.
+    assert.equal(await anfrage(server.address().port, "//"), 400);
+    mkdirSync(`${eigeneDatei(liste[2].text, ordner)}.teil`);
+    const kaputt = await fetch(`${basis}/ton/2`, { method: "POST", body: wav() });
+    assert.equal(kaputt.status, 500);
+    assert.equal((await kaputt.text()).includes(ordner), false, "kein Pfad in der Meldung");
+    assert.equal((await fetch(`${basis}/`)).status, 200, "der Server läuft weiter");
     assert.equal((await fetch(`${basis}/ton/..%2F..%2Fx`)).status, 405);
     assert.equal((await fetch(`${basis}/liste`, { method: "DELETE" })).status, 405);
   } finally {
@@ -468,6 +480,13 @@ test("alleNehmen: jeder hörbare Versuch wird eine Variante (klang/<name>.wav, .
   assert.ok(existsSync(join(klangOrdner, "topf.wav")) && existsSync(join(klangOrdner, "topf.2.wav")));
   assert.equal(existsSync(join(klangOrdner, "topf.3.wav")) || existsSync(join(klangOrdner, "topf.4.wav")), false);
   assert.throws(() => alleNehmen("gibtsnicht", { klangEigen, klangOrdner }), /Tonstudio/);
+  // Musik spielt nur Variante 1: Der gewählte Versuch bleibt es, bei Geräuschen ist die Reihenfolge gleich.
+  mkdirSync(join(klangEigen, "morgenlied"), { recursive: true });
+  for (const nr of [1, 2, 3]) writeFileSync(versuchDatei("morgenlied", nr, klangEigen), wav(5000 + nr));
+  assert.deepEqual(alleNehmen("morgenlied", { klangEigen, klangOrdner }).map((x) => x.versuch), [1, 2, 3], "ohne Wahl der Reihe nach");
+  writeFileSync(join(klangEigen, "morgenlied", "gewaehlt.txt"), "3");
+  assert.deepEqual(alleNehmen("morgenlied", { klangEigen, klangOrdner }).map((x) => x.versuch), [3, 1, 2]);
+  assert.equal(readFileSync(join(klangEigen, "morgenlied", "gewaehlt.txt"), "utf8"), "3");
 });
 
 test("klangAufbereiten liest nur den data-Block, nicht angehängte Blöcke (C2PA)", () => {

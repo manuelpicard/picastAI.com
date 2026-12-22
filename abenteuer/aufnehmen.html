@@ -199,6 +199,7 @@ label.schalter { display: inline-flex; gap: 6px; align-items: center; cursor: po
       <p class="danach" id="danach"></p>
       <button class="knopf-auf" id="aufnehmen" aria-label="Aufnehmen"></button>
       <div class="status" id="status">Leertaste: aufnehmen</div>
+      <button id="nochmal-speichern" hidden>Noch einmal speichern</button>
       <div class="pegel" id="pegel-studio" style="max-width:420px;margin:6px auto"><div></div></div>
       <ul class="urteil" id="urteil"></ul>
       <div class="reihe" style="justify-content:center;margin-top:12px">
@@ -426,6 +427,7 @@ async function starte() {
   // eintrag: der Satz, der beim Start zu sehen war. Wechselt jemand während der Aufnahme den Tag oder den Filter,
   // landet sie trotzdem bei diesem Satz und überschreibt keinen anderen.
   aufnahme = { stuecke: [], rate: ctx.sampleRate, dauer: 0, sprachSeit: null, stilleSeit: null, eintrag: sicht[pos] };
+  ungespeichert = null; el("nochmal-speichern").hidden = true;
   el("aufnehmen").classList.add("laeuft"); el("urteil").replaceChildren();
 }
 let stoppt = false;
@@ -441,14 +443,27 @@ async function stoppe() {
     const e = a.eintrag;
     const hinweise = urteile(roh, ton, a.rate, e.text, rauschen);
     zeigeUrteil(hinweise);
-    const r = await fetch("/ton/" + e.nr, { method: "POST", body: alsWav(normiere(await umrechnen(ton, a.rate))) });
-    if (!r.ok) { el("status").textContent = "Nicht gespeichert: " + await r.text(); return; }
-    e.da = true; daten.liste[e.nr].da = true;
-    seitPause++;
-    el("status").textContent = hinweise.some((h) => h.art !== "gut") ? "Gespeichert, aber schau auf die Hinweise." : "Gespeichert. Enter: weiter.";
-    zeigeStand(); zeigeKnoepfe();
-    if (el("auto-hoeren").checked) anhoeren();
+    await speichere({ e, wav: alsWav(normiere(await umrechnen(ton, a.rate))), hinweise });
   } finally { stoppt = false; }
+}
+// Schlägt das Speichern fehl (Platte voll, Server beendet), bleibt die Aufnahme hier und geht mit dem Knopf noch einmal.
+// Eine neue Aufnahme ersetzt sie.
+let ungespeichert = null;
+async function speichere(was) {
+  const { e, wav, hinweise } = was;
+  let fehler = null;
+  try {
+    const r = await fetch("/ton/" + e.nr + "?datei=" + e.datei, { method: "POST", body: wav });
+    if (!r.ok) fehler = await r.text();
+  } catch (err) { fehler = "der Server antwortet nicht. Läuft aufnehmen.mjs noch?"; }
+  ungespeichert = fehler === null ? null : was;
+  el("nochmal-speichern").hidden = fehler === null;
+  if (fehler !== null) { el("status").textContent = "Nicht gespeichert: " + fehler; return; }
+  e.da = true; daten.liste[e.nr].da = true;
+  seitPause++;
+  el("status").textContent = hinweise.some((h) => h.art !== "gut") ? "Gespeichert, aber schau auf die Hinweise." : "Gespeichert. Enter: weiter.";
+  zeigeStand(); zeigeKnoepfe();
+  if (el("auto-hoeren").checked) anhoeren();
 }
 function zeigeUrteil(hinweise) {
   el("urteil").replaceChildren(...hinweise.map((h) => { const li = document.createElement("li"); li.className = h.art; li.textContent = (h.art === "gut" ? "✓ " : h.art === "warn" ? "• " : "✗ ") + h.text; return li; }));
@@ -710,6 +725,7 @@ el("zum-einrichten").addEventListener("click", () => { el("studio").hidden = tru
 el("aufnehmen").addEventListener("click", umschalten);
 el("anhoeren").addEventListener("click", anhoeren);
 el("nochmal").addEventListener("click", umschalten);
+el("nochmal-speichern").addEventListener("click", () => { if (ungespeichert) speichere(ungespeichert); });
 el("weiter").addEventListener("click", weiter);
 el("zurueck").addEventListener("click", zurueck);
 el("tag").addEventListener("change", () => { letzterKnoten = null; zeigeSicht(); });
