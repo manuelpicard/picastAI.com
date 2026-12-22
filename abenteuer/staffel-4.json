@@ -1,0 +1,87 @@
+{
+  "id": "staffel-4",
+  "titel": "Die Reise zu den Feuerbergen",
+  "tagesansage": "Es ist Sommer.",
+  "folgen": [],
+  "figuren": {
+    "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
+    "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
+    "kutscher": "Der Kutscher: gutmütig, laut, lacht gern",
+    "alte_frau": "Die alte Frau im Wald: trocken und rätselhaft; man weiß nie, ob sie es freundlich meint",
+    "koehler": "Der Köhler: alt, wortkarg, brummig",
+    "schmied": "Der Schmied: kräftig, tiefe Stimme, geradeheraus"
+  },
+  "klaenge": {
+    "morgenlied": "Ein paar helle Töne am Morgen. Jeder Tag fängt mit denselben Tönen an.",
+    "abendlied": "Ein paar leise Töne zum Einschlafen. Jeder Tag hört mit denselben Tönen auf.",
+    "aufbruch": "Ruhige, entschlossene Töne. In dieser Staffel: Kunibert verlässt das Dorf mit den Glocken und geht zum Berg.",
+    "berg_kalt": "Weite, helle Töne, erleichtert und ohne Fanfare. In dieser Staffel: nach dem Sieg, wenn der Drache in der Glut liegen bleibt.",
+    "denkpause": "Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut.",
+    "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg.",
+    "dohle": "Eine Dohle ruft, hell und frech: tschack, tschack.",
+    "topf": "Etwas blubbert in einem Topf über dem Feuer.",
+    "topf_still": "Etwas blubbert in einem Topf, langsamer und langsamer, dann nicht mehr.",
+    "knistern": "Es knackt und knistert, ganz leise.",
+    "zischen": "Wasser zischt auf etwas Heißem.",
+    "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
+    "kutsche": "Hufe und Räder holpern über Pflastersteine.",
+    "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig.",
+    "fluegel": "Große Flügel schlagen langsam und schwer, hoch oben, viele Male. Nie plötzlich laut.",
+    "sausen": "Etwas Großes saust aus der Höhe herunter: ein langer Ton, der tiefer und tiefer wird. Schwillt langsam an.",
+    "regen": "Regen trommelt gleichmäßig auf ein umgedrehtes Boot.",
+    "bergatem": "Ein langes, weiches Zischen wie ein Ausatmen. Dann ist es still, drei ruhige Atemzüge lang.",
+    "glocken": "Viele Glocken läuten durcheinander, große und winzige, ein Stück weit weg. Eine klingt ein wenig falsch.",
+    "gloeckchen": "Eine winzige Glocke klingelt, ganz fein, nur einmal.",
+    "bruellen": "Der Drache brüllt, tief unten und weit weg. Schwillt langsam an, nie plötzlich laut."
+  },
+  "mitnehmen": [
+    "pferd",
+    "wiedergut",
+    "bezahlt"
+  ],
+  "dabei": [
+    {
+      "wenn": "steinkasten",
+      "text": "Ein Kasten für den Stein, mit einem Deckel, der ganz dicht schließt."
+    },
+    {
+      "wenn": "zange",
+      "text": "Eine Zange aus Eisen, so lang wie Kunibert selbst."
+    },
+    {
+      "wenn": "sohlen",
+      "text": "Sohlen aus dickem Holz, mit Riemen daran."
+    },
+    {
+      "wenn": "glut",
+      "text": "Ein kleiner Topf aus Ton, in dem Glut unter der Asche schläft."
+    }
+  ],
+  "wissen": {
+    "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
+    "wiedergut": "Kunibert hat dem Köhler geholfen. Der Köhler hilft ihm auch.",
+    "bezahlt": "Kunibert hat der alten Frau ihren Preis bezahlt. Bei ihr ist er nichts mehr schuldig.",
+    "nass": "Nass und kühl schläft der Stein, auch wenn die Sonne scheint.",
+    "steinkasten": "Kunibert hat einen dichten Kasten für den Stein. Ohne Luft schläft er, auch wenn es ringsum warm ist.",
+    "zange": "Kunibert hat eine Zange, so lang wie er selbst. Weit werfen kann man damit auch.",
+    "glut": "Kunibert hat Glut in einem kleinen Topf. Wer langsam pustet, macht damit alles heiß.",
+    "gier": "Was der Drache haben will, das sieht er. Alles andere sieht er nicht, auch Kunibert nicht.",
+    "kreis": "Der Drache kreist immer linksherum. Wo er der Sonne entgegenfliegt, ist er blind, zwei ruhige Atemzüge lang.",
+    "sturz": "Wenn der Drache die Flügel zuklappt und stürzt, kann er nicht mehr abbiegen.",
+    "sohlen": "Kunibert hat Sohlen aus dickem Holz. Heißer Boden macht ihnen nichts.",
+    "atem": "Der Berg atmet. Erst zischt er lange, dann ist er still, drei ruhige Atemzüge lang.",
+    "linien": "Die alte Frau ist der dünnsten Linie nachgegangen. Die dicken führen dahin, wo es heiß ist.",
+    "echo": "Wer in eine Schlucht hineinruft, ruft von überall. Keiner weiß, wo er steht.",
+    "glocken": "Das Dorf an den Feuerbergen läutet für Kunibert seine Glocken.",
+    "spaet": "Beim ersten Versuch ist Kunibert erst am Nachmittag über die Asche gekommen.",
+    "kam_asche": "Beim ersten Versuch kam Kunibert bis zur schwarzen Asche.",
+    "kam_dampf": "Beim ersten Versuch kam Kunibert bis in den Dampf.",
+    "kam_rand": "Beim ersten Versuch kam Kunibert bis an den Rand des Schlunds.",
+    "o_wurf": "Beim ersten Versuch hat Kunibert den Stein mit der langen Zange weit hinausgeworfen.",
+    "o_kante": "Beim ersten Versuch lag der Stein auf der Kante, und der Drache hat ihn selbst hinuntergestupst.",
+    "o_sturz": "Beim ersten Versuch hat Kunibert den Stein losgelassen, als der Drache nicht mehr abbiegen konnte.",
+    "spaet2": "Beim zweiten Versuch ist Kunibert erst nach Sonnenaufgang in den Berg gegangen.",
+    "sieg": "Der Stein liegt in der Glut der Feuerberge und der Drache auch. Er will dort nicht mehr weg."
+  },
+  "rueckblick": {}
+}

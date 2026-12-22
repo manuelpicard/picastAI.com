@@ -1,0 +1,189 @@
+{
+ "id": "002-hinauf-zum-pass",
+ "titel": "Gerüst Tag 2: Hinauf zum Pass",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen im Dachzimmer, schiefer Balken, noch vor der Hitze. Vor dem Gasthaus steht der Wagen. Die Wirtin hat den Rucksack gepackt: Brot, Käse, Zwiebeln, ein Seil. Obenauf bindet sie ihren kleinen Kupferkessel, blank wie die Sonne. Damit du warm isst, sagt sie. Und: Der Kessel kommt wieder mit heim. Mehr sagt sie nicht. Sie fragt nichts. (Der Kessel ist der rote Faden der Dinge: Köder an Tag drei, Suppentopf, und am letzten Abend hängt er mit einer Beule wieder am Haken.)",
+    "Auf der Wagenbank sitzt schon jemand: die alte Frau, ein Bündel auf den Knien, als hätte sie dort immer gesessen. Der Kutscher zuckt die Schultern. Bis zum Pass, sagt sie. Weiter gehe ich nicht. Weiter war ich schon. Und zu Kunibert, der den Mund aufmacht: Wer mich fragt, bekommt eine Antwort. Wer mich nicht fragt, bekommt manchmal eine Geschichte. (Hinweis für die kluge Stelle am Abend, für alle zu hören.)"
+   ],
+   "weiche": [
+    {
+     "wenn": "wiedergut",
+     "ziel": "m_koehler"
+    },
+    {
+     "ziel": "strasse"
+    }
+   ]
+  },
+  "m_koehler": {
+   "text": [
+    "Mit wiedergut: Der Köhler steht am Wagen, wie versprochen, und stellt einen kleinen Topf aus Ton auf die Ladefläche. Glut, unter Asche, mit einem Loch wie eine Erbse. Oben ist es nachts kalt, brummt er. Und unten, wo du hinwillst, wird sie auch zu etwas gut sein. (Hat Kunibert schon so einen Topf vom Schmied, sieht der Köhler hinein, nickt und legt nur einen Beutel gute Kohle dazu.)"
+   ],
+   "merkt": "glut",
+   "weiter": "strasse"
+  },
+  "strasse": {
+   "text": [
+    "Die Straße steigt. Hinter ihnen wird das Tal klein. Dann kommt das steilste Stück, und der Braune bleibt stehen. Seine Flanken gehen auf und ab. Der Kutscher sagt: So wird das nichts."
+   ],
+   "frage": "Wie hilft Kunibert am steilen Stück?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Abspringen, sich hinten gegen den Wagen stemmen und schieben.",
+     "ziel": "st_schieben"
+    },
+    "schild": {
+     "sagt": "Absteigen, dem Braunen Wasser im Helm bringen und neben ihm hergehen.",
+     "ziel": "st_braune"
+    },
+    "laterne": {
+     "sagt": "Hinten zur alten Frau steigen und nachsehen, was sie die ganze Zeit in ihrem Bündel festhält.",
+     "ziel": "st_buendel"
+    }
+   },
+   "warten": {
+    "ziel": "st_abwarten"
+   }
+  },
+  "st_schieben": {
+   "text": [
+    "Kunibert schiebt, bis er so rot ist wie der Kessel. Oben auf der Kuppe rollt der Wagen von selbst los, und Kunibert liegt lang auf der Straße. Der Kutscher bremst mit zwei Klötzen aus Birnbaumholz, dass es raucht. Heiß wird so ein Klotz, sagt er, aber durch brennt er nie. Die zwei alten schenkt er Kunibert und macht ihm Riemen daran. Unter die Stiefel. Wo du hingehst, ist der Boden warm, habe ich gehört."
+   ],
+   "merkt": "sohlen",
+   "weiter": "passhoehe"
+  },
+  "st_braune": {
+   "text": [
+    "Kunibert füllt den Helm am Wegrand mit Quellwasser. Der Braune trinkt ihn aus und niest hinein. Dann gehen sie nebeneinander, Schritt für Schritt, und keiner zieht den anderen. Einmal bleibt der Braune stehen und sieht zurück ins Tal; da bleibt Kunibert auch stehen. Oben legt ihm der Braune den schweren Kopf auf die Schulter. Der Kutscher hat aufgehört zu pfeifen. Na so etwas, sagt er."
+   ],
+   "merkt": "pferd",
+   "weiter": "passhoehe"
+  },
+  "st_buendel": {
+   "text": [
+    "In dem Bündel ist nur nasses Moos. Sie hat es im Bach getränkt und hält es auf den Knien, und jetzt nimmt sie den Stein aus Kuniberts Rucksack und packt ihn hinein. Es ist bald Mittag, sagt sie. Kunibert horcht. Kein Knistern. Die Sonne brennt auf den Wagen, und der Stein schläft wie ein Ei im Nest. Wenn es trocken wird, hol neues, sagt sie. Moos gibt es überall. Man muss es nur nass machen."
+   ],
+   "merkt": "nass",
+   "weiter": "passhoehe"
+  },
+  "st_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet auf der Bank, ob es von selbst weitergeht. Der Kutscher steigt ab und schiebt, die alte Frau steigt ab und geht zu Fuß, und oben auf der Kuppe sitzt nur noch Kunibert auf dem Wagen. Der Braune dreht sich um und sieht ihn an."
+   ],
+   "weiter": "passhoehe"
+  },
+  "passhoehe": {
+   "text": [
+    "Am Abend sind sie oben. Hier ist der Sommer noch nicht angekommen: In einer Mulde liegt Schnee, und der Wind ist kalt. Kunibert hat Schnee an den Fingern und Sonnenbrand auf der Nase. Eine kleine Hütte aus Steinen, ein Herd, vier Bänke. Hinter der Hütte hört die Straße einfach auf.",
+    "Nach Norden sieht man das Tal, klein wie auf einem Teller, und einen roten Punkt, der seine Runden zieht. Nach Süden fällt der Berg steil ab in eine Schlucht. Ganz hinten, wo die Nacht anfängt, liegt ein roter Schein am Himmel. Das sind sie, sagt die alte Frau. Sie setzt sich ans Feuer, die Hände im Schoß, und sagt lange nichts. Der Kutscher spannt aus."
+   ],
+   "frage": "Was tut Kunibert an diesem Abend?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Noch auf den Felsen über der Hütte steigen und sich ansehen, wohin er geht.",
+     "ziel": "pa_felsen"
+    },
+    "schild": {
+     "sagt": "Dem Kutscher helfen, den Braunen für die kalte Nacht zuzudecken.",
+     "ziel": "pa_decke"
+    },
+    "laterne": {
+     "sagt": "Zurück ins Tal sehen und den roten Punkt nicht aus den Augen lassen.",
+     "ziel": "pa_punkt"
+    }
+   },
+   "warten": {
+    "ziel": "pa_feuer",
+    "gut": true
+   }
+  },
+  "pa_felsen": {
+   "text": [
+    "Vom Felsen sieht er drei schwarze Berge, klein wie Zähne. Einer davon glüht oben. Aber er glüht nicht immer gleich: Der Schein wird hell, langsam, dann wird er dunkel und bleibt eine Weile dunkel. Dann wieder hell. Kunibert merkt, dass er mitatmet. Hell, wenn der Berg ausatmet. Dunkel, wenn er Luft holt, drei ruhige Atemzüge lang. Er sagt es dem Kutscher. Ein Berg, der schnauft, sagt der. Na, dann ist er wenigstens nicht der Einzige hier oben."
+   ],
+   "merkt": "atem",
+   "weiter": "abschied"
+  },
+  "pa_decke": {
+   "text": [
+    "Der Braune bekommt zwei Decken, der Kutscher keine. Beim Zudecken erzählt er, was er sonst nur lachend erzählt: Vorige Woche ist der Drache über die Brücke gekommen, keine drei Ellen über ihm. Ich dachte, jetzt ist der Hut fort. Aber er hat mich nicht angesehen. Den Milchkannendeckel hat er angesehen, weil der so geglänzt hat. Was er haben will, das sieht er. Sonst nichts. Kunibert denkt an die gelben Augen und zieht dem Braunen die Decke bis zu den Ohren."
+   ],
+   "merkt": "gier",
+   "weiter": "abschied"
+  },
+  "pa_punkt": {
+   "text": [
+    "Von hier oben sieht man, was man von unten nie sieht: den ganzen Kreis. Linksherum, immer linksherum, wie eine Mühle. Und jedes Mal, wenn er der tiefen Sonne entgegenfliegt, wird er langsamer und zieht den Kopf ein. Da ist er blind, denkt Kunibert, so lang wie zwei ruhige Atemzüge. Er sieht sich vier Runden an. Dann steht der rote Punkt auf einmal still in der Luft und dreht nach Süden. Der Drache hat gemerkt, dass der Stein nicht mehr da ist."
+   ],
+   "merkt": "kreis",
+   "weiter": "abschied"
+  },
+  "pa_feuer": {
+   "text": [
+    "Abwarten (klug): Kunibert setzt sich zu der alten Frau ans Feuer und fragt sie nichts. Das Feuer brennt herunter. Da fängt sie von selbst an. Damals hatte ich zwei Beine wie du und auch so viel Verstand, also wenig. Sie nimmt den Stein und fährt mit dem Fingernagel eine Linie nach. Da sind dicke und dünne. Die dicken sind für die, die es eilig haben. Die führen dahin, wo es heiß ist. Die dünnste führt dahin, wo ich war. Dann schweigt sie wieder. Kunibert merkt sich jedes Wort."
+   ],
+   "merkt": "linien",
+   "weiter": "abschied"
+  },
+  "abschied": {
+   "text": [
+    "In der Hütte wird es still. Morgen früh fährt der Wagen zurück."
+   ],
+   "weiche": [
+    {
+     "wenn": "pferd",
+     "ziel": "ab_echo"
+    },
+    {
+     "ziel": "ab_linie_frage"
+    }
+   ]
+  },
+  "ab_echo": {
+   "text": [
+    "Mit pferd: Der Kutscher winkt Kunibert an die Kante. Das zeige ich nicht jedem, sagt er, legt die Hände an den Mund und ruft in die Schlucht: Brauner! Und die Schlucht ruft zurück, erst von links, dann von rechts, dann von unten und von überall. Wer da hineinruft, sagt der Kutscher, den findet keiner. Der Braune spitzt die Ohren und wiehert, und auf einmal ist die Schlucht voller Pferde."
+   ],
+   "merkt": "echo",
+   "weiter": "ab_linie_frage"
+  },
+  "ab_linie_frage": {
+   "text": [
+    "Am Herd sitzt die alte Frau und bindet ihr Bündel zu."
+   ],
+   "weiche": [
+    {
+     "wenn": "bezahlt",
+     "ziel": "ab_linie"
+    },
+    {
+     "ziel": "nacht"
+    }
+   ]
+  },
+  "ab_linie": {
+   "text": [
+    "Mit bezahlt: Du hast bezahlt, sagt sie. Also sollst du wissen, was du trägst. Sie dreht den Stein ins Licht. Dicke Linien, dünne Linien. Die dicken sind für die, die es eilig haben. Die führen dahin, wo es heiß ist. Die dünnste führt dahin, wo ich war. (Hat Kunibert das heute Abend schon gehört, sagt sie nur: Die dünnste, Ritter. Und er sagt: Ich weiß.)"
+   ],
+   "merkt": "linien",
+   "weiter": "nacht"
+  },
+  "nacht": {
+   "text": [
+    "Auf dem Herd in der Hütte steht Suppe vom Kutscher. Sie schmeckt nach Hafer. Der Kutscher fragt ihn beim Essen alles Mögliche: ob er Angst hat, ob er genug Socken hat, ob er weiß, wie man in einer Schlucht schläft. Kunibert denkt an die Wirtin, die nichts fragt. (Ab hier fragt ihn jeden Abend jemand etwas. Das zahlt auf die Frage der Wirtin am Schluss ein. Der Erzähler sagt nie, worauf es hinausläuft.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Kunibert legt der Glut im kleinen Topf ein Stück Kohle nach und stellt ihn zwischen die Bänke. Bald ist es warm."
+    },
+    "Er legt sich auf die Bank und sieht nach oben. Der Balken über ihm ist gerade. Schnurgerade. So kann er nicht schlafen. Er schiebt sich ein Stiefelpaar unter die Beine, bis er selbst schief liegt. Dann geht es. Ruhiges Ende, keine Frage. (Der schiefe Balken wandert mit: Jede Nacht ist über ihm etwas anderes, und jede Nacht stimmt etwas daran nicht, bis Tag fünf.)"
+   ],
+   "ende": true
+  }
+ }
+}

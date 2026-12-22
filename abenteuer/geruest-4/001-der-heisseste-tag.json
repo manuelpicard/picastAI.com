@@ -1,0 +1,240 @@
+{
+ "id": "001-der-heisseste-tag",
+ "titel": "Gerüst Tag 1: Der heißeste Tag",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen im Dachzimmer, schiefer Balken. Es ist Sommer, und schon am frühen Morgen ist es heiß unter dem Dach. Der Hahn kräht nur halb und lässt den Rest weg. Die Wirtin sagt ihre zwei Sätze über das Tal: Die alte Frau bekommt wieder Brot und Gruß wie alle anderen. Und jeder Herd im Dorf hat jetzt einen Deckel.",
+    "Zum Frühstück gibt es kalte Milch. Die Dohle badet im Brunneneimer und nimmt dabei einen blanken Knopf mit. Dann wird es draußen still, mitten am Vormittag, so still, wie Kunibert es seit dem Herbst nicht mehr gehört hat. Die Leute ziehen die Läden zu.",
+    "Über dem Wald kreist der Drache, am hellen Tag. Nicht mehr dünn und nicht mehr grau: rot wie ein Ziegel, die Flügel breit wie zwei Scheunendächer. Der Sommer hat ihn stark gemacht; er liegt den ganzen Morgen auf den heißen Felsen, und wenn die Sonne hoch steht, fliegt er. (Neuer Grund: nicht Glut und nicht Schwäche, sondern Kraft. Der Sieg vom Frühling bleibt: An die Herde geht er nicht.) Er kreist immer über derselben Stelle, dem Haus der alten Frau. Dort liegt der Stein auf dem Regal.",
+    "Kunibert denkt es zu Ende, bevor es ein anderer sagt: Solange der Stein im Tal ist, kommt der Drache wieder. Dreimal haben sie ihn fortgejagt. Ein viertes Mal hilft nur eins: Der Stein muss dorthin, woher er kam. In die Feuerberge, weit im Süden. Die Wirtin sagt nichts. Sie holt den großen Rucksack vom Haken und stellt ihn neben die Treppe."
+   ],
+   "frage": "Wohin geht Kunibert zuerst?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Geradewegs in den Wald, unter dem Drachen hindurch, zur alten Frau.",
+     "ziel": "frau"
+    },
+    "schild": {
+     "sagt": "In die Schmiede. Wer so einen Stein tragen will, braucht das richtige Zeug.",
+     "ziel": "schmiede"
+    },
+    "laterne": {
+     "sagt": "Zum Köhler hinauf. Von seinem Hang aus sieht man den Drachen am besten.",
+     "ziel": "hang"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, ob der Drache von selbst fortfliegt. Er wartet hinter dem Laden der Gaststube, bis die Milch warm ist. Der Drache kreist, bis die Sonne sinkt. Der Vormittag ist fort, und gelernt hat Kunibert nur, dass Warten heute nicht kühler macht."
+   ],
+   "weiter": "zum_haus"
+  },
+  "frau": {
+   "text": [
+    "Mittag am Rand der Lichtung. Kein Vogel. Das Haus der alten Frau liegt in der prallen Sonne, und darüber zieht der große Schatten seine Runden. In der offenen Tür steht sie, die Kelle in der Hand, und sieht nach oben wie andere nach dem Wetter.",
+    {
+     "wenn": "bezahlt",
+     "text": "Mit bezahlt: Sie hebt die Kelle zum Gruß. Das tut sie bei keinem sonst."
+    },
+    {
+     "wenn": {
+      "nicht": "bezahlt"
+     },
+     "text": "Ohne bezahlt: Sie sieht Kunibert und winkt nicht. Sie wartet, was er tut."
+    }
+   ],
+   "frage": "Was tut Kunibert auf der Lichtung?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mitten über die Lichtung laufen, offen und schnell, bis zur Tür.",
+     "ziel": "fr_laufen"
+    },
+    "schild": {
+     "sagt": "Am Bach entlang schleichen und ihr etwas für den leeren Platz auf dem Regal suchen.",
+     "ziel": "fr_kiesel"
+    },
+    "laterne": {
+     "sagt": "Im Farn liegen bleiben und nachsehen, warum er gerade jetzt kreist.",
+     "ziel": "fr_sehen"
+    }
+   },
+   "warten": {
+    "ziel": "fr_abwarten"
+   }
+  },
+  "fr_laufen": {
+   "text": [
+    "Kunibert läuft. In der Mitte der Lichtung fällt der Schatten auf ihn, und er bleibt vor Schreck stehen, genau in der Sonne. Der Drache ist so tief, dass das Gras sich biegt. Aber er sieht Kunibert gar nicht an. Die gelben Augen hängen an dem kleinen Fenster, hinter dem der Stein liegt. An der Tür sagt die alte Frau: Was er haben will, das sieht er. Alles andere ist ihm Gras. Du auch, Ritter. Kunibert ist fast ein wenig beleidigt."
+   ],
+   "merkt": "gier",
+   "weiter": "zum_haus"
+  },
+  "fr_kiesel": {
+   "text": [
+    "Im Bach liegen tausend Steine. Kunibert nimmt keinen schönen, sondern einen, der gut in der Hand liegt: grau, rund und kühl. Den legt er ihr in die Hand. Für das Brett, sagt er. Sonst ist da nur noch ein Fleck. Sie dreht ihn um, als stünde etwas darauf. Der kann nichts, sagt sie. Kunibert sagt: Eben. Es dauert lange, bis sie den Kiesel in die Schürze steckt. Bezahlt, sagt sie. (Epilog: Dieser Kiesel liegt im Herbst auf dem Rußfleck.)"
+   ],
+   "merkt": "bezahlt",
+   "weiter": "zum_haus"
+  },
+  "fr_sehen": {
+   "text": [
+    "Kunibert sieht hin, bis ihm die Augen tränen. Die Sonne steigt. Als sie genau über dem Haus steht, fällt ein Streifen Licht durch das kleine Fenster, und drinnen fängt es an zu knistern. Der Drache stößt tiefer. Da kommt die alte Frau mit nassem Moos bis zu den Ellbogen aus dem Haus, packt den Stein hinein wie ein Ei ins Nest, und das Knistern hört auf. Der Drache verliert ihn und kreist wieder höher. Nass schläft er, sagt sie über die Schulter. Komm raus aus dem Farn, Ritter, da sind Ameisen."
+   ],
+   "merkt": "nass",
+   "weiter": "zum_haus"
+  },
+  "fr_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet am Waldrand, bis der Schatten fort ist. Das dauert. Einmal schläft er dabei fast ein. Die alte Frau ruft herüber: Bis du kommst, ist die Suppe kalt. Es ist ein Witz, denkt Kunibert. Ihr Topf wird ja nie kalt."
+   ],
+   "weiter": "zum_haus"
+  },
+  "schmiede": {
+   "text": [
+    "In der Schmiede ist es heute kaum heißer als draußen. Der Schmied hat den Kopf in den Wassertrog gesteckt und kommt prustend wieder hoch. Kunibert erzählt ihm, was er vorhat. Der Schmied lacht nicht. Weit, sagt er. Und heiß. Und einer allein. Dann wischt er sich den Bart trocken und fragt: Was brauchst du?"
+   ],
+   "frage": "Was lässt Kunibert sich vom Schmied machen?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Etwas, womit er mutig zupacken kann, wenn der Stein wieder glüht.",
+     "ziel": "sc_zange"
+    },
+    "schild": {
+     "sagt": "Etwas, worin der Stein unterwegs gut aufgehoben ist.",
+     "ziel": "sc_kasten"
+    },
+    "laterne": {
+     "sagt": "Erst einmal zusehen, wie der Schmied kaltes Eisen wieder rot bekommt.",
+     "ziel": "sc_glut"
+    }
+   },
+   "warten": {
+    "ziel": "sc_abwarten"
+   }
+  },
+  "sc_zange": {
+   "text": [
+    "Der Schmied nimmt seine längste Zange von der Wand, so lang wie Kunibert selbst. Damit hat schon sein Großvater Hufeisen aus dem Feuer geholt. Kunibert übt an einem Pflasterstein. Beim ersten Mal fliegt der Stein quer über den Hof in den Trog, dass es bis zum Fenster spritzt. Weit wirft sie auch, sagt der Schmied und wringt seine Mütze aus. Kunibert schnallt die Zange auf den Rucksack."
+   ],
+   "merkt": "zange",
+   "weiter": "zum_haus"
+  },
+  "sc_kasten": {
+   "text": [
+    "Sie bauen einen Kasten, nur für den Stein: Eisen außen, Lehm innen, und in den Rand vom Deckel drückt der Schmied einen Streifen nasses Leder. Kein Loch, nicht einmal für eine Nadel. Kunibert weiß noch vom Herbst, warum: Glut, die keine Luft bekommt, geht aus. Und was schläft, sagt der Schmied, wacht da drin auch nicht auf. Er klopft auf den Deckel. Es klingt wie ein sehr kleiner Schrank."
+   ],
+   "merkt": "steinkasten",
+   "weiter": "zum_haus"
+  },
+  "sc_glut": {
+   "text": [
+    "Der Schmied legt eine kalte Stange in die Esse und tritt den Blasebalg, langsam, ganz langsam. Grau wird dunkelrot, dunkelrot wird hell. Heiß wird etwas nicht, weil einer es eilig hat, sagt er. Glut und Luft, mehr braucht es nicht. Er füllt Kunibert einen kleinen Topf aus Ton mit Glut, eine dicke Lage Asche darüber und ein Loch im Deckel, so groß wie eine Erbse. Jeden Abend ein Stück Kohle nachlegen, dann lebt sie bis zu den Feuerbergen."
+   ],
+   "merkt": "glut",
+   "weiter": "zum_haus"
+  },
+  "sc_abwarten": {
+   "text": [
+    "Abwarten: Kunibert steht im Hof und wartet, bis dem Schmied etwas einfällt. Dem Schmied fällt ein, dass Kunibert ihm den Blasebalg treten könnte. Danach haben sie beide den Kopf im Trog. Gebaut haben sie nichts."
+   ],
+   "weiter": "zum_haus"
+  },
+  "hang": {
+   "text": [
+    "Oben am Hang brennt der Meiler. Der Köhler steht im Schatten der letzten Buche und lässt den Himmel nicht aus den Augen. Von hier sieht man alles: das Dorf mit den zugezogenen Läden, den Wald, das kleine Dach auf der Lichtung und darüber den Drachen.",
+    {
+     "wenn": "wiedergut",
+     "text": "Mit wiedergut: Der Köhler rückt zur Seite, damit Kunibert auch Schatten hat."
+    },
+    {
+     "wenn": {
+      "nicht": "wiedergut"
+     },
+     "text": "Ohne wiedergut: Der Köhler nickt. Schatten ist nur für einen da."
+    },
+    "Da bricht am Meiler die Erde ein, wie es bei dieser Trockenheit eben geschieht. Aus dem Loch leuchtet es hell herüber."
+   ],
+   "frage": "Was tut Kunibert am Hang?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Hinlaufen und das Loch zuschaufeln, bevor der Drache es sieht.",
+     "ziel": "ha_schaufeln"
+    },
+    "schild": {
+     "sagt": "Den Köhler in den Schatten zurückziehen und ihn fragen, was er in den letzten Tagen beobachtet hat.",
+     "ziel": "ha_kreis"
+    },
+    "laterne": {
+     "sagt": "Hinter der Buche bleiben und genau hinsehen, wie der Drache auf das Leuchten herunterkommt.",
+     "ziel": "ha_sturz"
+    }
+   },
+   "warten": {
+    "ziel": "ha_abwarten"
+   }
+  },
+  "ha_schaufeln": {
+   "text": [
+    "Kunibert nimmt dem Köhler die Schaufel aus der Hand und rennt. Erde, Gras, noch mehr Erde. Als der Schatten über den Hang zieht, ist das Loch zu, und zwei schwarze Gestalten liegen flach daneben und halten die Luft an. Der Drache fliegt weiter. Der Köhler steht auf und klopft Kunibert den Staub vom Rücken. Das hilft nicht viel, sie sind beide schwarz bis an die Ohren. Dann sagt er: Morgen früh bin ich am Wagen. Mehr sagt er nicht."
+   ],
+   "merkt": "wiedergut",
+   "weiter": "zum_haus"
+  },
+  "ha_kreis": {
+   "text": [
+    "Der Köhler hat drei Tage lang nichts anderes angesehen. Linksherum, sagt er. Immer linksherum. Und dort drüben, wo er der Sonne entgegenfliegt, da kneift er die Augen zu. Kunibert zählt mit. Es stimmt: Einmal in jeder Runde fliegt der Drache blind, so lang wie zwei ruhige Atemzüge. Ein Hase auf der Wiese weiß das auch. Er sitzt still, und immer an derselben Stelle der Runde hoppelt er los."
+   ],
+   "merkt": "kreis",
+   "weiter": "zum_haus"
+  },
+  "ha_sturz": {
+   "text": [
+    "Der Drache sieht das Leuchten. Er klappt die Flügel zu und fällt vom Himmel wie ein Stein. Im selben Augenblick rutscht Erde nach, und das Loch ist wieder dunkel. Der Drache reißt die Augen auf, aber es ist zu spät: Wer so stürzt, kann nicht mehr abbiegen. Er rauscht am Meiler vorbei, quer durch die Brombeeren und bis in den Tümpel. Der Köhler sagt nach einer Weile: Schade um die Brombeeren."
+   ],
+   "merkt": "sturz",
+   "weiter": "zum_haus"
+  },
+  "ha_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, was der Köhler tut. Der Köhler tut, was er immer tut: Er nimmt die Schaufel und macht das Loch zu. Für Fragen hat er danach keine Luft mehr und Kunibert keine Lust, zu stören."
+   ],
+   "weiter": "zum_haus"
+  },
+  "zum_haus": {
+   "text": [
+    "Gegen Abend fliegt der Drache zu seinen Felsen zurück. Er wird morgen wiederkommen. Kunibert steht im Haus der alten Frau. Auf dem Feuer blubbert ihr Topf wie immer. Auf dem Regal liegt der Stein auf seinem Fleck aus Ruß, schwarz und still, mit den feinen roten Linien.",
+    "Sie sagt, für alle hörbar, was Kunibert wissen muss: Im Winter hat er geschlafen, Ofen hin, Ofen her. Aber jetzt scheint mittags die Sonne aufs Brett. Dann wird er wach, und dann kommt der andere. Kunibert sagt: Ich bringe ihn zurück. Sie rührt weiter. Das ist weit, sagt sie. Ich weiß es. (Die Regel der Staffel, für alle: Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach. Er kommt an jedem Tag einmal vor.)",
+    "Sie nimmt den Stein vom Brett, und einen Augenblick sieht es aus, als stellte sie ihn wieder hin. Dann legt sie ihn Kunibert in die Hände. Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr. Zum ersten Mal, seit Kunibert ihn kennt, ist er still. Die alte Frau hört es auch. Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. (Spur für den Epilog: der kalte Topf, zu hören, ein Satz. Niemand erklärt es.)",
+    "Kunibert dreht den Stein in der Hand. In einer Richtung knistert er, ganz leise: nach Süden. Das kennt er seit dem Herbst. Jetzt ist es der Weg."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend im Gasthaus, alle Fenster offen. Die Wirtin stellt eine kalte Suppe hin und fragt nichts. Kunibert legt die Münzen für sein Zimmer hin, für heute und für die nächsten Tage dazu. Die nächsten schiebt sie zurück. Der Kutscher sagt: Bis zum Pass fahre ich dich. Weiter kommt der Wagen nicht.",
+    {
+     "wenn": "zange",
+     "text": "Mit zange: Die lange Zange passt nicht durch die Tür zum Dachzimmer und schläft auf der Treppe."
+    },
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Der kleine Topf mit der Glut steht auf der Fensterbank, und Kunibert legt das erste Stück Kohle nach."
+    },
+    "Dachzimmer, schiefer Balken. Den Stein steckt er in den linken Stiefel, den nimmt keiner. Weit im Süden, hinter den Bergen, ist der Himmel ein wenig heller, als er sein müsste. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

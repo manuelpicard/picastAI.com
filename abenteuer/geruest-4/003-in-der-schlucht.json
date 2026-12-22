@@ -1,0 +1,126 @@
+{
+ "id": "003-in-der-schlucht",
+ "titel": "Gerüst Tag 3: In der Schlucht",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen in der Hütte am Pass, unter dem geraden Balken. Kein Hahn. Der Braune schnaubt, der Wagen ist schon gewendet. Der Kutscher drückt Kunibert so fest die Hand, dass der Helm klappert. Er sagt: Ich höre mich um, wo es außen herum geht. Über die Salzstraße. Dauert länger, aber da kommt ein Wagen durch. (Spur für die Heimfahrt.)",
+    "Die alte Frau steht vor der Hütte und sieht nach Süden. Dann sagt sie einen Satz, für alle zu hören: Du kannst ihn nicht festhalten, Ritter. Niemand kann das. Das muss er schon selber tun. Kunibert versteht kein Wort. Sie steigt auf den Wagen und dreht sich nicht mehr um. Ob sie gern mitgegangen wäre, sieht man ihr nicht an. (Der Rätselsatz der Staffel. Er löst sich hörbar am Tag des Siegs, auf jedem Weg.)",
+    "Dann ist Kunibert allein, zum ersten Mal auf dieser Reise. Nicht ganz: Auf dem Rucksack sitzt die Dohle und zieht am Riemen vom Kessel. Er dreht den Stein, bis es knistert. Dort hinunter. Die Schlucht ist so schmal, dass der Himmel nur noch ein blauer Faden ist. Unten rauscht ein Bach."
+   ],
+   "frage": "Welchen Weg nimmt Kunibert durch die Schlucht?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Unten durch das Bachbett, von Stein zu Stein, immer geradeaus.",
+     "ziel": "sl_bach"
+    },
+    "schild": {
+     "sagt": "Auf dem alten Steig an der nassen Wand, eine Hand immer am Fels.",
+     "ziel": "sl_steig"
+    },
+    "laterne": {
+     "sagt": "Durch die Höhle, die wie eine Tür in der Wand steht. Vielleicht steht drinnen etwas.",
+     "ziel": "sl_hoehle"
+    }
+   },
+   "warten": {
+    "ziel": "sl_abwarten"
+   }
+  },
+  "sl_bach": {
+   "text": [
+    "Der Bach ist flach und laut. Nach der dritten Biegung rutscht Kunibert aus und sitzt im Wasser. Au, sagt er. Au, sagt es links. Au, sagt es rechts und oben und hinter ihm. Er probiert es noch einmal mit Hallo. Wer hier ruft, ruft von überall; nicht einmal die Dohle weiß, wo er sitzt. Sie sucht ihn und schimpft, und jetzt schimpfen zwanzig Dohlen.",
+    {
+     "wenn": "echo",
+     "text": "Mit echo: Das kennt er schon von gestern Abend mit dem Kutscher. Aber von hier unten ist es noch besser. Er begrüßt sich selbst mit vollem Namen."
+    }
+   ],
+   "merkt": "echo",
+   "weiter": "mittag"
+  },
+  "sl_steig": {
+   "text": [
+    "Der Steig ist so breit wie ein Brett. Von der Wand tropft es, und überall sitzt Moos, dick wie ein Kissen. Ein Stück Steig bricht unter ihm weg, und er hängt einen Augenblick mit beiden Händen im Moos. Es hält. Als er wieder steht, ist der ganze Rucksack nass, und ihm fällt auf, was fehlt: Der Stein hat den ganzen Vormittag leise geknistert. Jetzt ist er still. Nass und kühl, da schläft er. Kunibert stopft sich den Rucksack voll Moos.",
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Das weiß er ja. Aber das Moos hier ist besser als jedes im Wald, und er nimmt frisches mit."
+    }
+   ],
+   "merkt": "nass",
+   "weiter": "mittag"
+  },
+  "sl_hoehle": {
+   "text": [
+    "In der Höhle ist es kühl. Kunibert hebt die Laterne. An der Wand laufen rote Linien durch den Fels, dieselben wie im Stein, wie Adern in einem Blatt. Wo die dicken hinlaufen, ist die Wand warm, und der Gang endet in einem Loch, aus dem es stinkt. An der dünnsten ist in Kniehöhe ein schwarzer Fleck aus Ruß, rund wie ein Topfboden. Hier hat jemand einen Topf abgestellt, vor sehr langer Zeit. Die dünnste also. Sie führt ihn hinaus ans Licht.",
+    {
+     "wenn": "linien",
+     "text": "Mit linien: Die dünnste, denkt er sofort. Und da ist auch schon der Fleck."
+    }
+   ],
+   "merkt": "linien",
+   "weiter": "mittag"
+  },
+  "sl_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet auf einem warmen Stein, bis die Sonne in die Schlucht scheint, damit er besser sieht. Als sie endlich kommt, ist es fast Mittag, und er ist noch keine hundert Schritte weit. Die Dohle hat inzwischen seinen Käse gefunden."
+   ],
+   "weiter": "mittag"
+  },
+  "mittag": {
+   "text": [
+    "Mittag. Die Schlucht teilt sich. Kunibert holt den Stein heraus und dreht ihn, um zu hören, wohin. Genau da steigt die Sonne über die Kante und scheint senkrecht herunter. Der Stein wird warm. Er knistert, erst leise, dann laut, und die roten Linien fangen an zu leuchten. Hoch oben fällt ein Schatten über den blauen Faden. (Mittags, wenn die Sonne ganz oben steht, wacht der Stein von selbst auf. Das gilt an jedem Tag.)",
+    "Kunibert stülpt den Helm über den Stein und schiebt beides tief unter den Fels, ins Dunkle. Aber der Drache hat etwas gesehen. Er kommt zurück. Da nimmt Kunibert das Blankste, was er hat, den Kupferkessel, bindet das Seil an den Henkel und stellt ihn mitten in die Sonne. Dann hockt er sich hinter einen Felsen, das Seil in der Hand. Er sieht auf den Kessel. Wenn der Drache stürzt, muss er ihn wegziehen. (Für ein Kind von sechs Jahren: Der Drache will den Kessel, nicht Kunibert.)"
+   ],
+   "takt": {
+    "frage": "Wann zieht Kunibert am Seil? Drück eine Taste, wenn es so weit ist.",
+    "vorher": {
+     "text": "Der Drache kreist. Die großen Flügel schlagen, langsam und schwer, einmal und noch einmal und noch einmal.",
+     "klang": "fluegel"
+    },
+    "fenster": {
+     "text": "Dann hören die Flügel auf. Er klappt sie zu, und es saust. Es saust von ganz oben herunter, lang und immer tiefer.",
+     "klang": "sausen"
+    },
+    "frueh": "ta_frueh",
+    "ziel": "ta_takt"
+   },
+   "weiter": "ta_nichts"
+  },
+  "ta_frueh": {
+   "text": [
+    "Zu früh: Kunibert zieht, als die Flügel noch schlagen. Der Kessel hüpft über die Steine, und der Drache hüpft einfach hinterher, von Fels zu Fels, die Augen auf dem Kupfer. Er geht keine drei Schritte an Kunibert vorbei und sieht ihn nicht. Er sieht nur, was glänzt. Mit der Schnauze stupst er den Kessel an, einmal, zweimal. Nur Kupfer. Er schnaubt, dass der Kessel davonrollt, und fliegt wütend auf. Kunibert atmet wieder. Ich könnte ihm die Zunge herausstrecken, denkt er. Er tut es nicht."
+   ],
+   "merkt": "gier",
+   "weiter": "nach_mittag"
+  },
+  "ta_takt": {
+   "text": [
+    "Im Takt: Kunibert zieht, als es saust. Der Kessel springt zur Seite, und der Drache saust vorbei. Er sieht ihn noch, er will abbiegen, aber es geht nicht: Wer so stürzt, kann nicht mehr wenden. Er rauscht durch den Bach, um die Biegung und durch drei Wacholderbüsche, und dann hört man es weit hinten platschen. Lange. Als er wieder auffliegt, hängt ihm ein Busch am Schwanz. Er sieht sich nicht um, und Kunibert ist es recht."
+   ],
+   "merkt": "sturz",
+   "weiter": "nach_mittag"
+  },
+  "ta_nichts": {
+   "text": [
+    "Nicht gedrückt: Kunibert vergisst zu ziehen. Der Drache packt den Kessel, reißt ihm das Seil aus der Hand und steigt damit in den Himmel. Oben merkt er, dass es nur Kupfer ist. Er lässt los. Man hört den Kessel sehr lange fallen, von Wand zu Wand, wie eine Glocke, die eine Treppe hinunterfällt. Dann ist es still. Der Drache ist fort. Der Kessel liegt im Bach und hat sich nur ein wenig verändert."
+   ],
+   "weiter": "nach_mittag"
+  },
+  "nach_mittag": {
+   "text": [
+    "Der Kessel hat jetzt eine Beule. Kunibert hält ihn gegen das Licht und denkt an die Wirtin. (Auf jedem Weg hat der Kessel danach eine Beule; am letzten Abend sieht die Wirtin sie an.) Unter dem Fels ist der Stein wieder kalt und still. Kunibert steckt ihn ein, nimmt den Helm und geht, bis die Schlucht breiter wird und der Himmel wieder ein Himmel ist.",
+    "Abend. Unter einem Felsdach macht er ein kleines Feuer und kocht zum ersten Mal in seinem Leben selbst eine Suppe: Wasser, Brot, eine Zwiebel. Der Kessel steht schief wegen der Beule. Die Suppe schmeckt nach Rauch und nach Zwiebel und nach sonst nichts. Er isst sie ganz auf. So gut wie die der Wirtin ist sie nicht. Aber er hat sie gemacht. (Spur für den Epilog: Kunibert kocht.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Er legt der Glut im kleinen Topf ein Stück Kohle nach. Die Nacht ist kalt, aber der Topf ist warm wie eine Katze."
+    },
+    "Heute fragt ihn niemand etwas. Nur die Schlucht. Gute Nacht, sagt er, und sie sagt es ihm zurück, von allen Seiten. Über ihm hängt das Felsdach schief, sehr schief sogar, aber auf der falschen Seite. Kunibert dreht sich um und schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}
