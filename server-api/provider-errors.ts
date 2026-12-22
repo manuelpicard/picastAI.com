@@ -61,3 +61,31 @@ export async function summarizeErrorResponse(response: Response): Promise<string
   }
   return providerErrorSummary(response.status, body);
 }
+
+/**
+ * Netzwerkfehler von fetch für Meldungen und Protokoll: nur der Fehlercode (ECONNREFUSED, UND_ERR_SOCKET …) oder der
+ * Name, nie die Meldung. In ihr können die ganze Adresse mit Zugangsdaten oder der Wert einer Kopfzeile stehen, also
+ * der Schlüssel („Headers.append: "…" is an invalid header value“).
+ */
+export function networkErrorCode(error: unknown): string {
+  const err = error as { name?: unknown; code?: unknown; cause?: { name?: unknown; code?: unknown } | null } | null | undefined;
+  for (const candidate of [err?.cause?.code, err?.code, err?.cause?.name, err?.name]) {
+    const code = asCode(candidate);
+    if (code) return code;
+  }
+  return 'unbekannt';
+}
+
+/** Eigene Fehler, deren Meldung aus festen Texten, Zahlen und Fehlercodes besteht. */
+const OWN_ERRORS = new Set(['LlmError', 'VoiceProviderError', 'AudioError', 'DeviceStoreError']);
+
+/**
+ * Ein gefangener Fehler fürs Protokoll. Eigene Fehler mit ihrer Meldung; von allen anderen nur Name und Fundstelle im
+ * Code, ohne die Meldung: Sie kann ein Stück Eingabe zeigen (JSON.parse tut das), also eine Äußerung oder einen Schlüssel.
+ */
+export function logReason(error: unknown): string {
+  if (!(error instanceof Error)) return 'unbekannter Fehler';
+  if (OWN_ERRORS.has(error.name)) return error.message;
+  const frames = (error.stack ?? '').split('\n').filter((line) => /^\s+at /.test(line)).slice(0, 6);
+  return [networkErrorCode(error), ...frames].join('\n');
+}

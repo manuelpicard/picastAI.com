@@ -205,8 +205,10 @@ Geschrieben wird die ganze Datei auf einmal (Rechte 600, erst eine neue Datei, d
 
 | Status | Body | Bedeutung für den Client |
 | --- | --- | --- |
-| 400 | `bad_audio`, `unsupported_audio_format`, `audio_required`, `bad_upload`, `bad_json`, `unsupported_length`, `bad_request` (z. B. ungültig kodierter Pfad) | Anfrage fehlerhaft, nicht wiederholen |
+| 400 | `bad_audio`, `unsupported_audio_format`, `audio_required`, `bad_upload`, `bad_json`, `unsupported_length`, `bad_request` (z. B. ungültig kodierter Pfad) | Anfrage fehlerhaft, nicht wiederholen. `bad_upload` auch bei abgebrochenem Upload, mehr als einer Datei, mehr als 10 Feldern oder einem Feld über 64 KB |
 | 401 | `unauthorized` | Gerät unbekannt, widerrufen oder Token falsch |
+| 404 | `not_found` | Audio schon abgeholt oder abgelaufen, oder die Adresse gibt es nicht (jeder unbekannte Pfad unter `/v1` und `/api`) |
+| 405 | leer | `HEAD` auf das Audio: Es lässt sich nur einmal und nur mit `GET` abholen |
 | 413 | `audio_too_large`, `payload_too_large` | Aufnahme über 2 MB, nicht wiederholen |
 | 429 | `rate_limited` | Rate-Limit pro Gerät erreicht (beim Koppeln: Wartezeit in `Retry-After`, Abschnitt „Eltern“) |
 | 503 | `voice_provider_failed` mit `retryable: true` | Sprachdienst vorübergehend gestört, Wiederholen sinnvoll; der Story-Zustand rückt nicht vor |
@@ -222,7 +224,7 @@ Terminiert ein Reverse Proxy (nginx, Caddy, Cloud Run) das HTTPS, sieht der Node
 
 Für Caddy auf demselben Rechner (`deploy/Caddyfile`) gilt seit 23.11.2026 `PICASTAI_TRUST_PROXY=loopback` (in `deploy/kunibert.env.example`, `deploy/setup-server.sh` setzt es, wenn der Wert fehlt). Dann sieht der Server die echte Adresse der Eltern beim Koppeln (Schutz vor dem Raten je Absender, Abschnitt „Eltern“) und erkennt HTTPS. Ohne die Einstellung sieht jede Anfrage über Caddy aus, als käme sie von `127.0.0.1`: Dann warten alle Eltern zusammen, wenn irgendwer falsch rät. Der Server warnt einmal, wenn eine Anfrage mit `X-Forwarded-For` von diesem Rechner kommt und die Einstellung fehlt (ohne Adresse). Steht noch ein Proxy vor Caddy (zum Beispiel ein CDN), braucht es zwei Änderungen, sonst zählt seine Adresse als Absender: im Caddyfile `trusted_proxies` mit seinen Adressbereichen (globale Option `servers`; ohne sie übernimmt Caddy fremde `X-Forwarded-*`-Köpfe nicht) und dieselben Bereiche zusätzlich in `PICASTAI_TRUST_PROXY` (zum Beispiel `loopback, 192.0.2.0/24`). Das ist nicht getestet. `Secure` am Eltern-Cookie hängt nicht an der Einstellung (Abschnitt „Eltern“).
 
-Für den echten Betrieb außerdem `NODE_ENV=production` setzen (und vorher `npm run build` ausführen). Ohne diese Einstellung sind Entwicklungsgeräte mit bekannten Tokens aktiv; der Server warnt beim Start.
+Für den echten Betrieb außerdem `NODE_ENV=production` setzen (und vorher `npm run build` ausführen). Ohne diese Einstellung sind Entwicklungsgeräte mit bekannten Tokens aktiv. Darum lauscht der Server dann nur auf diesem Rechner: Mit `HOST=0.0.0.0` oder hinter einem Proxy (`PICASTAI_TRUST_PROXY`) startet er ohne `NODE_ENV=production` gar nicht, und Anfragen unter einem anderen Namen als `localhost` oder `127.0.0.1` lehnt er mit 403 ab. Er startet auch nicht bei einem Tippfehler in `NODE_ENV`, mit einem Geräte-Token unter 20 Zeichen oder aus dem Repo, mit einem Schlüssel mit ungültigen Zeichen und mit einem Passwort in einer Adresse (`server-api/start-pruefung.ts`, seit 22.12.2026).
 
 ## Konfiguration
 
@@ -230,12 +232,13 @@ In `.env` oder der vom Prozess geladenen Umgebung:
 
 ```ini
 PORT=3000
-HOST=0.0.0.0
+HOST=127.0.0.1
 PICASTAI_PUBLIC_BASE_URL=https://dein-exakter-host.example
-PICASTAI_ADMIN_TOKEN=<mindestens-32-zufaellige-Zeichen>
+# Beide Tokens selbst erzeugen, jedes für sich: openssl rand -hex 32
+PICASTAI_ADMIN_TOKEN=
 PICASTAI_CORS_ORIGINS=https://dein-exakter-frontend-host.example
 PICASTAI_DEVICE_ID=prototype-001
-PICASTAI_DEVICE_TOKEN=ein-langer-nicht-oeffentlicher-token
+PICASTAI_DEVICE_TOKEN=
 PICASTAI_DEVICE_NAME=picastAI Raspberry-Pi-Prototyp
 KUNIBERT_DIAGNOSTIC_TEXT=0
 # Sprachmodell für Antworten und Geschichten (Claude): docs/LLM-Anbieter.md
@@ -263,7 +266,7 @@ Für eine Produktionsumgebung sollte der Token nicht als einzelne globale Umgebu
 - Beim Start lädt der Server die Geräteliste. Ist Firestore dann nicht erreichbar, startet er nicht (fail-closed), damit widerrufene Geräte nicht wieder gültig werden.
 - `POST /api/devices` speichert das Gerät, bevor es den Token ausgibt; schlägt das Speichern fehl, antwortet die API mit `503 {"error":"device_store_unavailable"}` und legt nichts an.
 - `POST /api/devices/:id/revoke` wirkt sofort im Speicher (Gerät gesperrt, Geschichte und Eltern-Steuerung vergessen, noch bevor Firestore schreibt) und antwortet mit `{"success":true,"persisted":true|false}`. Bei `persisted:false` war Firestore nicht erreichbar; der Widerruf gilt bis zum nächsten Neustart und sollte dann wiederholt werden.
-- Ein gespeicherter Widerruf gilt auch für per Umgebung provisionierte Geräte. Soll ein widerrufenes Gerät wieder zugelassen werden, ist eine neue Geräte-ID oder das Löschen des Firestore-Dokuments nötig. `POST /api/devices` mit einer widerrufenen ID antwortet deshalb mit HTTP 400 und lässt das Gerät nicht wieder zu.
+- Ein gespeicherter Widerruf gilt auch für per Umgebung provisionierte Geräte. Soll ein widerrufenes Gerät wieder zugelassen werden, ist eine neue Geräte-ID oder das Löschen des Firestore-Dokuments nötig. `POST /api/devices` mit einer widerrufenen ID antwortet deshalb mit HTTP 400 und lässt das Gerät nicht wieder zu. Dasselbe gilt für das Gerät aus `PICASTAI_DEVICE_ID`: Sein Token steht in der Umgebung und wird nur dort geändert.
 - Das Admin-SDK benötigt Zugangsdaten (z. B. Application Default Credentials) mit Schreib-/Leserecht auf Firestore.
 
 ## Lokaler Test

@@ -695,6 +695,76 @@ describe('picastAI-API (echter Server)', () => {
     assert.equal(((await broken.json()) as { error: string }).error, 'bad_json');
   });
 
+  it('Geräte anlegen: nur Text als Geräte-ID, und kein neues Token für das Gerät aus der Umgebung', async () => {
+    const create = (body: unknown) => fetch(`${base}/api/devices`, {
+      method: 'POST', headers: { Authorization: `Bearer ${ADMIN_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    for (const body of [{}, { deviceId: ['liste-1'] }, { deviceId: { a: 1 } }, { deviceId: 7 }, { deviceId: 'name-1', name: { a: 1 } }, { deviceId: 'mit leerzeichen' }]) {
+      const res = await create(body);
+      assert.equal(res.status, 400, JSON.stringify(body));
+    }
+    assert.equal((await create({ deviceId: ENV_DEVICE_ID })).status, 400);
+    const list = (await (await fetch(`${base}/api/devices`, { headers: { Authorization: `Bearer ${ADMIN_TOKEN}` } })).json()) as { devices: Array<{ deviceId: unknown }> };
+    assert.ok(list.devices.every((entry) => typeof entry.deviceId === 'string' && !['liste-1', 'name-1'].includes(entry.deviceId)));
+  });
+
+  it('eine unsinnige Länge ist ein 400 und beendet den Server nicht', async () => {
+    const device = await registerDevice();
+    // String({ toString: 1, valueOf: 1 }) wirft. Früher stürzte daran der ganze Server ab.
+    for (const length of [{ toString: 1, valueOf: 1 }, ['short'], 'long', 7]) {
+      const res = await fetch(`${base}/v1/device/kunibert-story`, {
+        method: 'POST', headers: { ...deviceHeaders(device.id, device.token), 'Content-Type': 'application/json' }, body: JSON.stringify({ length }),
+      });
+      assert.equal(res.status, 400, JSON.stringify(length));
+      assert.equal(((await res.json()) as { error: string }).error, 'unsupported_length');
+    }
+    assert.equal((await fetch(`${base}/health`)).status, 200);
+    assert.equal(child.exitCode, null);
+  });
+
+  it('kaputter Upload und zu viele Felder: 400 bad_upload, kein 500 und kein Fehlerprotokoll', async () => {
+    const device = await registerDevice();
+    const logged = output.length;
+    const boundary = 'kaputt123';
+    const cut = await fetch(`${base}/v1/device/question`, {
+      method: 'POST',
+      headers: { ...deviceHeaders(device.id, device.token), 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+      body: `--${boundary}\r\nContent-Disposition: form-data; name="audio"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\nRIFF`,
+    });
+    assert.equal(cut.status, 400);
+    assert.equal(((await cut.json()) as { error: string }).error, 'bad_upload');
+
+    const many = questionForm(wav16k());
+    for (let i = 0; i < 20; i++) many.append(`feld${i}`, 'x');
+    const long = questionForm(wav16k(), { transcript: 'x'.repeat(70_000) });
+    const twice = questionForm(wav16k());
+    twice.append('zweite', new Blob([new Uint8Array(wav16k())], { type: 'audio/wav' }), 'b.wav');
+    for (const form of [many, long, twice]) {
+      const res = await postQuestion(device, form);
+      assert.equal(res.status, 400);
+      assert.equal(((await res.json()) as { error: string }).error, 'bad_upload');
+    }
+    assert.ok(!output.slice(logged).includes('Unbehandelter Fehler'), output.slice(logged));
+  });
+
+  it('unbekannte Adressen der Schnittstelle sind 404 als JSON, nicht die Weboberfläche', async () => {
+    for (const [method, url] of [['GET', '/v1/device/gibt-es-nicht'], ['POST', '/v1/device/quest'], ['GET', '/api/gibt-es-nicht'], ['GET', '/v1']]) {
+      const res = await fetch(base + url, { method });
+      assert.equal(res.status, 404, url);
+      assert.deepEqual(await res.json(), { error: 'not_found' });
+    }
+  });
+
+  it('HEAD verbraucht das Audio nicht (es lässt sich nur einmal abholen)', async () => {
+    const device = await registerDevice();
+    const { audio_url } = (await (await postStory(device)).json()) as { audio_url: string };
+    const url = base + new URL(audio_url).pathname;
+    const head = await fetch(url, { method: 'HEAD', headers: deviceHeaders(device.id, device.token) });
+    assert.equal(head.status, 405);
+    assert.equal(head.headers.get('allow'), 'GET');
+    assert.equal((await fetchAudio(device, audio_url)).status, 200);
+  });
+
   it('Entwicklungs-Token funktioniert in Produktion nicht', async () => {
     const res = await fetch(`${base}/v1/device/kunibert-story`, {
       method: 'POST',
@@ -1384,6 +1454,15 @@ describe('Probelauf am Rechner: KUNIBERT_EINWILLIGUNG_PRUEFEN=0 (ohne NODE_ENV=p
       await exited;
     }
     if (fake) await new Promise<void>((resolve) => fake.server.close(() => resolve()));
+  });
+
+  it('ohne NODE_ENV=production antwortet der Server nur als dieser Rechner (kein Tunnel, keine fremde Webseite)', async () => {
+    const ask = (host: string) => new Promise<number | undefined>((resolve, reject) => {
+      const url = new URL(base);
+      http.get({ host: url.hostname, port: url.port, path: '/health', headers: { Host: host } }, (res) => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+    });
+    assert.equal(await ask('angreifer.example'), 403);
+    assert.equal(await ask('localhost:3000'), 200);
   });
 
   it('ohne Kopplung und ohne Einwilligung geht die Frage durch Erkennung und Antwort', async () => {
