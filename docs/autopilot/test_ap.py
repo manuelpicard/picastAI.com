@@ -315,6 +315,58 @@ class WochenbudgetTest(unittest.TestCase):
         self.assertAlmostEqual(ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 30, 8)), 2 * (45 + 22))
 
 
+class AktionTest(unittest.TestCase):
+    """Seit 22.12.2026: Aktion, in der die Nutzung nur halb zählt, und ein Zeitraum ohne Bremse."""
+    ZEILE = "Nutzung zählt anders: 21.12.2026 20:00 bis 04.01.2027 01:00 · mal 0,5"
+
+    def test_lesen(self):
+        self.assertEqual(ap.lies_aktionen("x\n" + self.ZEILE + "\n"), [(b(2026, 12, 21, 20), b(2027, 1, 4, 1), 0.5)])
+        self.assertEqual(ap.lies_aktionen(""), [])
+        self.assertEqual(ap.lies_aktionen(self.ZEILE.replace("0,5", "0")), [], "null bremst nie")
+        self.assertEqual(ap.lies_aktionen(self.ZEILE.replace("04.01.2027", "04.01.2026")), [], "Ende vor Beginn")
+        self.assertEqual(ap.lies_aktionen(self.ZEILE.replace("21.12.", "41.12.")), [], "kein Datum")
+
+    def test_verbrauch_zaehlt_halb(self):
+        beginn = b(2026, 12, 18, 8)
+        eintraege = [
+            eintrag(b(2026, 12, 20, 15, 37), "Start · Bauen · So 20.12. 15:37"),
+            eintrag(b(2026, 12, 20, 16, 37), "Ende · Bauen · So 20.12. 16:37 · vor der Aktion"),   # 60 × 2
+            eintrag(b(2026, 12, 21, 23, 23), "Start · Prüfen · Mo 21.12. 23:23"),
+            eintrag(b(2026, 12, 22, 0, 23), "Ende · Prüfen · Di 22.12. 00:23 · in der Aktion"),    # 60 × 2 × 0,5
+            eintrag(b(2026, 12, 22, 6, 37), "Start · Bauen · Di 22.12. 06:37"),                    # ohne Ende: 45 × 2 × 0,5
+            eintrag(b(2026, 12, 22, 9, 37), "Start · Bauen · Di 22.12. 09:37"),
+            eintrag(b(2026, 12, 22, 10, 7), "Ende · Bauen · Di 22.12. 10:07 · fertig"),            # 30 × 2 × 0,5
+        ]
+        with mock.patch.object(ap, "AKTIONEN", ap.lies_aktionen(self.ZEILE)):
+            verbrauch = ap.wochenverbrauch(eintraege, beginn, beginn + timedelta(days=7), b(2026, 12, 22, 11))
+            self.assertEqual(ap.aktionsfaktor(b(2027, 1, 4, 0, 59)), 0.5)
+            self.assertEqual(ap.aktionsfaktor(b(2027, 1, 4, 1, 0)), 1.0)
+        self.assertAlmostEqual(verbrauch, 120 + 60 + 45 + 30)
+
+    def test_ohne_bremse(self):
+        text = "Ohne Bremse: 22.12.2026 09:00 bis 25.12.2026 08:00"
+        self.assertEqual(ap.ohne_bremse_bis(text, b(2026, 12, 22, 9, 0)), b(2026, 12, 25, 8))
+        self.assertIsNone(ap.ohne_bremse_bis(text, b(2026, 12, 25, 8, 0)))
+        self.assertIsNone(ap.ohne_bremse_bis(text, b(2026, 12, 22, 8, 59)))
+        self.assertIsNone(ap.ohne_bremse_bis("", b(2026, 12, 22, 12)))
+
+    def test_nur_ein_lauf_an_der_werkstatt(self):
+        start = eintrag(b(2026, 12, 22, 6, 37), "Start · Bauen · Di 22.12. 06:37")
+        ende = eintrag(b(2026, 12, 22, 9, 0), "Ende · Bauen · Di 22.12. 09:00 · fertig")
+        planen = eintrag(b(2026, 12, 22, 9, 1), "Start · Planen & Bericht · Di 22.12. 09:01")
+        self.assertEqual(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 30)), (b(2026, 12, 22, 6, 37), "Bauen"))
+        self.assertIsNone(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 37)), "nach drei Stunden gilt er als abgebrochen")
+        self.assertIsNone(ap.laufende_werkstatt([start, ende, planen], b(2026, 12, 22, 9, 30)))
+        for rolle, erwartet, gepostet in (("Prüfen", 10, 0), ("Planen & Bericht", 0, 1)):
+            with mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh") as gh, \
+                    mock.patch.object(ap, "eigene_kommentare", return_value=[start]), \
+                    mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 22, 8, 0)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ap.befehl_lauf(rolle, "start", ""), erwartet, rolle)
+                self.assertEqual(gh.call_count, gepostet, rolle)
+                self.assertEqual(ap.befehl_lauf("Bauen", "ende", "fertig"), 0, "ein Ende wird immer eingetragen")
+
+
 class NotbremseTest(unittest.TestCase):
     """Fassung 9: Bricht ein Lauf vor dem Endspurt ab, arbeitet bis zum Neustart nur die Folgen-Werkstatt."""
     # 27.11.2026 ist ein Freitag, 01.12. ein Dienstag, 03.12. ein Donnerstag.
@@ -346,8 +398,8 @@ class NotbremseTest(unittest.TestCase):
             eintrag(b(2026, 11, 28, 8, 20), "Ende · Bauen · Sa 28.11. 08:20 · Tag 3"),
             eintrag(b(2026, 11, 28, 23, 23), "Start · Prüfen · Sa 28.11. 23:23"),
         ]
-        self.assertEqual(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 1, 50)), [], "läuft noch")
-        self.assertEqual(len(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 1, 54))), 1)
+        self.assertEqual(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 2, 16)), [], "läuft noch")
+        self.assertEqual(len(ap.abbrueche(eintraege, self.beginn, self.bis, b(2026, 11, 29, 2, 20))), 1)
 
     def test_nur_starts_im_wochenmodus(self):
         eintraege = [
@@ -454,6 +506,17 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertTrue(ap.in_schlussrunde(b(2026, 12, 4, 7, 59)))
         self.assertFalse(ap.in_schlussrunde(b(2026, 12, 3, 21, 59)))
         self.assertFalse(ap.in_schlussrunde(b(2026, 12, 4, 8, 0)), "nach dem Neustart: neue Woche")
+
+    def test_zeitraum_ohne_bremse(self):
+        self.datei.write_text(self.datei.read_text(encoding="utf-8")
+                              + "\nOhne Bremse: 30.11.2026 06:00 bis 01.12.2026 06:00\n", encoding="utf-8")
+        gefunden = [(b(2026, 11, 28, 23, 23), "Prüfen")]
+        ausgabe = io.StringIO()
+        self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), verbrauch=5000, abbrueche=gefunden, ausgabe=ausgabe), 0)
+        self.assertIn("Ohne Bremse bis Di 01.12. 06:00", ausgabe.getvalue())
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 6, 40), verbrauch=5000), 10, "danach bremst das Budget wieder")
+        aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
+        self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), schalter=aus), 10, "aus bleibt aus")
 
     def test_notbremse_gilt_auch_im_endspurt(self):
         eintraege = [eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23")]
@@ -647,8 +710,9 @@ class FolgenTest(unittest.TestCase):
         self.assertIn("N1205-1300-a", wartet)
         self.assertIn("keine Station", wartet)
         self.assertIn("Station 4: Gerüst Staffel 4", ap.naechste_station(alle, 3, spielprobe=True, werkzeuge=True))
-        ende = ap.naechste_station(alle, 4, spielprobe=True, werkzeuge=True)
-        self.assertTrue(ende.startswith("keine: Staffel 4 ist fertig geschrieben"), ende)
+        self.assertIn("Gerüst Staffel 5", ap.naechste_station(alle, 4, spielprobe=True, werkzeuge=True), "Epilog")
+        ende = ap.naechste_station(alle, 5, spielprobe=True, werkzeuge=True)
+        self.assertTrue(ende.startswith("keine: Staffel 5 ist fertig geschrieben"), ende)
         # Die Tage einer späteren Staffel gehen genauso wie in Staffel 1.
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig, 2))
 

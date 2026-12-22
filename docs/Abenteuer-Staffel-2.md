@@ -75,5 +75,5 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nächste Schritte
 
-- **Claude (Wochen-Autopilot):** Tag 3: Hörprobe und Überarbeitung (Station 2), frühestens 6 Stunden nach dem Merge des Entwurfs.
+- **Claude (Wochen-Autopilot):** Tag 3: Hörprobe und Überarbeitung (Station 2), durch einen anderen Lauf als den Entwurf.
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.

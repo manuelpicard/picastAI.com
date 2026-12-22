@@ -27,7 +27,7 @@ Bis Fassung 5 stand der ganze Auftrag viermal in den geplanten Aufgaben. Seit Fa
 Wort des Betreibers (29.11.2026, 13:01): „Das Wichtigste ist die Qualität der Abenteuer.“ Darum entstehen Folgen eine nach der anderen, in zwei Stationen (Einzelheiten in [`auftrag.md`](auftrag.md), Abschnitt 6):
 
 1. **Entwurf** (Lauf „Bauen“): schreiben, prüfen, vor dem Merge ein Lektorat durch einen unabhängigen Leser gegen die Messlatte.
-2. **Hörprobe und Überarbeitung** (ein anderer Lauf, zuerst „Prüfen“, frühestens 6 Stunden später): Hörer, die nur den erzählten Text bekommen, sagen, was sie verstanden haben. Danach wird überarbeitet.
+2. **Hörprobe und Überarbeitung** (ein anderer Lauf, zuerst „Prüfen“, frühestens 6 Stunden später; bis 04.01.2027 ohne Wartezeit): Hörer, die nur den erzählten Text bekommen, sagen, was sie verstanden haben. Danach wird überarbeitet.
 
 Der Stand jeder Folge steht im Plan ihrer Staffel, Tabelle „Die Tage“: [`../Abenteuer-Staffel-1.md`](../Abenteuer-Staffel-1.md), spätere Staffeln in `docs/Abenteuer-Staffel-<n>.md` (seit 07.12.2026; `ap.py lage` liest den Plan der höchsten Staffel und nennt nach dem letzten Tag „Station 3: Spielprobe“, dann „Station 4: Gerüst Staffel <n+1>“). Der nächste Tag beginnt erst, wenn alle Tage davor überarbeitet sind. Seit 07.12.2026 (Wort des Betreibers) gibt Station 2 der Werkstatt den Tag frei; an keiner anderen Stelle setzt ein Lauf `"freigabe": "freigegeben"`. Sagt der Betreiber im Chat etwas zu einer Folge, legt Claude im Chat einen Punkt „Rückmeldung des Betreibers: …“ an; er geht allem vor. Die Hörer der Hörprobe sind Claude, keine Kinder.
 
@@ -52,6 +52,7 @@ Jeder Lauf fragt beim Start `python3 docs/autopilot/ap.py fahrplan <Rolle>`. Bei
 | Aufgabe | Zeiten (Europe/Berlin) | Modell | Rolle |
 |---|---|---|---|
 | Kunibert Autopilot · Bauen | täglich 06:37 und 15:37 (bis 04.12.2026: 00:37, 06:37, 13:37, 19:37) | Claude Opus 5.5 (bis 06.12.2026 Fable 5.2) | eine Station der Folgen-Werkstatt je Lauf, seit 11.12.2026 nach Station 2 auch Station 1 des nächsten Tages (Entwurf oder Hörprobe); sonst Ende. Kein Code, keine Tests |
+| Kunibert Autopilot · Bauen (Weihnachts-Aktion) | täglich 02:37, 09:37, 12:37 und 18:37, nur bis Mo 04.01.2027 | Projekt-Modell (Feld leer) | wie „Bauen“ (seit 22.12.2026, Fassung 19: Die Nutzung zählt bis dahin nur halb, siehe [Fahrplan](fahrplan.md)) |
 | Kunibert Autopilot · Prüfen | täglich 23:23 | Claude Opus 5.5 (bis 06.12.2026 Fable 5.2) | eine Station der Folgen-Werkstatt je Lauf; danach höchstens ein gemergter Chat-PR, der ändert, was Kinder hören (Klasse „kinder“) |
 | Kunibert Autopilot · Recherche | samstags 11:53 (bis 04.12.2026: täglich) | Claude Opus 5.5 | Sprecher und Geräusche mit Quellen; Code, Tests und Werkzeuge für den Ton und den Abspieler; main reparieren |
 | Kunibert Autopilot · Planen & Bericht | täglich 18:07 | Claude Opus 5.5 | Arbeitsliste pflegen; gemergte PRs nach Risiko prüfen (höchstens zwei je Lauf); Tagesbericht mit „Zum Lesen oder Anhören“; freitags Wochenbericht, Fahrplan und Archiv |
@@ -84,7 +85,7 @@ Sie sparen den Läufen Schritte und Limit. Die Regeln stehen im Auftrag der Läu
 | `AP_PR=<PR> bash docs/autopilot/pruefen.sh` | alle Prüfungen aus `CLAUDE.md`, je eine Zeile; bei Fehlern die letzten 40 Zeilen; setzt dabei das Lebenszeichen. `--schnell`: nur Tests, Folgen und Lint. `--folgen`: nur die Prüfungen für Folgen (für PRs, die nur Folgen und Doku ändern; den Rest prüft die CI) |
 | `node abenteuer/vorlesen.mjs --tag <n> --wege` / `… --tasten schwert,laterne [--nur-gehoert] [--weiss <Wörter>]` | alle Wege einer Folge in der Übersicht, oder ein Weg im Wortlaut, so wie man ihn hört. Für Lektorat und Hörprobe; ohne Eingabe und ohne Stand-Datei. `--nur-gehoert` gibt nur aus, was ein Hörer hört: keine Ansagen der anderen Tasten, kein „(entwurf)“, keine Kennwörter, keine Schlusszeile mit dem, was Kunibert gemerkt hat, und beim Takt nach einem zu frühen Druck nicht das Fenster |
 | `python3 docs/autopilot/ap.py mergen <PR>` | nur eigene PRs mit „Status: fertig“: prüft den Stand von `main`, wartet auf die Checks (höchstens 6 Minuten), mergt nur bei Grün und wartet auf die CI von `main`. Rückgabe 0 gemergt, 1 rot, 2 läuft noch, 3 erst `main` einmergen, 4 nicht erlaubt, 5 `main` danach rot. Ändert der PR `auftrag.md` oder `kopf.md`, mergt es nur mit `--chat` (nur Claude im Chat mit dem Betreiber) |
-| `python3 docs/autopilot/ap.py lauf <Rolle> start` / `… ende "<Ergebnis>"` | eine Zeile im Issue „Wochen-Autopilot: Laufprotokoll“ |
+| `python3 docs/autopilot/ap.py lauf <Rolle> start` / `… ende "<Ergebnis>"` | eine Zeile im Issue „Wochen-Autopilot: Laufprotokoll“; `start` für „Bauen“ und „Prüfen“ gibt 10 zurück und trägt nichts ein, wenn ein anderer Lauf noch an der Werkstatt arbeitet (seit 22.12.2026) |
 | `python3 docs/autopilot/ap.py bericht <Datei>` | Bericht ins Issue „Wochen-Autopilot: Berichte“, wenn das Claude-Projekt nicht erreichbar ist |
 | `python3 docs/autopilot/ap.py schalter` / `… schalter aus` / `… schalter abgleich` / `… schalter an` | Stand des Schalters; aus- und anschalten. Nur Claude im Chat auf das Wort des Betreibers, nie ein Lauf (siehe „An und Aus“) |
 
