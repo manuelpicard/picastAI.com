@@ -1,14 +1,16 @@
 # Texte für Packung und Anleitung (Entwurf)
 
-**Stand:** 11.12.2026, Entwurf von Claude Opus 5.5, vorläufig. Auftrag des Betreibers im Chat (11.12.2026, 12:52: „setze das was noch offen ist um“; Punkt „Texte für Packung und Anleitung mit dem KI-Hinweis“ aus `claude/aufgaben.md`). Keine Rechtsberatung.
+**Stand:** 22.12.2026, Entwurf von Claude, vorläufig (erste Fassung 11.12.2026; was sich geändert hat: „Nachtrag 22.12.2026“ unten). Auftrag des Betreibers im Chat (11.12.2026, 12:52: „setze das was noch offen ist um“; Punkt „Texte für Packung und Anleitung mit dem KI-Hinweis“ aus `claude/aufgaben.md`). Keine Rechtsberatung.
 
 **Wozu:** Seit 07.12.2026, 17:44 spricht das Gerät keinen KI-Hinweis mehr (Wort des Betreibers). Den Hinweis tragen darum nur noch Packung, Anleitung, Produktseite und `KUNIBERT/KI-HINWEIS.TXT` auf der Karte ([`Stimme.md`](Stimme.md), Abschnitt „KI-Hinweis: Wortlaut (07.12.2026)“, Restrisiko dort). Vor dem Verkauf müssen diese Texte fertig sein.
 
-**Grundlage:** [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md) (vor allem Satz 1, 3, 4, 6, 7 und 8), [`abenteuer/ki-hinweis.mjs`](../abenteuer/ki-hinweis.mjs) (Text auf der Karte), [`firmware/esp32-s3/README.md`](../firmware/esp32-s3/README.md) (Abschnitte „Was das Grundgerät tut“ und „Die Tasten“), [`Hardware-Figur.md`](Hardware-Figur.md).
+**Welches Gerät (Entscheidung von Claude, 22.12.2026, vorläufig):** Die Texte beschreiben **Prototyp 2** (RP2040 ohne Funk, Figur auf der Steintreppe, Akku, Ein/Aus-Schalter, blauer Schild), weil er so nah am Serienmodell sein soll wie möglich. Er ist gezeichnet, aber noch nicht zusammengebaut. Wo Prototyp 1 (AtomS3 auf dem runden Sockel) abweicht, steht im Abschnitt „Was bei Prototyp 1 anders ist“.
+
+**Grundlage:** [`Kunibert-Versprechen.md`](Kunibert-Versprechen.md) (vor allem Satz 1, 3, 4, 6, 7 und 8), [`abenteuer/ki-hinweis.mjs`](../abenteuer/ki-hinweis.mjs) (Text auf der Karte), [`firmware/esp32-s3/README.md`](../firmware/esp32-s3/README.md) (Abschnitte „Was das Grundgerät tut“ und „Die Tasten“; die Bedienung ist auf beiden Geräten dieselbe Datei `kb_bedienung.c`), [`firmware/rp2040/README.md`](../firmware/rp2040/README.md), [`hardware/platine/README.md`](../hardware/platine/README.md), [`hardware/sockel-treppe/README.md`](../hardware/sockel-treppe/README.md).
 
 ## Regeln für diese Texte
 
-- Nur sagen, was das Gerät heute wirklich tut. Was erst geplant ist (Akku, Live-Modus, „eine Folge pro Tag“), steht nicht drauf.
+- Nur sagen, was das Gerät wirklich tut. Was nur geplant ist („eine Folge pro Tag“, von selbst schlafen, Kopfhörer), steht nicht drauf.
 - Der KI-Hinweis sagt dasselbe wie `KI-HINWEIS.TXT`. Ändert sich einer, ändert sich der andere.
 - Nie behaupten, ein Mensch habe jede Folge gehört (Tage werden automatisch freigegeben, Satz 2 ist gestrichen).
 - Kunibert und das Gerät sind kein Freund (Satz 4). Keine Sätze wie „dein bester Freund“ oder „Kunibert wartet auf dich“.
@@ -23,11 +25,11 @@
 > **Ritter Kunibert**
 > Hörabenteuer zum Mitentscheiden
 >
-> Drei Tasten. Du entscheidest, was Kunibert tut.
+> Schwert, Schild oder Laterne: Du entscheidest, was Kunibert tut.
 >
 > Ohne Mikrofon · ohne Internet · ohne App
 >
-> **Mit KI gemacht:** Stimmen, Geräusche und Musik sind mit künstlicher Intelligenz (KI) erzeugt, die Geschichten mit KI geschrieben. Mehr auf der Rückseite.
+> **Mit KI gemacht:** Alle Stimmen, die Musik und die meisten Geräusche sind mit künstlicher Intelligenz (KI) erzeugt. Die Geschichten schreibt eine KI mit. Mehr auf der Rückseite.
 
 Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Netz sieht, soll es vor dem Kauf lesen, nicht erst nach dem Öffnen ([`recherche/ki-hinweis.md`](recherche/ki-hinweis.md), E5; Einschätzung).
 
@@ -35,103 +37,157 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 
 > **So geht Ritter Kunibert**
 >
-> Ritter Kunibert zieht los, um ein Dorf von einem Drachen zu befreien. Jeden Tag erlebt er ein neues Stück seines Abenteuers. An festen Stellen fragt der Erzähler: Was soll Kunibert tun?
+> Ein Drache macht dem Dorf Angst. Ritter Kunibert will ihn vertreiben. Jede Folge erzählt einen Tag seines Abenteuers. Immer wieder fragt der Erzähler: Was soll Kunibert tun?
 >
 > - **Schwert:** mutig voran.
-> - **Schild:** vorsichtig sein und schützen.
+> - **Schild:** behutsam sein.
 > - **Laterne:** genau hinsehen.
 >
-> Jede Wahl hat Folgen. Was Kunibert heute lernt oder findet, hilft ihm an einem späteren Tag. Den Drachen zu besiegen ist nicht leicht. Ein Plan darf auch schiefgehen, und am nächsten Tag geht es weiter.
+> Jede Taste erzählt die Geschichte anders weiter. Was Kunibert heute lernt oder findet, kann ihm an einem späteren Tag helfen. Den Drachen zu besiegen ist nicht leicht, und ein Plan darf auch schiefgehen.
 >
-> Drückt niemand, wartet Kunibert ab. Auch das ist eine Wahl.
+> Einmal drücken: hören, was Kunibert tun würde. Noch einmal drücken: Er tut es. Drückt niemand, wartet Kunibert ab.
 >
-> Mehrere Kinder können zusammen hören: Jedes nimmt eine Taste.
+> Mehrere Kinder können zusammen hören und sich beraten. Und für Geschwister gibt es drei „Bücher“: In jedem geht ein eigenes Abenteuer weiter.
 >
-> Ein Tag ist eine Folge. Danach hört das Gerät von selbst auf. Nichts spielt von allein weiter.
+> Eine Folge dauert rund 10 bis 15 Minuten. Danach ist Schluss. Nichts spielt von allein weiter.
 >
-> **In der Packung:** Ritterfigur mit Lautsprecher und vier Leuchttasten, Speicherkarte mit Staffel 1 [offen: Zahl der Tage, nur wenn alle Tage freigegeben und vertont sind], Anleitung. USB-C-Kabel und Netzteil (5 V) [offen: liegen bei oder nicht].
+> **In der Packung:** Ritter Kunibert auf seiner Steintreppe mit Lautsprecher, vier Leuchttasten und eingebautem Akku; Speicherkarte mit Staffel 1 „Der Drache am Berg“, schon eingesetzt [offen: „7 Folgen“ erst schreiben, wenn alle vertont sind]; Anleitung. USB-C-Kabel und Netzteil [offen: liegen bei oder nicht].
 >
 > **Was das Gerät nicht tut:**
-> Es hat kein Mikrofon und hört nicht zu. Die Software enthält keinen Code für WLAN, Bluetooth oder Internet. Es braucht kein Konto und keine App. Es sammelt nichts über das Kind. Auf der Speicherkarte merkt es sich nur, wo die Geschichte steht.
+> Es hat kein Mikrofon und hört nicht zu. Es hat keinen Funk: kein WLAN, kein Bluetooth, kein Internet. Es braucht kein Konto und keine App. Es sammelt nichts über Ihr Kind. Es merkt sich nur, wie weit Kunibert ist, was er dabei erlebt hat und welches Buch gerade gilt.
 >
 > **Hinweis zu künstlicher Intelligenz (KI)**
-> Diese Hörabenteuer sind mit KI gemacht. Alle Stimmen, auch die des Erzählers, sind mit KI erzeugt (ElevenLabs). Die Geräusche und die Musik sind größtenteils mit KI erzeugt. Die Geschichten schreibt die KI Claude von Anthropic nach einem Plan von picastAI.com mit. Das Gerät selbst enthält keine KI. Es spielt nur ab, was auf der Speicherkarte liegt.
+> Diese Hörabenteuer sind mit KI gemacht. Alle Stimmen, auch die des Erzählers, die Musik und die meisten Geräusche sind mit KI von ElevenLabs erzeugt; einzelne Geräusche berechnet ein eigenes Programm. Die Geschichten schreibt die KI Claude von Anthropic nach einem Plan von picastAI.com mit. Das Gerät selbst enthält keine KI. Es spielt nur ab, was auf der Speicherkarte liegt.
 >
-> [offen: Hersteller mit Name, Postanschrift und E-Mail · Typ- oder Seriennummer · CE-Zeichen · Symbol durchgestrichene Mülltonne · Warnhinweise · Verpackungs-Symbole]
+> [offen: Hersteller mit Name, Postanschrift und E-Mail · Typ- oder Seriennummer · CE-Zeichen · Symbol durchgestrichene Mülltonne · Angaben zum Akku · Warnhinweise · Verpackungs-Symbole]
 
 ## 2. Anleitung
 
 > # Ritter Kunibert – Anleitung
 >
-> ## Bevor es losgeht (für Erwachsene)
+> ## Kurz: So geht es los
 >
-> - Ritter Kunibert erzählt fertige Hörabenteuer von einer Speicherkarte. Das Gerät hat kein Mikrofon, kein Internet und keine App. Es braucht kein Konto.
-> - **Hinweis zu KI:** Alle Stimmen, auch die des Erzählers, sind mit künstlicher Intelligenz (KI) von ElevenLabs erzeugt. Die Geräusche und die Musik sind größtenteils mit KI erzeugt; einzelne Geräusche berechnet ein eigenes Programm. Die Geschichten schreibt die KI Claude von Anthropic nach einem Plan von picastAI.com mit. Das Gerät selbst enthält keine KI. Diesen Hinweis gibt es auch als Datei auf der Speicherkarte: `KUNIBERT/KI-HINWEIS.TXT`.
-> - Das Gerät sagt den Hinweis nicht beim Abspielen. Bitte erklären Sie Ihrem Kind vor dem ersten Hören in eigenen Worten, dass die Stimmen ein Computer gemacht hat. Ein Vorschlag: „Die Stimmen, die Geräusche und die Musik hat ein Computer gemacht. Die Geschichte hat ein Computer mit ausgedacht.“
-> - Kunibert ist eine Figur in einer Geschichte. Das Gerät ist kein Freund und spielt keinen. Es ersetzt niemanden, der vorliest oder zuhört.
+> 1. **Einschalten:** den kleinen Schieber vorn unten links umlegen [offen: welche Seite „an“ ist].
+> 2. **Warten,** bis die weiße Erzähltaste langsam heller und dunkler wird. Das dauert ein paar Sekunden.
+> 3. **Die Erzähltaste kurz drücken.** Der Tag beginnt. Während erzählt wird, leuchtet keine Taste. Das ist richtig so.
+> 4. **Wenn der Erzähler fragt,** leuchten Tasten. Einmal drücken: Sie hören, was Kunibert dann tun würde. Dieselbe Taste noch einmal drücken: Er tut es.
+> 5. **Nach dem Abendlied** ist der Tag zu Ende. Dann das Gerät mit dem Schieber ausschalten.
 >
-> ## Anschließen
+> ## Bevor Ihr Kind zum ersten Mal hört
 >
-> 1. Die Speicherkarte steckt schon im Gerät. Bitte nur herausnehmen, wenn Sie sie am Computer ansehen oder sichern wollen.
-> 2. Das USB-C-Kabel hinten in die Figur stecken und mit einem USB-Netzteil (5 V) verbinden. Einen Ein-Schalter gibt es nicht [offen: bleibt das so].
-> 3. Nach wenigen Sekunden atmet das Licht der weißen Erzähltaste langsam. Dann ist Kunibert bereit.
+> - **Stimmen vom Computer:** Bitte sagen Sie Ihrem Kind vor dem ersten Hören, dass die Stimmen ein Computer gemacht hat. Das Gerät sagt es nicht selbst. Ein Vorschlag: „Die Stimmen, die Geräusche und die Musik hat ein Computer gemacht. Die Geschichte hat ein Computer mit ausgedacht.“
+> - **Hinweis zu KI:** Alle Stimmen, auch die des Erzählers, die Musik und die meisten Geräusche sind mit künstlicher Intelligenz (KI) von ElevenLabs erzeugt; einzelne Geräusche berechnet ein eigenes Programm. Die Geschichten schreibt die KI Claude von Anthropic nach einem Plan von picastAI.com mit. Das Gerät selbst enthält keine KI.
+> - **Kein Freund, kein Ersatz:** Kunibert ist eine Figur in einer Geschichte. Das Gerät ersetzt niemanden, der vorliest oder zuhört.
+> - **Kein Mikrofon, kein Internet:** Das Gerät spielt fertige Folgen von einer Speicherkarte. Es braucht kein Konto und keine App.
 >
-> ## Die Tasten
+> ## Das Gerät
 >
-> | Taste | Was sie tut |
-> | --- | --- |
-> | **Erzähltaste (weiß)** | Kurz drücken: Der nächste Tag beginnt. Während erzählt wird: Pause; noch einmal drücken: weiter. Wenn der Erzähler fragt: Die Frage kommt noch einmal. Lange drücken (1 Sekunde), bis das Licht hell wird, dann loslassen: Wenn der Erzähler fragt, sagt er, was Kunibert dabeihat. Wenn das Gerät bereit ist, öffnet sich das kleine Menü. |
-> | **Schwert (rot)** | mutig voran |
-> | **Schild (grün)** | vorsichtig sein und schützen |
-> | **Laterne (gelb)** | genau hinsehen |
+> Stellen Sie das Gerät so hin, dass die Schräge mit den Tasten zu Ihnen zeigt. [offen: Bild mit Beschriftung]
 >
-> **Entscheiden:** Wenn der Erzähler fragt, leuchten die Tasten, die gerade gehen. Der erste Druck sagt, was diese Taste jetzt bedeutet. Der zweite Druck auf dieselbe Taste entscheidet. So kann man es sich noch anders überlegen. Am Anfang eines Tages erinnert der Erzähler daran: „Drück noch einmal, dann tut er es.“
+> | Von links nach rechts | Farbe | Was die Taste heißt |
+> | --- | --- | --- |
+> | **Laterne** | gelb | genau hinsehen |
+> | **Schild** | blau | behutsam sein |
+> | **Schwert** | rot | mutig voran |
+> | **Erzähltaste** (mit einem Buch darauf) | weiß | starten, Pause und mehr (siehe „Die Erzähltaste“) |
 >
-> **Niemand drückt:** Nach etwa 10 Sekunden fragt der Erzähler nach. Drückt dann wieder niemand, wartet Kunibert ab, und die Geschichte geht weiter. Hat das Kind schon einmal gedrückt und nur noch nicht bestätigt, tut Kunibert das, was es gewählt hat.
+> Unter den Tasten ist ein kleines Loch: das Ladelicht. Vorn unten sitzen links der Schieber zum Ein- und Ausschalten und rechts der Anschluss zum Laden (USB-C).
 >
-> **Im Takt drücken:** Manchmal kommt es auf den richtigen Moment an. Dann leuchten alle drei Wahltasten. Den Moment hört man; das Licht verrät ihn nicht.
+> ## Laden
 >
-> **Leiser und lauter:** Erzähltaste gedrückt halten und dazu Schwert drücken (leiser) oder Laterne drücken (lauter). Nach jedem Einschalten beginnt das Gerät mittellaut.
+> Verbinden Sie den USB-C-Anschluss mit einem USB-Netzteil (5 V) [offen: Mindeststrom, Kabel und Netzteil dabei oder nicht]. Das Ladelicht leuchtet rot. Es geht aus, wenn der Akku voll ist. [offen: Ladezeit und Spieldauer, am Gerät messen] Beim Laden kann man weiter hören. Laden geht auch, wenn das Gerät ausgeschaltet ist.
 >
-> **Was gestern geschah:** Bevor ein neuer Tag beginnt, den Schild 1 Sekunde gedrückt halten. Der Erzähler sagt in drei Sätzen, was am letzten Tag geschah, dann beginnt der neue Tag.
+> Das Gerät warnt nicht, bevor der Akku leer ist. Es geht dann einfach aus. Ein angefangener Tag beginnt danach von vorn.
 >
-> **Alte Tage noch einmal hören:** Wenn das Gerät bereit ist, die Laterne drücken. Der Erzähler nennt den letzten Tag, jeder weitere Druck den Tag davor. Mit der Erzähltaste spielt der gewählte Tag. Das verändert nichts am Stand der Geschichte. Mit dem Schwert geht es zurück zum neuen Tag.
+> ## Einen Tag hören
 >
-> **Ein eigenes Buch für jedes Kind:** Das Gerät hat drei Bücher: ein rotes, ein grünes und ein gelbes. Jedes Buch merkt sich seinen eigenen Stand der Geschichte. So kann jedes Geschwisterkind sein eigenes Abenteuer hören, und keiner spielt den Weg des anderen weiter. Umschalten: Wenn das Gerät bereit ist, die Erzähltaste gedrückt halten und dazu den Schild drücken. Der Erzähler sagt das Buch („Das grüne Buch.“) und den nächsten Tag darin. Die Taste in der Farbe des Buchs leuchtet kurz. Das Gerät merkt sich das Buch auch nach dem Ausschalten. In einem Buch steht kein Name und nichts über das Kind.
+> **Starten:** Die Erzähltaste kurz drücken. Der Erzähler nennt den Tag, dann geht es los. Ein Tag ist eine Folge und dauert rund 10 bis 15 Minuten, mit viel Bedenkzeit etwas länger.
 >
-> **Das kleine Menü:** Nach den ersten beiden Tagen sagt der Erzähler am Ende, wie man es findet. Wenn das Gerät bereit ist, die Erzähltaste 1 Sekunde gedrückt halten, bis das Licht hell wird, dann loslassen. Der Erzähler sagt: „Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal.“ Dann einmal drücken. Schwert: Der nächste Tag beginnt. Schild: Das nächste Buch gilt. Laterne: Der letzte Tag kommt noch einmal; das verändert nichts am Stand der Geschichte. Die Laterne leuchtet nur, wenn in diesem Buch schon ein Tag gespielt ist. Wer nichts wählen will: Erzähltaste kurz drücken oder 10 Sekunden warten.
+> **Entscheiden:** Wenn der Erzähler fragt, leuchten die Tasten, die gerade gehen.
+> - **Erster Druck:** Der Erzähler sagt, was Kunibert mit dieser Taste tun würde. Die Taste blinkt.
+> - **Zweiter Druck auf dieselbe Taste:** Kunibert tut es.
+> - **Doch lieber anders?** Eine andere leuchtende Taste drücken. Auch sie gilt erst beim zweiten Druck.
 >
-> ## Ein Tag ist eine Folge
+> Am Anfang jedes Tages hilft der Erzähler. Nach dem ersten Druck sagt er: „Drück noch einmal, dann tut er es.“ Das sagt er so lange, bis an diesem Tag zum ersten Mal mit dem zweiten Druck entschieden wurde.
 >
-> Ein Tag dauert ungefähr 8 bis 15 Minuten [offen: am Gerät messen; geschätzt aus rund 1000 bis 1900 Wörtern je Weg, Tag 1 bis 6, bei rund 130 Wörtern je Minute]. Am Ende hört das Gerät von selbst auf. Den nächsten Tag startet erst ein neuer Druck auf die Erzähltaste. Wie oft am Tag gehört wird, bestimmen Sie.
+> **Wenn niemand drückt:** Nach etwa 10 Sekunden fragt der Erzähler nach. Drückt dann ein paar Sekunden lang wieder niemand, geht die Geschichte weiter. Blinkt schon eine Taste, tut Kunibert, was sie bedeutet. Sonst wartet er ab. Falsch ist beides nicht.
 >
-> Das Gerät merkt sich, was Kunibert weiß, damit der nächste Tag dazu passt. Ein Tag zählt erst, wenn er zu Ende gehört ist. Wird der Stecker mitten im Tag gezogen, beginnt dieser Tag beim nächsten Mal von vorn.
+> **Der richtige Moment:** An wenigen Stellen sagt der Erzähler: „Drück eine Taste, wenn es so weit ist.“ Dann zählt schon der erste Druck, und es ist gleich, ob Schwert, Schild oder Laterne. Wann der Moment da ist, hört man; das Licht verrät es nicht. Wer sofort drückt, ist zu früh. Drückt niemand, wartet Kunibert ab.
 >
-> Ist alles gehört, leuchtet die Erzähltaste nur noch schwach. Mit der Laterne lassen sich alte Tage weiter hören.
+> **Die Erzähltaste:** Was sie tut, hängt davon ab, was gerade los ist.
 >
-> ## Von vorn beginnen
+> | Was gerade los ist | Kurz drücken | 1 Sekunde halten; wird sie hell, loslassen |
+> | --- | --- | --- |
+> | Vor dem Start | Der nächste Tag beginnt. | Das kleine Menü geht auf (siehe unten). |
+> | Es wird erzählt | Pause | nichts |
+> | Pause | Es geht weiter. | Es geht weiter. |
+> | Der Erzähler fragt | Der letzte Abschnitt und die Frage kommen noch einmal. | Der Erzähler sagt, was Kunibert bei sich trägt, und fragt noch einmal. |
+> | „Drück, wenn es so weit ist“ | nichts | nichts |
 >
-> Die Speicherkarte herausnehmen, in einen Computer stecken und im Ordner `KUNIBERT` die Datei des Buchs löschen: `STAND.TXT` (rotes Buch), `STAND2.TXT` (grünes Buch) oder `STAND3.TXT` (gelbes Buch). Karte wieder einstecken. In diesem Buch beginnt Kunibert wieder an Tag 1. Die anderen Bücher bleiben, wie sie sind.
+> Nach einer Pause beginnt das Stück, das gerade lief, noch einmal. Während einer Frage gibt es keine Pause: erst entscheiden, dann anhalten.
 >
-> ## Die Speicherkarte
+> **Leiser und lauter:** Das geht jederzeit, auch mitten in der Geschichte. Die Erzähltaste festhalten und dazu das Schwert drücken: leiser. Oder die Laterne: lauter. Jeder Druck ist eine Stufe. Dann die Erzähltaste loslassen; die Geschichte läuft weiter. Nach jedem Einschalten beginnt das Gerät mit mittlerer Lautstärke.
 >
-> Alle Folgen liegen offen auf der Karte, im Ordner `KUNIBERT`. Das Gerät braucht keinen Server und spielt auch dann, wenn es picastAI.com nicht mehr gibt. Bitte sichern Sie den Ordner einmal auf Ihrem Computer. Formatieren Sie die Karte nicht, sonst sind die Folgen weg.
+> ## Am Ende eines Tages
 >
-> Was das Gerät auf die Karte schreibt: nur, wo die Geschichte in jedem Buch steht (`STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`), und welches Buch gerade gilt (`BUCH.TXT`). Keine Uhrzeit, keine Zähler, keine Namen, nichts über das Kind.
+> Nach dem Abendlied hört das Gerät auf. Den nächsten Tag startet erst ein neuer Druck auf die Erzähltaste. Das geht auch sofort: Wie viel an einem Abend gehört wird, bestimmen Sie.
+>
+> **Bitte ausschalten.** Nach 5 Minuten ohne Druck und ohne Ton gehen alle Lichter aus, auch in einer Pause. Das Gerät ist dann aber noch an und verbraucht Strom. Sie wollen nur nachsehen? Kurz das Schwert drücken: Es macht das Licht an, mehr nicht. Die Erzähltaste startet dagegen gleich den nächsten Tag. War gerade Pause, geht die Geschichte weiter.
+>
+> **Wenn Ihr Kind einschläft:** Am besten gleich ausschalten. Dann beginnt dieser Tag beim nächsten Mal von vorn. Bleibt das Gerät an, erzählt es den Tag allein zu Ende, und Kunibert wartet an jeder Frage ab.
+>
+> **Wann ein Tag zählt:** Hören Sie das Abendlied, ist der Tag gespeichert, und es geht beim nächsten Mal mit dem neuen Tag weiter. Nur wenn den ganzen Tag niemand eine Taste gedrückt hat, zählt er nicht. Ein einziger Druck genügt, auch eine Pause.
+>
+> **Wenn alle Tage gehört sind:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören. Ist der Drache noch nicht besiegt, kann es Kunibert in einem anderen Buch von Anfang an neu versuchen.
+>
+> ## Mehr Möglichkeiten vor dem Start
+>
+> Das alles geht nur vor dem Start oder nach dem Ende eines Tages, nicht mitten in der Geschichte und nicht in der Pause. Schild und Laterne gehen hier auch, wenn sie nicht leuchten.
+>
+> **Das kleine Menü:** Die Erzähltaste 1 Sekunde halten. Wird sie hell, loslassen. Der Erzähler sagt, was geht: „Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal.“ Hier reicht ein Druck.
+> - **Schwert:** Der nächste neue Tag beginnt.
+> - **Schild:** Das nächste Buch gilt (siehe unten).
+> - **Laterne:** Der zuletzt gehörte Tag kommt noch einmal. Am eigentlichen Abenteuer ändert das nichts. Sie leuchtet nur, wenn in diesem Buch schon ein Tag gehört wurde.
+>
+> Nichts davon? Die Erzähltaste kurz drücken oder 10 Sekunden warten. Nach den ersten beiden Tagen erinnert der Erzähler am Ende an dieses Menü.
+>
+> **Was ist zuletzt geschehen?** Den Schild 1 Sekunde halten. Der Erzähler sagt in drei Sätzen, was am letzten Tag geschah. Danach beginnt gleich der neue Tag; wollen Sie ihn noch nicht hören, schalten Sie aus. Den Rückblick gibt es nur, wenn schon ein Tag gehört wurde und noch ein neuer da ist.
+>
+> **Alte Tage noch einmal hören:** Die Laterne drücken. Der Erzähler nennt den zuletzt gehörten Tag, und die Laterne blinkt. Jeder weitere Druck geht einen Tag zurück. Die Erzähltaste spielt den genannten Tag. Dabei darf man auch anders entscheiden: Am eigentlichen Abenteuer ändert das nichts. Doch lieber der neue Tag? Das Schwert drücken und danach die Erzähltaste. Drückt eine Minute lang niemand, gilt von selbst wieder der neue Tag.
+>
+> **Drei Bücher, zum Beispiel für Geschwister:** Das Gerät kennt ein rotes, ein blaues und ein gelbes Buch. In jedem geht ein eigenes Abenteuer weiter. Am Anfang gilt das rote.
+> - **Wechseln:** Die Erzähltaste festhalten und dazu den Schild drücken. Der Erzähler nennt das nächste Buch und seinen nächsten Tag, und die Taste in der Farbe des Buchs leuchtet kurz. Die Reihenfolge ist rot, blau, gelb, wieder rot. [offen: Der Erzähler sagt heute noch „Das grüne Buch.“; siehe „Offen“]
+> - **Starten:** Die Erzähltaste loslassen und dann kurz drücken.
+> - **Gut zu wissen:** Nach dem Einschalten gilt das Buch vom letzten Mal. Das Gerät sagt nicht, welches es ist. Wechseln sich Kinder ab, wechseln Sie einmal durch, bis der Erzähler das richtige nennt.
+> - **Ein Tipp:** Lassen Sie wenn möglich ein Buch frei. Wird der Drache nicht besiegt, kann Ihr Kind dort neu anfangen.
 >
 > ## Wenn etwas nicht geht
 >
-> | Was Sie sehen | Was hilft |
+> | Was Sie bemerken | Was hilft |
 > | --- | --- |
-> | Kein Licht | Kabel und Netzteil prüfen. |
-> | Die Erzähltaste blinkt | Die Speicherkarte fehlt oder passt nicht. Karte ganz hineinschieben; sonst den gesicherten Ordner `KUNIBERT` wieder auf die Karte kopieren. |
-> | Die Erzähltaste leuchtet schwach, nichts spielt | Alle Tage sind gehört. Alte Tage mit der Laterne, oder von vorn beginnen (siehe oben). |
-> | Zu leise oder zu laut | Erzähltaste halten, dazu Laterne (lauter) oder Schwert (leiser). |
-> | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Erzähltaste halten und Schild drücken, bis der Erzähler das richtige Buch nennt. |
+> | Kein Licht und kein Ton | Kurz das Schwert drücken: Vielleicht waren nur die Lichter aus. Sonst den Schieber prüfen und das Gerät laden. |
+> | Die Erzähltaste blinkt schnell | Das Gerät findet keine passende Speicherkarte. Aus- und wieder einschalten. Hilft das nicht: siehe „Für Erwachsene mit Computer“. |
+> | Mitten in der Geschichte ist es still, und die Erzähltaste wird langsam heller und dunkler | Das ist die Pause. Die Erzähltaste kurz drücken. |
+> | Schwert, Schild oder Laterne tun nichts | Während erzählt wird, gehen sie nicht. Warten Sie, bis der Erzähler fragt und sie leuchten. |
+> | Gar keine Taste geht | Alle loslassen und eine einzelne drücken. Liegen drei oder vier Tasten zugleich unten, zählt absichtlich keine. |
+> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. |
+> | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Aus- und wieder einschalten, dann die Erzähltaste festhalten und den Schild drücken, bis der Erzähler das richtige nennt. |
+> | „In diesem Buch ist kein neuer Tag da.“ | Alle Tage dieses Buchs sind gehört. Mit der Laterne alte Tage hören oder ein anderes Buch wählen. |
+> | Zu leise oder zu laut | Die Erzähltaste halten, dazu die Laterne (lauter) oder das Schwert (leiser). |
+>
+> ## Für Erwachsene mit Computer: die Speicherkarte
+>
+> Die Speicherkarte steckt innen im Gerät, hinter der verschraubten Bodenplatte. Im Alltag braucht man sie nicht. [offen: wie Erwachsene an die Karte kommen; bei Prototyp 2 muss dafür auch die Platine heraus]
+>
+> Alle Folgen liegen offen darauf, im Ordner `KUNIBERT`, als viele kurze, nummerierte Tondateien. Das Gerät braucht keinen Server und spielt auch dann, wenn es picastAI.com nicht mehr gibt. Wer an die Karte geht, sichert am besten diesen Ordner einmal auf einem Computer. Formatieren Sie die Karte nicht, sonst sind die Folgen weg. Ist eine Karte kaputt: den gesicherten Ordner `KUNIBERT` auf eine neue kopieren (microSD, höchstens 32 GB, Format FAT32). Der Hinweis zu KI liegt auch auf der Karte: `KI-HINWEIS.TXT`.
+>
+> Das Gerät schreibt nur zwei Dinge auf die Karte: wie weit Kunibert in jedem Buch ist und was er dort weiß (`STAND.TXT`, `STAND2.TXT`, `STAND3.TXT`), und welches Buch gerade gilt (`BUCH.TXT`). Keine Uhrzeit, keine Namen, nichts über Ihr Kind.
+>
+> **Ein Buch ganz von vorn beginnen:** Das geht nur an einem Computer. Löschen Sie im Ordner `KUNIBERT` die Datei des Buchs: `STAND.TXT` (rot), `STAND2.TXT` (blau) oder `STAND3.TXT` (gelb). Liegt daneben eine Datei mit demselben Namen und der Endung `.NEU`, löschen Sie auch diese. Danach beginnt dieses Buch wieder mit Tag 1. Die anderen Bücher bleiben, wie sie sind.
 >
 > ## Sicherheit
 >
-> [offen: Warnhinweise nach den Vorgaben für Spielzeug und Elektrogeräte, zum Beispiel zu Kleinteilen (Speicherkarte), Kabel, Netzteil, Lautstärke, Reinigung und Entsorgung; Altersangabe nur, wenn sie Pflicht ist]
+> [offen: Warnhinweise nach den Vorgaben für Spielzeug und Elektrogeräte, zum Beispiel zu Akku und Laden, Kleinteilen (Speicherkarte, Schrauben), Kabel und Netzteil, Lautstärke, Reinigung und Entsorgung; Altersangabe nur, wenn sie Pflicht ist]
 >
 > ## Hersteller
 >
@@ -139,46 +195,81 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 
 ## 3. Produktseite (kurz)
 
-> **Ritter Kunibert** – Hörabenteuer zum Mitentscheiden. Eine Ritterfigur mit drei Tasten erzählt jeden Tag ein Stück eines großen Abenteuers, und du entscheidest mit. Ohne Mikrofon, ohne Internet, ohne App. Nach jeder Folge hört das Gerät von selbst auf.
+> **Ritter Kunibert** – Hörabenteuer zum Mitentscheiden. Ein Erzähler erzählt Tag für Tag ein Stück eines großen Abenteuers. Mit Schwert, Schild und Laterne entscheidest du, was Ritter Kunibert tut. Ohne Mikrofon, ohne Internet, ohne App. Nach jeder Folge hört das Gerät von selbst auf.
 >
-> **Mit KI gemacht:** Alle Stimmen, die meisten Geräusche und die Musik sind mit künstlicher Intelligenz erzeugt (ElevenLabs). Die Geschichten schreibt die KI Claude von Anthropic nach unserem Plan mit. Das Gerät selbst enthält keine KI.
+> **Mit KI gemacht:** Alle Stimmen, die Musik und die meisten Geräusche sind mit künstlicher Intelligenz (KI) erzeugt (ElevenLabs). Die Geschichten schreibt die KI Claude von Anthropic nach unserem Plan mit. Das Gerät selbst enthält keine KI.
 
-## Abgleich mit dem Gerät
+## Was bei Prototyp 1 anders ist
 
-Jede Aussage oben und wo sie belegt ist:
+Nur für Tests mit dem heutigen Gerät (AtomS3, runder Sockel). Gehört nicht in die gedruckte Anleitung.
+
+| Prototyp 2 (Text oben) | Prototyp 1 |
+| --- | --- |
+| Akku, Schieber zum Ausschalten, Ladelicht | kein Akku, kein Schalter: Es läuft, solange das USB-C-Kabel steckt |
+| Schild leuchtet blau, blaues Buch | Schild leuchtet grün, grünes Buch |
+| Tasten von links: Laterne, Schild, Schwert, Erzähltaste | Anordnung: [`hardware/sockel-rund/README.md`](../hardware/sockel-rund/README.md) |
+| kein Funk im Chip | Der Chip kann WLAN und Bluetooth, die Firmware enthält keinen Code dafür. Auf der Packung müsste dann stehen: „Die Software enthält keinen Code für WLAN oder Bluetooth.“ |
+
+## Abgleich mit dem Gerät (22.12.2026)
+
+Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firmware von Prototyp 2 auf dem Rechner, in dieser Runde gelaufen (0 Fehler). Am echten Gerät ist nichts davon für Prototyp 2 geprüft.
 
 | Aussage | Beleg |
 | --- | --- |
-| kein Mikrofon, keine Netz-Software | `CLAUDE.md`, „Feste Regeln“; CI-Job `build-stufe1` prüft die fertige Firmware |
-| hört nach einem Tag auf, nichts spielt von allein | `firmware/esp32-s3/README.md`, „Was das Grundgerät tut“ |
-| zweimal drücken, Nachfrage nach 10 s, Abwarten | dort, „Die Tasten“ (`KB_S1_WARTE_S`, `KB_S1_NACHFRAGE_S`) |
-| Lautstärke über Erzähltaste plus Schwert oder Laterne, Start mittellaut (Stufe 5 von 10), nicht gemerkt | dort, „Was das Grundgerät tut“ und „Die Tasten“ |
-| Rückblick mit Schild, alte Tage mit Laterne | dort, „Die Tasten“ (Format 6) |
-| drei Bücher (rot, grün, gelb), Erzähltaste halten plus Schild, Buch bleibt nach dem Ausschalten, Dateien `STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT` | dort, „Was das Grundgerät tut“ und „Die Tasten“ (Format 7, seit 14.12.2026); am Gerät nicht geprüft |
-| kleines Menü: Erzähltaste lang in Bereitschaft, Satz im Wortlaut, ein Druck wählt, zu nach 10 s | dort, „Die Tasten“ (Format 7, seit 14.12.2026); am Gerät nicht geprüft |
-| Stand nur, wenn der Tag zählt; Stecker ziehen: Tag von vorn | dort, „Die Logik“, Schritt 5, und Abnahme Punkt 4 |
-| Blinken ohne Karte, schwach bei „nichts zu spielen“ | dort, „Die Tasten“ |
-| Strom über USB-C, kein Akku | `docs/Hardware-Figur.md` |
+| kein Mikrofon, kein Funk im Chip | `hardware/platine/README.md`, „Was auf die Platine kommt“; CI-Job `build-rp2040` |
+| Lage und Farben der Tasten, Schieber links, USB-C rechts, Ladelicht | `hardware/sockel-treppe/README.md` und `anschluesse.png`; Farben: `firmware/rp2040/main/kb_rp_config.h` |
+| Laden: rotes Licht, aus bei vollem Akku, Hören beim Laden | `hardware/platine/README.md`, Nachtrag 15.12.2026, „Strom“ (MCP73831, Umschaltung auf USB); „aus bei voll“ nach meinem Wissen über den Lade-Chip |
+| keine Warnung bei leerem Akku | dort, „Nicht geprüft“: Der Akkustand wird nicht gemessen |
+| hört nach einem Tag auf, nächster Tag sofort möglich | `firmware/esp32-s3/README.md`, „Was das Grundgerät tut“ |
+| zweimal drücken; die Erinnerung kommt nach jedem ersten Druck, bis an diesem Tag eine Wahl bestätigt ist | dort, „Bedienhilfen“ und „Die Tasten“; Prüfstand |
+| Nachfrage nach 10 s, dann 6 s, dann Abwarten oder die schon gedrückte Taste | `kb_rp_config.h` (`KB_WARTE_S`, `KB_NACHFRAGE_S`), `kb_bedienung.c` (`warte_an_wahl`) |
+| Pause, das Stück beginnt von vorn; Schwert macht in der Pause und vor dem Start nur Licht (außer ein alter Tag ist gewählt; das verfällt nach 60 s) | `kb_bedienung.c` (`pausiere`, `bereit`) |
+| Lichter aus nach 5 Minuten, Gerät bleibt an, jeder Druck weckt und zählt | `KB_DUNKEL_S`; Prüfstand, Szenario `vergessen` |
+| Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
+| „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
+| Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
+| ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
+| Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
+| Dateien auf der Karte, `.NEU` | `kb_karte.c` (`stand_pfade`, `kb_karte_lies_stand_buch`) |
+| 10 bis 15 Minuten je Tag, mit viel Bedenkzeit länger | Prüfstand: sechs Kinder-Arten, je sieben Tage: 9:32 bis 16:17 Minuten, 38 von 42 Tagen zwischen 10 und 15 Minuten. Sprechzeiten geschätzt |
+| Karte hinter der verschraubten Bodenplatte | `hardware/platine/README.md`, „Was auf die Platine kommt“; `hardware/sockel-treppe/README.md`, „Zusammenbauen“ |
 | KI-Hinweis | `abenteuer/ki-hinweis.mjs` (`KI_HINWEIS_DATEI`) |
 
 ## Offen
 
-- **Warnhinweise, CE, Hersteller-Angaben, Entsorgung:** Was Pflicht ist, steht als Liste in [`recherche/vorgaben-serienprodukt.md`](recherche/vorgaben-serienprodukt.md), Abschnitt 8. Eine Prüfung für dieses Gerät gibt es nicht (Punkt N1129-1150-f, ruht). Keine Rechtsberatung.
-- **Altersangabe:** Ob trotz „kein Alterslimit“ ein Warnhinweis wie „Nicht für Kinder unter 3 Jahren“ nötig ist (Speicherkarte als Kleinteil), ist offen.
-- **Neues Restrisiko (Einschätzung):** Ohne gesprochenen Hinweis erreicht der KI-Hinweis das Kind nur über Erwachsene. Die Anleitung bittet sie darum, es dem Kind zu sagen. Ob das nach Art. 50 der KI-Verordnung reicht, ist offen ([`Stimme.md`](Stimme.md), Restrisiko vom 07.12.2026).
-- **Dauer eines Tages:** geschätzt, nicht gemessen.
-- **Was in der Packung liegt** (Kabel, Netzteil, wie viele Tage): hängt am fertigen Produkt.
-- **Wenn Akku oder Ein-Schalter dazukommen:** Abschnitt „Anschließen“ neu schreiben.
+- **An die Speicherkarte kommt eine Familie bei Prototyp 2 praktisch nicht.** Sie steckt seitlich in der Platine. Dafür müssen vier Schrauben auf und die Platine heraus. Damit gehen auch „Ordner sichern“ und „ein Buch von vorn beginnen“ nicht mehr so, wie es gedacht war: Der Eltern-Griff ist verworfen (Wort des Betreibers, 07.12.2026), und als Ersatz blieb nur die Karte am Rechner ([`Ideen.md`](Ideen.md)). Bis zur Serie braucht es entweder eine Klappe mit Schraube vor der Karte oder einen Weg am Gerät.
+- **„Das grüne Buch.“ passt nicht zur blauen Taste.** Entschieden ist blau (`hardware/platine/README.md`, Nachtrag 14.12.2026, 22:15), der Satz in `abenteuer/ton.mjs` (`BUCH_SAETZE`) heißt noch „grün“. Der Haken: Prototyp 1 hat eine grüne Taste und nutzt denselben Satz; er soll ihn behalten, bis Prototyp 2 da ist. Wird bis dahin nicht vertont, wird der Satz nur einmal bezahlt.
+- **Der Schieber hat keine Beschriftung.** Weil „dunkel“ nicht „aus“ heißt, erkennt man am Gerät nicht, ob es aus ist. Ein Zeichen für „an“ und „aus“ am Sockel fehlt (`hardware/sockel-treppe/treppe.py`).
+- **Das Gerät sagt nach dem Einschalten nicht, welches Buch gilt.** Für Geschwister wäre das nützlich (Einschätzung).
+- **Noch nicht vertont:** „In diesem Buch ist kein neuer Tag da.“ Bis dahin kommt an dieser Stelle nur der Hinweis auf das Menü.
+- **Warnhinweise, CE, Hersteller-Angaben, Akku, Entsorgung:** Was Pflicht ist, steht in [`recherche/vorgaben-serienprodukt.md`](recherche/vorgaben-serienprodukt.md), „Checkliste vor dem ersten Verkauf“, Schritte 7, 8, 10 und 11 (geschrieben für das alte Gerät mit WLAN; die Teile zu Funk entfallen wohl, Einschätzung). Eine Prüfung für dieses Gerät gibt es nicht (Punkt N1129-1150-f, ruht). Keine Rechtsberatung.
+- **Altersangabe:** Ob trotz „kein Alterslimit“ ein Warnhinweis wie „Nicht für Kinder unter 3 Jahren“ nötig ist (Kleinteile), ist offen.
+- **Restrisiko KI-Hinweis (Einschätzung):** Ohne gesprochenen Hinweis erreicht er das Kind nur über Erwachsene. Die Anleitung bittet sie darum. Ob das nach Art. 50 der KI-Verordnung reicht, ist offen ([`Stimme.md`](Stimme.md), Restrisiko vom 07.12.2026).
+- **Am Gerät zu messen:** Dauer eines Tages, Ladezeit, Spieldauer mit Akku, nötiger Strom des Netzteils.
+- **Was in der Packung liegt:** Kabel, Netzteil, Zahl der Folgen, das [`Blatt für danach`](Blatt-fuer-danach-Staffel-1.md).
+- **Bild mit Beschriftung** für „Das Gerät“: sobald Prototyp 2 gebaut ist. Vorlage: `hardware/sockel-treppe/anschluesse.png`.
+- **Von selbst schlafen:** Kommt es in die Firmware, wird „Bitte ausschalten“ neu geschrieben.
 - **Barrierefreiheit:** Ob ein gedruckter Hinweis für gehörlose Erwachsene reicht, ist offen ([`recherche/ki-hinweis.md`](recherche/ki-hinweis.md), Punkt N1126-1153-f).
+
+## Nachtrag 22.12.2026: was sich geändert hat
+
+Auftrag: Texte prüfen und verbessern; bis dahin hatte sie niemand gelesen. Alles vorläufig (Claude). Danach hat ein Leser, der nur Packung und Anleitung bekam, zwölf Fragen dazu beantwortet, und ein zweiter Prüfer hat jeden Satz gegen den Code gehalten. Beide sind Claude, keine Menschen. Was sie fanden, ist eingearbeitet oder steht unter „Offen“.
+
+- **Anderes Gerät:** Prototyp 2 statt Prototyp 1 (Akku, Schieber, Ladelicht, blauer Schild, Reihenfolge der Tasten, Karte innen).
+- **Falsch war:** „Jede Wahl hat Folgen“ (kleine Wahlen seit 14.12. ändern nur eine Szene); „erinnert am Anfang eines Tages“ (kommt nach jedem ersten Druck, bis einmal mit dem zweiten Druck entschieden ist); „Tag zählt erst, wenn er zu Ende gehört ist“ (seit 17.12. ab dem Abendlied); die Packung nannte vorn alle Geräusche KI, hinten nur die meisten.
+- **Es fehlte:** Licht aus nach 5 Minuten, obwohl das Gerät an bleibt; der Satz nach dem letzten Tag; ein Tag ohne Druck zählt nicht; Einschlafen; beim Erzählen leuchtet nichts; keine Pause während einer Frage; Hand auf allen Tasten; was tun, wenn der Drache nicht besiegt ist.
+- **Neu gebaut:** fünf Schritte zum Loslegen, eine Tabelle für die Erzähltaste, mehr Zeilen in „Wenn etwas nicht geht“, Computer-Dinge ans Ende.
+- **KI-Hinweis:** „die Musik und die meisten Geräusche“ steht jetzt überall gleich, auch in `KI-HINWEIS.TXT` (`abenteuer/ki-hinweis.mjs`). Alle Musik ist mit KI erzeugt; berechnet sind nur einzelne Geräusche.
 
 ## Nicht geprüft
 
-- Ob ein Kind oder Erwachsener die Anleitung ohne Hilfe versteht (niemand hat sie gelesen).
-- Ob die Tabelle „Wenn etwas nicht geht“ am Gerät stimmt; Blinken und Schwachleuchten sind am Gerät nicht eigens abgenommen.
-- Ob ein Tag nach gezogenem Stecker wirklich von vorn beginnt (Abnahme am Gerät, Punkt 4, offen).
+- Kein Mensch hat die Anleitung gelesen oder mit ihr ein Gerät bedient.
+- Am echten Gerät: alles, was Prototyp 2 betrifft (Licht, Laden, Akku, Schieber, Dauer). Er ist noch nicht gebaut.
+- Ob das Ladelicht bei vollem Akku ausgeht und was kurz vor leerem Akku geschieht (nach meinem Wissen über die Bauteile).
 - Ob „Jones“ auf der Aufnahme eines echten Sprechers beruht; der Text sagt darum nur „mit KI erzeugt“, nicht „erfunden“.
 
 ## Nächste Schritte
 
-- **Betreiber (im Chat):** lesen und sagen, was nicht passt; sonst gilt der Entwurf.
-- **Claude:** bei jeder Änderung an Tasten, Firmware oder `ki-hinweis.mjs` diesen Text mitprüfen; die Platzhalter füllen, sobald Recht und Hardware feststehen.
+- **Betreiber (im Chat):** nichts nötig; wer mag, liest Abschnitt 2 und sagt, was nicht passt. Sonst gilt der Entwurf.
+- **Claude, wenn Prototyp 2 läuft (Januar):** Anleitung Schritt für Schritt am Gerät durchgehen, messen, Bild einsetzen, Klammern füllen.
+- **Claude:** bei jeder Änderung an Tasten, Firmware oder `ki-hinweis.mjs` diesen Text mitprüfen.
