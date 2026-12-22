@@ -31,7 +31,9 @@
 /**
  * In diesem Ordner unter KUNIBERT liegen der Stand und das gewählte Buch (seit Karte Format 10). Das Gerät schreibt
  * nur hier. So ändert es nie den Ordner, in dem STAFFEL.KB und die Ordner T und K eingetragen sind: Fällt der Strom
- * mitten im Schreiben aus und die Karte verdirbt dabei den Sektor, trifft es höchstens den Stand, nie die Geschichte.
+ * mitten im Schreiben aus und die Karte verdirbt dabei den Sektor, trifft es den Ordner des Stands, nie den der
+ * Geschichte. In der Belegungstabelle der Karte (FAT) hält am RP2040 kb_rp_platz.c den Stand von den Tondateien fern;
+ * am ESP32-S3 sucht FatFs den Platz selbst, gleich hinter der letzten Tondatei.
  */
 #define KB_KARTE_STAND_ORDNER "STAND"
 /** Letzte Zeile von STAND.NEU und STAND.TXT (ebenso STAND2 und STAND3): Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */

@@ -65,37 +65,43 @@ static DSTATUS melde_an(sd_card_t *karte)
     return sd_card_spi_init(karte);
 }
 
-/** Steht das, was geschrieben werden sollte, wirklich auf der Karte? */
-static bool steht_auf_karte(sd_card_t *karte, const uint8_t *daten, uint32_t block, uint32_t zahl)
+/** Schreibt einen Block und liest ihn zur Probe zurück, notfalls noch einmal. */
+static block_dev_err_t schreibe_einen(sd_card_t *karte, const uint8_t *daten, uint32_t block)
 {
     static uint8_t probe[512]; // nicht auf dem Stapel (4 KB)
-    for (uint32_t i = 0; i < zahl; i++) {
-        if (sd_read_blocks(karte, probe, block + i, 1) != SD_BLOCK_DEVICE_ERROR_NONE ||
-            memcmp(probe, daten + i * sizeof(probe), sizeof(probe)) != 0) {
-            return false;
+    block_dev_err_t fehler = SD_BLOCK_DEVICE_ERROR_WRITE;
+    for (int versuch = 0; versuch < SCHREIB_VERSUCHE; versuch++) {
+        fehler = sd_write_blocks(karte, daten, block, 1);
+        if (fehler != SD_BLOCK_DEVICE_ERROR_NONE) {
+            continue;
         }
+        if (sd_read_blocks(karte, probe, block, 1) == SD_BLOCK_DEVICE_ERROR_NONE && memcmp(probe, daten, sizeof(probe)) == 0) {
+            return SD_BLOCK_DEVICE_ERROR_NONE;
+        }
+        fehler = SD_BLOCK_DEVICE_ERROR_WRITE; // angenommen, aber es steht etwas anderes da
     }
-    return true;
+    return fehler;
 }
 
 /**
- * Schreibt Blöcke und liest sie zur Probe zurück.
+ * Schreibt Blöcke, jeden für sich, und liest jeden zur Probe zurück.
  *
  * Kippt unterwegs ein Bit, nimmt die Karte den Block nicht an und sagt es. Die Bibliothek überhört das bei einem
  * einzelnen Block (write_block wirft die Antwort von send_block weg): Der Stand oder ein Eintrag im Ordner fehlte
- * dann, und niemand merkte es. Eine Karte ohne Prüfsummen merkt es nicht einmal selbst. Das Gerät schreibt am Tag rund
- * zwei Dutzend Blöcke; die Probe kostet also fast nichts. Test: Szenario stoerung.
+ * dann, und niemand merkte es. Eine Karte ohne Prüfsummen merkt es nicht einmal selbst. Mehrere Blöcke in einem Zug
+ * (CMD25) schickt das Gerät nie: Lehnt die Karte dabei einen ab, richtet sich die Bibliothek nach der Zählung der Karte,
+ * passt aber Adresse und Daten nicht an (send_all_blocks). Das Gerät schreibt am Tag rund zwei Dutzend Blöcke; Probe und
+ * einzelne Befehle kosten also fast nichts. Test: Szenario stoerung.
  */
 static block_dev_err_t schreibe(sd_card_t *karte, const uint8_t *daten, uint32_t block, uint32_t zahl)
 {
-    block_dev_err_t fehler = SD_BLOCK_DEVICE_ERROR_NONE;
-    for (int versuch = 0; versuch < SCHREIB_VERSUCHE; versuch++) {
-        fehler = sd_write_blocks(karte, daten, block, zahl);
-        if (fehler == SD_BLOCK_DEVICE_ERROR_NONE && steht_auf_karte(karte, daten, block, zahl)) {
-            return SD_BLOCK_DEVICE_ERROR_NONE;
+    for (uint32_t i = 0; i < zahl; i++) {
+        block_dev_err_t fehler = schreibe_einen(karte, daten + i * 512u, block + i);
+        if (fehler != SD_BLOCK_DEVICE_ERROR_NONE) {
+            return fehler;
         }
     }
-    return fehler != SD_BLOCK_DEVICE_ERROR_NONE ? fehler : SD_BLOCK_DEVICE_ERROR_WRITE;
+    return SD_BLOCK_DEVICE_ERROR_NONE;
 }
 
 /** Ruft die Bibliothek beim ersten Einbinden (sd_init_driver). */

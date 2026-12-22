@@ -145,6 +145,14 @@ export class SdKarte {
     this.gutGeschrieben = 0;
   }
 
+  /** Der Chip ist neu gestartet, die Karte nicht: Sie steht da wie eben, nur zählt die Zeit des Emulators wieder ab null. */
+  neueUhr(uhr) {
+    this.uhr = uhr;
+    this.stillBis = 0;
+    this.belegtBis = 0;
+    this.gewaehlt = false; // Die Leitung CS lässt der Chip beim Neustart los, der Widerstand auf der Platine zieht sie hoch.
+  }
+
   /** Die Leitung CS: true, wenn die Firmware die Karte anspricht. */
   waehle(an) {
     this.gewaehlt = an;

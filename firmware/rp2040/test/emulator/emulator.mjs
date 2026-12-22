@@ -71,7 +71,7 @@ let funktionen = [];
 if (wahl.elf) {
   const nm = execFileSync("arm-none-eabi-nm", ["-n", wahl.elf]).toString().split("\n").map((z) => z.match(/^([0-9a-f]{8}) (\w) (\S+)$/)).filter(Boolean);
   const adresse = (name) => parseInt(nm.find((m) => m[3] === name)?.[1] ?? "0", 16);
-  symbole = { heap_end: adresse("heap_end.0"), end: adresse("end"), stapelUnten: adresse("__StackBottom") };
+  symbole = { heap_end: adresse("heap_end.0"), end: adresse("end"), stapelUnten: adresse("__StackBottom"), panic: adresse("panic") };
   funktionen = nm.filter((m) => /[tT]/.test(m[2])).map((m) => ({ adresse: parseInt(m[1], 16), name: m[3] }));
 }
 const funktionBei = (pc) => {
@@ -178,6 +178,22 @@ function pruefeOhneZeit(abbild, was, partitionBytes) {
   pruefe(liste.length >= 1, `${was}: im Ordner KUNIBERT/STAND liegt nichts`);
   const mitZeit = liste.filter((d) => d.datum !== "1980-00-00" || d.zeit !== "0:00");
   pruefe(mitZeit.length === 0, `${was}: Das Gerät hat eine Zeit auf die Karte geschrieben (${mitZeit.map((d) => `${d.name} ${d.datum} ${d.zeit}`).join(", ")})`);
+}
+
+/**
+ * Das Gerät schreibt nur dorthin, wo auf der frischen Karte nichts von der Geschichte steht: in leere Stücke der Karte,
+ * in leere Blöcke der Belegungstabelle (FAT), in den leeren Ordner STAND und in den Block, der die freien Stücke zählt
+ * (FSINFO). Dann trifft ein Stromausfall nie einen Satz, auch wenn die Karte den Block verdirbt, den sie gerade schreibt.
+ */
+function pruefeNurInsFreie(sektoren, pfad, was) {
+  const frisch = new Abbild(pfad);
+  const fremd = [...new Set(sektoren)].filter((nummer) => {
+    const b = frisch.lies(nummer);
+    if (b.readUInt32LE(0) === 0x41615252) return false; // FSINFO
+    const ordner = b.toString("latin1", 0, 11) === ".          " && b.toString("latin1", 32, 43) === "..         ";
+    return !b.subarray(ordner ? 64 : 0).every((x) => x === 0);
+  });
+  return pruefe(fremd.length === 0, `${was}: Das Gerät schreibt in ${fremd.length} Sektoren, in denen etwas von der Geschichte steht (${fremd.slice(0, 4).join(", ")})`);
 }
 
 function stapelBericht(g) {
@@ -309,6 +325,7 @@ const szenarien = {
     lauf() {
       const log = geteilt.schreiben;
       pruefe(log.length >= 10, `nur ${log.length} Schreibvorgänge aufgezeichnet`);
+      const nurInsFreie = pruefeNurInsFreie(log.map((x) => x.sektor), karte.abbild, "zwei Tage und ein Buchwechsel");
       // Was das Gerät der Reihe nach erreicht hat: Buch 1 Tag 1 → Tag 2 → Tag 3 → Buch 2 Tag 1.
       const stufen = ["1/1", "1/2", "1/3", "2/1"];
       const zustand = (k, art) => {
@@ -358,7 +375,7 @@ const szenarien = {
       zahlen.verdorbenStandWeg = verloren;
       sag(`${faelle} Fälle (${log.length} Sektoren: ganz, halb, verdorben): Das Gerät wurde jedes Mal bereit, der Stand war nie halb`);
       sag(`${unsauber} Zwischenstände sind für fsck.fat nicht sauber (verlorene Cluster, zweite FAT noch alt): Das Gerät stört es nicht`);
-      sag(`verdorbener Sektor: ${verloren} Mal ging dabei ein Stand verloren, die Geschichte blieb jedes Mal lesbar`);
+      sag(`verdorbener Sektor: ${verloren} Mal ging dabei ein Stand verloren${nurInsFreie ? "; von der Geschichte steht in keinem dieser Sektoren etwas" : ""}`);
     },
   },
 
@@ -634,6 +651,11 @@ const szenarien = {
       const abbild = new Abbild(k.abbild);
       const g2 = neuesGeraet(abbild, { laengen: k.laengen });
       pruefe(bereit(schalteEin(g2))?.tag === 1, "die anders formatierte Karte wird gelesen");
+      const sektoren = [];
+      g2.sd.beiSchreiben = (sektor) => {
+        sektoren.push(sektor);
+        return "ok";
+      };
       g2.laufe(300);
       const t = spieleTag(g2);
       pruefe(t.ende && / 0 fehlten/.test(t.ende.text), `Tag 1 auf der anders formatierten Karte: ${t.ende?.text ?? "ging nicht zu Ende"}`);
@@ -642,6 +664,7 @@ const szenarien = {
       pruefe(bereit(g2.warteAufZeile(/^Bereit\./, 8000))?.tag === 2, "auch diese Karte speichert den Tag");
       pruefeImmer(g2, "andere-karten");
       g2.aus();
+      pruefeNurInsFreie(sektoren, k.abbild, "anders formatierte Karte");
       abbild.speichere(join(wahl.ordner, "anders.img"));
       pruefe(liesAusAbbild(join(wahl.ordner, "anders.img"), "KUNIBERT/STAND/STAND.TXT", 0) !== null, "KUNIBERT/STAND/STAND.TXT liegt auf der Karte");
       pruefe(pruefeDateisystem(join(wahl.ordner, "anders.img"), 0).sauber, "das Dateisystem ist danach sauber");
@@ -749,6 +772,81 @@ const szenarien = {
         pruefe(verloren === 0, `${art}: ${verloren} von ${heil.empfangen} verfälschten Blöcken blieben unbemerkt`);
         if (verloren === 0) sag(`Schreiben, ${art}: jeden der ${heil.empfangen} Blöcke einmal verfälscht, jedes Mal bemerkt und noch einmal geschrieben`);
       }
+    },
+  },
+
+  absturz: {
+    gruppe: 3,
+    titel: "Absturz mitten im Satz; eine STAFFEL.KB, die nicht in den Speicher passt",
+    lauf() {
+      const g = neuesGeraet(new Abbild(karte.abbild));
+      pruefe(bereit(schalteEin(g))?.tag === 1, "frische Karte: Tag 1");
+      // Fünf Abstürze zu verschiedenen Zeiten, der letzte über panic() des Pico-SDK. Jedes Mal: sofort still, Neustart,
+      // die Karte (sie behielt ihren Strom, vielleicht mitten im Lesen) wird wieder gelesen, das Gerät ist bereit.
+      let laengste = 0;
+      for (const [i, warte] of [900, 1337, 1811, 2222, 1500].entries()) {
+        g.laufe(400);
+        g.tippe("erzaehl");
+        g.laufe(warte);
+        const art = i === 4 ? "panic()" : `Absturz ${i + 1}`;
+        pruefe(g.verstaerkerAn() && g.gehoert.length + (g.hoerer.jetzt ? 1 : 0) > 0, `${art}: Vorher war etwas zu hören`);
+        const stelle = g.mcu.core.PC;
+        const ab = g.zeilen.length;
+        const t0 = g.ms;
+        if (i === 4) {
+          if (!pruefe(symbole?.panic > 0, "ohne --elf ist die Adresse von panic() nicht bekannt")) break;
+          g.mcu.core.registers[0] = 0;
+          g.mcu.core.waiting = false;
+          g.mcu.core.PC = symbole.panic;
+        } else {
+          g.stuerzeAb();
+        }
+        g.laufe(50);
+        laengste = i === 4 ? laengste : Math.max(laengste, g.ms - t0);
+        if (!pruefe(g.neustart, `${art}: Das Gerät startet neu`)) break;
+        pruefe(!g.verstaerkerAn(), `${art}: Der Verstärker ist aus`);
+        pruefe(g.mcu.pio[0].machines.every((m) => !m.enabled), `${art}: Der Takt zum Verstärker steht`);
+        g.starteNeu();
+        const zeile = g.warteAufZeile(/^Das Gerät ist abgestürzt/, 5000);
+        if (i < 4) pruefe(zeile?.text.includes(`(Stelle 0x${stelle.toString(16).padStart(8, "0")},`), `${art} an 0x${stelle.toString(16)} steht im Protokoll: ${zeile?.text ?? "nichts"}`);
+        else pruefe(zeile !== null && g.zeilen.slice(ab).some((z) => /PANIC/.test(z.text)), "panic() steht im Protokoll, danach der Neustart");
+        pruefe(bereit(g.warteAufZeile(ERSTE_ZEILE, 12000))?.tag === 1, `${art}: Danach ist das Gerät wieder bereit`);
+        pruefe(g.sd.verstoesse.length === 0, `${art}: Nach dem Neustart spricht die Firmware falsch mit der Karte: ${g.sd.verstoesse.slice(0, 2).join("; ")}`);
+      }
+      pruefe(laengste < 0.1, `vom Absturz bis zur Ruhe vergingen ${laengste.toFixed(3)} ms (erlaubt 0,1)`);
+      g.laufe(400);
+      g.tippe("erzaehl");
+      g.laufe(3000);
+      pruefe(g.gehoert.length >= 1, "und der Tag lässt sich wieder starten");
+      g.aus();
+      // Ein gewöhnlicher Start meldet keinen Absturz.
+      const heil = neuesGeraet(new Abbild(karte.abbild));
+      schalteEin(heil);
+      pruefe(!heil.zeilen.some((z) => /abgestürzt/.test(z.text)), "nach dem Einschalten steht nichts von einem Absturz im Protokoll");
+      heil.aus();
+
+      // Eine Staffel-Datei, für die der Arbeitsspeicher nicht reicht: Das Gerät sagt es und blinkt. Es stürzt nicht ab.
+      const gross = join(wahl.ordner, "gross.img");
+      const datei = join(wahl.ordner, "STAFFEL.KB");
+      new Abbild(karte.abbild).speichere(gross);
+      writeFileSync(datei, Buffer.concat([readFileSync(join(karte.karte, "KUNIBERT", "STAFFEL.KB")), Buffer.alloc(250000)]).subarray(0, 250000));
+      execFileSync("mcopy", ["-o", "-i", `${gross}@@${karte.partitionBytes}`, datei, "::KUNIBERT/STAFFEL.KB"], { env: { ...process.env, MTOOLS_SKIP_CHECK: "1" } });
+      const g2 = neuesGeraet(new Abbild(gross));
+      const z = schalteEin(g2);
+      pruefe(z !== null && /^KUNIBERT\/STAFFEL\.KB lässt sich nicht lesen \(Fehler 3\)/.test(z.text), `zu große STAFFEL.KB: ${z?.text ?? "keine Meldung"}`);
+      let min = 1;
+      let max = 0;
+      for (let i = 0; i < 40; i++) {
+        g2.laufe(100);
+        const h = g2.licht().erzaehl;
+        min = Math.min(min, h);
+        max = Math.max(max, h);
+      }
+      pruefe(!g2.neustart && max - min > 0.2, "zu große STAFFEL.KB: Das Gerät läuft weiter, die Erzähltaste blinkt");
+      g2.aus();
+      zahlen.absturzRuheMs = Math.round(laengste * 10000) / 10000;
+      sag(`fünf Abstürze: nach höchstens ${(laengste * 1000).toFixed(0)} µs still, dann Neustart und wieder bereit; die Stelle steht im Protokoll`);
+      sag("STAFFEL.KB mit 250.000 Byte: klare Meldung, kein Absturz");
     },
   },
 

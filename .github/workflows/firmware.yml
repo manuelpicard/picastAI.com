@@ -192,7 +192,7 @@ jobs:
           fi
           echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz oder Aufnahme."
       # Genau die Datei, die unten hochgeladen wird, auf einem nachgebildeten RP2040 mit nachgebildeter Speicherkarte.
-      - name: Die fertige Firmware im Emulator (zwölf Szenarien, rund 3 Minuten)
+      - name: Die fertige Firmware im Emulator (dreizehn Szenarien, rund 3 Minuten)
         run: |
           sudo apt-get install -y -q dosfstools mtools
           KB_FIRMWARE_UF2=firmware/rp2040/build/kunibert.uf2 KB_FIRMWARE_ELF=firmware/rp2040/build/kunibert.elf \
@@ -201,6 +201,12 @@ jobs:
         with:
           name: kunibert-rp2040-uf2
           path: firmware/rp2040/build/kunibert.uf2
+          if-no-files-found: error
+      # Zum Suchen, nicht zum Aufspielen: Damit wird aus der Stelle eines Absturzes im Protokoll eine Zeile im Programm.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kunibert-rp2040-elf
+          path: firmware/rp2040/build/kunibert.elf
           if-no-files-found: error
 
   # Prüfstand von Prototyp 2 (seit 17.12.2026): die echte RP2040-Firmware auf dem Rechner, ein simuliertes Kind drückt die

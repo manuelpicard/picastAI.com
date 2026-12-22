@@ -21,7 +21,9 @@ mkdir -p "$ORDNER/obj"
 CF=(-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -std=gnu11 -Wall -Wextra -Werror -g -O1
     "-fsanitize=address,undefined" "-fno-sanitize-recover=undefined" -I "$S" -I "$F/rp2040/main" -I "$M")
 cc "${CF[@]}" -Dmain=kb_geraet_main -Dprintf=sim_printf -include "$S/sim_printf.h" -c "$F/rp2040/main/kb_rp_main.c" -o "$ORDNER/obj/kb_rp_main.o"
-cc "${CF[@]}" -c "$F/rp2040/main/kb_rp_datei.c" -o "$ORDNER/obj/kb_rp_datei.o"
+for d in kb_rp_datei kb_rp_platz; do
+  cc "${CF[@]}" -c "$F/rp2040/main/$d.c" -o "$ORDNER/obj/$d.o"
+done
 # Das Hochrechnen des Tons läuft für jeden Wert jedes Satzes. Ohne Speicherwächter ist der Prüfstand dreimal so schnell;
 # mit Speicherwächter prüft es test_hoch (unten).
 cc -std=gnu11 -Wall -Wextra -Werror -O2 -I "$F/rp2040/main" -c "$F/rp2040/main/kb_rp_hoch.c" -o "$ORDNER/obj/kb_rp_hoch.o"
@@ -35,6 +37,9 @@ cc "${CF[@]}" -o "$ORDNER/pruefstand" "$ORDNER"/obj/*.o
 # Der Ton von 24 auf 48 kHz für sich (main/kb_rp_hoch.c).
 cc "${CF[@]}" -o "$ORDNER/test_hoch" "$F/rp2040/test/test_hoch.c" "$F/rp2040/main/kb_rp_hoch.c" -lm
 "$ORDNER/test_hoch"
+# Wohin das Gerät auf der Karte schreibt, für sich (main/kb_rp_platz.c).
+cc "${CF[@]}" -o "$ORDNER/test_platz" "$F/rp2040/test/test_platz.c" "$F/rp2040/main/kb_rp_platz.c"
+"$ORDNER/test_platz"
 
 rm -rf "$ORDNER/karte"
 node abenteuer/karte.mjs --nur-daten --ziel "$ORDNER/karte" > /dev/null

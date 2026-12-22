@@ -1,0 +1,149 @@
+// Prüft main/kb_rp_platz.c auf dem Rechner: An welche Stelle der Karte schreibt das Gerät? pruefstand.sh übersetzt und
+// startet dies vor den Szenarien. Die Belegungstabelle (FAT) ist hier eine Liste: je Block nur, ob etwas darin steht.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "diskio.h"
+#include "kb_rp_platz.h"
+
+#define FATBASIS 8224u /**< so weit vorn auf der Karte liegt die Tabelle (Partition ab 4 MB, dann 32 Blöcke) */
+#define VIELE    9000u
+#define PC_WERT  77u   /**< diesen Wert hat der PC hinterlassen: Dort würde FatFs suchen */
+
+static int s_fehler;
+static int s_geprueft;
+
+static void pruefe(int gut, const char *was)
+{
+    s_geprueft++;
+    if (!gut) {
+        s_fehler++;
+        printf("FEHLER: %s\n", was);
+    }
+}
+
+static BYTE s_belegt[VIELE]; /**< je Block der Tabelle: 0 leer, 1 steht etwas darin */
+static DWORD s_bloecke;
+static DWORD s_kaputt;       /**< dieser Block lässt sich nicht lesen (0: alle gehen) */
+static unsigned s_gelesen;
+static FATFS s_fs;
+
+DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
+{
+    s_gelesen++;
+    if (pdrv != 0 || count != 1 || sector < FATBASIS || sector - FATBASIS >= s_bloecke) {
+        pruefe(0, "liest nur in der Tabelle, Block für Block");
+        return RES_ERROR;
+    }
+    DWORD block = sector - FATBASIS;
+    if (s_kaputt != 0 && block == s_kaputt) {
+        return RES_ERROR;
+    }
+    memset(buff, 0, 512);
+    if (s_belegt[block]) {
+        buff[rand() % 512] = 0x0f; // ein einziges Byte irgendwo im Block reicht
+    }
+    return RES_OK;
+}
+
+/** Eine Karte mit so vielen Stücken; die ersten Blöcke der Tabelle sind belegt. */
+static void karte(DWORD stuecke, DWORD belegt)
+{
+    memset(s_belegt, 0, sizeof(s_belegt));
+    memset(s_belegt, 1, belegt);
+    s_bloecke = (stuecke + 2) / 128;
+    s_kaputt = 0;
+    s_fs = (FATFS){ .fs_type = FS_FAT32, .pdrv = 0, .last_clst = PC_WERT, .n_fatent = stuecke + 2, .fatbase = FATBASIS };
+}
+
+/** Bindet die Karte ein. Liefert den Block der Tabelle, in dem das Gerät schreibt (-1: FatFs sucht wie immer). */
+static long stelle(void)
+{
+    s_gelesen = 0;
+    kb_rp_platz_karte(&s_fs);
+    DWORD sonst = kb_rp_platz_vor();
+    pruefe(sonst == PC_WERT, "kb_rp_platz_vor liefert, wo FatFs sonst gesucht hätte");
+    DWORD davor = s_fs.last_clst;
+    s_fs.last_clst = davor + 1; // FatFs legt etwas an und merkt sich das Stück
+    kb_rp_platz_zurueck(sonst);
+    pruefe(s_fs.last_clst == PC_WERT, "danach steht wieder da, was der PC hinterlassen hat");
+    if (davor == PC_WERT) {
+        return -1;
+    }
+    pruefe((davor + 1) % 128 == 0, "die Suche beginnt am Anfang eines Blocks der Tabelle");
+    return (long)((davor + 1) / 128);
+}
+
+int main(void)
+{
+    srand(1);
+    // 16 GB mit Stücken von 32 KB: 3750 Blöcke, Schritt 58. Die Geschichte (1,3 GB) belegt die ersten 330.
+    karte(480000, 330);
+    pruefe(stelle() == 406, "16 GB: Block 348 und 406 sind leer, genommen wird der zweite");
+    pruefe(s_gelesen == 7, "dafür liest das Gerät sieben Blöcke");
+
+    // Beim nächsten Mal steht der Stand schon dort: die nächsten zwei leeren Stellen hintereinander. Ist er dort wieder
+    // gelöscht, geht es zurück.
+    s_belegt[406] = 1;
+    pruefe(stelle() == 522, "steht in 406 schon der Stand, wird es 522 (davor ist 464 leer)");
+    s_belegt[406] = 0;
+    s_belegt[522] = 1;
+    pruefe(stelle() == 406, "und danach wieder 406");
+
+    karte(480000, 1);
+    pruefe(stelle() == 116, "fast leere Karte: die zweite Stelle");
+
+    // Ein Loch mitten in der Geschichte ist auch recht: In dem Block steht dann nichts von ihr.
+    karte(480000, 200);
+    memset(s_belegt + 300, 1, 900);
+    pruefe(stelle() == 290, "ein Loch in der Geschichte, groß genug für zwei Stellen");
+
+    // Der erste leere Block lässt sich nicht lesen: Er zählt als belegt.
+    karte(480000, 330);
+    s_kaputt = 348;
+    pruefe(stelle() == 464, "ein Lesefehler zählt als belegt");
+
+    // Die Karte ist voll, oder nur am Ende ist noch eine einzige Stelle leer: FatFs sucht wie immer.
+    karte(480000, 3750);
+    pruefe(stelle() == -1, "volle Karte");
+    pruefe(s_gelesen <= 72, "auch dafür liest das Gerät höchstens 72 Blöcke");
+    karte(480000, 3700);
+    pruefe(stelle() == -1, "eine einzige leere Stelle am Ende reicht nicht");
+
+    // Die kleinste und die größte Karte: FAT32 hat mindestens 65.526 Stücke; 32 GB haben rund eine Million.
+    karte(65526, 100);
+    pruefe(stelle() == 112, "kleinste Karte: Schritt 7");
+    karte(1048000, 330);
+    pruefe(stelle() == 508, "32 GB: Schritt 127");
+
+    // Kein FAT32 (exFAT, FAT16) und keine Karte: Das Gerät liest nichts und stört FatFs nicht.
+    karte(480000, 330);
+    s_fs.fs_type = 4;
+    pruefe(stelle() == -1 && s_gelesen == 0, "exFAT: FatFs sucht wie immer");
+    kb_rp_platz_karte(NULL);
+    s_fs.last_clst = 5;
+    pruefe(kb_rp_platz_vor() == 0 && s_fs.last_clst == 5, "ohne Karte geschieht nichts");
+    kb_rp_platz_zurueck(9);
+    pruefe(s_fs.last_clst == 5, "ohne Karte geschieht nichts, auch danach");
+
+    // Zufällige Karten: Der gewählte Block ist immer leer, und der Block an der Stelle davor auch.
+    unsigned gefunden = 0;
+    for (int i = 0; i < 20000; i++) {
+        karte(65526u + (DWORD)(rand() % 1000000), 0);
+        int dichte = rand() % 100;
+        for (DWORD b = 0; b < s_bloecke; b++) {
+            s_belegt[b] = rand() % 100 < dichte;
+        }
+        long b = stelle();
+        DWORD schritt = s_bloecke / 64;
+        if (b >= 0) {
+            gefunden++;
+            pruefe(b < (long)s_bloecke && !s_belegt[b] && !s_belegt[b - (long)schritt], "zufällige Karte: die Stelle ist leer");
+        }
+    }
+    pruefe(gefunden > 15000, "zufällige Karten: Meist gibt es eine Stelle");
+
+    printf("test_platz: %d geprüft, %d Fehler\n", s_geprueft, s_fehler);
+    return s_fehler ? 1 : 0;
+}

@@ -11,6 +11,8 @@
 
 typedef unsigned char BYTE;
 typedef unsigned int UINT;
+typedef uint32_t DWORD;
+typedef uint32_t LBA_t;
 typedef uint64_t FSIZE_t;
 typedef char TCHAR;
 
@@ -41,8 +43,15 @@ typedef enum {
 #define FA_WRITE         0x02
 #define FA_CREATE_ALWAYS 0x08
 
+#define FS_FAT32 3
+
+/** Nur, was main/kb_rp_platz.c liest. Der Prüfstand hat keine Belegungstabelle: fs_type bleibt 0 (test_platz.c setzt mehr). */
 typedef struct {
-    int dummy;
+    BYTE fs_type;
+    BYTE pdrv;
+    DWORD last_clst;
+    DWORD n_fatent;
+    LBA_t fatbase;
 } FATFS;
 
 typedef struct {

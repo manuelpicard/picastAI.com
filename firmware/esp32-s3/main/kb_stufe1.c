@@ -421,7 +421,8 @@ static bool karte_einlegen(void)
     }
     kb_abt_fehler_t geprueft = kb_abt_oeffne(&s_karte, s_staffel, len);
     if (geprueft != KB_ABT_OK) {
-        ESP_LOGW(TAG, "STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 neueres Format, 3 beschädigt).", (int)geprueft);
+        ESP_LOGW(TAG, "STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 anderes Format, 3 beschädigt). Karte neu bauen.",
+                 (int)geprueft);
         karte_auswerfen();
         return false;
     }

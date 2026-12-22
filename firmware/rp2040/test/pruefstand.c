@@ -27,10 +27,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "diskio.h"
 #include "ff.h"
 #include "kb_abenteuer.h"
 #include "kb_bedienung.h"
 #include "kb_karte.h"
+#include "kb_rp_absturz.h"
 #include "kb_rp_config.h"
 #include "kb_rp_hoch.h"
 #include "kb_seesaw.h"
@@ -1533,6 +1535,22 @@ FRESULT f_mkdir(const TCHAR *path)
 
 /** kb_rp_sd.c des Geräts: Die Karte beim nächsten Einbinden neu anmelden. Der Prüfstand hat keinen Kartentreiber. */
 void kb_rp_sd_neu_anmelden(void)
+{
+}
+
+/** Ein Block der Karte, an FatFs vorbei (kb_rp_platz.c). Hier ist die Karte ein Ordner auf dem Rechner: Es gibt keine. */
+DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
+{
+    (void)pdrv, (void)buff, (void)sector, (void)count;
+    return RES_ERROR;
+}
+
+/** kb_rp_absturz.c des Geräts: Neustart nach einem Absturz. Hier meldet einen Absturz der Speicherwächter. */
+void kb_rp_absturz_start(void)
+{
+}
+
+void kb_rp_absturz_melden(void)
 {
 }
 
