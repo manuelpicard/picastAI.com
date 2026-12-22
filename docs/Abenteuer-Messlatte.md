@@ -60,6 +60,22 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 
 Bis zur Rechtsprüfung testen nur Erwachsene. Die Hörer der Hörprobe sind Claude, keine Kinder: Ob Kinder die Hinweise finden, zeigt die Hörprobe nicht.
 
+## Zwischen den Tagen (Nachtrag 22.12.2026)
+
+Sechs Hörer (Claude Opus) haben alle sieben Abende von Staffel 1 am Stück gehört, jeder auf einem anderen Weg. Jeder Tag für sich war gut. Die Fehler lagen zwischen den Tagen. Diese Lehren gelten für alles, was neu geschrieben wird.
+
+1. **Kunibert nutzt, was er weiß und bei sich hat.** Hat er Handschuhe im Gürtel, einen Kasten im Bündel oder ein Wissen vom Vortag, dann denkt er an der Stelle daran, wo es zählt. Reicht es nicht, sagt ein Satz, warum. Sonst wirkt er dumm, und das Kind fühlt sich überlistet statt besiegt.
+2. **Niemand erklärt ihm, was er selbst erlebt hat.** Kennt Kunibert einen Ort oder eine Regel schon (auf mindestens einem Weg), sagt er das („Den Bach kenne ich“), und die andere Figur bestätigt nur. Dieselbe Entdeckung steht nie an zwei Tagen als neu da.
+3. **Der zweite Versuch ist nie der erste noch einmal.** Tag 7 nach einer Umkehr hat einen anderen Weg, andere Bilder, andere Sätze als Tag 6. Kunibert erinnert sich an gestern und scheitert, wenn überhaupt, an etwas Neuem.
+4. **Was eingeführt wird, wird eingelöst.** Ein Ding, das auffällig beschrieben wird, kommt später vor oder wird mit einem Satz verabschiedet. Ein Hinweis, der groß angekündigt wird, wird einmal aufgelöst.
+5. **Anschlüsse stimmen auf jedem Weg.** Dinge (wo liegt das Bündel, hat die Laterne einen Sprung, hat der Helm eine Beule), Orte (was liegt näher am Dorf), Zeiten (was geschah „gestern Abend“, war Kunibert da nicht selbst draußen), Leute (wer saß wo). Ein Satz, der sich auf den Vortag bezieht, muss für jeden Ausgang des Vortags stimmen.
+6. **Feste Wendungen sparsam.** Eine Geste wie „fragte nichts“ oder ein Vergleich wie „nicht größer als ein Laib Brot“ trägt einmal je Tag und höchstens zweimal je Staffel. Ganze Sätze nie wörtlich an zwei Tagen (das Schlussritual am Bett ausgenommen, das mochten alle).
+7. **Keine Worterklärung im Satz** („der Helmbusch, die Federn auf dem Helm“). Das Wort erklärt sich durch das, was geschieht, oder es steht ein anderes da.
+8. **Jede Frage ändert etwas.** Kleine Fragen ohne Folgen (wie rührt er die Suppe) bremsen. Auch der Weg ohne Drücken bringt an gewöhnlichen Tagen eine kleine nützliche Entdeckung.
+9. **Der Titel hält, was er verspricht, auf jedem Weg.**
+10. **Ein Ende nach einem Fehlschlag ist warm und öffnet etwas.** Ein Satz sagt, dass es weitergeht oder was bleibt. Kein Abend endet, als sei nichts gewesen.
+11. **Wer hütet was, wer hat wann was verabredet:** ein Satz genügt, aber er muss da sein.
+
 ## Nicht geprüft
 
 - Ob diese Fragen die richtigen sind. Ein Mensch mit Blick für Kinder hat sie nicht gelesen.

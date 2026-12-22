@@ -1331,7 +1331,7 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
 - Angelegt (29.11.2026, 11:50, Chat, vorläufig).
 
 ### N1129-1150-g · Karte der Welt und Rollenkarten als Druckvorlage
-- Rolle: Bauen · Prio: 3 · Status: blockiert (ruht: Folgen zuerst, Wort des Betreibers 30.11.2026, 11:42) · Bezug: Richtung C, Stufe 1; `docs/Kunibert-Kanon.md`, Abschnitt 4
+- Rolle: Bauen · Prio: 3 · Status: erledigt (PR #362, 22.12.2026, im Chat) · Bezug: Richtung C, Stufe 1; `docs/Kunibert-Kanon.md`, Abschnitt 4
 - Ziel: Eine Karte (SVG, druckbar auf A3 und A4) mit den Orten aus dem Kanon (Dorf mit Gasthaus, steinerne Brücke, Wald mit dem Haus der alten Frau, Berg mit Höhle) und drei Rollenkarten (Schwert, Schild, Laterne) mit je einem Satz. Nichts festlegen, was der Kanon offen lässt (Namen, Entfernungen).
 - Dazu (29.11.2026, 12:20, Chat): Das Kind markiert nach jeder Folge den Ort auf der Karte. Dazu ein Blatt „Was Kunibert weiß“ zum Ankreuzen oder Malen, ohne die Lösung zu verraten.
 - Fertig, wenn: gemergt; Dateien in `abenteuer/druck/`; im Bericht ein Bild der Karte.

@@ -17,3 +17,5 @@
 Caddyfile       text eol=lf
 *.html          text eol=lf
 demo/bin/*      text eol=lf
+# Erzeugte Zeichnungen: abenteuer/druck.test.mjs vergleicht sie mit dem Skript
+abenteuer/druck/*.svg text eol=lf

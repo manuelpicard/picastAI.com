@@ -7,13 +7,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
-import { DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
+import { spielBefehl, DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
+import { alleTastenklaenge } from "./tastenklang.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
 
 const SPIELEN = fileURLToPath(new URL("./spielen.mjs", import.meta.url));
@@ -95,9 +96,9 @@ function standDatei(stand) {
 }
 
 /** Startet spielen.mjs, tippt die Eingabe und wartet auf das Ende: { status, stdout, stderr }. */
-function starte(args, eingabe = "") {
+function starte(args, eingabe = "", env = {}) {
   return new Promise((fertig, fehler) => {
-    const kind = spawn(process.execPath, [SPIELEN, ...args]);
+    const kind = spawn(process.execPath, [SPIELEN, ...args], { env: { ...process.env, ...env } });
     let stdout = "";
     let stderr = "";
     kind.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
@@ -414,6 +415,30 @@ test("spielen.mjs: Bedienhilfen wie am Gerät (Karte Format 8): „Drück noch e
   const still = wege(tag1, []).find((w) => w.tasten.every((t) => t === WARTEN || t === TAKT.weiter));
   assert.deepEqual(lies((await starte([...echt.schalter, "--stand", standDatei(), "--neu"], tippe(still.tasten))).stdout).hilfen, []);
   assert.deepEqual(lies((await starte([...echt.schalter, "--stand", standDatei(), "--neu", "--gute-nacht"])).stdout).hilfen, []);
+});
+
+// Statt aplay (Linux) oder afplay (macOS) ein kleines Skript, das nur aufschreibt, welche Datei es spielen soll.
+test("spielen.mjs --ton: jede Wahltaste klingt, erst beim Ansagen, dann beim Entscheiden; drückt niemand oder zählt der Takt, bleibt es still", { skip: process.platform === "win32" && "Unter Windows spielt PowerShell; das Skript hier ist für sh." }, async () => {
+  const werkzeug = mkdtempSync(join(ordner, "abspieler-")), klang = mkdtempSync(join(ordner, "klang-"));
+  const programm = join(werkzeug, spielBefehl("x")[0]);
+  writeFileSync(programm, '#!/bin/sh\nfor datei; do :; done\necho "$datei" >> "$KB_TEST_GESPIELT"\n');
+  chmodSync(programm, 0o755);
+  for (const k of alleTastenklaenge()) writeFileSync(join(klang, `${k.name}.wav`), k.wav);
+  const spiele = async (schalter, eingabe) => {
+    const liste = join(werkzeug, `gespielt-${nummer++}.txt`);
+    writeFileSync(liste, "");
+    const e = await starte([...schalter, "--stand", standDatei(), "--ton", "--klang", klang], eingabe, { PATH: `${werkzeug}${delimiter}${process.env.PATH}`, KB_TEST_GESPIELT: liste });
+    assert.equal(e.status, 0, e.stderr);
+    return readFileSync(liste, "utf8").split("\n").filter(Boolean).map((d) => basename(d, ".wav"));
+  };
+  // Der Takt: t ist kein Druck auf eine Wahltaste. Danach Schwert antippen, zum Schild wechseln, den Schild bestätigen.
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n2\n2\n"), ["taste_schwert", "taste_schild", "taste_schild_wahl"]);
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n1\n"), ["taste_schwert", "taste_schwert_wahl"]);
+  // Niemand drückt: Es klingt nichts. Einmal Schwert, dann niemand mehr: Kunibert nimmt das Schwert, ohne zweiten Klang.
+  assert.deepEqual(await spiele(takt.schalter, "t\n\n\n"), []);
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n\n\n"), ["taste_schwert"]);
+  // Eine Taste, die es an dieser Wahl nicht gibt (die Laterne), klingt nicht.
+  assert.deepEqual(await spiele(takt.schalter, "t\n3\n2\n2\n"), ["taste_schild", "taste_schild_wahl"]);
 });
 
 test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, wenn es einen Tag nicht gibt", async () => {
