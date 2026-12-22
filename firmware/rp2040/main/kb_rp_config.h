@@ -92,7 +92,7 @@
 #define KB_LANG_MS 1000
 #endif
 #ifndef KB_DUNKEL_S
-#define KB_DUNKEL_S 300 /**< so lange ohne Druck und ohne Ton, dann sind alle Lichter aus (0 = nie; seit 17.12.2026) */
+#define KB_DUNKEL_S 300 /**< so lange ohne Druck und ohne Ton, dann sind alle Lichter aus (0 = nie; seit 17.12.2026). Nach einem Tag brennt die Erzähltaste ohnehin in 2 min herunter */
 #endif
 
 // --- Entwürfe: nur für Erwachsene (cmake -DKB_ENTWUERFE=ON). Das Grundgerät spielt nur freigegebene Folgen ---

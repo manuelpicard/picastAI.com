@@ -1098,8 +1098,8 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
     b->takt = 0;
     b->lauf = NULL;
     b->licht.blitz = KEIN_BLITZ;
+    b->g->ton_ende(b->g->arg); // erst ausspielen, dann das Licht: Beim letzten Ton glimmt die Erzähltaste noch
     setze_licht(b, KB_LICHT_AUS, 0, -1);
-    b->g->ton_ende(b->g->arg);
     b->abend = aus->zu_ende; // das Abendlied ist aus: Das Licht brennt herunter, statt zum nächsten Tag zu rufen
 }
 

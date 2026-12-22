@@ -96,6 +96,7 @@ Das Ergebnis liegt in `abenteuer/karte/` (nie im Repo). Den Ordner `KUNIBERT` da
 | `KUNIBERT/STAFFEL.KB` | alle Folgen in einer kleinen Datei, die die Firmware ohne JSON liest: Knoten, Wahlen, Weichen, Bedingungen. Kein Text, nur Nummern von Tonstücken |
 | `KUNIBERT/T/00000.WAV` … | je gesprochenem Stück eine Tondatei (mono, 16 Bit, 24 000 Hz), auch Fragen, Nachfragen, Ansagen der Tasten und die festen Sätze |
 | `KUNIBERT/K/00000.WAV` … | die Klänge aus `staffel.klaenge`, in ihrer Reihenfolge; fehlt eine Datei, bleibt die Stelle still |
+| `KUNIBERT/TASTEN/SCHWERT1.WAV` … | seit 22.12.2026: die sechs Klänge der Tasten (1 = erster Druck, 2 = entschieden). Fehlt eine Datei, bleibt es dort still |
 | `KUNIBERT/STAND.TXT` | schreibt das Gerät selbst: je gespieltem Tag eine Zeile `<Folge>: wort wort`, am Ende die Zeile `#ENDE`. Nur die Geschichte, nichts über das Kind. Löschen heißt: von vorn beginnen |
 | `KUNIBERT/STAND2.TXT`, `STAND3.TXT`, `BUCH.TXT` | seit 14.12.2026 (Karte Format 7): eigene Spielstände, die „Bücher“, zum Beispiel für Geschwister. `STAND.TXT` ist das rote Buch (wie bisher), `STAND2.TXT` das grüne, `STAND3.TXT` das gelbe. `BUCH.TXT` sagt mit einer Ziffer, welches gilt (fehlt sie oder ist sie kaputt: das rote). Schreibt das Gerät selbst; `karte.mjs` lässt alle Stände liegen. Umschalten am Gerät: Erzähltaste halten und Schild drücken (`firmware/esp32-s3/README.md`, „Die Tasten“) |
 

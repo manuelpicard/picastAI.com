@@ -144,6 +144,11 @@ static void teste_seesaw(void)
     const uint8_t hell[] = { 0x08, 0x01, 0, 0xFF, 0xFF };
     PRUEFE(ss_gesendet(0, hell, sizeof(hell)));
     PRUEFE(!kb_seesaw_licht(&s, 4, 255)); // gibt es nicht
+    // Die Platine nutzt nur das obere Byte: Jede Helligkeit über 0 kommt dort mit mindestens 1 an, 0 ist aus.
+    for (unsigned h = 0; h < 40; h++) {
+        ss.n = 0;
+        PRUEFE(kb_seesaw_licht(&s, 0, (uint8_t)h) && ss.n == 1 && ss.log_n[0] == 5 && (ss.log[0][3] != 0) == (h != 0));
+    }
     PRUEFE(kb_seesaw_pwm(0) == 0 && kb_seesaw_pwm(255) == 65535);
     for (unsigned h = 1; h < 256; h++) {
         PRUEFE(kb_seesaw_pwm((uint8_t)h) > kb_seesaw_pwm((uint8_t)(h - 1))); // nie dunkler bei mehr
@@ -493,6 +498,8 @@ static struct {
     uint32_t alle_aus[8], wieder_an[8];
     unsigned n_alle_aus, n_wieder_an;
     uint32_t zuletzt_an_ms; // zuletzt leuchtete mindestens eine Taste
+    // Fenster: hellster und dunkelster Wert je Taste zwischen zwei Zeiten, während Ton spielt
+    struct { uint32_t von, bis; uint8_t max[4], min[4]; unsigned n; } fenster[2];
 } fx;
 
 static uint32_t fx_jetzt(void *arg)
@@ -593,6 +600,16 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
     (void)arg;
     if (fx.fehlerhaft_ton) {
         return false;
+    }
+    for (unsigned f = 0; f < 2; f++) {
+        if (fx_jetzt(NULL) >= fx.fenster[f].von && fx_jetzt(NULL) < fx.fenster[f].bis) {
+            for (unsigned i = 0; i < 4; i++) {
+                uint8_t h = fx.hell[i];
+                fx.fenster[f].max[i] = h > fx.fenster[f].max[i] ? h : fx.fenster[f].max[i];
+                fx.fenster[f].min[i] = fx.fenster[f].n == 0 || h < fx.fenster[f].min[i] ? h : fx.fenster[f].min[i];
+            }
+            fx.fenster[f].n++;
+        }
     }
     uint64_t luecke = fx.us - fx.letzter_ton_us;
     if (fx.letzter_ton_us != 0 && luecke >= 1000000u) {
@@ -1302,6 +1319,8 @@ static void teste_tastenklang(const char *wurzel, const char *takt_wurzel)
     fx_neu(SPIELER_SKRIPT, "");
     skript(t, 200, 280, KB_BED_SCHWERT);
     skript(t, 320, 400, KB_BED_SCHWERT);
+    fx.fenster[0].von = t + 440; fx.fenster[0].bis = t + 1100;
+    fx.fenster[1].von = t + 1200; fx.fenster[1].bis = t + 1300;
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
     referenz(&k, 0, &nichts, "11", -1, &ref);
     PRUEFE(gleicher_weg(&lauf, &ref) && ref.weg[0] == KB_ABT_SCHWERT);
@@ -1312,14 +1331,12 @@ static void teste_tastenklang(const char *wurzel, const char *takt_wurzel)
     PRUEFE(i1 + 2 < fx.n_spur && fx.werte_je[i1] < STUECK_WERTE && fx.spur[i1 + 1] == TASTEN_MARKE + 1 &&
            fx.werte_je[i1 + 1] == STUECK_WERTE && fx.spur[i1 + 2] < TASTEN_MARKE);
 
-    // Nachleuchten: Während die Geschichte weitergeht, ist nur die gewählte Taste noch an.
-    static kb_licht_t z;
-    z = (kb_licht_t){ KB_LICHT_ERZAEHLT, 0, -1, false, KB_BED_SCHWERT, 5000 + KB_BED_NACHLEUCHTEN_MS };
-    uint8_t h[4];
-    kb_licht_berechne(&z, 5000 + KB_BED_NACHLEUCHTEN_MS - 1, h);
-    PRUEFE(h[1] == 255 && h[2] == 0 && h[3] == 0 && h[0] <= KB_LICHT_KERZE_MAX);
-    kb_licht_berechne(&z, 5000 + KB_BED_NACHLEUCHTEN_MS, h);
-    PRUEFE(h[1] == 0);
+    // Nachleuchten: Gleich nach dem zweiten Druck leuchtet nur noch die gewählte Taste, nach 0,8 s auch sie nicht mehr.
+    // Die Erzähltaste glimmt dabei.
+    PRUEFE(fx.fenster[0].n > 20 && fx.fenster[0].min[1] == 255 && fx.fenster[0].max[2] == 0 && fx.fenster[0].max[3] == 0);
+    PRUEFE(fx.fenster[1].n >= 3 && fx.fenster[1].max[1] == 0 && fx.fenster[1].max[2] == 0 && fx.fenster[1].max[3] == 0);
+    PRUEFE(fx.fenster[0].min[0] >= KB_LICHT_KERZE_MIN && fx.fenster[0].max[0] <= KB_LICHT_KERZE_MAX);
+    PRUEFE(fx.fenster[1].min[0] >= KB_LICHT_KERZE_MIN && fx.fenster[1].max[0] <= KB_LICHT_KERZE_MAX);
 
     // Pause, während der zweite Klang noch spielt: Das Gerät hält an und geht danach mit dem nächsten Stück weiter.
     fx_neu(SPIELER_SKRIPT, "");
@@ -1329,6 +1346,7 @@ static void teste_tastenklang(const char *wurzel, const char *takt_wurzel)
     skript(t, 3000, 3080, KB_BED_ERZAEHL);
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
     PRUEFE(bed.pausen == 1 && gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
+    PRUEFE(fx.luecke_max_us >= 2000000u && fx.luecke_max_us < 4000000u); // still vom ersten bis zum zweiten Druck, nicht länger
 
     // Lauter, während ein Klang spielt: Er geht weiter, nur lauter. Der Weg bleibt.
     fx_neu(SPIELER_SKRIPT, "");

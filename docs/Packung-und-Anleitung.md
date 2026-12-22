@@ -225,15 +225,15 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Nachfrage nach 10 s, dann 6 s, dann Abwarten oder die schon gedrückte Taste | `kb_rp_config.h` (`KB_WARTE_S`, `KB_NACHFRAGE_S`), `kb_bedienung.c` (`warte_an_wahl`) |
 | Pause, das Stück beginnt von vorn; Schwert macht in der Pause und vor dem Start nur Licht (außer ein alter Tag ist gewählt; das verfällt nach 60 s) | `kb_bedienung.c` (`pausiere`, `bereit`) |
 | Lichter aus nach 5 Minuten, Gerät bleibt an, jeder Druck weckt und zählt | `KB_DUNKEL_S`; Prüfstand, Szenario `vergessen` |
-| Erzähltaste glimmt beim Erzählen und ist 2 Minuten nach dem Abendlied aus | `kb_bedienung.c` (`kerze`, `kb_licht_brennt_herunter`); Prüfstand, Szenarien `vergessen` und `uhr` |
-| Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Prüfstand, Szenarien der Kinder-Arten |
+| Erzähltaste glimmt beim Erzählen und ist 2 Minuten nach dem Abendlied aus | `kb_bedienung.c` (`kerze`, `kb_licht_brennt_herunter`); Test `test_bedienung.c` (`teste_licht`, `teste_abend`); Prüfstand, Szenarien der Kinder-Arten |
+| Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Tastenklänge: Prüfstand, Szenarien der Kinder-Arten; Ton zur Lautstärke: Szenario `entdecker` und `test_bedienung.c` |
 | Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
 | „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
 | Dateien auf der Karte, `.NEU` | `kb_karte.c` (`stand_pfade`, `kb_karte_lies_stand_buch`) |
-| 10 bis 15 Minuten je Tag, mit viel Bedenkzeit länger | Prüfstand: sechs Kinder-Arten, je sieben Tage: 9:32 bis 16:17 Minuten, 38 von 42 Tagen zwischen 10 und 15 Minuten. Sprechzeiten geschätzt |
+| 10 bis 15 Minuten je Tag, mit viel Bedenkzeit länger | Prüfstand: sechs Kinder-Arten, je sieben Tage: 9:17 bis 16:19 Minuten, 39 von 42 Tagen zwischen 10 und 15 Minuten. Sprechzeiten geschätzt |
 | Karte hinter der verschraubten Bodenplatte | `hardware/platine/README.md`, „Was auf die Platine kommt“; `hardware/sockel-treppe/README.md`, „Zusammenbauen“ |
 | KI-Hinweis | `abenteuer/ki-hinweis.mjs` (`KI_HINWEIS_DATEI`) |
 

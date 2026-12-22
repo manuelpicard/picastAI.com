@@ -146,6 +146,7 @@ typedef struct {
     int fehler_zeilen, einhaengen;
     int verstaerker_vorlauf_min_us; /**< kürzeste Zeit vom Einschalten des Verstärkers bis zum ersten Ton */
     int tastenklang[2];   /**< so oft begann ein Tastenklang: [0] beim ersten Druck, [1] nach der Entscheidung */
+    int dunkel_erzaehlt;  /**< Proben, in denen erzählt wurde und gar keine Taste leuchtete (seit 22.12.2026: nie) */
     int satz[7];          /**< so oft gehört: feste Sätze des Geräts (M_BUCH ... M_KEIN_NEU) */
     int tag_beginn;       /**< so viele Tage begonnen */
     int pieps_stufe;      /**< Lautstärke des letzten Pieps (-1: keiner) */
@@ -728,9 +729,17 @@ static void ruhe_pruefen(void)
     g_licht_war_an = an;
 }
 
+static bool hoerbar(uint64_t t, unsigned ms)
+{
+    return g_zuletzt_hoerbar_us != 0 && t - g_zuletzt_hoerbar_us < (uint64_t)ms * 1000u;
+}
+
 static void licht_probe(void)
 {
     ruhe_pruefen();
+    if (g_im_tag && hoerbar(g_us, 50) && (g_hell[0] | g_hell[1] | g_hell[2] | g_hell[3]) == 0) {
+        g_erg.dunkel_erzaehlt++;
+    }
     memcpy(g_ring[g_ring_n % RING], g_hell, 4);
     g_ring_n++;
     if (g_ring_n % 10u != 0) {
@@ -752,11 +761,6 @@ static void licht_probe(void)
 }
 
 typedef enum { L_DUNKEL, L_BEREIT, L_NICHTS, L_KEINE_KARTE, L_WAHL, L_TAKT, L_ERZAEHLT, L_HELL } lage_t;
-
-static bool hoerbar(uint64_t t, unsigned ms)
-{
-    return g_zuletzt_hoerbar_us != 0 && t - g_zuletzt_hoerbar_us < (uint64_t)ms * 1000u;
-}
 
 static lage_t lage(uint64_t t)
 {
@@ -1749,6 +1753,7 @@ static void sz_staffel(const char *name, int profil, uint64_t saat)
         // Nach Tag 1 und 2 sagt der Erzähler, dass die lange Erzähltaste ein Menü hat (Karte Format 8), danach nicht mehr.
         PRUEFE(e.satz[M_HINWEIS] == (tag <= 2 ? 1 : 0), "Abend %d: Hinweis auf das Menü %d Mal gehört, erwartet %d", tag,
                e.satz[M_HINWEIS], tag <= 2 ? 1 : 0);
+        PRUEFE(e.dunkel_erzaehlt == 0, "Abend %d: Beim Erzählen waren %d Proben lang alle Lichter aus", tag, e.dunkel_erzaehlt);
         // Jede Entscheidung beginnt mit einem ersten Druck, und beide klingen (seit 22.12.2026). Der Grübler drückt nie
         // zweimal: Kunibert nimmt dann seine Taste, ohne Klang.
         PRUEFE(e.tastenklang[0] >= e.tastenklang[1] && (e.tastenklang[1] > 0) == (profil != P_GRUEBLER), "Abend %d: Tastenklänge %d beim ersten Druck, "
