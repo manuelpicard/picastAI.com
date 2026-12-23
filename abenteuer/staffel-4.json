@@ -17,6 +17,14 @@
     "aufbruch": "Ruhige, entschlossene Töne. In dieser Staffel: Kunibert verlässt das Dorf mit den Glocken und geht zum Berg.",
     "berg_kalt": "Weite, helle Töne, erleichtert und ohne Fanfare. In dieser Staffel: nach dem Sieg, wenn der Drache in der Glut liegen bleibt.",
     "denkpause": "Drei leise, tiefe Töne, so lang wie drei ruhige Atemzüge. Vor der Auflösung eines Rätsels: Wer mag, rät laut.",
+    "lieder_drei": "Ein Mann pfeift drei kurze Lieder an, eins nach dem anderen: eins im Trab, eins wie eine Treppe, eins wie eine Frage.",
+    "lied_trab": "Jemand pfeift ein kurzes Lied, das geht wie ein Pferd im Trab.",
+    "lied_treppe": "Jemand pfeift ein kurzes Lied, das Stufe für Stufe hinaufsteigt und oben stehen bleibt.",
+    "lied_frage": "Jemand pfeift ein kurzes Lied, das am Ende hinaufgeht wie eine Frage.",
+    "summen_trab": "Eine Frau summt leise das Lied im Trab, dazu klappern Schüsseln.",
+    "summen_treppe": "Eine Frau summt leise das Lied, das wie eine Treppe steigt, dazu klappern Schüsseln.",
+    "summen_frage": "Eine Frau summt leise das Lied, das wie eine Frage aufhört, dazu klappern Schüsseln.",
+    "summen_alle": "Eine Frau summt leise drei Lieder durcheinander, dazu klappern Schüsseln.",
     "hahn": "Ein Hahn kräht, einmal, ein Stück weit weg.",
     "dohle": "Eine Dohle ruft, hell und frech: tschack, tschack.",
     "topf": "Etwas blubbert in einem Topf über dem Feuer.",
@@ -32,7 +40,8 @@
     "bergatem": "Ein langes, weiches Zischen wie ein Ausatmen. Dann ist es still, drei ruhige Atemzüge lang.",
     "glocken": "Viele Glocken läuten durcheinander, große und winzige, ein Stück weit weg. Eine klingt ein wenig falsch.",
     "gloeckchen": "Eine winzige Glocke klingelt, ganz fein, nur einmal.",
-    "bruellen": "Der Drache brüllt, tief unten und weit weg. Schwillt langsam an, nie plötzlich laut."
+    "bruellen": "Der Drache brüllt, tief unten und weit weg. Schwillt langsam an, nie plötzlich laut.",
+    "ziege": "Eine Ziege meckert, einmal, ganz zufrieden."
   },
   "mitnehmen": [
     "pferd",
@@ -40,10 +49,6 @@
     "bezahlt"
   ],
   "dabei": [
-    {
-      "wenn": "steinkasten",
-      "text": "Ein Kasten für den Stein, mit einem Deckel, der ganz dicht schließt."
-    },
     {
       "wenn": "zange",
       "text": "Eine Zange aus Eisen, so lang wie Kunibert selbst."
@@ -61,19 +66,26 @@
     "pferd": "Das Pferd des Kutschers vertraut Kunibert.",
     "wiedergut": "Kunibert hat dem Köhler geholfen. Der Köhler hilft ihm auch.",
     "bezahlt": "Kunibert hat der alten Frau ihren Preis bezahlt. Bei ihr ist er nichts mehr schuldig.",
-    "nass": "Nass und kühl schläft der Stein, auch wenn die Sonne scheint.",
-    "steinkasten": "Kunibert hat einen dichten Kasten für den Stein. Ohne Luft schläft er, auch wenn es ringsum warm ist.",
-    "zange": "Kunibert hat eine Zange, so lang wie er selbst. Weit werfen kann man damit auch.",
-    "glut": "Kunibert hat Glut in einem kleinen Topf. Wer langsam pustet, macht damit alles heiß.",
+    "nass": "Dick und nass eingepackt schläft der Stein, sogar mittags in der Sonne.",
+    "zange": "Kunibert hat eine Zange, so lang wie er selbst. Ist sie kalt, kann man damit weit werfen.",
+    "glut": "Kunibert hat Glut in einem kleinen Topf. Unter der Asche sieht man sie nicht. Langsam pusten macht sie heiß, Wasser macht sie aus.",
+    "sohlen": "Kunibert hat Sohlen aus dickem Holz. Heißer Boden macht ihnen nichts.",
     "gier": "Was der Drache haben will, das sieht er. Alles andere sieht er nicht, auch Kunibert nicht.",
     "kreis": "Der Drache kreist immer linksherum. Wo er der Sonne entgegenfliegt, ist er blind, zwei ruhige Atemzüge lang.",
     "sturz": "Wenn der Drache die Flügel zuklappt und stürzt, kann er nicht mehr abbiegen.",
-    "sohlen": "Kunibert hat Sohlen aus dickem Holz. Heißer Boden macht ihnen nichts.",
-    "atem": "Der Berg atmet. Erst zischt er lange, dann ist er still, drei ruhige Atemzüge lang.",
-    "linien": "Die alte Frau ist der dünnsten Linie nachgegangen. Die dicken führen dahin, wo es heiß ist.",
+    "atem": "Der Berg atmet. Erst zischt er lange, dann holt er Luft und ist still, drei ruhige Atemzüge lang.",
+    "linien": "Im Stein und im Fels sind rote Linien. Die dicken führen dahin, wo es heiß ist. Die alte Frau ist der dünnsten nachgegangen.",
     "echo": "Wer in eine Schlucht hineinruft, ruft von überall. Keiner weiß, wo er steht.",
-    "glocken": "Das Dorf an den Feuerbergen läutet für Kunibert seine Glocken.",
-    "spaet": "Beim ersten Versuch ist Kunibert erst am Nachmittag über die Asche gekommen.",
+    "glocken": "Das Dorf an den Feuerbergen läutet für Kunibert seine Glocken. Der Drache hört sie auch.",
+    "lied_trab": "Kunibert hat ein Lied dabei. Es geht wie ein Pferd im Trab.",
+    "lied_treppe": "Kunibert hat ein Lied dabei. Es steigt wie eine Treppe, Stufe für Stufe.",
+    "lied_frage": "Kunibert hat ein Lied dabei. Es hört auf wie eine Frage.",
+    "spaet": "Beim ersten Versuch war der Mittag schon vorbei, als Kunibert über die Asche kam.",
+    "k_nass": "Beim ersten Versuch war der Stein tropfnass, als Kunibert über die Asche kam.",
+    "k_glocken": "Beim ersten Versuch hat das Dorf für Kunibert geläutet, und der Drache kam tief herunter.",
+    "k_zange": "Beim ersten Versuch hat Kunibert den Stein mit der langen Zange in den roten Spalt gehalten.",
+    "k_glut": "Beim ersten Versuch hat die kleine Glut den Stein geweckt, aber nicht durch und durch.",
+    "k_nest": "Beim ersten Versuch ist der Stein in der Mulde wach geworden, wo die dünnste Linie aufhört.",
     "kam_asche": "Beim ersten Versuch kam Kunibert bis zur schwarzen Asche.",
     "kam_dampf": "Beim ersten Versuch kam Kunibert bis in den Dampf.",
     "kam_rand": "Beim ersten Versuch kam Kunibert bis an den Rand des Schlunds.",
@@ -81,6 +93,9 @@
     "o_kante": "Beim ersten Versuch lag der Stein auf der Kante, und der Drache hat ihn selbst hinuntergestupst.",
     "o_sturz": "Beim ersten Versuch hat Kunibert den Stein losgelassen, als der Drache nicht mehr abbiegen konnte.",
     "spaet2": "Beim zweiten Versuch ist Kunibert erst nach Sonnenaufgang in den Berg gegangen.",
+    "k_ohren": "Beim zweiten Versuch haben alle Glocken geläutet. Dem Drachen summt es noch in den Ohren.",
+    "k_ziege": "Beim zweiten Versuch ist eine kleine weiße Ziege mit in den Berg gekommen.",
+    "k_beschlagen": "Beim zweiten Versuch war Kuniberts Laterne vom Dampf beschlagen.",
     "sieg": "Der Stein liegt in der Glut der Feuerberge und der Drache auch. Er will dort nicht mehr weg."
   },
   "rueckblick": {}

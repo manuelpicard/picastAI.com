@@ -34,34 +34,24 @@
   },
   "an_wahrheit": {
    "text": [
-    "Kunibert steigt auf den Brunnenrand. Ja, sagt er. Er kommt mir nach. Vielleicht schon heute Abend. Ich bringe den Stein zurück, damit er nie wieder fortfliegt, nicht zu uns und nicht zu euch. Wie, weiß ich noch nicht genau. Ein paar machen ihre Türen zu. Ein Kind fängt an zu weinen, und es ist gleich wieder still. Dann sagt die Alte: Die mit dem Topf hat uns damals nichts gesagt. Kein Wort. Du sagst es wenigstens. Und sie zieht den Lappen aus der kleinsten Glocke. Wenn du uns brauchst, läuten wir."
+    "Kunibert steigt auf den Brunnenrand. Ja, sagt er. Er kommt mir nach. Vielleicht schon heute Abend. Ich bringe den Stein zurück, damit er nie wieder fortfliegt, nicht zu uns und nicht zu euch. Wie, weiß ich noch nicht genau. Ein paar machen ihre Türen zu. Dann sagt die Alte: Die mit dem Topf hat uns damals nichts gesagt. Kein Wort. Du sagst es wenigstens.",
+    "Sie zieht den Lappen aus der kleinsten Glocke. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Wir läuten für dich. Er hört sie leider auch. Dann kommt er immer tief herunter und sieht nach, wer da lärmt."
    ],
    "merkt": "glocken",
    "weiter": "nachmittag"
   },
-  "an_waschen": {
-   "text": [
-    "Hier wäscht man die Wäsche im heißen Bach und spült sie im kalten. Kunibert trägt nasse Laken, bis ihm die Arme lang werden. Eine Wäscherin sieht das trockene Moos in seinem Rucksack und wirft ihm ein nasses Tuch zu, dick wie eine Decke. Hier trocknet alles in einer Stunde, sagt sie. Aber das da hält bis zum Abend. Dick und nass, dann verschläft er dir den Mittag. Kunibert wickelt den Kasten hinein, als er ihn aus dem Trog holt. Sie hat nicht gefragt, was es ist. Sie hat gefragt, ob er auch seine Socken gewaschen haben will."
-   ],
-   "merkt": "nass",
-   "weiter": "nachmittag"
-  },
-  "an_zuhoeren": {
-   "text": [
-    "Alle reden durcheinander, aber Kunibert hört zu, bis es ein Bild gibt. Der Drache hat nie im Berg gelegen. Nur draußen auf dem Hang, auf den warmen Steinen. Hineingesehen hat er nie. Er hat immer nur auf das gesehen, was andere hatten. Einmal hat er mir den Eimer aus der Hand geholt, sagt ein Mann, einen neuen, blanken. Ich stand daneben. Mich hat er nicht gesehen. Was er haben will, das sieht er. Sonst nichts."
-   ],
-   "merkt": "gier",
-   "weiter": "nachmittag"
-  },
-  "an_abwarten": {
-   "text": [
-    "Abwarten: Kunibert sagt nichts und wartet, ob jemand anders etwas sagt. Alle anderen warten auch. Nach einer Weile müssen die Leute kochen. Die Alte sagt im Gehen: Na, reden ist auch nicht jedem gegeben. Nur die Kinder bleiben und fragen, ob er seinen Mund verloren hat."
-   ],
-   "weiter": "nachmittag"
-  },
   "nachmittag": {
    "text": [
-    "Mittags, als die Sonne ganz oben steht, blubbert es im Brunnentrog: Der Stein ist wach geworden, wie jeden Tag, und das kalte Wasser hält ihn klein. Die Kinder sehen zu und zählen die Blasen. (Der Stein wacht mittags auf, wie jeden Tag.)",
+    {
+     "wenn": {
+      "nicht": "nass"
+     },
+     "text": "Ohne nass: Mittags, als die Sonne ganz oben steht, blubbert es im Brunnentrog: Der Stein ist wach geworden, wie jeden Tag, und das kalte Wasser hält ihn klein. Die Kinder sehen zu und zählen die Blasen."
+    },
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Mittags, als die Sonne ganz oben steht, stehen die Kinder um den Brunnentrog und warten, dass etwas geschieht. Es geschieht nichts. Der Stein liegt nass eingepackt und verschläft den Mittag. Die Kinder sind enttäuscht."
+    },
     "Am Nachmittag geht das Dorf seiner Arbeit nach. Ohne Hilfe geht hier morgen niemand auf den Berg, sagen die Leute. Der Weg hinauf hat drei Stücke: erst schwarze Asche, dann Dampf, dann der Rand. Dahinter ist der Schlund.",
     "In der Werkstatt glüht der Ofen vom Glockengießer. Auf dem Platz sitzen die Leute vor den Türen und flicken. Und oben im Glockenturm steht einer, der immer steht: der Türmer. Er sieht den ganzen Tag den Berg an."
    ],
@@ -109,14 +99,33 @@
   },
   "w_zange": {
    "text": [
-    "Zum Dank bekommt er eine Zange, so lang wie er selbst, mit der man die kleinen Glocken aus dem Ofen hebt. Kunibert übt. Beim ersten Mal fliegt eine Glocke durch das Fenster und bimmelt die ganze Gasse hinunter. Der Glockengießer hört es nicht, aber er sieht sie fliegen. Weit wirft sie auch, sagt er. Die Dohle fliegt der Glocke hinterher."
+    "Zum Dank bekommt er eine Zange, so lang wie er selbst, mit der man die kleinen Glocken aus dem Ofen hebt. Kunibert übt. Beim ersten Mal fliegt eine Glocke durch das Fenster und bimmelt die ganze Gasse hinunter. Der Glockengießer hört es nicht, aber er sieht sie fliegen. Werfen kann sie auch, ruft er. Aber nur, wenn sie kalt ist! Er hält eine zweite ins Feuer, bis sie rot ist, und drückt sie mit dem Daumen vom Handschuh krumm wie einen Löffel."
    ],
    "merkt": "zange",
    "weiter": "abend"
   },
+  "abend": {
+   "text": [
+    "Abend. Er darf in der Kammer unter dem Glockenturm schlafen. Es gibt Suppe, sehr scharf. Am Tisch fragen elf Leute gleichzeitig. Kunibert denkt an einen Tisch, an dem niemand fragt, und wird auf einmal sehr müde. (Die Fragen der anderen, zum letzten Mal so viele.)",
+    {
+     "wenn": {
+      "eins": [
+       "lied_trab",
+       "lied_treppe",
+       "lied_frage"
+      ]
+     },
+     "text": "Mit einem Lied: Beim Abwaschen pfeift Kunibert sein Lied. Die Kinder können es nach dem zweiten Mal. Eins spielt es auf drei kleinen Glocken nach, in denen noch die Lappen stecken. Es klingt wie Klopfen an einer Tür."
+    },
+    "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er sieht nur, was andere haben. Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte: Nicht den Stein zurückbringen und fortlaufen. Den Stein da hineinwerfen, dass der Drache es sieht. Dann springt er hinterher.",
+    "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl im Kasten, und der Kasten steht im Brunnentrog. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
+    "In der Kammer liegt Kunibert auf dem Rücken und sieht nach oben. Da ist ein Balken. Er ist schief. Genau richtig schief. Kunibert schläft ein, bevor er sich darüber freuen kann. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  },
   "w_glut": {
    "text": [
-    "Zum Dank füllt ihm der Glockengießer einen kleinen Topf aus Ton: Glut aus dem Ofen, Asche darüber und ein Loch im Deckel wie eine Erbse. Glut und Luft, sagt er, daraus wird alles heiß, auch die dickste Glocke. Man muss nur langsam pusten. Er zeigt es, und seine Backen werden rund wie zwei Äpfel."
+    "Zum Dank füllt ihm der Glockengießer einen kleinen Topf aus Ton: Glut aus dem Ofen, Asche darüber und ein Loch im Deckel wie eine Erbse. Glut und Luft, sagt er, daraus wird alles heiß, auch die dickste Glocke. Man muss nur langsam pusten. Er zeigt es, und seine Backen werden rund wie zwei Äpfel. Und trocken muss es sein, ruft er. Trocken!"
    ],
    "merkt": "glut",
    "weiter": "abend"
@@ -158,7 +167,7 @@
   },
   "w_glocken": {
    "text": [
-    "Als es kühler wird, sagt Kunibert ihnen beim Nähen, was morgen geschieht, ganz ohne Brunnenrand. Er sagt auch das Schlimme. Keiner steht auf. Die Alte beißt einen Faden ab. Die mit dem Topf hat uns damals nichts gesagt, sagt sie. Dann zieht sie den Lappen aus der Glocke über ihrer Tür. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocke im Rücken hörst, gehst du geradeaus. Wir läuten."
+    "Als es kühler wird, sagt Kunibert ihnen beim Nähen, was morgen geschieht, ganz ohne Brunnenrand. Er sagt auch das Schlimme. Keiner steht auf. Die Alte beißt einen Faden ab. Die mit dem Topf hat uns damals nichts gesagt, sagt sie. Dann zieht sie den Lappen aus der Glocke über ihrer Tür. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Wir läuten. Er hört sie leider auch. Dann kommt er immer tief herunter und sieht nach, wer da lärmt."
    ],
    "merkt": "glocken",
    "weiter": "abend"
@@ -199,7 +208,7 @@
   },
   "w_atem": {
    "text": [
-    "Nach einer Weile nimmt der Türmer Kuniberts Hand und legt sie auf die große Glocke. Sie zittert, ganz leise, obwohl keiner sie anrührt. Vom Berg her zischt es, lang. Dann wird die Glocke still, drei ruhige Atemzüge lang. Dann zittert sie wieder. Er atmet, sagt der Türmer. In der Pause ist kein Dampf. Da kann man gehen. Mehr sagt er bis zum Abend nicht."
+    "Nach einer Weile nimmt der Türmer Kuniberts Hand und legt sie auf die große Glocke. Sie zittert, ganz leise, obwohl keiner sie anrührt. Vom Berg her zischt es, lang. Dann wird die Glocke still, drei ruhige Atemzüge lang. Dann zittert sie wieder. Er atmet, sagt der Türmer. In der Pause ist kein Dampf. Da kann man gehen. Bis zum Abend sagt er nichts mehr."
    ],
    "merkt": "atem",
    "weiter": "abend"
@@ -213,7 +222,7 @@
   },
   "w_sturz": {
    "text": [
-    "Der Türmer zeigt auf eine lange Narbe im Hang, schwarz und schnurgerade. Da ist er einmal heruntergekommen, sagt er, wegen einer Pfanne in der Sonne. Der Wirt hat sie weggezogen. Der Drache hat es gesehen, aber wer so stürzt, der wendet nicht mehr. Das war ein Lärm! Das ganze Dorf war wach. Es ist das Längste, was er seit einem Jahr gesagt hat."
+    "Der Türmer zeigt auf eine lange Narbe im Hang, schwarz und schnurgerade. Da ist er einmal heruntergekommen, sagt er, von ganz oben, wegen einer Pfanne in der Sonne. Der Wirt hat sie weggezogen. Der Drache hat es gesehen, aber wer so stürzt, der wendet nicht mehr. Das war ein Lärm! Das ganze Dorf war wach. Es ist das Längste, was er seit einem Jahr gesagt hat."
    ],
    "merkt": "sturz",
    "weiter": "abend"
@@ -230,24 +239,65 @@
    ],
    "weiter": "abend"
   },
-  "abend": {
+  "an_waschen": {
    "text": [
-    "Abend. Er darf in der Kammer unter dem Glockenturm schlafen. Es gibt Suppe, sehr scharf. Am Tisch fragen elf Leute gleichzeitig. Kunibert denkt an einen Tisch, an dem niemand fragt, und wird auf einmal sehr müde. (Die Fragen der anderen, zum letzten Mal so viele.)",
-    {
-     "wenn": {
-      "eins": [
-       "lied_trab",
-       "lied_treppe",
-       "lied_frage"
-      ]
-     },
-     "text": "Mit einem Lied: Beim Abwaschen pfeift Kunibert sein Lied. Die Kinder können es nach dem zweiten Mal. Eins spielt es auf drei kleinen Glocken nach, in denen noch die Lappen stecken. Es klingt wie Klopfen an einer Tür."
-    },
-    "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte: Nicht den Stein zurückbringen und fortlaufen. Den Stein da hineinwerfen, dass der Drache es sieht. Dann springt er hinterher.",
-    "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl im Kasten, und der Kasten steht im Brunnentrog. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
-    "In der Kammer liegt Kunibert auf dem Rücken und sieht nach oben. Da ist ein Balken. Er ist schief. Genau richtig schief. Kunibert schläft ein, bevor er sich darüber freuen kann. Ruhiges Ende, keine Frage."
+    "Hier wäscht man die Wäsche im heißen Bach und spült sie im kalten. Kunibert trägt nasse Laken, bis ihm die Arme lang werden. Eine Wäscherin sieht das trockene Moos in seinem Rucksack. Hier trocknet alles in einer Stunde, sagt sie und wirft ihm ein nasses Tuch zu, dick wie eine Decke. Aber das da hält bis zum Abend."
    ],
-   "ende": true
+   "weiche": [
+    {
+     "wenn": "nass",
+     "ziel": "an_waschen_kennt"
+    },
+    {
+     "ziel": "an_waschen_neu"
+    }
+   ]
+  },
+  "an_waschen_kennt": {
+   "text": [
+    "Mit nass: Das ist besser als alles Moos, sagt Kunibert, und er weiß, wovon er redet. Er wickelt den Kasten hinein und stellt ihn zurück in den Trog. Die Wäscherin fragt nicht, was es ist. Sie fragt, ob er auch seine Socken gewaschen haben will."
+   ],
+   "weiter": "nachmittag"
+  },
+  "an_waschen_neu": {
+   "text": [
+    "Ohne nass: Kunibert wickelt den Kasten hinein, mitsamt dem Stein, und stellt ihn zurück in den Trog. Am Vormittag war er schon wieder handwarm gewesen. Jetzt wird er kühl, und er bleibt kühl, sogar in der Sonne. Dick und nass eingepackt, da schläft der Stein. Die Wäscherin fragt nicht, was es ist. Sie fragt, ob er auch seine Socken gewaschen haben will."
+   ],
+   "merkt": "nass",
+   "weiter": "nachmittag"
+  },
+  "an_zuhoeren": {
+   "text": [
+    "Alle reden durcheinander, aber Kunibert hört zu, bis es ein Bild gibt. Draußen auf dem Hang hat er gelegen, auf den warmen Steinen, jeden Tag. Und immer hat er herübergesehen."
+   ],
+   "weiche": [
+    {
+     "wenn": "gier",
+     "ziel": "an_zuhoeren_kennt"
+    },
+    {
+     "ziel": "an_zuhoeren_neu"
+    }
+   ]
+  },
+  "an_zuhoeren_kennt": {
+   "text": [
+    "Mit gier: Einmal hat er mir den Eimer aus der Hand geholt, sagt ein Mann, einen neuen, blanken. Und dich hat er gar nicht angesehen, sagt Kunibert. Der Mann staunt. Woher weißt du das? Er ist bei uns nicht anders, sagt Kunibert. Da rücken sie auf der Bank zusammen, damit er sich setzen kann."
+   ],
+   "weiter": "nachmittag"
+  },
+  "an_zuhoeren_neu": {
+   "text": [
+    "Ohne gier: Einmal hat er mir den Eimer aus der Hand geholt, sagt ein Mann, einen neuen, blanken. Ich stand daneben. Mich hat er nicht gesehen. Auf den Fuß getreten ist er mir, und er hat es nicht gemerkt. Was er haben will, das sieht er. Sonst nichts. Alle nicken. Den Eimer hat hier jeder schon einmal gehört."
+   ],
+   "merkt": "gier",
+   "weiter": "nachmittag"
+  },
+  "an_abwarten": {
+   "text": [
+    "Abwarten: Kunibert sagt nichts und wartet, ob jemand anders etwas sagt. Alle anderen warten auch. Nach einer Weile müssen die Leute kochen. Die Alte sagt im Gehen: Na, reden ist auch nicht jedem gegeben. Nur die Kinder bleiben und fragen, ob er seinen Mund verloren hat."
+   ],
+   "weiter": "nachmittag"
   }
  }
 }

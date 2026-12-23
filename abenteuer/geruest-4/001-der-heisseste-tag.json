@@ -32,12 +32,6 @@
     "ziel": "m_abwarten"
    }
   },
-  "m_abwarten": {
-   "text": [
-    "Abwarten: Kunibert wartet ab, ob der Drache von selbst fortfliegt. Er wartet hinter dem Laden der Gaststube, bis die Milch warm ist. Der Drache kreist, bis die Sonne sinkt. Der Vormittag ist fort, und gelernt hat Kunibert nur, dass Warten heute nicht kühler macht."
-   ],
-   "weiter": "zum_haus"
-  },
   "frau": {
    "text": [
     "Mittag am Rand der Lichtung. Kein Vogel. Das Haus der alten Frau liegt in der prallen Sonne, und darüber zieht der große Schatten seine Runden. In der offenen Tür steht sie, die Kelle in der Hand, und sieht nach oben wie andere nach dem Wetter.",
@@ -60,7 +54,7 @@
      "ziel": "fr_laufen"
     },
     "schild": {
-     "sagt": "Am Bach entlang schleichen und ihr etwas für den leeren Platz auf dem Regal suchen.",
+     "sagt": "Am Bach entlang schleichen und ihr etwas für den Platz auf dem Regal suchen.",
      "ziel": "fr_kiesel"
     },
     "laterne": {
@@ -79,9 +73,115 @@
    "merkt": "gier",
    "weiter": "zum_haus"
   },
+  "zum_haus": {
+   "text": [
+    "Gegen Abend fliegt der Drache zu seinen Felsen zurück. Er wird morgen wiederkommen. Kunibert steht im Haus der alten Frau. Auf dem Feuer blubbert ihr Topf wie immer. Auf dem Regal liegt der Stein auf seinem Fleck aus Ruß, schwarz und still, mit den feinen roten Linien.",
+    "Sie sagt, für alle hörbar, was Kunibert wissen muss: Im Winter hat er geschlafen, Ofen hin, Ofen her. Im Frühling hat der da oben nachts auf meinem Dach gesessen und gehorcht. Da war nichts zu hören. Aber jetzt scheint mittags die Sonne aufs Brett. Dann wird er wach, und dann kommt der andere. Kunibert sagt: Ich bringe ihn zurück. Sie rührt weiter. Das ist weit, sagt sie. Ich weiß es. (Die Regel der Staffel, für alle: Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach. Das kommt an jedem Tag einmal vor. Die Stelle ohne Moos auf ihrem Dach ist damit eingelöst.)",
+    "Sie nimmt den Stein vom Brett, und einen Augenblick sieht es aus, als stellte sie ihn wieder hin. Dann legt sie ihn Kunibert in die Hände. Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr. Zum ersten Mal, seit Kunibert ihn kennt, ist er still. Die alte Frau hört es auch. Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. (Spur für den Epilog: der kalte Topf, zu hören, ein Satz. Niemand erklärt es.)",
+    "Kunibert dreht den Stein in der Hand. In einer Richtung knistert er, ganz leise: nach Süden. Das kennt er seit dem Herbst. Jetzt ist es der Weg."
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend im Gasthaus, alle Fenster offen. Die Wirtin stellt eine kalte Suppe hin und fragt nichts. Kunibert legt die Münzen für sein Zimmer hin, für heute und für die nächsten Tage dazu. Die nächsten schiebt sie zurück. Der Kutscher sagt: Bis zum Pass fahre ich dich. Weiter kommt der Wagen nicht.",
+    "Dann sagt der Kutscher noch etwas: Für einen weiten Weg braucht man ein Lied. Sonst hört man den ganzen Tag nur die eigenen Füße. Er kennt drei und pfeift sie an, eins nach dem anderen, bis die Wirtin die Kelle hebt. (Klang lieder_drei: drei kurze Melodien hintereinander. Eine kleine Wahl, die nichts gewinnt und nichts kostet: Was hier gepfiffen wird, kommt am letzten Abend der Staffel aus der Küche wieder.)"
+   ],
+   "frage": "Welches Lied nimmt Kunibert mit auf die Reise?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Das erste. Es geht wie ein Pferd im Trab.",
+     "ziel": "l_trab"
+    },
+    "schild": {
+     "sagt": "Das zweite. Es steigt wie eine Treppe, Stufe für Stufe.",
+     "ziel": "l_treppe"
+    },
+    "laterne": {
+     "sagt": "Das dritte. Es hört auf wie eine Frage.",
+     "ziel": "l_frage"
+    }
+   },
+   "warten": {
+    "ziel": "l_keins"
+   }
+  },
+  "l_trab": {
+   "text": [
+    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es geht wie ein Pferd im Trab, und sein Fuß trabt unter dem Tisch gleich mit. (Klang lied_trab, hier zum ersten Mal ganz.)"
+   ],
+   "merkt": "lied_trab",
+   "weiter": "nacht"
+  },
+  "nacht": {
+   "text": [
+    {
+     "wenn": "zange",
+     "text": "Mit zange: Die lange Zange passt nicht durch die Tür zum Dachzimmer und schläft auf der Treppe."
+    },
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Der kleine Topf mit der Glut steht auf der Fensterbank, und Kunibert legt das erste Stück Kohle nach."
+    },
+    {
+     "wenn": {
+      "eins": [
+       "lied_trab",
+       "lied_treppe",
+       "lied_frage"
+      ]
+     },
+     "text": "Mit einem Lied: Auf der knarrenden Treppe pfeift er es noch einmal, ganz leise, weil er denkt, es hört keiner. Unten in der Küche hört das Klappern der Schüsseln einen Augenblick auf. (Die Wirtin hat es gehört. Niemand sagt das.)"
+    },
+    "Dachzimmer, schiefer Balken. Der Stein liegt unter dem Bett, hinter den Stiefeln, schwer wie ein Brot aus Eisen. Weit im Süden, hinter den Bergen, ist der Himmel ein wenig heller, als er sein müsste. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  },
+  "l_treppe": {
+   "text": [
+    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es steigt wie eine Treppe, Stufe für Stufe, und oben bleibt es stehen und sieht sich um. (Klang lied_treppe, hier zum ersten Mal ganz.)"
+   ],
+   "merkt": "lied_treppe",
+   "weiter": "nacht"
+  },
+  "l_frage": {
+   "text": [
+    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es hört auf wie eine Frage, und jedes Mal wartet Kunibert einen Augenblick, ob jemand antwortet. (Klang lied_frage, hier zum ersten Mal ganz.)"
+   ],
+   "merkt": "lied_frage",
+   "weiter": "nacht"
+  },
+  "l_keins": {
+   "text": [
+    "Abwarten: Kunibert kann sich nicht entscheiden, und der Kutscher pfeift alle drei durcheinander, bis keins mehr zu erkennen ist. Ein Lied nimmt Kunibert nicht mit. Aber gelacht hat er. In der Küche klappert eine Schüssel im Takt, falls das einer war."
+   ],
+   "weiter": "nacht"
+  },
   "fr_kiesel": {
    "text": [
-    "Im Bach liegen tausend Steine. Kunibert nimmt keinen schönen, sondern einen, der gut in der Hand liegt: grau, rund und kühl. Den legt er ihr in die Hand. Für das Brett, sagt er. Sonst ist da nur noch ein Fleck. Sie dreht ihn um, als stünde etwas darauf. Der kann nichts, sagt sie. Kunibert sagt: Eben. Es dauert lange, bis sie den Kiesel in die Schürze steckt. Bezahlt, sagt sie. (Epilog: Dieser Kiesel liegt im Herbst auf dem Rußfleck.)"
+    "Im Bach liegen tausend Steine. Kunibert nimmt keinen schönen, sondern einen, der gut in der Hand liegt: grau, rund und kühl. Den legt er ihr in die Hand. Für das Brett, sagt er. Wenn der andere fort ist, ist da sonst nur noch ein Fleck. Sie dreht ihn um, als stünde etwas darauf. Der kann nichts, sagt sie. Kunibert sagt: Eben. Es dauert lange, bis sie den Kiesel in die Schürze steckt. (Epilog: Ein grauer Kiesel liegt im Herbst auf dem Rußfleck.)"
+   ],
+   "weiche": [
+    {
+     "wenn": "bezahlt",
+     "ziel": "fr_kiesel_kennt"
+    },
+    {
+     "ziel": "fr_kiesel_neu"
+    }
+   ]
+  },
+  "fr_kiesel_kennt": {
+   "text": [
+    "Mit bezahlt: Du bist mir nichts schuldig, sagt sie. Kunibert sagt: Ich weiß. Da nickt sie zum Haus hin, wo es drinnen leise knistert. Dem andern tut nass auch gut, sagt sie, und legt ihm ein dickes, tropfendes Moos um wie einen Schal. Das Knistern hört auf. Nass und kühl verschläft er sogar den Mittag."
+   ],
+   "merkt": "nass",
+   "weiter": "zum_haus"
+  },
+  "fr_kiesel_neu": {
+   "text": [
+    "Ohne bezahlt: Bezahlt, sagt sie dann. Sie sagt es so leise, dass er nachfragen müsste. Er fragt nicht nach."
    ],
    "merkt": "bezahlt",
    "weiter": "zum_haus"
@@ -101,7 +201,7 @@
   },
   "schmiede": {
    "text": [
-    "In der Schmiede ist es heute kaum heißer als draußen. Der Schmied hat den Kopf in den Wassertrog gesteckt und kommt prustend wieder hoch. Kunibert erzählt ihm, was er vorhat. Der Schmied lacht nicht. Weit, sagt er. Und heiß. Und einer allein. Dann wischt er sich den Bart trocken. Den Kasten für den Stein baue ich dir sowieso, heute Nacht noch. Einen Kasten, der hält, was heiß ist, den kann ich jetzt. Was brauchst du sonst? (Der Kasten ist der Teil des Schmieds an der Reise. Jeder bekommt ihn am nächsten Morgen.)"
+    "In der Schmiede ist es heute kaum heißer als draußen. Der Schmied hat den Kopf in den Wassertrog gesteckt und kommt prustend wieder hoch. Kunibert erzählt ihm, was er vorhat. Der Schmied lacht nicht. Weit, sagt er. Und heiß. Und einer allein. Dann wischt er sich den Bart trocken. Den Kasten für den Stein baue ich dir sowieso, heute Nacht noch. Was brauchst du sonst? (Der Kasten ist der Teil des Schmieds an der Reise. Jeder bekommt ihn am nächsten Morgen.)"
    ],
    "frage": "Was lässt Kunibert sich vom Schmied noch geben?",
    "ohne_wahl": "schild",
@@ -125,9 +225,16 @@
   },
   "sc_zange": {
    "text": [
-    "Der Schmied nimmt seine längste Zange von der Wand, so lang wie Kunibert selbst. Damit hat schon sein Großvater Hufeisen aus dem Feuer geholt. Kunibert übt an einem Pflasterstein. Beim ersten Mal fliegt der Stein quer über den Hof in den Trog, dass es bis zum Fenster spritzt. Weit wirft sie auch, sagt der Schmied und wringt seine Mütze aus. Kunibert schnallt die Zange auf den Rucksack."
+    "Der Schmied nimmt seine längste Zange von der Wand, so lang wie Kunibert selbst. Damit hat schon sein Großvater Hufeisen aus dem Feuer geholt. Kunibert übt an einem Pflasterstein. Beim ersten Mal fliegt der Stein quer über den Hof in den Trog, dass es bis zum Fenster spritzt. Weit wirft sie auch, sagt der Schmied und wringt seine Mütze aus. Aber wirf mit ihr nur, wenn sie kalt ist. Rotes Eisen ist weich wie Butter. Kunibert schnallt die Zange auf den Rucksack."
    ],
    "merkt": "zange",
+   "weiter": "zum_haus"
+  },
+  "sc_sohlen": {
+   "text": [
+    "Der Schmied sieht auf Kuniberts Stiefel und dann auf seine eigenen Füße. Er steht den ganzen Tag vor der Esse, auf Schlacke und Funken, und er steht auf Holz: Sohlen, dick wie ein Brotbrett, mit Riemen daran. Leder brennt durch, sagt er. Holz wird nur schwarz. Er sägt Kunibert ein Paar zurecht. Kunibert klappert damit einmal über den Hof, dass die Hühner auffliegen. Wo du hingehst, sagt der Schmied, ist der ganze Boden eine Esse."
+   ],
+   "merkt": "sohlen",
    "weiter": "zum_haus"
   },
   "sc_glut": {
@@ -180,7 +287,28 @@
   },
   "ha_schaufeln": {
    "text": [
-    "Kunibert nimmt dem Köhler die Schaufel aus der Hand und rennt. Erde, Gras, noch mehr Erde. Als der Schatten über den Hang zieht, ist das Loch zu, und zwei schwarze Gestalten liegen flach daneben und halten die Luft an. Der Drache fliegt weiter. Der Köhler steht auf und klopft Kunibert den Staub vom Rücken. Das hilft nicht viel, sie sind beide schwarz bis an die Ohren. Dann sagt er: Morgen früh bin ich am Wagen. Mehr sagt er nicht."
+    "Kunibert nimmt dem Köhler die Schaufel aus der Hand und rennt. Erde, Gras, noch mehr Erde. Als der Schatten über den Hang zieht, ist das Loch zu, und zwei schwarze Gestalten liegen flach daneben und halten die Luft an. Der Drache fliegt weiter."
+   ],
+   "weiche": [
+    {
+     "wenn": "wiedergut",
+     "ziel": "ha_schaufeln_kennt"
+    },
+    {
+     "ziel": "ha_schaufeln_neu"
+    }
+   ]
+  },
+  "ha_schaufeln_kennt": {
+   "text": [
+    "Mit wiedergut: Sie bleiben gleich liegen, Schulter an Schulter, denn von hier sieht man gut. Der Köhler zeigt mit dem schwarzen Finger eine Runde nach. Linksherum, sagt er. Immer linksherum. Und dort, wo er der Sonne entgegenfliegt, ist er blind, zwei ruhige Atemzüge lang. Kunibert zählt mit. Es stimmt."
+   ],
+   "merkt": "kreis",
+   "weiter": "zum_haus"
+  },
+  "ha_schaufeln_neu": {
+   "text": [
+    "Ohne wiedergut: Der Köhler steht auf und klopft Kunibert den Staub vom Rücken. Das hilft nicht viel, sie sind beide schwarz bis an die Ohren. Dann sagt er: Du bist gerannt. Ich habe es gesehen. Mehr sagt er nicht, und es ist schon viel."
    ],
    "merkt": "wiedergut",
    "weiter": "zum_haus"
@@ -201,101 +329,15 @@
   },
   "ha_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet ab, was der Köhler tut. Der Köhler tut, was er immer tut: Er nimmt die Schaufel und macht das Loch zu. Für Fragen hat er danach keine Luft mehr und Kunibert keine Lust, zu stören."
+    "Abwarten: Kunibert wartet ab, was der Köhler tut. Der Köhler tut, was er immer tut: Er nimmt die Schaufel und macht das Loch zu, in aller Ruhe. Für Fragen hat er danach keine Luft mehr. Kunibert trägt ihm Wasser hinauf, und sie sitzen eine Weile da und schwitzen."
    ],
    "weiter": "zum_haus"
   },
-  "zum_haus": {
+  "m_abwarten": {
    "text": [
-    "Gegen Abend fliegt der Drache zu seinen Felsen zurück. Er wird morgen wiederkommen. Kunibert steht im Haus der alten Frau. Auf dem Feuer blubbert ihr Topf wie immer. Auf dem Regal liegt der Stein auf seinem Fleck aus Ruß, schwarz und still, mit den feinen roten Linien.",
-    "Sie sagt, für alle hörbar, was Kunibert wissen muss: Im Winter hat er geschlafen, Ofen hin, Ofen her. Im Frühling hat der da oben nachts auf meinem Dach gesessen und gehorcht. Da war nichts zu hören. Aber jetzt scheint mittags die Sonne aufs Brett. Dann wird er wach, und dann kommt der andere. Kunibert sagt: Ich bringe ihn zurück. Sie rührt weiter. Das ist weit, sagt sie. Ich weiß es. (Die Regel der Staffel, für alle: Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach. Das kommt an jedem Tag einmal vor. Die Stelle ohne Moos auf ihrem Dach ist damit eingelöst.)",
-    "Sie nimmt den Stein vom Brett, und einen Augenblick sieht es aus, als stellte sie ihn wieder hin. Dann legt sie ihn Kunibert in die Hände. Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr. Zum ersten Mal, seit Kunibert ihn kennt, ist er still. Die alte Frau hört es auch. Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. (Spur für den Epilog: der kalte Topf, zu hören, ein Satz. Niemand erklärt es.)",
-    "Kunibert dreht den Stein in der Hand. In einer Richtung knistert er, ganz leise: nach Süden. Das kennt er seit dem Herbst. Jetzt ist es der Weg."
+    "Abwarten: Kunibert wartet ab, ob der Drache von selbst fortfliegt. Er wartet hinter dem Laden der Gaststube, bis die Milch warm ist. Der Drache kreist, bis die Sonne sinkt; dann fliegt er heim zu seinen Felsen, müde und satt von der Wärme. Nachts ist also Ruhe, denkt Kunibert. Das ist etwas. Aber der Vormittag ist fort."
    ],
-   "weiter": "abend"
-  },
-  "abend": {
-   "text": [
-    "Abend im Gasthaus, alle Fenster offen. Die Wirtin stellt eine kalte Suppe hin und fragt nichts. Kunibert legt die Münzen für sein Zimmer hin, für heute und für die nächsten Tage dazu. Die nächsten schiebt sie zurück. Der Kutscher sagt: Bis zum Pass fahre ich dich. Weiter kommt der Wagen nicht.",
-    "Dann sagt der Kutscher noch etwas: Für einen weiten Weg braucht man ein Lied. Sonst hört man den ganzen Tag nur die eigenen Füße. Er kennt drei und pfeift sie an, eins nach dem anderen, bis die Wirtin die Kelle hebt. (Klang lieder_drei: drei kurze Melodien hintereinander. Eine kleine Wahl, die nichts gewinnt und nichts kostet: Das Lied, das Kunibert mitnimmt, kommt am letzten Abend der Staffel wieder.)"
-   ],
-   "frage": "Welches Lied nimmt Kunibert mit auf die Reise?",
-   "ohne_wahl": "schild",
-   "wahl": {
-    "schwert": {
-     "sagt": "Das erste. Es geht wie ein Pferd im Trab.",
-     "ziel": "l_trab"
-    },
-    "schild": {
-     "sagt": "Das zweite. Es steigt wie eine Treppe, Stufe für Stufe.",
-     "ziel": "l_treppe"
-    },
-    "laterne": {
-     "sagt": "Das dritte. Es hört auf wie eine Frage.",
-     "ziel": "l_frage"
-    }
-   },
-   "warten": {
-    "ziel": "l_keins"
-   }
-  },
-  "sc_sohlen": {
-   "text": [
-    "Der Schmied sieht auf Kuniberts Stiefel und dann auf seine eigenen Füße. Er steht den ganzen Tag vor der Esse, auf Schlacke und Funken, und er steht auf Holz: Sohlen, dick wie ein Brotbrett, mit Riemen daran. Leder brennt durch, sagt er. Holz wird nur schwarz. Er sägt Kunibert ein Paar zurecht. Kunibert klappert damit einmal über den Hof, dass die Hühner auffliegen. Wo du hingehst, sagt der Schmied, ist der ganze Boden eine Esse."
-   ],
-   "merkt": "sohlen",
    "weiter": "zum_haus"
-  },
-  "l_trab": {
-   "text": [
-    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es geht wie ein Pferd im Trab, und sein Fuß trabt unter dem Tisch gleich mit. (Klang lied_trab, hier zum ersten Mal ganz.)"
-   ],
-   "merkt": "lied_trab",
-   "weiter": "nacht"
-  },
-  "l_treppe": {
-   "text": [
-    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es steigt wie eine Treppe, Stufe für Stufe, und oben bleibt es stehen und sieht sich um. (Klang lied_treppe, hier zum ersten Mal ganz.)"
-   ],
-   "merkt": "lied_treppe",
-   "weiter": "nacht"
-  },
-  "l_frage": {
-   "text": [
-    "Kunibert pfeift es nach. Beim zweiten Mal stimmt es. Es hört auf wie eine Frage, und jedes Mal wartet Kunibert einen Augenblick, ob jemand antwortet. (Klang lied_frage, hier zum ersten Mal ganz.)"
-   ],
-   "merkt": "lied_frage",
-   "weiter": "nacht"
-  },
-  "l_keins": {
-   "text": [
-    "Abwarten: Kunibert kann sich nicht entscheiden, und der Kutscher pfeift alle drei durcheinander, bis keins mehr zu erkennen ist. Ein Lied nimmt Kunibert nicht mit. Seine Füße wird er trotzdem hören."
-   ],
-   "weiter": "nacht"
-  },
-  "nacht": {
-   "text": [
-    {
-     "wenn": "zange",
-     "text": "Mit zange: Die lange Zange passt nicht durch die Tür zum Dachzimmer und schläft auf der Treppe."
-    },
-    {
-     "wenn": "glut",
-     "text": "Mit glut: Der kleine Topf mit der Glut steht auf der Fensterbank, und Kunibert legt das erste Stück Kohle nach."
-    },
-    {
-     "wenn": {
-      "eins": [
-       "lied_trab",
-       "lied_treppe",
-       "lied_frage"
-      ]
-     },
-     "text": "Mit einem Lied: Auf der knarrenden Treppe pfeift er es noch einmal, ganz leise, weil er denkt, es hört keiner. Unten in der Küche hört das Klappern der Schüsseln einen Augenblick auf. (Die Wirtin hat es gehört. Niemand sagt das.)"
-    },
-    "Dachzimmer, schiefer Balken. Den Stein steckt er in den linken Stiefel, den nimmt keiner. Weit im Süden, hinter den Bergen, ist der Himmel ein wenig heller, als er sein müsste. Kunibert schläft ein. Ruhiges Ende, keine Frage."
-   ],
-   "ende": true
   }
  }
 }
