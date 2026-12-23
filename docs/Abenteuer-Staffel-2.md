@@ -48,13 +48,13 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 | 2 | Spuren im Schnee: Wölfe am Spalt, der Köhler, der Riss bei den Dohlen. Abwarten ist am Spalt klug. Gerüst: `abenteuer/geruest-2/002-spuren-im-schnee.json` | überarbeitet (PR #353), freigegeben (automatisch, PR #353, 22.12.2026) |
 | 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | überarbeitet (PR #356), freigegeben (automatisch, PR #356, 22.12.2026) |
 | 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | überarbeitet (PR #373), freigegeben (automatisch, PR #373, 23.12.2026) |
-| 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | Entwurf (PR #371) |
+| 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | überarbeitet (PR #375), freigegeben (automatisch, PR #375, 23.12.2026) |
 | 6 | Der kürzeste Tag: der erste Versuch. Vier Fragen: Wölfe, Eis, Wasser, wieder die Wölfe. Gerüst: `abenteuer/geruest-2/006-der-kuerzeste-tag.json` | Entwurf (PR #372) |
 | 7 | Frischer Schnee: nach einer Umkehr der zweite Versuch; nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-2/007-frischer-schnee.json` | Entwurf (PR #374) |
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet; Tag 4 überarbeitet und freigegeben seit 23.12.2026, PR #373, mit Claude Opus. Tag 6 ebenso, PR #372, die Überarbeitung zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist. Tag 7 ebenso, PR #374, mit Claude Opus.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet; Tag 4 überarbeitet und freigegeben seit 23.12.2026, PR #373, mit Claude Opus; Tag 5 ebenso, PR #375. Tag 6 ebenso, PR #372, die Überarbeitung zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist. Tag 7 ebenso, PR #374, mit Claude Opus.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -75,6 +75,6 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nächste Schritte
 
-- **Claude (Wochen-Autopilot):** Tag 5 und 6: Hörprobe und Überarbeitung (Station 2), je Tag ein Lauf. Beiden fehlt noch der Rückblick („Was zuletzt geschah“).
+- **Claude (Wochen-Autopilot):** Tag 6: Hörprobe und Überarbeitung (Station 2). Ihm fehlt noch der Rückblick („Was zuletzt geschah“).
 - **Claude (Wochen-Autopilot):** Tag 7: Hörprobe und Überarbeitung, ebenso. Danach die Schlusslesung und die Spielprobe (Station 3).
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.
