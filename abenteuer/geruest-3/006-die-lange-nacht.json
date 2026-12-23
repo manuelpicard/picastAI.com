@@ -54,22 +54,20 @@
      "text": "Erinnerung an zeuge, als Sinnesreiz (mit z_hirte): Am Rand steht der Hirtenjunge, beide Hände am Stock, und sieht Kunibert an. Kein Nicken. Nur Warten."
     },
     {
-     "wenn": {
-      "eins": [
-       "pferd",
-       "wiedergut"
-      ]
-     },
-     "text": "Erinnerung an pferd und wiedergut, als Sinnesreiz: Am Rand steht der Köhler mit verschränkten Armen (wiedergut); hinter dem Kutscher schnaubt der Braune und sieht zu Kunibert her (pferd)."
+     "wenn": "wiedergut",
+     "text": "Erinnerung an wiedergut, als Sinnesreiz: Am Rand steht der Köhler mit verschränkten Armen."
     },
     {
-     "wenn": {
-      "eins": [
-       "schuppe",
-       "abdruck"
-      ]
-     },
-     "text": "Erinnerung an schuppe und abdruck, als Sinnesreiz: In Kuniberts Tasche klirrt es leise (schuppe); unter seinem Arm klemmt der Tritt im Tuch (abdruck)."
+     "wenn": "pferd",
+     "text": "Erinnerung an pferd, als Sinnesreiz: Hinter dem Kutscher schnaubt der Braune und sieht zu Kunibert her."
+    },
+    {
+     "wenn": "schuppe",
+     "text": "Erinnerung an schuppe, als Sinnesreiz: In Kuniberts Tasche klirrt es leise."
+    },
+    {
+     "wenn": "abdruck",
+     "text": "Erinnerung an abdruck, als Sinnesreiz: Unter seinem Arm klemmt der Tritt im Tuch."
     }
    ],
    "frage": "Wie bringt Kunibert das Dorf dazu, heute Nacht mit ihm zu wachen?",
@@ -214,7 +212,7 @@
   },
   "u_keiner": {
    "text": [
-    "Ohne zeuge: Niemand steht auf. Die Bäckerin sieht auf ihre Hände; sie hat Kunibert nichts versprochen. Der Schmied: Siehst du. Keiner. Es ist Essenszeit, und das Dorf geht nach Hause.",
+    "Ohne zeuge: Niemand steht auf. Die Bäckerin sieht auf ihre Hände; sie hat Kunibert nichts versprochen. Die Kinder auf der Mauer sehen auf ihre Füße. Nachts draußen waren sie, und das soll keiner wissen. Der Schmied: Siehst du. Keiner. Es ist Essenszeit, und das Dorf geht nach Hause.",
     {
      "wenn": {
       "eins": [
@@ -247,7 +245,7 @@
   },
   "u_stumm": {
    "text": [
-    "Ohne zeuge: Niemand sagt etwas, Kunibert auch nicht. Das Dorf wartet eine Weile höflich. Dann gehen alle nach Hause zum Abendessen.",
+    "Ohne zeuge: Niemand sagt etwas, Kunibert auch nicht. Die Kinder auf der Mauer sehen auf ihre Füße. Nachts draußen waren sie, und das soll keiner wissen. Das Dorf wartet eine Weile höflich. Dann gehen alle nach Hause zum Abendessen.",
     {
      "wenn": {
       "eins": [
@@ -266,7 +264,7 @@
     "Ohne schuppe und ohne abdruck: Kunibert hat nichts hinzulegen. Er erzählt, was er gesehen hat. Der Müller: Erzählen kann ich auch. Das Dorf geht nach Hause.",
     {
      "wenn": "zeuge",
-     "text": "Mit zeuge: In der zweiten Reihe wartet jemand darauf, gerufen zu werden. Aber Kunibert hat erzählt statt gerufen, und nun stehen alle schon."
+     "text": "Mit zeuge: Einen Augenblick lang bleibt noch jemand stehen und sieht zu Kunibert her. Aber da gehen die anderen schon."
     }
    ],
    "merkt": "g_dorf",
@@ -288,7 +286,7 @@
     "Der Mond geht unter. Im Dorf kräht der Hahn, mitten im Dunkeln. Dann kommt es die Gasse herauf, lang und grau, und schnuppert. (Kleine Wahl ohne Wort: Sie ändert keine Zahl. Für ein Kind von sechs Jahren: Nichts kommt auf Kunibert zu, auf keinem der vier Wege.)"
    ],
    "frage": "Es ist da, und Kunibert ist allein. Was tut er?",
-   "ohne_wahl": "schild",
+   "ohne_wahl": "laterne",
    "wahl": {
     "schwert": {
      "sagt": "Aufstehen und sich vor den Korb stellen.",
@@ -370,7 +368,7 @@
   },
   "ah_zeuge": {
    "text": [
-    "Ohne zeuge: An der Hintertür steht die Bäckerin, die um diese Stunde ohnehin am Ofen ist, ein warmes Brot unter dem Arm. Ich dränge mich nicht vor, Ritter. Aber ich habe es auch gesehen. Wenn du mich aufrufst, vor allen, dann stehe ich auf."
+    "Ohne zeuge: An der Hintertür steht die Bäckerin, die um diese Stunde ohnehin am Ofen ist, ein warmes Brot unter dem Arm. Heute bin ich sitzen geblieben, Ritter. Aber ich habe es auch gesehen. Frag morgen, vor allen. Dann stehe ich auf."
    ],
    "weiter": "m_zeuge"
   },
@@ -386,26 +384,26 @@
      "wenn": {
       "nicht": "z_hirte"
      },
-     "text": "Mit zeuge und mit etwas zum Vorzeigen (Kunibert hat gebürgt und beides nicht benutzt; er bekommt nichts, was er schon hat): An der Hintertür steht die Bäckerin, ein warmes Brot unter dem Arm. Ich war schon halb aufgestanden, Ritter. Gerufen hast du mich nicht."
+     "text": "Mit zeuge und mit etwas zum Vorzeigen (Kunibert hat gebürgt und beides nicht benutzt; er bekommt nichts, was er schon hat): An der Hintertür steht die Bäckerin, ein warmes Brot unter dem Arm. Ich war schon halb aufgestanden, Ritter. Es hat nur keiner gerufen."
     },
     {
      "wenn": "z_hirte",
-     "text": "Mit z_hirte und mit etwas zum Vorzeigen (Kunibert hat gebürgt und beides nicht benutzt): An der Hintertür steht die Bäckerin, ein warmes Brot unter dem Arm. Der Junge war schon halb aufgestanden, Ritter. Gerufen hast du ihn nicht."
+     "text": "Mit z_hirte und mit etwas zum Vorzeigen (Kunibert hat gebürgt und beides nicht benutzt): An der Hintertür steht die Bäckerin, ein warmes Brot unter dem Arm. Der Junge war schon halb aufgestanden, Ritter. Es hat ihn nur keiner gerufen."
     },
-    "Mehr sagt sie nicht. Das Brot lässt sie da."
+    "Das Brot lässt sie da."
    ],
    "weiter": "bett"
   },
   "glut": {
    "text": [
-    "Abend. Der Korb des Köhlers steht bereit; die Glut darin ist dunkelrot und still. Jetzt braucht sie einen Platz. Drei kommen in Frage: der Dorfplatz, der Hof der Schmiede, das Bachufer.",
+    "Abend. Der Korb des Köhlers steht bereit; die Glut darin ist dunkelrot und still. Jetzt braucht sie einen Platz. Drei kommen in Frage: der Dorfplatz, der Hof der Schmiede, das Bachufer. Der Bach rauscht heute laut. Die Kleinsten gähnen schon.",
     {
      "wenn": "scheu",
      "text": "Erinnerung an scheu, als Sinnesreiz: Auf dem Dorfplatz schichten die Kinder schon Holz für ein großes Feuer und rennen mit Fackeln herum. Kunibert sieht in die Flammen und denkt an das eine Scheit, das keiner angerührt hat."
     },
     {
      "wenn": "glutkasten",
-     "text": "Erinnerung an glutkasten, als Sinnesreiz: Der Kasten aus Eisen klappert an seiner Kette. Der Deckel fällt zu wie ein Maul."
+     "text": "Erinnerung an glutkasten, als Sinnesreiz: Der Kasten aus Eisen klappert an seiner Kette. Der Deckel fällt zu wie ein Maul. Der Schmied hört es, brummt zufrieden und stößt sein Hoftor auf."
     },
     {
      "wenn": "anflug",
@@ -448,7 +446,11 @@
   },
   "c2_glutbett": {
    "text": [
-    "Mit scheu: Kunibert nimmt den Kindern die Fackeln ab. Kein Feuer. Er schüttet die Glut flach auf die Steine und deckt sie mit Asche zu, bis sie nur noch dunkel glimmt. Alle Fenster am Platz sind finster, und in den Stuben ist keiner: Das ganze Dorf hockt draußen im Dunkeln, unter der Linde und hinter der Brunnenmauer, in Decken und Mänteln."
+    "Mit scheu: Kunibert nimmt den Kindern die Fackeln ab. Kein Feuer. Er schüttet die Glut flach auf die Steine und deckt sie mit Asche zu, bis sie nur noch dunkel glimmt. Alle Fenster am Platz sind finster, und in den Stuben ist keiner: Das ganze Dorf hockt draußen im Dunkeln, unter der Linde und hinter der Brunnenmauer, in Decken und Mänteln. Die Großen mit den Kindern sitzen hinter der Mauer.",
+    {
+     "wenn": "glutkasten",
+     "text": "Mit glutkasten (ein Satz sagt, warum er hier nicht zählt): Den Kasten stellt Kunibert zu den Decken. Aus dem tiefen Eisen riecht die Glut nicht über den ganzen Platz."
+    }
    ],
    "merkt": "k_platz",
    "weiter": "nacht"
@@ -469,7 +471,7 @@
   },
   "c2_kasten": {
    "text": [
-    "Mit glutkasten: Kunibert stellt den Kasten aus Eisen mitten in den Hof und füllt ihn mit Glut. Der Deckel steht offen und hängt an seiner Kette über dem Rand. Das Dorf hockt hinter der Hofmauer und in der dunklen Schmiede."
+    "Mit glutkasten: Kunibert stellt den Kasten aus Eisen mitten in den Hof und füllt ihn mit Glut. Der Deckel steht offen und hängt an seiner Kette über dem Rand. Das Dorf hockt hinter der Hofmauer, und die Großen mit den Kindern sitzen in der dunklen Schmiede."
    ],
    "merkt": "k_kasten",
    "weiter": "nacht"
@@ -490,7 +492,11 @@
   },
   "c2_weide": {
    "text": [
-    "Mit anflug: nicht irgendwo am Bach, sondern unter der alten Weide, wo er landet. Kunibert schüttet die Glut auf einen flachen Stein am Ufer. Das Dorf hockt im Schilf und hinter dem Waschhaus. Der Nebel steigt vom Wasser und wird dichter; der Bach rauscht laut."
+    "Mit anflug: nicht irgendwo am Bach, sondern unter der alten Weide, wo er landet. Kunibert schüttet die Glut auf einen flachen Stein am Ufer. Das Dorf hockt im Schilf, und die Großen mit den Kindern sitzen hinter dem Waschhaus. Der Nebel steigt vom Wasser und wird dichter; der Bach rauscht laut.",
+    {
+     "wenn": "glutkasten",
+     "text": "Mit glutkasten (ein Satz sagt, warum er hier nicht zählt): Den Kasten stellt Kunibert zu den Decken. Aus dem tiefen Eisen riecht die Glut nicht durch den Nebel."
+    }
    ],
    "merkt": "k_weide",
    "weiter": "nacht"
@@ -533,7 +539,7 @@
     },
     {
      "wenn": "glutkasten",
-     "text": "Mit glutkasten: Im Gasthaus brennt noch Licht. Der Schmied sitzt da und sieht den leeren Kasten an. Hab ich dir den gebaut, damit er nebenherläuft? Glut trägt man in Eisen, nicht im Korb. Etwas Neues bekommt Kunibert nicht; den Kasten hat er."
+     "text": "Mit glutkasten: Im Gasthaus brennt noch Licht. Der Schmied sitzt da und sieht den leeren Kasten an. Der ist heute nur nebenhergelaufen. Glut trägt man in Eisen, nicht im Korb. Etwas Neues bekommt Kunibert nicht; den Kasten hat er."
     },
     "Später hört Kunibert den Hahn krähen, mitten im Dunkeln, und weiß, was jetzt irgendwo im Dorf geschieht."
    ],
@@ -572,7 +578,7 @@
   },
   "u_laut": {
    "text": [
-    "Ohne stunde: Sie wachen vom Abend an, weil keiner weiß, wann er kommt. Es wird eine lange, kalte Zeit. Füße scharren, einer hustet, die Kinder quengeln, der Müller erzählt flüsternd seine Geschichte. Als der Mond untergeht, redet das halbe Dorf. Der Hahn kräht. Über den Dächern rauscht etwas heran, hält inne und dreht ab: Wer so lange wacht, ist nicht mehr leise. Die Glut liegt noch da.",
+    "Ohne stunde: Sie wachen vom Abend an, weil keiner weiß, wann er kommt. Es wird eine lange, kalte Zeit. Füße scharren, einer hustet, die Kinder quengeln, der Müller erzählt flüsternd seine Geschichte. Als der Mond untergeht, redet das halbe Dorf. Der Hahn kräht. Vom Bach her rauscht etwas heran, hält inne und dreht ab: Wer so lange wacht, ist nicht mehr leise. Die Glut liegt noch da.",
     "Heimweg durch das dunkle Dorf. In der Backstube brennt schon Licht. Die Bäckerin steht in der Tür und dreht ihr Stundenglas vor Kunibert um. Jede klare Nacht dasselbe Glas: gleich nachdem der Mond untergegangen ist, in der kältesten Stunde. Lass die Leute bis dahin schlafen. Wer vorher wacht, friert umsonst und wird laut."
    ],
    "merkt": "g_frau",
@@ -580,7 +586,7 @@
   },
   "frau": {
    "text": [
-    "Der Mond ist hinter dem Grat. Es ist die kälteste Stunde. Im Dorf kräht der Hahn, mitten im Dunkeln. Dann Schritte, aber nicht vom Bach her: vom Wald. Die alte Frau, einen Topf unter dem Arm. Ein Raunen geht durch das Dorf: Da ist sie. Mit dem Topf. Der Schmied stemmt sich schon hoch.",
+    "Der Mond ist hinter dem Grat. Es ist die kälteste Stunde. Im Dorf kräht der Hahn, mitten im Dunkeln. Kuniberts Laterne steht neben ihm, die Klappe zu. Dann Schritte, aber nicht vom Bach her: vom Wald. Die alte Frau, einen Topf unter dem Arm. Ein Raunen geht durch das Dorf: Da ist sie. Mit dem Topf. Der Schmied stemmt sich schon hoch.",
     {
      "wenn": "bezahlt",
      "text": "Erinnerung an bezahlt, als Sinnesreiz: Sie bleibt stehen und dreht den Kopf genau dorthin, wo Kunibert im Dunkeln sitzt, als wüsste sie es."
@@ -612,7 +618,7 @@
      "ziel": "c3_halten"
     },
     "laterne": {
-     "sagt": "Die Augen anstrengen und im Dunkeln nachsehen, was sie in dem Topf hat.",
+     "sagt": "Nachsehen, was sie in dem Topf hat.",
      "ziel": "c3_sehen"
     }
    },
@@ -688,11 +694,11 @@
   },
   "u_steht": {
    "text": [
-    "Ohne bezahlt: Sie kommt nicht mit. Ich stehe, wo ich will, Ritter. Und sie steht genau neben der Glut, den Topf unter dem Arm. Kunibert redet flüsternd auf sie ein; sie rührt sich nicht. Hoch über ihnen rauscht etwas heran, hält inne und dreht ab: Da stehen zwei mitten im Weg und reden. Das Dorf hat nur eines gesehen: die alte Frau mit einem Topf an der Glut, und den Ritter daneben. Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach.",
+    "Ohne bezahlt: Sie kommt nicht mit. Ich stehe, wo ich will, Ritter. Und sie steht genau neben der Glut, den Topf unter dem Arm. Kunibert redet flüsternd auf sie ein; sie rührt sich nicht. Über dem Bach rauscht etwas heran, hält inne und dreht ab: Da stehen zwei mitten im Weg und reden. Das Dorf hat nur eines gesehen: die alte Frau mit einem Topf an der Glut, und den Ritter daneben. Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach.",
     "Heimweg durch das dunkle Dorf. Im Gasthaus brennt noch Licht; die Wirtin hat Suppe für alle, die mitgefroren haben. An der Hintertür steht die Bäckerin, die um diese Stunde ohnehin am Ofen ist, ein warmes Brot unter dem Arm.",
     {
      "wenn": "zweifel",
-     "text": "Wenn das Dorf zweifelte: Die waren sich schon nicht mehr sicher, Ritter. Die hätten auf dich gehört. Aber die Alte lässt sich von keinem führen, dem sie nichts schuldet. Und wenn du mich brauchst: Ich stehe auf."
+     "text": "Wenn das Dorf zweifelte: Die waren sich schon nicht mehr sicher, Ritter. Die hätten auf dich gehört. Aber die Alte lässt sich von keinem führen, der ihr noch etwas schuldig ist. Und wenn du mich brauchst: Ich stehe auf."
     },
     {
      "wenn": {
@@ -703,7 +709,7 @@
        "zeuge"
       ]
      },
-     "text": "Ohne Zweifel im Dorf, aber mit zeuge (er bekommt nichts, was er schon hat): Ich war schon halb aufgestanden, Ritter. Gerufen hast du mich nicht. Wer sich nicht mehr so sicher ist, der lässt sich halten. Mit z_hirte spricht sie vom Jungen."
+     "text": "Ohne Zweifel im Dorf, aber mit zeuge (er bekommt nichts, was er schon hat; der Satz stimmt nach dem Bürgen und nach dem Abwarten): Vor allen hat mich heute keiner gerufen, Ritter. Wer sich nicht mehr so sicher ist, der lässt sich halten. Mit z_hirte spricht sie vom Jungen."
     },
     {
      "wenn": {
@@ -716,7 +722,7 @@
        }
       ]
      },
-     "text": "Ohne Zweifel im Dorf und ohne zeuge: Die Alte lässt sich von keinem führen, dem sie nichts schuldet. Aber das Dorf lässt sich halten, wenn es nicht mehr so sicher ist. Ruf mich auf, vor allen, dann stehe ich auf und sage, was ich gesehen habe."
+     "text": "Ohne Zweifel im Dorf und ohne zeuge: Die Alte lässt sich von keinem führen, der ihr noch etwas schuldig ist. Aber das Dorf lässt sich halten, wenn es nicht mehr so sicher ist. Ruf mich auf, vor allen, dann stehe ich auf und sage, was ich gesehen habe."
     }
    ],
    "merkt": "g_frau",
@@ -724,11 +730,11 @@
   },
   "u_tumult": {
    "text": [
-    "Keiner hält das Dorf. Der Schmied ist nicht zu halten, und die anderen sind es auch nicht: Alle springen auf, alle reden auf einmal, einer schlägt Feuer für eine Fackel. Keiner fasst die alte Frau an; die Bäckerin stellt sich neben sie. Sie steht mittendrin, den leeren Topf unter dem Arm, und sagt nichts. Hoch über ihnen faucht etwas, heiser, und Flügel schlagen fort in den Nebel. Im Lärm hört es nur Kunibert. Die Glut liegt noch da. Der Schmied: Weil wir sie rechtzeitig erwischt haben.",
+    "Der Schmied steht auf. Dann stehen alle auf, einer nach dem anderen, und reden halblaut durcheinander. Keiner fasst die alte Frau an; als Erste steht die Bäckerin neben ihr. Sie steht mittendrin, den leeren Topf unter dem Arm, und sagt nichts. Ein Stück bachaufwärts faucht etwas, heiser, und Flügel schlagen fort in den Nebel. Im Gemurmel hört es nur Kunibert. Die Glut liegt noch da. Der Schmied: Weil wir sie rechtzeitig erwischt haben.",
     "Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach. Heimweg durch das dunkle Dorf. Im Gasthaus brennt noch Licht; die Wirtin hat Suppe für alle, die mitgefroren haben. An der Hintertür steht die Bäckerin, die um diese Stunde ohnehin am Ofen ist, ein warmes Brot unter dem Arm.",
     {
      "wenn": "zweifel",
-     "text": "Wenn das Dorf zweifelte (das gibt es hier nur nach dem Abwarten): Die waren sich nicht mehr sicher, Ritter. Ein Wort von dir, und der Schmied wäre sitzen geblieben. Und wenn du mich brauchst: Ich stehe auf."
+     "text": "Wenn das Dorf zweifelte (das gibt es hier nur nach dem Abwarten): Die waren sich nicht mehr sicher, Ritter. Der Schmied wäre beinahe sitzen geblieben. Und wenn du mich brauchst: Ich stehe auf."
     },
     {
      "wenn": {
@@ -739,7 +745,7 @@
        "zeuge"
       ]
      },
-     "text": "Ohne Zweifel im Dorf, aber mit zeuge (er bekommt nichts, was er schon hat): Ich war schon halb aufgestanden, Ritter. Gerufen hast du mich nicht. Die glauben, was sie zu wissen meinen. Wer sich nicht mehr so sicher ist, der lässt sich halten. Mit z_hirte spricht sie vom Jungen."
+     "text": "Ohne Zweifel im Dorf, aber mit zeuge (er bekommt nichts, was er schon hat; der Satz stimmt nach dem Bürgen und nach dem Abwarten): Vor allen hat mich heute keiner gerufen, Ritter. Die glauben, was sie zu wissen meinen. Wer sich nicht mehr so sicher ist, der lässt sich halten. Mit z_hirte spricht sie vom Jungen."
     },
     {
      "wenn": {
@@ -760,7 +766,7 @@
   },
   "u_licht": {
    "text": [
-    "Ohne scheu: Kunibert reißt die Klappe der Laterne auf und leuchtet in den Topf. Der Topf ist leer. Aber das Licht fällt weit in die Nacht, und im selben Augenblick faucht es hoch über ihnen, heiser, und Flügel schlagen fort in den Nebel. Gesehen hat das Dorf nur eines: die alte Frau im Laternenlicht, mit einem Topf, neben der Glut. Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach.",
+    "Ohne scheu: Im Dunkeln sieht Kunibert nicht, was in dem Topf ist. Er macht die Klappe der Laterne auf und leuchtet hinein. Der Topf ist leer. Aber das Licht fällt weit in die Nacht, und im selben Augenblick faucht es über dem Bach, heiser, und Flügel schlagen fort in den Nebel. Gesehen hat das Dorf nur eines: die alte Frau im Laternenlicht, mit einem Topf, neben der Glut. Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach.",
     "Heimweg durch das dunkle Dorf. Im Gasthaus brennt noch Licht; die Wirtin hat Suppe für alle, die mitgefroren haben. Als die Letzten gegangen sind, deckt sie ihren Herd zu und sagt, mehr zu sich selbst: Neben dem brennenden Scheit hat nie etwas gefehlt. Der mag kein Licht. Wer ihn sehen will, muss es dunkel lassen, bis er da ist."
    ],
    "merkt": "g_frau",
@@ -819,7 +825,7 @@
        }
       ]
      },
-     "text": "Erinnerung an glutbauch, als Sinnesreiz: Mit jedem Schluck wird es zwischen den grauen Schuppen ein wenig heller, ganz unten am Bauch. Noch sieht es keiner außer Kunibert. Durch die Rippen, hat jemand gesagt."
+     "text": "Erinnerung an glutbauch, als Sinnesreiz: Mit jedem Schluck wird es zwischen den grauen Schuppen ein wenig heller, ganz unten am Bauch. Noch sieht es keiner außer Kunibert."
     },
     {
      "wenn": "k_weide",
@@ -832,7 +838,7 @@
        "k_weide"
       ]
      },
-     "text": "Erinnerung an glutbauch im Nebel: Rosa. Durch die Rippen, hat jemand gesagt."
+     "text": "Erinnerung an glutbauch im Nebel: Rosa. Dazu fällt Kunibert etwas ein, das er sich gemerkt hat."
     },
     {
      "wenn": "laternen",
@@ -944,7 +950,7 @@
   },
   "sieg_kasten": {
    "text": [
-    "Mit dem Kasten: Kunibert greift den Deckel an der Kette und schlägt ihn zu. Die Schnauze steckt fest. Der Dieb fährt hoch, den eisernen Kasten vor dem Maul wie einen Maulkorb. Fauchen kann er nicht, nur schnauben. Er schlägt um sich, der Kasten scheppert gegen die Hofmauer, dass im ganzen Dorf die Hunde bellen, und überall gehen Lichter an. Da steht er, mitten im Hof, für jeden zu sehen: dünn, grau wie Asche, mit einem Kasten auf der Nase. Ein Kind lacht. Dann streift er den Kasten an der Mauer ab."
+    "Mit dem Kasten: Kunibert greift die Kette, und der Deckel fällt zu. Die Schnauze steckt fest. Der Dieb fährt hoch, den eisernen Kasten vor dem Maul wie einen Maulkorb. Fauchen kann er nicht, nur schnauben. Er schlägt um sich, der Kasten scheppert gegen die Hofmauer, dass im ganzen Dorf die Hunde bellen, und überall gehen Lichter an. Da steht er, mitten im Hof, für jeden zu sehen: dünn, grau wie Asche, mit einem Kasten auf der Nase. Ein Kind lacht. Dann streift er den Kasten an der Mauer ab."
    ],
    "merkt": [
     "sieg",
@@ -1012,7 +1018,7 @@
     },
     {
      "wenn": "glutkasten",
-     "text": "Mit glutkasten (er bekommt nichts, was er schon hat): Der Schmied tippt mit dem Finger auf den leeren Kasten. Hab ich dir den gebaut, damit er danebensteht? Da hinein mit der Glut, und stell ihn bei mir in den Hof."
+     "text": "Mit glutkasten (er bekommt nichts, was er schon hat): Der Schmied tippt mit dem Finger auf den leeren Kasten. Der hat heute Nacht nur zugesehen. Da hinein mit der Glut, und stell ihn bei mir in den Hof."
     }
    ],
    "merkt": "g_dieb",
@@ -1030,7 +1036,7 @@
     },
     {
      "wenn": "glutbauch",
-     "text": "Mit glutbauch (er erfährt nichts, was er schon weiß): Das Kind sieht Kunibert an, als wäre er ein bisschen langsam. Warum macht ihr denn Licht? Es leuchtet doch selber. Kunibert hat es gewusst und nicht daran gedacht."
+     "text": "Mit glutbauch (er erfährt nichts, was er schon weiß): Das Kind fragt: Warum macht ihr denn Licht? Es leuchtet doch selber. Kunibert legt den Löffel hin. Es leuchtet selber. Auch im Nebel."
     }
    ],
    "merkt": "g_dieb",
@@ -1048,7 +1054,7 @@
     },
     {
      "wenn": "glutbauch",
-     "text": "Mit glutbauch (er erfährt nichts, was er schon weiß): Das Kind sieht Kunibert an, als wäre er ein bisschen langsam. Wozu die Laterne? Es leuchtet doch selber. Kunibert hat es gewusst und nicht daran gedacht."
+     "text": "Mit glutbauch (er erfährt nichts, was er schon weiß): Das Kind fragt: Wozu die Laterne? Es leuchtet doch selber. Kunibert legt den Löffel hin. Es leuchtet selber. Auch im Nebel."
     }
    ],
    "merkt": "g_dieb",
@@ -1072,7 +1078,7 @@
   },
   "u_erschrocken": {
    "text": [
-    "Ohne glutbauch: Kunibert weiß selbst nicht, worauf er wartet, und dem Schmied kann er es nicht sagen. Beim dritten Schluck hält der es nicht mehr aus und springt auf. Ein heiseres Fauchen, und der Schatten ist fort. Aber im Fortfliegen glimmt da etwas Rotes, tief über dem Bach. Der Müller: Ein Irrlicht. Die alte Frau, im Gehen: Durch die Rippen, Ritter. Hättest du ihn nur fressen lassen.",
+    "Ohne glutbauch: Kunibert weiß selbst nicht, worauf er wartet, und dem Schmied kann er es nicht sagen. Beim dritten Schluck hält der es nicht mehr aus und springt auf. Ein heiseres Fauchen, und der Schatten ist fort. Aber im Fortfliegen glimmt da etwas Rotes, tief über dem Bach. Der Müller: Ein Irrlicht. Die alte Frau, im Gehen, zum Schmied: Durch die Rippen, Schmied. Den muss man fressen lassen.",
     "Heimweg durch das dunkle Dorf. Im Gasthaus brennt noch Licht; die Wirtin hat Suppe für alle, die mitgefroren haben. Das kleinste Kind, in eine Decke gewickelt, malt mit dem Finger in die verschüttete Suppe: außen grau, innen rot. Erst war es grau. Dann hat es getrunken, dann war es innen rot, bis zum Hals. Wie eine Laterne."
    ],
    "merkt": "g_dieb",
@@ -1150,8 +1156,14 @@
   },
   "flucht": {
    "text": [
-    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden. Hier im Tal, dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, knickt ein Zaun um. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
+    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden: So weit hat es nicht gereicht, dafür war er zu schwach. Er ist umgekehrt und hat genommen, was hier glühte. Dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, knickt ein Zaun um. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
     "Aber jetzt sind alle wach, alle stehen, und überall ist Licht. Das mag er nicht. Er flieht: halb gelaufen, halb geflogen, den Bach hinauf, schwer wie ein nasses Tuch, über den Grat. Niemand wirft etwas, niemand läuft ihm nach.",
+    {
+     "wenn": {
+      "nicht": "o_glut"
+     },
+     "text": "Wenn er nicht beim Abwarten geleuchtet hat (das Rätsel löst sich auf jedem Weg zum Sieg hörbar, und die alte Frau sagt ihren Satz selbst): Die letzte Glut hat er hinuntergeschluckt, und über dem Grat leuchtet es rot zwischen seinen Rippen, klein wie eine Laterne am Himmel. Die alte Frau sieht hinauf und sagt es leise: Wer Glut frisst, dem scheint sie durch die Rippen."
+    },
     {
      "wenn": {
       "alle": [
@@ -1161,7 +1173,20 @@
        }
       ]
      },
-     "text": "Mit glutbauch, wenn er nicht beim Abwarten geleuchtet hat (das Rätsel löst sich auf jedem Weg zum Sieg hörbar): Die letzte Glut hat er hinuntergeschluckt, und über dem Grat leuchtet es rot zwischen seinen Rippen, klein wie eine Laterne am Himmel. Kunibert sagt es laut: Durch die Rippen. Das hat sie gemeint."
+     "text": "Mit glutbauch: Kunibert sagt es laut nach: Durch die Rippen. Jetzt sieht es jeder."
+    },
+    {
+     "wenn": {
+      "alle": [
+       {
+        "nicht": "glutbauch"
+       },
+       {
+        "nicht": "o_glut"
+       }
+      ]
+     },
+     "text": "Ohne glutbauch: Kunibert hört den Satz zum ersten Mal. Er sieht hinauf und versteht ihn."
     },
     "Der Hahn kräht hinterher, und zum ersten Mal lacht keiner über ihn. Von morgen an schmiedet der Schmied für jeden Herd einen Deckel. Hier findet er nachts keine Glut mehr. (Kein Satz, der mehr verspricht oder mehr androht. Ob er wiederkommt, sagt niemand.)"
    ],

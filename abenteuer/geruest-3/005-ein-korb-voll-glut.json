@@ -12,7 +12,7 @@
     "Der Köhler kommt vom Hang, auf dem Rücken einen Korb: Glut, mit Asche und nassen Säcken zugedeckt. Er stellt ihn Kunibert vor die Füße. Für deine Falle. Sie hält bis morgen Nacht, wenn keiner darin herumstochert.",
     {
      "wenn": "glutkasten",
-     "text": "Mit glutkasten: Neben dem Korb steht heute der Kasten aus Eisen. Der Schmied hat nachgesehen, ob der Deckel noch leicht fällt, und sagt dazu nichts. (Wer den Kasten nur von Tag eins kennt, hat ihn von jetzt an bei sich.)"
+     "text": "Mit glutkasten: Neben dem Korb steht heute der Kasten aus Eisen. Der Schmied hat nachgesehen, ob der Deckel noch leicht fällt, und sagt dazu nichts. (Den Kasten hat Kunibert schon bei sich: seit dem Morgen von Tag zwei oder seit Tag drei.)"
     },
     "Die Dohle: Sie stochert sofort darin herum, klaut ein Stück Holzkohle, lässt es fallen, weil es heiß ist, und schimpft mit dem Korb. Die Wirtin: Die war es also wirklich nicht."
    ],
@@ -234,7 +234,7 @@
   },
   "wd_zeuge": {
    "text": [
-    "Die Bäckerin winkt ihn in die Backstube und macht die Tür zu. Sie hat in der Nacht etwas gesehen und es keinem gesagt. Sie sagt es auch jetzt nicht. Aber: Ich dränge mich nicht vor. Wenn du mich morgen aufrufst, vor allen, dann stehe ich auf und sage es. Sie gibt ihm die Hand, voll Mehl."
+    "Die Bäckerin winkt ihn in die Backstube und macht die Tür zu. Sie hat in der Nacht etwas gesehen und es nie vor dem Dorf gesagt. Darüber redet sie auch jetzt nicht. Aber: Ich dränge mich nicht vor. Wenn du mich morgen aufrufst, vor allen, dann stehe ich auf und sage es. Sie gibt ihm die Hand, voll Mehl."
    ],
    "merkt": "zeuge",
    "weiter": "abend"
@@ -261,7 +261,7 @@
   "abend": {
    "text": [
     "Abend. Der Regen trommelt aufs Dach. Heute Nacht fehlt nirgends Glut, und der Hahn bleibt still. Suppe; die Wirtin fragt nichts. Der Korb des Köhlers steht zugedeckt neben dem Herd. Im Hof steht schon der Wagen des Kutschers, noch ohne Pferd.",
-    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage. Morgen Nacht wird es klar."
+    "Dachzimmer, schiefer Balken. Kunibert schläft ein. Ruhiges Ende, keine Frage. Morgen Nacht wird es klar."
    ],
    "ende": true
   }
