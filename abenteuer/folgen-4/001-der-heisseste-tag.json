@@ -1,0 +1,434 @@
+{
+  "id": "001-der-heisseste-tag",
+  "titel": "Der heißeste Tag",
+  "freigabe": "entwurf",
+  "start": "morgen",
+  "knoten": {
+    "morgen": {
+      "text": [
+        {"text": "Kikeri, krähte der Hahn. Dann machte er den Schnabel wieder zu. Das letzte Stück war ihm heute zu heiß.", "klang": "morgenlied"},
+        "Oben im Dachzimmer lag Ritter Kunibert unter dem schiefen Balken und wartete auf das Ki. Es kam keins. Und unter dem Dach war es heiß wie in einem Backofen. Da stand er lieber auf, bevor er braun wurde.",
+        {"text": "Unten stellte ihm die Wirtin kalte Milch hin. „Die alte Frau im Wald bekommt wieder Brot und einen Gruß, wie alle anderen“, sagte sie. „Und jeder Herd im Dorf hat jetzt einen Deckel.“ Sie sagte es so, wie man abends die Hühner zählt. Es fehlte keins. Im Frühling hatte nämlich immer wieder die Glut gefehlt.", "stimmen": ["wirtin", "wirtin"]},
+        "Es wurde der heißeste Tag des Jahres. Draußen wollten alle nur eins, und das war Schatten. Im Brunneneimer badete die Dohle und schimpfte, wenn einer Wasser holen kam. Und unter der großen Linde saß das ganze Dorf, Schulter an Schulter, wie Spatzen auf der Dachrinne.",
+        {"text": "Aber die Sonne wandert, und der Schatten wandert mit. „Rutschen!“, rief der Schmied, und alle rutschten ein Stück weiter. Ganz außen saß jedes Mal der Müller. Eine Hälfte von ihm war schon rot.", "stimmen": ["schmied"]},
+        "Nur der Hund vom Müller hatte gar keinen Platz bekommen. Er sah Kunibert an. Dann sah er auf den Boden daneben. Da lag noch ein Schatten, lang und kühl und ganz frei. Der Hund legte sich hinein. Kunibert ging drei Schritte weiter. Der Hund auch."
+      ],
+      "frage": "Der Hund liegt jetzt kühl. Und was tut Kunibert gegen die Hitze?",
+      "nachfrage": "Na? Was tut Kunibert gegen die Hitze?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Sich mitten ins Dorf unter die Linde setzen.", "ziel": "m_schwert"},
+        "schild": {"sagt": "Sich den Schild über den Kopf halten.", "ziel": "m_schild"},
+        "laterne": {"sagt": "Nachsehen, wie die Dohle das macht.", "ziel": "m_laterne"}
+      },
+      "warten": {"ziel": "m_warten"}
+    },
+    "m_schwert": {
+      "text": [
+        "Kunibert setzte sich mitten hinein. Dafür fiel am anderen Ende der Müller in die Sonne. Der ging um die Linde herum und setzte sich vorn wieder dazu. Da fiel hinten der Nächste heraus. So ging es im Kreis, wie beim Fangenspielen, nur sehr, sehr langsam."
+      ],
+      "weiter": "drache"
+    },
+    "m_schild": {
+      "text": [
+        "Kunibert hielt sich den Schild über den Kopf. Darunter war es herrlich kühl, bis das erste Huhn kam. Dann kam das zweite, dann zwei Kinder und noch vier Hühner. Am Ende stand Kunibert in der Sonne und hielt den Schild, und darunter war kein Platz mehr für einen Ritter."
+      ],
+      "weiter": "drache"
+    },
+    "m_laterne": {
+      "text": [
+        {"text": "Kunibert beugte sich über den Eimer. Die Dohle schüttelte sich, und schon war er nass bis zum Kragen. Herrlich! „Noch einmal, bitte“, sagte Kunibert. Die Dohle schüttelte sich noch einmal. Dann nahm sie sich ihren Lohn, den blanken Knopf ganz oben an seinem Hemd.", "stimmen": ["kunibert"]}
+      ],
+      "weiter": "drache"
+    },
+    "m_warten": {
+      "text": [
+        "Kunibert wartete, ob der Schatten vielleicht von allein zu ihm kam. Er kam! Er brauchte nur ziemlich lange dafür. Und mit ihm kam das ganze Dorf angerutscht und wunderte sich, dass da schon einer saß."
+      ],
+      "weiter": "drache"
+    },
+    "drache": {
+      "text": [
+        "Da wurde es auf einmal kühl. Ein Schatten schob sich über den Platz, so groß, dass das ganze Dorf hineinpasste. Ah, machten alle. Endlich eine Wolke!, rief der Müller und streckte die Beine aus.",
+        {"text": "Kunibert sah hinauf. Wolken schlagen nicht mit den Flügeln.", "klang": "fluegel"},
+        "Es war der Drache. Im Frühling war er grau gewesen und dünn. Jetzt war er rot wie ein Ziegel, und jeder Flügel war breit wie ein Scheunendach. So stark hatte ihn die Hitze gemacht. Er fauchte, und eine Flamme fuhr quer über den Himmel.",
+        "Klapp, klapp, klapp, gingen überall die Läden zu. So viel Schatten, und keiner wollte ihn haben! Nur der Hund blieb liegen, mitten auf dem Platz. Dem war es egal, wem ein Schatten gehört."
+      ],
+      "frage": "Alle sind drinnen, nur der Hund nicht. Wie holt Kunibert ihn herein?",
+      "nachfrage": "Na? Wie holt Kunibert den Hund herein?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Hinauslaufen und ihn auf den Arm nehmen.", "ziel": "d_schwert"},
+        "schild": {"sagt": "Mit dem Schild über dem Kopf zu ihm gehen.", "ziel": "d_schild"},
+        "laterne": {"sagt": "Ihm zeigen, wie dunkel es drinnen ist.", "ziel": "d_laterne"}
+      },
+      "warten": {"ziel": "d_warten"}
+    },
+    "d_schwert": {
+      "text": [
+        "Kunibert rannte hinaus und nahm den Hund auf den Arm. Über ihm rauschten die Flügel. Es war ein ziemlich langer Hund. Vorn war er schon in der Gaststube, da war er hinten noch auf dem Platz."
+      ],
+      "weiter": "plan"
+    },
+    "d_schild": {
+      "text": [
+        "Kunibert ging hinaus, den Schild über dem Kopf. Darunter war auch ein Schatten, nur ein kleiner. Der Hund sah den großen an. Er sah den kleinen an. Dann nahm er den mit dem Ritter."
+      ],
+      "weiter": "plan"
+    },
+    "d_laterne": {
+      "text": [
+        "Kunibert machte die Tür weit auf. Drinnen waren alle Läden zu. Der Hund hob den Kopf. Ein ganzes Haus voll Schatten! Da war er noch schneller drin als vorhin der Müller."
+      ],
+      "weiter": "plan"
+    },
+    "d_warten": {
+      "text": [
+        "Kunibert wartete, ob der Hund von allein kam. Da flog der Drache weiter, und sein Schatten flog mit. Auf einmal lag der Hund in der Sonne. Er kam herein, als hätte er das sowieso vorgehabt."
+      ],
+      "weiter": "plan"
+    },
+    "plan": {
+      "text": [
+        "Durch die Ritzen sahen alle dem Drachen nach. Glut stehlen musste er nicht mehr, ihm war heiß genug. Er flog zum Wald und kreiste dort, immer über dem Haus der alten Frau.",
+        "Kunibert wusste, was er da wollte. Dort auf dem Regal lag ein Stein, so groß wie ein Laib Brot. Früher hatte der geglüht, und der Drache hatte darauf geschlafen wie eine Henne auf dem Ei. Im Herbst hatte Kunibert ihm den Stein weggenommen. Zweimal hatten sie den Drachen fortgejagt, und zweimal war er wiedergekommen.",
+        {"text": "„Solange der Stein hier ist, kommt er wieder“, sagte Kunibert. „Der Stein muss dahin zurück, woher er kam. In die Feuerberge.“ Die lagen weit im Süden, hinter allen Bergen, die man sehen konnte. Und wer soll ihn da hintragen?, fragte der Müller.", "stimmen": ["kunibert", "kunibert"]},
+        "Es wurde sehr still. Kunibert sah sich um, wer sich meldete. Da merkte er, dass alle ihn ansahen. Nur die Wirtin nicht. Sie holte den großen Rucksack vom Haken und stellte ihn neben die Treppe."
+      ],
+      "frage": "Wohin geht Kunibert zuerst?",
+      "nachfrage": "Na? Wohin geht Kunibert zuerst?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Geradewegs in den Wald, unter dem Drachen hindurch, zur alten Frau.", "ziel": "frau"},
+        "schild": {"sagt": "In die Schmiede. Wer so einen Stein tragen will, braucht das richtige Zeug.", "ziel": "schmiede"},
+        "laterne": {"sagt": "Zum Köhler hinauf. Von seinem Hang aus sieht man den Drachen am besten.", "ziel": "hang"}
+      },
+      "warten": {"ziel": "abwarten"}
+    },
+    "abwarten": {
+      "text": [
+        "Kunibert wartete, ob der Drache von selbst wieder fortflog. Er wartete hinter dem Laden, bis seine Milch warm war. Durch eine Ritze fiel ein Streifen Sonne auf den Fußboden. Der Hund lag daneben, und immer wenn der Streifen näher kam, rutschte er ein Stück.",
+        "Mittags kam der Drache drüben am Wald auf einmal ganz tief herunter, so tief, dass sich die Bäume bogen. Nach einer Weile stieg er wieder hinauf. Warum gerade mittags? Das hätte Kunibert gern gewusst."
+      ],
+      "weiter": "ankunft"
+    },
+    "frau": {
+      "text": [
+        "Kunibert ging über die Wiesen zum Wald, und der Hund ging mit, denn Kuniberts Schatten ging ja auch. Aber die Sonne stieg, und der Schatten wurde kürzer und kürzer. Als sie zur Lichtung kamen, war es beinahe Mittag, und es passte nur noch ein Ohr hinein. Der Hund nahm das linke.",
+        "Kein Vogel sang. Das Haus lag in der prallen Sonne, und über das Gras zog der große Schatten, rundherum und rundherum. In der Tür stand die alte Frau, die Kelle in der Hand und trotz der Hitze in roten Wollstrümpfen. Sie sah zum Drachen hinauf wie andere nach dem Wetter.",
+        {"wenn": "bezahlt", "text": "Als sie Kunibert entdeckte, hob sie die Kelle. Das war ein Gruß. Den bekam sonst keiner."},
+        {"wenn": {"nicht": "bezahlt"}, "text": "Sie entdeckte Kunibert und winkte nicht. Sie wartete, was er tat."}
+      ],
+      "frage": "Was tut Kunibert auf der Lichtung?",
+      "nachfrage": "Na? Was tut Kunibert auf der Lichtung?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Mitten über die Lichtung laufen, offen und schnell, bis zur Tür.", "ziel": "fr_laufen"},
+        "schild": {"sagt": "Am Bach entlang schleichen und ihr etwas für das Regal suchen.", "ziel": "fr_kiesel"},
+        "laterne": {"sagt": "Im Farn liegen bleiben und nachsehen, warum er gerade jetzt so tief kreist.", "ziel": "fr_sehen"}
+      },
+      "warten": {"ziel": "fr_abwarten"}
+    },
+    "fr_laufen": {
+      "text": [
+        "Kunibert rannte los, und der Hund rannte seinem Stück Schatten hinterher. Genau in der Mitte wurde es dunkel über ihnen, und Kunibert blieb vor Schreck stehen. Der Drache war so tief, dass sich das Gras bog.",
+        "Aber er sah Kunibert nicht an. Seine gelben Augen hingen an dem kleinen Fenster, hinter dem der Stein lag. Dann zog er weiter, mitsamt dem schönen Schatten, und der Hund bellte ihm hinterher. Der Drache drehte nicht einmal den Kopf.",
+        {"text": "An der Tür bekam Kunibert wieder Luft. „Im Herbst bin ich an dem nicht so leicht vorbeigekommen“, sagte er. „Damals hatte er den Stein“, sagte die alte Frau. „Jetzt will er ihn haben. Und solange er etwas haben will, sieht er sonst nichts. Halt den Stein nur nicht in der Hand, wenn er hinsieht. Dann sieht er dich sehr wohl.“", "stimmen": ["kunibert", "alte_frau", "alte_frau"]}
+      ],
+      "merkt": "gier",
+      "weiter": "fr_bleibt"
+    },
+    "fr_kiesel": {
+      "text": [
+        "Im Bach lagen tausend Steine. Der Hund legte sich dazu und brauchte erst einmal gar keinen Schatten mehr. Kunibert suchte lange. Er nahm keinen schönen. Er nahm einen grauen, der gut in der Hand lag.",
+        {"text": "„Für das Regal“, sagte er. „Wenn der andere fort ist, ist da sonst nur noch ein Fleck.“ Die alte Frau drehte den Kiesel um, als stünde unten etwas darauf. „Der kann nichts“, sagte sie. „Eben“, sagte Kunibert. Es dauerte lange, bis sie ihn in die Schürze steckte.", "stimmen": ["kunibert", "kunibert", "alte_frau", "kunibert"]}
+      ],
+      "weiche": [
+        {"wenn": "bezahlt", "ziel": "fr_kiesel_kennt"},
+        {"ziel": "fr_kiesel_neu"}
+      ]
+    },
+    "fr_kiesel_neu": {
+      "text": [
+        {"text": "„Bezahlt“, sagte sie dann, so leise, dass er hätte nachfragen müssen. Er fragte nicht nach. Bei der alten Frau hatte alles seinen Preis. Heute war es ein Stein, der nichts konnte.", "stimmen": ["alte_frau"]}
+      ],
+      "merkt": "bezahlt",
+      "weiter": "fr_bleibt"
+    },
+    "fr_kiesel_kennt": {
+      "text": [
+        {"text": "„Du bist mir nichts schuldig“, sagte sie. „Ich weiß“, sagte Kunibert. Da fing es drinnen an zu knistern. Die Sonne schien durch das kleine Fenster, genau auf den Stein.", "stimmen": ["alte_frau", "kunibert"], "klang": "knistern"},
+        {"text": "„Dem tut der Bach auch gut“, sagte die alte Frau. Sie holte einen Arm voll nasses Moos und wickelte es um ihn wie einen dicken, tropfenden Schal. Das Knistern hörte auf. „So verschläft er sogar den Mittag.“", "stimmen": ["alte_frau", "alte_frau"]}
+      ],
+      "merkt": "nass",
+      "weiter": "fr_bleibt_gesehen"
+    },
+    "fr_sehen": {
+      "text": [
+        "Kunibert kroch unter den Farn, und der Hund kroch hinterher. Endlich Schatten für zwei! Kunibert sah hin, bis ihm die Augen tränten. Dann stand die Sonne genau über dem Haus, und ein Streifen Licht fiel durch das kleine Fenster.",
+        {"text": "Da fing es drinnen an zu knistern. Der Drache hörte es sofort und kam tiefer. Aber die alte Frau war schneller. Sie hatte nasses Moos bis zu den Ellbogen, und da hinein packte sie den Stein, bis er aussah wie ein grüner Igel. Das Knistern hörte auf. Der Drache horchte. Dann stieg er wieder höher und suchte weiter.", "klang": "knistern"},
+        {"text": "„Dick und nass eingepackt schläft der Stein“, rief sie zum Waldrand hinüber. „Und komm raus aus dem Farn, Ritter. Da sind Ameisen.“ Das wusste Kunibert auch schon, seit einer ganzen Weile.", "stimmen": ["alte_frau", "alte_frau"]}
+      ],
+      "merkt": "nass",
+      "weiter": "fr_bleibt_gesehen"
+    },
+    "fr_abwarten": {
+      "text": [
+        "Kunibert wartete unter den Bäumen, ob der große Schatten fortging. Er ging nicht fort. Der Hund schlief ein. Aber Kunibert sah etwas. Als die Sonne genau über dem Haus stand, fiel ein Streifen Licht durch das kleine Fenster, und drinnen fing es an zu knistern. Sofort kam der Drache so tief herunter, dass die Bäume rauschten. Dann war der Streifen fort, und es war wieder still. Es lag also an der Sonne.",
+        {"text": "„Bis du kommst, ist die Suppe kalt“, rief die alte Frau herüber. Das war ein Witz. Ihr Topf wurde ja nie kalt. Aber Kunibert ging lieber doch hinüber.", "stimmen": ["alte_frau"]}
+      ],
+      "weiter": "fr_bleibt_gesehen"
+    },
+    "fr_bleibt": {
+      "text": [
+        "Kunibert blieb, und der Drache blieb auch.",
+        {"klang": "knistern", "text": "Mittags fing es auf dem Regal an zu knistern. Gleich darauf fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen sie beide mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte die alte Frau. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]}
+      ],
+      "weiter": "haus_regel"
+    },
+    "fr_bleibt_gesehen": {
+      "text": [
+        {"text": "Kunibert blieb, und der Drache blieb auch. Am Nachmittag fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen sie beide mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte die alte Frau. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]},
+        {"wenn": "nass", "text": "Drinnen blubberte ihr Topf wie immer, und auf dem Regal schlief der Stein in seinem nassen Moos."},
+        {"wenn": {"nicht": "nass"}, "text": "Drinnen blubberte ihr Topf wie immer, und auf dem Regal lag der Stein, schwarz und still, mit feinen roten Linien."},
+        {"text": "„Mittags scheint jetzt die Sonne auf den Stein“, sagte Kunibert. „Dann wird er wach, und der Drache hört es.“ „Jeden Mittag“, sagte die alte Frau, „wenn der Schatten am kleinsten ist. Wohin du auch gehst.“", "stimmen": ["kunibert", "kunibert", "alte_frau", "alte_frau"]}
+      ],
+      "weiter": "haus"
+    },
+    "schmiede": {
+      "text": [
+        {"text": "Im Hof steckte der Schmied mit dem ganzen Kopf im Wassertrog. Prustend kam er wieder hoch. „Drinnen ist es heute auch nicht heißer“, sagte er und nahm Kunibert mit hinein. Das Feuer warf Kuniberts Schatten an die Wand, groß und wackelig. Der Hund versuchte, sich hineinzulegen. An einer Wand ist das schwer.", "stimmen": ["schmied"]},
+        {"text": "Der Schmied sah Kunibert lange an. „Weit“, sagte er. „Und heiß. Und einer allein.“ Er wischte sich den Bart trocken. „Einen Kasten für den Stein baue ich dir sowieso, heute Nacht noch. Und was brauchst du sonst?“", "stimmen": ["schmied", "schmied", "schmied"]}
+      ],
+      "frage": "Was lässt Kunibert sich vom Schmied noch geben?",
+      "nachfrage": "Na? Was soll der Schmied ihm geben?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Etwas, womit er mutig zupacken kann, wenn der Stein wieder glüht.", "ziel": "sc_zange"},
+        "schild": {"sagt": "Etwas, womit er sicher steht, wo der Boden heiß ist.", "ziel": "sc_sohlen"},
+        "laterne": {"sagt": "Erst einmal zusehen, wie der Schmied kaltes Eisen wieder rot bekommt.", "ziel": "sc_glut"}
+      },
+      "warten": {"ziel": "sc_abwarten"}
+    },
+    "sc_zange": {
+      "text": [
+        {"text": "Der Schmied nahm seine längste Zange von der Wand. Sie war so lang wie Kunibert selbst. „Damit hat schon mein Großvater die Hufeisen aus dem Feuer geholt“, sagte er. Draußen im Hof übte Kunibert an einem Pflasterstein. Er packte zu, er holte aus, und weg war der Stein. Er flog quer über den Hof und mitten in den Wassertrog, dass es spritzte. Dem Hund gefiel das sehr.", "stimmen": ["schmied"]},
+        {"text": "„Weit werfen kann sie also auch“, sagte der Schmied und wrang seine Mütze aus. „Aber nur, wenn sie kalt ist. Rotes Eisen ist weich wie Butter.“ Kunibert schnallte sich die Zange auf den Rücken. Durch das Hoftor passte er damit nur noch seitwärts.", "stimmen": ["schmied", "schmied"]}
+      ],
+      "merkt": "zange",
+      "weiter": "ankunft"
+    },
+    "sc_sohlen": {
+      "text": [
+        {"text": "Der Schmied sah auf Kuniberts Stiefel. Dann zeigte er auf seine eigenen Füße. Den ganzen Tag fielen dort Funken hin. Aber er stand auf Holz, auf Sohlen so dick wie ein Brotbrett. „Leder brennt durch“, sagte er. „Holz wird nur schwarz.“ Und er sägte Kunibert auch ein Paar, mit Riemen daran.", "stimmen": ["schmied", "schmied"]},
+        {"text": "Kunibert klapperte damit einmal über den Hof, dass die Hühner aufflogen. Er war jetzt zwei Finger größer. „Wo du hingehst, Ritter“, sagte der Schmied, „da ist der ganze Boden ein Schmiedefeuer.“", "stimmen": ["schmied", "schmied"]}
+      ],
+      "merkt": "sohlen",
+      "weiter": "ankunft"
+    },
+    "sc_glut": {
+      "text": [
+        {"text": "Der Schmied legte eine kalte Stange ins Feuer und trat den Blasebalg, langsam, ganz langsam. Grau wurde dunkelrot. Dunkelrot wurde hell. „Heiß wird etwas nicht, weil einer es eilig hat“, sagte er. „Glut und ein bisschen Luft. Mehr braucht es nicht.“", "stimmen": ["schmied", "schmied"], "klang": "knistern"},
+        {"text": "Dann füllte er Glut in einen kleinen Topf aus Ton und deckte dick Asche darüber. „Jeden Abend ein Stück Kohle“, sagte er, „dann lebt sie bis zu den Feuerbergen.“ Im Deckel war ein Loch, so groß wie eine Erbse. Der Hund schnupperte daran und musste niesen. Da glühte es drinnen rot auf.", "stimmen": ["schmied", "schmied"]},
+        {"text": "„Und nachts stellst du sie vor die Tür“, sagte er noch. „Glut schläft draußen. Nie da, wo du schläfst.“", "stimmen": ["schmied", "schmied"]}
+      ],
+      "merkt": "glut",
+      "weiter": "ankunft"
+    },
+    "sc_abwarten": {
+      "text": [
+        "Kunibert wartete, ob dem Schmied etwas einfiel. Dem Schmied fiel ein, dass Kunibert ihm den Blasebalg treten könnte. Er legte eine Stange ins Feuer, und Kunibert trat, bis sie leuchtete. Dann legte der Schmied sie neben das Feuer, wo es ein bisschen zog. Kaum lag sie da, war sie außen schon wieder schwarz. Das ging schnell! Kunibert merkte es sich.",
+        {"text": "Danach hatten sie beide den Kopf im Trog. „Also, was brauchst du?“, fragte der Schmied noch einmal. „Ein Handtuch“, sagte Kunibert.", "stimmen": ["schmied", "kunibert"]}
+      ],
+      "weiter": "ankunft"
+    },
+    "hang": {
+      "text": [
+        "Oben am Hang rauchte der Meiler. Unter dem großen runden Erdhügel wurde Holz ganz langsam zu Kohle. Daneben stand der Köhler unter der letzten Buche und ließ den Himmel nicht aus den Augen. Von hier sah man alles, das Dorf, den Wald, das kleine Dach auf der Lichtung und darüber den Drachen.",
+        {"wenn": "wiedergut", "text": "Der Köhler rückte zur Seite, damit Kunibert auch Schatten hatte. Der Hund legte sich quer über alle vier Füße."},
+        {"wenn": {"nicht": "wiedergut"}, "text": "Der Köhler nickte. Der Schatten reichte nur für einen. Und den hatte jetzt der Hund."},
+        "Da rutschte am Meiler ein Stück Erde weg, so trocken war sie. Aus dem Loch leuchtete es rot über den ganzen Hang."
+      ],
+      "frage": "Aus dem Meiler leuchtet es. Was tut Kunibert?",
+      "nachfrage": "Na? Was tut Kunibert, bevor der Drache es sieht?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Hinlaufen und das Loch zuschaufeln, bevor der Drache es sieht.", "ziel": "ha_schaufeln"},
+        "schild": {"sagt": "Den Schild vor das Loch stellen und den Köhler fragen, was er am Himmel gesehen hat.", "ziel": "ha_kreis"},
+        "laterne": {"sagt": "Hinter der Buche bleiben und genau hinsehen, wie der Drache herunterkommt.", "ziel": "ha_sturz"}
+      },
+      "warten": {"ziel": "ha_abwarten"}
+    },
+    "ha_schaufeln": {
+      "text": [
+        "Kunibert nahm dem Köhler die Schaufel aus der Hand und rannte. Erde! Gras! Noch mehr Erde! Als der Drache über den Hang kam, war das Loch zu, und daneben lagen drei schwarze Gestalten und hielten die Luft an. Die dritte war der Hund. Am Morgen war der noch weiß gewesen, vom Mehl. Jetzt sah er selbst aus wie ein Schatten. Und der Drache flog weiter."
+      ],
+      "weiche": [
+        {"wenn": "wiedergut", "ziel": "ha_schaufeln_kennt"},
+        {"ziel": "ha_schaufeln_neu"}
+      ]
+    },
+    "ha_schaufeln_neu": {
+      "text": [
+        {"text": "Der Köhler klopfte Kunibert den Ruß vom Rücken. Das half nicht viel. Sie waren beide schwarz bis an die Ohren. „Du bist gerannt“, sagte er. „Ich habe es gesehen.“ Für den Köhler war das eine lange Rede.", "stimmen": ["koehler", "koehler"]}
+      ],
+      "merkt": "wiedergut",
+      "weiter": "ankunft"
+    },
+    "ha_schaufeln_kennt": {
+      "text": [
+        {"text": "Sie blieben gleich liegen, Schulter an Schulter. Der Köhler malte mit dem schwarzen Finger einen Kreis in die Luft. „Linksherum“, sagte er. „Immer linksherum. Und da, wo er der Sonne entgegenfliegt, kneift er die Augen zu.“ Kunibert zählte mit. Es stimmte. Einmal in jeder Runde flog der Drache blind, zwei ruhige Atemzüge lang.", "stimmen": ["koehler", "koehler"]}
+      ],
+      "merkt": "kreis",
+      "weiter": "ankunft"
+    },
+    "ha_kreis": {
+      "text": [
+        {"text": "Kunibert stellte seinen Schild vor das Loch, und das Leuchten war weg. „Drei Tage sehe ich dem da oben schon zu“, brummte der Köhler. Gesagt hatte er es natürlich keinem. „Linksherum. Immer linksherum. Und da, wo er der Sonne entgegenfliegt, kneift er die Augen zu.“ Kunibert zählte mit. Es stimmte. Einmal in jeder Runde flog der Drache blind, zwei ruhige Atemzüge lang.", "stimmen": ["koehler", "koehler"]},
+        {"text": "Unten auf der Wiese saß ein Hase ganz still, und immer an dieser einen Stelle der Runde hoppelte er ein Stück. „Der hat es am ersten Tag gemerkt“, sagte der Köhler. Beim nächsten Mal hoppelten sie alle drei, der Hase zum Klee und die zwei anderen mit der Schaufel zum Meiler. Da war das Loch zu.", "stimmen": ["koehler"]}
+      ],
+      "merkt": "kreis",
+      "weiter": "ankunft"
+    },
+    "ha_sturz": {
+      "text": [
+        {"text": "Der Drache sah das Leuchten. Er klappte die Flügel zu und fiel vom Himmel wie ein Stein.", "klang": "sausen"},
+        "Genau da rutschte noch mehr Erde nach, und das Loch war wieder dunkel. Der Drache riss die Augen auf. Er wollte abbiegen. Aber wer so stürzt, kann nicht mehr abbiegen. Er sauste am Meiler vorbei, quer durch die Brombeeren und mitten in den Tümpel. Es zischte, und vom Tümpel blieb nur Dampf.",
+        {"text": "Fauchend stieg der Drache wieder auf und flog zurück zu seiner Runde. Unter der Buche sagte lange keiner etwas. „Schade um die Brombeeren“, sagte dann der Köhler.", "stimmen": ["koehler"]}
+      ],
+      "merkt": "sturz",
+      "weiter": "ankunft"
+    },
+    "ha_abwarten": {
+      "text": [
+        "Kunibert wartete ab, was der Köhler tat. Der Köhler tat, was er immer tut. Er nahm die Schaufel und machte das Loch zu, in aller Ruhe, und der Drache merkte nichts. Danach hatte der Köhler für Fragen keine Luft mehr.",
+        "Kunibert holte ihm Wasser, und dann saßen sie eine Weile da und sahen in den Himmel. Ganz oben am Grat blies ein kalter Wind. Jedes Mal, wenn der Drache dorthin kam, drehte er schnell wieder um. Er blieb, wo es warm war."
+      ],
+      "weiter": "ankunft"
+    },
+    "ankunft": {
+      "text": [
+        "Als die Sonne tief stand, flog der Drache heim zu seinen heißen Felsen. Nachts war also Ruhe. Kunibert ging in den Wald. Jetzt war sein Schatten viel länger als er selbst, und ganz vorn darin lief der Hund. So kam zuerst der Hund auf die Lichtung, dann der Schatten und zuletzt der Ritter.",
+        {"text": "„Dein Schatten ist schon da“, sagte die alte Frau, einen leeren Eimer in der Hand. Quer über ihr Moosdach lief ein schwarzer Streifen und rauchte noch. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte sie. „Jetzt hat er keine Geduld mehr.“", "stimmen": ["alte_frau", "alte_frau", "alte_frau"]}
+      ],
+      "weiter": "haus_regel"
+    },
+    "haus_regel": {
+      "text": [
+        "Drinnen blubberte ihr Topf wie immer, und auf dem Regal lag der Stein, schwarz und still, mit feinen roten Linien.",
+        {"text": "„Jetzt im Sommer scheint mittags die Sonne herein“, sagte sie. „Dann wird der Stein wach, ganz von selbst, und knistert. Und der Drache hört es.“ „Mittags“, sagte Kunibert. „Wenn der Schatten am kleinsten ist.“ „Jeden Mittag“, sagte sie. „Wohin du auch gehst.“", "stimmen": ["alte_frau", "alte_frau", "kunibert", "kunibert", "alte_frau", "alte_frau"]}
+      ],
+      "weiter": "haus"
+    },
+    "haus": {
+      "text": [
+        {"text": "„Ich bringe ihn zurück“, sagte Kunibert. „Dahin, wo du ihn geholt hast.“ „Das ist weit“, sagte die alte Frau. „Ich weiß es.“ Viele Jahre war das her. Seitdem war ihr Topf nie kalt geworden.", "stimmen": ["kunibert", "kunibert", "alte_frau", "alte_frau"]},
+        {"wenn": {"nicht": "nass"}, "text": "Sie nahm den Stein vom Regal."},
+        {"wenn": "nass", "text": "Sie nahm den Stein vom Regal und wickelte ihn aus dem Moos."},
+        {"text": "„Wer so etwas hat, der muss darauf aufpassen, Tag und Nacht“, sagte sie und sah dabei nur den Stein an. Ihr Daumen fuhr ganz langsam an einer roten Linie entlang, an der dünnsten von allen. Dann hielt sie den Stein fest, mit beiden Händen.", "stimmen": ["alte_frau"]}
+      ],
+      "frage": "Die alte Frau lässt den Stein nicht los. Was tut Kunibert?",
+      "nachfrage": "Na? Was tut Kunibert, damit sie ihm den Stein gibt?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Ihr beide Hände hinhalten.", "ziel": "h_schwert"},
+        "schild": {"sagt": "Ihr versprechen, gut auf den Stein aufzupassen.", "ziel": "h_schild"},
+        "laterne": {"sagt": "Nachsehen, was auf dem Regal übrig bleibt.", "ziel": "h_laterne"}
+      },
+      "warten": {"ziel": "h_warten"}
+    },
+    "h_schwert": {
+      "text": [
+        {"text": "Kunibert hielt ihr beide Hände hin. So standen sie da, sie mit dem Stein und er mit nichts. Nach einer Weile wurden ihm die Arme schwer. „Dabei liegt noch gar nichts darauf“, sagte die alte Frau.", "stimmen": ["alte_frau"]}
+      ],
+      "weiter": "stein"
+    },
+    "h_schild": {
+      "text": [
+        {"text": "„Ich passe auf ihn auf“, sagte Kunibert. „Tag und Nacht?“, fragte die alte Frau. Kunibert dachte nach. Er wollte nichts Falsches versprechen. „Nachts schlafe ich“, sagte er. „Aber er ja auch.“ Da zuckte etwas in ihrem Gesicht. Bei jedem anderen wäre es ein Lächeln gewesen.", "stimmen": ["kunibert", "alte_frau", "kunibert", "kunibert"]}
+      ],
+      "weiter": "stein"
+    },
+    "h_laterne": {
+      "text": [
+        {"text": "Auf dem Regal war ein Fleck aus Ruß, rund und genau so groß wie der Stein. Kunibert wischte mit dem Finger darüber. Jetzt war der Fleck auch noch auf dem Finger. „Der bleibt“, sagte die alte Frau. Ob ihr das recht war, sagte sie nicht.", "stimmen": ["alte_frau"]}
+      ],
+      "weiter": "stein"
+    },
+    "h_warten": {
+      "text": [
+        "Kunibert wartete, was sie tat. Man sah es an ihren Händen. Sie gab den Stein her. Sie gab ihn nicht her. Sie gab ihn her. Der Hund sah von einem zum anderen, als flöge da ein Ball hin und zurück."
+      ],
+      "weiter": "stein"
+    },
+    "stein": {
+      "text": [
+        "Dann legte sie Kunibert den Stein in die Hände. Er war kühl und schwer wie ein Brot aus Eisen.",
+        {"text": "Hinter ihr blubberte der Topf langsamer. Und langsamer. Dann blubberte er nicht mehr.", "klang": "topf_still"},
+        "So still war es in diesem Haus noch nie gewesen. Die alte Frau hörte es auch. Sie legte ein Scheit nach. Das hatte sie lange nicht tun müssen.",
+        "Kunibert hielt den Stein von sich weg und drehte sich langsam im Kreis. Nichts. Nichts. Da! Jetzt knisterte es, ganz leise. Dort war Süden. Das kannte er seit dem Herbst. Jetzt war es der Weg.",
+        "Als sie aus dem Haus kamen, war die Sonne untergegangen. Der Hund suchte Kuniberts Schatten. Dann sah er Kunibert an, als hätte der ihn irgendwo liegen lassen."
+      ],
+      "weiter": "abend"
+    },
+    "abend": {
+      "text": [
+        "Im Gasthaus saß der Müller, auf einer Seite rot und auf der anderen weiß wie Mehl, und erzählte von dem großen Schatten. Am Morgen war der so groß gewesen wie der Dorfplatz. Jetzt reichte er schon bis zur Mühle.",
+        {"text": "Die Wirtin stellte Kunibert eine kalte Suppe hin und fragte nichts. Er legte ihr die Münzen für das Zimmer hin, für heute und für alle Nächte auf der Reise. Die für heute nahm sie. Die anderen schob sie zurück. „Das Zimmer bleibt frei“, sagte sie.", "stimmen": ["wirtin"]},
+        {"text": "„Bis zum Pass fahre ich dich“, sagte der Kutscher, „so weit, wie die Straße geht. Danach hast du nur noch deinen Schatten, und der redet nicht viel. Du brauchst ein Lied!“", "stimmen": ["kutscher", "kutscher"]},
+        {"text": "Er kannte drei. Die pfiff er alle an, eins nach dem anderen, bis die Wirtin die Kelle hob.", "klang": "lieder_drei"}
+      ],
+      "frage": "Welches Lied nimmt Kunibert mit auf die Reise?",
+      "nachfrage": "Na? Welches Lied nimmt Kunibert mit?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Das erste. Es geht wie ein Pferd im Trab.", "ziel": "l_trab"},
+        "schild": {"sagt": "Das zweite. Es steigt wie eine Treppe, Stufe für Stufe.", "ziel": "l_treppe"},
+        "laterne": {"sagt": "Das dritte. Es hört auf wie eine Frage.", "ziel": "l_frage"}
+      },
+      "warten": {"ziel": "l_keins"}
+    },
+    "l_trab": {
+      "text": [
+        {"text": "Kunibert pfiff es nach. Beim zweiten Mal stimmte es. Unter dem Tisch trabten seine Füße gleich mit, und neben ihnen trabte im Schlaf der Hund.", "klang": "lied_trab"}
+      ],
+      "merkt": "lied_trab",
+      "weiter": "nacht"
+    },
+    "l_treppe": {
+      "text": [
+        {"text": "Kunibert pfiff es nach. Beim zweiten Mal stimmte es. Mit jedem Ton zog er die Augenbrauen ein Stück höher. Auf der obersten Stufe waren sie unter den Haaren verschwunden.", "klang": "lied_treppe"}
+      ],
+      "merkt": "lied_treppe",
+      "weiter": "nacht"
+    },
+    "l_frage": {
+      "text": [
+        {"text": "Kunibert pfiff es nach. Beim zweiten Mal stimmte es. Am Ende ging es hinauf wie eine Frage, und alle warteten einen Augenblick, ob jemand antwortete. Wuff, machte der Hund.", "klang": "lied_frage"}
+      ],
+      "merkt": "lied_frage",
+      "weiter": "nacht"
+    },
+    "l_keins": {
+      "text": [
+        "Kunibert wartete, ob ihm eins davon von selbst im Ohr blieb. Da pfiff der Kutscher alle drei durcheinander, bis keins mehr zu erkennen war. Ein Lied nahm Kunibert nicht mit. Aber gelacht hatte er. Und in der Küche klapperte eine Schüssel im Takt, falls das einer war."
+      ],
+      "weiter": "nacht"
+    },
+    "nacht": {
+      "text": [
+        "Dann ging der Müller heim, und der Hund ging mit. Morgen ging Kuniberts Schatten auf Reisen. Das hatte dem Hund aber noch keiner gesagt.",
+        "Auf dem leeren Rucksack saß die Dohle, natürlich ganz zufällig.",
+        {"wenn": "glut", "text": "Der kleine Topf mit der Glut blieb draußen im Hof, auf dem Stein neben dem Brunnen. Kunibert legte das erste Stück Kohle nach. Dass es darin glühte, sah man nicht."},
+        {"wenn": {"eins": ["lied_trab", "lied_treppe", "lied_frage"]}, "text": "Auf der knarrenden Treppe pfiff Kunibert sein Lied noch einmal, ganz leise, denn er dachte, es hört keiner. Unten in der Küche hörten die Schüsseln auf zu klappern, einen Augenblick lang."},
+        {"wenn": "zange", "text": "Die lange Zange passte nicht durch die Tür zum Dachzimmer. Sie musste auf der Treppe schlafen."},
+        {"wenn": "sohlen", "text": "Die Holzsohlen trug er in der Hand. Sonst hätte das ganze Haus gedacht, da kommt ein Pferd die Treppe herauf."},
+        "Oben im Dachzimmer schob Kunibert den Stein unter das Bett, hinter die Stiefel. Dann klopfte er an den schiefen Balken. Den konnte er ja nicht mitnehmen. Drüben in der Schmiede klopfte es auch, peng, peng. Dort sollte bis morgen früh etwas fertig werden.",
+        "Am kleinen Fenster war es endlich kühl. Weit im Süden war der Himmel ein wenig heller, als er sein sollte.",
+        "Am Morgen hatte sich das ganze Dorf in einen einzigen Schatten gedrängt. Jetzt lag einer über dem ganzen Tal, und der gehörte keinem Drachen. Alle hatten darin Platz, sogar der Müller mit beiden Hälften. Und keiner musste rutschen.",
+        {"text": "Im Hof machte der Hahn noch einmal den Schnabel auf. Ki, sagte er. Das hatte vom Morgen noch gefehlt. Und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied"}
+      ],
+      "ende": true
+    }
+  }
+}

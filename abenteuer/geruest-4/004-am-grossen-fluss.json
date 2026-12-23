@@ -103,10 +103,10 @@
   },
   "abend": {
    "text": [
-    "Abend. Das alte Boot liegt umgedreht im Sand, und alle liegen darunter, auch die Ziegen. Draußen tropft es nur noch. Es gibt Fischsuppe aus dem Kupferkessel, und die Fährfrau fragt: Hast du Geschwister? Kannst du schwimmen? Wie kam die Beule in den Kessel? Schnarchst du? Warum sagst du nichts? Weil du fragst, denkt Kunibert, aber das sagt er nicht, das wäre unhöflich. Er denkt an die Wirtin. (Ob der Weg weit war, fragt sie nicht. Diese Frage gehört am Ende der Wirtin.)",
+    "Abend. Das alte Boot liegt umgedreht im Sand, und alle liegen darunter, auch die Ziegen. Draußen tropft es nur noch. Es gibt Fischsuppe aus dem Kupferkessel, draußen im Sand gekocht, und die Fährfrau fragt: Hast du Geschwister? Kannst du schwimmen? Wie kam die Beule in den Kessel? Schnarchst du? Warum sagst du nichts? Weil du fragst, denkt Kunibert, aber das sagt er nicht, das wäre unhöflich. Er denkt an die Wirtin. (Ob der Weg weit war, fragt sie nicht. Diese Frage gehört am Ende der Wirtin.)",
     {
      "wenn": "glut",
-     "text": "Mit glut: Der kleine Topf hat den Regen gut überstanden. Kunibert legt ein Stück Kohle nach und macht das Erbsenloch frei."
+     "text": "Mit glut: Der kleine Topf hat den Regen gut überstanden. Kunibert legt ein Stück Kohle nach und baut ihm draußen im Sand ein kleines Haus aus drei Steinen. Die Ziegen hätten ihn lieber unter dem Boot. Aber wo alle schlafen, kommt keine Glut hin."
     },
     "Über ihm ist der Boden vom Boot, und der ist rund. Rund ist nicht schief. Aber der Fluss rauscht, und eine Ziege schnarcht. Kunibert schläft ein. Ruhiges Ende, keine Frage."
    ],
@@ -159,7 +159,7 @@
   },
   "fl_seil_neu": {
    "text": [
-    "Ohne glut: Asche darüber, ein Loch im Deckel wie eine Erbse. So fährt mein Feuer seit dem Frühjahr über den Fluss, sagt sie, und keiner sieht es. Nur nass werden darf es nicht. Und wenn ich es brauche: langsam pusten. Nie schnell. Sie füllt ihm einen zweiten Topf ab."
+    "Ohne glut: Asche darüber, ein Loch im Deckel wie eine Erbse. So fährt mein Feuer seit dem Frühjahr über den Fluss, sagt sie, und keiner sieht es. Nur nass werden darf es nicht. Und wenn ich es brauche: langsam pusten. Nie schnell. Sie füllt ihm einen zweiten Topf ab. Nachts bleibt er im Freien, sagt sie. Wo Glut schläft, schlafe ich nicht."
    ],
    "merkt": "glut",
    "weiter": "faehre"

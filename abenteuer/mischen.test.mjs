@@ -24,6 +24,8 @@ test("mischungVon: Brüllen und Wind allein, Abendlied als Ausklang, sonst unter
   // Musik am Anfang und zwischendurch kommt allein, vor der Stimme (Teil 3, 07.12.2026); der Hahn ist ein Geräusch.
   for (const m of ["morgenlied", "aufbruch", "berg_kalt", "morgenlied.2"]) assert.equal(mischungVon(m), "allein");
   assert.equal(mischungVon("hahn"), "unter");
+  // Das Lied für die Reise (Staffel 4): Das Kind wählt unter drei Melodien und hört jede ganz, bevor die Stimme einsetzt.
+  for (const m of ["lieder_drei", "lied_trab", "lied_treppe", "lied_frage", "lied_trab.2"]) assert.equal(mischungVon(m), "allein");
 });
 
 test("unter: kurzer Klang endet unter der Stimme, die Stimme setzt nach 70 % des Klangs ein", () => {

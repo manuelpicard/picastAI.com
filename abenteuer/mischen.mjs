@@ -14,7 +14,12 @@ import { ZIEL_RATE } from "./ton.mjs";
 //   - "allein" auch für die Denkpause (seit 14.12.2026, abenteuer/denkpause.mjs): drei leise Töne vor der Auflösung.
 //   - Musik am Anfang und zwischendurch (morgenlied, aufbruch, berg_kalt; seit 07.12.2026, Teil 3): "allein", erst die
 //     Musik, dann die Stimme. Kein Bett unter der Stimme (Musik-Plan vom 30.11.2026).
-export const MISCHUNG = { bruellen: "allein", wind: "allein", abendlied: "ausklang", morgenlied: "allein", aufbruch: "allein", berg_kalt: "allein", denkpause: "allein" };
+//   - Das Lied für die Reise (Staffel 4, Tag 1; seit 23.12.2026): "allein". Das Kind wählt unter drei Melodien und soll
+//     jede ganz hören, und an späteren Tagen soll es sein Lied wiedererkennen.
+export const MISCHUNG = {
+  bruellen: "allein", wind: "allein", abendlied: "ausklang", morgenlied: "allein", aufbruch: "allein", berg_kalt: "allein", denkpause: "allein",
+  lieder_drei: "allein", lied_trab: "allein", lied_treppe: "allein", lied_frage: "allein",
+};
 /** Wie ein Klang zum Absatz kommt: "allein", "unter" oder "ausklang". Variantennamen ("topf.2") zählen wie der Klang. */
 export const mischungVon = (klang) => MISCHUNG[String(klang ?? "").split(".")[0]] ?? "unter";
 
