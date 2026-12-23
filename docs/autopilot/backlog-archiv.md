@@ -1545,6 +1545,6 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
 - Fertig, wenn: gemergt, mit Tests für jeden der vier Fälle. Am besten vor Fr 25.12.2026, 08:00; danach bremst jeder Fehlalarm die Läufe.
 
 ### N1223-1807-b · Auftrag, README und feste Regeln passen nicht überall zusammen
-- Rolle: Recherche · Prio: 3 · Status: erledigt (PR #NEU, 23.12.2026, im Chat mit Fassung 21) · Bezug: Prüfung von PR #361 (Befunde 2, 4, 9) und PR #386
+- Rolle: Recherche · Prio: 3 · Status: erledigt (PR #390, 23.12.2026, im Chat mit Fassung 21) · Bezug: Prüfung von PR #361 (Befunde 2, 4, 9) und PR #386
 - Ziel: (1) Auftrag, Abschnitt 6: Zwei Fassungen vergleicht Opus; laut `kopf.md` wenn möglich Fable, das gilt bis dahin. (2) Ebenda: Ohne Rückmeldung ändert kein Lauf einen freigegebenen Tag; es fehlt „außer in Station 3“. (3) Station 3 rechnet mit sieben Tagen, der Epilog hat drei; sie will einen PR nur bei Änderungen, `ap.py lage` braucht ihn immer. (4) Abschnitt 9: höchstens 30 Minuten warten, `test` darf seit #386 40 dauern. (5) `README.md`: „Der nächste Tag beginnt erst, wenn …“ gilt nicht mehr; `start` gibt erst ab dem vierten Lauf 10 zurück.
 - Fertig, wenn: alle fünf Stellen passen.
