@@ -15,7 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     # 20 statt 10 Minuten (15.12.2026): Seit Tag 6 mehr Wahlen hat (PR #321), brauchte npm test rund 9 bis 11 Minuten.
     # Seit 16.12.2026 vergleicht karte.test.mjs die Wege in wenigen Programmstarts; npm test braucht lokal rund 2 Minuten.
-    timeout-minutes: 20
+    # 40 statt 20 Minuten (23.12.2026): npm test brauchte auf main 12 Minuten, auf einem langsamen Rechner bei PR #384 über
+    # 20 (abgebrochen, ohne Fehler). Am längsten läuft spielen.test.mjs, rund 10 Minuten; das wächst mit jedem neuen Tag.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
