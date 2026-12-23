@@ -322,7 +322,7 @@
     },
     "ws_nichts": {
       "text": [
-        "Einen Kasten hatte Kunibert schon, und die Laternen hatte er auch. Also ölten sie alles, was quietschte. Den Deckel vom Kasten. Die Klappen an den Laternen. Dann die Tür von der Schmiede. Dann die Tür vom Nachbarn.",
+        "Nur gab es gar nicht viel zu hämmern. Einen Kasten hatte Kunibert schon, und die Laternen hatte er auch. Also ölten sie alles, was quietschte. Den Deckel vom Kasten. Die Klappen an den Laternen. Dann die Tür von der Schmiede. Dann die Tür vom Nachbarn.",
         "Etwas Neues war das nicht. Aber am Ende quietschte in der ganzen Gasse nichts mehr. Nur der Schmied noch ein bisschen, wenn er sich bückte."
       ],
       "weiter": "abend"
@@ -427,7 +427,7 @@
     "a_schwert": {
       "text": [
         "Kunibert stellte sich vor den Korb und machte sich breit. Die Kinder gingen nach links. Kunibert ging auch nach links. Die Kinder gingen nach rechts. Kunibert auch.",
-        "Vorn waren die Kinder, und hinten war die Glut. Nach einer Weile war ihm hinten ziemlich warm. Ein Wächter hat es nicht leicht. Aber an ihm kam keiner vorbei."
+        "Vorn waren die Kinder, und hinten war die Glut. Nach einer Weile war ihm hinten ziemlich warm. Aber an ihm kam keiner vorbei. Da setzten sie sich auf den Boden und sahen sich eben den Ritter an."
       ],
       "weiter": "abwarten_weiter"
     },
@@ -486,7 +486,7 @@
     "f_schild": {
       "text": [
         {"text": "„Die alte Frau stiehlt nicht“, flüsterte Kunibert. Und der Satz lief los, von Ohr zu Ohr.", "stimmen": ["kunibert"]},
-        "Ganz hinten stand der Müller auf und sagte, was bei ihm angekommen war. Die alte Frau schielt nicht. Der ganze Tisch dachte nach. Das stimmt, flüsterte eine Waschfrau. Geschielt hat sie noch nie. Einer nach dem anderen nickte. Es war das erste Gute, das seit Tagen im Dorf jemand über sie sagte."
+        "Ganz hinten stand der Müller auf und sagte, was bei ihm angekommen war. Die alte Frau schielt nicht. Der ganze Tisch dachte nach. Das stimmt, flüsterte eine Waschfrau. Geschielt hat sie noch nie. Einer nach dem anderen nickte. Es war das erste Gute, das seit Tagen jemand über sie gesagt hatte."
       ],
       "weiter": "koehler"
     },
