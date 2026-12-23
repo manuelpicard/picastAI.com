@@ -59,7 +59,7 @@ Großer Bogen über vier Staffeln (seit 30.11.2026): [`Kunibert-Bogen.md`](Kunib
 
 **Werkstatt:** offen (seit 14.12.2026: Wünsche des Kind-Testers an Tag 5 bis 7 eingearbeitet, N1214-1252-a; davor ruhte sie am 14.12.2026 ab 13:10. Davor offen seit 04.12.2026, 11:00: Tag 2 ist überarbeitet, PR #226; der Autopilot macht mit dem Entwurf von Tag 3 weiter. Davor ruhte sie am 04.12.2026 von 10:25 bis 11:00, während Claude im Chat an Tag 2 arbeitete.)
 
-**Spielprobe:** erledigt (PR #306, 13.12.2026; Befunde im Abschnitt „Spielprobe der Staffel“. Die Folgen sind freigegeben und bleiben unverändert, bis der Betreiber zu den Befunden etwas sagt.)
+**Spielprobe:** erledigt (PR #306, 13.12.2026; Befunde im Abschnitt „Spielprobe der Staffel“. Seit 23.12.2026 sind die Fehler zwischen den Tagen behoben, Abschnitt „Hörprobe der ganzen Staffel“.)
 
 In dieser Zeile steht `offen` oder `ruht (Grund)`. „Ruht“ heißt: Der Betreiber oder Claude im Chat arbeitet selbst an den Folgen. Dann macht kein Lauf des Autopiloten eine Station, und kein Lauf ändert `abenteuer/folgen/` oder `abenteuer/staffel-1.json`. Auf `offen` stellt nur Claude im Chat.
 
@@ -256,6 +256,16 @@ Tag 7 ist nach seinem Gerüst geschrieben: `abenteuer/folgen/007-noch-einmal-zum
   5. Kürzester Weg (Umkehr am Spalt): `--tasten schwert --weiss rauch,glutstein,waerme,handschuhe,gang`
   6. Längster Weg (Sieg mit Lockfeuer und Takt): `--tasten laterne,laterne,laterne,abgewartet,laterne --weiss ausflug,flasche,gezaehlt,glutstein,kratzer,lockfeuer,schuppenschild,sproede,taub,waerme`
   Dazu lohnen: das leere Fläschchen (`--tasten schwert,laterne,schwert,schwert --weiss ausflug,flasche,stein_kalt,glutstein,waerme,gezaehlt,handschuhe,bezahlt,wasser,trank`) und der Morgen danach als Geschenk (`--tasten schild --weiss sieg,stein_heiss,bezahlt,flasche,glutstein,waerme,gezaehlt,ausflug,handschuhe,bach,lockfeuer`).
+
+## Hörprobe der ganzen Staffel (22. und 23.12.2026, Claude im Chat, vorläufig)
+
+Der Betreiber hat am 22.12.2026, 11:13 einen Gesamt-Test mit Verbesserungen bestellt. Sechs Hörer (Claude Opus) haben alle sieben Abende am Stück gehört, jeder auf einem anderen Weg. Jeder Tag für sich war gut; die Fehler lagen zwischen den Tagen (Lehren: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md), Abschnitt „Zwischen den Tagen“). Am 23.12.2026 hat Claude Opus sie behoben, ein unabhängiger Leser hat jede Änderung geprüft, seine acht Befunde sind eingearbeitet.
+
+- **Tag 7 nach einer Umkehr** hat einen eigenen Morgen (Nebel), einen anderen Weg hinauf und Erinnerungen an gestern. Wahlen und Weichen sind gleich geblieben, darum ähneln sich Höhle und Flucht noch.
+- **Kunibert nutzt, was er weiß und hat:** Handschuhe, der angesengte Umhang, Kasten und Fläschchen. Den Bach erklärt der Köhler nur noch, wenn Kunibert ihn nicht kennt.
+- **Anschlüsse:** Bündel, Beule, Treppe, Laterne, Hahn, Brand am Waldrand, Brunnenkette, Kutscher, Hirtenjunge am Meiler, der verabredete Lockplan, „Die Probe“ an Tag 5. Das Ende nach zwei Fehlversuchen lässt den Winter offen.
+- **Die Wirtin fragt nie.** So steht es im Bogen; ihre erste Frage kommt am letzten Abend von Staffel 4. Fünf Fragen von ihr sind jetzt Aussagesätze, ein Test hält es fest.
+- **Neu zu sprechen:** rund 135 Sätze in Tag 2 bis 7 (Tag 7 allein rund 75). Tag 1 ist unverändert. Kopien der alten Fassungen liegen in `abenteuer/freigaben/` (`…vor-anschluesse-2026-12-23.json`).
 
 ## Vorrang
 
