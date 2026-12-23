@@ -186,7 +186,7 @@
     "Auf dem Herd in der Hütte steht Suppe vom Kutscher. Sie schmeckt nach Hafer. Der Kutscher fragt ihn beim Essen alles Mögliche: ob er Angst hat, ob er genug Socken hat, ob er weiß, wie man in einer Schlucht schläft. Kunibert denkt an die Wirtin, die nie etwas fragt. (Ab hier fragt ihn fast jeden Abend jemand etwas. Das zahlt auf die Frage der Wirtin am Schluss ein. Der Erzähler sagt nie, worauf es hinausläuft.)",
     {
      "wenn": "glut",
-     "text": "Mit glut: Kunibert legt der Glut im kleinen Topf ein Stück Kohle nach und stellt ihn zwischen die Bänke. Bald ist es warm."
+     "text": "Mit glut: Kunibert legt der Glut im kleinen Topf ein Stück Kohle nach. Zwischen den Bänken wäre es schön warm damit. Aber der Herd hat einen Schornstein, und der Topf hat keinen. Also stellt er ihn hinter die Hütte, wo der Wind nicht hinkommt, und zieht dafür das zweite Paar Socken an."
     },
     "Er legt sich auf die Bank und sieht nach oben. Der Balken über ihm ist gerade. Schnurgerade. So kann er nicht schlafen. Er schiebt sich ein Stiefelpaar unter die Beine, bis er selbst schief liegt. Dann geht es. Ruhiges Ende, keine Frage. (Der schiefe Balken wandert mit: Jede Nacht ist über ihm etwas anderes, und jede Nacht stimmt etwas daran nicht, bis Tag fünf.)"
    ],
@@ -281,7 +281,7 @@
   },
   "m_topf": {
    "text": [
-    "Ohne glut: Er stellt einen kleinen Topf aus Ton auf die Ladefläche. Glut, unter einer dicken Lage Asche, mit einem Loch im Deckel wie eine Erbse. Oben ist es nachts kalt, brummt er. Und unten, wo du hinwillst, wird sie auch zu etwas gut sein. Halt sie trocken. Nass ist sie aus."
+    "Ohne glut: Er stellt einen kleinen Topf aus Ton auf die Ladefläche. Glut, unter einer dicken Lage Asche, mit einem Loch im Deckel wie eine Erbse. Oben am Pass wärmst du dir die Finger daran, brummt er. Und unten, wo du hinwillst, wird sie auch zu etwas gut sein. Halt sie trocken. Nass ist sie aus. Und nachts bleibt sie vor der Tür. Das weißt du ja."
    ],
    "merkt": "glut",
    "weiter": "strasse"

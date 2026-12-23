@@ -703,10 +703,28 @@ export function dabeiAufKarte(staffel, mitgenommen = []) {
  */
 export function wege(folge, vorher = []) {
   const ergebnis = [];
+  // Derselbe Knoten liegt auf vielen Wegen. Wörter und Klänge zählt er darum nur einmal je Auswahl seiner Absätze
+  // (welche Absätze erzählt werden, hängt am Wissen). Vorher kostete jeder Start von spielen.mjs über eine Sekunde.
+  const gezaehlt = new Map();
+  const zaehle = (name, alt) => {
+    const text = folge.knoten[name].text;
+    const weiss = text.some((a) => a?.wenn !== undefined) ? wissen(alt) : undefined;
+    const dran = text.flatMap((a, i) => (erzaehlt(a, weiss, {}) ? [i] : []));
+    const schluessel = `${name}:${dran.join()}`;
+    if (!gezaehlt.has(schluessel)) {
+      const gewaehlt = dran.map((i) => text[i]);
+      gezaehlt.set(schluessel, {
+        woerter: gewaehlt.map(absatzText).join(" ").split(/\s+/).length,
+        klaenge: gewaehlt.map((a) => (typeof a === "string" ? undefined : a.klang)).filter(Boolean),
+      });
+    }
+    return gezaehlt.get(schluessel);
+  };
   const lauf = (alt, woerter, klaenge) => {
     const k = folge.knoten[alt.name];
-    const hier = woerter + absaetze(k, wissen(alt)).join(" ").split(/\s+/).length;
-    const klaengeHier = [...klaenge, ...absaetzeMitTon(k, wissen(alt)).map((a) => a.klang).filter(Boolean)];
+    const knoten = zaehle(alt.name, alt);
+    const hier = woerter + knoten.woerter;
+    const klaengeHier = [...klaenge, ...knoten.klaenge];
     if (k.ende) { ergebnis.push({ tasten: alt.tasten, woerter: hier, heute: [...alt.heute].sort(), klaenge: klaengeHier }); return; }
     for (const t of k.wahl ? [...Object.keys(k.wahl), ...(k.warten ? [WARTEN] : [])] : k.takt ? Object.values(TAKT) : [undefined]) {
       const neu = { ...alt, heute: new Set(alt.heute), tasten: [...alt.tasten] };
