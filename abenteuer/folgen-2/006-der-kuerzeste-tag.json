@@ -7,42 +7,28 @@
     "morgen": {
       "text": [
         { "text": "Ritter Kunibert wachte auf, weil der Hahn krähte. Aber es war noch stockdunkel. Der Hahn krähte noch einmal, lauter. Es blieb dunkel. Heute war der kürzeste Tag im ganzen Jahr, und die Sonne ließ sich Zeit.", "klang": "morgenlied" },
-        "Als es am kleinen Fenster endlich grau wurde, saß draußen die Dohle. Kunibert hielt sofort seinen Gürtel fest. Aber die Dohle wollte heute gar nichts haben. Sie legte etwas aufs Fensterbrett, ganz vorsichtig, und flog davon. Es war eine Feder, grau und weich. Eine von ihren eigenen.",
-        { "text": "Unten in der Gaststube standen Kerzen auf dem Tisch, eine lange Reihe. „Heute Nacht kommt in jedes Fenster ein Licht“, sagte die Wirtin. „Es ist die längste Nacht im Jahr. Da soll jeder heimfinden, der noch draußen ist.“ Dann stieg sie in den Keller und klopfte an das letzte Fass. Bong, klang es herauf. Bong. Erst ganz unten machte es Bumm. „Das reicht noch heute und morgen“, sagte sie ruhig, als sie wiederkam.", "stimmen": ["wirtin", "wirtin", "wirtin"] }
+        "Als es am kleinen Fenster endlich grau wurde, saß draußen die Dohle. Kunibert hielt sofort seinen Gürtel fest. Aber heute wollte sie gar nichts haben. Sie legte eine Feder aufs Fensterbrett, grau und weich, eine von ihren eigenen. Dann flog sie davon.",
+        { "text": "Unten in der Gaststube standen Kerzen auf dem Tisch, eine lange Reihe. „Heute Nacht kommt in jedes Fenster ein Licht“, sagte die Wirtin. „Es ist die längste Nacht im Jahr. Da soll jeder heimfinden, der noch draußen ist.“ Dann stieg sie in den Keller und klopfte an das letzte Fass. Bong. Bong. Erst ganz unten machte es Bumm. „Es reicht für heute und für morgen“, sagte sie, als sie wiederkam.", "stimmen": ["wirtin", "wirtin", "wirtin"] }
       ],
       "weiter": "packen"
     },
     "packen": {
       "text": [
-        "Heute ging Kunibert in den Berg. Dort drinnen steckte das Wasser hinter dem Eis, und es sollte endlich wieder heraus. Am Mittag musste er los, denn heute rutschte die Sonne früh hinter den Berg, früher als an jedem anderen Tag.",
-        { "text": "Er zog die Stiefel an und ging zur Tür. Klack, klack, klack, machten die Nägel unter den Sohlen.", "wenn": "eisnaegel" },
-        { "text": "Das lange Seil wickelte er sich um den Bauch. Davon wurde er ganz schön dick.", "wenn": "seil" },
-        { "text": "Den Meißel und den kleinen Hammer steckte er an den Gürtel. Die beiden klirrten bei jedem Schritt.", "wenn": "meissel" },
+        "Heute ging Kunibert in den Berg. Dort steckte das Wasser hinter dem Eis, und er wollte ihm den Weg frei machen. Um Mittag musste er los, denn heute rutschte die Sonne früher hinter den Berg als an jedem anderen Tag.",
+        "Er nahm das Schwert, den Schild und das Bündel von der Wirtin, mit Brot und Käse und warmen Socken.",
+        { "text": "Dazu die kleine Laterne.", "wenn": { "nicht": "windlicht" } },
         { "text": "Die Sturmlaterne quietschte am Henkel.", "wenn": "windlicht" },
-        { "text": "Und dann war da noch die lange Stange. Kunibert drehte sich damit um. Hinten fiel ein Besen um, und vorn fiel ein Eimer um.", "wenn": "stange" },
-        { "text": "Viel hatte er nicht dabei. Das Schwert, die Laterne und das Bündel mit dem Brot. Es klapperte kein bisschen.", "wenn": { "nicht": { "eins": ["eisnaegel", "seil", "meissel", "windlicht", "stange"] } } }
+        { "text": "Klack, klack, klack, machten die Nägel unter seinen Stiefeln.", "wenn": "eisnaegel" },
+        { "text": "Der Meißel und der kleine Hammer klirrten am Gürtel.", "wenn": "meissel" },
+        { "text": "Das lange Seil wickelte er sich um den Bauch. Davon wurde er ganz schön dick.", "wenn": "seil" },
+        { "text": "Und dann war da noch die lange Stange. Kunibert drehte sich damit um. Hinten fiel ein Besen um, und vorn ein Eimer.", "wenn": "stange" },
+        { "text": "Das war alles. Es klapperte kein bisschen.", "wenn": { "nicht": { "eins": ["eisnaegel", "seil", "meissel", "windlicht", "stange"] } } }
       ],
-      "weiche": [
-        {
-          "wenn": "schleppe",
-          "ziel": "schlitten"
-        },
-        {
-          "ziel": "mittag"
-        }
-      ]
-    },
-    "schlitten": {
-      "text": [
-        { "text": "Vor der Tür stand schon der Schlitten. Der Kutscher band hinten den Sack mit den Knochen fest, mit drei Knoten. Dann stopfte er Stroh in die Schellen am Geschirr, in jede einzelne. „Die sind heute still“, sagte er. „Bis du sie brauchst.“", "stimmen": ["kutscher", "kutscher"] },
-        { "text": "Der Braune steckte Kunibert die Nase in den Kragen und blies hinein. Das war warm und ein bisschen nass.", "wenn": "pferd" },
-        { "text": "„Ich warte unten am Waldrand und sehe zu dir hinauf“, sagte der Kutscher. Dann hob er den Finger. „Tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los.“ Kunibert nickte. Der Braune nickte auch.", "stimmen": ["kutscher", "kutscher"] }
-      ],
-      "weiter": "aufbruch"
+      "weiter": "mittag"
     },
     "mittag": {
       "text": [
-        "Nun war Kunibert fertig. Nur der Mittag war noch nicht da. Die Sonne kam gerade erst über den Wald gekrochen, und viel höher als bis zum Stalldach wollte sie heute wohl nicht."
+        "Nun war Kunibert fertig. Nur der Mittag war noch nicht da. Die Sonne kam gerade erst über den Wald gekrochen."
       ],
       "frage": "Was tut Kunibert, bis es Mittag ist?",
       "nachfrage": "Na? Was tut Kunibert, bis es Mittag ist?",
@@ -67,19 +53,19 @@
     },
     "mi_marsch": {
       "text": [
-        "Kunibert marschierte über den Dorfplatz, hin und her, die Hand am Schwert. Als er sich das erste Mal umdrehte, marschierten zwei Kinder hinter ihm. Als er sich das zweite Mal umdrehte, waren es fünf. Jedes hatte einen Eimer auf dem Kopf, das war der Helm. Wasser war ja keines darin. Und ganz hinten, mit hohem Kragen, marschierte der Hahn."
+        "Kunibert marschierte über den Dorfplatz, hin und her, die Hand am Schwert. Als er sich das erste Mal umdrehte, marschierten zwei Kinder hinter ihm. Beim zweiten Mal waren es fünf. Jedes hatte einen Eimer auf dem Kopf, das war der Helm. Wasser war ja keines darin. Und ganz hinten marschierte der Hahn."
       ],
       "weiter": "aufbruch"
     },
     "mi_herd": {
       "text": [
-        { "text": "Kunibert setzte sich an den Herd und streckte die Füße aus, so nah es ging. Erst wurden die Zehen warm, dann die Knie, dann der ganze Kunibert. Seine Stiefel dampften. Ihm fielen die Augen zu, nur ganz kurz. Da ließ die Wirtin einen Topfdeckel fallen. Scheppernd drehte er sich auf dem Boden. „Mittag“, sagte sie freundlich.", "stimmen": ["wirtin"] }
+        { "text": "Kunibert setzte sich an den Herd und streckte die Füße aus. Erst wurden die Zehen warm, dann die Knie, dann der ganze Kunibert. Ihm fielen die Augen zu, nur ganz kurz. Da ließ die Wirtin einen Topfdeckel fallen. Scheppernd drehte er sich auf dem Boden. „Mittag“, sagte sie freundlich.", "stimmen": ["wirtin"] }
       ],
       "weiter": "aufbruch"
     },
     "mi_stock": {
       "text": [
-        "Kunibert steckte einen Stock in den Schnee. Der Schatten davon reichte über den halben Dorfplatz. Zwei Kinder legten einen Stein an die Spitze. Dann warteten alle drei ab, was der Schatten tat. Er wurde kürzer, ganz langsam, ein Stein nach dem anderen. Als er nicht mehr kürzer wurde, war Mittag. Und immer noch war er viel länger als der Stock. So lange Schatten gibt es am Mittag nur heute."
+        "Kunibert steckte einen Stock in den Schnee. Der Schatten reichte über den halben Dorfplatz. Zwei Kinder legten einen Stein an die Spitze. Langsam wurde der Schatten kürzer, ein Stein nach dem anderen. Als er nicht mehr kürzer wurde, war Mittag. Und immer noch war er viel länger als der Stock. So lange Schatten gibt es am Mittag nur heute."
       ],
       "weiter": "aufbruch"
     },
@@ -91,21 +77,24 @@
     },
     "aufbruch": {
       "text": [
+        { "text": "Da fuhr der Kutscher mit dem Schlitten vor. Hinten hing der Sack mit den Knochen. Der Kutscher stopfte Stroh in die Schellen am Geschirr, in jede einzelne. „Die sind heute still“, sagte er. „Bis du sie brauchst.“", "wenn": "schleppe", "stimmen": ["kutscher", "kutscher"] },
+        { "text": "Der Braune blies Kunibert in den Kragen. Das war warm und ein bisschen nass.", "wenn": "pferd" },
+        { "text": "„Ich warte unten am Waldrand“, sagte der Kutscher und hob den Finger. „Tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los.“ Kunibert nickte. Der Braune nickte auch.", "wenn": "schleppe", "stimmen": ["kutscher", "kutscher"] },
         { "text": "Kunibert ging los. Gestern hatten alle auf den Tisch geklopft. Heute standen sie nur in den Türen und sahen ihm nach. In den Fenstern warteten schon die Kerzen, noch ohne Flamme. Unter der steinernen Brücke war es still.", "klang": "aufbruch" },
         { "text": "Im Wald stand die Tür der alten Frau einen Spalt weit offen, mitten in der Kälte. Erst als Kunibert vorbei war, ging sie zu.", "wenn": "bezahlt" },
         "Den Hang hinauf führte der feste Weg, den sie gestern getreten hatten. Kuniberts Schatten ging neben ihm her, lang und dünn wie eine Bohnenstange.",
-        { "text": "Oben am Hang stand der Köhler bei seinem Meiler. Er hob die schwarze Hand und ließ sie oben, bis Kunibert vorüber war.", "wenn": "wiedergut" }
+        { "text": "Oben stand der Köhler bei seinem Meiler. Er hob die schwarze Hand und ließ sie oben, bis Kunibert vorüber war.", "wenn": "wiedergut" }
       ],
       "weiter": "c1"
     },
     "c1": {
       "text": [
-        "Hinter dem großen Felsen duckte sich Kunibert und sah um die Ecke. Im Spalt lagen die Wölfe, sieben graue Rücken, und schliefen. Die Luft strich an Kunibert vorbei und in den Berg hinein, als holte der Berg tief Luft.",
-        { "text": "Der junge Wolf mit dem schiefen Ohr hob kurz die Nase, genau in Kuniberts Richtung. Den Geruch kannte er schon.", "wenn": { "alle": ["gewittert", { "nicht": "wind" }] } },
-        { "text": "Der junge Wolf mit dem schiefen Ohr hob die Nase, genau in Kuniberts Richtung. Den Geruch kannte er schon. Da rückte Kunibert um den Felsen herum, bis ihm die Luft ins Gesicht blies. Die Nase sank wieder.", "wenn": { "alle": ["gewittert", "wind"] } },
-        "Die Sonne stand schon tief. Hoch oben an der grauen Felswand schimpften die Dohlen, tschack, tschack, tschack. Die Wölfe hoben nicht einmal die Ohren.",
+        "Hinter dem großen Felsen duckte sich Kunibert und sah um die Ecke. Im Spalt lagen die Wölfe, sieben graue Rücken, und schliefen. Der Wind strich an ihm vorbei in den Berg hinein, als holte der Berg tief Luft.",
+        { "text": "Der junge Wolf mit dem schiefen Ohr hob kurz die Nase, genau in Kuniberts Richtung. Den Geruch kannte er schon.", "wenn": "gewittert" },
+        { "text": "Kunibert rückte um den Felsen herum, bis ihm der Wind ins Gesicht blies. Hier roch ihn keiner.", "wenn": "wind" },
+        "Die Sonne stand schon tief. Hoch oben an der Felswand schimpften die Dohlen. Die Wölfe hoben nicht einmal die Ohren.",
         { "text": "Kunibert hielt zwei Finger vor die Sonne. Genau zwei Finger breit stand sie noch über dem Berg.", "wenn": "jagdzeit" },
-        { "text": "Weit unten am Waldrand stand der Schlitten, klein wie ein Spielzeug. Der Kutscher hielt die Hand über die Augen und sah herauf.", "wenn": "schleppe" }
+        { "text": "Weit unten am Waldrand stand der Schlitten. Der Kutscher hielt die Hand über die Augen und sah herauf.", "wenn": "schleppe" }
       ],
       "frage": "Wie kommt Kunibert an den Wölfen vorbei?",
       "nachfrage": "Na? Wie kommt Kunibert an den Wölfen vorbei?",
@@ -130,7 +119,7 @@
     },
     "c1_abwarten": {
       "text": [
-        "Kunibert wartete. Vielleicht war gleich ein besserer Augenblick. Oder gleich danach. Er zupfte an seinem Handschuh. Er sah zum Spalt hinüber, dann hinunter ins Tal, dann wieder zum Spalt. Auf dem Felsen wuchs Reif, und eine Stelle sah aus wie ein Huhn. Kunibert sah sich das Huhn sehr lange an. Und der Nachmittag wurde immer kleiner."
+        "Kunibert wartete. Vielleicht war gleich ein besserer Augenblick. Oder gleich danach. Er zupfte an seinem Handschuh. Er sah zum Spalt, dann ins Tal, dann wieder zum Spalt. Auf dem Felsen wuchs Reif, und eine Stelle sah aus wie ein Huhn. Kunibert sah sich das Huhn sehr lange an. Und der Nachmittag wurde immer kleiner."
       ],
       "weiche": [
         {
@@ -187,7 +176,7 @@
       "text": [
         "Er hob den Arm, so hoch er konnte. Unten am Waldrand bückte sich der Kutscher und zog das Stroh aus den Schellen.",
         { "text": "Da klingelte es über den ganzen Hang. Der Schlitten fuhr los, immer am Wald entlang, und hinter ihm hüpfte der Sack mit den Knochen durch den Schnee.", "klang": "schellen" },
-        "Im Spalt hob sich eine Nase. Dann noch eine. Dann waren es sieben. Knochen! Die Wölfe sprangen auf und liefen den Hang hinunter, an Kunibert vorbei, als wäre er ein Zaunpfahl. Weit unten plumpste der Sack in den Schnee, und die Schellen wurden leiser und leiser. Kunibert nahm den Arm wieder herunter. Vor ihm lag der Spalt, leer, am hellen Nachmittag."
+        "Im Spalt hob sich eine Nase. Dann noch eine. Dann waren es sieben. Knochen! Die Wölfe sprangen auf und liefen den Hang hinunter, an Kunibert vorbei, als wäre er ein Zaunpfahl. Die Schellen wurden leiser und leiser. Vor ihm lag der Spalt, leer, am hellen Nachmittag."
       ],
       "weiter": "gang"
     },
@@ -221,13 +210,13 @@
     "c1_leer": {
       "text": [
         "Er wusste genau, worauf er wartete. Die Sonne berührte den Berg. Dann war nur noch ein schmaler Rand von ihr da. Dann rutschte sie dahinter, und der Schnee wurde blau.",
-        "Und da standen die Wölfe auf. Sie streckten sich, einer nach dem anderen, und liefen in einer langen Reihe hinunter in den Wald. Kunibert zählte mit. Sieben. Jetzt war der Spalt leer, und er blieb leer, bis der Mond über dem Wald stand. Kunibert war schon auf den Beinen."
+        "Da standen die Wölfe auf. Sie streckten sich und liefen in einer langen Reihe hinunter in den Wald. Kunibert zählte mit. Sieben. Jetzt blieb der Spalt leer, bis der Mond über dem Wald stand. Kunibert war schon auf den Beinen."
       ],
       "weiter": "gang"
     },
     "c1_anders": {
       "text": [
-        "Der Spalt gehörte den Wölfen. Aber so ein Berg ist groß. Kunibert schlich rückwärts davon, ganz leise, bis der Felsen ihn verdeckte."
+        "Der Spalt gehörte den Wölfen. Aber so ein Berg ist groß. Kunibert schlich davon, ganz leise."
       ],
       "weiche": [
         {
@@ -251,13 +240,14 @@
     "c1_riss": {
       "text": [
         "Er stieg hinauf zu den Dohlen. Dort oben war der Riss, und dort schlief kein Wolf. Kunibert wickelte das lange Seil von seinem Bauch und knotete es um einen dicken Felsen, so wie der Kutscher es ihm gezeigt hatte. Er zog dreimal daran. Es hielt.",
-        "Dann schwang er die Beine über den Rand und ließ sich hinunter, Hand unter Hand, an der glatten Wand vorbei. Eine Dohle flog ein Stück mit und sah nach, ob er es richtig machte. Endlich standen seine Stiefel auf dem Vorsprung. Die Wölfe lagen weit vorn beim Spalt und schliefen. Und Kunibert war im Berg."
+        { "text": "Die lange Stange band er unten ans Seil und ließ sie voraus.", "wenn": "stange" },
+        "Dann schwang er die Beine über den Rand und kletterte hinunter, Hand unter Hand. Eine Dohle flog ein Stück mit und sah nach, ob er es richtig machte. Endlich standen seine Stiefel auf dem Vorsprung. Die Wölfe lagen weit vorn beim Spalt und schliefen. Und Kunibert war im Berg."
       ],
       "weiter": "gang"
     },
     "c1_suchen": {
       "text": [
-        "Er suchte den ganzen Hang ab. Bei den zwei krummen Kiefern war ein Loch. Aber darin steckte das Eis, dick wie ein Baum, und nur der Wind kam noch heraus. Kunibert suchte hinter jedem Felsen und unter jeder Schneewehe. Einmal fand er wirklich ein Loch. Darin saß ein Hase, und der wollte es behalten. So verging der Nachmittag."
+        "Er suchte den ganzen Hang ab. Bei den zwei krummen Kiefern steckte das Eis im Loch, das wusste er ja. Vorn in der großen Halle gab es nur eine Ritze, und durch die passte kein Helm. Kunibert suchte hinter jedem Felsen und unter jeder Schneewehe. Einmal fand er wirklich ein Loch. Darin saß ein Hase, und der wollte es behalten. So verging der Nachmittag."
       ],
       "weiche": [
         {
@@ -286,10 +276,10 @@
     "u_rudel_da": {
       "text": [
         "Im Spalt stand ein Wolf auf, der größte von allen. Dann stand noch einer. Dann standen sie alle. Sieben Köpfe, und jeder sah Kunibert an. Keiner knurrte. Aber an denen kam er nicht vorbei, das sah er gleich.",
-        "Kunibert ging rückwärts, langsam, einen Schritt und noch einen. Keiner kam ihm nach. Nur sieht man rückwärts schlecht, wohin man tritt. Auf einmal war da kein Boden mehr. Kunibert steckte bis zum Bauch im Schnee, und seine Füße hingen in der Luft."
+        "Kunibert ging rückwärts, langsam, einen Schritt und noch einen. Keiner kam ihm nach. Nur sieht man rückwärts schlecht, wohin man tritt. Auf einmal trat er neben den festen Weg. Rausch! Er steckte bis zum Bauch in etwas, das piekte. Es war eine Tanne, ganz und gar zugeschneit. Und wo sonst die Spitze ist, guckte jetzt ein Ritter heraus."
       ],
-      "frage": "Wie kommt Kunibert aus dem Schneeloch?",
-      "nachfrage": "Na? Wie kommt Kunibert aus dem Schneeloch?",
+      "frage": "Wie kommt Kunibert aus der Tanne?",
+      "nachfrage": "Na? Wie kommt Kunibert aus der Tanne?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
@@ -301,7 +291,7 @@
           "ziel": "rd_rollen"
         },
         "laterne": {
-          "sagt": "Erst einmal nachsehen, wo er da hineingeraten ist.",
+          "sagt": "Erst einmal nach unten leuchten.",
           "ziel": "rd_sehen"
         }
       },
@@ -311,7 +301,7 @@
     },
     "rd_schwung": {
       "text": [
-        "Kunibert holte Schwung und warf sich nach vorn. Einmal. Zweimal. Beim dritten Mal flog er heraus wie ein Korken und sauste auf dem Bauch den halben Hang hinunter. Unten stand er auf, weiß von oben bis unten. So schnell war noch kein Ritter ins Tal gekommen."
+        "Kunibert holte Schwung und warf sich nach vorn. Die Tanne bog sich und holte ihn wieder zurück. Einmal. Zweimal. Beim dritten Mal ließ sie los, und er flog heraus wie ein Korken und sauste auf dem Bauch den halben Hang hinunter. Unten stand er auf, weiß von oben bis unten, einen Tannenzapfen in jeder Hand."
       ],
       "weiter": "rd_heim"
     },
@@ -323,13 +313,13 @@
     },
     "rd_sehen": {
       "text": [
-        "Kunibert leuchtete an seinen Beinen vorbei nach unten. Da waren Äste, überall Äste. Er steckte in einer Tanne! Der Schnee hatte sie bis zur Spitze zugedeckt. Da wusste er, wie er herauskam. Er stieg von Ast zu Ast wie auf einer Leiter, und mit lauter Nadeln im Umhang krabbelte er ins Freie."
+        "Kunibert leuchtete an seinen Beinen vorbei nach unten. Da waren Äste, einer unter dem anderen, wie Sprossen. Er stieg hinunter. Ganz unten am Stamm lag kein bisschen Schnee, und kein Wind kam herein. Es war eine richtige kleine Stube, und sie roch nach Harz. Kunibert aß darin den Käse. Dann grub er sich an der Seite hinaus."
       ],
       "weiter": "rd_heim"
     },
     "rd_warten": {
       "text": [
-        "Kunibert wartete ab, ob ihn der Schnee von selbst wieder hergab. Das tat er nicht. Je länger Kunibert so dahing, desto tiefer rutschte er. Als ihn der Schnee am Kinn kitzelte, fing er doch lieber an zu strampeln. Dabei verlor er den linken Stiefel, und dann fand er ihn wieder."
+        "Kunibert wartete ab, ob ihn die Tanne von selbst wieder hergab. Das tat sie nicht. Je länger er so dahing, desto tiefer rutschte er, Ast für Ast. Als ihn der Schnee am Kinn kitzelte, fing er doch lieber an zu strampeln. Dabei verlor er den linken Stiefel, und dann fand er ihn wieder."
       ],
       "weiter": "rd_heim"
     },
@@ -400,9 +390,9 @@
     },
     "gf_heim": {
       "text": [
-        "Und die Wölfe? Die schliefen immer noch. Bald wurde es dunkel, und mit solchen Füßen wollte er im Dunkeln nicht am Berg sein. Also machte er sich auf den Heimweg, steif wie ein Besen.",
+        "Und die Wölfe? Die schliefen immer noch. Bald wurde es dunkel, und mit solchen Füßen wollte er im Dunkeln nicht am Berg sein. Also machte er sich auf den Heimweg, auf zwei Füßen wie aus Holz.",
         "Er war noch nicht weit, da rutschte die Sonne hinter den Berg. Und neben ihm tappte es im Schnee. Eine lange Reihe grauer Wölfe lief den Hang herunter, keine zwanzig Schritte entfernt, und in den Wald hinein. Keiner sah her. Kunibert stand da, einen Fuß in der Luft. Er sah dorthin, wo eben noch die Sonne gewesen war. Dann sah er zum Spalt hinauf. Der war leer.",
-        { "text": "Am Waldrand wartete der Kutscher mit dem Schlitten. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
+        { "text": "Am Waldrand wartete noch immer der Kutscher mit dem Schlitten. Hinten hing der Sack mit den Knochen. Den hatte heute keiner gebraucht. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
         "In jedem Fenster im Dorf brannte ein Licht. In der Gaststube zog ihm die Wirtin die Stiefel aus und stellte seine Füße auf einen warmen Ziegelstein. Dann gab sie ihm die Suppe. Kunibert aß und sah dabei aus dem Fenster. Als der Mond über dem Wald stand, kam die graue Reihe wieder aus dem Wald und lief den Berg hinauf. Also so lange, dachte er. So lange sind sie fort."
       ],
       "merkt": "jagdzeit",
@@ -422,7 +412,7 @@
           "ziel": "wa_ball"
         },
         "schild": {
-          "sagt": "Hinter dem Felsen bleiben und keinen Mucks machen.",
+          "sagt": "Sich ganz klein machen und in den Handschuh atmen.",
           "ziel": "wa_still"
         },
         "laterne": {
@@ -442,7 +432,7 @@
     },
     "wa_still": {
       "text": [
-        "Kunibert machte keinen Mucks. Er atmete sogar in den Handschuh. Der junge Wolf machte auch keinen Mucks. So saßen sie da, der eine hier, der andere dort, und dazwischen war nur Schnee. Dann musste Kunibert niesen. Drüben nieste es auch."
+        "Kunibert machte sich klein wie ein Kochtopf und atmete in den Handschuh. Drüben machte sich der junge Wolf auch ganz klein, das Kinn auf den Pfoten. So lagen sie da, der eine hier, der andere dort, und dazwischen war nur Schnee. Dann musste Kunibert niesen. Drüben nieste es auch."
       ],
       "weiter": "wa_heim"
     },
@@ -461,8 +451,8 @@
     "wa_heim": {
       "text": [
         "Über dem Wald wurde es hell. Das war der Mond. Gleich kamen die anderen heim. Da gab Kunibert es auf und ging den Hang hinunter. Der junge Wolf sah ihm nach. Oder er roch ihm nach, das war schwer zu sagen.",
-        { "text": "Am Waldrand wartete der Kutscher mit dem Schlitten. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
-        { "text": "In jedem Fenster im Dorf brannte ein Licht. Am Herd in der Gaststube saß der Köhler, und das tat er sonst nie. Kunibert erzählte ihm von der Wache. Da beugte sich der Köhler vor und schnupperte an seinem Umhang. „Leder“, brummte er. „Eisen. Grütze. Dich riecht man bis in den Wald.“", "stimmen": ["koehler", "koehler"] },
+        { "text": "Am Waldrand wartete noch immer der Kutscher mit dem Schlitten. Hinten hing der Sack mit den Knochen. Den hatte heute keiner gebraucht. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
+        { "text": "In jedem Fenster im Dorf brannte ein Licht. In der Gaststube saß der Köhler am Herd. Kunibert erzählte ihm von der Wache. Da beugte sich der Köhler vor und schnupperte an seinem Umhang. „Leder“, brummte er. „Eisen. Grütze. Dich riecht man bis in den Wald.“", "stimmen": ["koehler", "koehler"] },
         { "text": "Er drehte Kunibert an den Schultern herum, bis er mit dem Gesicht zur Tür stand. Durch die Ritze zog es ihm kalt auf die Nase. „So“, sagte der Köhler. „Geh mit dem Wind im Gesicht. Dann weiß keiner, dass du kommst.“ Dann rückte er auf der Bank ein Stück, und die Wirtin brachte zwei Teller Suppe.", "stimmen": ["koehler", "koehler"] }
       ],
       "merkt": "wind",
@@ -496,7 +486,7 @@
     },
     "zt_knoten": {
       "text": [
-        "Kunibert knotete den Umhang an den Gürtel. Das gab ein Seil, so lang wie anderthalb Ritter. Er hielt es in den Riss. Da baumelte es, weit, weit über dem Vorsprung. Und dann rutschte ihm auch noch die Hose. Die Dohlen lachten, alle auf einmal. So hörte es sich jedenfalls an. Kunibert band sich den Gürtel schnell wieder um."
+        "Kunibert knotete den Umhang an den Gürtel. Das gab ein Seil, so lang wie anderthalb Ritter. Er hielt es in den Riss. Da baumelte es, weit, weit über dem Vorsprung. Eine Dohle setzte sich unten auf die Gürtelschnalle und schaukelte. Zum Schaukeln war es genau richtig. Kunibert zog es vorsichtig wieder herauf, mitsamt der Dohle."
       ],
       "weiter": "zt_heim"
     },
@@ -522,7 +512,7 @@
       "text": [
         "Hinunter kam er so nicht. Kunibert klopfte sich den Schnee von den Knien.",
         { "text": "Da rutschte die Sonne hinter den Berg, und tief unter ihm liefen die Wölfe aus dem Spalt in den Wald. Kunibert stieg ab, so schnell es ging. Aber der Weg war lang, und der Schnee war tief. Als er unten ankam, stand der Mond schon über dem Wald, und im Spalt lagen wieder graue Rücken.", "wenn": "jagdzeit" },
-        { "text": "Am Waldrand wartete der Kutscher mit dem Schlitten. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
+        { "text": "Am Waldrand wartete noch immer der Kutscher mit dem Schlitten. Hinten hing der Sack mit den Knochen. Den hatte heute keiner gebraucht. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
         { "text": "In jedem Fenster im Dorf brannte ein Licht. Zur Suppe setzte sich der Kutscher neben ihn, und Kunibert erzählte von der glatten Wand. Der Kutscher stand auf und ging hinaus. Als er wiederkam, legte er ihm ein Seil vor die Stiefel, ein langes, aufgerollt wie eine Schnecke. „Das ist vom Schlitten“, sagte er. „Das hält den Braunen. Dann hält es dich auch.“", "stimmen": ["kutscher", "kutscher"] },
         { "text": "Er zeigte ihm den Knoten, am Tischbein, ganz langsam. „Einmal herum. Unten durch. Und festziehen.“ Kunibert machte es nach. Beim ersten Mal fiel der Knoten auseinander. Beim zweiten Mal hing der Kutscher mit dem Daumen darin. Beim dritten Mal hielt er.", "stimmen": ["kutscher"] }
       ],
@@ -580,7 +570,7 @@
     },
     "gs_heim": {
       "text": [
-        "So kam er zuletzt ganz oben an, unter der grauen Felswand. Und da war einer! Ein Riss im Fels, so breit wie ein Brunnen. Kunibert legte sich auf den Bauch und sah hinunter. So tief wie drei Häuser ging es hinab, und ganz unten lag ein Vorsprung. Dort ging es in den Berg. Aber für heute war es zu tief und zu spät.",
+        "So kam er zuletzt ganz oben an, unter der grauen Felswand. Und da war er, der Riss! Den ganzen Nachmittag hatte Kunibert nicht an ihn gedacht. Er legte sich auf den Bauch und sah hinunter. So tief wie drei Häuser ging es hinab, und ganz unten lag ein Vorsprung. Von dort ging es weiter in den Berg. Aber für heute war es zu tief und zu spät.",
         "Hinter ihm rutschte die Sonne weg. Da kam unten aus dem Spalt eine Reihe grauer Punkte heraus und lief in den Wald. Von hier oben sah es aus wie eine Kette, die jemand langsam wegzieht. Im Spalt war nun keiner mehr. Und Kunibert saß ganz oben auf dem Berg.",
         "Der Rückweg führte am Köhler vorbei. Der Köhler sah zu, wie Kunibert den Hang herunterkam, und schob ihm die Bank am Feuer hin. Lange sagten sie beide nichts. Dann ging der Mond auf, und über den hellen Schnee lief die graue Reihe wieder heim.",
         { "text": "„Jeden Abend“, brummte der Köhler. „So lange ist es leer.“", "wenn": { "nicht": "jagdzeit" }, "stimmen": ["koehler", "koehler"] },
@@ -591,8 +581,8 @@
     },
     "gs_abend": {
       "text": [
-        { "text": "Am Waldrand wartete der Kutscher mit dem Schlitten. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
-        "In jedem Fenster im Dorf brannte ein Licht. Die Wirtin hatte die Suppe warm gehalten. Kunibert malte mit dem Löffel den Berg auf den Tellerrand, vorn den Spalt und oben den Riss. Zwei Löcher hatte der Berg also. Das war mehr als am Morgen."
+        { "text": "Am Waldrand wartete noch immer der Kutscher mit dem Schlitten. Hinten hing der Sack mit den Knochen. Den hatte heute keiner gebraucht. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
+        "In jedem Fenster im Dorf brannte ein Licht. Die Wirtin hatte die Suppe warm gehalten. Kunibert malte mit dem Löffel den Berg auf den Tellerrand, vorn den Spalt und oben den Riss. Zwei Wege führten hinein. Am Morgen war es erst einer gewesen."
       ],
       "merkt": [
         "riss",
