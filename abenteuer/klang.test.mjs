@@ -1,5 +1,5 @@
 // Tests für das Schneiden geladener Klänge (abenteuer/klang.mjs): jede übliche WAV-Datei wird zur Datei fürs Gerät,
-// Geräusche schwellen an (mindestens 0,3 s, außer hammer und steinchen), die Spitze bleibt unter der lautesten Stimme,
+// Geräusche schwellen an (mindestens 0,3 s, außer hammer, amboss und steinchen), die Spitze bleibt unter der lautesten Stimme,
 // und kein Stück eines Klangs ist lauter als die laute Sprache. Alle Töne hier sind gerechnet; im Repo liegt keine Tondatei.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -148,7 +148,7 @@ test("Derselbe Aufruf ergibt dieselbe Datei", () => {
 const staffel = ladeStaffel();
 const ZUM_LADEN = [...new Set([...Object.keys(staffel.klaenge), ...KLANG_NAMEN])].filter((n) => !SELBST_ERZEUGT[n]);
 
-test("Jeder Klang der Staffel hat Regeln; nur hammer und steinchen dürfen hart beginnen", () => {
+test("Jeder Klang der Staffel hat Regeln; nur hammer, amboss und steinchen dürfen hart beginnen", () => {
   assert.ok(ZUM_LADEN.length >= 14);
   for (const name of [...ZUM_LADEN, ...Object.keys(SELBST_ERZEUGT)]) {
     const r = klangRegeln(name);
@@ -158,7 +158,7 @@ test("Jeder Klang der Staffel hat Regeln; nur hammer und steinchen dürfen hart 
     else assert.ok(r.ein >= 1.5 && r.aus >= 2 && r.stille >= 0.4 && r.pegelDb <= KLANG_PEGEL.musik && r.einMin === MUSIK_BLENDE_MIN, `${name}: Musik nach dem Musik-Plan`);
   }
   assert.equal(EIN_MIN, 0.3);
-  assert.deepEqual([...OHNE_ANSCHWELLEN].sort(), ["hammer", "steinchen"]);
+  assert.deepEqual([...OHNE_ANSCHWELLEN].sort(), ["amboss", "hammer", "steinchen"]);
   assert.equal(klangRegeln("abendlied").aus, 4);
   assert.equal(klangRegeln("abendlied").pegelDb, KLANG_PEGEL.abendlied);
   for (const name of Object.keys(KLANG_LAENGE)) assert.ok(KLANG_NAMEN.includes(name) && klangRegeln(name).laenge[0] < klangRegeln(name).laenge[1]);
@@ -426,7 +426,8 @@ test("Befehl: schneidet eine Datei, nennt nur Zahlen und nie den Namen der gelad
 
   const liste = lauf("--ordner", ordner);
   assert.equal(liste.status, 0, liste.stderr);
-  assert.match(liste.stdout, /^Klänge: 1 von 17 sind da\./);
+  assert.match(liste.stdout, /^Klänge: 1 von \d+ sind da\.\r?\nStaffel 1 \(1 von 17\):/);
+  assert.match(liste.stdout, /\nNeu in Staffel 2 \(0 von \d+\):\r?\n(?: {2}\w+ +fehlt .*\r?\n)* {2}amboss +fehlt +soll 11 bis 14 s/);
   assert.match(liste.stdout, /\n {2}bach +5,0 s, Pegel −\d+,\d dB, lautestes Stück −\d+,\d dB, Spitze 0,\d\d: in Ordnung/);
   assert.match(liste.stdout, /\n {2}bruellen +fehlt +soll 6 bis 14 s/);
   assert.match(liste.stdout, /\n {2}wind +fehlt +npm run abenteuer:wind/);

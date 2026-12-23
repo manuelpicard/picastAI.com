@@ -11,7 +11,7 @@
       ],
       "weiche": [
         { "wenn": "sieg", "ziel": "nachher" },
-        { "wenn": { "alle": ["schleppe", { "eins": ["stange", "eisnaegel", "eiskunde"] }, { "eins": ["tiefwarm", "schneewarm", "meissel"] }, { "eins": ["durst", "wind", "baum"] }] }, "ziel": "tuer_zug" },
+        { "wenn": { "alle": ["schleppe", { "eins": ["stange", "eisnaegel", "eiskunde"] }, { "eins": ["tiefwarm", "schneewarm", "meissel"] }, { "eins": ["durst", "wind"] }] }, "ziel": "tuer_zug" },
         { "ziel": "noch_einmal" }
       ]
     },
@@ -64,7 +64,7 @@
         { "wenn": { "nicht": { "eins": ["schleppe", { "alle": ["riss", "seil"] }, { "alle": ["jagdzeit", { "nicht": { "alle": ["gewittert", { "nicht": "wind" }] } }] }] } }, "ziel": "hilfe_rein" },
         { "wenn": { "nicht": { "eins": ["stange", "eisnaegel", "eiskunde"] } }, "ziel": "hilfe_eis" },
         { "wenn": { "nicht": { "eins": ["tiefwarm", "schneewarm", "meissel"] } }, "ziel": "hilfe_was" },
-        { "wenn": { "nicht": { "eins": ["durst", "wind", "baum"] } }, "ziel": "hilfe_wolf" },
+        { "wenn": { "nicht": { "eins": ["durst", "wind"] } }, "ziel": "hilfe_wolf" },
         { "ziel": "packen" }
       ]
     },
@@ -93,7 +93,7 @@
       "merkt": "eisnaegel",
       "weiche": [
         { "wenn": { "nicht": { "eins": ["tiefwarm", "schneewarm", "meissel"] } }, "ziel": "hilfe_was" },
-        { "wenn": { "nicht": { "eins": ["durst", "wind", "baum"] } }, "ziel": "hilfe_wolf" },
+        { "wenn": { "nicht": { "eins": ["durst", "wind"] } }, "ziel": "hilfe_wolf" },
         { "ziel": "packen" }
       ]
     },
@@ -103,7 +103,7 @@
       ],
       "merkt": "schneewarm",
       "weiche": [
-        { "wenn": { "nicht": { "eins": ["durst", "wind", "baum"] } }, "ziel": "hilfe_wolf" },
+        { "wenn": { "nicht": { "eins": ["durst", "wind"] } }, "ziel": "hilfe_wolf" },
         { "ziel": "packen" }
       ]
     },

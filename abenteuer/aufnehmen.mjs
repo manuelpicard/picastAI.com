@@ -17,7 +17,7 @@ import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ladeStaffelAus, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
+import { ladeStaffel, ladeStaffelAus, staffeln, staffelOrte, teile, ERZAEHLER, GUTE_NACHT, fragtNachModus, titelSatz, rueckblick } from "./folge.mjs";
 import { tonName, FESTE_SAETZE, ladeStimmen, KLANG_ORDNER, MAX_VARIANTEN, varianteDatei } from "./ton.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { ganzeZahl, leseSchalter } from "./schalter.mjs";
@@ -378,6 +378,11 @@ export function lautestesStueck(wav) {
 }
 /** Höchste Nummer eines Versuchs, damit niemand Dateien in beliebiger Zahl anlegt. */
 export const MAX_VERSUCH = 9;
+/**
+ * Ein Name, ein Klang, in allen Staffeln: Jeder Klang hat eine Datei (klang/<name>.wav, dazu Varianten). Braucht eine
+ * Staffel etwas anderes, bekommt es einen eigenen Namen (amboss: zwölf Schläge für das Fenster im Takt; hammer: drei).
+ * staffel: die erste Staffel, die den Klang braucht (ohne Angabe Staffel 1).
+ */
 export const KLANG_AUFGABEN = [
   { name: "bruellen", art: "geraeusch", titel: "Das Brüllen des Drachen", wichtig: "sehr", versuche: 5, laenge: [6, 9], ende: "rund 12 s (so lang wie das Fenster im Takt)",
     wie: "Tief anknurren, langsam lauter werden, ein langes Brüllen, ausklingen lassen. Nah ans Mikrofon, die Brust benutzen. Nie plötzlich laut: Es schwillt an. Fünf verschiedene Versuche. Claude macht es danach tiefer und langsamer, legt es doppelt und gibt Hall; es muss so lang werden wie das Fenster im Takt (an Tag 6 und 7 Frage 4, im Text „so lange Kunibert bis zwölf zählen konnte“)." },
@@ -403,6 +408,32 @@ export const KLANG_AUFGABEN = [
     wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein kleiner, klarer Bach rauscht über Steine, hell und gleichmäßig, ohne Vögel." },
   { name: "hahn", art: "geraeusch", titel: "Hahn kräht in der Ferne", wichtig: "gering", versuche: 3, laenge: [2, 3],
     wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein Hahn kräht einmal, weit weg im Dorf, früh am Morgen. Leise und fern, nie plötzlich laut." },
+  // Staffel 2 und 3 (seit 23.12.2026, Vorschlag von Claude, vorläufig), nach den Beschreibungen in staffel-2.json und
+  // staffel-3.json. Klänge für das Fenster im Takt (amboss, schluerfen) sind so lang, wie das Kind drücken kann.
+  { name: "dohle", staffel: 2, art: "geraeusch", titel: "Dohle ruft", wichtig: "mittel", versuche: 3, laenge: [1, 3],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Eine einzelne Dohle ruft zweimal, hell und frech: tschack, tschack. Nah, aber nicht laut. Kein Schwarm." },
+  { name: "wolfsheulen", staffel: 2, art: "geraeusch", titel: "Wölfe heulen, weit weg", wichtig: "sehr", versuche: 3, laenge: [6, 10],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Zwei oder drei Wölfe heulen weit weg am Waldrand, lang und hoch. Es schwillt langsam an und wird nie plötzlich laut. Kein Knurren: Es soll nach Abend klingen, nicht nach Gefahr." },
+  { name: "pfoten", staffel: 2, art: "geraeusch", titel: "Viele Pfoten tappen vorbei", wichtig: "mittel", versuche: 3, laenge: [4, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Viele Pfoten tappen über Stein und Schnee, leise und gleichmäßig, kommen näher und gehen wieder. Kein Knurren, kein Hecheln." },
+  { name: "eis", staffel: 2, art: "geraeusch", titel: "Eis singt und knackt", wichtig: "mittel", versuche: 3, laenge: [4, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein zugefrorener See: ein langer, heller Ton wie aus Glas, dann ein Knacken. Das Knacken darf nicht erschrecken." },
+  { name: "tropfen", staffel: 2, art: "geraeusch", titel: "Wasser tropft in der Höhle", wichtig: "mittel", versuche: 3, laenge: [4, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Einzelne Tropfen in einer Höhle, mit Hall: tropf, tropf, tropf. Dazwischen ist es still." },
+  { name: "schellen", staffel: 2, art: "geraeusch", titel: "Schlittenschellen", wichtig: "mittel", versuche: 3, laenge: [4, 7],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Glöckchen am Geschirr eines Pferdes klingeln im Trab, erst nah, dann fern. Selbst: ein Schlüsselbund mit kleinen Glocken, gleichmäßig geschüttelt." },
+  { name: "schwung", staffel: 2, art: "geraeusch", titel: "Der Sandsack saust vorbei (Tag 3, vor dem Fenster im Takt)", wichtig: "mittel", versuche: 3, laenge: [3, 5],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein schwerer Sandsack an einem Strick saust zweimal vorbei: wusch, Pause, wusch. Kein Aufprall, kein Metall, damit niemand ihn mit dem Amboss verwechselt." },
+  { name: "amboss", staffel: 2, art: "geraeusch", titel: "Der Takt am Amboss (Tag 3, das Fenster im Takt)", wichtig: "sehr", versuche: 3, laenge: [11, 14],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Zwölf helle Schläge auf einen Amboss, ruhig und gleichmäßig, ungefähr einer je Sekunde, alle gleich laut. Solange er klingt, darf das Kind drücken, und noch im Satz danach: darum nicht kürzer." },
+  { name: "regen", staffel: 3, art: "geraeusch", titel: "Regen auf dem Dach", wichtig: "mittel", versuche: 3, laenge: [4, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Regen trommelt leise und gleichmäßig auf ein Dach aus Schindeln, von innen gehört. Kein Donner, kein Wind. Selbst: am Dachfenster aufnehmen." },
+  { name: "schnuppern", staffel: 3, art: "geraeusch", titel: "Etwas Großes schnuppert (Tag 4, vor dem Fenster im Takt)", wichtig: "mittel", versuche: 3, laenge: [3, 6],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Luft zieht langsam ein und aus, hin und her, tief und neugierig. Leise, nie plötzlich laut. Kein Knurren." },
+  { name: "schluerfen", staffel: 3, art: "geraeusch", titel: "Etwas Großes schlürft (Tag 4, das Fenster im Takt)", wichtig: "sehr", versuche: 3, laenge: [7, 10],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Zweimal ein tiefes, langes Schlürfen, wie einer, der heiße Suppe trinkt, mit einer kleinen Pause. Eher zum Lachen als zum Fürchten. Solange er klingt, darf das Kind drücken, und noch im Satz danach: darum nicht kürzer. Muss sich deutlich vom Schnuppern unterscheiden." },
+  { name: "fauchen", staffel: 3, art: "geraeusch", titel: "Heiseres Fauchen ohne Feuer", wichtig: "mittel", versuche: 3, laenge: [2, 4],
+    wie: "Kommt von ElevenLabs: npm run abenteuer:klang-ki. Ein heiseres Fauchen, dem das Feuer fehlt. Es läuft weich an und ist nicht laut. Eher kläglich als gefährlich." },
   { name: "morgenlied", art: "musik", titel: "Morgenlied (jeder Tag, ganz am Anfang)", wichtig: "sehr", versuche: 3, laenge: [7, 9],
     wie: "Kommt von ElevenLabs (Eleven Music): npm run abenteuer:klang-ki. Ein eigenes Motiv aus sechs Tönen, Laute oder Gitarre, dazu Blockflöte. Wach und warm, rund 84 Schläge pro Minute, ein kleiner Schritt nach oben, endet offen. Kein Schlagzeug. Keine bekannte Melodie, keine Spieluhr. Zuerst dieses wählen: Die anderen Stücke sollen dazu passen." },
   { name: "abendlied", art: "musik", titel: "Abendlied (jeder Tag, letzter Absatz)", wichtig: "sehr", versuche: 3, laenge: [18, 22],
@@ -417,6 +448,20 @@ export const KLANG_ANDERE = [
   { name: "wind", quelle: "Claude erzeugt: node abenteuer/wind.mjs (kein Aufnehmen nötig)" },
   { name: "denkpause", quelle: "Claude erzeugt: node abenteuer/denkpause.mjs (kein Aufnehmen nötig)" },
 ];
+
+/**
+ * Klänge, die eine Staffel nennt (klaenge in staffel-<n>.json) und die weder hier beschrieben sind noch eine andere
+ * Quelle haben: [{ staffel, namen }]. Ein Hinweis, kein Fehler: Neue Klänge nennt zuerst die Geschichte, beschrieben
+ * werden sie vor dem Vertonen.
+ */
+export function ohneBeschreibung(klaengeJeStaffel = staffeln().map((n) => ({ staffel: n, klaenge: ladeStaffel(staffelOrte(n).staffel).klaenge }))) {
+  const bekannt = new Set([...KLANG_AUFGABEN, ...KLANG_ANDERE].map((k) => k.name));
+  return klaengeJeStaffel
+    .map(({ staffel, klaenge }) => ({ staffel, namen: Object.keys(klaenge ?? {}).filter((n) => !bekannt.has(n)) }))
+    .filter(({ namen }) => namen.length);
+}
+/** Der Hinweis dazu für die Konsole, oder "" (nichts zu sagen). */
+export const ohneBeschreibungText = (liste) => liste.map(({ staffel, namen }) => `Staffel ${staffel}, noch ohne Beschreibung (KLANG_AUFGABEN in aufnehmen.mjs und klang-ki.json): ${namen.join(", ")}`).join("\n");
 
 export const versuchDatei = (name, n, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, `versuch-${n}.wav`);
 export const gewaehlteDatei = (name, ordner = KLANG_EIGEN_ORDNER) => join(ordner, name, "gewaehlt.txt");

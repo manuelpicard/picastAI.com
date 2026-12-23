@@ -683,7 +683,7 @@ function zeigeKlaenge() {
     const kopf = teil("h3", "", a.titel + " · " + (a.art === "musik" ? "Musik" : "Geräusch"));
     kasten.append(kopf);
     const soll = teil("p", "", "");
-    soll.append(teil("span", "soll", "Soll: " + a.laenge[0] + " bis " + a.laenge[1] + " Sekunden" + (a.ende ? " (am Ende " + a.ende + ")" : "")), document.createTextNode(" · wichtig: " + a.wichtig + " · " + a.versuche + " Versuche"));
+    soll.append(teil("span", "soll", "Soll: " + a.laenge[0] + " bis " + a.laenge[1] + " Sekunden" + (a.ende ? " (am Ende " + a.ende + ")" : "")), document.createTextNode((a.staffel ? " · erst ab Staffel " + a.staffel : "") + " · wichtig: " + a.wichtig + " · " + a.versuche + " Versuche"));
     kasten.append(soll, teil("p", "", a.wie));
     for (let n = 1; n <= a.versuche; n++) {
       const da = a.versuche_da.includes(n);

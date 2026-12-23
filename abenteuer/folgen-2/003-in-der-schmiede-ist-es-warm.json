@@ -127,7 +127,7 @@
       "takt": {
         "frage": "Wann sticht Kunibert zu? Drück eine Taste, wenn es so weit ist.",
         "vorher": { "text": "Der Strohritter drehte sich. Der Sandsack sauste an Kuniberts Nase vorbei. Wusch. Und noch einmal. Wusch. Noch war am Amboss alles still.", "klang": "schwung" },
-        "fenster": { "text": "Da schlug der Schmied auf den Amboss. Jetzt stand unter dem Arm des Strohritters die Lücke offen. Der Hammer klang weiter, helle Schläge, einer nach dem anderen, ruhig und gleichmäßig.", "klang": "hammer" },
+        "fenster": { "text": "Da schlug der Schmied auf den Amboss. Jetzt stand unter dem Arm des Strohritters die Lücke offen. Der Hammer klang weiter, helle Schläge, einer nach dem anderen, ruhig und gleichmäßig.", "klang": "amboss" },
         "frueh": "sm_frueh",
         "ziel": "sm_takt"
       }
