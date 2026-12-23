@@ -11,7 +11,7 @@
     "Kunibert packt. Man hört, was er hat. Ein einziger Satz zum Plan, keine Liste: Der Stein liegt im Kasten des Schmieds, die kleine Schaufel der Wirtin steckt im Gürtel, der Kupferkessel hängt am Rucksack. Bis oben muss der Stein schlafen. Erst am Rand darf er wach werden.",
     {
      "wenn": "nass",
-     "text": "Mit nass: Unten in den Rucksack kommt nasses Moos, und um den Kasten wickelt er ein nasses Tuch."
+     "text": "Mit nass: Neben den Kasten stopft er nasses Moos, und obenauf legt er ein dickes Tuch, so schwer vom Wasser, dass der Rucksack tropft."
     },
     {
      "wenn": "sohlen",
@@ -608,7 +608,7 @@
   },
   "u_kein_feuer": {
    "text": [
-    "Ohne glut: Kunibert schichtet ein paar Stücke Kohle vom Köhler auf, schlägt Funken und pustet, so fest er kann. Die Kohle fliegt davon, und er niest neunmal. Er versucht es mit der Laterne. Aber so eine kleine Flamme wärmt den Stein nur wie ein Ofen im Winter, und davon wacht er nicht auf. Der Wind bläst sie aus. Kunibert sitzt neben dem kalten Stein, bis die Sonne schräg steht. Dann geht er hinunter.",
+    "Ohne glut: Kunibert schichtet ein paar Späne aus dem Dorf auf, schlägt Funken und pustet, so fest er kann. Die Späne fliegen davon, und er niest neunmal. Er versucht es mit der Laterne. Aber so eine kleine Flamme wärmt den Stein nur wie ein Ofen im Winter, und davon wacht er nicht auf. Der Wind bläst sie aus. Kunibert sitzt neben dem kalten Stein, bis die Sonne schräg steht. Dann geht er hinunter.",
     "Am Abend sieht der Glockengießer ihm beim Pusten in die Suppe zu und schüttelt den Kopf. Er füllt einen kleinen Topf aus Ton mit Glut aus seinem Ofen, Asche darüber, ein Loch im Deckel wie eine Erbse. Feuer macht man nicht mit Wut, ruft er. Langsam! Seine Backen werden rund wie zwei Äpfel."
    ],
    "merkt": [
