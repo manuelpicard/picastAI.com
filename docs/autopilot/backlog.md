@@ -145,9 +145,9 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
   - Mit `schleppe` in `u_gefroren`, `u_wache`, `u_gesucht` und `u_zu_tief` sagen, warum der Kutscher nicht losfährt oder wo er bleibt.
   - Kleines: Der Kutscher trägt seit Tag 4 eine Mütze (`u_zu_tief`: „Hut“). „Die lange Stange half ihm hier nichts“ (`c2_rand`) steht an Tag 6 fast gleich. Der krumme Nagel lag zuletzt auf dem Fensterbrett (`n_rinne`).
   - Werkzeug: Eine kleine Wahl darf seit PR #382 auch vor der ersten Frage des Gerüsts stehen (`ersteFragen` in `abenteuer/geruest.mjs` zählt sie mit und geht weiter).
-- Dazu (23.12.2026, 20:05, Lauf „Bauen“, vorläufig): **Was Station 2 von Tag 7 (PR #388) für die Schlusslesung hinterlässt.** Die 18 Hörer kannten jeweils den Abend davor. Was sie beim Übergang nannten und was nur mit Blick auf mehrere Tage zu lösen ist:
+- Dazu (23.12.2026, 20:05, Lauf „Bauen“, vorläufig): **Was Station 2 von Tag 7 (PR #388) für die Schlusslesung hinterlässt.** 22 Hörer in zwei Runden, viele kannten den Abend davor. Was sie beim Übergang nannten und was nur mit Blick auf mehrere Tage zu lösen ist:
   - Zwei Abende gleich: Wer an Tag 6 und an Tag 7 an den Wölfen umkehrt, geht zweimal links an der Wand entlang hinaus, und keiner kommt ihm nach. An Tag 7 ist der Grund jetzt ein anderer (er schläft im Stehen ein). Reicht das?
-  - Rote Linien im Fels: Tag 6 und 7 zeigen sie, die alte Frau nickt nur. Zwei Hörer warteten am Ende von Staffel 2 auf mehr. Prüfen, ob Staffel 3 früh daran anknüpft.
+  - Rote Linien im Fels: Tag 6 und 7 zeigen sie, die alte Frau nickt nur. Ein Hörer wartete am Ende von Staffel 2 auf mehr. Prüfen, ob Staffel 3 früh daran anknüpft.
   - Das Bund Kräuter auf der Schwelle (`n_abend`, mit `bezahlt`): Ein Hörer fragte, wofür es ist.
   - Eis: In jeder Runde fragte jemand, ob ein Kind sich das abschaut. Tag 7 sagt jetzt, dass der See nur bis zum Knie geht und Kunibert es auf einem tiefen See nicht täte. Tag 6 gegenlesen, ob dort dasselbe klar ist.
   - Am Gerät kommt Tag 7 nach einer Umkehr wieder. Dann klingt der Morgen bis zum Felsen gleich. Das ist so gewollt, gehört aber in die Spielprobe.
