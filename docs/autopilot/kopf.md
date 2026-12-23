@@ -9,7 +9,7 @@ Der Text im Kasten steht in jeder der vier geplanten Aufgaben „Kunibert Autopi
 | Kunibert Autopilot · Bauen | Bauen | Claude Opus 5.5 (claude-opus-5-5), seit 06.12.2026 (vorher Fable 5.2) |
 | Kunibert Autopilot · Prüfen | Prüfen | Claude Opus 5.5 (claude-opus-5-5), seit 06.12.2026 (vorher Fable 5.2) |
 | Kunibert Autopilot · Bauen (Nacht vor dem Neustart) | Bauen | Projekt-Modell (Feld leer), seit 18.12.2026; nur freitags 01:37 und 04:37 (Schlussrunde) |
-| Kunibert Autopilot · Bauen (Weihnachts-Aktion) | Bauen | Projekt-Modell (Feld leer), seit 22.12.2026; täglich 02:37, 09:37, 12:37 und 18:37, nur bis Mo 04.01.2027 |
+| Kunibert Autopilot · Bauen (Weihnachts-Aktion) | Bauen | ausgeschaltet seit 23.12.2026, 19:13 (Projekt-Modell; lief seit 22.12. um 02:37, 09:37, 12:37 und 18:37) |
 | Kunibert Autopilot · Recherche | Recherche | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
 | Kunibert Autopilot · Planen & Bericht | Planen & Bericht | Claude Opus 5.5 (claude-opus-5-5), seit 30.11.2026, 09:33 |
 

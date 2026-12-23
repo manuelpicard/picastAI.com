@@ -415,6 +415,10 @@ def aktuelle_staffel(plaene: list[tuple[int, Path]]) -> tuple[int, Path]:
     return plaene[-1]
 
 
+# Dürfen Tage nebeneinander entstehen? In Fassung 20 (22. und 23.12.2026) ja, seit Fassung 21 wieder ein Tag nach dem
+# anderen (Wort des Betreibers, 23.12.2026, 19:12). Auf True nur auf sein Wort, zusammen mit WERKSTATT_ZUGLEICH.
+NEBENEINANDER = False
+
 TAG_IM_TITEL_RE = re.compile(
     r"Staffel\s+(\d+)\s*[,:]\s*(Tage?\s+\d+(?:(?:\s*,\s*|\s+und\s+|\s+bis\s+|[-–])(?:Tage?\s+)?\d+)*)")
 
@@ -455,13 +459,14 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
                      stationen: frozenset[int] | set[int] = frozenset()) -> str:
     """Die nächste freie Station: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
 
-    Seit 22.12.2026 (Fassung 20) dürfen Tage nebeneinander entstehen. Ein Tag ist belegt, wenn ein offener PR ihn im
+    Ob Tage nebeneinander entstehen dürfen, entscheidet NEBENEINANDER (`folgen_zeile`). Ein Tag ist belegt, wenn ein offener PR ihn im
     Titel nennt (`belegt`) oder seine Spalte „Stand“ „in Arbeit“ enthält (dann schreibt ihn Claude im Chat).
     Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
     Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 5 (Epilog) fertig ist (Auftrag, Abschnitt 6).
     Auch Station 3 und 4 belegt ein offener PR über seinen Titel (`stationen`, seit 23.12.2026).
     """
-    sonst = "Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, nimmt der Lauf jene, sonst endet er"
+    sonst = ("Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, nimmt der Lauf jene, sonst endet er" if NEBENEINANDER
+             else "Kein neuer Tag: Ist der PR verwaist, macht der Lauf ihn fertig, sonst endet er")
     offen = [(tag, stand.lower()) for tag, _, stand in tage if not tag_fertig(stand)]
     frei = [(tag, stand) for tag, stand in offen if tag not in belegt and "in arbeit" not in stand]
     if offen and not frei:
@@ -536,7 +541,15 @@ def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
     if ruht:
         return (f"Folgen (Staffel {staffel}): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine "
                 "Station, kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
-    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, *belegt_in(titel or [], staffel))
+    belegt, stationen = belegt_in(titel or [], staffel)
+    besetzt = [] if NEBENEINANDER else [
+        tag for tag, _, s in tage if not tag_fertig(s) and (tag in belegt or "in arbeit" in s.lower())]
+    if besetzt:
+        station = ("keine frei: " + ", ".join(f"Tag {tag}" for tag in besetzt) + " in Arbeit (offener PR oder im Chat), "
+                   "und ein Tag entsteht nach dem anderen. Kein neuer Tag: Ist der PR verwaist, macht der Lauf ihn "
+                   "fertig, sonst endet er")
+    else:
+        station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, belegt, stationen)
     return f"Folgen (Staffel {staffel}): {stand}. Nächste Station: {station}."
 
 
@@ -617,7 +630,7 @@ LAUF_HOECHSTENS_MIN = 240  # mehr zählt ein einzelner Lauf nicht
 # 22.12.2026 175 statt 150 Minuten: knapp unter dem Abstand von drei Stunden zwischen zwei Terminen. Wartet ein Lauf auf
 # das 5-Stunden-Fenster, dauert er länger (22. und 23.12.2026: 381 und 351 Minuten).
 ABBRUCH_NACH = timedelta(minutes=175)
-WERKSTATT_ZUGLEICH = 3   # so viele Läufe „Bauen“ und „Prüfen“ dürfen zugleich arbeiten (Fassung 20)
+WERKSTATT_ZUGLEICH = 1   # so viele Läufe „Bauen“ und „Prüfen“ dürfen zugleich arbeiten (Fassung 21; in Fassung 20 drei)
 NOTBREMSE_GELOEST_RE = re.compile(r"^\s*Notbremse\s*·\s*gelöst\b", re.IGNORECASE)
 GEWICHTE_RE = re.compile(r"^[ \t>*_-]*Gewichte im Wochenbudget\b[^:\n]*:[ \t*_]*(.+)$", re.IGNORECASE | re.MULTILINE)
 
@@ -818,8 +831,8 @@ def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> list[tuple
     """Die Läufe „Bauen“ und „Prüfen“, die gestartet sind, noch kein Ende gemeldet haben und nicht als abgebrochen
     gelten, der älteste zuerst. Welches Ende zu welchem Start gehört, sagt `lies_laeufe`.
 
-    Seit 22.12.2026 (Fassung 20) dürfen mehrere Läufe zugleich arbeiten, jeder an einem anderen Tag (den Tag belegt
-    der offene PR). Mehr als WERKSTATT_ZUGLEICH lässt `lauf … start` nicht zu.
+    In Fassung 20 (22. und 23.12.2026) durften mehrere Läufe zugleich arbeiten, jeder an einem anderen Tag (den Tag
+    belegt der offene PR); seit Fassung 21 wieder nur einer. Mehr als WERKSTATT_ZUGLEICH lässt `lauf … start` nicht zu.
     """
     return [(lauf.start, lauf.name) for lauf in lies_laeufe(eintraege)
             if lauf.ende is None and lauf.rolle in GEBREMST and zeitpunkt - lauf.start <= ABBRUCH_NACH]
@@ -1248,7 +1261,7 @@ def befehl_lage() -> int:
                      for n, p in plaene for ruht_hier, grund in [lies_werkstatt(p.read_text(encoding="utf-8"))]
                      if ruht_hier), None)
         print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht, titel_belegt))
-        vor = None if ruht else naechste_mit_freiem_tag(plaene, staffel_nr, titel_belegt)
+        vor = naechste_mit_freiem_tag(plaene, staffel_nr, titel_belegt) if NEBENEINANDER and not ruht else None
         if vor:
             print("VORZIEHEN (in der aktuellen Staffel ist nichts frei, das hier ist die Station dieses Laufs): "
                   + folgen_zeile(vor[1].read_text(encoding="utf-8"), vor[0], werkzeuge_fertig(), None, titel_belegt))
@@ -1479,7 +1492,7 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             laufend = []
         if len(laufend) >= WERKSTATT_ZUGLEICH:
             wer = ", ".join(f"{name} {berlin(zeit)}" for zeit, name in laufend)
-            print(f"Pause: Es arbeiten schon {len(laufend)} Läufe an der Werkstatt ({wer}). "
+            print(f"Pause: An der Werkstatt arbeitet schon jemand ({wer}). "
                   "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
             return 10
     if art == "start":
