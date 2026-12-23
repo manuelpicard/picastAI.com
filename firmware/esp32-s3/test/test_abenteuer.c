@@ -221,7 +221,7 @@ static void teste_format5(void)
     CHECK(kb_abt_oeffne(&k, f5.d, f5.len) == KB_ABT_OK);
     CHECK(k.n_folgen == 1 && k.n_woerter == 1 && k.n_stuecke == F5_STUECKE && k.n_klaenge == 1 && k.n_dabei == 1);
     // Seit Format 7: die Sätze der drei Bücher als feste Sätze 7 bis 9. Ein Buch, das es nicht gibt: KEIN.
-    CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_GRUEN &&
+    CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_BLAU &&
           kb_abt_buch_satz(&k, 3) == F5_BUCH_GELB);
     CHECK(kb_abt_buch_satz(&k, 0) == KB_ABT_KEIN && kb_abt_buch_satz(&k, 4) == KB_ABT_KEIN);
     // Dazu der Satz des kleinen Menüs als fester Satz 10, seit Format 8 die Sätze 11 und 12 (Bedienhilfen), seit Format 9

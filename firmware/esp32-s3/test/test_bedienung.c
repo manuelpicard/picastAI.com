@@ -480,6 +480,7 @@ static struct {
     uint64_t ruhe_bis_us;
     bool gehandelt;          // an dieser Wahl schon etwas getan (bis wieder Ton kommt)
     bool frueh_getan;
+    unsigned frueh_bei;      // bei diesem Stück der Spur war das
     unsigned takt_zaehler;
     unsigned takt_ziel;
     bool takt_licht_falsch;
@@ -636,6 +637,7 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
         if (fx.art == SPIELER_FRUEH && wahl_licht() && !fx.frueh_getan && fx.druck == 0) {
             // Gleich beim ersten Stück einer Wahl (Frage oder „wer entscheidet“) drücken, nicht erst beim Warten.
             fx.frueh_getan = true;
+            fx.frueh_bei = fx.n_spur - 1;
             fx.gehandelt = true;
             char c = fx.eingaben[fx.eingabe_i] != '\0' ? fx.eingaben[fx.eingabe_i++] : '0';
             if (c >= '1' && c <= '3') {
@@ -1446,6 +1448,139 @@ static void teste_abend(const char *wurzel)
     free(daten);
 }
 
+/** Macht die Tondatei mit dieser Kennung unlesbar (ein Ordner an ihrer Stelle lässt sich öffnen, aber nicht lesen) oder wieder gut. */
+static void mache_unlesbar(const char *wurzel, int kennung, bool unlesbar)
+{
+    char name[600];
+    unsigned nr = (unsigned)abs(kennung) - 1u;
+    snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%03u/%05u.WAV", wurzel, kennung < 0 ? "K" : "T", nr / KB_KARTE_TON_JE_ORDNER, nr);
+    remove(name);
+    if (unlesbar) {
+        ordner(name);
+    } else {
+        schreibe_ton(name, kennung);
+    }
+}
+
+/** War zu hören, was in „ganz“ steht, ohne die Stücke in „ohne“? Liefert auch, wie viele fehlten. */
+static bool spur_ohne(const int *ganz, unsigned n, const int *ohne, unsigned n_ohne, unsigned *fehlten)
+{
+    unsigned j = 0;
+    *fehlten = 0;
+    for (unsigned i = 0; i < n; i++) {
+        bool fehlt = false;
+        for (unsigned o = 0; o < n_ohne; o++) {
+            fehlt = fehlt || ganz[i] == ohne[o];
+        }
+        if (fehlt) {
+            (*fehlten)++;
+        } else if (j >= fx.n_spur || fx.spur[j++] != ganz[i]) {
+            return false;
+        }
+    }
+    return j == fx.n_spur;
+}
+
+/**
+ * Kaputte Stellen auf der Karte (seit 23.12.2026): Lässt sich ein Stück nicht lesen, überspringt das Gerät es, und der
+ * Tag geht weiter wie sonst. Vorher endete er dort jedes Mal, und das Kind kam nie über diesen Satz hinaus.
+ */
+static void teste_unlesbar(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+    kb_karte_tag_t tag;
+    unsigned fehlten = 0;
+
+    // Der Tag, wie er sein soll. Kunibert entscheidet überall selbst; so kommen auch Nachfragen und Abwarten vor.
+    static int ganz[4096];
+    static kb_abt_lauf_t heil;
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    unsigned n = fx.n_spur;
+    memcpy(ganz, fx.spur, sizeof(ganz));
+    heil = lauf;
+    PRUEFE(tag.zu_ende && n > 20);
+
+    // Ein Stück ist nicht lesbar: vorn, hinten (auch das letzte mit dem Abendlied) und an Stellen dazwischen.
+    for (unsigned i = 0; i < n; i += i < 3 || i + 9 >= n ? 1 : 9) {
+        mache_unlesbar(wurzel, ganz[i], true);
+        fx_neu(SPIELER_KEINER, "");
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        PRUEFE(spur_ohne(ganz, n, &ganz[i], 1, &fehlten) && fehlten >= 1);
+        PRUEFE(tag.zu_ende && !tag.lesefehler && !tag.abgebrochen && tag.fehlten == fehlten && tag.gespielt == n - fehlten);
+        PRUEFE(gleicher_weg(&lauf, &heil) && bed.abend);
+        mache_unlesbar(wurzel, ganz[i], false);
+    }
+
+    // Mehrere hintereinander: Bis KB_KARTE_UNLESBAR_MAX geht es weiter, danach endet der Tag (sonst bliebe es zu lange
+    // still), und die Erzähltaste brennt nicht herunter wie nach einem Abendlied.
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
+        mache_unlesbar(wurzel, ganz[i], true);
+        fx_neu(SPIELER_KEINER, "");
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        if (i < KB_KARTE_UNLESBAR_MAX) {
+            PRUEFE(spur_ohne(ganz, n, ganz, i + 1, &fehlten) && tag.zu_ende && !tag.lesefehler && tag.fehlten == fehlten);
+        } else {
+            PRUEFE(fx.n_spur == 0 && tag.lesefehler && !tag.zu_ende && tag.fehlten == KB_KARTE_UNLESBAR_MAX && !bed.abend);
+        }
+    }
+
+    // Dieselben Stücke sind nicht lesbar, und STAFFEL.KB auch nicht mehr: Die Karte ist weg. Der Tag endet sofort.
+    char staffel[600], beiseite[600];
+    snprintf(staffel, sizeof(staffel), "%s/KUNIBERT/STAFFEL.KB", wurzel);
+    snprintf(beiseite, sizeof(beiseite), "%s/KUNIBERT/STAFFEL.WEG", wurzel);
+    PRUEFE(rename(staffel, beiseite) == 0);
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(fx.n_spur == 0 && tag.lesefehler && !tag.zu_ende && tag.fehlten == 0 && !bed.abend);
+    PRUEFE(rename(beiseite, staffel) == 0);
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
+        mache_unlesbar(wurzel, ganz[i], false);
+    }
+
+    // Am Anfang vier, dann wieder ein lesbares, dann noch einmal vier: Gezählt wird nur, was hintereinander kommt.
+    static int kaputt[2 * KB_KARTE_UNLESBAR_MAX];
+    for (unsigned i = 0; i < 2 * KB_KARTE_UNLESBAR_MAX; i++) {
+        kaputt[i] = ganz[i < KB_KARTE_UNLESBAR_MAX ? i : i + 1];
+        mache_unlesbar(wurzel, kaputt[i], true);
+    }
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(spur_ohne(ganz, n, kaputt, 2 * KB_KARTE_UNLESBAR_MAX, &fehlten) && tag.zu_ende && tag.fehlten == fehlten);
+    for (unsigned i = 0; i < 2 * KB_KARTE_UNLESBAR_MAX; i++) {
+        mache_unlesbar(wurzel, kaputt[i], false);
+    }
+
+    // Vier unlesbare, dann die Frage, in die das Kind gleich hineindrückt, dann eine unlesbare Ansage: Auch ein Stück,
+    // das ein Druck abbricht, war lesbar. Danach zählt das Gerät wieder von vorn.
+    fx_neu(SPIELER_FRUEH, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    static int gedrueckt[4096];
+    unsigned m = fx.n_spur;
+    unsigned frage = fx.frueh_bei;
+    memcpy(gedrueckt, fx.spur, sizeof(gedrueckt));
+    PRUEFE(tag.zu_ende && fx.frueh_getan && frage >= KB_KARTE_UNLESBAR_MAX && fx.werte_je[frage] < STUECK_WERTE);
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
+        kaputt[i] = gedrueckt[i < KB_KARTE_UNLESBAR_MAX ? frage - 1 - i : frage + 1];
+        PRUEFE(kaputt[i] != gedrueckt[frage]);
+        mache_unlesbar(wurzel, kaputt[i], true);
+    }
+    fx_neu(SPIELER_FRUEH, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(spur_ohne(gedrueckt, m, kaputt, KB_KARTE_UNLESBAR_MAX + 1, &fehlten) && tag.zu_ende && !tag.lesefehler);
+    PRUEFE(tag.fehlten == fehlten);
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
+        mache_unlesbar(wurzel, kaputt[i], false);
+    }
+    free(daten);
+}
+
 /** Bereitschaft mit alten Tagen und Rückblick (Karte Format 6). Die Tondateien hat teste_tage schon geschrieben. */
 static void teste_bereit(const char *wurzel)
 {
@@ -1610,7 +1745,7 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_abt_buch_satz(&k, 1) != kb_abt_buch_satz(&k, 2) && kb_abt_buch_satz(&k, 2) != kb_abt_buch_satz(&k, 3));
     buecher_aufraeumen(wurzel);
 
-    // Buch 1 (rot): Tag 1 und 2 gespielt. Buch 2 (grün): Tag 1 gespielt. Buch 3 (gelb): noch nichts.
+    // Buch 1 (rot): Tag 1 und 2 gespielt. Buch 2 (blau): Tag 1 gespielt. Buch 3 (gelb): noch nichts.
     static kb_abt_stand_t s1, s2, stand, gelesen;
     kb_abt_stand_leer(&s1);
     kb_abt_stand_leer(&s2);
@@ -1622,7 +1757,7 @@ static void teste_buecher(const char *wurzel)
     snprintf(stand1_vorher, sizeof(stand1_vorher), "%s", text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND.TXT"));
     PRUEFE(strstr(stand1_vorher, "#ENDE") != NULL);
 
-    // BUCH.TXT fehlt: Buch 1. Erzähltaste halten, Schild drücken: grünes Buch. Der Erzähler sagt „Das grüne Buch.“ und
+    // BUCH.TXT fehlt: Buch 1. Erzähltaste halten, Schild drücken: blaues Buch. Der Erzähler sagt „Das blaue Buch.“ und
     // den Titel des nächsten Tages in diesem Buch (Tag 2). Der Schild leuchtet kurz. Das Loslassen der Erzähltaste zählt
     // nicht; erst der nächste Druck startet den Tag.
     PRUEFE(kb_karte_lies_buch(wurzel) == 1);
@@ -1631,6 +1766,7 @@ static void teste_buecher(const char *wurzel)
     int folge = -2;
     fx_neu(SPIELER_SKRIPT, "");
     kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    bed.buch_genannt = true; // das Gerät ist schon länger an; gleich nach dem Einschalten: teste_buch_nach_einschalten
     uint32_t t = fx_jetzt(NULL);
     skript(t, 100, 1500, KB_BED_ERZAEHL);
     skript(t, 300, 400, KB_BED_SCHILD);
@@ -1661,10 +1797,11 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND.TXT"), stand1_vorher) == 0); // das rote Buch bleibt, wie es war
     PRUEFE(text_von(wurzel, KB_KARTE_STAND_ORDNER "/STAND3.TXT")[0] == '\0');
 
-    // Zweimal wechseln: grün → gelb → rot. Der zweite Druck kommt nach der Ansage des gelben Buchs (Tag 1, weil dort
+    // Zweimal wechseln: blau → gelb → rot. Der zweite Druck kommt nach der Ansage des gelben Buchs (Tag 1, weil dort
     // noch nichts gespielt ist). Das rote Buch hat wieder seinen Stand: Tag 3 kommt.
     fx_neu(SPIELER_SKRIPT, "");
     kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    bed.buch_genannt = true;
     t = fx_jetzt(NULL);
     skript(t, 100, 3000, KB_BED_ERZAEHL);
     skript(t, 300, 400, KB_BED_SCHILD);
@@ -1677,7 +1814,7 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(fx.hell_max[KB_BED_LATERNE] == 255 && fx.hell_max[KB_BED_SCHWERT] == 255 && fx.hell_max[KB_BED_SCHILD] == 0);
 
     // Ein alter Tag ist gewählt (Laterne zweimal: Tag 1), dann ein Buchwechsel: Die Wahl gilt nicht mehr. Die
-    // Erzähltaste startet den neuen Tag im grünen Buch (Tag 3), nicht den alten Tag.
+    // Erzähltaste startet den neuen Tag im blauen Buch (Tag 3), nicht den alten Tag.
     fx_neu(SPIELER_SKRIPT, "");
     t = fx_jetzt(NULL);
     skript(t, 100, 250, KB_BED_LATERNE);
@@ -1715,8 +1852,8 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, false, 3000, &folge) == KB_BED_BEREIT_ZEIT);
     PRUEFE(buch == 2 && strcmp(text_von(wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT"), "2\n") == 0);
 
-    // Der Stand des nächsten Buchs lässt sich nicht lesen (STAND3.TXT ist ein Ordner): Das grüne Buch bleibt, BUCH.TXT
-    // bleibt, und der Erzähler nennt das grüne Buch.
+    // Der Stand des nächsten Buchs lässt sich nicht lesen (STAND3.TXT ist ein Ordner): Das blaue Buch bleibt, BUCH.TXT
+    // bleibt, und der Erzähler nennt das blaue Buch.
     ordner(datei_auf(wurzel, KB_KARTE_STAND_ORDNER "/STAND3.TXT"));
     PRUEFE(kb_karte_lies_stand_buch(wurzel, &k, 2, &stand) == KB_KARTE_OK);
     fx_neu(SPIELER_SKRIPT, "");
@@ -1753,6 +1890,86 @@ static void teste_buecher(const char *wurzel)
     skript(t, 100, 1500, KB_BED_ERZAEHL);
     skript(t, 300, 400, KB_BED_SCHILD);
     PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 3000) == KB_BED_ZEIT && fx.n_spur == 0);
+    buecher_aufraeumen(wurzel);
+    free(daten);
+}
+
+/**
+ * Nach dem Einschalten nennt der Erzähler das Buch, das gilt, wenn mehrere in Gebrauch sind (seit 23.12.2026). Sonst
+ * merkt ein Kind erst mitten im Tag, dass zuletzt das Buch der Schwester dran war.
+ */
+static void teste_buch_nach_einschalten(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    static kb_abt_stand_t stand[KB_ABT_BUECHER + 1], s;
+    uint8_t buch;
+    int folge = -2;
+    uint32_t t;
+
+    // Alle Fälle: welches Buch gilt, und in welchen Büchern (Bit 0 bis 2) schon Tag 1 gespielt ist.
+    for (uint8_t gilt = 1; gilt <= KB_ABT_BUECHER; gilt++) {
+        for (unsigned benutzt = 0; benutzt < 8; benutzt++) {
+            buecher_aufraeumen(wurzel);
+            for (uint8_t i = 1; i <= KB_ABT_BUECHER; i++) {
+                kb_abt_stand_leer(&stand[i]);
+                if ((benutzt >> (i - 1) & 1u) != 0) {
+                    stand[i].gespielt = 1u;
+                    PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, i, &stand[i]) == KB_KARTE_OK);
+                }
+            }
+            bool mehrere = (benutzt & ~(1u << (gilt - 1))) != 0; // auch in einem anderen Buch als dem, das gilt
+            buch = gilt;
+            s = stand[gilt];
+            fx_neu(SPIELER_KEINER, "");
+            kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+            t = fx_jetzt(NULL);
+            PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &s, false, 5000, &folge) == KB_BED_BEREIT_ZEIT);
+            PRUEFE(buch == gilt && s.gespielt == stand[gilt].gespielt);
+            // Nur das Buch, nicht der Tag: Dessen Titel kommt gleich beim Start. Die Taste in der Farbe leuchtet kurz.
+            PRUEFE(fx.n_spur == (mehrere ? 1u : 0u) && (!mehrere || fx.spur[0] == kb_abt_buch_satz(&k, gilt) + 1));
+            for (uint8_t i = 1; i <= KB_ABT_BUECHER; i++) {
+                PRUEFE(fx.hell_max[i] == (mehrere && i == gilt ? 255 : 0));
+            }
+            PRUEFE(!mehrere || (fx.aus_ms[gilt] >= t + KB_BED_BUCH_LICHT_MS && fx.aus_ms[gilt] < t + KB_BED_BUCH_LICHT_MS + 200));
+            // Nur einmal: Kommt das Gerät danach wieder in die Bereitschaft (nach einem Tag), bleibt es still.
+            PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &s, false, 3000, &folge) == KB_BED_BEREIT_ZEIT);
+            PRUEFE(fx.n_spur == (mehrere ? 1u : 0u));
+        }
+    }
+
+    // Wer gleich drückt, muss nicht warten: Der Satz bricht ab, und der Druck startet den Tag.
+    buch = 2;
+    s = stand[2];
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    skript(t, 20, 100, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &s, false, 0, &folge) == KB_BED_NEU && folge == 1 && buch == 2);
+    PRUEFE(fx.n_spur == 1 && fx.werte_je[0] < STUECK_WERTE && fx_jetzt(NULL) < t + 200);
+
+    // Gleich nach dem Einschalten das Buch wechseln: Danach nennt der Erzähler wie immer Buch und Tag.
+    s = stand[2];
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    skript(t, 20, 1500, KB_BED_ERZAEHL);
+    skript(t, 300, 400, KB_BED_SCHILD);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &s, false, 3000, &folge) == KB_BED_BEREIT_ZEIT && buch == 3);
+    PRUEFE(fx.n_spur == 3 && fx.spur[0] == kb_abt_buch_satz(&k, 2) + 1 && fx.spur[1] == kb_abt_buch_satz(&k, 3) + 1 &&
+           fx.spur[2] == kb_abt_titel(&k, 1) + 1);
+
+    // Der Stand eines anderen Buchs lässt sich nicht lesen: Es zählt nicht als benutzt, und das Gerät ist trotzdem bereit.
+    buecher_aufraeumen(wurzel);
+    ordner(datei_auf(wurzel, KB_KARTE_STAND_ORDNER "/STAND2.TXT"));
+    buch = 1;
+    kb_abt_stand_leer(&s);
+    fx_neu(SPIELER_KEINER, "");
+    kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &s, false, 3000, &folge) == KB_BED_BEREIT_ZEIT && fx.n_spur == 0);
     buecher_aufraeumen(wurzel);
     free(daten);
 }
@@ -2125,7 +2342,7 @@ static void teste_menue(const char *wurzel)
     kb_abt_stand_leer(&s2);
     kb_abt_stand_leer(&leer);
     s1.gespielt = 3u; // rot: Tag 1 und 2 gespielt
-    s2.gespielt = 1u; // grün: Tag 1 gespielt
+    s2.gespielt = 1u; // blau: Tag 1 gespielt
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 1, &s1) == KB_KARTE_OK);
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 2, &s2) == KB_KARTE_OK);
     uint8_t buch = 1;
@@ -2135,6 +2352,7 @@ static void teste_menue(const char *wurzel)
     // Öffnen und Schwert: der nächste neue Tag (Tag 3). Schwert, Schild und Laterne leuchten. Ein Druck genügt.
     fx_neu(SPIELER_SKRIPT, "");
     kb_bed_init(&bed, &GERAET, LAUT_VOLL, 3000, 1000, true);
+    bed.buch_genannt = true;
     uint32_t t = fx_jetzt(NULL);
     skript(t, 100, 1300, KB_BED_ERZAEHL);
     skript(t, 2500, 2650, KB_BED_SCHWERT);
@@ -2146,8 +2364,8 @@ static void teste_menue(const char *wurzel)
     PRUEFE(fx.aus_ms[KB_BED_SCHILD] >= t + 2500 && fx_jetzt(NULL) >= t + 2500 && fx_jetzt(NULL) < t + 2700);
     PRUEFE(fx.hell[0] == 0 && fx.hell[1] == 0 && fx.hell[2] == 0 && fx.hell[3] == 0); // beim Verlassen aus
 
-    // Schild: das nächste Buch (grün), angesagt wie mit Erzähltaste + Schild, danach wieder bereit. Erst die
-    // Erzähltaste startet den Tag (Tag 2 im grünen Buch).
+    // Schild: das nächste Buch (blau), angesagt wie mit Erzähltaste + Schild, danach wieder bereit. Erst die
+    // Erzähltaste startet den Tag (Tag 2 im blauen Buch).
     fx_neu(SPIELER_SKRIPT, "");
     t = fx_jetzt(NULL);
     skript(t, 100, 1300, KB_BED_ERZAEHL);
@@ -2398,12 +2616,14 @@ int main(int argc, char **argv)
     teste_tage(argv[1]);
     teste_bereit(argv[1]);
     teste_buecher(argv[1]);
+    teste_buch_nach_einschalten(argv[1]);
     teste_menue(argv[1]);
     teste_hilfen(argv[1]);
     teste_ende_und_dunkel(argv[1]);
     teste_vor_letztem(argv[1]);
     teste_tastenklang(argv[1], argv[2]);
     teste_abend(argv[1]);
+    teste_unlesbar(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
     teste_vor_letztem_takt(argv[2]);

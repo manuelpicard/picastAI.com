@@ -1876,7 +1876,7 @@ static void sz_klein(int laeufe)
         (void)buch_vorher;
         (void)buch;
     }
-    printf("  zusammen: %d Tage zu Ende, %d gespeichert, BUCH.TXT %d Mal geschrieben, Stand rot %d, grün %d, gelb %d, "
+    printf("  zusammen: %d Tage zu Ende, %d gespeichert, BUCH.TXT %d Mal geschrieben, Stand rot %d, blau %d, gelb %d, "
            "Buch jetzt %d\n", tage, gespeichert, buchwechsel, vorher[1], vorher[2], vorher[3], buch_auf_karte());
 }
 
@@ -2025,17 +2025,23 @@ static void sz_geschwister(void)
     }
     neue_karte("geschwister");
     printf("geschwister: zwei Brüder, zwei Bücher\n");
-    ablauf(ABLAUF_GESCHWISTER_1, 1, 601);
+    // Der Satz „Das … Buch.“ kommt beim Wechseln und (seit 23.12.2026) einmal nach dem Einschalten, aber nur, wenn mehrere
+    // Bücher benutzt werden: Wer allein spielt, hört ihn nie.
+    ergebnis_t e = ablauf(ABLAUF_GESCHWISTER_1, 1, 601);
+    PRUEFE(e.satz[M_BUCH] == 0, "ein einziges Buch, und das Gerät nannte es %d Mal", e.satz[M_BUCH]);
     stand_pruefen(1, 1, "nach dem großen Bruder");
-    ablauf(ABLAUF_GESCHWISTER_2, 2, 602);
+    e = ablauf(ABLAUF_GESCHWISTER_2, 2, 602);
+    PRUEFE(e.satz[M_BUCH] == 1, "einmal gewechselt, und das Gerät nannte %d Mal ein Buch", e.satz[M_BUCH]);
     stand_pruefen(1, 1, "rotes Buch nach dem kleinen Bruder");
-    stand_pruefen(2, 1, "grünes Buch nach dem kleinen Bruder");
+    stand_pruefen(2, 1, "blaues Buch nach dem kleinen Bruder");
     PRUEFE(buch_auf_karte() == 2, "BUCH.TXT nach dem kleinen Bruder: %d", buch_auf_karte());
-    ablauf(ABLAUF_GESCHWISTER_3, 3, 603);
+    e = ablauf(ABLAUF_GESCHWISTER_3, 3, 603);
+    PRUEFE(e.satz[M_BUCH] == 3, "eingeschaltet mit zwei Büchern und zweimal gewechselt, und das Gerät nannte %d Mal ein "
+           "Buch", e.satz[M_BUCH]);
     stand_pruefen(1, 2, "rotes Buch zum Schluss");
-    stand_pruefen(2, 1, "grünes Buch zum Schluss");
+    stand_pruefen(2, 1, "blaues Buch zum Schluss");
     PRUEFE(buch_auf_karte() == 1, "BUCH.TXT zum Schluss: %d", buch_auf_karte());
-    printf("  rot %d Tage, grün %d Tag, Buch %d\n", 2, 1, buch_auf_karte());
+    printf("  rot %d Tage, blau %d Tag, Buch %d\n", 2, 1, buch_auf_karte());
 }
 
 // --- 6. Mit der ganzen Hand auf alle Tasten, wenn das Gerät bereit ist ---

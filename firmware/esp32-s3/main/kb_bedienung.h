@@ -4,7 +4,7 @@
 // Licht, Wartezeit an einer Wahl und ein ganzer Tag mit Tasten.
 //
 // Die Tasten (Nummern wie auf der Tasten-Platine 5296, SWITCH1 bis 4):
-//   0 Erzähltaste (weiß), 1 Schwert (rot), 2 Schild (grün), 3 Laterne (gelb).
+//   0 Erzähltaste (weiß), 1 Schwert (rot), 2 Schild (blau, bei Prototyp 1 grün), 3 Laterne (gelb).
 //
 // Was ein Druck bewirkt:
 //   - Wahltaste (Schwert, Schild, Laterne): zählt nur, wenn sie leuchtet. Erster Druck sagt an, was die Taste hier
@@ -21,8 +21,8 @@
 //     zuletzt gespielten Tag, dann beginnt der nächste. Laterne = einen alten Tag wählen (der Erzähler nennt ihn; jeder
 //     weitere Druck einen Tag früher), Erzähltaste spielt ihn, der Stand bleibt. Schwert = zurück zum neuen Tag.
 //   - Im Bereitschaftszustand (seit Karte Format 7, kb_bed_bereit_buecher): Erzähltaste halten und dabei Schild drücken
-//     = das nächste Buch (rot → grün → gelb → rot). Ein Buch ist ein eigener Spielstand, zum Beispiel für Geschwister.
-//     Der Erzähler sagt „Das grüne Buch.“ und den Titel des nächsten Tages in diesem Buch; die Taste in der Farbe des
+//     = das nächste Buch (rot → blau → gelb → rot). Ein Buch ist ein eigener Spielstand, zum Beispiel für Geschwister.
+//     Der Erzähler sagt „Das blaue Buch.“ und den Titel des nächsten Tages in diesem Buch; die Taste in der Farbe des
 //     Buchs leuchtet kurz. Danach zählt das Loslassen der Erzähltaste nicht. Rückblick, alte Tage und das Speichern
 //     gelten für das gewählte Buch. Ein gewählter alter Tag gilt nach dem Wechsel nicht mehr.
 //   - Im Bereitschaftszustand (seit 14.12.2026, Karte Format 7): Erzähltaste lang = das kleine Menü. Der Erzähler sagt
@@ -237,6 +237,7 @@ typedef struct {
     uint8_t tastenklang; /**< Klang, der als Nächstes kommt: 2 · Taste, +1 nach dem zweiten Druck; 0xFF = keiner */
     uint8_t roh_vorher;  /**< die Tasten bei der letzten Abfrage (nur ein neuer Druck weckt das Licht) */
     bool weiter_aus_menue; /**< die letzte Bereitschaft endete mit „weiter“ im kleinen Menü (kb_bed_weiter_aus_menue) */
+    bool buch_genannt;   /**< seit dem Einschalten war das Gerät schon einmal bereit (kb_bed_bereit_buecher) */
     int16_t puffer[KB_TON_BLOCK];
 } kb_bed_t;
 
@@ -337,6 +338,9 @@ kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
  * Tages in diesem Buch, wenn es einen gibt), lässt die Taste in seiner Farbe leuchten und wartet weiter. Lässt sich
  * der Stand des nächsten Buchs nicht lesen, bleibt das alte Buch, und der Erzähler nennt es. Rückgabe wie kb_bed_bereit,
  * nie KB_BED_NAECHSTES_BUCH. max_ms beginnt nach jedem Buchwechsel neu.
+ * Nach dem Einschalten (erster Aufruf nach kb_bed_init, seit 23.12.2026): Ist auch in einem anderen Buch schon ein Tag
+ * gespielt, nennt der Erzähler gleich das Buch, das gilt, und die Taste in seiner Farbe leuchtet kurz. So merkt ein
+ * Kind, wenn zuletzt das Buch der Schwester dran war. Wer nur ein Buch benutzt, hört nichts.
  */
 kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, uint8_t *buch,
                                       kb_abt_stand_t *s, bool entwuerfe, uint32_t max_ms, int *folge);

@@ -1,5 +1,6 @@
 // Dateien auf der Speicherkarte für kb_karte.c (siehe kb_rp_datei.h). Nur lesen ("rb") und neu schreiben ("wb");
-// mehr braucht kb_karte.c nicht. Was es schreibt, kommt an eine Stelle weitab von der Geschichte (kb_rp_platz.h).
+// mehr braucht kb_karte.c nicht. Was es schreibt, kommt an eine Stelle weitab von der Geschichte; nimmt die Karte dort
+// nichts an, an eine andere (kb_rp_platz.h). Es ist immer nur eine Datei offen.
 #define _GNU_SOURCE // fopencookie
 #include <errno.h>
 #include <stdio.h>
@@ -52,6 +53,7 @@ static ssize_t schreibe(void *c, const char *puffer, size_t n)
     DWORD sonst = kb_rp_platz_vor();
     FRESULT fr = f_write((FIL *)c, puffer, (UINT)n, &geschrieben);
     kb_rp_platz_zurueck(sonst);
+    kb_rp_platz_ergebnis(fr);
     if (fr != FR_OK) {
         errno = fehler_nach_errno(fr);
         return -1;
@@ -92,6 +94,7 @@ static int suche(void *c, off_t *wo, int von)
 static int schliesse(void *c)
 {
     FRESULT fr = f_close((FIL *)c); // schreibt auch Verzeichnis und Belegung auf die Karte
+    kb_rp_platz_ergebnis(fr);
     free(c);
     if (fr != FR_OK) {
         errno = fehler_nach_errno(fr);
@@ -111,6 +114,10 @@ FILE *kb_rp_fopen(const char *name, const char *art)
         errno = EINVAL;
         return NULL;
     }
+    if (!kb_rp_platz_bereit()) {
+        errno = EIO;
+        return NULL;
+    }
     FIL *f = malloc(sizeof(FIL));
     if (f == NULL) {
         errno = ENOMEM;
@@ -119,6 +126,9 @@ FILE *kb_rp_fopen(const char *name, const char *art)
     DWORD sonst = kb_rp_platz_vor(); // auch beim Lesen harmlos: Dabei sucht FatFs keinen Platz
     FRESULT fr = f_open(f, name, modus);
     kb_rp_platz_zurueck(sonst);
+    if (modus != FA_READ) {
+        kb_rp_platz_ergebnis(fr);
+    }
     if (fr != FR_OK) {
         free(f);
         errno = fehler_nach_errno(fr);
@@ -136,7 +146,12 @@ FILE *kb_rp_fopen(const char *name, const char *art)
 
 int kb_rp_remove(const char *name)
 {
+    if (!kb_rp_platz_bereit()) {
+        errno = EIO;
+        return -1;
+    }
     FRESULT fr = f_unlink(name);
+    kb_rp_platz_ergebnis(fr);
     if (fr != FR_OK) {
         errno = fehler_nach_errno(fr);
         return -1;
@@ -146,7 +161,12 @@ int kb_rp_remove(const char *name)
 
 int kb_rp_umbenennen(const char *alt, const char *neu)
 {
+    if (!kb_rp_platz_bereit()) {
+        errno = EIO;
+        return -1;
+    }
     FRESULT fr = f_rename(alt, neu);
+    kb_rp_platz_ergebnis(fr);
     if (fr != FR_OK) {
         errno = fehler_nach_errno(fr);
         return -1;
