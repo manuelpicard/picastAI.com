@@ -269,7 +269,7 @@
     "u_zu_tief": {
       "text": [
         "Oben bei den Dohlen war der Riss. Aber der Schnee hatte über Nacht einen Deckel daraufgelegt, weiß und glatt. Eine Dohle landete darauf. Flupp, war der Deckel weg. Der Schnee fiel und fiel, und erst nach einer ganzen Weile machte es unten Pfff.",
-        "Kunibert legte sich an den Rand und ließ den Strick vom Schlitten hinunter. Der reichte so weit wie ein Ritter. Es fehlten noch ungefähr zehn Ritter. Kunibert zog ihn wieder herauf und ließ ihn noch einmal hinunter, aber er war nicht länger geworden. Bis er wieder unten beim Felsen war, stand der Mond über dem Wald.",
+        "Kunibert legte sich flach auf den Bauch und ließ den Strick vom Schlitten hinunter. Der reichte so weit wie ein Ritter. Es fehlten noch ungefähr zehn Ritter. Kunibert zog ihn wieder herauf und ließ ihn noch einmal hinunter, aber er war nicht länger geworden. Bis er wieder unten beim Felsen war, stand der Mond über dem Wald.",
         { "text": "Am Waldrand traf er den Kutscher und zeigte ihm den Strick. Der Kutscher lachte, bis ihm der Hut verrutschte. Dann rollte er ein langes Seil von seinem eigenen Schlitten. „Da hängt sonst der Braune dran“, sagte er. „Das reicht bis ganz unten.“ Und er übte mit ihm den Knoten, bis er hielt.", "stimmen": ["kutscher", "kutscher"] }
       ],
       "merkt": "seil",
@@ -515,7 +515,7 @@
         { "text": "Die lange Stange blieb am Ufer liegen. Zum Fegen brauchte er beide Hände.", "wenn": "stange" },
         "Nach zehn Schritten machte die Straße Knirsch. Sie war voller Luft gewesen, wie ein Brötchen. Kunibert stand bis zu den Knien im Wasser, den Zipfel vom Umhang noch in der Hand.",
         "Mit nassen Füßen half nur eins: nach Hause, und zwar schnell. Er lief hinaus und sprang auf den Schlitten. Als er unten ankam, waren seine beiden Stiefel zu einem einzigen zusammengefroren.",
-        { "text": "Der Kutscher musste ihn vom Schlitten heben. Er klopfte das Eis ab und hielt ein Stück davon an eine Kerze. „Siehst du die Blasen?“, fragte er. „Weiß ist es, weil Luft darin ist. Das bricht.“ „Und das schwarze?“, fragte Kunibert. „Da ist nichts darin als Eis“, sagte der Kutscher. „Das trägt sogar den Braunen.“", "stimmen": ["kutscher", "kutscher", "kunibert", "kutscher", "kutscher"] }
+        { "text": "Der Kutscher musste ihn vom Schlitten heben. Er klopfte das Eis ab und hielt ein Stück davon an eine Kerze. „Siehst du die Blasen?“, fragte er. „Weiß ist es, weil Luft darin ist. Das bricht.“ „Und das schwarze?“, fragte Kunibert. „Da ist nichts darin als Eis“, sagte der Kutscher. „Und wenn es dick ist, trägt es sogar den Braunen.“", "stimmen": ["kutscher", "kutscher", "kunibert", "kutscher", "kutscher"] }
       ],
       "merkt": "eiskunde",
       "weiter": "socken"
@@ -712,7 +712,7 @@
     },
     "auf_meissel_spaet": {
       "text": [
-        "Er setzte den Meißel an und schlug zu, so fest er konnte. Der Meißel sprang weg und schlitterte über den halben See. Kunibert holte ihn wieder. Beim zweiten Mal schlitterte er in die andere Richtung. Beim dritten Mal hielt Kunibert ihn mit den Knien fest, und da ging endlich ein Riss durch das Eis. Aber bis dahin war er schon weit gelaufen."
+        "Kunibert holte weit aus. Tack! Der Meißel sprang weg und schlitterte über den halben See. Kunibert holte ihn wieder. Beim zweiten Mal schlitterte er in die andere Richtung. Beim dritten Mal hielt Kunibert ihn mit den Knien fest, und da ging endlich ein Riss durch das Eis. Aber bis dahin war er schon weit gelaufen."
       ],
       "merkt": ["o_meissel2", "spaet2"],
       "weiter": "c4"
