@@ -2,8 +2,9 @@
 // (Wort des Betreibers, 06.12.2026: Geräusche 20:57, Musik 21:32 „musik mach ich nicht selbst“).
 // Aufruf im Repo-Ordner, am sichersten ohne npm (npm verschluckt Schalter, wenn das „--“ davor fehlt):
 //   node abenteuer/klang-ki.mjs --nur bruellen
-//   --nur <name>   nur dieses Geräusch oder Stück (zum Beispiel bruellen oder morgenlied)
-//   --alle         alles, was fehlt (kostet rund 40 Credits je Sekunde)
+//   --nur <name>   nur dieses Geräusch oder Stück (zum Beispiel bruellen oder morgenlied), aus jeder Staffel
+//   --alle         alles, was der Staffel fehlt (kostet rund 40 Credits je Sekunde)
+//   --staffel <n>  welche Staffel; ohne Angabe Staffel 1 (seit 23.12.2026: sonst kaufte --alle auch schon Staffel 3)
 //   --liste        nichts erzeugen, nur zeigen, was fehlt (auch ohne jeden Schalter)
 // Braucht den Schlüssel von ElevenLabs in ELEVENLABS_API_KEY (wie npm run abenteuer:vertonen-ki). Er steht nie im
 // Repo und nie in der Konsole.
@@ -15,9 +16,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KLANG_AUFGABEN, KLANG_EIGEN_ORDNER, versuchDatei } from "./aufnehmen.mjs";
+import { KLANG_AUFGABEN, KLANG_EIGEN_ORDNER, ohneBeschreibung, ohneBeschreibungText, versuchDatei } from "./aufnehmen.mjs";
+import { ladeStaffel, staffeln, staffelOrte } from "./folge.mjs";
 import { ZIEL_RATE } from "./ton.mjs";
-import { leseSchalter } from "./schalter.mjs";
+import { ganzeZahl, leseSchalter, SchalterFehler } from "./schalter.mjs";
 import { ABBRECHEN_BEI, alsWav, AntwortFehler, API, DateiFehler, DienstFehler, fehlerGrund, FEHLER_HINTEREINANDER, pruefeSchreibbar, schreibeGanz } from "./vertonen-ki.mjs";
 
 /** Was der Betreiber bei einem Status tun kann. */
@@ -159,8 +161,14 @@ export async function erzeugeKlaenge({ klaenge, erzeuge, ordner = KLANG_EIGEN_OR
 
 /** Der Befehl. Rückgabe: 0 in Ordnung, 1 nicht. Für Tests lassen sich Umgebung, Netz (holen), Ordner und Ausgabe ersetzen. */
 export async function haupt(argv, { umgebung = process.env, holen = fetch, ordner = KLANG_EIGEN_ORDNER, sag = (z) => console.log(z), warne = (z) => console.error(z), melde = (z) => process.stdout.write(`\r${z}   `) } = {}) {
-  let sch;
-  try { sch = leseSchalter(argv, { mitWert: ["nur"], ohneWert: ["alle", "liste"], umgebung, skript: "abenteuer/klang-ki.mjs" }); } catch (e) { warne(`${e.message}\nNichts erzeugt.`); return 1; }
+  let sch, nummer, klaengeHier;
+  try {
+    sch = leseSchalter(argv, { mitWert: ["nur", "staffel"], ohneWert: ["alle", "liste"], umgebung, skript: "abenteuer/klang-ki.mjs" });
+    if (sch.werte.nur !== undefined && sch.werte.staffel !== undefined) throw new SchalterFehler("--nur nimmt den Klang aus jeder Staffel: --staffel weglassen.");
+    nummer = ganzeZahl(sch.werte.staffel, "staffel") ?? 1;
+    if (!staffeln().includes(nummer)) throw new SchalterFehler(`Staffel ${nummer} gibt es nicht. Es gibt: ${staffeln().join(", ")}.`);
+    klaengeHier = ladeStaffel(staffelOrte(nummer).staffel).klaenge ?? {};
+  } catch (e) { warne(`${e.message}\nNichts erzeugt.`); return 1; }
   const ki = ladeKlangKi();
   const falsch = pruefeKlangKi(ki);
   if (falsch.length) { warne(`${falsch.join("\n")}\nNichts erzeugt.`); return 1; }
@@ -168,7 +176,7 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   const stuecke = ki.musik?.stuecke ?? {};
   const alle = { ...ki.klaenge, ...stuecke };
   if (nur && !alle[nur]) { warne(`„${nur}“ steht nicht in abenteuer/klang-ki.json. Da stehen: ${Object.keys(alle).join(", ")}`); return 1; }
-  const nurDas = (liste) => (nur ? (liste[nur] ? { [nur]: liste[nur] } : {}) : liste);
+  const nurDas = (liste) => Object.fromEntries(Object.entries(liste).filter(([name]) => (nur ? name === nur : Object.hasOwn(klaengeHier, name))));
   const nurZaehlen = sch.an.has("liste") || !(nur || sch.an.has("alle"));
   const schluessel = umgebung.ELEVENLABS_API_KEY?.trim();
   if (!schluessel && !nurZaehlen) {
@@ -182,8 +190,12 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   const e = { erzeugt: g.erzeugt + m.erzeugt, fehler: g.fehler + m.fehler, kosten: g.kosten + m.kosten, sekunden: g.sekunden + m.sekunden, fehlen: g.fehlen + m.fehlen, abgebrochen: g.abgebrochen || m.abgebrochen, abbruchStatus: g.abbruchStatus ?? m.abbruchStatus, gruende: { ...g.gruende } };
   for (const [k, z] of Object.entries(m.gruende)) e.gruende[k] = (e.gruende[k] ?? 0) + z;
   if (nurZaehlen) {
-    sag(`Fehlen: ${e.fehlen} Versuche, zusammen ${g.sekunden} s Geräusch und ${m.sekunden} s Musik.`);
-    if (!sch.an.has("liste")) sag("Nichts erzeugt. Zum Erzeugen: --nur <name> für eines oder --alle für alles, was fehlt.");
+    sag(`${nur ? `„${nur}“` : `Staffel ${nummer}`}: Fehlen: ${e.fehlen} Versuche, zusammen ${g.sekunden} s Geräusch und ${m.sekunden} s Musik.`);
+    if (!nur) {
+      const offen = ohneBeschreibungText(ohneBeschreibung([{ staffel: nummer, klaenge: klaengeHier }]));
+      if (offen) sag(offen);
+    }
+    if (!sch.an.has("liste")) sag("Nichts erzeugt. Zum Erzeugen: --nur <name> für eines oder --alle für alles, was dieser Staffel fehlt (andere Staffel: --staffel <n>).");
     return 0;
   }
   const gruende = Object.entries(e.gruende).map(([k, z]) => `${k} (${z}×)`).join(", ");

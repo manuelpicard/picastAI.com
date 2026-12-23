@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { erzeugeKlaenge, fehlerHilfe, freieNummern, haupt, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt, zuMono } from "./klang-ki.mjs";
 import { KLANG_AUFGABEN, klangAufbereiten, KLANG_BLENDE, KLANG_PEGEL, klangStand, versuchDatei } from "./aufnehmen.mjs";
+import { ladeStaffel, staffelOrte } from "./folge.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { DienstFehler } from "./vertonen-ki.mjs";
 
@@ -85,9 +86,15 @@ test("erzeugeKlaenge: Fehler mit Grund; bei falschem Schlüssel hört der Lauf g
   assert.equal(fehlerHilfe(500), "");
 });
 
-test("klang-ki.json: alle Geräusche des Tonstudios, auch die vier früheren von Freesound", () => {
-  const ki = ladeKlangKi();
-  for (const name of ["bruellen", "topf", "zischen", "steinchen", "fluegel", "kutsche", "pferd", "hammer", "knistern", "bach", "hahn"]) assert.ok(ki.klaenge[name], name);
+test("klang-ki.json: alle Geräusche des Tonstudios, auch die vier früheren von Freesound und die von Staffel 2 und 3", () => {
+  const ki = ladeKlangKi(), geraeusche = KLANG_AUFGABEN.filter((k) => k.art === "geraeusch");
+  assert.deepEqual(Object.keys(ki.klaenge).sort(), geraeusche.map((k) => k.name).sort());
+  // Bestellt wird, was das Tonstudio verlangt (das Brüllen ist länger: Es füllt das Fenster im Takt).
+  for (const a of geraeusche.filter((k) => k.staffel)) {
+    const k = ki.klaenge[a.name];
+    assert.ok(k.sekunden >= a.laenge[0] && k.sekunden <= a.laenge[1], `${a.name}: ${k.sekunden} s bestellt, ${a.laenge[0]} bis ${a.laenge[1]} s geplant`);
+    assert.match(k.text, /No music, no voices\.$|no music, no voices\.$/, a.name);
+  }
 });
 
 test("Musik: jedes Stück des Tonstudios steht unter „musik“, Geräusche dürfen dort nicht stehen", () => {
@@ -167,16 +174,21 @@ test("Befehl: erzeugt nur, was genannt ist; ohne Schalter, mit --liste oder mit 
     assert.equal(zeilen.join("").includes("test-schluessel"), false);
     return { code, text: zeilen.join("\n"), anzahl: anfragen.length };
   };
-  const alle = Object.values({ ...ladeKlangKi().klaenge, ...ladeKlangKi().musik.stuecke }).reduce((n, k) => n + k.anzahl, 0);
-  for (const argv of [[], ["--liste"], ["--liste", "--alle"]]) {
+  // Nur die Klänge der Staffel: „--alle“ kaufte sonst schon die von Staffel 3 mit.
+  const anzahl = (n) => Object.entries({ ...ladeKlangKi().klaenge, ...ladeKlangKi().musik.stuecke }).filter(([name]) => Object.hasOwn(ladeStaffel(staffelOrte(n).staffel).klaenge, name)).reduce((s, [, k]) => s + k.anzahl, 0);
+  const alle = anzahl(1);
+  assert.equal(alle, 47, "Staffel 1 wie vor den Klängen von Staffel 2 und 3");
+  for (const [argv, n] of [[[], 1], [["--liste"], 1], [["--liste", "--alle"], 1], [["--staffel", "2"], 2], [["--liste", "--staffel=3"], 3]]) {
     const r = await lauf(argv);
     assert.deepEqual([r.code, r.anzahl], [0, 0], argv.join(" "));
-    assert.match(r.text, new RegExp(`Fehlen: ${alle} Versuche`));
+    assert.match(r.text, new RegExp(`^Staffel ${n}: Fehlen: ${anzahl(n)} Versuche`));
   }
-  for (const [argv, umgebung] of [[["--nurr", "hahn"], {}], [["--nur"], {}], [["--nur", "gibtsnicht"], {}], [["hahn"], { npm_config_nur: "true" }]]) {
+  assert.match((await lauf(["--nur", "amboss", "--liste"])).text, /^„amboss“: Fehlen: 3 Versuche, zusammen 36 s Geräusch und 0 s Musik\.$/);
+  for (const [argv, umgebung] of [[["--nurr", "hahn"], {}], [["--nur"], {}], [["--nur", "gibtsnicht"], {}], [["hahn"], { npm_config_nur: "true" }], [["--alle", "--staffel", "99"], {}], [["--alle", "--staffel", "zwei"], {}], [["--nur", "hahn", "--staffel", "2"], {}]]) {
     const r = await lauf(argv, umgebung);
     assert.deepEqual([r.code, r.anzahl], [1, 0], argv.join(" "));
   }
   for (const argv of [["--nur", "hahn"], ["--nur=hahn"]]) assert.deepEqual([(await lauf(argv)).anzahl], [ladeKlangKi().klaenge.hahn.anzahl]);
   assert.equal((await lauf(["--alle"])).anzahl, alle);
+  assert.equal((await lauf(["--alle", "--staffel", "2"])).anzahl, anzahl(2));
 });

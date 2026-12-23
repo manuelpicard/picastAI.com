@@ -210,7 +210,7 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
     const versuch = tage.findIndex((t) => merkbar(t.folge).has(SIEG));
     const z = { wegeJeTag: [], wahlenHoechstens: {}, alleWege: 0, siegWege: 0, alleWegeTasten: 0, siegWegeTasten: 0, siegRaten: 0, siegOhneDruecken: false, siegGuteNacht: false, wegeVorVersuch: 0, sofort: 0, wegeVorVersuchTasten: 0, sofortTasten: 0 };
     const gezaehlt = { siegAmTag: {}, plaene: {}, scheinwahl: {}, verschenkt: {}, bringt: {}, wartenSieg: {}, wiederholen: {} };
-    const sackgassen = [], raten = [];
+    const sackgassen = [], raten = [], letzterTag = { ohneSieg: 0, nurAbwarten: 0 };
     const eineTaste = { schwert: 0, schild: 0, laterne: 0 };
     let umkehr = 0, umkehrDannSieg = 0;
     // Führt aus diesem Wissen am Morgen von Tag i (ab 0) noch ein Weg zum Sieg?
@@ -274,6 +274,11 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
           umkehr += s.wege;
           if (wege.some((w) => w.heute.has(SIEG))) umkehrDannSieg += s.wege;
         }
+        if (i === tage.length - 1 && !s.wissen.has(SIEG)) {
+          letzterTag.ohneSieg += s.wege;
+          const siege = wege.filter((w) => w.heute.has(SIEG));
+          if (siege.length && !siege.some((w) => !w.tasten.includes("warten"))) letzterTag.nurAbwarten += s.wege;
+        }
         if (i < versuch) for (const { name, tasten } of jeWahl.values()) {
           const ort = `Tag ${t.nr}, ${name}`, enden = Object.values(tasten).map((x) => JSON.stringify([...x].sort()));
           if (new Set(enden).size < enden.length) dazu("scheinwahl", ort, 1);
@@ -317,10 +322,10 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
       ...Object.fromEntries(TASTEN.map((x) => [x, teil(eineTaste[x])])),
     };
     delete z.siegRaten;
-    return { fast, genau: { ...z, ...gezaehlt, sackgassen, umkehr, umkehrDannSieg } };
+    return { fast, genau: { ...z, ...gezaehlt, sackgassen, umkehr, umkehrDannSieg, letzterTag } };
   };
 
-  const kam = { klein: 0, taktDavor: 0, scheinwahl: 0, verschenkt: 0, bringt: 0, wartenSieg: 0, sieg: 0, sackgasse: 0, wiederholen: 0, umkehr: 0 };
+  const kam = { klein: 0, taktDavor: 0, scheinwahl: 0, verschenkt: 0, bringt: 0, wartenSieg: 0, sieg: 0, sackgasse: 0, wiederholen: 0, umkehr: 0, nurAbwarten: 0 };
   for (let n = 0; n < 150; n++) {
     const mitgenommen = eins([[], ["m1"], ["m1", "m2"]]);
     const tage = [];
@@ -329,6 +334,13 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
       const worte = [`w${nr}a`, `w${nr}b`, ...(davor.length && oft(40) ? [eins(davor)] : [])];
       tage.push(folge(nr, { sieg: nr >= 3, davor, worte }));
       davor = [...new Set([...davor, ...worte])];
+    }
+    // Damit oft genug nur das Abwarten gewinnt (letzterTag): Manchmal steht vorn am letzten Tag eine Frage, bei der jede
+    // Taste den Tag ohne Sieg beendet und nur das Warten weiterführt.
+    if (oft(20)) {
+      const { folge: f } = tage[tage.length - 1];
+      f.knoten.vorn = { text: "x", wahl: { schwert: { ziel: "ende0" }, schild: { ziel: "ende1" } }, warten: { ziel: f.start }, ohne_wahl: "schwert" };
+      f.start = "vorn";
     }
     const versuch = tage.findIndex((t) => merkbar(t.folge).has(SIEG));
     const { fast, genau: soll } = einzeln(tage, mitgenommen);
@@ -342,6 +354,7 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
         ...Object.fromEntries(["plaene", "scheinwahl", "verschenkt"].map((k) => [k, Object.fromEntries(ist[k])])),
         bringt: Object.fromEntries(ist.warten.bringt),
         wartenSieg: Object.fromEntries(ist.warten.sieg),
+        letzterTag: { ohneSieg: ist.letzterTag.ohneSieg, nurAbwarten: ist.letzterTag.nurAbwarten },
         sackgassen: ist.sackgassen.map((x, i) => Object.fromEntries(Object.keys(soll.sackgassen[i]).map((k) => [k, x[k]]))),
       };
       for (const k of Object.keys(soll)) assert.deepEqual(istGenau[k], soll[k], `${was}: ${k}`);
@@ -353,6 +366,7 @@ if (NUR === undefined && !LAST) testeStaffel("Vor dem ersten Versuch zusammengef
     kam.sackgasse += soll.sackgassen.some((x) => x.staendeTot > 0);
     kam.wiederholen += Object.keys(soll.wiederholen).some((ab) => ab !== String(versuch + 1)); // ein früherer Tag oder „nie“
     kam.umkehr += soll.umkehrDannSieg > 0;
+    kam.nurAbwarten += soll.letzterTag.nurAbwarten > 0;
   }
   // Der Zufall trifft alles, was vorkommen kann, oft genug.
   for (const [k, n] of Object.entries(kam)) assert.ok(n >= 10, `${k} kam nur in ${n} von 150 Staffeln vor`);
@@ -403,6 +417,17 @@ test("Vor dem ersten Versuch muss niemand einen früheren Tag wiederholen", () =
 
 test("Nach einer Umkehr am ersten Versuch ist der Sieg am Tag danach immer möglich", () => {
   assert.equal(z.umkehrDannSieg, z.umkehr);
+});
+
+// Am Gerät kommt der letzte Tag wieder, bis Kunibert gewinnt, jedes Mal mit demselben Wissen (Karte Format 11, seit
+// 23.12.2026). Gewinnt dort nur das Abwarten, kommt ein Kind, das immer eine Taste drückt, nie in die nächste Staffel.
+// Offen in Staffel 2 (Frage 4, die Wölfe) und Staffel 3 (Frage 4, der Dieb): Punkte N1209-1807-b und N1222-0950-a in
+// der Arbeitsliste. Bis dahin darf es dort nicht mehr werden; wer es behebt, nimmt die Staffel hier heraus.
+const NUR_ABWARTEN_HOECHSTENS = { 2: 0.1, 3: 0.15 };
+test("Am letzten Tag gewinnt in jedem Stand auch ein Weg, auf dem immer eine Taste gedrückt wird", () => {
+  const { ohneSieg, nurAbwarten, beispiel } = z.letzterTag;
+  assert.ok(ohneSieg > 0);
+  assert.ok(nurAbwarten / ohneSieg <= (NUR_ABWARTEN_HOECHSTENS[nummer] ?? 0), `In ${(100 * nurAbwarten / ohneSieg).toFixed(1)} % der Wege gewinnt am letzten Tag nur, wer nicht drückt. Wissen am Morgen zum Beispiel: ${beispiel?.join(" ")}`);
 });
 
 test("Der erste Versuch ist eine echte Probe: nicht immer gewinnbar, aber oft", () => {

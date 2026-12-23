@@ -440,6 +440,9 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
   const scheinwahl = new Map();
   const verschenkt = new Map();
   const warten = { orte: new Set(), bringt: new Map(), sieg: new Map() };
+  // Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt (Karte Format 11, seit 23.12.2026), jedes Mal mit
+  // demselben Wissen vom Morgen. Gewinnt dort nur das Abwarten, kommt ein Kind, das immer eine Taste drückt, nie weiter.
+  const letzterTag = { ohneSieg: 0, nurAbwarten: 0, beispiel: null };
   // Am ersten Versuchstag (je Stand, gewichtet mit den Wegen bis dahin): Sieg gleich möglich? Raten? Immer dieselbe Taste?
   // Nach einer Umkehr: Kann der Tag danach gewinnen?
   let wegeVorVersuch = 0, sofort = 0, wegeVorVersuchTasten = 0, sofortTasten = 0, umkehr = 0, umkehrDannSieg = 0;
@@ -478,6 +481,11 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
       if (!abVersuch(i)) zaehleScheinwahlen(wege.wahlen.get(wahlenSchluessel(i, wissen)), scheinwahl, verschenkt);
       zaehleWarten(wege.wartenKurz ?? wartenKurz(wege.warten, tage[i].nr), warten, s.wege, abVersuch(i));
       if (i === versuch) amVersuchstag(wege, s.wege, s.wegeTasten);
+      if (i === letzter && !wissen.has(SIEG)) {
+        letzterTag.ohneSieg += s.wege;
+        const siege = wege.filter((w) => w.heute.has(SIEG));
+        if (siege.length && siege.every((w) => w.anzahlTasten === 0)) { letzterTag.nurAbwarten += s.wege; letzterTag.beispiel ??= [...wissen].sort(); }
+      }
       // Ab dem Versuchstag gibt es je Wissen genau einen Stand: gleich festhalten, was dieser Tag Neues bringen kann.
       // So rechnen die Fragen weiter unten („noch gewinnbar?“) denselben Tag nicht ein zweites Mal durch.
       if (abVersuch(i)) merkeHeute(i, tagSchluessel(i, wissen), wege);
@@ -620,6 +628,7 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
     wegeVorVersuch, sofort,
     wiederholen: Object.fromEntries([...wiederholen.entries()].sort()),
     umkehr, umkehrDannSieg,
+    letzterTag,
     ratenVersuchstag: { mittel: ratenGewicht ? ratenSumme / ratenGewicht : 0, bester: besteRaten, schlechtester: ratenGewicht ? schlechtesteRaten : 0 },
     woerter: wirkung(tage),
     gleicheZiele: gleicheZiele(tage),
@@ -907,6 +916,7 @@ function bericht(z) {
   for (const s of z.sackgassen) z1.push(`  nach Tag ${s.nachTag}: ${s.staendeTot} von ${s.staende} Ständen (${zahl(s.wegeTot)} von ${zahl(s.wegeAlle)} Wegen)${s.beispiel ? ` · Beispiel: ${s.beispielMitgenommen ? `(mitgebracht: ${s.beispielMitgenommen.join(" ")}) ` : ""}${s.beispiel.map((x) => x.join(" ") || "–").join(" | ")}` : ""}`);
   z1.push("", `Vor Tag ${z.versuchTag}: Sieg gleich beim ersten Versuch möglich in ${pz(z.sofortTasten / z.wegeVorVersuchTasten)} der Wege, auf denen immer eine Taste gedrückt wurde (mit Abwarten an den Tagen davor: ${pz(z.sofort / z.wegeVorVersuch)} aller Wege).`);
   z1.push(`Nach einer Umkehr an Tag ${z.versuchTag}: Sieg am Tag danach möglich in ${zahl(z.umkehrDannSieg)} von ${zahl(z.umkehr)} Fällen (${pz(z.umkehrDannSieg / (z.umkehr || 1))}).`);
+  z1.push(`Am letzten Tag (am Gerät kommt er wieder, bis Kunibert gewinnt) gewinnt nur das Abwarten, nie eine Taste: ${z.letzterTag.nurAbwarten ? `in ${pz(z.letzterTag.nurAbwarten / z.letzterTag.ohneSieg)} der Wege, auf denen der Sieg noch fehlt · Beispiel (Wissen am Morgen): ${z.letzterTag.beispiel.join(" ") || "–"}` : "nie"}.`);
   z1.push("Ab welchem Tag man spielen muss, um noch zu gewinnen (Stand vor dem ersten Versuch, Wege):");
   for (const [k, n] of Object.entries(z.wiederholen)) z1.push(`  ab Tag ${k}: ${zahl(n)} (${pz(n / z.wegeVorVersuch)})`);
   z1.push("", "Wirkung jedes Worts (an welchen späteren Tagen eine Weiche oder nur ein Satz danach fragt):");

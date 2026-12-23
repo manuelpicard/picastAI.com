@@ -13,7 +13,8 @@
 // vorher in WAV umwandeln, zum Beispiel mit Audacity.
 //
 // Regeln (docs/Abenteuer-Messlatte.md: Klänge schwellen an und erschrecken nie):
-//   - Ein Geräusch wird mindestens 0,3 s eingeblendet. Ausnahme: hammer und steinchen, dort ist der Anschlag der Klang.
+//   - Ein Geräusch wird mindestens 0,3 s eingeblendet. Ausnahme: hammer, amboss und steinchen, dort ist der Anschlag der
+//     Klang.
 //   - Die Spitze bleibt unter der lautesten Stimme, der Pegel unter dem der Sprache (KLANG_PEGEL in aufnehmen.mjs), und
 //     kein 30-ms-Stück ist lauter als die laute Sprache (KLANG_MAX_STUECK_DB): Auch ein kurzer Schlag bleibt so leise.
 //     Die Firmware macht Ton nur leiser, nie lauter: Wie laut ein Klang neben der Stimme ist, legt allein die Datei fest.
@@ -27,7 +28,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KLANG_ORDNER, klangVarianten, TON_ORDNER, ZIEL_RATE } from "./ton.mjs";
 import { istMusik } from "./folge.mjs";
-import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, KLANG_MAX_STUECK_DB, abschnitte, lautestesStueck, sprachPegel } from "./aufnehmen.mjs";
+import { EIGEN_ORDNER, KLANG_AUFGABEN, KLANG_ANDERE, ohneBeschreibung, ohneBeschreibungText, KLANG_PEGEL, KLANG_MAX_SPITZE, KLANG_MAX_STUECK_DB, abschnitte, lautestesStueck, sprachPegel } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { wavKopf } from "./wind.mjs";
 import { ladeKlangKi } from "./klang-ki.mjs";
@@ -37,8 +38,8 @@ export class KlangFehler extends Error {}
 
 /** Kürzer wird kein Geräusch eingeblendet: Klänge schwellen an und erschrecken nie (docs/Abenteuer-Messlatte.md). */
 export const EIN_MIN = 0.3;
-/** Die Ausnahme: Bei diesen Klängen ist der Anschlag der Klang (drei helle Schläge; klick, klick, klick). */
-export const OHNE_ANSCHWELLEN = new Set(["hammer", "steinchen"]);
+/** Die Ausnahme: Bei diesen Klängen ist der Anschlag der Klang (helle Schläge auf den Amboss; klick, klick, klick). */
+export const OHNE_ANSCHWELLEN = new Set(["hammer", "amboss", "steinchen"]);
 /** Kürzer ist keine Blende: Sonst knackt es am Anfang oder am Ende. */
 export const BLENDE_MIN = 0.005;
 /** Musik nach dem Musik-Plan (Punkt N1201-1130-a): so lang blendet der Befehl ein und aus, wenn niemand etwas anderes sagt. */
@@ -356,14 +357,15 @@ export function pruefeKlang(name, wav, { maxSpitze = KLANG_MAX_SPITZE } = {}) {
   return { passt: true, sekunden, db, stueckDb, spitze, hinweise };
 }
 
-/** Alle Klänge mit ihrem Stand im Ordner: [{ name, da, weg, laenge, sekunden?, db?, stueckDb?, spitze?, hinweise }]. */
+/** Alle Klänge mit ihrem Stand im Ordner: [{ name, staffel (die erste, die ihn braucht), da, weg, laenge, sekunden?, db?, stueckDb?, spitze?, hinweise }]. */
 export function klangListe({ ordner = KLANG_ORDNER, stimmOrdner = [TON_ORDNER, EIGEN_ORDNER] } = {}) {
   const maxSpitze = spitzenGrenze(lautesteStimme(stimmOrdner));
   return KLANG_NAMEN.map((name) => {
     const datei = join(ordner, `${name}.wav`), r = klangRegeln(name);
     const weg = SELBST_ERZEUGT[name] ?? (KLANG_KI.has(name) ? "npm run abenteuer:klang-ki, dann im Tonstudio wählen (oder eine Datei laden)" : KLANG_AUFGABEN.some((k) => k.name === name) ? "im Tonstudio aufnehmen oder eine Datei laden" : "Datei laden");
-    if (!existsSync(datei)) return { name, da: false, weg, laenge: r.laenge, hinweise: [] };
-    return { name, da: true, weg, laenge: r.laenge, ...pruefeKlang(name, readFileSync(datei), { maxSpitze }) };
+    const staffel = KLANG_AUFGABEN.find((k) => k.name === name)?.staffel ?? 1;
+    if (!existsSync(datei)) return { name, staffel, da: false, weg, laenge: r.laenge, hinweise: [] };
+    return { name, staffel, da: true, weg, laenge: r.laenge, ...pruefeKlang(name, readFileSync(datei), { maxSpitze }) };
   });
 }
 
@@ -406,13 +408,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const kurz = (pfad) => relative(process.cwd(), pfad) || pfad;
     if (frei.length === 0) {
       const liste = klangListe({ ordner: schalter.ordner });
-      console.log(`Klänge: ${liste.filter((k) => k.da).length} von ${liste.length} sind da.`);
-      for (const k of liste) {
-        const soll = k.laenge ? `soll ${k.laenge[0]} bis ${k.laenge[1]} s` : "";
-        if (!k.da) console.log(`  ${k.name.padEnd(11)} fehlt   ${soll.padEnd(18)} ${k.weg}`);
-        else if (!k.passt) console.log(`  ${k.name.padEnd(11)} ${k.hinweise[0]}`);
-        else console.log(`  ${k.name.padEnd(11)} ${zahl(k.sekunden)} s, Pegel ${zahl(k.db)} dB, lautestes Stück ${zahl(k.stueckDb)} dB, Spitze ${zahl(k.spitze, 2)}: ${k.hinweise.length ? k.hinweise.join("; ") : "in Ordnung"}`);
+      const da = (l) => `${l.filter((k) => k.da).length} von ${l.length}`;
+      console.log(`Klänge: ${da(liste)} sind da.`);
+      // Je Staffel die Klänge, die sie als erste braucht: So sieht man, was für Staffel 1 noch fehlt.
+      for (const s of [...new Set(liste.map((k) => k.staffel))].sort((a, b) => a - b)) {
+        const hier = liste.filter((k) => k.staffel === s);
+        console.log(`${s === 1 ? "Staffel 1" : `Neu in Staffel ${s}`} (${da(hier)}):`);
+        for (const k of hier) {
+          const soll = k.laenge ? `soll ${k.laenge[0]} bis ${k.laenge[1]} s` : "";
+          if (!k.da) console.log(`  ${k.name.padEnd(11)} fehlt   ${soll.padEnd(18)} ${k.weg}`);
+          else if (!k.passt) console.log(`  ${k.name.padEnd(11)} ${k.hinweise[0]}`);
+          else console.log(`  ${k.name.padEnd(11)} ${zahl(k.sekunden)} s, Pegel ${zahl(k.db)} dB, lautestes Stück ${zahl(k.stueckDb)} dB, Spitze ${zahl(k.spitze, 2)}: ${k.hinweise.length ? k.hinweise.join("; ") : "in Ordnung"}`);
+        }
       }
+      const offen = ohneBeschreibungText(ohneBeschreibung());
+      if (offen) console.log(offen);
       console.log(`\n${HILFE}`);
     } else {
       if (frei.length !== 2) throw new KlangFehler(HILFE);
