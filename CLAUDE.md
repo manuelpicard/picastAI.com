@@ -56,6 +56,9 @@ bash firmware/rp2040/test/pruefstand.sh
 # nachgebildeter Speicherkarte (rund 3 Minuten; braucht arm-none-eabi-gcc, cmake, mtools, dosfstools und das Pico-SDK,
 # sonst mit --kann vorher fragen; firmware/rp2040/README.md, Abschnitt „Emulator“; CI: Job build-rp2040):
 bash firmware/rp2040/test/emulator/emulator.sh
+# Speichern des Spielstands auf 4.000 fast kaputten Karten, mit dem echten FatFs (seit 23.12.2026, rund 30 s; braucht FatFs in
+# /tmp/fatfs, sonst mit --kann vorher fragen; firmware/rp2040/README.md; CI: Job build-rp2040):
+bash firmware/rp2040/test/speichern.sh
 # Fuzzing der Abenteuer-Logik mit beliebigen Karten und Ständen (seit 22.12.2026; braucht clang mit libFuzzer, Sekunden je Ziel;
 # firmware/esp32-s3/README.md, Abschnitt „Fuzzing“; CI: Workflow „Fuzzing“, nur wenn sich Logik oder Kartenformat ändern):
 bash firmware/esp32-s3/test/fuzz/fuzz.sh 60

@@ -138,11 +138,48 @@ static bool vollstaendig(const uint8_t *text, size_t len)
         && (len == ENDE_LAENGE || text[len - ENDE_LAENGE - 1] == '\n');
 }
 
+/** Liegt da ein vollständiger Stand? */
+static bool ist_ganz(const char *name)
+{
+    uint8_t *text = NULL;
+    size_t len = 0;
+    if (lies_datei(name, KB_KARTE_STAND_MAX, &text, &len) != KB_KARTE_OK) {
+        return false;
+    }
+    bool ganz = vollstaendig(text, len);
+    free(text);
+    return ganz;
+}
+
 /** Löscht eine Datei. Fehlt sie, ist das kein Fehler. */
 static bool entferne(const char *name)
 {
     errno = 0;
     return remove(name) == 0 || errno == ENOENT;
+}
+
+/**
+ * STAND.NEU wird STAND.TXT: den alten Stand löschen, den neuen umbenennen. Nimmt die Karte das nicht an, noch einmal.
+ * Jedes Mal sieht es vorher nach, ob STAND.NEU noch da ist. Fehlt es, hat das Umbenennen doch geklappt, und die Karte
+ * meldete nur einen Fehler: STAND.TXT ist dann schon der neue Stand und darf nicht mehr gelöscht werden.
+ */
+static bool loese_ab(const char *txt, const char *neu)
+{
+    for (unsigned i = 0; i < KB_KARTE_SCHREIB_VERSUCHE; i++) {
+        errno = 0;
+        FILE *f = fopen(neu, "rb");
+        if (f == NULL) {
+            if (errno == ENOENT) {
+                return true;
+            }
+            continue; // die Karte antwortet gerade nicht: nichts löschen
+        }
+        fclose(f);
+        if (entferne(txt) && KB_KARTE_UMBENENNEN(neu, txt) == 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -179,12 +216,10 @@ kb_karte_fehler_t kb_karte_lies_stand_buch(const char *wurzel, const kb_abt_kart
     kb_karte_fehler_t fehler = lies_datei(neu, KB_KARTE_STAND_MAX, &text, &len);
     if (fehler == KB_KARTE_OK && vollstaendig(text, len)) {
         // Der Strom fiel nach dem Schreiben aus: STAND.NEU ist der neuere Stand. Klappt das Aufräumen nicht,
-        // gilt er trotzdem; beim nächsten Lesen wird es wieder versucht.
+        // gilt er trotzdem; beim nächsten Lesen oder Schreiben wird es wieder versucht.
         kb_abt_stand_lies(s, k, (const char *)text, len);
         free(text);
-        if (entferne(txt)) {
-            (void)KB_KARTE_UMBENENNEN(neu, txt);
-        }
+        (void)loese_ab(txt, neu);
         return KB_KARTE_OK;
     }
     if (fehler == KB_KARTE_OK) {
@@ -219,7 +254,7 @@ static bool hat_tage(const kb_abt_stand_t *s, const kb_abt_karte_t *k)
 }
 
 /** Schreibt den ganzen Text nach "name". false bei jedem Fehler, auch beim Leeren des Puffers und beim Schließen. */
-static bool schreibe_datei(const char *name, const char *text, size_t len)
+static bool schreibe_einmal(const char *name, const char *text, size_t len)
 {
     FILE *f = fopen(name, "wb");
     if (f == NULL) {
@@ -228,6 +263,16 @@ static bool schreibe_datei(const char *name, const char *text, size_t len)
     bool ok = fwrite(text, 1, len, f) == len;
     ok = fflush(f) == 0 && ok;
     ok = fclose(f) == 0 && ok;
+    return ok;
+}
+
+/** Wie schreibe_einmal, mit bis zu KB_KARTE_SCHREIB_VERSUCHE Versuchen. */
+static bool schreibe_datei(const char *name, const char *text, size_t len)
+{
+    bool ok = false;
+    for (unsigned i = 0; !ok && i < KB_KARTE_SCHREIB_VERSUCHE; i++) {
+        ok = schreibe_einmal(name, text, len);
+    }
     return ok;
 }
 
@@ -270,6 +315,12 @@ kb_karte_fehler_t kb_karte_schreibe_stand_buch(const char *wurzel, const kb_abt_
     }
     memcpy(text + n, KB_KARTE_STAND_ENDE, ENDE_LAENGE);
     n += ENDE_LAENGE;
+    // Liegt noch ein ganzes STAND.NEU da, nahm die Karte beim letzten Mal das Umbenennen nicht an. Es ist der neueste
+    // Stand, vielleicht der einzige: erst umbenennen. Das Schreiben leert es, und fiele dabei der Strom aus, wäre er weg.
+    if (ist_ganz(neu) && !loese_ab(txt, neu)) {
+        free(text);
+        return KB_KARTE_SCHREIBEN;
+    }
     bool ok = schreibe_datei(neu, text, n);
     free(text);
     if (!ok) {
@@ -277,10 +328,7 @@ kb_karte_fehler_t kb_karte_schreibe_stand_buch(const char *wurzel, const kb_abt_
         return KB_KARTE_SCHREIBEN;
     }
     // Ab hier liegt ein vollständiges STAND.NEU auf der Karte. Scheitert der Rest, gilt es beim nächsten Lesen.
-    if (!entferne(txt) || KB_KARTE_UMBENENNEN(neu, txt) != 0) {
-        return KB_KARTE_SCHREIBEN;
-    }
-    return KB_KARTE_OK;
+    return loese_ab(txt, neu) ? KB_KARTE_OK : KB_KARTE_SCHREIBEN;
 }
 
 bool kb_karte_stand_ordner(const char *wurzel, char *aus, size_t platz)
@@ -502,6 +550,25 @@ kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter
 
 // --- Ein Tag ohne Wahltasten ---
 
+bool kb_karte_nur_eine_stelle(const char *wurzel, kb_karte_tag_t *t)
+{
+    // Lässt sich STAFFEL.KB noch anlesen, steckt die Karte und antwortet.
+    char name[PFAD_LAENGE];
+    FILE *f = t->unlesbar < KB_KARTE_UNLESBAR_MAX && pfad(name, wurzel, "STAFFEL.KB") ? fopen(name, "rb") : NULL;
+    unsigned char probe;
+    bool da = f != NULL && fread(&probe, 1, 1, f) == 1;
+    if (f != NULL) {
+        fclose(f); // nur gelesen
+    }
+    if (!da) {
+        t->lesefehler = true;
+        return false;
+    }
+    t->unlesbar++;
+    t->fehlten++;
+    return true;
+}
+
 void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb_ton_senke_t senke, void *arg,
                          kb_karte_tag_t *aus)
 {
@@ -522,14 +589,16 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
         }
         kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, stufe, senke, arg);
         if (r == KB_SPIEL_FERTIG) {
+            aus->unlesbar = 0;
             if (stufe > 0) {
                 aus->gespielt++; // bei Stufe 0 lief der Ton durch die Senke, war aber nicht zu hören
             }
         } else if (r == KB_SPIEL_FEHLT || r == KB_SPIEL_FORMAT) {
             aus->fehlten++;
         } else if (r == KB_SPIEL_LESEN) {
-            aus->lesefehler = true;
-            return;
+            if (!kb_karte_nur_eine_stelle(wurzel, aus)) {
+                return;
+            }
         } else {
             aus->abgebrochen = true;
             return;
