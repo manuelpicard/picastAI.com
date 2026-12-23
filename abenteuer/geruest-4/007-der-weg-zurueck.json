@@ -773,7 +773,7 @@
   },
   "schlund2": {
    "text": [
-    "Tief unten platscht es, dick und langsam. Kunibert legt sich auf den Bauch und sieht hinunter. Der Drache liegt in der Glut wie einer in der Badewanne. Er liegt darauf wie ein Deckel auf einem Topf, und der rote Schein an den Wänden wird klein. In der Kralle hält er den Stein. (Kein Zuhause, keine Heimkehr: eine List, und seine eigene Gier.)",
+    "Tief unten platscht es, dick und langsam. Kunibert legt sich auf den Bauch und sieht hinunter. Der Drache liegt in der Glut wie einer in der Badewanne. Er deckt sie zu wie ein Deckel den Topf, und der rote Schein an den Wänden wird klein. In der Kralle hält er den Stein. (Kein Zuhause, keine Heimkehr: eine List, und seine eigene Gier.)",
     "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, aber mehr aus Gewohnheit, und macht dabei schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
     "Nach den drei tiefen Tönen hört Kunibert die alte Frau, als stünde sie neben ihm. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Ja, sagt Kunibert laut. Jetzt tut er es. Denn wer so etwas hat, der muss darauf aufpassen, Tag und Nacht. (Der Rätselsatz löst sich, auf jedem Weg mit Sieg, und der Satz vom Aufpassen aus Tag eins mit ihm.)"
    ],
@@ -781,7 +781,7 @@
   },
   "hinaus": {
    "text": [
-    "Als Kunibert aus dem Berg kriecht, ist es heller Tag. Im Dorf stehen alle vor den Türen. Keiner fragt etwas. Kunibert nickt. Da fängt eine Glocke an zu läuten, dann noch eine, einfach so, weil man es jetzt darf. Nur die winzige an der letzten Tür fehlt. Da hängt bloß noch der Faden. Die Dohle sieht zum Himmel. (Kein Fest, keine Rede. Der Diebstahl der Dohle löst sich im letzten Absatz der Staffel.)",
+    "Als Kunibert aus dem Berg kriecht, ist es heller Tag. Im Dorf stehen alle vor den Türen. Keiner fragt etwas. Kunibert nickt. Da fängt eine Glocke an zu läuten, dann noch eine, einfach so, weil man es jetzt darf. An der letzten Tür hing eine ganz winzige. Jetzt hängt da bloß noch der Faden. Die Dohle sieht zum Himmel. (Kein Fest, keine Rede. Der Diebstahl der Dohle löst sich im letzten Absatz der Staffel.)",
     {
      "wenn": "k_ziege",
      "text": "Wenn die Ziege dabei war: Hinter ihm geht die kleine weiße Ziege und kaut an etwas. Kunibert fragt lieber nicht."

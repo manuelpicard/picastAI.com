@@ -1,6 +1,6 @@
 # Staffel 4: Gerüst für alle Tage
 
-**Stand:** 23.12.2026. Entwurf (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Vorläufig, bis der Betreiber ihn ändert. Kein zweiter Leser hat ihn gelesen (Abschnitt „Nicht geprüft“). Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 4, Sommer: Die Reise zu den Feuerbergen“, und das Gerüst von Staffel 3 als Anschluss und Muster ([`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md)).
+**Stand:** 23.12.2026. Entwurf (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Am selben Tag hat ein unabhängiger Leser (Claude Opus) ihn gelesen und zehn Befunde aufgeschrieben; danach hat Claude Opus ihn überarbeitet und neu gerechnet (Abschnitt „Lektorat“). Die Überarbeitung hat noch kein zweiter Leser gelesen. Vorläufig, bis der Betreiber ihn ändert. Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 4, Sommer: Die Reise zu den Feuerbergen“, und das Gerüst von Staffel 3 als Anschluss und Muster ([`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md)).
 
 Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und was kostet, und wo jedes Wort später wirkt. Den erzählten Text macht die Folgen-Werkstatt; das Gerüst sagt nur, was passiert. Plan der Staffel: [`Abenteuer-Staffel-4.md`](Abenteuer-Staffel-4.md).
 
@@ -9,12 +9,12 @@ Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und
 - **Die Geschichte:** Es ist Sommer, und der Drache ist wieder stark. Am hellen Tag kreist er über dem Haus der alten Frau, denn dort liegt sein Stein. Kunibert versteht: Solange der Stein im Tal ist, kommt der Drache wieder. Also trägt er ihn dorthin zurück, woher er kam, in die Feuerberge weit im Süden. Dort wirft er ihn in den Schlund, und der Drache stürzt ihm nach. In der Glut ist es so warm, dass er nie mehr heraus will.
 - **Eine Reise:** Jeder Tag ist ein neuer Ort: Dorf und Wald, Pass, Schlucht, Fluss, das Dorf mit den Glocken, der Berg. Die Helfer aus dem Tal kommen ein Stück mit oder geben etwas mit. Ab Tag 3 ist Kunibert allein unterwegs.
 - **Das Rätsel ist Staffel 1, umgekehrt:** Unterwegs muss der Stein schlafen, kühl und dunkel, sonst findet ihn der Drache. Am Rand des Schlunds muss er wach werden und glühen, sonst folgt der Drache ihm nicht.
-- **Sieben Tage wie in den anderen Staffeln.** Tag 1 bis 5: Kunibert lernt, was der Stein, der Berg und der Drache tun, und bekommt Dinge mit. Tag 3 hat die einzige Takt-Stelle. Tag 6 ist der erste Versuch am Berg. Wer umkehren muss, bekommt am Abend Hilfe für das, was gefehlt hat, oder hört, was nicht zusammengepasst hat. Tag 7 ist dann ein eigener Tag: noch in der Nacht hinein in den Berg, durch einen alten Gang, zu einem Fenster in der Wand des Schlunds. Wer an Tag 6 gewinnt, erlebt an Tag 7 den Morgen danach. Die Heimreise hören alle, die gewonnen haben.
+- **Sieben Tage wie in den anderen Staffeln.** Tag 1 bis 5: Kunibert lernt, was der Stein, der Berg und der Drache tun, und bekommt Dinge mit. Tag 3 hat die einzige Takt-Stelle. Tag 6 ist der erste Versuch am Berg. Wer umkehren muss, bekommt am Abend Hilfe für das, was gefehlt hat, oder hört, was nicht zusammengepasst hat. Tag 7 ist dann ein eigener Tag: noch in der Nacht hinein in den Berg, durch einen alten Gang, zu einem Guckloch in der Wand des Schlunds. Wer an Tag 6 gewinnt, erlebt an Tag 7 den Morgen danach. Die Heimreise hören alle, die gewonnen haben.
 - **Neu: Folgen zwischen den Fragen.** Was Kunibert am Berg tut, wirkt eine oder zwei Fragen später nach. Wer den Stein tropfnass über die Asche trägt, bekommt ihn oben mit einer kleinen Glut nicht wach. Wer das Dorf läuten lässt, holt den Drachen tief herunter. Man hört es immer, bevor die nächste Frage kommt.
-- **Der Drache bleibt böse.** Es ist eine List und keine Heimkehr: Er hat all die Jahre vor dem Schlund gelegen und nie hineingesehen. Niemand bedauert ihn, niemand verletzt ihn. Seine eigene Gier hält ihn fest.
+- **Der Drache bleibt böse, und er ist nicht dumm.** Es ist derselbe wie in Staffel 1: Er spuckt Feuer, er lernt dazu, und wer den Stein in der Hand hält, den sieht er sehr wohl. Nur eins ist stärker: Solange er etwas haben will, sieht er sonst nichts. Es ist eine List und keine Heimkehr. Am Ende liegt er auf der Glut wie ein Deckel auf dem Topf: Nimmt er den Stein mit hinauf, wird er im Wind schwarz. Lässt er ihn los, sinkt er. Niemand bedauert ihn, niemand verletzt ihn. Seine eigene Gier hält ihn fest.
 - **Der Rätselsatz** der alten Frau an Tag 3: „Du kannst ihn nicht festhalten, Ritter. Niemand kann das. Das muss er schon selber tun.“ Er löst sich am Tag des Siegs, auf jedem Weg.
 - **Der Schluss:** Die Wirtin, die in vier Staffeln nie etwas gefragt hat, fragt: „Und? War es weit?“ Kunibert: „Hin schon.“ Kein Fest.
-- **Durchgerechnet mit dem Skript** (`node abenteuer/geruest.mjs --staffel 4`, in dieser Sitzung): keine Sackgasse, niemand muss einen früheren Tag wiederholen, nach einer Umkehr ist Tag 7 immer gewinnbar. Der erste Versuch ist in 80 % der Wege mit Tasten gewinnbar (Staffel 3: 85 %). Raten gewinnt am ersten Versuch im Mittel 6,2 %, über alle Tage 19,5 % (Grenze: 20 %). Mit immer derselben Taste gewinnt niemand.
+- **Durchgerechnet mit dem Skript** (`node abenteuer/geruest.mjs --staffel 4`, in dieser Sitzung): keine Sackgasse, niemand muss einen früheren Tag wiederholen, nach einer Umkehr ist Tag 7 immer gewinnbar. Der erste Versuch ist in 80 % der Wege mit Tasten gewinnbar (Staffel 3: 85 %). Raten gewinnt am ersten Versuch im Mittel 6,2 %, über alle Tage 19,5 % (Grenze: 20 %). Mit immer derselben Taste gewinnt niemand. Die Überarbeitung nach dem Gegenlesen hat daran nichts geändert: Sie hat Texte geändert, keine Weiche und kein Wort.
 
 ## Wie man das Gerüst prüft
 
@@ -40,7 +40,7 @@ Der Rest ist Wissen und Ausrüstung. Jedes Wort hat zwei bis vier Quellen an den
 | `nass` | Dick und nass eingepackt schläft der Stein, sogar mittags in der Sonne | Lichtung (1), Kiesel mit `bezahlt` (1), Steig in der Schlucht (3), Waschplatz (5) |
 | `kreis` | Der Drache kreist linksherum. Wo er der Sonne entgegenfliegt, ist er blind, zwei ruhige Atemzüge lang | Köhler am Hang (1), Schaufeln mit `wiedergut` (1), Blick zurück vom Pass (2), Türmer (5) |
 | `sturz` | Klappt er die Flügel zu und stürzt, kann er nicht mehr abbiegen | Hang (1), Takt in der Schlucht (3), Eisvogel (4, Abwarten), Türmer (5) |
-| `gier` | Er sieht nur, was er haben will. Alles andere ist ihm Gras, auch ein Ritter | Lichtung (1), Kutscher mit `pferd` (2), zu früh gezogen (3), das Dorf erzählt (5) |
+| `gier` | Solange er etwas haben will, sieht er sonst nichts, auch Kunibert nicht. Erst wenn er es hat, passt er auf | Lichtung (1), Kutscher mit `pferd` (2), zu früh gezogen (3), das Dorf erzählt (5) |
 | `atem` | Der Berg atmet: Erst zischt er lange, dann ist er still, drei ruhige Atemzüge lang | Felsen am Pass (2), der Fluss zittert (4), Türmer (5) |
 | `linien` | Die dicken roten Linien führen dahin, wo es heiß ist. Die alte Frau ist der dünnsten nachgegangen | Feuer am Pass (2, Abwarten), am Abend mit `bezahlt` (2), Höhle (3) |
 | `echo` | In einer Schlucht ruft es von überall zurück. Niemand weiß, wo der Rufer sitzt | Kutscher mit `pferd` (2), Bachbett (3) |
@@ -52,10 +52,12 @@ Dazu drei Dinge, eine Zusage und die drei Beziehungen:
 | `zange` | Eine Zange, so lang wie Kunibert selbst. Sie fasst Heißes und wirft weit, aber nur, wenn sie kalt ist: Rotes Eisen ist weich | Schmied (1), Glockengießer (5) |
 | `sohlen` | Sohlen aus dickem Holz mit Riemen. Heißer Boden macht ihnen nichts | Schmied (1), Fährfrau (4), Mädchen im Dorf (5) |
 | `glut` | Ein kleiner Topf aus Ton mit Glut unter Asche. Man sieht sie nicht. Langsam pusten macht heiß, Wasser macht sie aus | Schmied (1), Köhler mit `wiedergut` (2), Fährfrau (4), Glockengießer (5) |
-| `glocken` | Das Dorf an den Feuerbergen läutet für Kunibert. Der Drache hört es auch und kommt tief herunter | Die ganze Wahrheit sagen (5), beim Nähen erzählen (5) |
+| `glocken` | Das Dorf an den Feuerbergen läutet, sobald Kunibert an den Kupferkessel schlägt. Der Drache hört es auch und kommt tief herunter | Die ganze Wahrheit sagen (5), beim Nähen erzählen (5) |
 | `pferd`, `wiedergut`, `bezahlt` | Die drei Beziehungen aus den Staffeln davor. Wer sie nicht mitbringt, kann sie hier gewinnen | Den Braunen zudecken (2); beim Köhler schaufeln (1); der alten Frau einen Kiesel für das leere Brett bringen (1) |
 
 **Drei Dinge hat jeder:** den Kasten des Schmieds (Eisen außen, Lehm innen, gerade so groß wie ein Laib Brot), die kleine Schaufel vom Herd und den Kupferkessel der Wirtin. Der Kasten hält das Leuchten drinnen, aber keine Hitze draußen. Darum reicht er allein nicht.
+
+**Zwei Sätze hört jeder am Abend von Tag 5,** vom Glockengießer: „Holz hält so etwas Heißes nicht lange aus. Und Handschuhe noch kürzer!“ und „Außen heiß ist schnell kalt! Nur was durch und durch glüht, das bleibt heiß!“ Ohne sie sind zwei Folgen an Tag 6 (`k_nest`, `k_glut`) nicht zu ahnen.
 
 ## Der Berg: vier Fragen, zweimal
 
@@ -64,18 +66,22 @@ Das Muster heißt: hin (kühl und dunkel), hindurch, wach machen, hinein. Tag 6 
 | Tag 6, außen hinauf | Schwert | Schild | Laterne | Abwarten |
 | --- | --- | --- | --- | --- |
 | **1. Wie bringt Kunibert den Stein über die Asche?** | Rennen: `sohlen` | Dick einpacken und ruhig gehen: `nass`. **Folge:** Der Stein ist tropfnass (`k_nass`) | Dem Drachen beim Kreisen zusehen: `kreis`. **Folge:** Der Mittag ist vorbei (`spaet`) | Mit `kreis` kommt er spät hinüber (`spaet`), sonst Umkehr |
-| **2. Wie findet Kunibert durch den Dampf?** | Von Stein zu Stein, wenn der Weg frei ist: `atem` | Langsam gehen und nach hinten horchen: `glocken`. **Folge:** Der Drache fliegt jetzt tief (`k_glocken`) | Die Laterne dicht über den Boden: `linien` | Umkehr |
+| **2. Wie findet Kunibert durch den Dampf?** | Von Stein zu Stein, wenn der Weg frei ist: `atem` | An den Kessel schlagen und dann langsam gehen, immer nach hinten horchen: `glocken`. Das Dorf antwortet erst auf dieses Zeichen. **Folge:** Der Drache fliegt jetzt tief (`k_glocken`) | Die Laterne dicht über den Boden: `linien` | Umkehr |
 | **3. Wie macht Kunibert den Stein wieder heiß?** | Tief in den roten Spalt halten: `zange`. **Folge:** Die Zange ist weich (`k_zange`) | Ein kleines Feuer machen und pusten: `glut`, wenn der Stein nicht nass ist. **Folge:** Er ist nicht durch und durch heiß (`k_glut`) | Die Stelle suchen, wo er hingehört: `linien`. **Folge:** Er ist zu heiß zum Halten (`k_nest`) | **Klug:** Kunibert wartet auf den Mittag. Die Sonne weckt den Stein. Geht nicht, wenn es schon zu spät ist oder der Stein tropft |
 | **4. Der Drache kommt. Was tut Kunibert mit dem Stein?** | Sofort weit hinauswerfen: `zange`, wenn sie kalt ist. **Sieg** (`o_wurf`) | Auf die schräge Kante legen und weggehen: `gier`, wenn er durch und durch heiß ist. **Sieg** (`o_kante`) | Hochhalten und den Augenblick abpassen: `sturz`, wenn der Stiel hält und der Drache von oben kommt. **Sieg** (`o_sturz`) | Der Stein wird dunkel. Umkehr |
 
 | Tag 7 nach einer Umkehr, innen hindurch | Schwert | Schild | Laterne | Abwarten |
 | --- | --- | --- | --- | --- |
-| **1. Wie kommt Kunibert ungesehen zum alten Gang?** | Alle Glocken läuten lassen und offen gehen: `glocken`. **Folge:** Dem Drachen summen die Ohren (`k_ohren`) | Mitten in der Ziegenherde gehen: `pferd`. **Folge:** Eine kleine weiße Ziege kommt mit (`k_ziege`) | Nur gehen, wenn der Dampf davorsteht: `atem`. **Folge:** Das Glas der Laterne ist beschlagen (`k_beschlagen`) | Mit `kreis`: Er geht, als die Sonne den Drachen blendet. **Folge:** Der breite Gang wird zu heiß (`spaet2`). Sonst Umkehr |
+| **1. Wie kommt Kunibert ungesehen zum alten Gang?** | Alle Glocken läuten lassen (ein Schlag an den Kessel) und offen gehen: `glocken`. **Folge:** Dem Drachen summen die Ohren (`k_ohren`) | Mitten in der Ziegenherde gehen: `pferd`. **Folge:** Eine kleine weiße Ziege kommt mit (`k_ziege`) | Nur gehen, wenn der Dampf davorsteht: `atem`. **Folge:** Das Glas der Laterne ist beschlagen (`k_beschlagen`) | Mit `kreis`: Er geht, als die Sonne den Drachen blendet. **Folge:** Der breite Gang wird zu heiß (`spaet2`). Sonst Umkehr |
 | **2. Welchen Weg nimmt Kunibert im Berg?** | Den breiten Gang, rennen: `sohlen`, wenn es noch Nacht ist | Stehen und fühlen, wo die Luft geht: `atem`, wenn die Ziege nicht dabei ist | Den Linien nach: `linien`, wenn das Glas klar ist | Umkehr |
-| **3. Wie hält Kunibert den Stein dunkel bis zum Fenster?** | In die tiefe kalte Rinne halten: `zange` | Ganz neu verpacken: `nass`, wenn die Ziege nicht dabei ist (sie frisst das Tuch) | Etwas suchen, das kein Licht hinauslässt: `glut`. Unter Asche sieht man Glut nicht | Umkehr |
-| **4. Was tut Kunibert mit dem glühenden Stein?** | Laut in den Schlund rufen und werfen: `echo`, wenn dem Drachen nicht die Ohren summen. **Sieg** | Ins Fenster legen und rückwärts ins Dunkle gehen: `gier`. **Sieg** | Weit hinaushalten und das Licht wandern lassen: `zange`. **Sieg** | **Klug:** mit `sturz` wartet er, bis die Flügel zuklappen. **Sieg** |
+| **3. Wie hält Kunibert den Stein dunkel bis zum Guckloch?** | In die tiefe kalte Rinne halten: `zange` | Ganz neu verpacken: `nass`, wenn die Ziege nicht dabei ist (sie frisst das Tuch) | Etwas suchen, das kein Licht hinauslässt: `glut`. Unter Asche sieht man Glut nicht | Umkehr |
+| **4. Was tut Kunibert mit dem glühenden Stein?** | Laut in den Schlund rufen und werfen: `echo`, wenn dem Drachen nicht die Ohren summen. **Sieg** | Ins Guckloch legen und rückwärts ins Dunkle gehen: `gier`. **Sieg** | Weit hinaushalten und das Licht wandern lassen: `zange`. **Sieg** | **Klug:** mit `sturz` wartet er, bis die Flügel zuklappen. **Sieg** |
 
-**Jede Folge ist zu hören, bevor sie zählt.** Vor der dritten Frage tropft der Stein, oder der Schatten ist schon lang. Vor der vierten hängt die Zangenspitze herunter wie eine Kerze in der Sonne, der Stiel raucht, der Stein wird im Wind schwarz, oder der Drache kommt flach von der Seite. Kein Satz sagt, was das bedeutet.
+**Der Ort der vierten Frage, Tag 6:** Unter der Kante steht ein breites Sims vor. Nur an einer Stelle ist die Kante schräg, und der Fels fällt glatt bis in die Glut. Dort liegt ein Buckel im Fels, hinter dem gerade ein Ritter knien kann. Schild und Laterne geschehen dort. Zum Ausholen ist dort kein Platz: Wer wirft, steht über dem Sims.
+
+**Der Ort der vierten Frage, Tag 7:** Das Guckloch ist gerade so groß, dass ein Ritter darin stehen kann. „Für einen Drachen ist es ein Mauseloch.“ Der Drache liegt genau darüber auf dem Rand, mit dem Rücken zum Schlund. Zwei der drei Gänge führen hin, der mit dem Schlamm nicht.
+
+**Jede Folge ist zu hören, bevor sie zählt,** und sie kommt als Letztes vor der Frage. Vor der dritten Frage tropft der Stein, oder der Schatten ist schon lang. Vor der vierten hängt die Zangenspitze herunter wie eine Kerze in der Sonne, der Stiel raucht, der Stein wird im Wind schwarz, oder der Drache kommt flach von der Seite. Kein Satz sagt, was das bedeutet.
 
 **Keine Taste ist die beste:** Mit immer derselben Taste gewinnt an Tag 6 niemand. Schwert, Schwert, Schwert macht die Zange weich. Viermal Schild löscht die Glut. Bei viermal Laterne raucht der Stiel.
 
@@ -89,17 +95,17 @@ Zu jedem Tag stehen unten **Vorschläge für kleine Wahlen** (Messlatte, Abschni
 
 ### Tag 1: Der heißeste Tag
 
-Der Hahn kräht nur halb und lässt den Rest weg. Die Wirtin sagt ihre zwei Sätze: Die alte Frau bekommt wieder Brot und Gruß wie alle anderen. Und jeder Herd im Dorf hat jetzt einen Deckel. Dann ziehen die Leute die Läden zu: Der Drache kreist am hellen Tag, rot wie ein Ziegel, immer über dem Haus der alten Frau. Kunibert denkt es zu Ende, bevor es ein anderer sagt. Die Wirtin sagt nichts. Sie holt den großen Rucksack vom Haken.
+Der Hahn kräht nur halb und lässt den Rest weg. Die Wirtin sagt ihre zwei Sätze: Die alte Frau bekommt wieder Brot und Gruß wie alle anderen. Und jeder Herd im Dorf hat jetzt einen Deckel. Dann ziehen die Leute die Läden zu: Der Drache kreist am hellen Tag, rot wie ein Ziegel, immer über dem Haus der alten Frau. Er spuckt wieder Feuer; quer über ihr Moosdach läuft ein schwarzer Streifen. Kunibert denkt es zu Ende, bevor es ein anderer sagt. Die Wirtin sagt nichts. Sie holt den großen Rucksack vom Haken.
 
 | Ort | Schwert | Schild | Laterne | Abwarten |
 | --- | --- | --- | --- | --- |
-| **Lichtung der alten Frau** (Schwert) | Mitten hinüberlaufen. Der Drache sieht ihn gar nicht an. `gier` | Ihr einen grauen Kiesel für das leere Brett bringen. „Der kann nichts.“ – „Eben.“ `bezahlt`. Wer das schon hat, bekommt nasses Moos: `nass` | Im Farn liegen und zusehen: Mittags knistert es im Haus, nasses Moos macht es still. `nass` | Er wartet, bis der Schatten fort ist. Nichts |
-| **Schmiede** (Schild) | Etwas zum Zupacken. `zange` | Etwas, worauf er sicher steht. `sohlen` | Zusehen, wie kaltes Eisen rot wird. `glut` | Er tritt den Blasebalg. Nichts |
-| **Hang des Köhlers** (Laterne) | Das Loch im Meiler zuschaufeln. `wiedergut`. Wer das schon hat, bleibt mit dem Köhler liegen und zählt: `kreis` | Den Köhler fragen, was er gesehen hat. `kreis` | Hinsehen, wie der Drache herunterkommt, quer durch die Brombeeren. `sturz` | Der Köhler schaufelt allein. Nichts |
+| **Lichtung der alten Frau** (Schwert) | Mitten hinüberlaufen. Der Drache sieht ihn gar nicht an. `gier` | Ihr einen grauen Kiesel für das leere Brett bringen. „Der kann nichts.“ – „Eben.“ `bezahlt`. Wer das schon hat, bekommt nasses Moos: `nass` | Im Farn liegen und zusehen: Mittags knistert es im Haus, nasses Moos macht es still. `nass` | Er wartet, bis der Schatten fort ist. Kein Wort. Er sieht: Als die Sonne mittags ins Fenster scheint, leuchtet es drinnen rot |
+| **Schmiede** (Schild) | Etwas zum Zupacken. `zange` | Etwas, worauf er sicher steht. `sohlen` | Zusehen, wie kaltes Eisen rot wird. `glut` | Er tritt den Blasebalg. Kein Wort. Er sieht: Die rote Stange wird außen schwarz, sobald sie im Zug liegt |
+| **Hang des Köhlers** (Laterne) | Das Loch im Meiler zuschaufeln. `wiedergut`. Wer das schon hat, bleibt mit dem Köhler liegen und zählt: `kreis` | Den Köhler fragen, was er gesehen hat. `kreis` | Hinsehen, wie der Drache herunterkommt, quer durch die Brombeeren. `sturz` | Der Köhler schaufelt allein. Kein Wort. Er sieht: Oben am kalten Grat dreht der Drache jedes Mal um |
 
 Wer an der ersten Wahl abwartet, sitzt hinter dem Laden, bis die Sonne sinkt.
 
-Für alle am Abend, im Haus der alten Frau: die Regel mit dem Mittag, der Fleck aus Ruß und ihr Topf. Sie legt Kunibert den Stein in die Hände. „Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr.“ Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. Niemand erklärt es.
+Für alle am Abend, im Haus der alten Frau: die Regel mit dem Mittag, der Fleck aus Ruß und ihr Topf. Sie sagt: „Wer so etwas hat, der muss darauf aufpassen, Tag und Nacht.“ Am Tag des Siegs gilt der Satz dem Drachen. Sie legt Kunibert den Stein in die Hände. „Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr.“ Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. Niemand erklärt es.
 
 **Das Lied (für alle, am Abend):** Der Kutscher sagt: Für einen weiten Weg braucht man ein Lied. Er kennt drei und pfeift sie an: eins geht wie ein Pferd im Trab (Schwert), eins steigt wie eine Treppe (Schild), eins hört auf wie eine Frage (Laterne). Diese Wahl gewinnt nichts und kostet nichts. Kunibert pfeift sein Lied auf der Treppe, weil er denkt, es hört keiner. Es kommt an Tag 2 und Tag 5 wieder. Und am letzten Abend der Staffel summt es jemand in der Küche (Abschnitt „Das Lied“).
 
@@ -149,7 +155,7 @@ Die Schlucht hört auf. Der Fluss ist breit wie zehn Dorfplätze, und dahinter s
 
 Wer das Wort schon hat, bekommt eine eigene Fassung: Die Fährfrau zeigt ihm, wie man die Riemen kreuzt, oder legt ihm harte Kohle dazu.
 
-Dann kommt das Gewitter, eine **kleine Wahl** ohne Wort: die Fähre an Land ziehen (Schwert), mit elf Ziegen unter das umgedrehte Boot (Schild) oder auf der Düne die Berge im Blitz sehen (Laterne). Bei Gewitter fliegt der Drache nicht.
+Mittag, mitten auf dem Fluss: **Der Drache kommt tief herunter.** Ohne `nass` ist der Stein wach geworden, mit `nass` sieht er nach, was auf dem Wasser so glitzert. Seine Flügel machen Wellen, sein Feuer geht als langer Streifen quer über das Wasser, weit weg von der Fähre, und der halbe Fluss wird weiß vor Dampf. Zum ersten Mal fragt die Fährfrau nichts. Dann eine **kleine Wahl** ohne Wort: „Wo verstecken sie sich?“ Mitten im Dampf, den er selbst gemacht hat (Schwert), mit elf Ziegen unter dem alten Boot (Schild) oder still zwischen Treibholz (Laterne). Wer abwartet, den schiebt der Wind seiner Flügel ans andere Ufer. Danach das Gewitter: Nass wird er nicht gern, er dreht ab. Im Blitz sieht Kunibert die drei Berge, „der mittlere oben offen wie ein Topf ohne Deckel“. Dann die zehnte Frage der Fährfrau, die erste mit Antwort: „Hattest du keine Angst?“ – „Doch.“
 
 Kleine Wahlen, zusätzlich: (a) Welche von den neun Fragen beantwortet Kunibert: die nach dem Helm, die nach der Dohle oder die nach dem Rucksack? (b) Am Abend: Fischsuppe rühren, der Ziege Grete den Umhang lassen oder durch das Loch im Bootsboden die Sterne suchen.
 
@@ -159,16 +165,18 @@ Kleine Wahlen, zusätzlich: (a) Welche von den neun Fragen beantwortet Kunibert:
 
 | Am Morgen | Schwert | Schild | Laterne | Abwarten |
 | --- | --- | --- | --- | --- |
-| **Wie antwortet Kunibert dem Dorf?** | Die ganze Wahrheit sagen, auch das Schlimme. „Du sagst es wenigstens.“ `glocken` | Erst einmal mit anpacken, am Waschplatz. `nass` | Zurückfragen und zuhören: Er sah nur den blanken Eimer, nie den Mann daneben. `gier` | Er sagt nichts, und die Leute müssen kochen. Nichts |
+| **Wie antwortet Kunibert dem Dorf?** | Die ganze Wahrheit sagen, auch das Schlimme. „Du sagst es wenigstens.“ `glocken` | Erst einmal mit anpacken, am Waschplatz. `nass` | Zurückfragen und zuhören: Er sah nur den blanken Eimer, nie den Mann daneben. `gier` | Er sagt nichts, und die Leute müssen kochen. Kein Wort. Ein Kind schenkt ihm einen Blick auf sein Glöckchen |
 
 | Am Nachmittag | Bringt, was noch fehlt |
 | --- | --- |
 | **Schwert:** beim Glockengießer am Ofen | zuerst `zange`, sonst `glut`, sonst darf er eine Glocke gießen |
 | **Schild:** auf dem Platz bei den Leuten | zuerst `sohlen`, sonst `glocken`, sonst ein Stück schwarzer Kuchen |
 | **Laterne:** beim Türmer | zuerst `atem`, dann `kreis`, dann `sturz`, sonst setzt er ihm seinen Hut auf |
-| **Abwarten** | Er nimmt den ganzen Nachmittag für die Kinder den Helm ab und auf. Nichts |
+| **Abwarten** | Er nimmt den ganzen Nachmittag für die Kinder den Helm ab und auf. Kein Wort. Er sieht: Unter dem Drachen geht eine Ziegenherde heim, und er sieht nicht einmal hin (Saat für Tag 7) |
 
-Für alle: Der Weg hinauf hat drei Stücke, erst Asche, dann Dampf, dann den Rand. Am Abend sieht Kunibert vom Turm in den Schlund. Die Alte: „Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er sieht nur, was andere haben.“ Da fällt Kunibert ein, wie es gehen könnte. Die Aufgabe ist ausgesprochen: unterwegs dunkel, oben heiß.
+Für alle: Der Weg hinauf hat drei Stücke, erst Asche, dann Dampf, dann den Rand. Am Abend sieht Kunibert vom Turm in den Schlund. Die Alte: „Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er sieht nur, was andere haben.“ Da fällt Kunibert ein, wie es gehen könnte. Die Aufgabe ist ausgesprochen: unterwegs dunkel, oben heiß. Warum nicht einfach schwarz hineinwerfen? „Dann ist der Stein fort, aber der Drache nicht.“ Der Glockengießer sagt seine zwei Sätze über Holz und über Heißes (Abschnitt „Die Regeln der Reise“).
+
+**Die Frage der Alten bekommt auf jedem Weg eine Antwort.** Ohne `glocken` sagt Kunibert es am Tisch: „Ja. Er ist mir nachgeflogen, und das ist schlimm für euch. Ich will ihn nicht hierlassen. Wie das geht, weiß ich noch nicht.“ Die Alte nickt nicht. Aber sie schiebt ihm die Suppe hin. Von den Glocken sagt sie kein Wort.
 
 Kleine Wahlen: (a) Was dürfen die Kinder ausprobieren: den Helm, die Laterne oder den Umhang? (b) Die sehr scharfe Suppe: aufessen, höflich blasen oder nachsehen, was darin schwimmt. (c) Welche Glocke gefällt ihm am besten: die größte, die kleinste oder die, die falsch klingt?
 
@@ -181,13 +189,13 @@ Vier Fragen (Tabelle im Abschnitt „Der Berg“). Vor jeder Frage erinnert ein 
 | Ende | Was passiert | Am Abend |
 | --- | --- | --- |
 | `u_stiefel` (`kam_asche`) | Die Asche läuft ihm heiß in die Stiefel | Ein Mädchen stellt Holzsohlen neben den Teller. `sohlen` |
-| `u_umhang` (`kam_asche`) | Der trockene Umhang macht den Stein warm statt kühl | Die Wäscherin: „Nass musst du ihn einpacken.“ `nass` |
+| `u_umhang` (`kam_asche`) | Er macht den Umhang nass, wie er es gelernt hat. Aber der dünne Stoff ist auf halbem Weg trocken | Die Wäscherin: „Nass war schon richtig. Aber nass reicht nicht. Dick muss es sein.“ `nass` |
 | `u_schatten`, `u_gewartet` (`kam_asche`) | Er weiß nicht, wann der Drache nicht hersehen kann | Der Türmer zeigt die Runde und die blinde Stelle. `kreis` |
 | `u_zischen` (`kam_dampf`) | Er springt, als es gerade zischt, und steht wieder am Anfang | Der Türmer legt seine Hand auf die große Glocke. `atem` |
-| `u_im_kreis` (`kam_dampf`) | Ohne Glocken geht er im Kreis | Die Alte zieht den Lappen aus ihrer Glocke. `glocken` |
+| `u_im_kreis` (`kam_dampf`) | Er schlägt an den Kessel, aber im Dorf stecken noch die Lappen. Er geht im Kreis | Die Alte zieht den Lappen aus ihrer Glocke. `glocken` |
 | `u_dicke_linie` (`kam_dampf`) | Die dickste Linie endet am Schlamm | Die Alte zeichnet Linien in die verschüttete Suppe. `linien` |
 | `u_warm` (`kam_dampf`) | Er wartet, bis der Dampf weg ist. Er geht nie weg | Der Türmer: „Er atmet.“ `atem`. Wer es weiß: „Länger macht er nie Pause.“ |
-| `u_zu_kurz` (`kam_rand`) | Die kleine Schaufel reicht nicht in den Spalt | Der Glockengießer legt die Zange auf den Tisch. `zange` |
+| `u_zu_kurz` (`kam_rand`) | Die kleine Schaufel reicht nicht in den Spalt, und der Kessel passt nicht hinein | Der Glockengießer legt die Zange auf den Tisch. `zange` |
 | `u_kein_feuer` (`kam_rand`) | Späne und Wut machen keine Glut | Der Glockengießer: „Langsam!“ `glut` |
 | `u_nasse_glut` (`kam_rand`) | Der nasse Stein löscht die Glut | „Nass und Glut, das sind zwei, die sich nicht mögen!“ Kein Wort, aber neue Glut |
 | `u_viele_linien` (`kam_rand`) | Der ganze Fels ist voller Linien | Die Alte: „Der dünnsten. Nur der.“ `linien` |
@@ -196,13 +204,13 @@ Vier Fragen (Tabelle im Abschnitt „Der Berg“). Vor jeder Frage erinnert ein 
 | `u_sims` (`kam_rand`) | Mit der Schaufel kommt der Stein nur bis auf das Sims | Der Glockengießer macht vor, wie man mit der Zange wirft. `zange` |
 | `u_weich` (`kam_rand`) | Die rote Zange biegt sich | „Heiß machen kann sie. Werfen kann sie auch. Aber nicht beides hintereinander!“ Kein Wort |
 | `u_zurueckgeholt` (`kam_rand`) | Er denkt, der Drache meint ihn | Ein Mann erzählt von seinem Eimer. `gier` |
-| `u_ausgekuehlt` (`kam_rand`) | Der Stein wird auf der Kante schwarz | „Außen heiß ist schnell kalt.“ Kein Wort |
+| `u_ausgekuehlt` (`kam_rand`) | Der Stein wird auf der Kante schwarz. Kunibert zieht ihn weg, bevor der Drache da ist | „Außen heiß ist schnell kalt“, sagt Kunibert selbst. Der Glockengießer: „So etwas nimmt man gleich!“ Kein Wort |
 | `u_zu_frueh` (`kam_rand`) | Er lässt los, als die Flügel noch schlagen | Ein Kind erzählt vom Misthaufen. `sturz` |
 | `u_stiel` (`kam_rand`) | Der Stiel bricht, der Stein liegt unter dem Kessel | Ein neuer Stiel. „So etwas Heißes hält keiner lange in die Luft.“ Kein Wort |
 | `u_flach` (`kam_rand`) | Der Drache kommt von der Seite und kann abbiegen | Der Türmer: „Wer unten fliegt, der stürzt nicht.“ Er zeigt auf die große Glocke. Kein Wort |
 | `u_dunkel` (`kam_rand`) | Er kann sich nicht entscheiden, der Stein wird dunkel | Zwei Kinder spielen Drache. „Du musst früher loslassen. Oder später. Aber irgendwann musst du.“ Kein Wort |
 
-**Nach dem Sieg, auf jedem Weg:** Der Drache liegt in der Glut bis zum Hals, den Stein zwischen den Krallen. Er sieht Kunibert, zum allerersten Mal richtig. Er brüllt. Er hebt einen Flügel in den kalten Wind und zieht ihn wieder ein. „Er ist böse, und er ist warm, und warm ist ihm lieber.“ Dann die drei tiefen Töne und der Satz der alten Frau: „Du kannst ihn nicht festhalten. Das muss er schon selber tun.“ Kunibert: „Jetzt hält er sich selber fest.“ Im Dorf ziehen die Kinder die Lappen aus den Glocken.
+**Nach dem Sieg, auf jedem Weg:** Der Drache liegt in der Glut bis zum Hals, den Stein zwischen den Krallen, „wie ein Deckel auf dem Topf“, und der rote Schein wird klein (der Satz der Wirtin von Tag 1, ohne dass es jemand sagt). Jetzt hat er, was er will, und muss darauf aufpassen: Er sieht Kunibert sofort. Er brüllt und stemmt sich hoch. Da macht der kalte Wind den Stein am Rand schwarz, und er taucht ihn schnell wieder ein. „Und dalassen kann er ihn nicht: Was man hier loslässt, das sinkt.“ „Er ist böse, und er ist warm, und warm ist ihm lieber.“ Dann die drei tiefen Töne und der Satz der alten Frau: „Du kannst ihn nicht festhalten. Das muss er schon selber tun.“ Kunibert: „Jetzt hält er sich selber fest.“ Im Dorf ziehen die Kinder die Lappen aus den Glocken.
 
 Kleine Wahl (höchstens eine): Am Morgen auf der Treppe: Was antwortet er den Kindern, ob er Angst hat? „Ein bisschen“, „Nur vor der Suppe“ oder ein Blick zum Berg.
 
@@ -210,21 +218,32 @@ Kleine Wahl (höchstens eine): Am Morgen auf der Treppe: Was antwortet er den Ki
 
 Der Titel stimmt für beide Hälften: Nach einer Umkehr geht Kunibert zurück zum Berg, nach dem Sieg zurück nach Hause.
 
-**Nach einer Umkehr: ein anderer Weg.** Es ist noch Nacht. Die Alte zieht Kunibert am großen Zeh. Oben am Rand liegt der Drache, zwei gelbe Augen auf den Hang gerichtet. Kunibert denkt nach: Wenn er damals draußen lag, ist die mit dem Topf innen gegangen. Es gibt einen alten Gang. Er fängt bei der warmen Quelle an und hört auf an einem Fenster in der Wand des Schlunds. Kunibert erinnert sich mit einem Satz an den ersten Versuch (`kam_asche`, `kam_dampf` oder `kam_rand`).
+**Nach einer Umkehr: ein anderer Weg.** Es ist noch Nacht. Die Alte zieht Kunibert am großen Zeh. Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Kunibert denkt es zu Ende: „Dann ist die mit dem Topf innen gegangen.“ Es gibt einen alten Gang, von der warmen Quelle bis zu einem Guckloch in der Wand des Schlunds. „Und das sagst du mir erst jetzt?“ – „Einmal hat ihn eine gefunden. Du weißt, was dann kam.“ Kunibert erinnert sich mit einem Satz an den ersten Versuch (`kam_asche`, `kam_dampf` oder `kam_rand`).
 
 **Am Morgen bringen Leute, was noch fehlt,** damit jeder Weg eine offene Stelle hat: Die Kinder haben über Nacht die Lappen aus den Glocken gezogen (`glocken`, wenn auch `atem` fehlt). Die Wäscherin bringt ihr gutes Tuch (`nass`, wenn auch `zange` und `glut` fehlen). Ein Mann am Brunnen erzählt von seiner Pfanne (`gier`, wenn auch `zange` fehlt). Die Alte erzählt von den Linien (`linien`, wenn auch `sohlen` und `atem` fehlen). Darum ist der Tag immer zu gewinnen.
 
-Die vier Fragen stehen im Abschnitt „Der Berg“. Neu gegen Tag 6 sind Weg, Tageszeit, Figuren (eine Ziegenherde) und die Aufgabe, den Stein im Warmen dunkel zu halten. Ähnliche Bilder (das Schlammloch, der Umhang) trifft kein Kind zweimal: Wer sie an Tag 6 hatte, hat danach das Wort und kommt an Tag 7 dort nicht mehr hin.
+Die vier Fragen stehen im Abschnitt „Der Berg“. Neu gegen Tag 6 sind Weg, Tageszeit, Figuren (eine Ziegenherde) und die Aufgabe, den Stein im Warmen dunkel zu halten. Ähnliche Bilder (das Schlammloch, der Umhang) trifft kein Kind zweimal: Wer sie an Tag 6 hatte, hat danach das Wort und kommt an Tag 7 dort nicht mehr hin. Vor jeder Frage stehen höchstens zwei Erinnerungen, und die Folge der letzten Antwort steht zuletzt.
 
-**Umkehr an Tag 7:** Jede endet unten im Dorf, der Stein liegt wieder im Kasten. „Der Gang läuft nicht weg“, sagt die Alte. Niemand schenkt am Abend noch etwas, und niemand nennt eine Frist. Der Grund ist das Gerät: Wer einen Tag noch einmal spielt, verliert, was er an diesem Tag gemerkt hat. „Gestern“ fällt nach einer Umkehr nicht. Die Kinder erklären, was sie anders gemacht hätten: „Es sind elf verschiedene Pläne. Einer ist ziemlich gut.“
+**Umkehr an Tag 7:** Jede endet unten im Dorf, der Stein liegt wieder im Kasten. Niemand schenkt am Abend noch etwas, und niemand nennt eine Frist. Der Grund ist das Gerät: Wer einen Tag noch einmal spielt, verliert, was er an diesem Tag gemerkt hat. „Gestern“ fällt nach einer Umkehr nicht. Dafür gibt es **genau einen Hinweis**, beiläufig und je nach Frage. Er zeigt auf etwas, das Kunibert schon hat und das an dieser Frage geht:
 
-**Nach dem Sieg an Tag 7:** Kunibert sieht vom Fenster hinunter. Der Drache brüllt, schiebt sich bis an die Schultern in die kühle Luft, schüttelt sich und rutscht wieder hinein. „All die Jahre hat er davorgelegen und nicht hineingesehen.“ Wieder die drei tiefen Töne und der Satz. Drei Teller Suppe, und dann will er nach Hause.
+| Umkehr bei | Knoten | Hinweis (der erste, der passt) |
+| --- | --- | --- |
+| Frage 1, Hang | `faden_weg` | `glocken`: Die Seile hängen noch neben jeder Tür, eins schaukelt. Sonst `atem`: Er zählt beim Essen mit, wie lange der Dampf am Hang steht |
+| Frage 2, Gabelung | `faden_gang` | `sohlen`: unten nur ein wenig schwarz. Sonst `atem`: Es zieht kühl durch die Kammer. Sonst `linien`: Er fährt mit dem Finger die dünnste nach. Sonst sagt ein Satz, was gestört hat (die Ziege oder die Sonne) |
+| Frage 3, der Stein wird wach | `faden_dunkel` | `glut`: „Der kleine Topf steht daneben auf dem Brett. Man sieht nicht, dass er brennt.“ Sonst `zange`: Die Kinder lassen sie in den Brunnen hinunter, sie reicht bis ins Wasser. Sonst `nass`: Das dicke Tuch tropft den ganzen Tag. War die Ziege dabei: „Nur an die Ziegen darfst du es nicht lassen.“ |
+| Frage 4, Guckloch | `faden_ende` | `gier`: Die Kinder spielen Drache mit einem Apfel; wer ihn hinlegt und weggeht, wird nicht gefangen. Sonst `zange`: Eine Katze tappt nach dem Lichtfleck, den sie an die Mauer wirft |
+
+Danach für alle: Die Kinder erklären, was sie anders gemacht hätten. „Es sind elf verschiedene Pläne. Einer ist ziemlich gut.“ Die Alte: „Der Gang läuft nicht weg.“
+
+**Nach dem Sieg an Tag 7:** Kunibert sieht vom Guckloch hinunter. Der Drache deckt die Glut zu wie ein Deckel den Topf. Er brüllt und schiebt sich hoch, der Stein wird am Rand schwarz, und er taucht ihn schnell wieder ein. Wieder die drei tiefen Töne und der Satz, und dazu der von Tag 1: „Denn wer so etwas hat, der muss darauf aufpassen, Tag und Nacht.“ Im Dorf nickt er nur, und die Glocken fangen an zu läuten. Dann steht schon der Wagen da.
+
+**Damit dieser Tag nicht zu lang wird** (Berg und Heimreise an einem Tag), ist er überall gekürzt. Die Notiz ist hier fast schon der Text: mit den vier Fragen und allen Ansagen 1 660 Wörter im Mittel, höchstens 1 780 (gerechnet über alle 8 192 Stände, 78 336 Wege mit Sieg). Der Knoten `reisefertig` und drei Absätze der Heimreise gehören nur zum Morgen danach (`wenn` mit `o_wurf`, `o_kante` oder `o_sturz`).
 
 **Nach dem Sieg an Tag 6: der Morgen danach.** Je ein Satz, wie es gelang (`o_wurf`, `o_kante`, `o_sturz`). Eine **kleine Wahl** ohne Wort: noch einmal hinauf an den Rand (Schwert), dem Glockengießer die große Glocke gerade hängen (Schild) oder vom Turm nach Norden sehen (Laterne).
 
-**Die Heimreise (für alle, die gewonnen haben):** Mit `pferd` kommt der Braune um die Ecke: „Er hat keine Ruhe gegeben.“ Ohne `pferd` nimmt ihn ein Eselskarren mit bis zum Fluss, dort wartet der Kutscher. Unterwegs schläft Kunibert. Ob es ein Tag war oder viele, sagt niemand. Am Waldrand steht die alte Frau. „Er ist drin. Und er bleibt.“ Sie: „Dann ist das Brett jetzt frei.“ Ob ihr das gefällt, sagt sie nicht.
+**Die Heimreise (für alle, die gewonnen haben):** Mit `pferd` kommt der Braune um die Ecke: „Er hat keine Ruhe gegeben.“ Ohne `pferd` nimmt ihn ein Eselskarren mit bis zum Fluss, dort wartet der Kutscher. Unterwegs schläft Kunibert. Ob es ein Tag war oder viele, sagt niemand. Am Wald steht die alte Frau. „Er ist drin. Und er bleibt.“ Sie: „Dann ist das Brett jetzt frei.“ Ob ihr das gefällt, sagt sie nicht.
 
-**Der letzte Abend:** Aus der Küche summt es: Kuniberts Lied. Als er die Tür aufmacht, hört es auf. Der Schmied bekommt den leeren Kasten zurück. Die Wirtin fährt mit dem Daumen über die Beule im Kessel und hängt ihn an seinen Haken. Niemand fragt etwas. Dann bleibt sie neben dem Tisch stehen und sagt etwas, das sie noch nie gesagt hat: „Und? War es weit?“ – „Hin schon.“ Sie gibt ihm noch eine Kelle. Im Dachzimmer ist der Balken schief, genau richtig schief. Vielleicht ist es ja derselbe Tag, denkt Kunibert.
+**Der letzte Abend:** Aus der Küche summt es: Kuniberts Lied. Als er die Tür aufmacht, hört es auf. Der Schmied bekommt den leeren Kasten zurück. Die Wirtin fährt mit dem Daumen über die Beule im Kessel und hängt ihn an seinen Haken. Niemand fragt etwas. Dann bleibt sie neben dem Tisch stehen und sagt etwas, das sie noch nie gesagt hat: „Und? War es weit?“ – „Hin schon.“ Sie gibt ihm noch eine Kelle. Im Dachzimmer ist der Balken schief, genau richtig schief. Der Himmel im Süden steht voller Sterne. „Nur ganz unten, wenn man es weiß, ist er ein klein wenig rot, wie unter einem Deckel.“
 
 Kleine Wahlen: nach einer Umkehr höchstens eine (was er den Ziegen zum Tausch für den Umhang gibt). Nach dem Sieg eine zusätzlich zur Wahl am Morgen: Was nimmt er vom Fluss mit, wenn der Wagen dort hält? Nichts, einen runden Stein oder eine Antwort auf eine der neun Fragen.
 
@@ -268,9 +287,9 @@ Jede Wahl hat den Weg „niemand drückt“. Klug ist er an vier festen Stellen:
 | Tag 2, Abend am Pass | Die alte Frau erzählt nur, wenn man sie nicht fragt | Sie selbst am Morgen: „Wer mich nicht fragt, bekommt manchmal eine Geschichte.“ |
 | Tag 4, am Ufer | Wer es nicht eilig hat, sieht den Eisvogel stürzen | Die Fährfrau: „Hier hat es keiner eilig. Außer dem Eisvogel!“ |
 | Tag 6, Frage 3 | Mittags wird der Stein von selbst wach. Das hat Kunibert an jedem Tag erlebt | Die Regel von Tag 1, der Mittag an jedem Tag, und vor der Frage der kurze Schatten |
-| Tag 7, Frage 4 | Wer wartet, bis die Flügel zuklappen, trifft den Augenblick | `sturz` und der Flügel, der langsam aufgeht |
+| Tag 7, Frage 4 | Wer wartet, bis die Flügel zuklappen, trifft den Augenblick | `sturz` und der Flügel, der aufgeht (nicht, wenn schon zwei andere Erinnerungen da stehen) |
 
-Überall sonst kostet Abwarten etwas Kleines und bringt kein Wort, das dort keine Taste bringt. An den Versuchstagen geht Zögern sonst nur an der ersten Frage gut aus, und nur mit `kreis`. Der Gute-Nacht-Modus nimmt überall das Schild, an der ersten Frage von Tag 7 die Laterne. So gewinnt er nie.
+Überall sonst kostet Abwarten etwas Kleines und bringt kein Wort, das dort keine Taste bringt. Aber es bringt immer eine kleine Entdeckung, und niemand macht sich darüber lustig (Lehre 8 aus dem Bogen). An den Versuchstagen geht Zögern sonst nur an der ersten Frage gut aus, und nur mit `kreis`. Der Gute-Nacht-Modus nimmt überall das Schild, an der ersten Frage von Tag 7 die Laterne. So gewinnt er nie.
 
 ## Was das Skript zeigt
 
@@ -302,7 +321,7 @@ Was die Zahlen sagen (Einschätzung): Der erste Versuch ist etwas schwerer als i
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder.
 
-**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 2 bei der Laterne, Tag 3 beim Schwert und bei der Laterne, Tag 4 bei der Überfahrt und Tag 5 am Nachmittag, wenn Kunibert das Wort schon kennt. Dafür stehen eigene Fassungen im Gerüst (`…_kennt`, `…_fertig`): Kunibert sagt, was er weiß, und die Szene bestätigt es oder zeigt etwas Neues zum Hören. Die Straße (Tag 2) und das Gewitter (Tag 4) sind mit Absicht kleine Wahlen ohne Wort.
+**Wo eine Taste in manchen Ständen nichts Neues bringt** (kein Fehler, beim Schreiben im Blick behalten): Tag 2 bei der Laterne, Tag 3 beim Schwert und bei der Laterne, Tag 4 bei der Überfahrt und Tag 5 am Nachmittag, wenn Kunibert das Wort schon kennt. Dafür stehen eigene Fassungen im Gerüst (`…_kennt`, `…_fertig`): Kunibert sagt, was er weiß, und die Szene bestätigt es oder zeigt etwas Neues zum Hören. Die Straße (Tag 2) und das Versteck auf dem Fluss (Tag 4) sind mit Absicht kleine Wahlen ohne Wort.
 
 ## Neue Wörter (stehen in `abenteuer/staffel-4.json`)
 
