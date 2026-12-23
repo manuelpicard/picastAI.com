@@ -20,9 +20,9 @@
 // Gibt es im Stand keinen neuen Tag mehr, sagt der Erzähler wie am Gerät nach der Erzähltaste (Karte Format 9): „In diesem
 // Buch ist kein neuer Tag da.“ und danach den Hinweis auf das Menü.
 // --neu fängt von vorn an.
-// --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, grüne, gelbe Buch; zum Beispiel für Geschwister). Buch 1
+// --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, blaue, gelbe Buch; zum Beispiel für Geschwister). Buch 1
 // ist der bisherige Stand (ohne Schalter), Buch 2 und 3 haben eigene Dateien: stand-buch2.json, stand-<n>-buch2.json.
-// Mit --buch sagt der Erzähler zuerst das Buch („Das grüne Buch.“).
+// Mit --buch sagt der Erzähler zuerst das Buch („Das blaue Buch.“).
 // --staffel <n>: eine bestimmte Staffel spielen (ohne: die höchste Staffel, in der schon eine Folge steht; staffelAus in folge.mjs).
 // --staffel-datei <Datei> und --folgen <Ordner>: eine Test-Staffel aus Dateien (für abenteuer/spielen.test.mjs).
 // Staffel n ≥ 2: Am Morgen weiß Kunibert aus den Staffeln davor die Wörter aus mitnehmen der Staffel n−1, die er dort
@@ -53,7 +53,7 @@ const wurzel = wert("--wurzel") ?? dirname(fileURLToPath(import.meta.url));
 // --buch: 1 bis 3, ohne Schalter 1. Alles andere: sagen und enden, statt still im falschen Buch zu spielen.
 const mitBuch = args.includes("--buch");
 const buch = mitBuch ? Number(wert("--buch")) : 1;
-if (!Number.isInteger(buch) || buch < 1 || buch > BUCH_SAETZE.length) ende(`--buch braucht eine Nummer von 1 bis ${BUCH_SAETZE.length} (1 rot, 2 grün, 3 gelb).`);
+if (!Number.isInteger(buch) || buch < 1 || buch > BUCH_SAETZE.length) ende(`--buch braucht eine Nummer von 1 bis ${BUCH_SAETZE.length} (1 rot, 2 blau, 3 gelb).`);
 let orte;
 try { orte = staffelAus(args, wurzel, { mitFolgen: true }); } catch (e) { ende(e.message); }
 // Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.

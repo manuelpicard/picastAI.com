@@ -1,6 +1,6 @@
 # Texte für Packung und Anleitung (Entwurf)
 
-**Stand:** 22.12.2026, Entwurf von Claude, vorläufig (erste Fassung 11.12.2026; was sich geändert hat: „Nachtrag 22.12.2026“ unten). Auftrag des Betreibers im Chat (11.12.2026, 12:52: „setze das was noch offen ist um“; Punkt „Texte für Packung und Anleitung mit dem KI-Hinweis“ aus `claude/aufgaben.md`). Keine Rechtsberatung.
+**Stand:** 23.12.2026, Entwurf von Claude, vorläufig (erste Fassung 11.12.2026; was sich geändert hat: „Nachtrag 22.12.2026“ und „Nachtrag 23.12.2026“ unten). Auftrag des Betreibers im Chat (11.12.2026, 12:52: „setze das was noch offen ist um“; Punkt „Texte für Packung und Anleitung mit dem KI-Hinweis“ aus `claude/aufgaben.md`). Keine Rechtsberatung.
 
 **Wozu:** Seit 07.12.2026, 17:44 spricht das Gerät keinen KI-Hinweis mehr (Wort des Betreibers). Den Hinweis tragen darum nur noch Packung, Anleitung, Produktseite und `KUNIBERT/KI-HINWEIS.TXT` auf der Karte ([`Stimme.md`](Stimme.md), Abschnitt „KI-Hinweis: Wortlaut (07.12.2026)“, Restrisiko dort). Vor dem Verkauf müssen diese Texte fertig sein.
 
@@ -156,9 +156,9 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > **Alte Tage noch einmal hören:** Die Laterne drücken. Der Erzähler nennt den zuletzt gehörten Tag, und die Laterne blinkt. Jeder weitere Druck geht einen Tag zurück. Die Erzähltaste spielt den genannten Tag. Dabei darf man auch anders entscheiden: Am eigentlichen Abenteuer ändert das nichts. Doch lieber der neue Tag? Das Schwert drücken und danach die Erzähltaste. Drückt eine Minute lang niemand, gilt von selbst wieder der neue Tag.
 >
 > **Drei Bücher, zum Beispiel für Geschwister:** Das Gerät kennt ein rotes, ein blaues und ein gelbes Buch. In jedem geht ein eigenes Abenteuer weiter. Am Anfang gilt das rote.
-> - **Wechseln:** Die Erzähltaste festhalten und dazu den Schild drücken. Der Erzähler nennt das nächste Buch und seinen nächsten Tag, und die Taste in der Farbe des Buchs leuchtet kurz. Die Reihenfolge ist rot, blau, gelb, wieder rot. [offen: Der Erzähler sagt heute noch „Das grüne Buch.“; siehe „Offen“]
+> - **Wechseln:** Die Erzähltaste festhalten und dazu den Schild drücken. Der Erzähler nennt das nächste Buch und seinen nächsten Tag, und die Taste in der Farbe des Buchs leuchtet kurz. Die Reihenfolge ist rot, blau, gelb, wieder rot.
 > - **Starten:** Die Erzähltaste loslassen und dann kurz drücken.
-> - **Gut zu wissen:** Nach dem Einschalten gilt das Buch vom letzten Mal. Das Gerät sagt nicht, welches es ist. Wechseln sich Kinder ab, wechseln Sie einmal durch, bis der Erzähler das richtige nennt.
+> - **Gut zu wissen:** Nach dem Einschalten gilt das Buch vom letzten Mal. Ist auch in einem anderen Buch schon ein Tag gehört, sagt der Erzähler gleich nach dem Einschalten, welches gilt, zum Beispiel: „Das blaue Buch.“ Ist es das falsche, wechseln Sie. Wer nur ein Buch benutzt, hört diesen Satz nach dem Einschalten nicht.
 > - **Ein Tipp:** Lassen Sie wenn möglich ein Buch frei. Wird der Drache nicht besiegt, kann Ihr Kind dort neu anfangen.
 >
 > ## Wenn etwas nicht geht
@@ -170,8 +170,9 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > | Mitten in der Geschichte ist es still, und die Erzähltaste wird langsam heller und dunkler | Das ist die Pause. Die Erzähltaste kurz drücken. |
 > | Schwert, Schild oder Laterne tun nichts | Während erzählt wird, gehen sie nicht. Warten Sie, bis der Erzähler fragt und sie leuchten. |
 > | Gar keine Taste geht | Alle loslassen und eine einzelne drücken. Liegen drei oder vier Tasten zugleich unten, zählt absichtlich keine. |
-> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. |
-> | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Aus- und wieder einschalten, dann die Erzähltaste festhalten und den Schild drücken, bis der Erzähler das richtige nennt. |
+> | Mitten in der Geschichte fehlt ein Stück: Es ist ein paar Sekunden still, dann geht es weiter | Eine Stelle der Speicherkarte ist beschädigt; das Gerät überspringt sie. Kommt das öfter vor, hilft eine neue Karte: siehe „Für Erwachsene mit Computer“. |
+> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. War das Abendlied zu hören und es ist trotzdem jeden Abend derselbe Tag, ist die Speicherkarte wohl kaputt: siehe „Für Erwachsene mit Computer“. |
+> | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Aus- und wieder einschalten: Werden mehrere Bücher benutzt, nennt der Erzähler, welches gilt. Zum Wechseln die Erzähltaste festhalten und den Schild drücken, bis er das richtige nennt. |
 > | „In diesem Buch ist kein neuer Tag da.“ | Alle Tage dieses Buchs sind gehört. Mit der Laterne alte Tage hören oder ein anderes Buch wählen. |
 > | Zu leise oder zu laut | Die Erzähltaste halten, dazu die Laterne (lauter) oder das Schwert (leiser). |
 >
@@ -206,7 +207,7 @@ Nur für Tests mit dem heutigen Gerät (AtomS3, runder Sockel). Gehört nicht in
 | Prototyp 2 (Text oben) | Prototyp 1 |
 | --- | --- |
 | Akku, Schieber zum Ausschalten, Ladelicht | kein Akku, kein Schalter: Es läuft, solange das USB-C-Kabel steckt |
-| Schild leuchtet blau, blaues Buch | Schild leuchtet grün, grünes Buch |
+| Schild leuchtet blau, „Das blaue Buch.“ | Schild leuchtet grün. Bücher kennt die Firmware, die heute darauf läuft (Karte Format 6), noch nicht; mit einer neueren hieße das zweite Buch auch dort „blau“ |
 | Tasten von links: Laterne, Schild, Schwert, Erzähltaste | Anordnung: [`hardware/sockel-rund/README.md`](../hardware/sockel-rund/README.md) |
 | kein Funk im Chip | Der Chip kann WLAN und Bluetooth, die Firmware enthält keinen Code dafür. Auf der Packung müsste dann stehen: „Die Software enthält keinen Code für WLAN oder Bluetooth.“ |
 
@@ -232,6 +233,8 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
+| Nach dem Einschalten nennt der Erzähler das Buch, wenn mehrere benutzt werden (seit 23.12.2026) | `kb_bedienung.c` (`kb_bed_bereit_buecher`, `mehrere_buecher`); Test `test_bedienung.c` (`teste_buch_nach_einschalten`); Prüfstand, Szenario `geschwister`. Der Satz ist noch nicht vertont |
+| Eine beschädigte Stelle der Karte wird übersprungen; nimmt die Karte nichts mehr an, kommt derselbe Tag wieder (seit 23.12.2026) | `kb_karte.c` (`kb_karte_nur_eine_stelle`), `kb_rp_platz.c`; Emulator, Szenarien `unlesbar` und `schreibfehler` |
 | Ordner `KUNIBERT` und `STAND`, Dateien auf der Karte, `.NEU` | `kb_karte.c` (`stand_pfade`, `kb_karte_lies_stand_buch`), Karte Format 10; Emulator (`firmware/rp2040/README.md`): Ordner auf der nachgebildeten Karte nach jedem Szenario gelesen |
 | Karte mit 4 bis 32 GB, FAT32 | `firmware/rp2040/README.md`, „Die Speicherkarte“: Karten bis 2 GB kann der Kartentreiber nicht lesen. Größere sind ab Werk anders formatiert (exFAT) und nicht geprüft |
 | Keine Uhrzeit auf der Karte | Das Gerät hat keine gestellte Uhr. Emulator, Szenario `tag`: Die Dateien im Ordner `STAND` tragen weder Datum noch Uhrzeit |
@@ -242,10 +245,8 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 ## Offen
 
 - **An die Speicherkarte kommt eine Familie bei Prototyp 2 praktisch nicht.** Sie steckt seitlich in der Platine. Dafür müssen vier Schrauben auf und die Platine heraus. Damit gehen auch „Ordner sichern“ und „ein Buch von vorn beginnen“ nicht mehr so, wie es gedacht war: Der Eltern-Griff ist verworfen (Wort des Betreibers, 07.12.2026), und als Ersatz blieb nur die Karte am Rechner ([`Ideen.md`](Ideen.md)). Bis zur Serie braucht es entweder eine Klappe mit Schraube vor der Karte oder einen Weg am Gerät.
-- **„Das grüne Buch.“ passt nicht zur blauen Taste.** Entschieden ist blau (`hardware/platine/README.md`, Nachtrag 14.12.2026, 22:15), der Satz in `abenteuer/ton.mjs` (`BUCH_SAETZE`) heißt noch „grün“. Der Haken: Prototyp 1 hat eine grüne Taste und nutzt denselben Satz; er soll ihn behalten, bis Prototyp 2 da ist. Wird bis dahin nicht vertont, wird der Satz nur einmal bezahlt.
 - **Der Schieber hat keine Beschriftung.** Weil „dunkel“ nicht „aus“ heißt, erkennt man am Gerät nicht, ob es aus ist. Ein Zeichen für „an“ und „aus“ am Sockel fehlt (`hardware/sockel-treppe/treppe.py`).
-- **Das Gerät sagt nach dem Einschalten nicht, welches Buch gilt.** Für Geschwister wäre das nützlich (Einschätzung).
-- **Noch nicht vertont:** „In diesem Buch ist kein neuer Tag da.“ Bis dahin kommt an dieser Stelle nur der Hinweis auf das Menü.
+- **Noch nicht vertont** (neues Guthaben ab 06.01.2027): die drei Sätze der Bücher, das kleine Menü, „Drück noch einmal, dann tut er es.“, der Hinweis auf das Menü und „In diesem Buch ist kein neuer Tag da.“ Bis dahin bleibt es an diesen Stellen still.
 - **Warnhinweise, CE, Hersteller-Angaben, Akku, Entsorgung:** Was Pflicht ist, steht in [`recherche/vorgaben-serienprodukt.md`](recherche/vorgaben-serienprodukt.md), „Checkliste vor dem ersten Verkauf“, Schritte 7, 8, 10 und 11 (geschrieben für das alte Gerät mit WLAN; die Teile zu Funk entfallen wohl, Einschätzung). Eine Prüfung für dieses Gerät gibt es nicht (Punkt N1129-1150-f, ruht). Keine Rechtsberatung.
 - **Altersangabe:** Ob trotz „kein Alterslimit“ ein Warnhinweis wie „Nicht für Kinder unter 3 Jahren“ nötig ist (Kleinteile), ist offen.
 - **Restrisiko KI-Hinweis (Einschätzung):** Ohne gesprochenen Hinweis erreicht er das Kind nur über Erwachsene. Die Anleitung bittet sie darum. Ob das nach Art. 50 der KI-Verordnung reicht, ist offen ([`Stimme.md`](Stimme.md), Restrisiko vom 07.12.2026).
@@ -266,6 +267,14 @@ Auftrag: Texte prüfen und verbessern. Den ersten Entwurf hatte der Betreiber an
 - **Danach, am selben Tag (vorläufig):** Kerzenlicht beim Erzählen, Herunterbrennen nach dem Abendlied, Klänge der Tasten und der Ton zur Lautstärke. Die Fassung, die der Betreiber um 10:56 genehmigt hat, liegt als Kopie im Claude-Projekt (`claude/archiv/Packung-und-Anleitung-vor-kerzenlicht-2026-12-22.md`).
 - **KI-Hinweis:** „die Musik und die meisten Geräusche“ steht jetzt überall gleich, auch in `KI-HINWEIS.TXT` (`abenteuer/ki-hinweis.mjs`). Alle Musik ist mit KI erzeugt; berechnet sind nur einzelne Geräusche.
 - **Karte Format 10 (selber Tag, später, Test des ganzen Geräts):** Der Stand liegt jetzt im Ordner `STAND`; die Karte braucht 4 bis 32 GB statt nur „höchstens 32 GB“. Geändert ist nur der Abschnitt „Für Erwachsene mit Computer: die Speicherkarte“.
+
+## Nachtrag 23.12.2026: Buch nach dem Einschalten, blaues Buch, kaputte Stellen (Claude, vorläufig)
+
+Anlass: Auftrag des Betreibers, das ganze Gerät zu testen und zu verbessern (22.12.2026, 09:23). Die Fassung davor liegt als Kopie im Claude-Projekt (`claude/archiv/Packung-und-Anleitung-vor-buchansage-2026-12-23.md`).
+
+- **Zwei Punkte aus „Offen“ sind erledigt:** Der Erzähler nennt nach dem Einschalten das Buch, wenn mehrere benutzt werden. Und das zweite Buch heißt jetzt „Das blaue Buch.“ wie die Taste. Prototyp 1 stört das nicht: Seine Firmware kennt noch keine Bücher. Vertont ist der Satz noch nicht, er kostet also kein zweites Mal.
+- **Neu in „Wenn etwas nicht geht“:** eine beschädigte Stelle der Speicherkarte (früher endete der Tag dort, jeden Abend an derselben Stelle; jetzt überspringt das Gerät sie), und eine Karte, die nichts mehr annimmt.
+- **Nachgerechnet:** Ein Tag dauert im Prüfstand so lange wie vorher (9:28 bis 16:09 Minuten).
 
 ## Nicht geprüft
 

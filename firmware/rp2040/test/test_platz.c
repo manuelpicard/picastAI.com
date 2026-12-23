@@ -1,5 +1,6 @@
-// Prüft main/kb_rp_platz.c auf dem Rechner: An welche Stelle der Karte schreibt das Gerät? pruefstand.sh übersetzt und
-// startet dies vor den Szenarien. Die Belegungstabelle (FAT) ist hier eine Liste: je Block nur, ob etwas darin steht.
+// Prüft main/kb_rp_platz.c auf dem Rechner: An welche Stelle der Karte schreibt das Gerät, und was tut es, wenn die Karte
+// dort nichts annimmt? pruefstand.sh übersetzt und startet dies vor den Szenarien. Die Belegungstabelle (FAT) ist hier
+// eine Liste: je Block nur, ob etwas darin steht.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +28,8 @@ static BYTE s_belegt[VIELE]; /**< je Block der Tabelle: 0 leer, 1 steht etwas da
 static DWORD s_bloecke;
 static DWORD s_kaputt;       /**< dieser Block lässt sich nicht lesen (0: alle gehen) */
 static unsigned s_gelesen;
+static unsigned s_eingebunden; /**< so oft band das Gerät die Karte neu ein */
+static bool s_stumm;           /**< die Karte antwortet nicht mehr */
 static FATFS s_fs;
 
 DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
@@ -47,6 +50,15 @@ DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
     return RES_OK;
 }
 
+FRESULT f_mount(FATFS *fs, const TCHAR *path, BYTE opt)
+{
+    pruefe(fs == &s_fs && path[0] == '\0' && opt == 1, "bindet dieselbe Karte neu ein, und zwar sofort");
+    s_eingebunden++;
+    s_fs.fs_type = s_stumm ? 0 : FS_FAT32;
+    s_fs.last_clst = PC_WERT; // FatFs liest ihn wieder von der Karte
+    return s_stumm ? FR_DISK_ERR : FR_OK;
+}
+
 /** Eine Karte mit so vielen Stücken; die ersten Blöcke der Tabelle sind belegt. */
 static void karte(DWORD stuecke, DWORD belegt)
 {
@@ -57,11 +69,9 @@ static void karte(DWORD stuecke, DWORD belegt)
     s_fs = (FATFS){ .fs_type = FS_FAT32, .pdrv = 0, .last_clst = PC_WERT, .n_fatent = stuecke + 2, .fatbase = FATBASIS };
 }
 
-/** Bindet die Karte ein. Liefert den Block der Tabelle, in dem das Gerät schreibt (-1: FatFs sucht wie immer). */
-static long stelle(void)
+/** Der Block der Tabelle, in dem das Gerät schreibt (-1: FatFs sucht wie immer). */
+static long gewaehlt(void)
 {
-    s_gelesen = 0;
-    kb_rp_platz_karte(&s_fs);
     DWORD sonst = kb_rp_platz_vor();
     pruefe(sonst == PC_WERT, "kb_rp_platz_vor liefert, wo FatFs sonst gesucht hätte");
     DWORD davor = s_fs.last_clst;
@@ -74,6 +84,14 @@ static long stelle(void)
     pruefe(s_fs.last_clst == PC_WERT, "danach steht wieder da, was der PC hinterlassen hat");
     pruefe((davor + 1) % 128 == 0, "die Suche beginnt am Anfang eines Blocks der Tabelle");
     return (long)((davor + 1) / 128);
+}
+
+/** Bindet die Karte ein und liefert, wo das Gerät schreibt. */
+static long stelle(void)
+{
+    s_gelesen = 0;
+    kb_rp_platz_karte(&s_fs);
+    return gewaehlt();
 }
 
 int main(void)
@@ -132,6 +150,42 @@ int main(void)
     pruefe(kb_rp_platz_vor() == 0 && s_fs.last_clst == 5, "ohne Karte geschieht nichts");
     kb_rp_platz_zurueck(9);
     pruefe(s_fs.last_clst == 5, "ohne Karte geschieht nichts, auch danach");
+
+    // Die Karte nimmt einen Block nicht an: Vor dem nächsten Zugriff bindet das Gerät sie neu ein, einmal, und schreibt
+    // dann an einer anderen Stelle. Andere Ergebnisse (Datei fehlt, Ordner ist schon da, Karte voll) ändern nichts.
+    karte(480000, 330);
+    pruefe(stelle() == 406, "vorher 406");
+    const FRESULT harmlos[] = { FR_OK, FR_NO_FILE, FR_NO_PATH, FR_EXIST, FR_DENIED, FR_INVALID_OBJECT };
+    for (size_t i = 0; i < sizeof(harmlos) / sizeof(harmlos[0]); i++) {
+        kb_rp_platz_ergebnis(harmlos[i]);
+    }
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 0 && gewaehlt() == 406, "alles angenommen: Es bleibt, wie es ist");
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    kb_rp_platz_ergebnis(FR_OK); // FatFs hält den Block trotzdem noch fest
+    pruefe(s_eingebunden == 0 && kb_rp_platz_bereit() && s_eingebunden == 1, "nicht angenommen: neu eingebunden");
+    pruefe(gewaehlt() == 522, "und geschrieben wird künftig in 522 (464 ist auch leer)");
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 1, "das genügt einmal");
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    pruefe(kb_rp_platz_bereit() && gewaehlt() == 406, "geht es auch dort nicht, wieder die erste Stelle");
+    // Die Karte ist gezogen: Auch das Einbinden geht nicht. Bei jedem Zugriff kommt ein Versuch, mehr nicht.
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    s_stumm = true;
+    s_eingebunden = 0;
+    pruefe(!kb_rp_platz_bereit() && s_eingebunden == 1 && !kb_rp_platz_bereit() && s_eingebunden == 2, "gezogene Karte");
+    s_stumm = false;
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 3 && gewaehlt() == 522, "steckt sie wieder, geht es weiter");
+    // Eine neue Karte fängt von vorn an: nichts gemieden, nichts abgelehnt.
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    kb_rp_platz_karte(NULL);
+    pruefe(stelle() == 406 && kb_rp_platz_bereit() && s_eingebunden == 3, "nach dem Auswerfen ist alles vergessen");
+    kb_rp_platz_karte(NULL);
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 3, "ohne Karte geschieht nichts");
+    // Auf der vollen Karte sucht FatFs selbst; auch dann hilft nur neu einbinden.
+    karte(480000, 3750);
+    pruefe(stelle() == -1, "volle Karte: FatFs sucht wie immer");
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 4 && gewaehlt() == -1, "volle Karte: neu eingebunden, FatFs sucht wie immer");
 
     // Zufällige Karten: Der gewählte Block ist immer leer, und der Block an der Stelle davor auch.
     unsigned gefunden = 0;

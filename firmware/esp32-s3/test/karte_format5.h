@@ -40,7 +40,7 @@ enum {
     F5_KI_TAG_1,     /**< seit Format 6: KI-Hinweis am Anfang des ersten Tages (diese Folge ist Folge 0) */
     F5_KI_JEDER_TAG, /**< seit Format 6: KI-Hinweis an jedem anderen Tag */
     F5_BUCH_ROT,     /**< seit Format 7: „Das rote Buch.“ */
-    F5_BUCH_GRUEN,   /**< seit Format 7: „Das grüne Buch.“ */
+    F5_BUCH_BLAU,    /**< seit Format 7: „Das blaue Buch.“ */
     F5_BUCH_GELB,    /**< seit Format 7: „Das gelbe Buch.“ */
     F5_MENUE,        /**< seit Format 7: der Satz des kleinen Menüs */
     F5_ZWEITER,      /**< seit Format 8: „Drück noch einmal, dann tut er es.“ */
@@ -118,7 +118,7 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, F5_KI_TAG_1);
     f5_16(k, F5_KI_JEDER_TAG);
     f5_16(k, F5_BUCH_ROT);
-    f5_16(k, F5_BUCH_GRUEN);
+    f5_16(k, F5_BUCH_BLAU);
     f5_16(k, F5_BUCH_GELB);
     f5_16(k, F5_MENUE);
     f5_16(k, F5_ZWEITER);

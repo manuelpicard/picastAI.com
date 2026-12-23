@@ -99,7 +99,7 @@ kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte
 
 // --- Bücher: eigene Spielstände für Geschwister (seit 14.12.2026) ---
 //
-// Drei Bücher in den Farben der Wahltasten: 1 rot (Schwert), 2 grün (Schild), 3 gelb (Laterne). Jedes Buch ist nur
+// Drei Bücher in den Farben der Wahltasten: 1 rot (Schwert), 2 blau (Schild), 3 gelb (Laterne). Jedes Buch ist nur
 // ein Stand der Geschichte, ohne Namen und ohne etwas über das Kind. Buch 1 liegt in STAND.TXT, Buch 2 in STAND2.TXT,
 // Buch 3 in STAND3.TXT, je mit eigenem .NEU zum sicheren Schreiben. Welches Buch gilt, steht in BUCH.TXT (eine
 // Ziffer). Fehlt die Datei oder ist sie kaputt: Buch 1. Alle liegen in KUNIBERT/STAND (KB_KARTE_STAND_ORDNER).
@@ -115,7 +115,7 @@ uint8_t kb_karte_lies_buch(const char *wurzel);
  */
 kb_karte_fehler_t kb_karte_schreibe_buch(const char *wurzel, uint8_t buch);
 
-/** Das Buch nach "buch": rot → grün → gelb → rot. Ein unbekanntes Buch gilt als rot. */
+/** Das Buch nach "buch": rot → blau → gelb → rot. Ein unbekanntes Buch gilt als rot. */
 uint8_t kb_karte_naechstes_buch(uint8_t buch);
 
 /** Wie kb_karte_lies_stand, für ein Buch (1 bis 3; sonst KB_KARTE_PFAD). Buch 1 ist kb_karte_lies_stand. */
@@ -203,19 +203,32 @@ kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter
  */
 #define KB_KARTE_TAG_SCHRITTE_MAX 600u
 
+/** So viele Stücke hintereinander dürfen nicht lesbar sein; beim nächsten endet der Tag (kb_karte_nur_eine_stelle). */
+#define KB_KARTE_UNLESBAR_MAX 4u
+
 typedef struct {
     uint16_t gespielt; /**< Tonstücke und Klänge, die zu hören waren (bei Lautstärke 0 keine: stumm) */
-    uint16_t fehlten;  /**< Dateien, die fehlten oder das falsche Format hatten (übersprungen) */
-    bool lesefehler;   /**< die Karte ließ sich nicht lesen */
+    uint16_t fehlten;  /**< Dateien, die fehlten, das falsche Format hatten oder nicht ganz lesbar waren (übersprungen) */
+    uint8_t unlesbar;  /**< so viele Stücke zuletzt hintereinander waren nicht lesbar (0: das letzte war es) */
+    bool lesefehler;   /**< die Karte ließ sich nicht mehr lesen */
     bool abgebrochen;  /**< die Senke hat abgebrochen, oder der Tag fand kein Ende */
     bool zu_ende;      /**< der Tag hat sein Ende erreicht (KB_ABT_ENDE ohne Fehler der Karte) */
     bool niemand_da;   /**< mit Tasten: Kunibert hat abgewartet, und den ganzen Tag hat niemand eine Taste gedrückt */
 } kb_karte_tag_t;
 
 /**
+ * Ein Stück ließ sich nicht lesen (KB_SPIEL_LESEN). Ist nur eine Stelle auf der Karte kaputt? (Seit 23.12.2026.)
+ * true: Der Rest der Karte ist noch da. Das Stück zählt als fehlend, und die Geschichte geht mit dem nächsten weiter.
+ * false: Die Karte ist weg, oder das ist schon das Stück nach KB_KARTE_UNLESBAR_MAX unlesbaren: Der Tag endet mit
+ * einem Lesefehler. Vorher endete er immer. Eine einzige kaputte Stelle in einer Tondatei, und das Kind kam nie über
+ * diesen Satz hinaus: Der Tag zählte nicht und begann jedes Mal von vorn.
+ */
+bool kb_karte_nur_eine_stelle(const char *wurzel, kb_karte_tag_t *t);
+
+/**
  * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende. Steht eine Wahl an, drückt niemand: Der Erzähler
- * fragt einmal nach, dann wartet Kunibert ab (bei "Gute Nacht" entscheidet er gleich selbst). Hört bei einem Lesefehler
- * oder Abbruch sofort auf.
+ * fragt einmal nach, dann wartet Kunibert ab (bei "Gute Nacht" entscheidet er gleich selbst). Hört sofort auf, wenn
+ * die Senke abbricht oder die Karte weg ist; ein einzelnes unlesbares Stück überspringt es.
  */
 void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb_ton_senke_t senke, void *arg,
                          kb_karte_tag_t *aus);

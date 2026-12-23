@@ -27,10 +27,11 @@ export const KUNIBERT_ENTSCHEIDET = "Kunibert überlegte einen Moment. Dann ents
 export const DABEI_ANFANG = "Kunibert schaut nach, was er dabeihat. Sein Schwert, sein Schild und seine Laterne.";
 /**
  * Eigene Spielstände für Geschwister (seit 14.12.2026, Karte Format 7): drei „Bücher“ in den Farben der Wahltasten.
- * Buch 1 rot (Schwert), Buch 2 grün (Schild), Buch 3 gelb (Laterne). Wechselt am Gerät das Buch (Erzähltaste halten,
- * Schild drücken), sagt der Erzähler diesen Satz und dann den Titel des nächsten Tages in diesem Buch.
+ * Buch 1 rot (Schwert), Buch 2 blau (Schild; bis 23.12.2026 grün wie die Taste von Prototyp 1), Buch 3 gelb (Laterne).
+ * Wechselt am Gerät das Buch (Erzähltaste halten, Schild drücken), sagt der Erzähler diesen Satz und dann den Titel des
+ * nächsten Tages in diesem Buch. Nach dem Einschalten sagt er ihn auch, wenn mehrere Bücher benutzt werden.
  */
-export const BUCH_SAETZE = ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."];
+export const BUCH_SAETZE = ["Das rote Buch.", "Das blaue Buch.", "Das gelbe Buch."];
 /**
  * Das kleine Menü (seit 14.12.2026, Karte Format 7; Wort des Betreibers „Top“, 13:18): Im Bereitschaftszustand die
  * Erzähltaste lang drücken. Der Erzähler sagt diesen Satz, die Wahltasten leuchten, ein Druck wählt.

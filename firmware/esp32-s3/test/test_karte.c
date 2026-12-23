@@ -971,21 +971,47 @@ int main(int argc, char **argv)
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
     PRUEFE(tag.abgebrochen && !tag.zu_ende && tag.gespielt == 2 && !kb_karte_tag_zaehlt(&tag, &lauf));
 
-    // Die Karte lässt sich mitten im Tag nicht lesen: sofort aufhören, zählt nicht.
+    // Unlesbare Stücke (hier: ein Ordner anstelle der Tondatei, der lässt sich öffnen, aber nicht lesen). In jeder Runde
+    // eins mehr, vom Anfang des Tages an hintereinander.
+    static char kaputt[KB_KARTE_UNLESBAR_MAX + 1][512];
+    unsigned n_kaputt = 0;
     PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
-    kb_abt_schritt_t erster = kb_abt_naechstes(&lauf);
-    PRUEFE(erster.art == KB_ABT_TON || erster.art == KB_ABT_KLANG);
-    static char kaputt[512];
-    snprintf(kaputt, sizeof(kaputt), "%s", ton_name(erster.art == KB_ABT_KLANG, erster.nummer));
-    remove(kaputt);
-    ordner_anlegen(kaputt);
-    z = sammler(0, 10);
-    z.vergleiche = false;
+    for (unsigned i = 0; i < KB_KARTE_UNLESBAR_MAX + 1; i++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
+        PRUEFE(s.art == KB_ABT_TON || s.art == KB_ABT_KLANG); // so früh am Tag gibt es noch keine Wahl
+        snprintf(kaputt[i], sizeof(kaputt[i]), "%s", ton_name(s.art == KB_ABT_KLANG, s.nummer));
+    }
+    static char staffel[512], beiseite[512];
+    snprintf(staffel, sizeof(staffel), "%s", auf_karte("STAFFEL.KB"));
+    snprintf(beiseite, sizeof(beiseite), "%s", auf_karte("STAFFEL.WEG"));
+    for (; n_kaputt <= KB_KARTE_UNLESBAR_MAX; n_kaputt++) {
+        z = sammler(0, 10);
+        z.vergleiche = false;
+        PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+        kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+        // Bis zu vier hintereinander: Die Geschichte geht weiter, und der Tag zählt.
+        PRUEFE(tag.zu_ende && !tag.lesefehler && tag.unlesbar == 0 && kb_karte_tag_zaehlt(&tag, &lauf));
+        PRUEFE(tag.fehlten >= n_kaputt && tag.gespielt == stuecke_am_tag - tag.fehlten);
+        if (n_kaputt > 0) {
+            // Dieselbe Karte, aber auch STAFFEL.KB lässt sich nicht mehr lesen: Sie ist gezogen. Sofort aufhören, zählt nicht.
+            PRUEFE(rename(staffel, beiseite) == 0);
+            PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+            kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+            PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == 0 && !kb_karte_tag_zaehlt(&tag, &lauf));
+            PRUEFE(rename(beiseite, staffel) == 0);
+        }
+        remove(kaputt[n_kaputt]);
+        ordner_anlegen(kaputt[n_kaputt]);
+    }
+    // Fünf hintereinander: zu viel Stille. Der Tag endet und zählt nicht.
     PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && !kb_karte_tag_zaehlt(&tag, &lauf));
-    remove(kaputt);
-    wav_datei(kaputt, 10, 5, 0, KB_ABT_TON_RATE, 1, false);
+    PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == KB_KARTE_UNLESBAR_MAX);
+    PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf));
+    for (unsigned i = 0; i < n_kaputt; i++) {
+        remove(kaputt[i]);
+        wav_datei(kaputt[i], 10, 5, 0, KB_ABT_TON_RATE, 1, false);
+    }
 
     // Ein Lauf, der nie begann (keine Folge), zählt nicht.
     PRUEFE(!kb_abt_beginne(&lauf, &karte, karte.n_folgen, NULL, 1, false));

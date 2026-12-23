@@ -102,7 +102,7 @@ const karte = baueKarte({ ziel: join(wahl.ordner, "karte"), tempo: Number(wahl.t
 const stueck = (text) => karte.inhalt.stuecke.find((s) => s.text === text)?.nummer ?? -1;
 const SATZ = {
   menue: stueck("Schwert: weiter. Schild: ein anderes Buch. Laterne: gestern noch einmal."),
-  buch: ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."].map(stueck),
+  buch: ["Das rote Buch.", "Das blaue Buch.", "Das gelbe Buch."].map(stueck),
 };
 
 function neuesGeraet(abbild, mehr = {}) {
@@ -291,7 +291,7 @@ const szenarien = {
       b = bereit(g.warteAufZeile(/^Bereit\./, 8000));
       pruefe(b?.buch === 1 && b?.tag === 3, "nach Tag 2 ist Tag 3 dran");
 
-      // Das nächste Buch: Erzähltaste halten, Schild drücken. Der Erzähler nennt das grüne Buch.
+      // Das nächste Buch: Erzähltaste halten, Schild drücken. Der Erzähler nennt das blaue Buch.
       g.laufe(1500);
       const ab = g.gehoert.length;
       g.druecke("erzaehl");
@@ -300,7 +300,7 @@ const szenarien = {
       g.laufe(200);
       g.lasse("erzaehl");
       g.laufe(4000);
-      pruefe(g.gehoert.slice(ab).some((x) => x.art === "T" && x.nummer === SATZ.buch[1]), "nach Erzähltaste + Schild sagt der Erzähler „Das grüne Buch.“");
+      pruefe(g.gehoert.slice(ab).some((x) => x.art === "T" && x.nummer === SATZ.buch[1]), "nach Erzähltaste + Schild sagt der Erzähler „Das blaue Buch.“");
       const speicher = stapelBericht(g);
       pruefeImmer(g, "tag");
       g.aus();
@@ -398,7 +398,7 @@ const szenarien = {
   },
 
   "karte-ziehen": {
-    gruppe: 4,
+    gruppe: 3,
     titel: "Karte ziehen und wieder einstecken, bei laufendem Gerät",
     lauf() {
       const abbild = new Abbild(karte.abbild);
@@ -452,7 +452,7 @@ const szenarien = {
       const abbild = geteilt.endeAbbild.kopie();
       const g = neuesGeraet(abbild);
       const b = bereit(schalteEin(g));
-      pruefe(b?.buch === 2, "Start im grünen Buch");
+      pruefe(b?.buch === 2, "Start im blauen Buch");
       g.laufe(800);
       // Was vom Druck an zu hören ist (die Sätze sind auf der Prüfkarte sehr kurz: Sie können schon während des Drucks enden).
       const hoere = (druck, ms) => {
@@ -696,7 +696,7 @@ const szenarien = {
   },
 
   pruefsummen: {
-    gruppe: 2,
+    gruppe: 1,
     titel: "Eine Karte, die keine Prüfsummen kann",
     lauf() {
       // 1. Die Karte lehnt „Prüfsummen an“ (CMD59) ab und schickt statt der Prüfsumme 0xFFFF. Die SD-Vorschrift erlaubt
@@ -823,7 +823,29 @@ const szenarien = {
       pruefe(buch === "2\n", `und es speichert (BUCH.TXT: ${JSON.stringify(buch)})`);
       if (z) sag(`Belegungstabelle hinter der Geschichte unlesbar: nach ${(z.ms / 1000).toFixed(1)} s bereit`);
 
-      // 2. Nach dem Einbinden lässt sich gar nichts mehr lesen: Das Gerät sagt es, blinkt und nimmt die nächste Karte.
+      // 2. Mitten in einer Tondatei ist eine Stelle kaputt. Der Satz bricht ab, die Geschichte geht weiter, und der Tag
+      //    zählt. Sonst käme das Kind nie über diesen Satz hinaus: Der Tag begönne jedes Mal von vorn.
+      const kaputteStelle = new Set();
+      const heil = new Abbild(karte.abbild);
+      const m = neuesGeraet(heil, { sd: { unlesbar: (s) => kaputteStelle.has(s) } });
+      pruefe(bereit(schalteEin(m))?.tag === 1, "die Karte mit einer kaputten Tondatei wird gelesen");
+      let dateien = 0;
+      m.sd.beiLesen = (s) => {
+        if (heil.lies(s).toString("latin1", 0, 4) === "RIFF" && ++dateien === 8) kaputteStelle.add(s + 1);
+      };
+      m.laufe(300);
+      const tag = spieleTag(m);
+      pruefe(kaputteStelle.size === 1 && m.sd.zaehler.unlesbar > 0, "das Gerät hat die kaputte Stelle getroffen (sonst prüft dies nichts)");
+      pruefe(/ 1 fehlten/.test(tag.ende?.text ?? ""), `Tag mit einer kaputten Stelle: ${tag.ende?.text ?? "ging nicht zu Ende"}`);
+      pruefe(m.gehoert.filter((x) => x.art === "T").length > 50, `danach geht die Geschichte weiter (${m.gehoert.length} Tonstücke)`);
+      pruefe(bereit(m.warteAufZeile(/^Bereit\./, 15000))?.tag === 2, "der Tag zählt: Danach ist Tag 2 dran");
+      const stille = Math.max(...m.gehoert.map((x) => x.pauseMs));
+      pruefe(stille < 8000, `an der kaputten Stelle ist es ${(stille / 1000).toFixed(1)} s still (erlaubt 8)`);
+      pruefeImmer(m, "unlesbar, Tondatei");
+      m.aus();
+      sag(`eine kaputte Stelle in einer Tondatei: ${(stille / 1000).toFixed(1)} s Stille, dann geht der Tag weiter und zählt`);
+
+      // 3. Nach dem Einbinden lässt sich gar nichts mehr lesen: Das Gerät sagt es, blinkt und nimmt die nächste Karte.
       let kaputt = false;
       const h = neuesGeraet(new Abbild(karte.abbild), { sd: { unlesbar: (s) => {
         const jetzt = kaputt;
@@ -838,6 +860,95 @@ const szenarien = {
       pruefe(wieder?.tag === 1, "danach liest das Gerät eine heile Karte");
       if (meldung && wieder) sag(`gar nichts mehr lesbar: Meldung nach ${(meldung.ms / 1000).toFixed(1)} s, danach geht eine heile Karte`);
       h.aus();
+    },
+  },
+
+  schreibfehler: {
+    gruppe: 4,
+    titel: "Eine Karte, die nichts annimmt: nur an einer Stelle nicht oder gar nichts mehr",
+    lauf() {
+      // FatFs hält einen Block fest, den die Karte nicht annahm, und liest nichts mehr, bis er geschrieben ist
+      // (main/kb_rp_platz.h). Das Gerät muss trotzdem weiter erzählen. Vorher fehlte der letzte Satz mit dem Abendlied.
+      const tagMit = (abbild, beiSchreiben) => {
+        const g = neuesGeraet(abbild);
+        pruefe(bereit(schalteEin(g))?.tag === 1, "die Karte wird gelesen");
+        g.sd.beiSchreiben = beiSchreiben;
+        g.laufe(300);
+        const { ende } = spieleTag(g);
+        g.laufe(3000);
+        const nachher = bereit(g.zeilen.slice(g.zeilen.indexOf(ende)).find((z) => /^Bereit\./.test(z.text)));
+        const gespeichert = g.zeilen.find((z) => /^Tag vor dem letzten Stück gespeichert/.test(z.text))?.text ?? "nicht gespeichert";
+        return { g, ende: ende?.text ?? "Der Tag ging nicht zu Ende", nachher, gespeichert, stuecke: g.gehoert.map((x) => x.nummer) };
+      };
+      const hinweis = stueck("Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.");
+
+      // 1. Nur eine Stelle der Belegungstabelle nimmt nichts an, und zwar die, die das Gerät für den Stand ausgesucht hat:
+      //    Es weicht auf eine andere aus, und der Tag ist gespeichert.
+      const abbild = new Abbild(karte.abbild);
+      const fat = belegungstabelle(abbild);
+      const inDerTabelle = (s) => s >= fat.von && s < fat.bis;
+      let kaputt = null;
+      const geschrieben = [];
+      const eine = tagMit(abbild, (s) => {
+        if (kaputt === null && inDerTabelle(s)) kaputt = s;
+        if (s === kaputt) return "abgelehnt";
+        geschrieben.push(s);
+        return "ok";
+      });
+      pruefe(kaputt !== null && eine.g.sd.zaehler.abgelehnt > 0, "das Gerät hat die kaputte Stelle getroffen (sonst prüft dies nichts)");
+      pruefe(/ 0 fehlten/.test(eine.ende) && /gespeichert\.$/.test(eine.gespeichert), `eine Stelle nimmt nichts an: ${eine.gespeichert} ${eine.ende}`);
+      pruefe(eine.nachher?.tag === 2 && eine.stuecke.at(-1) === hinweis, "danach ist Tag 2 dran, und der Hinweis auf das Menü war zu hören");
+      pruefe(geschrieben.some(inDerTabelle), "der Stand liegt an einer anderen Stelle");
+      pruefeImmer(eine.g, "eine Stelle nimmt nichts an");
+      eine.g.aus();
+      pruefeNurInsFreie(geschrieben, karte.abbild, "eine Stelle nimmt nichts an");
+      const bild = join(wahl.ordner, "ausgewichen.img");
+      abbild.speichere(bild);
+      pruefe(pruefeDateisystem(bild).sauber, "das Dateisystem ist danach sauber");
+      const wieder = neuesGeraet(abbild);
+      pruefe(bereit(schalteEin(wieder))?.tag === 2, "nach Aus und An ist Tag 2 dran");
+      wieder.aus();
+      const stand = liesAusAbbild(bild, "KUNIBERT/STAND/STAND.TXT");
+      const ganzerTag = eine.stuecke.slice(0, -1); // ohne den Hinweis: Er kommt nur nach einem gespeicherten Tag.
+
+      // 2. Die Karte nimmt gar nichts an. So enden viele Karten: Sie lassen sich nur noch lesen. Einmal sagt sie es, einmal
+      //    nicht (dann merkt es nur, wer zurückliest: main/kb_rp_sd.c). Der Tag ist ganz zu hören, gespeichert ist er nicht.
+      for (const [art, antwort] of [["Karte lehnt alles ab", "abgelehnt"], ["Karte tut nur so, als ob sie schreibt", "weg"]]) {
+        const t = tagMit(new Abbild(karte.abbild), () => antwort);
+        pruefe(/mit Fehler/.test(t.gespeichert), `${art}: Das Gerät merkt es (${t.gespeichert})`);
+        pruefe(t.stuecke.join() === ganzerTag.join(), `${art}: Der Tag ist ganz zu hören (${t.stuecke.length} von ${ganzerTag.length} Tonstücken; ${t.ende})`);
+        pruefe(t.nachher?.tag === 1, `${art}: Danach ist das Gerät wieder bereit, mit Tag 1`);
+        pruefeImmer(t.g, art);
+        t.g.aus();
+      }
+
+      // 3. Schon beim Einschalten will das Gerät etwas schreiben, und die Karte nimmt nichts an: Der Ordner STAND fehlt,
+      //    oder ein Stromausfall ließ STAND.NEU liegen (dann gilt dieser Stand). Beide Male wird es bereit und erzählt.
+      const umgebung = { env: { ...process.env, MTOOLS_SKIP_CHECK: "1" } };
+      const neu = join(wahl.ordner, "STAND.NEU");
+      writeFileSync(neu, stand ?? "");
+      for (const [art, tag, befehl] of [
+        ["Ordner STAND fehlt", 1, (ort) => execFileSync("mrd", ["-i", ort, "::KUNIBERT/STAND"], umgebung)],
+        ["STAND.NEU liegt noch da", 2, (ort) => execFileSync("mcopy", ["-i", ort, neu, "::KUNIBERT/STAND/STAND.NEU"], umgebung)],
+      ]) {
+        const nurLesen = join(wahl.ordner, "nur-lesen.img");
+        new Abbild(karte.abbild).speichere(nurLesen);
+        befehl(`${nurLesen}@@${karte.partitionBytes}`);
+        const h = neuesGeraet(new Abbild(nurLesen));
+        h.an();
+        h.sd.beiSchreiben = () => "abgelehnt";
+        const z = h.warteAufZeile(ERSTE_ZEILE, 12000);
+        pruefe(bereit(z)?.tag === tag, `${art}, und die Karte nimmt nichts an: ${z?.text ?? "nach 12 s keine Meldung"} (erwartet Tag ${tag})`);
+        pruefe(h.sd.zaehler.abgelehnt > 0, `${art}: Das Gerät wollte etwas schreiben (sonst prüft dies nichts)`);
+        h.laufe(300);
+        h.tippe("erzaehl");
+        h.laufe(3000);
+        pruefe(h.gehoert.length >= 2, `${art}: Das Gerät erzählt trotzdem (${h.gehoert.length} Tonstücke)`);
+        pruefeImmer(h, art);
+        h.aus();
+      }
+      sag(`nur eine Stelle nimmt nichts an: Der Stand kommt an eine andere, Tag 2 ist dran, das Dateisystem ist sauber`);
+      sag(`nimmt gar nichts an: Alle ${ganzerTag.length} Tonstücke des Tages sind zu hören, das Gerät merkt den Fehler und ist wieder bereit`);
     },
   },
 
@@ -917,7 +1028,7 @@ const szenarien = {
   },
 
   "ohne-stand-ordner": {
-    gruppe: 4,
+    gruppe: 3,
     titel: "Eine Karte ohne den Ordner STAND",
     lauf() {
       const k = baueKarte({ ziel: join(wahl.ordner, "karte-ohne"), tempo: Number(wahl.tempo), ohneStandOrdner: true });

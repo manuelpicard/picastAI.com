@@ -1,4 +1,4 @@
-// Wohin das Gerät auf der Speicherkarte schreibt (siehe kb_rp_platz.h).
+// Wohin das Gerät auf der Speicherkarte schreibt, und was geschieht, wenn sie nichts annimmt (siehe kb_rp_platz.h).
 #include "kb_rp_platz.h"
 
 #include <stddef.h>
@@ -10,7 +10,9 @@
 #define STELLEN  64u  /**< an rund so vielen Stellen, gleichmäßig über die Karte verteilt, wird nachgesehen */
 
 static FATFS *s_fs;
-static DWORD s_davor; /**< das letzte Stück vor der freien Stelle; 0: keine Stelle, FatFs sucht wie immer */
+static DWORD s_davor;    /**< das letzte Stück vor der freien Stelle; 0: keine Stelle, FatFs sucht wie immer */
+static DWORD s_gemieden; /**< in diesem Block der Tabelle nahm die Karte zuletzt nichts an; 0: keiner */
+static bool s_abgelehnt; /**< die Karte nahm etwas nicht an und ist noch nicht neu eingebunden */
 
 typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
 
@@ -18,6 +20,9 @@ typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
 static stelle_t sieh_nach(DWORD block)
 {
     static BYTE inhalt[BLOCK]; // nicht auf dem Stapel (4 KB)
+    if (block == s_gemieden) {
+        return BELEGT;
+    }
     if (disk_read(s_fs->pdrv, inhalt, s_fs->fatbase + block, 1) != RES_OK) {
         return UNLESBAR;
     }
@@ -33,7 +38,12 @@ void kb_rp_platz_karte(FATFS *fs)
 {
     s_fs = fs;
     s_davor = 0;
-    if (fs == NULL || fs->fs_type != FS_FAT32) {
+    s_abgelehnt = false;
+    if (fs == NULL) {
+        s_gemieden = 0; // die nächste Karte ist vielleicht eine andere
+        return;
+    }
+    if (fs->fs_type != FS_FAT32) {
         return;
     }
     DWORD bloecke = fs->n_fatent / JE_BLOCK; // nur ganze; FAT32 hat immer mindestens 511
@@ -69,4 +79,22 @@ void kb_rp_platz_zurueck(DWORD sonst)
     if (s_fs != NULL && s_davor != 0) {
         s_fs->last_clst = sonst;
     }
+}
+
+void kb_rp_platz_ergebnis(FRESULT fr)
+{
+    s_abgelehnt = s_abgelehnt || (fr == FR_DISK_ERR && s_fs != NULL);
+}
+
+bool kb_rp_platz_bereit(void)
+{
+    if (!s_abgelehnt) {
+        return true;
+    }
+    if (f_mount(s_fs, "", 1) != FR_OK) {
+        return false; // beim nächsten Zugriff noch einmal
+    }
+    s_gemieden = s_davor == 0 ? 0 : (s_davor + 1) / JE_BLOCK;
+    kb_rp_platz_karte(s_fs);
+    return true;
 }

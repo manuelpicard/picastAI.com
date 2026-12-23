@@ -219,7 +219,7 @@ static bool hat_tage(const kb_abt_stand_t *s, const kb_abt_karte_t *k)
 }
 
 /** Schreibt den ganzen Text nach "name". false bei jedem Fehler, auch beim Leeren des Puffers und beim Schließen. */
-static bool schreibe_datei(const char *name, const char *text, size_t len)
+static bool schreibe_einmal(const char *name, const char *text, size_t len)
 {
     FILE *f = fopen(name, "wb");
     if (f == NULL) {
@@ -229,6 +229,15 @@ static bool schreibe_datei(const char *name, const char *text, size_t len)
     ok = fflush(f) == 0 && ok;
     ok = fclose(f) == 0 && ok;
     return ok;
+}
+
+/**
+ * Wie schreibe_einmal. Nimmt die Karte die Datei nicht an, kommt noch ein Versuch (seit 23.12.2026): Der RP2040 schreibt
+ * sie dann an eine andere Stelle der Karte (firmware/rp2040/main/kb_rp_platz.h).
+ */
+static bool schreibe_datei(const char *name, const char *text, size_t len)
+{
+    return schreibe_einmal(name, text, len) || schreibe_einmal(name, text, len);
 }
 
 kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s)
@@ -502,6 +511,25 @@ kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter
 
 // --- Ein Tag ohne Wahltasten ---
 
+bool kb_karte_nur_eine_stelle(const char *wurzel, kb_karte_tag_t *t)
+{
+    // Lässt sich STAFFEL.KB noch anlesen, steckt die Karte und antwortet.
+    char name[PFAD_LAENGE];
+    FILE *f = t->unlesbar < KB_KARTE_UNLESBAR_MAX && pfad(name, wurzel, "STAFFEL.KB") ? fopen(name, "rb") : NULL;
+    unsigned char probe;
+    bool da = f != NULL && fread(&probe, 1, 1, f) == 1;
+    if (f != NULL) {
+        fclose(f); // nur gelesen
+    }
+    if (!da) {
+        t->lesefehler = true;
+        return false;
+    }
+    t->unlesbar++;
+    t->fehlten++;
+    return true;
+}
+
 void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb_ton_senke_t senke, void *arg,
                          kb_karte_tag_t *aus)
 {
@@ -522,14 +550,16 @@ void kb_karte_spiele_tag(const char *wurzel, kb_abt_lauf_t *l, uint8_t stufe, kb
         }
         kb_spiel_t r = kb_karte_spiele(wurzel, s.art == KB_ABT_KLANG, s.nummer, stufe, senke, arg);
         if (r == KB_SPIEL_FERTIG) {
+            aus->unlesbar = 0;
             if (stufe > 0) {
                 aus->gespielt++; // bei Stufe 0 lief der Ton durch die Senke, war aber nicht zu hören
             }
         } else if (r == KB_SPIEL_FEHLT || r == KB_SPIEL_FORMAT) {
             aus->fehlten++;
         } else if (r == KB_SPIEL_LESEN) {
-            aus->lesefehler = true;
-            return;
+            if (!kb_karte_nur_eine_stelle(wurzel, aus)) {
+                return;
+            }
         } else {
             aus->abgebrochen = true;
             return;

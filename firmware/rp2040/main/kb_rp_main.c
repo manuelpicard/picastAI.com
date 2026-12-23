@@ -337,7 +337,7 @@ static bool karte_einlegen(void)
     char ordner[KB_KARTE_WURZEL_MAX + 32];
     if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
         DWORD sonst = kb_rp_platz_vor();
-        (void)f_mkdir(ordner);
+        kb_rp_platz_ergebnis(f_mkdir(ordner));
         kb_rp_platz_zurueck(sonst);
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);

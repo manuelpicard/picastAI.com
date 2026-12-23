@@ -41,7 +41,7 @@ import { alleTastenklaenge } from "./tastenklang.mjs";
 // sagt ihn am Anfang jedes Tages), und je Folge ein Titel-Satz (für „Alte Tage noch einmal“) und ein Rückblick (Schild
 // beim Start halten). Titel und Zahl der Rückblick-Sätze stehen in den bisher freien Bytes des Folgen-Kopfs, die Sätze
 // des Rückblicks hinter der Tabelle der Knoten. Die Tabelle bleibt an ihrem Ort.
-// Format 7 (14.12.2026): drei neue feste Sätze im Kopf (Nummer 7 bis 9: „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe
+// Format 7 (14.12.2026): drei neue feste Sätze im Kopf (Nummer 7 bis 9: „Das rote Buch.“, „Das blaue Buch.“, „Das gelbe
 // Buch.“, BUCH_SAETZE in ton.mjs) für eigene Spielstände (Bücher) und als Nummer 10 der Satz des kleinen Menüs
 // (MENUE_SATZ: Erzähltaste lang im Bereitschaftszustand). Ihre Tonstücke bekommen Nummern hinter allen anderen.
 // Format 8 (14.12.2026): zwei neue feste Sätze im Kopf, Nummer 11 „Drück noch einmal, dann tut er es.“

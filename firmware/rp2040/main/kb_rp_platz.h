@@ -1,5 +1,6 @@
 #pragma once
-// Wohin das Gerät auf der Speicherkarte schreibt: an eine Stelle weitab von der Geschichte (seit 22.12.2026).
+// Wohin das Gerät auf der Speicherkarte schreibt: an eine Stelle weitab von der Geschichte (seit 22.12.2026). Und was
+// geschieht, wenn die Karte dort nichts annimmt (unten, seit 23.12.2026).
 //
 // Die Karte ist in Stücke geteilt (Cluster, meist 32 KB). Welches Stück zu welcher Datei gehört, steht vorn auf der Karte
 // in der Belegungstabelle (FAT), je Block von 512 Byte für 128 Stücke. Sucht FatFs selbst einen Platz für den Stand,
@@ -14,7 +15,15 @@
 // (die Karte ist voll), lässt sich die Tabelle dort nicht lesen (die Karte ist beschädigt) oder ist es kein FAT32,
 // sucht FatFs wie immer; das Gerät geht dann trotzdem.
 //
-// Test: test/test_platz.c und die Szenarien strom-weg, ohne-stand-ordner und unlesbar im Emulator (test/emulator).
+// Nimmt die Karte einen Block nicht an, hält FatFs ihn fest und will ihn vor jedem weiteren Zugriff noch einmal
+// schreiben. Solange das scheitert, liest es auch nichts mehr, keinen einzigen Satz: Der Tag endete dann ohne das
+// Abendlied, und ohne den Ordner STAND wurde die Karte nie bereit. Darum bindet das Gerät die Karte danach neu ein (das
+// vergisst den Block) und schreibt künftig an einer anderen Stelle.
+//
+// Test: test/test_platz.c und die Szenarien strom-weg, ohne-stand-ordner, unlesbar und schreibfehler im Emulator
+// (test/emulator).
+#include <stdbool.h>
+
 #include "ff.h"
 
 /** Nach jedem Einbinden (f_mount) rufen, vor dem ersten Schreiben. NULL: keine Karte mehr. */
@@ -32,3 +41,12 @@ DWORD kb_rp_platz_vor(void);
  * sich gemerkt hat: Es sucht beim nächsten Mal ein Stück weiter hinten und kommt so meist von den Tondateien weg.
  */
 void kb_rp_platz_zurueck(DWORD sonst);
+
+/** Nach jedem Aufruf von FatFs, der auf die Karte schreibt: Nahm sie es an? */
+void kb_rp_platz_ergebnis(FRESULT fr);
+
+/**
+ * Vor jedem Zugriff auf eine Datei; es darf keine offen sein. Nahm die Karte zuletzt etwas nicht an, wird sie neu
+ * eingebunden. false: Auch das geht nicht, die Karte antwortet nicht mehr.
+ */
+bool kb_rp_platz_bereit(void);
