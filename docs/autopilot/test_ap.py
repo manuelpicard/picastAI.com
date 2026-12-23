@@ -489,7 +489,7 @@ class AktionTest(unittest.TestCase):
         self.assertIsNone(ap.ohne_bremse_bis(text, b(2026, 12, 22, 8, 59)))
         self.assertIsNone(ap.ohne_bremse_bis("", b(2026, 12, 22, 12)))
 
-    def test_hoechstens_drei_laeufe_an_der_werkstatt(self):
+    def test_nur_ein_lauf_an_der_werkstatt(self):
         start = eintrag(b(2026, 12, 22, 6, 37), "Start · Bauen · Di 22.12. 06:37")
         ende = eintrag(b(2026, 12, 22, 9, 0), "Ende · Bauen · Di 22.12. 09:00 · fertig")
         planen = eintrag(b(2026, 12, 22, 9, 1), "Start · Planen & Bericht · Di 22.12. 09:01")
@@ -497,12 +497,10 @@ class AktionTest(unittest.TestCase):
         self.assertEqual(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 37)), [], "nach drei Stunden gilt er als abgebrochen")
         self.assertEqual(ap.laufende_werkstatt([start, ende, planen], b(2026, 12, 22, 9, 30)), [])
         zweiter = eintrag(b(2026, 12, 22, 7, 0), "Start · Bauen · Di 22.12. 07:00")
-        dritter = eintrag(b(2026, 12, 22, 7, 30), "Start · Prüfen · Di 22.12. 07:30")
         self.assertEqual([z for z, _ in ap.laufende_werkstatt([start, zweiter, ende], b(2026, 12, 22, 9, 10))],
                          [b(2026, 12, 22, 7, 0)], "ein Ende gehört zum ältesten Start derselben Rolle")
-        drei = [start, zweiter, dritter]
-        for schon, rolle, erwartet, gepostet in (([start, zweiter], "Prüfen", 0, 1), (drei, "Prüfen", 10, 0),
-                                                 (drei, "Bauen", 10, 0), (drei, "Planen & Bericht", 0, 1)):
+        for schon, rolle, erwartet, gepostet in (([], "Prüfen", 0, 1), ([start], "Prüfen", 10, 0),
+                                                 ([start], "Bauen", 10, 0), ([start], "Planen & Bericht", 0, 1)):
             with mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh") as gh, \
                     mock.patch.object(ap, "eigene_kommentare", return_value=schon), \
                     mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
@@ -896,7 +894,9 @@ class FolgenTest(unittest.TestCase):
         alle = [(1, "a", "überarbeitet (PR #170)")]
         drei = ap.naechste_station(alle, 2, stationen={3})
         self.assertTrue(drei.startswith("keine frei: Station 3"), drei)
-        self.assertIn("VORZIEHEN", drei)
+        self.assertNotIn("VORZIEHEN", drei, "seit Fassung 21 zieht kein Lauf eine andere Staffel vor")
+        with mock.patch.object(ap, "NEBENEINANDER", True):
+            self.assertIn("VORZIEHEN", ap.naechste_station(alle, 2, stationen={3}))
         self.assertIn("„Staffel 2: Schlusslesung und Spielprobe“ im Titel", ap.naechste_station(alle, 2, stationen={4}))
         vier = ap.naechste_station(alle, 2, spielprobe=True, werkzeuge=True, stationen={4})
         self.assertTrue(vier.startswith("keine frei: Station 4 (Gerüst Staffel 3)"), vier)
@@ -907,6 +907,20 @@ class FolgenTest(unittest.TestCase):
         self.assertIn("Nächste Station: Station 3", ap.folgen_zeile(fertig, 2, titel=["Staffel 2, Tag 1: Klänge"]))
         self.assertIn("Nächste Station: keine frei: Station 3",
                       ap.folgen_zeile(fertig, 2, titel=["Staffel 2: Schlusslesung und Spielprobe"]))
+
+    def test_ein_tag_nach_dem_anderen(self):
+        """Fassung 21: Ist ein Tag in Arbeit, nennt die Zeile keinen anderen. In Fassung 20 kam der nächste freie dran."""
+        plan = ("| Tag | Folge | Stand |\n| --- | --- | --- |\n| 1 | A | überarbeitet (PR #1) |\n"
+                "| 2 | B | Entwurf (PR #2) |\n| 3 | C | offen |\n")
+        self.assertEqual(ap.WERKSTATT_ZUGLEICH, 1)
+        self.assertIn("Nächste Station: Tag 2: Hörprobe", ap.folgen_zeile(plan, 2))
+        self.assertIn("Nächste Station: Tag 2: Hörprobe", ap.folgen_zeile(plan, 2, titel=["Staffel 3, Tag 2: Entwurf"]))
+        titel = ["Staffel 2, Tag 2: Hörprobe"]
+        self.assertIn("Nächste Station: keine frei: Tag 2 in Arbeit", ap.folgen_zeile(plan, 2, titel=titel))
+        im_chat = plan.replace("| offen |", "| offen (im Chat in Arbeit) |")
+        self.assertIn("Nächste Station: keine frei: Tag 3 in Arbeit", ap.folgen_zeile(im_chat, 2))
+        with mock.patch.object(ap, "NEBENEINANDER", True):
+            self.assertIn("Nächste Station: Tag 3: Entwurf", ap.folgen_zeile(plan, 2, titel=titel))
 
     def test_fertig_ist_nur_ueberarbeitet(self):
         tage = [(1, "a", "überarbeitet (PR #1)"), (2, "b", "in Arbeit (im Chat, seit 23.12.2026)")]
