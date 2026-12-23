@@ -578,11 +578,12 @@ static menue_t menue(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, b
 }
 
 /**
- * Bereitschaft; buch_ansage 1 bis 3: zuerst das Buch ansagen (fester Satz, dann der Titel des nächsten neuen Tages)
- * und die Taste in seiner Farbe leuchten lassen. Ein Druck bricht die Ansage ab und zählt danach wie sonst.
+ * Bereitschaft; buch_ansage 1 bis 3: zuerst das Buch ansagen (fester Satz, mit_tag: dann der Titel des nächsten neuen
+ * Tages) und die Taste in seiner Farbe leuchten lassen. Ein Druck bricht die Ansage ab und zählt danach wie sonst.
  */
 static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
-                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, uint8_t buch_ansage, int *folge)
+                              const kb_abt_stand_t *s, int naechste, uint32_t max_ms, uint8_t buch_ansage, bool mit_tag,
+                              int *folge)
 {
     uint32_t start = jetzt(b);
     uint32_t letzter_druck = start;
@@ -599,11 +600,11 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
     b->weiter_aus_menue = false;
     setze_licht(b, art, 0, -1);
     if (buch_ansage >= 1 && buch_ansage <= KB_ABT_BUECHER) {
-        // Die Taste in der Farbe des Buchs leuchtet (Schwert rot, Schild grün, Laterne gelb: Taste = Buch).
+        // Die Taste in der Farbe des Buchs leuchtet (Schwert rot, Schild blau, Laterne gelb: Taste = Buch).
         b->licht.blitz = buch_ansage;
         b->licht.blitz_bis = jetzt(b) + KB_BED_BUCH_LICHT_MS;
         ansage(b, wurzel, kb_abt_buch_satz(k, buch_ansage));
-        if (b->tasten.n == 0 && naechste >= 0) {
+        if (mit_tag && b->tasten.n == 0 && naechste >= 0) {
             ansage(b, wurzel, kb_abt_titel(k, (uint16_t)naechste));
         }
         letzter_druck = jetzt(b);
@@ -711,15 +712,35 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
 kb_bed_bereit_t kb_bed_bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurzel, const kb_abt_karte_t *k,
                               const kb_abt_stand_t *s, int naechste, uint32_t max_ms, int *folge)
 {
-    return bereit(b, art, wurzel, k, s, naechste, max_ms, 0, folge);
+    return bereit(b, art, wurzel, k, s, naechste, max_ms, 0, false, folge);
+}
+
+/** Ist in einem anderen Buch schon ein Tag gespielt? Dann benutzen wohl mehrere das Gerät. */
+static bool mehrere_buecher(const char *wurzel, const kb_abt_karte_t *k, uint8_t buch)
+{
+    bool ja = false;
+    kb_abt_stand_t *anderer = malloc(sizeof(*anderer));
+    for (uint8_t i = 1; anderer != NULL && !ja && i <= KB_ABT_BUECHER; i++) {
+        ja = i != buch && kb_karte_lies_stand_buch(wurzel, k, i, anderer) == KB_KARTE_OK &&
+             kb_abt_zuletzt_gespielt(anderer, k) >= 0;
+    }
+    free(anderer);
+    return ja;
 }
 
 kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, uint8_t *buch,
                                       kb_abt_stand_t *s, bool entwuerfe, uint32_t max_ms, int *folge)
 {
     uint8_t ansagen = 0;
+    bool mit_tag = false;
     if (*buch < 1 || *buch > KB_ABT_BUECHER) {
         *buch = 1;
+    }
+    if (!b->buch_genannt) {
+        // Nach dem Einschalten: Der Erzähler nennt das Buch, wenn mehrere in Gebrauch sind. Den Tag nennt er erst beim
+        // Start, sonst käme der Titel zweimal hintereinander.
+        b->buch_genannt = true;
+        ansagen = mehrere_buecher(wurzel, k, *buch) ? *buch : 0;
     }
     for (;;) {
         int naechste = kb_karte_naechste_folge(s, k, entwuerfe);
@@ -727,7 +748,7 @@ kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_
             naechste = -1;
         }
         kb_licht_art_t art = naechste < 0 ? KB_LICHT_NICHTS : entwuerfe ? KB_LICHT_PROBE : KB_LICHT_BEREIT;
-        kb_bed_bereit_t r = bereit(b, art, wurzel, k, s, naechste, max_ms, ansagen, folge);
+        kb_bed_bereit_t r = bereit(b, art, wurzel, k, s, naechste, max_ms, ansagen, mit_tag, folge);
         if (r != KB_BED_NAECHSTES_BUCH) {
             return r;
         }
@@ -742,6 +763,7 @@ kb_bed_bereit_t kb_bed_bereit_buecher(kb_bed_t *b, const char *wurzel, const kb_
         }
         free(anderer);
         ansagen = *buch;
+        mit_tag = true;
     }
 }
 
@@ -1073,20 +1095,23 @@ void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_kar
         if (b->unterbrochen) {
             schritte = 0;
             b->nachgefragt = false;
+            aus->unlesbar = 0;
             if (kb_bed_stufe(b) > 0) {
                 aus->gespielt++; // ein Stück war zu hören, bis jemand gedrückt hat
             }
             continue;
         }
         if (r == KB_SPIEL_FERTIG) {
+            aus->unlesbar = 0;
             if (kb_bed_stufe(b) > 0) {
                 aus->gespielt++;
             }
         } else if (r == KB_SPIEL_FEHLT || r == KB_SPIEL_FORMAT) {
             aus->fehlten++;
         } else if (r == KB_SPIEL_LESEN) {
-            aus->lesefehler = true;
-            break;
+            if (!kb_karte_nur_eine_stelle(wurzel, aus)) {
+                break;
+            }
         } else {
             aus->abgebrochen = true;
             break;

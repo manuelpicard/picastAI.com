@@ -565,21 +565,21 @@ test("spielen.mjs --buch: jedes Buch hat seinen eigenen Stand; ohne Schalter Buc
   const datei = (name) => join(wurzel, name);
   const json = (name) => JSON.parse(readFileSync(datei(name), "utf8"));
   const spiele = (mehr, eingabe = DRUCK.schwert) => starte(["--wurzel", wurzel, "--staffel", "1", ...mehr], eingabe);
-  // Buch 2 (grün): Der Erzähler sagt das Buch, dann kommt der Tag. Gespeichert wird nur in stand-buch2.json.
-  const gruen = await spiele(["--buch", "2"]);
-  assert.equal(gruen.status, 0, gruen.stderr);
-  const zeilen = gruen.stdout.split("\n").filter((z) => z.trim());
+  // Buch 2 (blau): Der Erzähler sagt das Buch, dann kommt der Tag. Gespeichert wird nur in stand-buch2.json.
+  const blau = await spiele(["--buch", "2"]);
+  assert.equal(blau.status, 0, blau.stderr);
+  const zeilen = blau.stdout.split("\n").filter((z) => z.trim());
   assert.equal(zeilen[0], BUCH_SAETZE[1]);
   assert.match(zeilen[1], /^Tag 1: /);
   assert.ok(existsSync(datei("stand-buch2.json")) && !existsSync(datei("stand.json")) && !existsSync(datei("stand-buch3.json")));
-  const nachGruen = json("stand-buch2.json");
-  assert.deepEqual(Object.keys(nachGruen.tage), ["001-test-eins-stall"]);
+  const nachBlau = json("stand-buch2.json");
+  assert.deepEqual(Object.keys(nachBlau.tage), ["001-test-eins-stall"]);
   // Ohne Schalter: Buch 1, wie bisher stand.json, und ohne Satz zum Buch. Buch 2 bleibt, wie es war.
   const rot = await spiele([], DRUCK.schild);
   assert.equal(rot.status, 0, rot.stderr);
   for (const satz of BUCH_SAETZE) assert.ok(!rot.stdout.includes(satz));
   assert.ok(existsSync(datei("stand.json")));
-  assert.deepEqual(json("stand-buch2.json"), nachGruen);
+  assert.deepEqual(json("stand-buch2.json"), nachBlau);
   // --buch 1 ist derselbe Stand wie ohne Schalter: Staffel 1 hat nur einen Tag, und der ist in Buch 1 gespielt.
   const eins = await spiele(["--buch", "1"]);
   assert.equal(eins.status, 0, eins.stderr);
