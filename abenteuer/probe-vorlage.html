@@ -300,7 +300,12 @@ const KLANG = {
   wolfsheulen: (c) => { ton(c, { f: 300, f2: 480, dauer: 0.9, laut: 0.08, an: 0.4 }); ton(c, { f: 480, f2: 290, t: 0.85, dauer: 1.4, laut: 0.08, an: 0.05 }); return 2.4; },
   dohle: (c) => { for (const t of [0, 0.4]) ton(c, { typ: "sawtooth", f: 1300, f2: 800, t, dauer: 0.16, laut: 0.07, an: 0.02 }); return 0.8; },
   pfoten: (c) => { for (let i = 0; i < 6; i++) rausch(c, { filter: "lowpass", freq: 600, t: i * 0.22, dauer: 0.07, laut: 0.35, an: 0.01 }); return 1.5; },
-  schwung: (c) => { rausch(c, { filter: "bandpass", freq: 900, q: 0.6, dauer: 0.5, laut: 0.3, an: 0.25 }); return 0.7; },
+  schwung: (c) => { for (const t of [0, 1.1]) rausch(c, { filter: "bandpass", freq: 900, q: 0.6, t, dauer: 0.5, laut: 0.3, an: 0.25 }); return 1.8; },
+  amboss: (c) => { for (let i = 0; i < 12; i++) { ton(c, { f: 2100, t: i * 0.5, dauer: 0.4, laut: 0.14 }); ton(c, { f: 3150, t: i * 0.5, dauer: 0.25, laut: 0.07 }); } return 6; },
+  regen: (c) => { rausch(c, { filter: "highpass", freq: 1500, dauer: 2.2, laut: 0.07, an: 0.4 }); for (let i = 0; i < 24; i++) rausch(c, { filter: "lowpass", freq: 900, t: Math.random() * 1.9, dauer: 0.04, laut: 0.14, an: 0.004 }); return 2.2; },
+  schnuppern: (c) => { [[0, 700], [0.7, 520], [1.4, 760]].forEach(([t, freq]) => rausch(c, { filter: "bandpass", freq, q: 1.2, t, dauer: 0.55, laut: 0.22, an: 0.25 })); return 2.0; },
+  schluerfen: (c) => { for (const t of [0, 1.4]) { rausch(c, { filter: "bandpass", freq: 420, q: 3, t, dauer: 1.1, laut: 0.4, an: 0.4 }); ton(c, { f: 180, f2: 340, t, dauer: 1.1, laut: 0.05, an: 0.4 }); } return 2.6; },
+  fauchen: (c) => { rausch(c, { filter: "highpass", freq: 2200, dauer: 1.1, laut: 0.12, an: 0.4 }); return 1.2; },
   abendlied: (c) => { [440, 392, 330, 262].forEach((f, i) => ton(c, { f, t: i * 0.5, dauer: 0.9, laut: 0.09, an: 0.06 })); return 2.6; },
   // Tastenklänge (einfach nachgebaut nach abenteuer/tastenklang.mjs): Jede Wahltaste klingt nach ihrem Ding. Erster
   // Druck: anfassen. Zweiter Druck ("_wahl"): benutzen, die Wahl ist entschieden. Schild tief, Laterne hoch und rein, Schwert rau.

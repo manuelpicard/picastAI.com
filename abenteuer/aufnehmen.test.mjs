@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { request } from "node:http";
 import { basename, join } from "node:path";
-import { alleFolgen, ladeFolge, ladeStaffel } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffelOrte, staffeln } from "./folge.mjs";
 import { alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { vonHier, aufnahmeListe, aufnahmeServer, eigeneDatei, MAX_BYTES, angleichen, sprachPegel, ZIEL_SPRACHE_DB, MAX_SPITZE, begrenzerHuelle, MAX_BEGRENZEN_DB, wegeDerFolge, wegeJeTag, wissenMitHerkunft, bedingungInWorten, bedingungsWoerter, kanten, knotenName, nachtUndRest, NACHFRAGE_ART, alleNehmen } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
@@ -304,7 +304,7 @@ test("Aufnahme-Server liefert Wege und Wissen mit der Liste", async () => {
 });
 
 // ---------- Geräusche und Musik im Tonstudio ----------
-import { KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, klangAufbereiten, klangStand, versuchDatei } from "./aufnehmen.mjs";
+import { KLANG_AUFGABEN, KLANG_ANDERE, KLANG_PEGEL, KLANG_MAX_SPITZE, klangAufbereiten, klangStand, ohneBeschreibung, ohneBeschreibungText, versuchDatei } from "./aufnehmen.mjs";
 
 
 const sinus = (sek, laut, stilleVorn = 0.5, stilleHinten = 0.5) => {
@@ -327,6 +327,39 @@ test("Tonstudio Klänge: jeder Klang der Staffel ist entweder aufzunehmen oder h
   }
   const musik = Object.fromEntries(KLANG_AUFGABEN.filter((k) => k.art === "musik").map((k) => [k.name, k.laenge]));
   assert.deepEqual([musik.morgenlied, musik.abendlied, musik.aufbruch, musik.berg_kalt].map(([a, b]) => Math.round((a + b) / 2)), [8, 20, 12, 25], "Längen wie im Musik-Plan");
+});
+
+test("Tonstudio Klänge: Staffel 2 und 3 sind beschrieben, jeder Klang nennt die erste Staffel, die ihn braucht", () => {
+  const klaenge = staffeln().map((n) => ({ staffel: n, klaenge: ladeStaffel(staffelOrte(n).staffel).klaenge }));
+  assert.deepEqual(ohneBeschreibung(klaenge.filter((s) => s.staffel <= 3)), [], "vor dem Vertonen beschreiben");
+  for (const k of KLANG_AUFGABEN) assert.equal(klaenge.find((s) => Object.hasOwn(s.klaenge, k.name))?.staffel, k.staffel ?? 1, k.name);
+  // Ein neuer Klang in einer Staffel ist ein Hinweis, kein Fehler.
+  const neu = ohneBeschreibung([{ staffel: 1, klaenge: { topf: "", wind: "" } }, { staffel: 5, klaenge: { topf: "", moewe: "", nebelhorn: "" } }]);
+  assert.deepEqual(neu, [{ staffel: 5, namen: ["moewe", "nebelhorn"] }]);
+  assert.match(ohneBeschreibungText(neu), /^Staffel 5, noch ohne Beschreibung .*: moewe, nebelhorn$/);
+  assert.equal(ohneBeschreibungText([]), "");
+});
+
+test("Takt: Der Klang im Fenster ist lang genug zum Drücken und ein anderer als der davor", () => {
+  // Jeder Klang hat eine Datei für alle Staffeln. Drei Hammerschläge reichen für eine Schmiede, nicht für ein Fenster.
+  const aufgabe = new Map(KLANG_AUFGABEN.map((k) => [k.name, k]));
+  let fenster = 0;
+  for (const n of staffeln()) {
+    const orte = staffelOrte(n);
+    for (const ordner of [orte.folgen, orte.geruest].filter((o) => existsSync(o))) {
+      for (const datei of alleFolgen(ordner)) {
+        for (const [name, k] of Object.entries(ladeFolge(datei).knoten)) {
+          if (!k.takt) continue;
+          fenster++;
+          const wo = `Staffel ${n}, ${basename(datei)}, ${name}`, klang = k.takt.fenster.klang;
+          assert.ok(klang && klang !== k.takt.vorher.klang, `${wo}: Das Kind muss hören, wann es so weit ist`);
+          const a = aufgabe.get(klang); // noch nicht beschrieben: dann entscheidet die Beschreibung
+          if (a) assert.ok(a.laenge[0] >= 6, `${wo}: „${klang}“ ist mit ${a.laenge[0]} bis ${a.laenge[1]} s zu kurz für ein Fenster. Gib ihm dort einen eigenen Namen (wie „amboss“ statt „hammer“) und beschreibe ihn in KLANG_AUFGABEN.`);
+        }
+      }
+    }
+  }
+  assert.ok(fenster >= 6, `nur ${fenster} Stellen gefunden`);
 });
 
 test("Klang aufbereiten: Stille ab, Pegel nach Art, Spitze begrenzt, Format fürs Gerät", () => {

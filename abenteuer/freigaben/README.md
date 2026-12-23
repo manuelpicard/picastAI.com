@@ -37,4 +37,5 @@ Gespielt und geprüft wird nur, was in `../folgen/` (und `../folgen-2/` usw.) li
 | `007-noch-einmal-zum-berg.vor-anschluesse-2026-12-23.json` | Kopie vor der Änderung, Wort des Betreibers 22.12.2026, 11:13 (Verbesserungen nach dem Hören der ganzen Staffel) | Tag 7, wie er auf `main` lag (`6ca27ec`), bevor die Fehler zwischen den Tagen behoben wurden |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
+Nachtrag 23.12.2026: In Staffel 2, Tag 3 heißt der Klang im Fenster des Takts seitdem `amboss` statt `hammer`. Am Text ist kein Wort anders, darum ohne Lektorat (vorläufig, Claude); die Fassung davor ist die Kopie `003-in-der-schmiede-ist-es-warm.freigegeben-2026-12-22.json`.
 Seit 07.12.2026 gibt Station 2 der Folgen-Werkstatt einen Tag frei (`docs/autopilot/auftrag.md`, Abschnitt 6). Eine freigegebene Folge ändert sich nur auf eine Rückmeldung des Betreibers, in einem eigenen PR mit Lektorat; vorher kommt eine Kopie der alten Fassung hierher.

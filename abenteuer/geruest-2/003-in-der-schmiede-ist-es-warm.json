@@ -27,7 +27,7 @@
     },
     "fenster": {
      "text": "Gerüst: Der Schmied schlägt auf den Amboss, helle Schläge, einer nach dem anderen, zwölf lang. Solange der Hammer klingt, ist die Lücke offen.",
-     "klang": "hammer"
+     "klang": "amboss"
     },
     "frueh": "sm_frueh",
     "ziel": "sm_takt"
