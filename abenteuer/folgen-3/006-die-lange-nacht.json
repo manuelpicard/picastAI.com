@@ -11,9 +11,9 @@
      "klang": "morgenlied"
     },
     "Der Regen hatte den Himmel blank geputzt. Heute Nacht wurde es klar und kalt, und dann kam der Dieb. Unten im Hof wartete der Wagen. Morgen früh sollte er die alte Frau fortfahren.",
-    "Auf dem Fensterbrett saß die Dohle und klaute nichts. Sie legte eine graue Schuppe hin, sah Kunibert an und nahm sie wieder mit. Das war nur zum Ansehen gewesen.",
+    "Auf dem Fensterbrett saß die Dohle und klaute nichts. Sie legte eine graue Schuppe hin, sah Kunibert an und nahm sie wieder mit.",
     {
-     "text": "Unten löffelte der Schmied seine Suppe. „Heute Nacht müssen alle leise sein“, sagte Kunibert. „So leise wie gestern.“ „Gestern habe ich den halben Tag geflüstert“, sagte der Schmied. „Jetzt ist es alle. Hör mal.“ Und er flüsterte. Auf dem Dach flogen die Tauben auf.",
+     "text": "Unten löffelte der Schmied seine Suppe. „Heute Nacht müssen alle leise sein“, sagte Kunibert. „So leise wie gestern.“ „Gestern habe ich den halben Tag geflüstert“, sagte der Schmied. „Jetzt ist mein Flüstern alle. Hör mal.“ Und er flüsterte. Auf dem Dach flogen die Tauben auf.",
      "stimmen": [
       "kunibert",
       "kunibert",
@@ -68,7 +68,7 @@
   },
   "pr_allein": {
    "text": [
-    "Jetzt noch den Faden ausprobieren! Nur hatte der Kutscher keine Hand frei. Also zupfte Kunibert an dem einen Ende und rannte zum anderen, um es zu spüren. Er kam jedes Mal ein kleines bisschen zu spät."
+    "Jetzt noch den Faden ausprobieren! Nur hatte der Kutscher keine Hand frei. Also zupfte Kunibert an dem einen Ende und rannte schnell zum anderen. Er kam jedes Mal ein kleines bisschen zu spät."
    ],
    "weiter": "linde"
   },
@@ -130,7 +130,7 @@
       "schmied"
      ]
     },
-    "Kunibert hielt sein Knäuel fest. Daran war Platz für ein ganzes Dorf. Noch hing keiner daran.",
+    "Kunibert hielt sein Knäuel fest. Daran war Platz für ein ganzes Dorf.",
     {
      "text": "In der zweiten Reihe saß die Bäckerin, sah ihn an und wartete.",
      "wenn": {
@@ -159,7 +159,7 @@
      "wenn": "schuppe"
     },
     {
-     "text": "Neben ihm lag der Tritt, unter einem Tuch, und der Müller hätte zu gern daruntergesehen.",
+     "text": "Neben ihm lag unter einem Tuch der Tritt, und der Müller schielte darunter.",
      "wenn": "abdruck"
     }
    ],
@@ -300,7 +300,7 @@
   "c1_tisch": {
    "text": [
     {
-     "text": "Er legte die graue Schuppe hin. „Schlacke“, sagte der Schmied sofort. Die Bäckerin beugte sich vor und pustete. Da flog die Schuppe quer über den Tisch und blieb dem Müller im Bart hängen. Schlacke fliegt nicht, sagte die Bäckerin.",
+     "text": "Er legte die graue Schuppe hin. „Schlacke“, sagte der Schmied sofort. Die Bäckerin pustete. Da flog die Schuppe quer über den Tisch und blieb dem Müller im Bart hängen. Schlacke fliegt nicht, sagte die Bäckerin.",
      "wenn": "schuppe",
      "stimmen": [
       "schmied"
@@ -313,7 +313,7 @@
       "schmied"
      ]
     },
-    "Keiner sagte, was es war. Aber jetzt wollten alle sehen, wem es gehörte, und alle kamen mit. Zum ersten Mal sahen sie einander an, als wären sie sich nicht mehr so sicher."
+    "Keiner sagte, was es war. Aber zum ersten Mal sahen sie einander an, als wären sie sich nicht mehr so sicher. Und alle kamen mit."
    ],
    "merkt": "zweifel",
    "weiter": "glut"
@@ -634,7 +634,7 @@
   "glut": {
    "text": [
     "Kunibert gab dem Schmied das Ende vom Faden. Der gab ihn dem Müller, und der Müller gab ihn der Bäckerin. Als die Sonne unterging, hing das ganze Dorf an einem roten Faden.",
-    "Nun brauchte die Glut einen Platz. Auf dem Dorfplatz hatten die Kinder Holz für ein großes Feuer aufgeschichtet. Um den Hof der Schmiede lief eine hohe Mauer. Unten rauschte der Bach, und heute rauschte er laut. Die Kleinsten gähnten schon.",
+    "Nun brauchte die Glut einen Platz. Auf dem Dorfplatz hatten die Kinder Holz für ein großes Feuer aufgeschichtet. Um den Hof der Schmiede lief eine hohe Mauer. Unten rauschte der Bach, heute besonders laut.",
     {
      "text": "Kunibert sah sich das Holz an. Noch brannte es nicht. Er kannte einen, der um jede Flamme einen großen Bogen machte.",
      "wenn": "scheu"
@@ -733,7 +733,7 @@
   "c2_bach": {
    "text": [
     {
-     "text": "„An den Bach“, sagte Kunibert, und das ganze Dorf zog hinter ihm her, die Wiese hinunter.",
+     "text": "„An den Bach“, sagte Kunibert, und das ganze Dorf zog hinter ihm her.",
      "stimmen": [
       "kunibert"
      ]
@@ -751,7 +751,7 @@
   },
   "c2_weide": {
    "text": [
-    "Er ging nicht irgendwohin. Er ging unter die alte Weide, genau dorthin, wo der Dieb immer landete, und schüttete die Glut auf einen flachen Stein. Das ganze Dorf hockte im Schilf. Die Großen mit den Kindern saßen hinter dem Waschhaus. Der Bach rauschte, und der Nebel stieg und wurde dick wie Grießbrei.",
+    "Er ging genau dorthin, wo der Dieb immer landete, unter die alte Weide, und schüttete die Glut auf einen flachen Stein. Das ganze Dorf hockte im Schilf. Die Großen mit den Kindern saßen hinter dem Waschhaus. Der Nebel stieg und wurde dick wie Grießbrei.",
     "Als Letzter kam noch einer mit einem Licht die Wiese herunter. Man sah nur einen weißen Klecks, wie verschüttete Milch. Wer ihn trug, das sah man nicht. Dann ging der Klecks aus, und der Müller setzte sich dazu.",
     {
      "text": "Der Kasten aus Eisen blieb bei den Decken. So tief im Eisen hätte man die Glut im Nebel nicht gerochen.",
@@ -1112,7 +1112,7 @@
      "text": "Dann war der Mond fort. Es war die kälteste Stunde. Im Dorf krähte der Hahn, mitten im Dunkeln. Neben Kunibert stand seine Laterne, die Klappe zu.",
      "klang": "hahn"
     },
-    "Da kamen Schritte, aber nicht vom Bach. Sie kamen vom Wald. Es war die alte Frau, und unter dem Arm trug sie einen Topf. Zupf-zupf, ging es durch den Faden, von allen Seiten. Da ist sie! Mit dem Topf!",
+    "Da kamen Schritte, aber nicht vom Bach, sondern vom Wald. Es war die alte Frau, und unter dem Arm trug sie einen Topf. Zupf-zupf, ging es durch den Faden, von allen Seiten. Da ist sie! Mit dem Topf!",
     {
      "text": "Der Schmied stemmte sich hoch, aber langsamer als sonst, und sah sich nach den anderen um.",
      "wenn": "zweifel"
@@ -1221,7 +1221,7 @@
   },
   "c3_sehen": {
    "text": [
-    "Was war in dem Topf? Das wollte Kunibert jetzt wissen. Das wollten sie alle wissen."
+    "Was war in dem Topf? Das wollten jetzt alle wissen."
    ],
    "weiche": [
     {
@@ -1235,7 +1235,7 @@
   },
   "c3_leer": {
    "text": [
-    "Aber jetzt nur kein Licht! Kunibert ließ die Klappe zu, ging hin und machte die Augen weit auf. Die alte Frau wartete. Dann hielt sie ihm den Topf unter die Nase. Leer. Sie hielt ihn jedem unter die Nase, einem nach dem anderen, auch dem Schmied.",
+    "Aber jetzt nur kein Licht! Kunibert ließ die Klappe zu, ging hin und machte die Augen weit auf. Die alte Frau hielt ihm den Topf unter die Nase. Leer. Sie hielt ihn auch den anderen unter die Nase, dem Schmied zuerst.",
     {
      "text": "Dann drehte sie ihn um und setzte sich darauf, mitten zwischen die Leute. „So habe ich am Meiler auch gesessen“, sagte sie. „Ich will sehen, wer mir meinen Ruf stiehlt.“ In einen Topf, auf dem einer sitzt, kommt keine Glut. Das sah sogar der Schmied ein. Er gab ihr das Ende vom Faden.",
      "stimmen": [
@@ -1368,7 +1368,7 @@
   "u_licht": {
    "text": [
     {
-     "text": "Aber es war zu dunkel. Also machte er die Klappe auf und leuchtete hinein. „Der Topf ist leer“, sagte er. „Noch“, flüsterte der Schmied.",
+     "text": "Aber es war zu dunkel. Also machte Kunibert die Klappe auf und leuchtete hinein. „Der Topf ist leer“, sagte er. „Noch“, flüsterte der Schmied.",
      "stimmen": [
       "kunibert",
       "schmied"
@@ -1416,7 +1416,7 @@
   },
   "an_weide": {
    "text": [
-    "Er landete schwer unter der Weide, und die Äste knackten. Zu sehen war fast nichts. Da war nur etwas Dunkles im Nebel, wo eben noch nichts gewesen war."
+    "Er landete schwer unter der Weide, und die Äste knackten. Zu sehen war nur etwas Dunkles im Nebel, wo eben noch nichts gewesen war."
    ],
    "weiter": "dieb"
   },
@@ -1453,7 +1453,7 @@
      "wenn": "k_weide"
     },
     {
-     "text": "Rosa! Da fiel Kunibert etwas ein, das er sich gemerkt hatte.",
+     "text": "Rosa! Da fiel Kunibert etwas ein.",
      "wenn": {
       "alle": [
        "glutbauch",
@@ -1599,7 +1599,7 @@
   "sieg_laterne": {
    "text": [
     "Beim Schlürfen ging er. Beim Schnuppern stand er still wie ein Zaunpfahl, und sein Knie machte keinen Mucks. Der Tropfen Öl vom Schmied hielt. So ging er an einem ganzen Dorf vorbei, und keiner zupfte, und keiner atmete. Dann stand er neben dem langen Kopf und machte die Klappe auf.",
-    "Licht auf grauen Schuppen. Licht auf dünnen Flügeln und auf Krallen. Die Augen gingen auf, gelb, und sahen nur noch Weiß. Hinter Kunibert stand das ganze Dorf auf, und keiner gab einen Laut von sich."
+    "Licht auf grauen Schuppen. Licht auf dünnen Flügeln und auf Krallen. Die Augen gingen auf, gelb, und sahen nur noch Weiß. Hinter Kunibert stand das ganze Dorf auf."
    ],
    "merkt": [
     "sieg",
@@ -1666,8 +1666,8 @@
       "schmied"
      ]
     },
-    "Ja, es war der Drache. Bis nach Süden war er nicht gekommen, dafür war er zu schwach. Also war er umgekehrt und hatte gefressen, was hier glühte, und wer davon fror, das war ihm ganz gleich.",
-    "Er fauchte die Lichter an, und es wurden immer mehr. Da floh er, halb gelaufen und halb geflogen, schwer wie ein nasses Tuch, den Bach hinauf und über den Grat. Wo sein Schwanz hinschlug, knickte ein Zaun um. Keiner warf etwas. Keiner lief ihm nach.",
+    "Ja, es war der Drache. Bis nach Süden war er nicht gekommen, dafür war er zu schwach. Also war er umgekehrt und hatte gefressen, was hier glühte. Wer davon fror, das war ihm ganz gleich.",
+    "Er fauchte die Lichter an, aber es wurden immer mehr. Da floh er, schwer wie ein nasses Tuch, den Bach hinauf und über den Grat. Wo sein Schwanz hinschlug, knickte ein Zaun um. Keiner warf etwas. Keiner lief ihm nach.",
     {
      "text": "Hoch oben leuchtete es auf einmal rot zwischen seinen Rippen, klein wie eine Laterne. „Wer Glut frisst, dem scheint sie durch die Rippen“, sagte die alte Frau leise.",
      "klang": "fluegel",
@@ -1720,7 +1720,7 @@
    "text": [
     "Es wurde hell, und jetzt konnten es alle sehen: Das ganze Dorf hing an einem roten Faden, und am Ende vom Faden saß die alte Frau.",
     {
-     "text": "Der Schmied nahm die Mütze ab. „Ich habe es als Erster gesagt“, sagte er, so laut, dass es jeder hörte. „Also sage ich auch das als Erster: Es tut mir leid.“ „Das kostet dich nichts“, sagte die alte Frau. „Aber ich nehme es.“",
+     "text": "Der Schmied nahm die Mütze ab. „Ich habe es als Erster gesagt“, sagte er laut. „Also sage ich auch das als Erster: Es tut mir leid.“ „Das kostet dich nichts“, sagte die alte Frau. „Aber ich nehme es.“",
      "stimmen": [
       "schmied",
       "schmied",
@@ -1735,7 +1735,7 @@
       "alte_frau"
      ]
     },
-    "Kunibert trug ihr den Topf heim, durch den Wald. Er war so groß wie ein Eimer. Baden hätte darin keiner können. Sie trug den Faden. Er lief hinter ihnen her, rot zwischen den Tannen, bis in ihr Haus.",
+    "Kunibert trug ihr den Topf heim, durch den Wald. Groß wie ein Eimer war der, mehr nicht. Baden hätte darin keiner können. Sie trug den Faden. Er lief hinter ihnen her, rot zwischen den Tannen, bis in ihr Haus.",
     {
      "text": "Auf dem Regal lag der kalte Stein, genau auf seinem Fleck aus Ruß. „Warum wolltest du ihn so sehr?“, fragte Kunibert.",
      "stimmen": [
@@ -1778,7 +1778,7 @@
      ]
     },
     {
-     "text": "Kunibert nahm das Ende mit unter den schiefen Balken. Er zupfte. Einmal. Ich bin da. Lange kam nichts, und er war schon fast eingeschlafen. Da zupfte es zurück, ganz dünn. Vielleicht war es die alte Frau. Vielleicht war es auch nur die Katze. Und Ritter Kunibert schlief, mit Absicht, in den hellen Tag hinein.",
+     "text": "Kunibert nahm das Ende mit unter den schiefen Balken. Er zupfte. Einmal. Ich bin da. Lange kam nichts. Dann zupfte es zurück, ganz dünn. Vielleicht war es die alte Frau. Vielleicht war es auch nur die Katze. Und Ritter Kunibert schlief, mit Absicht, in den hellen Tag hinein.",
      "klang": "abendlied"
     }
    ],
@@ -2063,7 +2063,7 @@
      "wenn": "g_dorf"
     },
     {
-     "text": "Dann zupfte es noch einmal, von weiter weg. Und noch einmal, ganz zart. So ging es durchs ganze Dorf, von Bett zu Bett. Ich bin da. Ich bin da. Dann kam ein Ruck, dass Kunibert fast von der Bettkante fiel. Das war der Schmied.",
+     "text": "Dann zupfte es noch einmal, von weiter weg. So ging es durchs ganze Dorf, von Bett zu Bett. Ich bin da. Ich bin da. Dann kam ein Ruck, dass Kunibert fast von der Bettkante fiel. Das war der Schmied.",
      "wenn": {
       "nicht": "g_dorf"
      }
