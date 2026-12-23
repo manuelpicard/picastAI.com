@@ -7,8 +7,19 @@
  "knoten": {
   "morgen": {
    "text": [
-    "Erwachen im Dachzimmer, schiefer Balken, noch vor der Hitze. Vor dem Gasthaus steht der Wagen. Die Wirtin hat den Rucksack gepackt: Brot, Käse, Zwiebeln, ein Seil. Obenauf bindet sie ihren kleinen Kupferkessel, blank wie die Sonne. Damit du warm isst, sagt sie. Und: Der Kessel kommt wieder mit heim. Mehr sagt sie nicht. Sie fragt nichts. (Der Kessel ist der rote Faden der Dinge: Köder an Tag drei, Suppentopf, und am letzten Abend hängt er mit einer Beule wieder am Haken.)",
-    "Auf der Wagenbank sitzt schon jemand: die alte Frau, ein Bündel auf den Knien, als hätte sie dort immer gesessen. Der Kutscher zuckt die Schultern. Bis zum Pass, sagt sie. Weiter gehe ich nicht. Weiter war ich schon. Und zu Kunibert, der den Mund aufmacht: Wer mich fragt, bekommt eine Antwort. Wer mich nicht fragt, bekommt manchmal eine Geschichte. (Hinweis für die kluge Stelle am Abend, für alle zu hören.)"
+    "Erwachen im Dachzimmer, schiefer Balken, noch vor der Hitze. Vor dem Gasthaus steht der Wagen. Die Wirtin hat den Rucksack gepackt: Brot, Käse, Zwiebeln, ein Seil. Obenauf bindet sie ihren kleinen Kupferkessel, blank wie die Sonne. Damit du warm isst, sagt sie. Und: Der Kessel kommt wieder mit heim. Sie fragt nichts. (Der Kessel ist der rote Faden der Dinge: Köder an Tag drei, Suppentopf, und am letzten Abend hängt er mit einer Beule wieder am Haken.)",
+    "Der Schmied kommt über den Platz, einen Kasten unter dem Arm, so groß wie zwei Fäuste: Eisen außen, Lehm innen, der Deckel mit nassem Leder gedichtet. Einen Kasten, der hält, was heiß ist, den kann ich jetzt, sagt er. Licht lässt der keins heraus. Nur warm darf er dir nicht werden: Eisen bleibt Eisen. Kunibert legt den Stein hinein. Der Deckel schließt mit einem kleinen Seufzer. (Der Kasten ist für alle da. Er hält das Leuchten eine Weile drinnen, aber keine Hitze draußen.)",
+    "Auf der Wagenbank sitzt schon jemand: die alte Frau, ein Bündel auf den Knien, als hätte sie dort immer gesessen. Der Kutscher zuckt die Schultern. Bis zum Pass, sagt sie. Weiter gehe ich nicht. Weiter war ich schon. Und zu Kunibert, der den Mund aufmacht: Wer mich fragt, bekommt eine Antwort. Wer mich nicht fragt, bekommt manchmal eine Geschichte. (Hinweis für die kluge Stelle am Abend, für alle zu hören.)",
+    {
+     "wenn": {
+      "eins": [
+       "lied_trab",
+       "lied_treppe",
+       "lied_frage"
+      ]
+     },
+     "text": "Mit einem Lied: Als der Wagen über die steinerne Brücke rumpelt, pfeift Kunibert sein Lied, erst leise, dann lauter. Der Kutscher pfeift die zweite Stimme dazu, falsch und fröhlich. In der Tür vom Gasthaus steht die Wirtin und sieht dem Wagen nach, bis er um die Ecke ist."
+    }
    ],
    "weiche": [
     {
@@ -56,25 +67,42 @@
     "Kunibert schiebt, bis er so rot ist wie der Kessel. Oben auf der Kuppe rollt der Wagen von selbst los, und Kunibert liegt lang auf der Straße. Der Kutscher bremst mit zwei Klötzen aus Birnbaumholz, dass es raucht. Heiß wird so ein Klotz, sagt er, aber durch brennt er nie. Die zwei alten schenkt er Kunibert und macht ihm Riemen daran. Unter die Stiefel. Wo du hingehst, ist der Boden warm, habe ich gehört."
    ],
    "merkt": "sohlen",
-   "weiter": "passhoehe"
+   "weiter": "rast"
   },
   "st_braune": {
    "text": [
     "Kunibert füllt den Helm am Wegrand mit Quellwasser. Der Braune trinkt ihn aus und niest hinein. Dann gehen sie nebeneinander, Schritt für Schritt, und keiner zieht den anderen. Einmal bleibt der Braune stehen und sieht zurück ins Tal; da bleibt Kunibert auch stehen. Oben legt ihm der Braune den schweren Kopf auf die Schulter. Der Kutscher hat aufgehört zu pfeifen. Na so etwas, sagt er."
    ],
    "merkt": "pferd",
-   "weiter": "passhoehe"
+   "weiter": "rast"
   },
   "st_buendel": {
    "text": [
-    "In dem Bündel ist nur nasses Moos. Sie hat es im Bach getränkt und hält es auf den Knien, und jetzt nimmt sie den Stein aus Kuniberts Rucksack und packt ihn hinein. Es ist bald Mittag, sagt sie. Kunibert horcht. Kein Knistern. Die Sonne brennt auf den Wagen, und der Stein schläft wie ein Ei im Nest. Wenn es trocken wird, hol neues, sagt sie. Moos gibt es überall. Man muss es nur nass machen."
+    "In dem Bündel ist nur nasses Moos. Sie hat es im Bach getränkt und hält es auf den Knien, und jetzt nimmt sie den Kasten aus Kuniberts Rucksack und packt ihn hinein. Es ist bald Mittag. Dick und nass, sagt sie. Dann verschläft er dir den ganzen Tag. Wenn es trocken wird, hol neues. Moos gibt es überall."
    ],
    "merkt": "nass",
-   "weiter": "passhoehe"
+   "weiter": "rast"
   },
   "st_abwarten": {
    "text": [
     "Abwarten: Kunibert wartet auf der Bank, ob es von selbst weitergeht. Der Kutscher steigt ab und schiebt, die alte Frau steigt ab und geht zu Fuß, und oben auf der Kuppe sitzt nur noch Kunibert auf dem Wagen. Der Braune dreht sich um und sieht ihn an."
+   ],
+   "weiter": "rast"
+  },
+  "rast": {
+   "text": [
+    "Mittag, auf halber Höhe. Die Sonne steht ganz oben und brennt auf den Wagen.",
+    {
+     "wenn": {
+      "nicht": "nass"
+     },
+     "text": "Ohne nass: Im Rucksack knistert es, erst leise, dann lauter. Der Kasten ist warm geworden wie ein Stein in der Sonne. Der Kutscher hält an der Tränke, und Kunibert legt den Kasten ins kalte Wasser, bis es still ist. Hoch über dem Tal bleibt ein roter Punkt einen Augenblick stehen. Dann kreist er weiter. (Mittags wird der Stein von selbst wach, und kaltes Wasser macht ihn wieder still. Das erlebt jeder. Unterwegs hilft es nur, wo Wasser ist.)"
+    },
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Im Rucksack bleibt es still. Der Kasten liegt dick und nass eingepackt, und der Stein verschläft den Mittag wie ein Ei im Nest. Die alte Frau sieht nicht einmal hin."
+    },
+    "Der Braune trinkt die Tränke halb leer. Dann geht es weiter hinauf."
    ],
    "weiter": "passhoehe"
   },

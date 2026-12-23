@@ -44,7 +44,7 @@
   },
   "sl_steig": {
    "text": [
-    "Der Steig ist so breit wie ein Brett. Von der Wand tropft es, und überall sitzt Moos, dick wie ein Kissen. Ein Stück Steig bricht unter ihm weg, und er hängt einen Augenblick mit beiden Händen im Moos. Es hält. Als er wieder steht, ist der ganze Rucksack nass, und ihm fällt auf, was fehlt: Der Stein hat den ganzen Vormittag leise geknistert. Jetzt ist er still. Nass und kühl, da schläft er. Kunibert stopft sich den Rucksack voll Moos.",
+    "Der Steig ist so breit wie ein Brett. Von der Wand tropft es, und überall sitzt Moos, dick wie ein Kissen. Ein Stück Steig bricht unter ihm weg, und er hängt einen Augenblick mit beiden Händen im Moos. Es hält. Als er wieder steht, ist der ganze Rucksack nass, und ihm fällt etwas auf: Der Kasten war den ganzen Vormittag handwarm. Jetzt ist er kühl wie ein Kellerstein. Dick und nass eingepackt, da schläft der Stein, auch wenn die Sonne kommt. Kunibert stopft sich den Rucksack voll Moos.",
     {
      "wenn": "nass",
      "text": "Mit nass: Das weiß er ja. Aber das Moos hier ist besser als jedes im Wald, und er nimmt frisches mit."
@@ -72,7 +72,7 @@
   },
   "mittag": {
    "text": [
-    "Mittag. Die Schlucht teilt sich. Kunibert holt den Stein heraus und dreht ihn, um zu hören, wohin. Genau da steigt die Sonne über die Kante und scheint senkrecht herunter. Der Stein wird warm. Er knistert, erst leise, dann laut, und die roten Linien fangen an zu leuchten. Hoch oben fällt ein Schatten über den blauen Faden. (Mittags, wenn die Sonne ganz oben steht, wacht der Stein von selbst auf. Das gilt an jedem Tag.)",
+    "Mittag. Die Schlucht teilt sich. Kunibert holt den Stein aus dem Kasten und dreht ihn, um zu hören, wohin. Genau da steigt die Sonne über die Kante und scheint senkrecht herunter. Der Stein wird warm. Er knistert, erst leise, dann laut, und die roten Linien fangen an zu leuchten. Hoch oben fällt ein Schatten über den blauen Faden. (Mittags, wenn die Sonne ganz oben steht, wacht der Stein von selbst auf. Das gilt an jedem Tag.)",
     "Kunibert stülpt den Helm über den Stein und schiebt beides tief unter den Fels, ins Dunkle. Aber der Drache hat etwas gesehen. Er kommt zurück. Da nimmt Kunibert das Blankste, was er hat, den Kupferkessel, bindet das Seil an den Henkel und stellt ihn mitten in die Sonne. Dann hockt er sich hinter einen Felsen, das Seil in der Hand. Er sieht auf den Kessel. Wenn der Drache stürzt, muss er ihn wegziehen. (Für ein Kind von sechs Jahren: Der Drache will den Kessel, nicht Kunibert.)"
    ],
    "takt": {
@@ -112,13 +112,18 @@
   },
   "nach_mittag": {
    "text": [
-    "Der Kessel hat jetzt eine Beule. Kunibert hält ihn gegen das Licht und denkt an die Wirtin. (Auf jedem Weg hat der Kessel danach eine Beule; am letzten Abend sieht die Wirtin sie an.) Unter dem Fels ist der Stein wieder kalt und still. Kunibert steckt ihn ein, nimmt den Helm und geht, bis die Schlucht breiter wird und der Himmel wieder ein Himmel ist.",
+    "Der Kessel hat jetzt eine Beule. Kunibert hält ihn gegen das Licht und denkt an die Wirtin. (Auf jedem Weg hat der Kessel danach eine Beule; am letzten Abend sieht die Wirtin sie an.) Unter dem Fels ist der Stein wieder kalt und still. Kunibert legt ihn in den Kasten zurück, nimmt den Helm und geht, bis die Schlucht breiter wird und der Himmel wieder ein Himmel ist.",
     "Abend. Unter einem Felsdach macht er ein kleines Feuer und kocht zum ersten Mal in seinem Leben selbst eine Suppe: Wasser, Brot, eine Zwiebel. Der Kessel steht schief wegen der Beule. Die Suppe schmeckt nach Rauch und nach Zwiebel und nach sonst nichts. Er isst sie ganz auf. So gut wie die der Wirtin ist sie nicht. Aber er hat sie gemacht. (Spur für den Epilog: Kunibert kocht.)",
     {
      "wenn": "glut",
      "text": "Mit glut: Er legt der Glut im kleinen Topf ein Stück Kohle nach. Die Nacht ist kalt, aber der Topf ist warm wie eine Katze."
     },
-    "Heute fragt ihn niemand etwas. Nur die Schlucht. Gute Nacht, sagt er, und sie sagt es ihm zurück, von allen Seiten. Über ihm hängt das Felsdach schief, sehr schief sogar, aber auf der falschen Seite. Kunibert dreht sich um und schläft ein. Ruhiges Ende, keine Frage."
+    "Heute fragt ihn niemand etwas. Es ist so still, dass er die Dohle im Schlaf seufzen hört.",
+    {
+     "wenn": "echo",
+     "text": "Mit echo: Gute Nacht, ruft er in die Schlucht hinunter, und sie sagt es ihm zurück, von allen Seiten."
+    },
+    "Über ihm hängt das Felsdach schief, sehr schief sogar, aber auf der falschen Seite. Kunibert dreht sich um und schläft ein. Ruhiges Ende, keine Frage."
    ],
    "ende": true
   }

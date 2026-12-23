@@ -8,9 +8,9 @@
   "morgen": {
    "text": [
     "Erwachen unter dem Boot, eine Ziege kaut am Umhang. Die Fährfrau zeigt nach Süden, wünscht ihm Glück und fragt dabei noch vier Dinge. Kunibert geht den ganzen Vormittag. Der Boden wird schwarz und warm, und der Stein knistert schneller, je näher die drei Berge kommen. Vor dem mittleren, dem offenen, liegt ein Dorf aus schwarzem Stein.",
-    "Überall hängen Glocken: über jeder Tür, am Brunnen, in einem Turm, große und winzige. Aber keine läutet. In jeder steckt ein Lappen. Die Kinder kommen gerannt und fragen alle auf einmal: Wer bist du, ist das ein echter Helm, was hast du im Rucksack? Genau da steigt die Sonne ganz nach oben. Im Rucksack knistert es. Alle hören es. Der alte Glockengießer hört fast nichts mehr, aber das hört er auch.",
+    "Überall hängen Glocken: über jeder Tür, am Brunnen, in einem Turm, große und winzige. Aber keine läutet. In jeder steckt ein Lappen. Die Kinder kommen gerannt und fragen alle auf einmal: Wer bist du, ist das ein echter Helm, was hast du im Rucksack? Kunibert will nur nachsehen, wohin es weitergeht. Er hebt den Deckel vom Kasten und dreht den Stein. So nah an den drei Bergen knistert er nicht mehr leise. Er knattert wie ein Feuer aus trockenem Reisig. Alle hören es. Der alte Glockengießer hört fast nichts mehr, aber das hört er auch.",
     "Es wird sehr still auf dem Platz. Eine Alte sagt es: Der Stein. Den hat vor vielen Jahren eine weggetragen, eine junge Frau mit einem Topf unter dem Arm. Da ist der Drache ihr nachgeflogen, und wir haben die Glocken zugestopft, denn wir haben sie nicht mehr gebraucht. Wir haben ihn nicht vermisst. Und nun bringst du ihn uns zurück? Alle sehen Kunibert an. (Die Glocken haben früher gewarnt, wenn der Drache kam. Die Frage der Alten ist berechtigt.)",
-    "Kunibert steckt den Rucksack in den kalten Brunnentrog, bis das Knistern aufhört. Dann muss er etwas sagen."
+    "Kunibert macht den Deckel zu und stellt den Kasten in den kalten Brunnentrog. Dann muss er etwas sagen."
    ],
    "frage": "Wie antwortet Kunibert dem Dorf?",
    "ohne_wahl": "schild",
@@ -41,7 +41,7 @@
   },
   "an_waschen": {
    "text": [
-    "Hier wäscht man die Wäsche im heißen Bach und spült sie im kalten. Kunibert trägt nasse Laken, bis ihm die Arme lang werden. Eine Wäscherin sieht das trockene Moos in seinem Rucksack und wirft ihm ein nasses Tuch zu, dick wie eine Decke. Hier trocknet alles in einer Stunde, sagt sie. Aber das da hält bis zum Abend. Er wickelt den Stein hinein. Kein Knistern mehr. Sie hat nicht gefragt, was es ist. Sie hat gefragt, ob er auch seine Socken gewaschen haben will."
+    "Hier wäscht man die Wäsche im heißen Bach und spült sie im kalten. Kunibert trägt nasse Laken, bis ihm die Arme lang werden. Eine Wäscherin sieht das trockene Moos in seinem Rucksack und wirft ihm ein nasses Tuch zu, dick wie eine Decke. Hier trocknet alles in einer Stunde, sagt sie. Aber das da hält bis zum Abend. Dick und nass, dann verschläft er dir den Mittag. Kunibert wickelt den Kasten hinein, als er ihn aus dem Trog holt. Sie hat nicht gefragt, was es ist. Sie hat gefragt, ob er auch seine Socken gewaschen haben will."
    ],
    "merkt": "nass",
    "weiter": "nachmittag"
@@ -61,6 +61,7 @@
   },
   "nachmittag": {
    "text": [
+    "Mittags, als die Sonne ganz oben steht, blubbert es im Brunnentrog: Der Stein ist wach geworden, wie jeden Tag, und das kalte Wasser hält ihn klein. Die Kinder sehen zu und zählen die Blasen. (Der Stein wacht mittags auf, wie jeden Tag.)",
     "Am Nachmittag geht das Dorf seiner Arbeit nach. Ohne Hilfe geht hier morgen niemand auf den Berg, sagen die Leute. Der Weg hinauf hat drei Stücke: erst schwarze Asche, dann Dampf, dann der Rand. Dahinter ist der Schlund.",
     "In der Werkstatt glüht der Ofen vom Glockengießer. Auf dem Platz sitzen die Leute vor den Türen und flicken. Und oben im Glockenturm steht einer, der immer steht: der Türmer. Er sieht den ganzen Tag den Berg an."
    ],
@@ -102,12 +103,6 @@
      "ziel": "w_glut"
     },
     {
-     "wenn": {
-      "nicht": "steinkasten"
-     },
-     "ziel": "w_kasten"
-    },
-    {
      "ziel": "w_ofen_fertig"
     }
    ]
@@ -126,16 +121,9 @@
    "merkt": "glut",
    "weiter": "abend"
   },
-  "w_kasten": {
-   "text": [
-    "Zum Dank bekommt er eine alte Glockenform: Lehm innen, Eisen außen, ein Deckel, der so genau passt, dass er beim Zumachen seufzt. Da kommt kein Lüftchen hinein, sagt der Glockengießer. Kunibert legt den Stein hinein. Der Deckel seufzt. Der Stein schläft."
-   ],
-   "merkt": "steinkasten",
-   "weiter": "abend"
-  },
   "w_ofen_fertig": {
    "text": [
-    "Der Glockengießer sieht Kuniberts Sachen durch: Zange, Topf, Kasten. Dir fehlt von mir nichts, ruft er, viel zu laut. Dann lässt er ihn selbst eine Glocke gießen, eine winzige. Sie klingt ein bisschen falsch. Kunibert findet sie großartig, und die Dohle auch."
+    "Der Glockengießer sieht Kuniberts Sachen durch: die lange Zange, den kleinen Topf mit der Glut. Dir fehlt von mir nichts, ruft er, viel zu laut. Dann lässt er ihn selbst eine Glocke gießen, eine winzige. Sie klingt ein bisschen falsch. Kunibert findet sie großartig, und die Dohle auch."
    ],
    "weiter": "abend"
   },
@@ -245,8 +233,18 @@
   "abend": {
    "text": [
     "Abend. Er darf in der Kammer unter dem Glockenturm schlafen. Es gibt Suppe, sehr scharf. Am Tisch fragen elf Leute gleichzeitig. Kunibert denkt an einen Tisch, an dem niemand fragt, und wird auf einmal sehr müde. (Die Fragen der anderen, zum letzten Mal so viele.)",
+    {
+     "wenn": {
+      "eins": [
+       "lied_trab",
+       "lied_treppe",
+       "lied_frage"
+      ]
+     },
+     "text": "Mit einem Lied: Beim Abwaschen pfeift Kunibert sein Lied. Die Kinder können es nach dem zweiten Mal. Eins spielt es auf drei kleinen Glocken nach, in denen noch die Lappen stecken. Es klingt wie Klopfen an einer Tür."
+    },
     "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte: Nicht den Stein zurückbringen und fortlaufen. Den Stein da hineinwerfen, dass der Drache es sieht. Dann springt er hinterher.",
-    "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl in Kuniberts Stiefel. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
+    "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl im Kasten, und der Kasten steht im Brunnentrog. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
     "In der Kammer liegt Kunibert auf dem Rücken und sieht nach oben. Da ist ein Balken. Er ist schief. Genau richtig schief. Kunibert schläft ein, bevor er sich darüber freuen kann. Ruhiges Ende, keine Frage."
    ],
    "ende": true

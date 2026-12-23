@@ -34,10 +34,10 @@
   },
   "fl_waten": {
    "text": [
-    "Drei Sandbänke lang geht es gut. Zwischen der dritten und der vierten ist ein Loch, und Kunibert ist weg bis auf den Helm. Als er wieder auftaucht, schwimmt der Rucksack neben ihm, und es zischt darin wie in einer Pfanne: Der Stein war eben noch warm von der Sonne. Jetzt ist er still, kalt und schwarz. Nass schläft er, denkt Kunibert und spuckt Wasser aus. Die Fährfrau angelt ihn mit einem langen Haken heraus. Da ist ein Loch, sagt sie. Kunibert sagt: Danke.",
+    "Drei Sandbänke lang geht es gut. Zwischen der dritten und der vierten ist ein Loch, und Kunibert ist weg bis auf den Helm. Als er wieder auftaucht, schwimmt der Rucksack neben ihm. Die Fährfrau angelt beide mit einem langen Haken heraus. Da ist ein Loch, sagt sie. Kunibert sagt: Danke. Den ganzen Tag bleibt der Rucksack schwer und nass. Und den ganzen Tag rührt sich der Stein nicht, auch nicht, als die Sonne ganz oben steht. Es kommt auf das Drumherum an, denkt Kunibert und spuckt Wasser aus: dick und nass.",
     {
      "wenn": "nass",
-     "text": "Mit nass: Dass der Stein nass schläft, wusste er. Dass er dabei selbst mit nass wird, hatte er nicht geplant."
+     "text": "Mit nass: Dass der Stein nass eingepackt schläft, wusste er. Dass er dabei selbst mit nass wird, hatte er nicht geplant."
     }
    ],
    "merkt": "nass",
@@ -45,13 +45,13 @@
   },
   "fl_seil": {
    "text": [
-    "Kunibert zieht, die Fährfrau zieht, und in der Mitte vom Fluss treffen sie sich. Seine Hände brennen, aber sie sagt: Du kannst arbeiten. In ihrem Boot steht eine alte Salzkiste, Holz außen, Blei innen, der Deckel mit Wachs dicht gemacht. Da kommt keine Luft hinein, sonst wird das Salz zu Suppe. Ich habe zwei davon, sagt sie. Kunibert legt den Stein zur Probe hinein und macht den Deckel zu. Das Knistern hört auf wie abgeschnitten.",
+    "Kunibert zieht, die Fährfrau zieht, und in der Mitte vom Fluss treffen sie sich. Seine Hände brennen, aber sie sagt: Du kannst arbeiten. Unter ihrer Bank steht ein kleiner Topf aus Ton, und darin glimmt es: Glut für den Teer, mit dem sie das Boot dicht hält. Asche darüber, ein Loch im Deckel wie eine Erbse. So fährt mein Feuer seit dem Frühjahr über den Fluss, sagt sie. Und wenn ich es brauche: langsam pusten. Nie schnell. Sie füllt ihm einen zweiten Topf ab.",
     {
-     "wenn": "steinkasten",
-     "text": "Mit steinkasten: Seinen eigenen Kasten sieht sie sich lange an und klopft daran. Gute Arbeit, sagt sie, und schenkt ihm nur ein Stück Wachs für den Rand."
+     "wenn": "glut",
+     "text": "Mit glut: Seinen eigenen Topf sieht sie sich an, hebt den Deckel und nickt. Sie legt ihm nur ein Stück harte Kohle dazu. Die hält länger als eure, sagt sie."
     }
    ],
-   "merkt": "steinkasten",
+   "merkt": "glut",
    "weiter": "faehre"
   },
   "fl_spiegel": {
@@ -84,7 +84,17 @@
   },
   "faehre": {
    "text": [
-    "Mittag, mitten auf dem Fluss. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort. Da knistert es im Rucksack, laut genug für alle. Sie hält den Mund und sieht nach oben. Kunibert taucht den Rucksack einfach ins Wasser, bis es still ist. Der rote Punkt zieht vorbei. Aha, sagt sie. Das hast du im Rucksack. (Der Stein wacht mittags auf, wie jeden Tag.)",
+    "Mittag, mitten auf dem Fluss. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort.",
+    {
+     "wenn": {
+      "nicht": "nass"
+     },
+     "text": "Ohne nass: Da knistert es im Rucksack, laut genug für alle. Sie hält den Mund und sieht nach oben. Kunibert taucht den Rucksack einfach ins Wasser, bis es still ist. Der rote Punkt zieht vorbei. Aha, sagt sie. Das hast du im Rucksack. (Der Stein wacht mittags auf, wie jeden Tag.)"
+    },
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Die Sonne steht ganz oben. Im Rucksack bleibt es still, denn der Kasten liegt dick und nass eingepackt. Die Fährfrau fragt trotzdem, was darin ist. Kunibert zeigt nur nach oben, auf den roten Punkt, der vorbeizieht. Aha, sagt sie. (Der Stein würde mittags aufwachen, wie jeden Tag. Heute verschläft er es.)"
+    },
     "Als sie drüben anlegen, ist der Himmel im Westen schwarz wie die Esse des Schmieds. Bei Gewitter fliegt er nicht, sagt die Fährfrau. Da haben wir ihn vom Hals. Dafür haben wir das Gewitter. Der erste Windstoß nimmt ihr den Hut. Die Ziegen auf der Weide drängen sich zusammen."
    ],
    "frage": "Das Gewitter kommt. Was tut Kunibert?",
@@ -112,7 +122,7 @@
     "Sie ziehen zu zweit, bis zum Bauch im Wasser. Die Fähre ist gerettet, nur Kuniberts Stiefel bleiben im Schlamm stecken, erst einer, dann der andere. Er steht auf Socken im Regen. Die Fährfrau lacht, bis sie sich setzen muss. Dann holt sie Sohlen aus dickem Holz mit Riemen daran, wie man sie hier auf dem heißen Sand trägt. Da kannst du auf einer Herdplatte tanzen, sagt sie. Die Stiefel graben sie auch wieder aus.",
     {
      "wenn": "sohlen",
-     "text": "Mit sohlen: Seine eigenen hält sie gegen das Licht. Die sind vom Wagen, sagt sie. Dann zeigt sie ihm, wie man die Riemen bindet, damit man damit rennen kann."
+     "text": "Mit sohlen: Seine eigenen hält sie gegen das Licht und klopft daran. Gutes Holz, sagt sie. Dann zeigt sie ihm, wie man die Riemen bindet, damit man damit rennen kann."
     }
    ],
    "merkt": "sohlen",
