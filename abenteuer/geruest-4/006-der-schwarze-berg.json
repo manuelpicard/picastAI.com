@@ -369,7 +369,7 @@
   },
   "f_werfen": {
    "text": [
-    "Kunibert holt aus."
+    "Kunibert bleibt drei Schritte vor dem Rand stehen und holt aus."
    ],
    "weiche": [
     {
@@ -394,7 +394,7 @@
   },
   "sieg_wurf": {
    "text": [
-    "Mit zange: Er packt den Stein mit der langen Zange, dreht sich einmal um sich selbst wie ein Kind auf dem Eis und lässt los. Der Stein fliegt, ein roter Strich, weit über das Sims hinaus, weit über alles hinaus, bis in die Mitte, und fällt. Der Drache sieht ihn fallen. Er denkt nicht nach. Er wirft sich herum, saust an Kunibert vorbei, dass es ihm den Helm vom Kopf reißt, und stürzt hinterher. (Der Helm liegt drei Schritte weiter und hat jetzt auch eine Beule.)"
+    "Mit zange: Er schwingt die lange Zange, wie man Heu auf einen Wagen wirft, und lässt los. Der Stein fliegt, ein roter Strich, weit über das Sims hinaus, weit über alles hinaus, bis in die Mitte, und fällt. Der Drache sieht ihn fallen. Er denkt nicht nach. Er wirft sich herum, saust an Kunibert vorbei, dass es ihm den Helm vom Kopf reißt, und stürzt hinterher. (Der Helm liegt drei Schritte weiter und hat jetzt auch eine Beule. Geworfen wird drei Schritte vom Rand, ohne Drehung: Die Zange ist lang genug.)"
    ],
    "merkt": [
     "sieg",
@@ -432,14 +432,14 @@
    "merkt": "kam_rand",
    "weiter": "u_abend",
    "text": [
-    "Mit zange, aber sie war im Spalt: Er packt den Stein mit der langen Zange und holt aus. Vorn ist das Eisen noch rot, und rotes Eisen ist weich. Die Zange biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims und kollert in eine Ritze, tief unter den Fels. Da leuchtet er für sich allein. Der Drache sieht nur noch schwarze Steine, einen neben dem anderen.",
+    "Mit zange, aber sie war im Spalt: Er schwingt die lange Zange. Aber vorn ist das Eisen noch rot, und rotes Eisen ist weich. Sie biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims und kollert in eine Ritze, tief unter den Fels. Da leuchtet er für sich allein. Der Drache sieht nur noch schwarze Steine, einen neben dem anderen.",
     "Kunibert liegt flach hinter dem Felsen, bis das Brüllen weit weg ist. Dann angelt er sich den Stein mit Seil und Kessel zurück. Am Abend klopft der Glockengießer die Zange wieder gerade. Heiß machen kann sie, ruft er. Werfen kann sie auch. Aber nicht beides hintereinander!"
    ]
   },
   "u_abend": {
    "text": [
-    "Wie jede Umkehr: erst der Heimweg ins Dorf, die Kinder nehmen ihm den Rucksack ab, dann die lange Tafel und die scharfe Suppe; dort kommt, was oben vom Abend steht. Keiner lacht ihn aus. Die Alte sagt: Vom Berg ist noch jeder einmal wieder heruntergekommen. Die mit dem Topf auch, beim ersten Mal. Der Erzähler sagt nicht, was gefehlt hat.",
-    "Vom Turmfenster sieht Kunibert noch einmal hinauf. Oben am Rand, wo der Weg von heute ankommt, hat sich etwas Großes hingelegt, schwarz vor dem roten Schein. Dumm ist der Drache nicht. Er hat gemerkt, dass sein Stein hier heraufkommt, zu ihm. Also muss er nicht suchen. Er liegt auf den warmen Steinen, wartet und sieht sich alles an, was den Hang heraufwill. Der Weg von heute ist zu. Kunibert denkt: Dann eben anders. (Gilt nach jeder Umkehr: Tag sieben ist ein anderer Weg.)",
+    "Wie jede Umkehr: erst der Heimweg ins Dorf, die Kinder nehmen ihm den Rucksack ab, dann die lange Tafel und die scharfe Suppe; dort kommt, was oben vom Abend steht. (Nach u_gewartet ist er schon im Dorf.) Keiner lacht ihn aus. Die Alte sagt: Das ist kein Berg für einen Tag. Die mit dem Topf hat auch zweimal losgehen müssen. (Der Erzähler sagt nicht, was gefehlt hat.)",
+    "Vom Turmfenster sieht Kunibert noch einmal hinauf. Oben am Rand, wo der Weg durch die Asche ankommt, hat sich etwas Großes hingelegt, schwarz vor dem roten Schein. Dumm ist der Drache nicht. Er hat gemerkt, dass sein Stein ganz nah ist. Also muss er nicht mehr suchen. Er liegt auf den warmen Steinen, wartet und sieht sich alles an, was den Hang heraufwill. Der Weg durch die Asche ist zu. Kunibert denkt: Dann eben anders. (Gilt nach jeder Umkehr: Tag sieben ist ein anderer Weg.)",
     {
      "wenn": "glut",
      "text": "Mit glut: Im kleinen Topf ist frische Glut. Er bleibt unten vor der Tür, und keiner sieht, dass es darin glüht."
@@ -609,7 +609,7 @@
   },
   "u_zu_kurz": {
    "text": [
-    "Ohne zange: Er legt den Stein auf die kleine Schaufel und hält ihn in den Spalt, so tief er kann. Der Stiel ist viel zu kurz. Oben ist es nur warm, und warm genügt nicht. Der Kessel passt nicht hinein, und das Seil fängt gleich an zu rauchen. Kunibert beugt sich weiter vor, die Hitze beißt ihn in die Nase, der Stein rutscht und bleibt eine Armlänge tiefer hängen. Bis Kunibert ihn mit einer Schlinge heraufgeangelt hat, steht die Sonne schräg, und der Stein ist kalt wie zuvor.",
+    "Ohne zange: Er legt den Stein auf die kleine Schaufel und hält ihn in den Spalt, so tief er kann. Der Stiel ist viel zu kurz. Oben ist es nur warm, und warm genügt nicht. Der Kessel passt nicht hinein, und das Seil fängt gleich an zu rauchen. Kunibert macht den Arm so lang, wie es geht. Die Hitze beißt ihn in die Finger, der Stein rutscht und bleibt eine Armlänge tiefer hängen. Bis Kunibert ihn mit einer Schlinge heraufgeangelt hat, steht die Sonne schräg, und der Stein ist kalt wie zuvor.",
     "Am Abend legt der Glockengießer eine Zange auf den Tisch, so lang wie Kunibert selbst, und die Suppenteller müssen auf den Boden. Hast du etwas gesagt? ruft er. Nimm sie mit!"
    ],
    "merkt": [
@@ -743,7 +743,7 @@
   },
   "h_mittag_gut": {
    "text": [
-    "Abwarten (klug): Er weiß etwas, das er an jedem Tag dieser Reise erlebt hat: Mittags, wenn die Sonne ganz oben steht, wacht der Stein von selbst auf. Jeden Tag musste er ihn davor verstecken. Heute nicht. Hier ist kein Wind. Die Sonne klettert. Kunibert isst einen Apfel. Dann ist sie oben, senkrecht über dem Schlund, und es knistert, erst leise, dann laut, und die Linien fangen an zu glühen. Er hat nicht einmal pusten müssen. (Der Erzähler lobt es nicht.)"
+    "Abwarten (klug): Er weiß etwas, das er an jedem Tag dieser Reise erlebt hat: Mittags, wenn die Sonne ganz oben steht, wacht der Stein von selbst auf. Jeden Tag musste er ihn davor verstecken. Heute nicht. Hier ist kein Wind. Die Sonne klettert. Kunibert isst einen Apfel. Dann ist sie oben, senkrecht über dem Schlund, und es knistert, erst leise, dann laut. Erst glühen die Linien. Dann glüht alles dazwischen, bis der Stein durch und durch rot ist. Kunibert hat nicht einmal pusten müssen. (Der Erzähler lobt es nicht.)"
    ],
    "weiter": "glueht"
   },
