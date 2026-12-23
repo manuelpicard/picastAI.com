@@ -368,8 +368,9 @@ def lies_tage(text: str) -> list[tuple[int, str, str]]:
 
 
 def tag_fertig(stand: str) -> bool:
-    """Fertig ist ein Tag nur mit „überarbeitet“. Jeder andere Stand (offen, Entwurf, „in Arbeit“) ist es nicht."""
-    return stand.lower().startswith("überarbeitet")
+    """Fertig ist ein Tag nur mit „überarbeitet“. Jeder andere Stand (offen, Entwurf) ist es nicht, und einer mit
+    „in Arbeit“ auch nicht: An dem Tag schreibt gerade Claude im Chat (Auftrag, Abschnitt 6)."""
+    return stand.lower().startswith("überarbeitet") and "in arbeit" not in stand.lower()
 
 
 WERKSTATT_RE = re.compile(r"^[ \t>*_-]*Werkstatt:[ \t*_]*(offen|ruht)\b[ \t]*(?:\((.*)\))?", re.IGNORECASE | re.MULTILINE)
@@ -598,7 +599,10 @@ def entscheide_fahrplan(zeilen, rolle: str, zeitpunkt: datetime) -> tuple[bool, 
 # ---------------------------------------------------------------- Wochenbudget
 
 WOCHENBUDGET_RE = re.compile(r"^[ \t>*_-]*Wochenbudget\b[^:\n]*:[ \t*_]*(\d+)\s*Minuten", re.IGNORECASE | re.MULTILINE)
-LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·")
+LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·([^·\n]*)")
+GENANNTER_START_RE = re.compile(r"\(Start ([^)]+)\)")
+# `lauf … start` merkt sich hier die Uhrzeit seiner Zeile, `lauf … ende` nennt sie. Jeder Lauf hat seinen eigenen Container.
+START_MERKER = Path(tempfile.gettempdir()) / "kunibert-autopilot-start.json"
 # Diese Rollen zählen zum Verbrauch, je Minute mit dem Gewicht ihres Modells (Fassung 9, 04.12.2026):
 # Bauen und Prüfen laufen mit Fable und zählen doppelt (Schätzwert), Recherche läuft mit Opus und zählt
 # einfach. Planen & Bericht zählt nicht mit. main() liest die Zeile „Gewichte im Wochenbudget: Bauen 2 ·
@@ -711,9 +715,11 @@ def ohne_bremse_bis(text: str, zeitpunkt: datetime) -> datetime | None:
 
 @dataclass
 class Lauf:
-    """Ein Lauf laut Laufprotokoll. `ende` ist None, solange er keine Ende-Zeile hat (er arbeitet noch oder brach ab)."""
+    """Ein Lauf laut Laufprotokoll. `ende` ist None, solange er keine Ende-Zeile hat (er arbeitet noch oder brach ab).
+    `uhrzeit` steht so in der Start-Zeile („Mi 23.12. 12:21“)."""
     start: datetime
     name: str
+    uhrzeit: str = ""
     ende: datetime | None = None
 
     @property
@@ -724,24 +730,39 @@ class Lauf:
 def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
     """Ordnet im Laufprotokoll jedes „Ende · Rolle · …“ einem „Start · Rolle · …“ zu; der älteste Lauf zuerst.
 
-    Seit Fassung 20 (22.12.2026) laufen mehrere Läufe derselben Rolle zugleich. Welcher von ihnen endet, sagt die Zeile
-    nicht. Ein Ende gehört darum zum ältesten offenen Start, der noch nicht als abgebrochen gilt (ABBRUCH_NACH). Gibt es
-    keinen, gehört es zum jüngsten der älteren: Ein Lauf, der auf das 5-Stunden-Fenster wartet, endet auch nach sechs
-    Stunden noch. So bleibt ein Lauf, der wirklich abbrach, ohne Ende, auch wenn nach ihm andere starten und enden.
-    Ein Ende ohne offenen Start (er lag vor den Einträgen) zählt nicht.
+    Seit Fassung 20 (22.12.2026) laufen mehrere Läufe derselben Rolle zugleich. Seit 23.12.2026 nennt das Ende darum
+    seinen Start: „Ende · Bauen · Mi 23.12. 14:32 (Start Mi 23.12. 12:21) · …“. Liegt der vor den Einträgen (Neustart
+    der Woche), zählt das Ende nicht. Nennt ein Ende keinen Start (ältere Einträge, neuer Container), gilt die beste
+    Vermutung: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
+    das 5-Stunden-Fenster wartet, endet auch nach sechs Stunden noch). Starts vor „Notbremse · gelöst“ kommen zuletzt.
     """
-    zeilen = []
-    for eintrag in eintraege:
-        treffer = LAUF_ZEILE_RE.match((eintrag.get("body") or "").split("\n", 1)[0])
-        zeit = iso(eintrag.get("created_at"))
-        if treffer and zeit:
-            zeilen.append((zeit, treffer.group(1).lower(), treffer.group(2).strip()))
     laeufe: list[Lauf] = []
-    for zeit, art, name in sorted(zeilen, key=lambda z: z[0]):
-        if art == "start":
-            laeufe.append(Lauf(zeit, name))
+    enden: list[tuple[datetime, str, str]] = []   # (Zeit, Rolle, genannter Start oder „“)
+    geloest: list[datetime] = []
+    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
+        erste = (eintrag.get("body") or "").split("\n", 1)[0]
+        zeit = iso(eintrag.get("created_at"))
+        treffer = LAUF_ZEILE_RE.match(erste)
+        if zeit and NOTBREMSE_GELOEST_RE.match(erste):
+            geloest.append(zeit)
+        if not treffer or not zeit:
             continue
-        offen = [l for l in laeufe if l.ende is None and l.rolle == normale_rolle(name)]
+        art, name, uhrzeit = treffer.group(1).lower(), treffer.group(2).strip(), treffer.group(3).strip()
+        if art == "start":
+            laeufe.append(Lauf(zeit, name, uhrzeit))
+        else:
+            genannt = GENANNTER_START_RE.search(uhrzeit)
+            enden.append((zeit, normale_rolle(name), genannt.group(1).strip() if genannt else ""))
+    for zeit, rolle, genannt in enden:
+        lauf = next((l for l in laeufe if genannt and l.rolle == rolle and l.uhrzeit == genannt and l.ende is None), None)
+        if lauf:
+            lauf.ende = zeit
+    for zeit, rolle, genannt in enden:
+        if genannt:
+            continue
+        offen = [l for l in laeufe if l.ende is None and l.rolle == rolle and l.start <= zeit]
+        zuletzt_geloest = max((g for g in geloest if g <= zeit), default=None)
+        offen = [l for l in offen if zuletzt_geloest is None or l.start >= zuletzt_geloest] or offen
         frisch = [l for l in offen if zeit - l.start <= ABBRUCH_NACH]
         if offen:
             (frisch[0] if frisch else offen[-1]).ende = zeit
@@ -938,7 +959,7 @@ def schalter_sicher() -> Schalter:
 
 def stand_ist_alt(sha: str) -> bool:
     """Fehlt dem Stand auf der Platte der neueste Commit von main (`sha`)? Dann ist die Tabelle „Die Tage“ vielleicht
-    veraltet, und `lage` nennt einen Tag, den ein anderer Lauf schon fertig hat. Ohne Git oder ohne sha: nein."""
+    veraltet, und `lage` nennt einen Tag, den ein anderer Lauf schon fertig hat. Ohne sha oder ohne das Programm Git: nein."""
     if not sha:
         return False
     try:
@@ -949,7 +970,8 @@ def stand_ist_alt(sha: str) -> bool:
 
 
 def main_ci() -> tuple[str, str, str]:
-    lauf = ((gh(f"repos/{REPO}/actions/workflows/tests.yml/runs?branch=main&per_page=1") or {})
+    # event=push: Auch ein PR aus einem Fork, dessen Branch „main“ heißt, hat Läufe mit branch=main.
+    lauf = ((gh(f"repos/{REPO}/actions/workflows/tests.yml/runs?branch=main&event=push&per_page=1") or {})
             .get("workflow_runs") or [{}])[0]
     zustand = lauf.get("conclusion") or lauf.get("status") or "?"
     return (lauf.get("head_sha") or "")[:7], zustand, lauf.get("updated_at") or ""
@@ -1420,6 +1442,23 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = 
     return 0
 
 
+def merke_start(rolle: str, uhrzeit: str) -> None:
+    try:
+        START_MERKER.write_text(json.dumps({"rolle": normale_rolle(rolle), "uhrzeit": uhrzeit}), encoding="utf-8")
+    except OSError:
+        pass   # dann nennt das Ende keinen Start, und lies_laeufe vermutet ihn
+
+
+def gemerkter_start(rolle: str) -> str:
+    """Die Uhrzeit aus der Start-Zeile dieses Laufs („Mi 23.12. 12:21“), sonst „“. Der Merker bleibt liegen: Meldet ein
+    Lauf sein Ende zweimal, nennt auch das zweite seinen Start und nimmt keinem anderen Lauf das Ende weg."""
+    try:
+        merker = json.loads(START_MERKER.read_text(encoding="utf-8"))
+        return str(merker["uhrzeit"]) if merker["rolle"] == normale_rolle(rolle) else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
 def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
     zeitpunkt = jetzt()
     nummer = finde_issue(
@@ -1439,8 +1478,12 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             print(f"Pause: Es arbeiten schon {len(laufend)} Läufe an der Werkstatt ({wer}). "
                   "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
             return 10
-    zeile = f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
+    start = gemerkter_start(rolle) if art == "ende" else ""
+    zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" (Start {start})" if start else "")
+             + (f" · {kurz(ergebnis, 200)}" if ergebnis else ""))
     gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    if art == "start":
+        merke_start(rolle, berlin(zeitpunkt))
     print(zeile)
     return 0
 

@@ -389,6 +389,53 @@ class ZugleichTest(unittest.TestCase):
                             eintrag(b(2026, 12, 20, 7, 0), "Ende · Bauen · So 20.12. 07:00 · fertig")]
         self.assertEqual(self.abbrueche(lang, b(2026, 12, 21, 6)), [(abgebrochen, "Bauen")])
 
+    def test_ende_nennt_seinen_start(self):
+        """Seit 23.12.2026 nennt `lauf … ende` den Start, den sich `lauf … start` im selben Container gemerkt hat."""
+        eintraege = []
+
+        def posten(pfad, methode="GET", daten=None):
+            eintraege.append(eintrag(uhr, daten["body"]))
+
+        with tempfile.TemporaryDirectory() as ordner, mock.patch.object(ap, "finde_issue", return_value=1), \
+                mock.patch.object(ap, "gh", side_effect=posten), mock.patch.object(ap, "eigene_kommentare", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            for uhr, container, art in ((b(2026, 12, 23, 7, 22), "a", "start"), (b(2026, 12, 23, 12, 21), "b", "start"),
+                                        (b(2026, 12, 23, 12, 24), "a", "ende"), (b(2026, 12, 23, 12, 25), "a", "ende")):
+                with mock.patch.object(ap, "START_MERKER", Path(ordner) / container), mock.patch.object(ap, "jetzt", return_value=uhr):
+                    self.assertEqual(ap.befehl_lauf("Bauen", art, "Tag 1" if art == "ende" else ""), 0)
+            with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
+                self.assertEqual(ap.gemerkter_start("Prüfen"), "", "gehört einer anderen Rolle")
+                self.assertEqual(ap.gemerkter_start("Bauen"), "Mi 23.12. 07:22")
+            (Path(ordner) / "a").write_text("[]", encoding="utf-8")
+            with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
+                self.assertEqual(ap.gemerkter_start("Bauen"), "", "unlesbar")
+        self.assertEqual(eintraege[2]["body"], "Ende · Bauen · Mi 23.12. 12:24 (Start Mi 23.12. 07:22) · Tag 1")
+        # Das Ende geht an den Start von 07:22, obwohl der ältere als 175 Minuten ist; das doppelte Ende geht an keinen.
+        self.assertEqual([l.ende for l in ap.lies_laeufe(eintraege)], [b(2026, 12, 23, 12, 24), None])
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 23, 14, 0)), [])
+        self.assertEqual(ap.laufende_werkstatt(eintraege, b(2026, 12, 23, 14, 0)), [(b(2026, 12, 23, 12, 21), "Bauen")])
+        # An der Wochengrenze: Der Start liegt vor den Einträgen, das Ende nimmt dem neuen Lauf nichts weg.
+        montag = [eintrag(b(2026, 12, 18, 9, 37), "Start · Bauen · Fr 18.12. 09:37"),
+                  eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start Fr 18.12. 06:37) · fertig")]
+        self.assertEqual(self.abbrueche(montag, b(2026, 12, 18, 13, 0)), [(b(2026, 12, 18, 9, 37), "Bauen")])
+        # Ein Ende ohne Angabe nimmt keinen Start, den ein anderes Ende nennt.
+        gemischt = [eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),
+                    eintrag(b(2026, 12, 19, 10, 0), "Start · Bauen · Sa 19.12. 10:00"),
+                    eintrag(b(2026, 12, 19, 11, 0), "Ende · Bauen · Sa 19.12. 11:00 · ohne Angabe"),
+                    eintrag(b(2026, 12, 19, 12, 0), "Ende · Bauen · Sa 19.12. 12:00 (Start Sa 19.12. 09:37) · fertig")]
+        self.assertEqual([l.ende for l in ap.lies_laeufe(gemischt)], [b(2026, 12, 19, 12, 0), b(2026, 12, 19, 11, 0)])
+
+    def test_kein_fehlalarm_nach_dem_loesen(self):
+        eintraege = [
+            eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),     # beide bricht das Limit ab
+            eintrag(b(2026, 12, 19, 11, 30), "Start · Bauen · Sa 19.12. 11:30"),
+            eintrag(b(2026, 12, 19, 12, 45), "Notbremse · gelöst · Sa 19.12. 12:45 · Absturz"),
+            eintrag(b(2026, 12, 19, 12, 50), "Start · Bauen · Sa 19.12. 12:50"),
+            eintrag(b(2026, 12, 19, 13, 50), "Ende · Bauen · Sa 19.12. 13:50 · fertig"),
+        ]
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 19, 18, 0)), [])
+        self.assertAlmostEqual(self.verbrauch(eintraege, b(2026, 12, 19, 18, 0)), 2 * (45 + 45 + 60))
+
     def test_rollen_und_ende_ohne_start(self):
         eintraege = [
             eintrag(b(2026, 12, 19, 7, 0), "Ende · Bauen · Sa 19.12. 07:00 · Start lag davor"),
@@ -452,6 +499,7 @@ class AktionTest(unittest.TestCase):
                                                  (drei, "Bauen", 10, 0), (drei, "Planen & Bericht", 0, 1)):
             with mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh") as gh, \
                     mock.patch.object(ap, "eigene_kommentare", return_value=schon), \
+                    mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
                     mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 22, 8, 0)), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(ap.befehl_lauf(rolle, "start", ""), erwartet, rolle)
@@ -861,7 +909,8 @@ class FolgenTest(unittest.TestCase):
         unklar = ap.naechste_station([(1, "a", "geschrieben")])
         self.assertTrue(unklar.startswith("keine frei: Den Stand von Tag 1 („geschrieben“)"), unklar)
         self.assertIn("Tag 2: Entwurf", ap.naechste_station([(1, "a", "geschrieben"), (2, "b", "offen")]))
-        self.assertTrue(ap.tag_fertig("Überarbeitet (PR #1), Ton in Arbeit"))
+        self.assertTrue(ap.tag_fertig("Überarbeitet (PR #1), freigegeben"))
+        self.assertFalse(ap.tag_fertig("überarbeitet (PR #1), im Chat in Arbeit seit 23.12.2026"), "nicht anfassen")
 
     def test_vorziehen(self):
         """Ist in der aktuellen Staffel nichts frei, nennt `lage` den ersten freien Tag der nächsten Staffel."""
