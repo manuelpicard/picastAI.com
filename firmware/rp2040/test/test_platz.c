@@ -28,6 +28,7 @@ static BYTE s_belegt[VIELE]; /**< je Block der Tabelle: 0 leer, 1 steht etwas da
 static DWORD s_bloecke;
 static DWORD s_kaputt;       /**< dieser Block lässt sich nicht lesen (0: alle gehen) */
 static unsigned s_gelesen;
+static unsigned s_unlesbar;  /**< so oft wartete das Gerät an diesem Block */
 static unsigned s_eingebunden; /**< so oft band das Gerät die Karte neu ein */
 static bool s_stumm;           /**< die Karte antwortet nicht mehr */
 static FATFS s_fs;
@@ -41,6 +42,7 @@ DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
     }
     DWORD block = sector - FATBASIS;
     if (s_kaputt != 0 && block == s_kaputt) {
+        s_unlesbar++;
         return RES_ERROR;
     }
     memset(buff, 0, 512);
@@ -59,9 +61,19 @@ FRESULT f_mount(FATFS *fs, const TCHAR *path, BYTE opt)
     return s_stumm ? FR_DISK_ERR : FR_OK;
 }
 
+static unsigned s_ordner;    /**< so oft wollte das Gerät einen Ordner anlegen */
+static FRESULT s_antwort[8]; /**< was die Karte dazu sagt, der Reihe nach */
+
+FRESULT f_mkdir(const TCHAR *path)
+{
+    pruefe(strcmp(path, "KUNIBERT/STAND") == 0, "der Ordner für den Stand");
+    return s_antwort[s_ordner++ % 8];
+}
+
 /** Eine Karte mit so vielen Stücken; die ersten Blöcke der Tabelle sind belegt. */
 static void karte(DWORD stuecke, DWORD belegt)
 {
+    kb_rp_platz_karte(NULL); // die alte ist ausgeworfen
     memset(s_belegt, 0, sizeof(s_belegt));
     memset(s_belegt, 1, belegt);
     s_bloecke = (stuecke + 2) / 128;
@@ -167,10 +179,12 @@ int main(void)
     pruefe(kb_rp_platz_bereit() && s_eingebunden == 1, "das genügt einmal");
     kb_rp_platz_ergebnis(FR_DISK_ERR);
     pruefe(kb_rp_platz_bereit() && gewaehlt() == 638, "geht es auch dort nicht, wieder weiter hinten (580 ist auch leer)");
-    // Kommt dahinter keine Stelle mehr, beginnt die Suche wieder vorn.
+    // Kommt dahinter keine Stelle mehr, sucht FatFs selbst. Geht es auch dort nicht, beginnt die Suche wieder vorn.
     memset(s_belegt + 696, 1, 3750 - 696);
     kb_rp_platz_ergebnis(FR_DISK_ERR);
-    pruefe(kb_rp_platz_bereit() && gewaehlt() == 406, "dahinter ist alles belegt: wieder die erste Stelle");
+    pruefe(kb_rp_platz_bereit() && gewaehlt() == -1, "dahinter ist alles belegt: FatFs sucht selbst");
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    pruefe(kb_rp_platz_bereit() && gewaehlt() == 406, "und danach wieder die erste Stelle");
     // Die Karte ist gezogen: Auch das Einbinden geht nicht. Bei jedem Zugriff kommt ein Versuch, mehr nicht.
     kb_rp_platz_ergebnis(FR_DISK_ERR);
     s_stumm = true;
@@ -185,11 +199,52 @@ int main(void)
     kb_rp_platz_karte(NULL);
     kb_rp_platz_ergebnis(FR_DISK_ERR);
     pruefe(kb_rp_platz_bereit() && s_eingebunden == 3, "ohne Karte geschieht nichts");
+    // Nimmt die Karte in 406 nichts an und lässt sich dahinter 464 nicht lesen, wartet das Gerät dort einmal (6 s), nicht
+    // bei jedem Versuch. Danach sucht FatFs selbst: Es fände sonst immer wieder 406.
+    kb_rp_platz_karte(NULL);
+    karte(480000, 330);
+    s_kaputt = 464;
+    pruefe(stelle() == 406, "464 ist kaputt: Davor stört es nicht");
+    unsigned gewartet = 0;
+    const long reihe[] = { -1, 406, -1, 406 };
+    for (size_t i = 0; i < sizeof(reihe) / sizeof(reihe[0]); i++) {
+        kb_rp_platz_ergebnis(FR_DISK_ERR);
+        s_unlesbar = 0;
+        pruefe(kb_rp_platz_bereit() && gewaehlt() == reihe[i], "abwechselnd dort, wo FatFs selbst sucht, und in 406");
+        gewartet += s_unlesbar;
+    }
+    pruefe(gewartet == 1, "und nur einmal an der kaputten Stelle gewartet");
+    kb_rp_platz_karte(NULL);
+    s_kaputt = 0;
+    s_belegt[406] = 1;
+    pruefe(stelle() == 522, "nach dem Auswerfen ist auch die kaputte Stelle vergessen");
+    // Der Ordner STAND: bis zu vier Versuche, jedes Mal nach neuem Einbinden, aber nur, wenn die Karte nichts annahm.
+    const struct {
+        FRESULT antwort[4];
+        unsigned versuche, eingebunden;
+    } faelle[] = {
+        { { FR_OK }, 1, 0 },
+        { { FR_EXIST }, 1, 0 }, // er ist schon da: der gewöhnliche Fall
+        { { FR_DENIED }, 1, 0 },
+        { { FR_DISK_ERR, FR_DISK_ERR, FR_DISK_ERR, FR_OK }, 4, 3 },
+        { { FR_DISK_ERR, FR_EXIST }, 2, 1 },
+        { { FR_DISK_ERR, FR_DISK_ERR, FR_DISK_ERR, FR_DISK_ERR }, 4, 3 },
+    };
+    for (size_t i = 0; i < sizeof(faelle) / sizeof(faelle[0]); i++) {
+        karte(480000, 330);
+        stelle();
+        memcpy(s_antwort, faelle[i].antwort, sizeof(faelle[i].antwort));
+        s_ordner = s_eingebunden = 0;
+        kb_rp_platz_ordner("KUNIBERT/STAND");
+        pruefe(s_ordner == faelle[i].versuche && s_eingebunden == faelle[i].eingebunden, "Ordner STAND: so viele Versuche");
+    }
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 4, "nahm die Karte ihn gar nicht an, wird sie danach neu eingebunden");
     // Auf der vollen Karte sucht FatFs selbst; auch dann hilft nur neu einbinden.
+    s_eingebunden = 0;
     karte(480000, 3750);
     pruefe(stelle() == -1, "volle Karte: FatFs sucht wie immer");
     kb_rp_platz_ergebnis(FR_DISK_ERR);
-    pruefe(kb_rp_platz_bereit() && s_eingebunden == 4 && gewaehlt() == -1, "volle Karte: neu eingebunden, FatFs sucht wie immer");
+    pruefe(kb_rp_platz_bereit() && s_eingebunden == 1 && gewaehlt() == -1, "volle Karte: neu eingebunden, FatFs sucht wie immer");
 
     // Zufällige Karten: Der gewählte Block ist immer leer, und der Block an der Stelle davor auch.
     unsigned gefunden = 0;

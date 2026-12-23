@@ -18,11 +18,11 @@
 // Nimmt die Karte einen Block nicht an, hält FatFs ihn fest und will ihn vor jedem weiteren Zugriff noch einmal
 // schreiben. Solange das scheitert, liest es auch nichts mehr, keinen einzigen Satz: Der Tag endete dann ohne das
 // Abendlied, und ohne den Ordner STAND wurde die Karte nie bereit. Darum bindet das Gerät die Karte danach neu ein (das
-// vergisst den Block) und schreibt künftig weiter hinten. kb_karte.c versucht eine Datei bis zu viermal
-// (KB_KARTE_SCHREIB_VERSUCHE): Drei schlechte Stellen hält das aus.
+// vergisst den Block) und schreibt künftig weiter hinten, wenn dort nichts mehr frei ist, wo FatFs selbst etwas findet.
+// kb_karte.c versucht eine Datei bis zu viermal (KB_KARTE_SCHREIB_VERSUCHE).
 //
-// Test: test/test_platz.c und die Szenarien strom-weg, ohne-stand-ordner, unlesbar und schreibfehler im Emulator
-// (test/emulator).
+// Test: test/test_platz.c, test/test_speichern.c (Zufallskarten mit dem echten FatFs) und die Szenarien strom-weg,
+// ohne-stand-ordner, unlesbar und schreibfehler im Emulator (test/emulator).
 #include <stdbool.h>
 
 #include "ff.h"
@@ -51,3 +51,6 @@ void kb_rp_platz_ergebnis(FRESULT fr);
  * eingebunden. false: Auch das geht nicht, die Karte antwortet nicht mehr.
  */
 bool kb_rp_platz_bereit(void);
+
+/** Legt einen Ordner an, wenn es ihn noch nicht gibt, mit so vielen Versuchen wie kb_karte.c bei einer Datei. */
+void kb_rp_platz_ordner(const TCHAR *name);

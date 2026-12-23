@@ -191,6 +191,9 @@ jobs:
             exit 1
           fi
           echo "In Ordnung: $(wc -l < /tmp/funktionen.txt) Funktionen, keine für Funk, Netz oder Aufnahme."
+      # Der Spielstand darf auch auf einer fast kaputten Karte nie verloren gehen (firmware/rp2040/README.md).
+      - name: Speichern auf 4.000 fast kaputten Karten, mit dem echten FatFs (rund 30 s)
+        run: bash firmware/rp2040/test/speichern.sh
       # Genau die Datei, die unten hochgeladen wird, auf einem nachgebildeten RP2040 mit nachgebildeter Speicherkarte.
       - name: Die fertige Firmware im Emulator (fünfzehn Szenarien, rund 3 Minuten)
         run: |

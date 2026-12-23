@@ -141,13 +141,25 @@ Braucht: alles aus „Bauen“ (Pico-SDK in `/tmp/pico-sdk` oder `PICO_SDK_PATH`
 **Danach gefunden (23.12.2026, behoben):**
 
 13. **Eine einzige kaputte Stelle in einer Tondatei beendete den Tag.** Er zählte dann nicht und kam beim nächsten Mal wieder nur bis zu diesem Satz: Die Geschichte ging nie weiter. Jetzt ist es dort rund 6 s still, und sie geht mit dem nächsten Satz weiter; erst nach fünf unlesbaren Stücken hintereinander, oder wenn die Karte weg ist, endet der Tag (`kb_karte_nur_eine_stelle`, beide Firmwares).
-14. **Eine Karte, die keine Daten mehr annimmt, legte auch das Lesen lahm.** Flash-Speicher geht oft so kaputt: Er lässt sich noch lesen, aber nicht mehr beschreiben (nach meinem Wissen). FatFs hält den abgelehnten Block fest und will ihn vor jedem weiteren Zugriff noch einmal schreiben. Im Versuch fehlte am Ende des Tages der letzte Satz mit dem Abendlied, und fehlte der Ordner `STAND`, wurde das Gerät nie bereit. Jetzt bindet es die Karte danach neu ein und versucht es an einer anderen Stelle, höchstens viermal (`kb_rp_platz_bereit` in `main/kb_rp_platz.c`, `KB_KARTE_SCHREIB_VERSUCHE`). Nimmt die Karte nirgends etwas an, ist der Tag trotzdem ganz zu hören; danach kommt aber wieder derselbe. Mit der Fassung vom 22.12.2026 schlägt `schreibfehler` mit 10 Fehlern an.
+14. **Eine Karte, die keine Daten mehr annimmt, legte auch das Lesen lahm.** Flash-Speicher geht oft so kaputt: Er lässt sich noch lesen, aber nicht mehr beschreiben (nach meinem Wissen). FatFs hält den abgelehnten Block fest und will ihn vor jedem weiteren Zugriff noch einmal schreiben. Im Versuch fehlte am Ende des Tages der letzte Satz mit dem Abendlied, und fehlte der Ordner `STAND`, wurde das Gerät nie bereit. Jetzt bindet es die Karte danach neu ein und versucht es an einer anderen Stelle, höchstens viermal (`kb_rp_platz_bereit` in `main/kb_rp_platz.c`, `KB_KARTE_SCHREIB_VERSUCHE`). Nimmt die Karte nirgends etwas an, ist der Tag trotzdem ganz zu hören; danach kommt aber wieder derselbe. Mit der Fassung vom 22.12.2026 schlägt `schreibfehler` an.
+15. **Auf einer fast kaputten Karte konnten alle gespielten Tage verloren gehen** (Hinweis der unabhängigen Prüfung). Nahm die Karte beim Einlegen das Umbenennen von `STAND.NEU` nicht an, gab es den Stand nur noch dort, und das nächste Speichern leerte diese Datei zuerst. Fiel dabei der Strom aus, war alles weg. Jetzt versucht das Gerät das Umbenennen viermal, sieht jedes Mal nach, was wirklich auf der Karte liegt, und leert nie die einzige Kopie (`loese_ab` in `../esp32-s3/main/kb_karte.c`, beide Firmwares). Geprüft mit dem Test unten.
 
 Beim selben Umbau vorsorglich geändert (22.12.2026): Der Takt zum Verstärker hing daran, dass der Prozessor nach jedem Stück Ton in 0,3 ms das nächste anstieß; mit 48 kHz wären es nur noch 0,17 ms gewesen. Jetzt stoßen sich zwei DMA-Kanäle gegenseitig an, und der Prozessor hat 2,7 ms Zeit zum Nachfüllen. Gemessen setzt der Takt nie aus.
 
 Gemessen mit der verbesserten Firmware (Emulator, 22.12.2026): Stapel höchstens rund 2.700 Byte von 4.096; 51 KB mit `malloc` belegt, 190 KB frei; beim Erzählen arbeitet der Prozessor rund 10 % der Zeit, wartend und im Dunkeln schläft er über 99,5 %; das Gerät schreibt beim Speichern eines Tages 24 Blöcke und nie eine Uhrzeit.
 
 **Grenzen.** Der Emulator rechnet, er misst keinen Strom und keine Spannung: Verstärker, Lautsprecher, LEDs, Akku, Laden und der Quarz sind nicht dabei. Die Karte ist ein Modell: Echte Karten sind verschieden schnell und haben eigene Fehler. USB ist nicht nachgebildet (das Protokoll kommt über UART0). Die Tondateien sind um den Faktor 30 gekürzt (`--tempo`), sonst dauerte ein Lauf zu lange. Der Emulator ersetzt die Abnahme unten nicht.
+
+### Speichern auf fast kaputten Karten (Zufallsprüfung, seit 23.12.2026)
+
+Der Spielstand ist das Einzige auf der Karte, was sich nicht neu bauen lässt. `test/test_speichern.c` schreibt ihn am Rechner mit dem echten FatFs und den echten Dateien `main/kb_rp_platz.c`, `main/kb_rp_datei.c` und `../esp32-s3/main/kb_karte.c` auf Tausende Karten im Arbeitsspeicher. Der Zufall macht sie schlecht: Stellen, die nie etwas annehmen, einzelne abgelehnte oder falsch gemeldete Schreibversuche, eine unlesbare Stelle, Strom weg, Karte gezogen, Ordner `STAND` weg. Nach jedem Einlegen muss jeder Tag noch da sein, den das Gerät schon als gespeichert gemeldet oder gelesen hat, nach jedem Speichern muss sich wieder ein Satz lesen lassen, und an einer unlesbaren Stelle wartet das Gerät höchstens einmal.
+
+```bash
+bash firmware/rp2040/test/speichern.sh              # 4.000 Karten, rund 30 s (Job build-rp2040)
+bash firmware/rp2040/test/speichern.sh 60000 5000   # 60.000 Karten ab Nummer 5000
+```
+
+Braucht `cc`, `node` und FatFs in `/tmp/fatfs` (oder `KB_FATFS_PATH`). Jede Karte hat eine Nummer: Ein Fehler lässt sich damit wiederholen, und das Skript nennt den Befehl. Am 23.12.2026 liefen 240.000 Karten ohne Verlust. Mit der Fassung davor fehlten auf 111 von 4.000 Karten Tage, und auf 223 wartete das Gerät mehr als einmal. Die Karten sind mit Absicht viel schlechter als echte: Wie oft so etwas vorkommt, sagt der Test nicht.
 
 ## Abnahme am Gerät (offen)
 

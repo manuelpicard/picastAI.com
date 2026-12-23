@@ -46,7 +46,8 @@
 #define KB_KARTE_STAND_ENDE  "#ENDE\n"
 /**
  * So oft versucht das Gerät, etwas zu schreiben, wenn die Karte es nicht annimmt (seit 23.12.2026; jede Datei und beim
- * RP2040 auch der Ordner STAND). Der RP2040 nimmt jedes Mal eine andere Stelle der Karte (firmware/rp2040/main/kb_rp_platz.h).
+ * RP2040 auch der Ordner STAND). Der RP2040 nimmt dabei, wenn es geht, eine andere Stelle der Karte
+ * (firmware/rp2040/main/kb_rp_platz.h).
  */
 #define KB_KARTE_SCHREIB_VERSUCHE 4u
 
@@ -92,7 +93,8 @@ kb_karte_fehler_t kb_karte_lies_stand(const char *wurzel, const kb_abt_karte_t *
 /**
  * Schreibt den Stand: erst ganz nach STAND.NEU, dann STAND.TXT löschen, dann umbenennen. Geht dabei etwas
  * schief oder fällt der Strom aus, bleibt immer ein vollständiger Stand auf der Karte (der alte oder der neue).
- * Umbenannt wird erst nach dem Löschen, weil FAT nicht über eine vorhandene Datei umbenennen kann.
+ * Umbenannt wird erst nach dem Löschen, weil FAT nicht über eine vorhandene Datei umbenennen kann. Liegt vom letzten Mal
+ * noch ein vollständiges STAND.NEU da, wird es zuerst STAND.TXT (seit 23.12.2026): Es ist vielleicht die einzige Kopie.
  *
  * Inhalt: der Text von kb_abt_stand_schreibe, danach die Zeile KB_KARTE_STAND_ENDE. Ein leerer Stand ist
  * erlaubt (nur die Ende-Zeile). Wird der Text größer als KB_KARTE_STAND_MAX: KB_KARTE_GROESSE, nichts
