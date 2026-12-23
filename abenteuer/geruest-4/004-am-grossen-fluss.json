@@ -54,48 +54,56 @@
   },
   "faehre": {
    "text": [
-    "Mittag, mitten auf dem Fluss. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort.",
+    "Mittag, mitten auf dem Fluss. Elf Ziegen fahren auch mit. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort.",
     {
      "wenn": {
       "nicht": "nass"
      },
-     "text": "Ohne nass: Da knistert es im Rucksack, laut genug für alle. Sie hält den Mund und sieht nach oben. Kunibert taucht den Rucksack einfach ins Wasser, bis es still ist. Der rote Punkt zieht vorbei. Aha, sagt sie. Das hast du im Rucksack. (Der Stein wacht mittags auf, wie jeden Tag.)"
+     "text": "Ohne nass: Da knistert es im Rucksack, laut genug für alle. Sie hält den Mund und sieht nach oben. Kunibert taucht den ganzen Rucksack ins Wasser, bis es still ist. Aha, sagt sie. Das hast du im Rucksack. Aber gehört hat es noch einer. (Der Stein wacht mittags auf, wie jeden Tag.)"
     },
     {
      "wenn": "nass",
-     "text": "Mit nass: Die Sonne steht ganz oben. Im Rucksack bleibt es still, denn der Kasten liegt dick und nass eingepackt. Die Fährfrau fragt trotzdem, was darin ist. Kunibert zeigt nur nach oben, auf den roten Punkt, der vorbeizieht. Aha, sagt sie. (Der Stein würde mittags aufwachen, wie jeden Tag. Heute verschläft er es.)"
+     "text": "Mit nass: Die Sonne steht ganz oben. Im Rucksack bleibt es still, denn der Kasten liegt dick und nass eingepackt. Der Stein verschläft den Mittag. Aber der ganze Fluss glitzert, und wo etwas glitzert, sieht der Drache nach. (Der Stein würde mittags aufwachen, wie jeden Tag.)"
     },
-    "Als sie drüben anlegen, ist der Himmel im Westen schwarz wie die Esse des Schmieds. Bei Gewitter fliegt er nicht, sagt die Fährfrau. Da haben wir ihn vom Hals. Dafür haben wir das Gewitter. Der erste Windstoß nimmt ihr den Hut. Die Ziegen auf der Weide drängen sich zusammen."
+    "Der rote Punkt über dem Fluss ist auf einmal kein Punkt mehr. Der Drache kommt herunter, so tief, dass seine Flügel Wellen machen. Er spuckt Feuer, einen langen Streifen quer über das Wasser. Es zischt, und der halbe Fluss ist weiß vor Dampf. Ein Fisch springt heraus und ist empört. (Das Feuer geht weit an der Fähre vorbei. Er sucht den Stein, nicht die Leute. Schwillt an, kein Schreck.)",
+    "Dann dreht er um. Zum ersten Mal an diesem Tag fragt die Fährfrau nichts."
    ],
-   "frage": "Das Gewitter kommt. Was tut Kunibert?",
+   "frage": "Der Drache kommt zurück. Wo verstecken sie sich?",
    "ohne_wahl": "schild",
    "wahl": {
     "schwert": {
-     "sagt": "In den Fluss springen und die Fähre mit an Land ziehen, bevor sie losreißt.",
-     "ziel": "ge_boot"
+     "sagt": "Im Dampf. Die Fähre am Seil mitten hineinziehen, so schnell es geht.",
+     "ziel": "fe_dampf"
     },
     "schild": {
-     "sagt": "Die Ziegen unter das umgedrehte alte Boot treiben und bei ihnen bleiben.",
-     "ziel": "ge_ziegen"
+     "sagt": "Unter dem alten Boot, das umgedreht auf der Fähre liegt. Erst die Ziegen, dann sie beide.",
+     "ziel": "fe_ziegen"
     },
     "laterne": {
-     "sagt": "Auf die Düne steigen und nach Süden sehen, solange die Blitze alles hell machen.",
-     "ziel": "ge_blitze"
+     "sagt": "Bei der Sandbank mit dem Treibholz. Sich flach hinlegen und genau hinsehen, was er tut.",
+     "ziel": "fe_holz"
     }
    },
    "warten": {
-    "ziel": "ge_abwarten"
+    "ziel": "fe_abwarten"
    }
   },
-  "ge_boot": {
+  "fe_dampf": {
    "text": [
-    "Sie ziehen zu zweit, bis zum Bauch im Wasser, und der Wind zieht in die andere Richtung. Einmal zieht der Wind mehr, da hängen sie beide am Seil wie Wäsche. Dann sitzt die Fähre im Sand. Die Fährfrau schlägt Kunibert auf die Schulter, dass der Helm klappert. Wo hast du das gelernt? Beim Brunnen in meinem Dorf, sagt Kunibert. Der klemmt auch immer."
+    "Im Dampf ist es warm und weiß wie in der Waschküche. Kunibert zieht, die Fährfrau zieht, und keiner sieht die eigene Hand. Über ihnen rauscht etwas Großes hin und her und wieder hin. Den Nebel hat er selbst gemacht, flüstert die Fährfrau. Und jetzt findet er sich darin nicht zurecht."
+   ],
+   "weiter": "gewitter"
+  },
+  "gewitter": {
+   "text": [
+    "Da donnert es. Der Himmel im Westen ist schwarz wie die Esse des Schmieds. Der große Schatten zuckt, dreht ab und fliegt nach Süden, zu den warmen Bergen. Nass wird der nicht gern, sagt die Fährfrau. Den haben wir vom Hals. Dafür haben wir das Gewitter. Der erste Windstoß nimmt ihr den Hut.",
+    "Zu zweit ziehen sie die Fähre an Land, bis zum Bauch im Wasser. Es blitzt, und einen Augenblick lang sind sie da, viel näher als am Morgen: drei schwarze Berge, der mittlere oben offen wie ein Topf ohne Deckel. Hattest du keine Angst? fragt die Fährfrau. Doch, sagt Kunibert. (Die zehnte Frage, und die erste, auf die sie eine Antwort bekommt. Der Topf ohne Deckel bekommt am Tag des Siegs einen.)"
    ],
    "weiter": "abend"
   },
   "abend": {
    "text": [
-    "Abend unter dem umgedrehten Boot. Draußen tropft es nur noch. Es gibt Fischsuppe aus dem Kupferkessel, und die Fährfrau fragt: Hast du Geschwister? Kannst du schwimmen? Wie kam die Beule in den Kessel? Schnarchst du? Warum sagst du nichts? Weil du fragst, denkt Kunibert, aber das sagt er nicht, das wäre unhöflich. Er denkt an die Wirtin. (Ob der Weg weit war, fragt sie nicht. Diese Frage gehört am Ende der Wirtin.)",
+    "Abend. Das alte Boot liegt umgedreht im Sand, und alle liegen darunter, auch die Ziegen. Draußen tropft es nur noch. Es gibt Fischsuppe aus dem Kupferkessel, und die Fährfrau fragt: Hast du Geschwister? Kannst du schwimmen? Wie kam die Beule in den Kessel? Schnarchst du? Warum sagst du nichts? Weil du fragst, denkt Kunibert, aber das sagt er nicht, das wäre unhöflich. Er denkt an die Wirtin. (Ob der Weg weit war, fragt sie nicht. Diese Frage gehört am Ende der Wirtin.)",
     {
      "wenn": "glut",
      "text": "Mit glut: Der kleine Topf hat den Regen gut überstanden. Kunibert legt ein Stück Kohle nach und macht das Erbsenloch frei."
@@ -104,23 +112,23 @@
    ],
    "ende": true
   },
-  "ge_ziegen": {
+  "fe_ziegen": {
    "text": [
-    "Elf Ziegen, eine Fährfrau und ein Ritter unter einem Boot. Es riecht. Der Regen trommelt, und die Fährfrau stellt vor: Das ist Grete. Das ist die andere Grete. Das ist Hans, der ist aber auch eine Grete. Bei jedem Donner rücken sie ein Stück näher zusammen, bis Kunibert zwischen zwei Ziegen steckt wie ein Brief im Umschlag. Es ist sehr warm da drin."
+    "Elf Ziegen, eine Fährfrau und ein Ritter unter einem Boot. Es riecht. Draußen rauschen die Flügel, und die Fährfrau stellt flüsternd vor: Das ist Grete. Das ist die andere Grete. Das ist Hans, der ist aber auch eine Grete. Jedes Mal, wenn es über ihnen dunkel wird, rücken sie ein Stück näher zusammen, bis Kunibert zwischen zwei Ziegen steckt wie ein Brief im Umschlag. Ein altes Boot will der Drache nicht. Er fliegt darüber weg."
    ],
-   "weiter": "abend"
+   "weiter": "gewitter"
   },
-  "ge_blitze": {
+  "fe_holz": {
    "text": [
-    "Es blitzt, und für einen Augenblick sind sie da, viel näher als am Morgen: drei schwarze Berge, der mittlere oben offen wie ein Topf ohne Deckel. Dann ist es dunkel, und nur ein roter Rand bleibt stehen. So groß hat Kunibert sie sich nicht vorgestellt. Er sieht hin, bis ihm der Regen oben in den Kragen läuft und unten am Umhang wieder heraus."
+    "Auf der Sandbank liegt lauter Treibholz, und die Fähre sieht auch nicht viel neuer aus. Sie ziehen die Köpfe ein und sind Holz. Sogar die Ziegen. Durch ein Astloch sieht Kunibert ihn vorbeifliegen. Eine Welle spritzt ihm an den Bauch, und der große Drache zuckt zusammen wie einer, der in kaltes Wasser steigt."
    ],
-   "weiter": "abend"
+   "weiter": "gewitter"
   },
-  "ge_abwarten": {
+  "fe_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet ab, ob das Gewitter vielleicht vorbeizieht. Es zieht nicht vorbei. Es zieht genau über ihn, und danach ist kein Faden an ihm mehr trocken. Die Fährfrau hat die Fähre und die Ziegen allein in Sicherheit gebracht. Sie fragt, ob er da, wo er herkommt, auch im Regen steht."
+    "Abwarten: Kunibert überlegt, und die Fährfrau überlegt auch. Der Drache überlegt nicht. Er rauscht vorbei, die Augen auf dem Wasser, und der Wind von seinen Flügeln schiebt die Fähre am Seil entlang, bis sie fast drüben ist. So schnell, sagt die Fährfrau, war ich noch nie. Wo sein Feuer war, ist das Wasser warm wie in einer Wanne."
    ],
-   "weiter": "abend"
+   "weiter": "gewitter"
   },
   "fl_waten_neu": {
    "text": [

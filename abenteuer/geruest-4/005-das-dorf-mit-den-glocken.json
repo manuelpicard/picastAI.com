@@ -9,7 +9,7 @@
    "text": [
     "Erwachen unter dem Boot, eine Ziege kaut am Umhang. Die Fährfrau zeigt nach Süden, wünscht ihm Glück und fragt dabei noch vier Dinge. Kunibert geht den ganzen Vormittag. Der Boden wird schwarz und warm, und der Stein knistert schneller, je näher die drei Berge kommen. Vor dem mittleren, dem offenen, liegt ein Dorf aus schwarzem Stein.",
     "Überall hängen Glocken: über jeder Tür, am Brunnen, in einem Turm, große und winzige. Aber keine läutet. In jeder steckt ein Lappen. Die Kinder kommen gerannt und fragen alle auf einmal: Wer bist du, ist das ein echter Helm, was hast du im Rucksack? Kunibert will nur nachsehen, wohin es weitergeht. Er hebt den Deckel vom Kasten und dreht den Stein. So nah an den drei Bergen knistert er nicht mehr leise. Er knattert wie ein Feuer aus trockenem Reisig. Alle hören es. Der alte Glockengießer hört fast nichts mehr, aber das hört er auch.",
-    "Es wird sehr still auf dem Platz. Eine Alte sagt es: Der Stein. Den hat vor vielen Jahren eine weggetragen, eine junge Frau mit einem Topf unter dem Arm. Da ist der Drache ihr nachgeflogen, und wir haben die Glocken zugestopft, denn wir haben sie nicht mehr gebraucht. Wir haben ihn nicht vermisst. Und nun bringst du ihn uns zurück? Alle sehen Kunibert an. (Die Glocken haben früher gewarnt, wenn der Drache kam. Die Frage der Alten ist berechtigt.)",
+    "Es wird sehr still auf dem Platz. Eine Alte sagt es: Der Stein. Den hat vor vielen Jahren eine weggetragen, eine junge Frau mit einem Topf unter dem Arm. Da ist der Drache ihr nachgeflogen, und wir haben die Glocken zugestopft, denn wir haben sie nicht mehr gebraucht. Wir haben ihn nicht vermisst. Und nun bringst du ihn uns zurück? Alle sehen Kunibert an. (Die Glocken haben früher gewarnt, wenn der Drache kam. Die Frage der Alten ist berechtigt, und sie bekommt auf jedem Weg eine Antwort: beim Schwert gleich, beim Nähen am Nachmittag, sonst am Abend.)",
     "Kunibert macht den Deckel zu und stellt den Kasten in den kalten Brunnentrog. Dann muss er etwas sagen."
    ],
    "frage": "Wie antwortet Kunibert dem Dorf?",
@@ -107,6 +107,12 @@
   "abend": {
    "text": [
     "Abend. Er darf in der Kammer unter dem Glockenturm schlafen. Es gibt Suppe, sehr scharf. Am Tisch fragen elf Leute gleichzeitig. Kunibert denkt an einen Tisch, an dem niemand fragt, und wird auf einmal sehr müde. (Die Fragen der anderen, zum letzten Mal so viele.)",
+    {
+     "wenn": {
+      "nicht": "glocken"
+     },
+     "text": "Ohne glocken: Nur die Alte fragt nichts. Ihre Frage vom Morgen liegt noch auf dem Tisch. Da sagt Kunibert es, mit dem Löffel in der Hand: Ja. Er ist mir nachgeflogen, und das ist schlimm für euch. Ich will ihn nicht hierlassen. Wie das geht, weiß ich noch nicht. Es wird still. Die Alte nickt nicht. Aber sie schiebt ihm die Suppe hin. Von den Glocken sagt sie kein Wort."
+    },
     "Der Glockengießer hört keine Frage, also antwortet er auf keine. Er zeigt Kunibert über den Tisch seinen Holzlöffel. Der ist vorn schwarz und nur noch halb so lang. Holz hält so etwas Heißes nicht lange aus, ruft er. Und Handschuhe noch kürzer! Dann beißt er in sein Brot, frisch aus dem Ofen, und verbrennt sich nicht. Außen heiß ist schnell kalt! Nur was durch und durch glüht, das bleibt heiß! (Für alle zu hören. Zwei Sätze, die am Berg zählen: der Stiel der Schaufel und der Stein aus der kleinen Glut.)",
     {
      "wenn": {
