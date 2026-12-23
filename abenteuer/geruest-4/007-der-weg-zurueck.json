@@ -1,0 +1,1421 @@
+{
+ "id": "007-der-weg-zurueck",
+ "titel": "Gerüst Tag 7: Der Weg zurück",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen in der Kammer unter dem Turm, schiefer Balken. (Der Titel stimmt für beide Hälften: Nach einer Umkehr geht Kunibert zurück zum Berg, nach dem Sieg zurück nach Hause.)"
+   ],
+   "weiche": [
+    {
+     "wenn": "sieg",
+     "ziel": "nachher"
+    },
+    {
+     "ziel": "noch_einmal"
+    }
+   ]
+  },
+  "nachher": {
+   "text": [
+    "Der Morgen danach. Kunibert wacht auf, weil jemand läutet: zum Frühstück, sagen die Kinder, und zum Aufstehen, und weil heute Dienstag ist oder Donnerstag. In allen Türen schwingen Glocken. Der Himmel über den drei Bergen ist leer. Einmal brüllt es, tief drinnen, dick und faul. Dann ist es wieder still. Niemand zieht einen Laden zu.",
+    {
+     "wenn": "o_wurf",
+     "text": "Mit o_wurf: Der Türmer hat gestern den roten Strich am Himmel gesehen. Er zeigt jedem, wie weit, und jedes Mal wird es weiter."
+    },
+    {
+     "wenn": "o_kante",
+     "text": "Mit o_kante: Die Kinder spielen Drache und Ritter. Der Ritter steht mitten im Weg, und der Drache darf ihn nicht sehen."
+    },
+    {
+     "wenn": "o_sturz",
+     "text": "Mit o_sturz: Die Kinder stehen mit einem Löffel auf der Mauer und üben, im richtigen Augenblick loszulassen. Unten liegt schon viel Grütze."
+    },
+    "Kunibert will nach Hause. Aber einen halben Vormittag hat er noch."
+   ],
+   "frage": "Was tut Kunibert, bevor er geht?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Noch einmal hinauf an den Rand steigen und mit eigenen Augen nachsehen.",
+     "ziel": "na_rand"
+    },
+    "schild": {
+     "sagt": "Dem Glockengießer helfen, die große Glocke gerade zu hängen.",
+     "ziel": "na_glocke"
+    },
+    "laterne": {
+     "sagt": "Beim Türmer aus dem Fenster sehen, nach Norden, dorthin, wo er herkommt.",
+     "ziel": "na_turm"
+    }
+   },
+   "warten": {
+    "ziel": "na_brunnen"
+   }
+  },
+  "na_rand": {
+   "text": [
+    "Heute dauert der Weg nur bis zum zweiten Frühstück. Oben legt sich Kunibert auf den Bauch. Tief unten liegt der Drache in der Glut wie einer in der Badewanne. Ein gelbes Auge geht auf. Es sieht den Ritter an, lange. Er könnte jetzt heraufkommen. Er hat zwei gesunde Flügel. Aber nimmt er den Stein mit, wird er schwarz. Und lässt er ihn los, dann sinkt er. Das Auge geht wieder zu. Kunibert sagt: Dann nicht. Und geht hinunter."
+   ],
+   "weiter": "reisefertig"
+  },
+  "reisefertig": {
+   "text": [
+    "Was er sich im Dorf geliehen hat, bringt Kunibert zurück, von Tür zu Tür. Dann bindet er den Rucksack zu. Er ist viel leichter ohne Stein. Der Kasten ist leer, und obenauf hängt der Kupferkessel mit der Beule. An der letzten Tür im Dorf hing eine winzige Glocke, nicht größer als eine Haselnuss. Jetzt hängt da nur noch der Faden. Die Dohle sieht zum Himmel. (Nur am Tag danach. Nach einem Sieg an Tag sieben steht dasselbe kurz in hinaus. Der Diebstahl der Dohle löst sich im letzten Absatz der Staffel.)"
+   ],
+   "weiche": [
+    {
+     "wenn": "pferd",
+     "ziel": "wagen"
+    },
+    {
+     "ziel": "karren"
+    }
+   ]
+  },
+  "wagen": {
+   "text": [
+    "Mit pferd: Da wiehert es auf der Straße. Der Braune kommt um die Ecke, staubig bis zu den Augen, und zieht den Wagen und den Kutscher hinter sich her. Er legt Kunibert den Kopf auf die Schulter. So stehen sie eine Weile.",
+    {
+     "wenn": {
+      "eins": [
+       "o_wurf",
+       "o_kante",
+       "o_sturz"
+      ]
+     },
+     "text": "Nur am Tag danach: Außen herum, sagt der Kutscher, über die Salzstraße! Ich wollte ja warten. Aber er ist einfach losgegangen, da musste ich mit."
+    }
+   ],
+   "weiter": "fahrt"
+  },
+  "fahrt": {
+   "text": [
+    "Im Wagen liegt Heu. Kunibert legt sich nur kurz hinein. Einmal rauscht ein Fluss, und eine Frau ruft, ob er schläft, und was er geträumt hat.",
+    {
+     "wenn": {
+      "eins": [
+       "o_wurf",
+       "o_kante",
+       "o_sturz"
+      ]
+     },
+     "text": "Nur am Tag danach (nach einem Sieg an Tag sieben ist die Folge lang genug): Einmal ist es dunkel, und der Kutscher pfeift drei Lieder, und keins zu Ende. Einmal ist es hell, und jemand redet mit dem Braunen über das Wetter. Einmal hält der Wagen, und alle essen Kirschen, und Kunibert isst mit, ohne richtig aufzuwachen. Einmal deckt ihn jemand zu."
+    },
+    "Einmal riecht es nach Schnee. Dann rumpelt es, und das kennt er: holprige Steine, eine Brücke. Es ist Abend. Welcher Abend, das weiß er nicht. (Ob es ein Tag war oder viele, sagt niemand. Kanon: Das bleibt offen.)"
+   ],
+   "weiter": "waldrand"
+  },
+  "waldrand": {
+   "text": [
+    "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht lange nach Süden. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Brett jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
+    {
+     "wenn": "bezahlt",
+     "text": "Mit bezahlt: Ganz frei ist es nicht, sagt sie dann. Da liegt ein grauer Stein aus dem Bach. Der kann nichts. Das habe ich gern."
+    },
+    {
+     "wenn": {
+      "nicht": "bezahlt"
+     },
+     "text": "Ohne bezahlt: In ihrer Hand dreht sie einen Stein, grau und rund, wie sie zu Tausenden im Bach liegen. Den steckt sie in die Schürze und geht. (Der Kiesel auf dem Rußfleck, Spur für den Epilog, auf beiden Wegen.)"
+    }
+   ],
+   "weiter": "gasthaus"
+  },
+  "gasthaus": {
+   "text": [
+    "Im Gasthaus brennt Licht. Vor der Tür bleibt Kunibert stehen.",
+    {
+     "wenn": "lied_trab",
+     "text": "Mit lied_trab: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es geht wie ein Pferd im Trab. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+    },
+    {
+     "wenn": "lied_treppe",
+     "text": "Mit lied_treppe: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es steigt wie eine Treppe, Stufe für Stufe. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+    },
+    {
+     "wenn": "lied_frage",
+     "text": "Mit lied_frage: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es hört auf wie eine Frage, und dann ist es einen Augenblick still. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+    },
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "lied_trab",
+        "lied_treppe",
+        "lied_frage"
+       ]
+      }
+     },
+     "text": "Ohne Lied: Aus der Küche summt es, leise, zum Klappern der Schüsseln: drei Lieder durcheinander, und keins geht zu Ende. So hat der Kutscher gepfiffen, am Abend vor der Reise. (Niemand sagt etwas dazu.)"
+    },
+    "Als er die Tür aufmacht, hört es auf. An einem Tisch sitzt der Schmied und hebt die Hand, als wäre Kunibert nur kurz im Hof gewesen. Kunibert stellt ihm den leeren Kasten hin. Der Schmied klopft daran und horcht. Hat gehalten, sagt er zu dem Kasten. (Der Kasten bleibt im Dorf: Spur für den Epilog, dort trägt er Glut.)",
+    {
+     "wenn": "wiedergut",
+     "text": "Mit wiedergut: Neben dem Schmied sitzt der Köhler, der sonst nie im Dorf isst. Er rückt ein Stück, ohne aufzusehen, und da ist Platz für einen Ritter."
+    },
+    "Die Wirtin nimmt den Kessel, dreht ihn ins Licht und fährt mit dem Daumen über die Beule, einmal hin und einmal her. Dann hängt sie ihn an seinen Haken. Sie stellt einen Teller Suppe hin, heiß, als hätte sie gewusst, wann. Kunibert isst. Niemand fragt ihn etwas. Er hat diese Stille vermisst, die ganze Reise lang.",
+    "Die Wirtin bleibt neben dem Tisch stehen, die Kelle in der Hand. Sie wischt über eine Stelle, die schon sauber ist. Und dann sagt sie etwas, das sie noch nie gesagt hat, nicht im Herbst, nicht im Winter und nicht im Frühling. Sie sagt: Und? War es weit? (Wörtlich so. Ihre erste Frage. Der Erzähler erklärt nicht, warum sie fragt.)",
+    "Kunibert lässt den Löffel sinken. Er denkt an den Pass und an die Schlucht, an den Fluss und an die vielen Glocken. Es dauert ein bisschen. Hin schon, sagt er. Die Wirtin nickt. Sie gibt ihm noch eine Kelle. (Mehr nicht. Kein Fest; das Fest gehört dem Epilog.)"
+   ],
+   "weiter": "nacht"
+  },
+  "nacht": {
+   "text": [
+    "Kunibert legt die Münzen für sein Zimmer hin, wie jeden Abend.",
+    {
+     "wenn": {
+      "eins": [
+       "o_wurf",
+       "o_kante",
+       "o_sturz"
+      ]
+     },
+     "text": "Nur am Tag danach: Auf der Treppe knarrt die dritte Stufe am lautesten. Alles ist genau so wie an dem Morgen, als er ging. Das Bett ist gemacht. Vielleicht ist es ja derselbe Tag, denkt er. Vielleicht hat er gar nicht lange geschlafen."
+    },
+    "Vor dem kleinen Fenster im Dachzimmer steht der Himmel voller Sterne. Nur ganz unten im Süden, wenn man es weiß, ist er ein klein wenig rot, wie unter einem Deckel. Kunibert legt sich hin. Über ihm ist der Balken, genau richtig schief. Draußen in der Dachrinne klingelt etwas, winzig und hell, nur einmal. Kunibert macht die Augen zu. (Die Glut brennt noch, und einer liegt darauf. Ruhiges Ende, keine Frage.)"
+   ],
+   "ende": true
+  },
+  "karren": {
+   "text": [
+    "Ohne pferd: Ein Mann mit einem Eselskarren nimmt ihn mit bis zum Fluss. Drüben steht der Wagen des Kutschers. Ich dachte, ich sehe einmal nach, ruft er. Der Braune nickt Kunibert zu, höflich, wie einem Fahrgast. Aber beim Einsteigen hält er ganz still."
+   ],
+   "weiter": "fahrt"
+  },
+  "na_glocke": {
+   "text": [
+    "Der Glockengießer ruft: Links! und meint rechts. Kunibert zieht am Seil, bis er selbst in der Luft hängt. Als die Glocke gerade ist, darf er sie einmal läuten, und zum ersten Mal seit dem Frühling hört der Alte wieder etwas. Er legt den Kopf schief. Ein bisschen tief, sagt er ganz leise. Aber schön. Dann ruft er wieder."
+   ],
+   "weiter": "reisefertig"
+  },
+  "na_turm": {
+   "text": [
+    "Der Türmer rückt zur Seite. Zum ersten Mal, seit er hier oben steht, sieht er in die andere Richtung. Da ist der Fluss, ein Streifen wie Zinn. Da ist die Schlucht, ein Kratzer. Und dahinter, ganz klein, der Pass. Irgendwo dahinter ist ein Dach mit einem schiefen Balken. Kunibert sagt: Dort. Der Türmer nickt. Auf der Straße vom Fluss her steht eine kleine Wolke aus Staub."
+   ],
+   "weiter": "reisefertig"
+  },
+  "na_brunnen": {
+   "text": [
+    "Abwarten: Kunibert setzt sich auf den Brunnenrand und wartet, bis er losgehen mag. Das Dorf geht um ihn herum. Jemand stellt ihm eine Schale Kirschen hin. Jemand setzt sich dazu und geht wieder. Die Kinder zeigen ihm, wie weit sie Kerne spucken können. Es ist ein guter Platz. Es ist nur nicht seiner."
+   ],
+   "weiter": "reisefertig"
+  },
+  "noch_einmal": {
+   "text": [
+    "Es ist noch Nacht. Jemand zieht Kunibert am großen Zeh: die Alte, eine Laterne in der Hand.",
+    {
+     "wenn": "kam_asche",
+     "text": "Mit kam_asche: Kunibert hat noch Asche in den Ohren."
+    },
+    {
+     "wenn": "kam_dampf",
+     "text": "Mit kam_dampf: Kunibert hat von lauter weißem Dampf geträumt."
+    },
+    {
+     "wenn": "kam_rand",
+     "text": "Mit kam_rand: Kunibert hat vom Rand geträumt. So nah war er schon."
+    },
+    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Dann ist die mit dem Topf beim zweiten Mal innen gegangen, sagt Kunibert.",
+    "Es gibt einen alten Gang, sagt sie, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Und das sagst du mir erst jetzt? Einmal hat ihn eine gefunden, sagt sie. Du weißt, was dann kam. Und im Berg ist es warm. Da wird dein Stein viel zu früh wach. Bis zum Guckloch muss er dunkel bleiben. (Anderer Weg, andere Tageszeit, andere Aufgabe als an Tag sechs. Das Wort gestern fällt nicht, und es gibt keine Frist: Wer diesen Tag noch einmal spielt, hört nichts Falsches.)"
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "glocken",
+        "atem"
+       ]
+      }
+     },
+     "ziel": "hilfe_weg"
+    },
+    {
+     "ziel": "gasse"
+    }
+   ]
+  },
+  "hilfe_weg": {
+   "text": [
+    "Ohne glocken und atem: Die Kinder haben über Nacht die Lappen aus den Glocken gezogen, aus allen. Schlag an deinen Kessel, sagt die Alte, und wir läuten. Da muss er hinsehen."
+   ],
+   "merkt": "glocken",
+   "weiter": "gasse"
+  },
+  "gasse": {
+   "text": [
+    "In den Türen stehen Leute, im Dunkeln. Sie sind einfach aufgestanden."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "zange",
+        "nass",
+        "glut"
+       ]
+      }
+     },
+     "ziel": "hilfe_stein"
+    },
+    {
+     "ziel": "brunnen"
+    }
+   ]
+  },
+  "hilfe_stein": {
+   "text": [
+    "Ohne zange, nass und glut: Die Wäscherin gibt ihm ein dickes, nasses Tuch. Da drinnen schwitzt sogar der Fels, sagt sie. Dick und nass bleibt er kühl."
+   ],
+   "merkt": "nass",
+   "weiter": "brunnen"
+  },
+  "brunnen": {
+   "text": [
+    "Am Brunnen hört man nur das Wasser."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "gier",
+        "zange"
+       ]
+      }
+     },
+     "ziel": "hilfe_ende"
+    },
+    {
+     "ziel": "letztes_haus"
+    }
+   ]
+  },
+  "hilfe_ende": {
+   "text": [
+    "Ohne gier und zange: Auf dem Brunnenrand sitzt ein Mann. Mir hat er einmal die Pfanne vom Hof geholt, sagt er leise. Ich stand daneben. Solange der etwas haben will, sieht er sonst nichts. Auch keinen Ritter? fragt Kunibert. Auch keinen Ritter."
+   ],
+   "merkt": "gier",
+   "weiter": "letztes_haus"
+  },
+  "letztes_haus": {
+   "text": [
+    "Am letzten Haus bleibt die Alte stehen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "sohlen",
+        "atem",
+        "linien"
+       ]
+      }
+     },
+     "ziel": "hilfe_gang"
+    },
+    {
+     "ziel": "aufbruch"
+    }
+   ]
+  },
+  "hilfe_gang": {
+   "text": [
+    "Ohne sohlen, atem und linien: Drinnen teilt sich der Gang, sagt sie. Im Fels sind rote Linien, dicke und dünne. Die mit dem Topf ist immer der dünnsten nachgegangen. Wir haben sie ausgelacht. Sie kam heil zurück."
+   ],
+   "merkt": "linien",
+   "weiter": "aufbruch"
+  },
+  "aufbruch": {
+   "text": [
+    "Kasten, Schaufel, Kessel, Laterne: Es ist alles da.",
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Das dicke Tuch tropft. Er hat es in den Brunnen getaucht."
+    },
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Am Gürtel hängt der kleine Topf, mit frischer Glut und Asche obenauf."
+    },
+    "Die Dohle schläft noch. Zum ersten Mal ist er vor ihr auf."
+   ],
+   "weiter": "hang"
+  },
+  "hang": {
+   "text": [
+    "Der Hang liegt im Dunkeln. Oben wandern zwei gelbe Augen hin und her. Auf halber Höhe ist die warme Quelle, und weißer Dampf kommt und geht. Hinter dem Dorf wacht die Ziegenherde auf. Jeden Morgen steigt sie hier hinauf, das kennt der Drache schon. (Höchstens zwei Erinnerungen, sonst wird es vor der Frage zu lang.)",
+    {
+     "wenn": "glocken",
+     "text": "Erinnerung an glocken, als Sinnesreiz: In jeder Tür steht jemand, ein Seil in der Hand, und sieht auf Kuniberts Kessel."
+    },
+    {
+     "wenn": "atem",
+     "text": "Erinnerung an atem, als Sinnesreiz: Der Berg atmet aus, und eine weiße Wand steigt den Hang hinauf. Die gelben Augen sind fort. Dann sind sie wieder da."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "pferd",
+       {
+        "nicht": {
+         "alle": [
+          "glocken",
+          "atem"
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an pferd, als Sinnesreiz: Die vorderste Ziege schnuppert an seiner Hand und bleibt stehen."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "kreis",
+       {
+        "nicht": {
+         "alle": [
+          "glocken",
+          "atem"
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "glocken",
+          "pferd"
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "atem",
+          "pferd"
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an kreis, als Sinnesreiz: Im Osten wird der Himmel schon grau, genau gegenüber von den gelben Augen."
+    }
+   ],
+   "frage": "Wie kommt Kunibert ungesehen zum alten Gang?",
+   "ohne_wahl": "laterne",
+   "wahl": {
+    "schwert": {
+     "sagt": "Alle Glocken läuten lassen und dann offen den Hang hinaufgehen.",
+     "ziel": "g_laeuten"
+    },
+    "schild": {
+     "sagt": "Sich bücken und mitten in der Ziegenherde mitgehen.",
+     "ziel": "g_ziegen"
+    },
+    "laterne": {
+     "sagt": "Den weißen Dampf ansehen und nur gehen, wenn er wie eine Wand davorsteht.",
+     "ziel": "g_dampf"
+    }
+   },
+   "warten": {
+    "ziel": "g_abwarten"
+   }
+  },
+  "g_laeuten": {
+   "text": [
+    "Kunibert klopft an den Kessel. Bong."
+   ],
+   "weiche": [
+    {
+     "wenn": "glocken",
+     "ziel": "g_laeuten_gut"
+    },
+    {
+     "ziel": "u7_eine_glocke"
+    }
+   ]
+  },
+  "g_laeuten_gut": {
+   "text": [
+    "Mit glocken: Da läuten sie alle, große und winzige, dass die Dächer summen. Die gelben Augen fahren herum und starren auf den Turm. Der Drache schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
+   ],
+   "weiter": "gabelung",
+   "merkt": "k_ohren"
+  },
+  "gabelung": {
+   "text": [
+    "Bei der warmen Quelle ist ein Loch, so hoch wie Kunibert ohne Helm. Nach hundert Schritten teilt sich der Gang. Einer ist breit und glüht ganz hinten rot. Einer ist schmal. Einer riecht nach Schlamm. Nicht jeder führt zum Guckloch. Und lange suchen darf er nicht, denn die Wand ist warm wie eine Kuh.",
+    {
+     "wenn": {
+      "alle": [
+       "sohlen",
+       {
+        "nicht": "spaet2"
+       }
+      ]
+     },
+     "text": "Erinnerung an sohlen, als Sinnesreiz: Er bindet die Holzsohlen unter. Der Boden im breiten Gang ist heiß wie ein Backblech, und er merkt nichts davon."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "atem",
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
+     "text": "Erinnerung an atem, als Sinnesreiz: Weit weg zischt es. Dann ist es still, und etwas streicht ihm kühl über das Gesicht."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "linien",
+       {
+        "nicht": "k_beschlagen"
+       },
+       {
+        "nicht": {
+         "alle": [
+          "sohlen",
+          {
+           "nicht": "spaet2"
+          },
+          {
+           "alle": [
+            "atem",
+            {
+             "nicht": "k_ziege"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an linien, als Sinnesreiz: An der Wand laufen rote Linien. Im schmalen Gang ist auf Kniehöhe ein schwarzer Fleck, rund wie ein Topfboden."
+    },
+    {
+     "wenn": "k_ziege",
+     "text": "Wenn er mit der Herde ging: Die kleine weiße Ziege ist mitgekommen. Wo er auch steht, schnauft sie ihm warm ins Gesicht. Geh heim, sagt Kunibert. Die Ziege geht nicht heim."
+    },
+    {
+     "wenn": "k_beschlagen",
+     "text": "Wenn er durch den Dampf kam: Das Glas seiner Laterne ist beschlagen, innen und außen. Sie leuchtet wie der Mond im Nebel. Etwas Feines sieht man damit nicht."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "sohlen",
+       "spaet2"
+      ]
+     },
+     "text": "Mit sohlen, aber nach Sonnenaufgang: Er stellt einen Fuß mit der Holzsohle in den breiten Gang. Das Holz fängt an zu riechen. Er zieht ihn wieder zurück."
+    }
+   ],
+   "frage": "Welchen Weg nimmt Kunibert im Berg?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den breiten Gang nehmen, der ist am kürzesten, und rennen.",
+     "ziel": "i_rennen"
+    },
+    "schild": {
+     "sagt": "Vor jedem Gang still stehen und fühlen, wo die Luft geht.",
+     "ziel": "i_fuehlen"
+    },
+    "laterne": {
+     "sagt": "Die Laterne dicht an den Fels halten und den Linien nachgehen.",
+     "ziel": "i_linien"
+    }
+   },
+   "warten": {
+    "ziel": "i_abwarten"
+   }
+  },
+  "i_rennen": {
+   "text": [
+    "Kunibert rennt los, in den breiten Gang."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "sohlen",
+       {
+        "nicht": "spaet2"
+       }
+      ]
+     },
+     "ziel": "i_rennen_gut"
+    },
+    {
+     "ziel": "u7_heiss"
+    }
+   ]
+  },
+  "i_rennen_gut": {
+   "text": [
+    "Mit sohlen: Das Holz klappert, als rennten zwanzig Ritter. Rechts blubbert etwas, links zischt etwas, und Kunibert rennt. Um eine Ecke, noch eine. Dann wird der Gang eng, und er muss gehen."
+   ],
+   "weiter": "wach"
+  },
+  "wach": {
+   "text": [
+    "Der Gang wird niedrig. Neben Kunibert läuft Wasser in einer Rinne, kaum breiter als ein Laib Brot, aber tiefer als sein Arm. In den Ecken liegt feine graue Asche. Da knistert es im Rucksack. Das Leder am Deckel ist geschrumpft, und durch die Ritze kommt ein roter Strich Licht. Der Stein wacht auf! Und was im Berg leuchtet, sieht man draußen durch jedes Loch.",
+    {
+     "wenn": "zange",
+     "text": "Erinnerung an zange, als Sinnesreiz: Er hält die Hand in die Rinne. Bis zum Wasser reicht sie nicht. Hinter ihm stößt die lange Zange an die Decke."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "nass",
+       {
+        "nicht": "k_ziege"
+       },
+       {
+        "nicht": {
+         "alle": [
+          "zange",
+          "glut"
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an nass, als Sinnesreiz: Ein Tropfen läuft ihm kühl den Rücken hinunter. Das dicke Tuch ist noch schwer vom Brunnen."
+    },
+    {
+     "wenn": "glut",
+     "text": "Erinnerung an glut, als Sinnesreiz: Im kleinen Topf an seinem Gürtel glüht es den ganzen Weg schon, und keiner sieht es."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "nass",
+       "k_ziege"
+      ]
+     },
+     "text": "Mit nass, wenn die Ziege dabei ist: Hinter ihm kaut es. Aus dem Maul der Ziege hängt ein nasser Zipfel. Er wird kürzer."
+    }
+   ],
+   "frage": "Wie hält Kunibert den Stein dunkel bis zum Guckloch?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Stein tief in die kalte Rinne halten und ihn so neben sich herführen.",
+     "ziel": "w_rinne"
+    },
+    "schild": {
+     "sagt": "Stehen bleiben, den Stein ganz neu verpacken und dann erst weitergehen.",
+     "ziel": "w_packen"
+    },
+    "laterne": {
+     "sagt": "Etwas suchen, das kein Licht hinauslässt, und den Stein darin verstecken.",
+     "ziel": "w_asche"
+    }
+   },
+   "warten": {
+    "ziel": "w_abwarten"
+   }
+  },
+  "w_rinne": {
+   "text": [
+    "Kunibert kniet sich an die Rinne."
+   ],
+   "weiche": [
+    {
+     "wenn": "zange",
+     "ziel": "w_rinne_gut"
+    },
+    {
+     "ziel": "u7_rinne"
+    }
+   ]
+  },
+  "w_rinne_gut": {
+   "text": [
+    "Mit zange: Er senkt den Stein mit der langen Zange hinunter, bis es zischt. Das Rot geht aus wie eine Kerze. So gehen sie weiter, er oben, der Stein unten im Wasser, die Zange dazwischen. Zweimal stößt er sich den Kopf."
+   ],
+   "weiter": "fenster"
+  },
+  "fenster": {
+   "text": [
+    {
+     "wenn": "k_ziege",
+     "text": "Wenn die Ziege dabei ist: Wo es wärmer wird, bleibt die Ziege stehen. Dumm ist sie nicht."
+    },
+    "Dann bläst ihm Luft ins Gesicht. Da ist das Guckloch, gerade so groß, dass ein Ritter darin stehen kann. Für einen Drachen ist es ein Mauseloch. Unten liegt die Glut, riesengroß. Hoch oben, genau über Kunibert, liegt der Drache auf dem Rand und sieht hinaus auf den Hang. Nur sein langer roter Schwanz hängt herunter. (Das Loch heißt nie Fenster: Ein Fenster hat jedes Kind neben dem Bett.)",
+    "Jetzt darf der Stein wach werden. Kunibert legt ihn auf die Schaufel, und er wird rot. Oben schnuppert es. (Höchstens zwei Erinnerungen.)",
+    {
+     "wenn": "gier",
+     "text": "Erinnerung an gier, als Sinnesreiz: Es sucht etwas, das leuchtet. Etwas, nicht jemanden."
+    },
+    {
+     "wenn": "zange",
+     "text": "Erinnerung an zange, als Sinnesreiz: An der Wand gegenüber zittert ein roter Lichtfleck, klein wie ein Apfel. Neben Kunibert lehnt die lange Zange."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "echo",
+       {
+        "nicht": "k_ohren"
+       },
+       {
+        "nicht": {
+         "alle": [
+          "gier",
+          "zange"
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an echo, als Sinnesreiz: Ein Steinchen fällt. Klick, macht es unten, und klick, sagen alle Wände."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "sturz",
+       {
+        "nicht": {
+         "alle": [
+          "gier",
+          "zange"
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "echo",
+          {
+           "nicht": "k_ohren"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Erinnerung an sturz, als Sinnesreiz: Oben geht ein Flügel auf. Solange er auf ist, kann der Drache noch hin, wohin er will."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "echo",
+       "k_ohren"
+      ]
+     },
+     "text": "Mit echo, aber nach den Glocken: Ein Steinchen fällt, und klick, sagen alle Wände. Oben rührt sich nichts. Dem Drachen läutet es noch in den Ohren."
+    }
+   ],
+   "frage": "Was tut Kunibert mit dem glühenden Stein?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Laut in den Schlund hineinrufen und den Stein dann hinauswerfen.",
+     "ziel": "z_rufen"
+    },
+    "schild": {
+     "sagt": "Den Stein ins Guckloch legen und rückwärts in den dunklen Gang zurückgehen.",
+     "ziel": "z_legen"
+    },
+    "laterne": {
+     "sagt": "Den Stein weit hinaushalten und sein Licht auf der anderen Wand wandern lassen.",
+     "ziel": "z_licht"
+    }
+   },
+   "warten": {
+    "ziel": "z_warten",
+    "gut": true
+   }
+  },
+  "z_rufen": {
+   "text": [
+    "Kunibert holt Luft bis in die Stiefel."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "echo",
+       {
+        "nicht": "k_ohren"
+       }
+      ]
+     },
+     "ziel": "sieg_echo"
+    },
+    {
+     "wenn": "echo",
+     "ziel": "u7_taub"
+    },
+    {
+     "ziel": "u7_stimme"
+    }
+   ]
+  },
+  "sieg_echo": {
+   "text": [
+    "Mit echo: He! ruft er, und der Schlund ruft He, von links, von rechts, von unten, von überall. Der Drache fährt herum und beugt sich über den Rand. Wer ruft da? Alle rufen da. Und genau unter ihm fliegt etwas Rotes aus der Wand und fällt. Sein Stein! Er denkt nicht nach. Er lässt den Rand los."
+   ],
+   "merkt": "sieg",
+   "weiter": "schlund2"
+  },
+  "schlund2": {
+   "text": [
+    "Tief unten platscht es, dick und langsam. Kunibert legt sich auf den Bauch und sieht hinunter. Der Drache liegt in der Glut wie einer in der Badewanne. Er deckt sie zu wie ein Deckel den Topf, und der rote Schein an den Wänden wird klein. In der Kralle hält er den Stein. (Kein Zuhause, keine Heimkehr: eine List, und seine eigene Gier.)",
+    "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Er haucht, aber der Wind bläst länger. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, mehr aus Gewohnheit, und macht dabei schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
+    "Nach den drei tiefen Tönen hört Kunibert die alte Frau, als stünde sie neben ihm. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Ja, sagt Kunibert laut. Jetzt tut er es. Denn wer so etwas hat, der muss darauf aufpassen, Tag und Nacht. (Der Rätselsatz löst sich, auf jedem Weg mit Sieg, und der Satz vom Aufpassen aus Tag eins mit ihm.)"
+   ],
+   "weiter": "hinaus"
+  },
+  "hinaus": {
+   "text": [
+    "Als Kunibert aus dem Berg kriecht, ist es heller Tag. Im Dorf stehen alle vor den Türen. Keiner fragt etwas. Kunibert nickt. Da fängt eine Glocke an zu läuten, dann noch eine, einfach so, weil man es jetzt darf. An der letzten Tür hing eine ganz winzige. Jetzt hängt da bloß noch der Faden. Die Dohle sieht zum Himmel. (Kein Fest, keine Rede. Der Diebstahl der Dohle löst sich im letzten Absatz der Staffel.)",
+    {
+     "wenn": "k_ziege",
+     "text": "Wenn die Ziege dabei war: Hinter ihm geht die kleine weiße Ziege und kaut an etwas. Kunibert fragt lieber nicht."
+    }
+   ],
+   "weiche": [
+    {
+     "wenn": "pferd",
+     "ziel": "wagen"
+    },
+    {
+     "ziel": "karren"
+    }
+   ]
+  },
+  "u7_taub": {
+   "weiter": "faden_ende",
+   "text": [
+    "Mit echo, aber nach den Glocken: He! ruft er, und der ganze Schlund ruft He, von links, von rechts, von unten, von überall. Schöner kann man gar nicht rufen. Der Drache kratzt sich am Ohr. Bei ihm läutet es noch. Kunibert ruft, bis er heiser ist, und merkt nicht, wie schief er die Schaufel hält. Der Stein rutscht herunter, nach innen, und kollert den Gang hinab bis in die Rinne. Es zischt."
+   ]
+  },
+  "u7_stimme": {
+   "text": [
+    "Ohne echo: He, hier bin ich! ruft er nach oben, so laut er kann. Da rieseln kleine Steine. Der Drache weiß jetzt genau, wo das Rufen herkommt, und das Werfen dauert länger als ein Drachensprung. Kunibert ist mit dem Stein schon drei Ecken weit im Gang, da ist es eng, und für Drachen ist hier Schluss. Hinter ihm schnuppert es an einem leeren Loch."
+   ],
+   "weiter": "faden_ende"
+  },
+  "z_legen": {
+   "text": [
+    "Kunibert legt den Stein in das Guckloch."
+   ],
+   "weiche": [
+    {
+     "wenn": "gier",
+     "ziel": "sieg_gier"
+    },
+    {
+     "ziel": "u7_umgedreht"
+    }
+   ]
+  },
+  "sieg_gier": {
+   "text": [
+    "Mit gier: Er geht rückwärts, bis die Dunkelheit ihn zudeckt. Hier passt der Drache nicht herein, nicht einmal mit dem Kopf. Krallen scharren an der Wand herunter. Dann ist da eine Nasenspitze, dick wie ein Kürbis, und bleibt stecken. Dahinter schielen zwei gelbe Augen auf den Stein. Kunibert sehen sie nicht. Eine Kralle stupst, ungeschickt wie ein Fäustling, und der Stein rollt hinaus. Und mit einem Schnaufen ist auch die Nase fort. (Erst sagen, dass er nicht hereinpasst, dann die Nase. Es soll komisch sein, nicht eng.)"
+   ],
+   "merkt": "sieg",
+   "weiter": "schlund2"
+  },
+  "u7_umgedreht": {
+   "text": [
+    "Ohne gier: Er legt ihn hin und geht drei Schritte zurück. Dann kratzen Krallen an der Wand, und Kunibert denkt: Er hat mich gesehen. Er springt vor und holt den Stein zurück, bevor die Kralle da ist. In der Rinne wird der Stein schnell dunkel. Draußen tastet etwas sehr lange in einem leeren Loch herum."
+   ],
+   "weiter": "faden_ende"
+  },
+  "z_licht": {
+   "text": [
+    "Kunibert streckt den Arm aus."
+   ],
+   "weiche": [
+    {
+     "wenn": "zange",
+     "ziel": "sieg_licht"
+    },
+    {
+     "ziel": "u7_kurzer_arm"
+    }
+   ]
+  },
+  "sieg_licht": {
+   "text": [
+    "Mit zange: Er hält den Stein weit hinaus, und ein roter Fleck wandert über die Wand gegenüber, groß wie ein Wagenrad. Oben dreht der Drache sich um. Sein Kopf geht mit, hinauf, hinunter, im Kreis, wie bei der Katze der Wirtin, wenn die Sonne auf einen Löffel scheint. Er beugt sich vor, und noch weiter vor. Da macht Kunibert die Zange auf. Der Fleck fällt, der Stein fällt, und der Drache fällt hinterher."
+   ],
+   "merkt": "sieg",
+   "weiter": "schlund2"
+  },
+  "u7_kurzer_arm": {
+   "text": [
+    "Ohne zange: Er hält die Schaufel hinaus, so weit er kann. Das Licht fällt nur auf die Kante unter ihm. Er beugt sich weiter vor, und die Schaufel wird so heiß, dass er sie mit einem Ruck zurückzieht. Der Stein rutscht herein, nicht hinaus, und kollert den Gang hinunter bis in die Rinne. Es zischt. Oben schnuppert der Drache und findet nichts."
+   ],
+   "weiter": "faden_ende"
+  },
+  "z_warten": {
+   "text": [
+    "Kunibert steht im Guckloch, den Stein auf der Schaufel, und tut gar nichts."
+   ],
+   "weiche": [
+    {
+     "wenn": "sturz",
+     "ziel": "sieg_warten"
+    },
+    {
+     "ziel": "u7_zittern"
+    }
+   ]
+  },
+  "sieg_warten": {
+   "text": [
+    "Abwarten (klug), mit sturz: Oben wirft sich der Drache in die Luft, die Flügel weit offen, und kreist über dem Schlund, groß und rot. Kunibert rührt sich nicht. Jetzt noch nicht. Dann klappen die Flügel zu, und es saust. Jetzt kann er nicht mehr abbiegen. Die Schaufel kippt fast von allein. Der Stein fällt, und der Drache saust vorbei, die Augen auf dem Stein, tiefer und tiefer."
+   ],
+   "merkt": "sieg",
+   "weiter": "schlund2"
+  },
+  "u7_zittern": {
+   "text": [
+    "Ohne sturz: Aber worauf wartet er? Der Drache wirft sich in die Luft, die Flügel weit offen, und kommt näher, langsam, in großen Kreisen. Kuniberts Knie zittern. Er hält es nicht aus und springt mit dem Stein zurück in den Gang. Draußen rauscht es vorbei, einmal und noch einmal, und jemand schnauft enttäuscht."
+   ],
+   "weiter": "faden_ende"
+  },
+  "u7_rinne": {
+   "text": [
+    "Ohne zange: Sein Arm reicht nicht bis zum Wasser, und der Kessel ist zu dick für die Rinne. Er lässt den Stein auf der kleinen Schaufel hinunter, so weit der Stiel geht. Es fehlt eine Handbreit. Da rutscht der Stein, platscht hinein, und das Wasser nimmt ihn mit, den ganzen Gang zurück. Kunibert rennt gebückt hinterher und stößt sich an jeder Ecke. Bei der Quelle liegt der Stein im Becken, kalt und zufrieden. Draußen ist heller Tag."
+   ],
+   "weiter": "faden_dunkel"
+  },
+  "w_packen": {
+   "text": [
+    "Kunibert kniet sich hin und nimmt den Kasten heraus."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "nass",
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
+     "ziel": "w_packen_gut"
+    },
+    {
+     "wenn": "nass",
+     "ziel": "u7_zipfel"
+    },
+    {
+     "ziel": "u7_wach"
+    }
+   ]
+  },
+  "w_packen_gut": {
+   "text": [
+    "Mit nass: Er wickelt das nasse Tuch zweimal um den Kasten. Es dampft, es zischt leise, dann ist es still. Der rote Strich ist fort. Kunibert horcht bei jedem Schritt."
+   ],
+   "weiter": "fenster"
+  },
+  "u7_zipfel": {
+   "weiter": "faden_dunkel",
+   "text": [
+    "Mit nass, aber die Ziege war dabei: Von dem guten Tuch ist ein Streifen übrig, so breit wie ein Schnürsenkel. Kunibert wickelt ihn um den Kasten, einmal, und macht eine Schleife. Es sieht hübsch aus. Es knistert. Es leuchtet. Die Ziege sieht zu und kaut. Da nimmt Kunibert den Kasten unter den einen Arm und die Ziege unter den anderen und rennt zur Quelle zurück."
+   ]
+  },
+  "u7_wach": {
+   "text": [
+    "Ohne nass: Er lässt seinen Umhang am Zipfel in die Rinne hinunter, zieht ihn wieder herauf und wickelt den Kasten hinein. Nass ist der Umhang. Dick ist er nicht. Nach zehn Schritten ist er trocken, und es leuchtet durch alle Knopflöcher. Weit draußen scharrt es. Kunibert läuft zur Quelle zurück und hält alles zusammen unter das Wasser, sich selbst auch. Dann wartet er, bis es still ist, und schleicht hinunter."
+   ],
+   "weiter": "faden_dunkel"
+  },
+  "w_asche": {
+   "text": [
+    "Kunibert sieht sich um, so gut das in einem niedrigen Gang geht."
+   ],
+   "weiche": [
+    {
+     "wenn": "glut",
+     "ziel": "w_asche_gut"
+    },
+    {
+     "ziel": "u7_kessel"
+    }
+   ]
+  },
+  "w_asche_gut": {
+   "weiter": "fenster",
+   "text": [
+    "Mit glut: Unter der Asche geht Glut nicht aus. Man sieht sie nur nicht. Kunibert schaufelt Asche in den Kasten, bis der Stein verschwunden ist und jede Ritze voll. Deckel zu. Drinnen darf er glühen, so viel er will. (Am Rand hätte die Glut den Stein geweckt. Hier zeigt sie, wie man ihn versteckt. Das ist die Freude dieser Stelle.)"
+   ]
+  },
+  "u7_kessel": {
+   "text": [
+    "Ohne glut: Er hat den Kupferkessel. Er stülpt ihn über den Stein. Aber ein Kessel hat keinen Deckel, und unten am Rand läuft das Licht heraus wie Wasser. Schlimmer: Das Kupfer wird selber rot und leuchtet den ganzen Gang aus, schöner als jede Laterne. Weit draußen scharrt es. Kunibert läuft mit Stein und Kessel zurück zur Quelle. Es zischt. Dann ist es dunkel, und er geht auf Zehenspitzen heim."
+   ],
+   "weiter": "faden_dunkel"
+  },
+  "w_abwarten": {
+   "text": [
+    "Abwarten: Kunibert bleibt stehen und hofft, dass der Stein von selbst wieder einschläft. Aber hier ist es warm, und im Warmen schläft er nicht ein. Er wird immer munterer. Kunibert kann schon seine eigenen Fußspuren sehen, den ganzen Gang entlang, und daneben ganz alte, kleinere. (Die Entdeckung beim Abwarten: Hier ist die mit dem Topf gegangen.)"
+   ],
+   "weiter": "u7_rot_dunkel"
+  },
+  "u7_heiss": {
+   "text": [
+    "Kunibert rennt, aber der Gang ist heißer, als er schnell ist.",
+    {
+     "wenn": {
+      "nicht": "sohlen"
+     },
+     "text": "Ohne sohlen: Nach zwanzig Schritten qualmen seine Stiefel."
+    },
+    {
+     "wenn": "sohlen",
+     "text": "Mit sohlen, aber zu spät am Tag: Sogar das Holz qualmt. In der Nacht wäre es gegangen."
+    },
+    "Er macht kehrt. Im Rucksack leuchtet es, und das Leuchten läuft ihm voraus durch den Gang bis an die Quelle. Kunibert taucht den Rucksack ins Wasser und die Stiefel gleich mit. Als alles wieder dunkel ist, schleicht er hinunter ins Dorf."
+   ],
+   "weiter": "faden_gang"
+  },
+  "i_fuehlen": {
+   "text": [
+    "Kunibert macht die Augen zu und hält das Gesicht in den ersten Gang."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "atem",
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
+     "ziel": "i_fuehlen_gut"
+    },
+    {
+     "wenn": "atem",
+     "ziel": "u7_schnauben"
+    },
+    {
+     "ziel": "u7_luft"
+    }
+   ]
+  },
+  "i_fuehlen_gut": {
+   "text": [
+    "Mit atem: Er weiß, worauf er wartet. Der Berg zischt, und aus allen Gängen kommt es warm. Dann die Pause, drei ruhige Atemzüge lang. Da zieht es kühl an ihm vorbei, in den schmalen Gang hinein. Dort holt der Berg Luft. Dort ist es offen."
+   ],
+   "weiter": "wach"
+  },
+  "u7_schnauben": {
+   "text": [
+    "Mit atem, aber die Ziege ist dabei: Er weiß genau, worauf er wartet. Es zischt, dann ist es still. Und in der Stille bläst es ihm warm ins Gesicht, aus dem ersten Gang. Beim nächsten Mal warm aus dem zweiten. Dann warm von hinten, in den Kragen, und es riecht nach Umhang. Die Ziege steht immer da, wo er gerade fühlt, und schnaubt.",
+    "Er schiebt sie weg. Sie kommt wieder. Im Rucksack knistert es längst, und rotes Licht fällt auf alle drei Gänge und auf eine zufriedene kleine Ziege. Kunibert läuft zur Quelle zurück und taucht den Kasten ein. Die Ziege trinkt daneben."
+   ],
+   "weiter": "faden_gang"
+  },
+  "u7_luft": {
+   "text": [
+    "Ohne atem: Aus dem ersten Gang kommt es warm. Aus dem zweiten auch. Aus dem dritten kommt es warm und riecht nach Schlamm. Einmal zieht es kühl an seinem Ohr vorbei, aber da hat er gerade nicht aufgepasst, und es kommt nicht wieder. Wann auch? Er steht und fühlt, bis ihm die Nase kitzelt. Im Rucksack knistert es längst. Durch die Ritzen vom Kasten fällt rotes Licht auf alle drei Gänge. Kunibert läuft zur Quelle zurück und taucht den Kasten ein."
+   ],
+   "weiter": "faden_gang"
+  },
+  "i_linien": {
+   "text": [
+    "Kunibert hebt die Laterne."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "linien",
+       {
+        "nicht": "k_beschlagen"
+       }
+      ]
+     },
+     "ziel": "i_linien_gut"
+    },
+    {
+     "wenn": "linien",
+     "ziel": "u7_blind"
+    },
+    {
+     "ziel": "u7_schlamm"
+    }
+   ]
+  },
+  "i_linien_gut": {
+   "text": [
+    "Mit linien: Die dünnste. Sie führt in den schmalen Gang. Alle paar Schritte ist ein Fleck aus Ruß. Hier hat sie den Topf abgestellt, hier auch, hier hat sie wohl gerastet. Kunibert stellt seine Laterne genau auf einen Fleck, nur für einen Augenblick."
+   ],
+   "weiter": "wach"
+  },
+  "u7_blind": {
+   "weiter": "faden_gang",
+   "text": [
+    "Mit linien, aber die Laterne ist beschlagen: Kunibert hält sie an den Fels, bis das Glas ihn berührt. Er sieht einen hellen Fleck, und der Fleck ist seine Laterne. Eine Linie, dünn wie ein Haar, sieht er nicht. Er wischt mit dem Umhang über das Glas. Der Umhang ist auch nass. Er versucht es mit dem Finger, aber ein Finger kann keine Linien lesen.",
+    "Im Rucksack knistert es, immer lauter. Da dreht er um und taucht den Kasten in die warme Quelle, tief unten, wo sie kalt ist. Als alles still ist, putzt er zuerst die Laterne."
+   ]
+  },
+  "u7_schlamm": {
+   "text": [
+    "Ohne linien: Er leuchtet die Wand ab. Linien, überall Linien. Er folgt der schönsten, dick wie ein Daumen. Der Gang wird warm und wärmer, und dann steht er vor einem Loch voll Schlamm. Blubb, sagt der Schlamm. Im Rucksack knistert es zurück, als würden die beiden sich kennen. Bis Kunibert den Weg zur Quelle wiedergefunden und den Stein gekühlt hat, ist draußen heller Tag."
+   ],
+   "weiter": "faden_gang"
+  },
+  "i_abwarten": {
+   "text": [
+    "Abwarten: Kunibert setzt sich an die Gabelung und horcht. Es ist gemütlich hier, die Wand wärmt ihm den Rücken, und irgendwo im Berg macht es blubb. Dann merkt er, wen die Wand noch wärmt. Im Rucksack knistert es."
+   ],
+   "weiter": "u7_rot_gang"
+  },
+  "u7_eine_glocke": {
+   "text": [
+    "Ohne glocken: Die Großen trauen sich nicht. Er liegt genau über ihren Dächern. Nur ein Kind zieht den Lappen heraus, und eine einzige kleine Glocke bimmelt. Dem Drachen macht sie nichts aus. Er ist nur wach, sehr wach, und sucht den Hang ab, Handbreit für Handbreit. Kunibert liegt hinter einem Stein, der zu klein für ihn ist, und kriecht rückwärts, bis er wieder am ersten Haus ist."
+   ],
+   "weiter": "faden_weg"
+  },
+  "g_ziegen": {
+   "text": [
+    "Kunibert zieht sich den Umhang über den Kopf und geht auf allen vieren."
+   ],
+   "weiche": [
+    {
+     "wenn": "pferd",
+     "ziel": "g_ziegen_gut"
+    },
+    {
+     "ziel": "u7_ziegen"
+    }
+   ]
+  },
+  "g_ziegen_gut": {
+   "text": [
+    "Mit pferd: Tiere mögen keine Eile. Er geht, wenn sie gehen, und bleibt stehen, wenn sie stehen bleiben. Die gelben Augen wandern über die Herde. Ziegen. Jeden Morgen Ziegen. Bei der Quelle bleiben zwei zurück: eine große mit einem Helm und eine kleine weiße, die an seinem Umhang kaut. (Kostet: Sie frisst auch nasse Tücher.)"
+   ],
+   "weiter": "gabelung",
+   "merkt": "k_ziege"
+  },
+  "u7_ziegen": {
+   "text": [
+    "Ohne pferd: Er kriecht zwischen die Ziegen, viel zu schnell. Eine meckert, eine springt, und auf einmal laufen sie alle, jede woandershin. In der Mitte vom Hang bleibt etwas übrig, das keine Ziege ist. Die gelben Augen bleiben daran hängen. Kunibert steht auf, sagt laut: Mäh, und geht rückwärts den Hang hinunter. Unten sammelt er bis zum Mittag Ziegen ein."
+   ],
+   "weiter": "faden_weg"
+  },
+  "g_dampf": {
+   "text": [
+    "Kunibert hockt sich an den Wegrand."
+   ],
+   "weiche": [
+    {
+     "wenn": "atem",
+     "ziel": "g_dampf_gut"
+    },
+    {
+     "ziel": "u7_klar"
+    }
+   ]
+  },
+  "g_dampf_gut": {
+   "text": [
+    "Mit atem: Zischen: gehen, denn dann steht die weiße Wand vor den gelben Augen. Stille: flach liegen und ein Stein sein. Dann hat er die Quelle unter den Händen. Alles an ihm ist nass, und das Glas seiner Laterne ist weiß. (Kostet: Die Laterne zeigt nichts Feines mehr.)"
+   ],
+   "weiter": "gabelung",
+   "merkt": "k_beschlagen"
+  },
+  "u7_klar": {
+   "text": [
+    "Ohne atem: Er sieht den Dampf an, aber wann er kommt und wann er geht, versteht er nicht. Er läuft los, als alles schön weiß ist. Nach zehn Schritten ist auf einmal alles schön klar. Oben halten zwei gelbe Augen an. Was den Hang heraufwill, das sehen sie sich genau an. Kunibert lässt sich fallen und rollt den Hang wieder hinunter, bis er unten an die Tränke stößt."
+   ],
+   "weiter": "faden_weg"
+  },
+  "g_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet am letzten Haus, und langsam wird es hell."
+   ],
+   "weiche": [
+    {
+     "wenn": "kreis",
+     "ziel": "g_sonne"
+    },
+    {
+     "ziel": "u7_hell"
+    }
+   ]
+  },
+  "g_sonne": {
+   "text": [
+    "Mit kreis: Das ist gut so. Die Sonne steigt hinter den Hügeln herauf und scheint dem Drachen mitten ins Gesicht. Die gelben Augen werden zu zwei Strichen. Kunibert geht im hellsten Licht den Hang hinauf. Aber mit der Sonne wird auch der Berg warm. Aus dem Loch bei der Quelle kommt es heiß wie aus einem Backofen. (Kostet: Der breite Gang ist jetzt zu heiß zum Rennen.)"
+   ],
+   "merkt": "spaet2",
+   "weiter": "gabelung"
+  },
+  "u7_hell": {
+   "text": [
+    "Ohne kreis: Es wird hell, und Kunibert denkt: Jetzt sieht er mich erst recht. Er bleibt, wo er ist. Die Sonne steigt, und die Ziegen gehen ohne ihn hinauf. Als es richtig warm wird, fängt der Stein an zu knistern, und Kunibert setzt sich mit ihm in den Bach. Dort sitzt er, bis der Mittag vorbei ist, und es ist gar nicht so übel."
+   ],
+   "weiter": "faden_weg"
+  },
+  "u7_rot_gang": {
+   "text": [
+    "Der ganze Gang wird rot, als ginge die Sonne im Berg auf. Weit draußen scharrt es, einmal und noch einmal. Dann geht es wieder weg. Da hat Kunibert den Kasten schon zur Quelle getragen und eingetaucht, und alles ist dunkel und still. Er zählt bis hundert. Dann noch einmal, weil er beim ersten Mal die Siebzig vergessen hat."
+   ],
+   "weiter": "faden_gang"
+  },
+  "u7_rot_dunkel": {
+   "text": [
+    "Er nimmt den Kasten unter den Arm und trägt ihn zurück zur Quelle, und der Stein leuchtet ihm dabei den Weg. Weit draußen scharrt es und geht wieder weg. Im Wasser wird der Stein dunkel und still. Kunibert setzt sich daneben, bis die Vögel anfangen. Dann geht er heim."
+   ],
+   "weiter": "faden_dunkel"
+  },
+  "faden_weg": {
+   "text": [
+    "Im Dorf ist die Suppe schon heiß. (Ab hier der Faden: genau ein Hinweis auf etwas, das Kunibert hat und das am Hang geht.)",
+    {
+     "wenn": "glocken",
+     "text": "Mit glocken: Die Seile hängen noch neben jeder Tür. Eins davon schaukelt. Wir sind wach, sagt das Kind daneben. Wir sind immer wach."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "atem",
+       {
+        "nicht": "glocken"
+       }
+      ]
+     },
+     "text": "Mit atem, ohne glocken: Während er isst, zischt es am Berg. Kunibert zählt mit, ohne es zu merken. Der weiße Dampf steht genau so lange am Hang, wie er für drei Löffel braucht."
+    }
+   ],
+   "weiter": "u7_abend"
+  },
+  "faden_gang": {
+   "text": [
+    "In der Kammer unter dem Turm stellt er alles in eine Reihe. (Der Faden: genau ein Hinweis auf etwas, das im Berg geht, oder auf das, was gestört hat.)",
+    {
+     "wenn": {
+      "alle": [
+       "sohlen",
+       {
+        "nicht": "spaet2"
+       }
+      ]
+     },
+     "text": "Mit sohlen: Zuletzt die Holzsohlen. Er dreht sie um. Unten sind sie nur ein wenig schwarz, nicht mehr als ein Brot."
+    },
+    {
+     "wenn": {
+      "alle": [
+       {
+        "alle": [
+         "atem",
+         {
+          "nicht": "k_ziege"
+         }
+        ]
+       },
+       {
+        "nicht": {
+         "alle": [
+          "sohlen",
+          {
+           "nicht": "spaet2"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Mit atem: Da geht unten die Tür auf, und es zieht kühl durch die ganze Kammer. Er weiß sofort, welche Tür es war."
+    },
+    {
+     "wenn": {
+      "alle": [
+       {
+        "alle": [
+         "linien",
+         {
+          "nicht": "k_beschlagen"
+         }
+        ]
+       },
+       {
+        "nicht": {
+         "alle": [
+          "sohlen",
+          {
+           "nicht": "spaet2"
+          }
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "atem",
+          {
+           "nicht": "k_ziege"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Mit linien: Auf dem kalten Stein fährt er mit dem Finger die dünnste Linie nach, einmal ganz herum. Sie hört nirgends auf."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "k_ziege",
+       {
+        "nicht": {
+         "alle": [
+          "sohlen",
+          {
+           "nicht": "spaet2"
+          }
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "linien",
+          {
+           "nicht": "k_beschlagen"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Mit der Ziege: In der Tür steht die kleine weiße Ziege und schnauft. Du bleibst das nächste Mal unten, sagt Kunibert. Ohne dich hätte ich nämlich etwas gefühlt."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "spaet2",
+       "sohlen",
+       {
+        "nicht": {
+         "alle": [
+          "atem",
+          {
+           "nicht": "k_ziege"
+          }
+         ]
+        }
+       },
+       {
+        "nicht": {
+         "alle": [
+          "linien",
+          {
+           "nicht": "k_beschlagen"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "text": "Mit sohlen nach Sonnenaufgang: Zuletzt die Holzsohlen. In der Nacht, sagt die Alte in der Tür, ist der Boden da drinnen kühler. Wer früh geht, kann rennen."
+    }
+   ],
+   "weiter": "u7_abend"
+  },
+  "faden_dunkel": {
+   "text": [
+    "In der Kammer unter dem Turm liegt der Stein im Kasten und schläft, als wäre nichts gewesen. (Der Faden: genau ein Hinweis auf etwas, das den Stein dunkel hält.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Der kleine Topf steht daneben auf dem Brett. Man sieht nicht, dass er brennt."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "zange",
+       {
+        "nicht": "glut"
+       }
+      ]
+     },
+     "text": "Mit zange: Draußen lassen die Kinder die lange Zange in den Brunnen hinunter. Sie reicht bis ins Wasser, rufen sie. Ganz leicht!"
+    },
+    {
+     "wenn": {
+      "alle": [
+       "nass",
+       {
+        "nicht": "glut"
+       },
+       {
+        "nicht": "zange"
+       },
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
+     "text": "Mit nass: Das dicke Tuch hängt über dem Balken. Es tropft immer noch."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "nass",
+       "k_ziege",
+       {
+        "nicht": "glut"
+       },
+       {
+        "nicht": "zange"
+       }
+      ]
+     },
+     "text": "Mit nass und der Ziege: Die Wäscherin bringt ein neues dickes Tuch. Nass bleibt es den ganzen Tag, sagt sie. Nur an die Ziegen darfst du es nicht lassen."
+    }
+   ],
+   "weiter": "u7_abend"
+  },
+  "faden_ende": {
+   "text": [
+    "Im Dorf sitzt Kunibert auf der Bank vor dem Haus. (Der Faden: genau ein Hinweis auf etwas, das am Guckloch geht.)",
+    {
+     "wenn": "gier",
+     "text": "Mit gier: Die Kinder spielen Drache, mit einem Apfel. Wer den Apfel hat, wird gefangen. Da legt ihn ein Mädchen auf die Mauer und geht einfach weg. Der Drache rennt an ihr vorbei, nur zum Apfel hin."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "zange",
+       {
+        "nicht": "gier"
+       }
+      ]
+     },
+     "text": "Mit zange: Neben ihm lehnt die lange Zange in der Sonne. Ein heller Fleck wandert über die Mauer, und die Katze vom Glockengießer tappt hinterher, bis sie von der Bank fällt. Sie tut, als hätte sie das so gewollt."
+    }
+   ],
+   "weiter": "u7_abend"
+  },
+  "u7_abend": {
+   "text": [
+    "Der Tag ist noch lang. Kunibert hilft beim Wasserholen, isst zwei Teller scharfe Suppe und lässt sich von den Kindern erklären, was sie anders gemacht hätten. Es sind elf verschiedene Pläne. Einer ist ziemlich gut. Die Alte sagt: Der Gang läuft nicht weg.",
+    "Am Abend sieht er vom Turm hinauf. Der Drache liegt am Rand und wartet. Der Kasten steht im Wassereimer, und darin schläft der Stein. Einen Augenblick denkt Kunibert an den Satz der alten Frau am Pass und sagt ihn sich leise vor. Dann sieht er dem schiefen Balken zu, bis ihm die Augen zufallen. (Umkehr an Tag sieben: Der Tag lässt sich wiederholen, bis er gelingt. Kein Satz zu einer Frist, kein Tadel.) Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}

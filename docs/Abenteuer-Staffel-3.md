@@ -50,8 +50,8 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 | Tag | Folge | Stand |
 | --- | --- | --- |
 | 1 | Der kalte Herd: Die Glut ist fort, das Dorf verdächtigt die alte Frau. Meiler, Herd oder Esse. Gerüst: `abenteuer/geruest-3/001-der-kalte-herd.json` | Entwurf (PR #370) |
-| 2 | Der Hahn kräht in der Nacht: Wer war nachts wach? Bäckerin, Hirtenjunge oder die Kinder am Brunnen. Abwarten ist beim Hirtenjungen klug. Gerüst: `abenteuer/geruest-3/002-der-hahn-kraeht-in-der-nacht.json` | offen |
-| 3 | Rauch über dem Wald: Nach einer Regennacht fehlt nichts. Die alte Frau, der Schmied oder der Stall. Abwarten ist beim Braunen klug. Gerüst: `abenteuer/geruest-3/003-rauch-ueber-dem-wald.json` | offen |
+| 2 | Der Hahn kräht in der Nacht: Wer war nachts wach? Bäckerin, Hirtenjunge oder die Kinder am Brunnen. Abwarten ist beim Hirtenjungen klug. Gerüst: `abenteuer/geruest-3/002-der-hahn-kraeht-in-der-nacht.json` | offen (im Chat in Arbeit seit 23.12.2026, 12:40) |
+| 3 | Rauch über dem Wald: Nach einer Regennacht fehlt nichts. Die alte Frau, der Schmied oder der Stall. Abwarten ist beim Braunen klug. Gerüst: `abenteuer/geruest-3/003-rauch-ueber-dem-wald.json` | offen (im Chat in Arbeit seit 23.12.2026, 12:40) |
 | 4 | Die Wache an der Esse: Das Dorf setzt eine Frist. Kunibert wacht allein in der Schmiede (Takt, für alle). Gerüst: `abenteuer/geruest-3/004-die-wache-an-der-esse.json` | offen |
 | 5 | Ein Korb voll Glut: Kunibert bekommt eine Nacht; die Leute dafür muss er morgen selbst gewinnen. Der Köhler bringt Glut, das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-3/005-ein-korb-voll-glut.json` | offen |
 | 6 | Die lange Nacht: der erste Versuch. Vier Fragen: das Dorf, der Platz, die alte Frau, der Dieb. Wer das Dorf nicht gewinnt, wacht allein. Jede Umkehr endet in derselben Nacht. Gerüst: `abenteuer/geruest-3/006-die-lange-nacht.json` | offen |
