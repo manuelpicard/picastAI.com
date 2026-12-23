@@ -92,7 +92,8 @@
     "m_abwarten": {
       "text": [
         "Kunibert blieb in der Tür stehen und wartete ab. Er sah zum Berg hinüber. Kein Rauch stieg auf, kein Licht brannte. Ganz still stand er da, der leere Berg. Man sah ihm nicht an, wo man am besten anfing.",
-        "Hinter ihm räusperte sich jemand. Das war die Wirtin mit zwei leeren Eimern, und sie kam nicht an ihm vorbei. Kunibert nahm ihr die Eimer ab. Eis für die Töpfe, das war wenigstens etwas. Er suchte im ganzen Hof. Und hinter dem Stall, unter einer dicken Haube aus Schnee, fand er die alte Regentonne. Die hatten alle vergessen!",
+        { "text": "Hinter ihm räusperte sich jemand. Das war die Wirtin mit zwei leeren Eimern, und sie kam nicht an ihm vorbei. Kunibert nahm ihr die Eimer ab. „Für Schnee?“, fragte er. Die Wirtin schüttelte den Kopf. „Ein Eimer Schnee gibt gerade einen Becher Wasser“, sagte sie. „Ein Eimer Eis ist fast ein Eimer Wasser.“", "stimmen": ["kunibert", "wirtin", "wirtin"] },
+        "Also suchte Kunibert Eis, im ganzen Hof. Und hinter dem Stall, unter einer dicken Haube aus Schnee, fand er die alte Regentonne. Die hatten alle vergessen!",
         "Kunibert wischte den Schnee weg. Die Tonne war voll bis an den Rand. Aber es war kein Wasser mehr, es war ein einziger Klotz aus Eis, und er saß fest wie ein Korken."
       ],
       "frage": "Wie holt Kunibert das Eis aus der Tonne?",
@@ -144,11 +145,10 @@
     },
     "m_abend": {
       "text": [
-        "An diesem Tag kochte das Gasthaus mit Eis, von dem am Morgen noch keiner etwas gewusst hatte. Und auf einmal sahen alle Leute im Dorf hinter ihren Ställen nach. Zwei alte Tonnen fanden sie noch.",
-        "Am Nachmittag trug Kunibert Eis von einer Küche in die andere. Die Bäckerin gab ihm dafür ein warmes Brötchen, und der Müller gab ihm die Hand. Das war fast so gut.",
-        "Zwischen den Häusern hatten die Kinder einen Wolf aus Schnee gebaut. Er hatte krumme Beine und ein freundliches Gesicht. Das kleinste Kind zog Kunibert am Umhang. Ob er den Wolf nicht auf den Berg tragen könne? Dann wäre der nicht mehr so leer. Kunibert packte den Wolf um den Bauch und hob. Der Wolf blieb stehen. Nur der Helm rutschte Kunibert über die Nase.",
+        "An diesem Tag kochte das Gasthaus mit Eis, von dem am Morgen noch keiner etwas gewusst hatte.",
+        "Am Nachmittag bauten die Kinder vor dem Gasthaus einen Wolf aus Schnee. Er hatte krumme Beine und ein freundliches Gesicht. Das kleinste Kind zog Kunibert am Umhang. Ob er den Wolf nicht auf den Berg tragen könne? Dann wäre der nicht mehr so leer. Kunibert packte den Wolf um den Bauch und hob. Der Wolf blieb stehen. Nur der Helm rutschte Kunibert über die Nase.",
         "Aber wo das Wasser vom Berg blieb, wusste er so wenig wie am Morgen.",
-        { "text": "Auf dem Heimweg sah er noch einmal hinüber. Oben saß noch das letzte bisschen Sonne auf dem Gipfel. Dann war es fort, und der leere Berg wurde blau. Da heulte es am Waldrand, lang und hoch, weit weg.", "klang": "wolfsheulen" }
+        { "text": "Er sah noch einmal hinüber. Oben saß das letzte bisschen Sonne auf dem Gipfel. Dann war es fort, und der leere Berg wurde blau. Da heulte es am Waldrand, lang und hoch, weit weg.", "klang": "wolfsheulen" }
       ],
       "weiter": "abend"
     },
@@ -160,14 +160,57 @@
         { "wenn": {"nicht": "wind"}, "text": "Kunibert legte sich hinter dem Felsen in den Schnee." },
         { "wenn": "schleppe", "text": "Der Kutscher hätte sie jetzt mit dem Schlitten weglocken können. Aber der war am Teich. Heute mussten sie von selbst gehen." },
         { "wenn": "jagdzeit", "text": "Wann die Wölfe aufstanden, wusste er schon. Er sah nach der Sonne. Zwei Handbreit noch, dann rutschte sie hinter den Berg." },
-        { "wenn": {"nicht": "jagdzeit"}, "text": "Irgendwann mussten sie ja aufstehen. Abends heulten sie doch unten am Waldrand. Kunibert behielt die Sonne im Auge und den Spalt auch." },
-        "Es wurde ein langer, kalter Nachmittag. Dann war die Sonne weg, und auf einen Schlag war der ganze Hang blau.",
-        { "text": "Im Spalt stand ein Wolf auf und schüttelte sich. Dann der nächste. Auf leisen Pfoten liefen sie den Hang hinunter, einer hinter dem anderen, und keiner sah sich um.", "klang": "pfoten" }
+        { "wenn": {"nicht": "jagdzeit"}, "text": "Irgendwann mussten sie ja aufstehen. Abends heulten sie doch unten am Waldrand. Kunibert behielt die Sonne im Auge und den Spalt auch." }
+      ],
+      "frage": "Bis dahin ist es noch lang. Was tut Kunibert in seinem Versteck?",
+      "nachfrage": "Na? Bis dahin ist es noch lang. Was tut Kunibert in seinem Versteck?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {
+          "sagt": "Auf dem Bauch ein Stück näher an die Wölfe herankriechen.",
+          "ziel": "lauer_schwert"
+        },
+        "schild": {
+          "sagt": "Sich mit Schnee zudecken, bis nichts mehr an ihm blinkt.",
+          "ziel": "lauer_schild"
+        },
+        "laterne": {
+          "sagt": "Sich die Wölfe einen nach dem anderen genau ansehen.",
+          "ziel": "lauer_laterne"
+        }
+      },
+      "warten": {
+        "ziel": "lauer_warten"
+      }
+    },
+    "lauer_schwert": {
+      "text": [
+        "Kunibert kroch los, flach wie ein Brett. Eine Ritterlänge. Noch eine. Dann war der Boden weg. Unter dem Schnee war ein Loch gewesen, und Kunibert steckte bis zum Gürtel darin, mit dem Kopf nach unten. Nur seine Stiefel guckten heraus. Es dauerte, bis er wieder oben war. Drüben jagte der Kleine immer noch seinen Schwanz. Näher heran kam man hier nicht. Nur tiefer."
+      ],
+      "weiter": "sp_los"
+    },
+    "lauer_schild": {
+      "text": [
+        "Kunibert schaufelte sich Schnee über die Beine, über den Bauch und zuletzt über den Helm. Nun blinkte nichts mehr. Er war ein Schneehaufen wie die anderen am Hang, und nur die Nase guckte heraus. Ein Schneehase kam angehoppelt. Er setzte sich neben den Haufen und putzte sich die Ohren, erst das linke, dann das rechte. Da blinzelte der Haufen. Der Hase machte einen Satz, so hoch wie ein Zaun, und war fort."
+      ],
+      "weiter": "sp_los"
+    },
+    "lauer_laterne": {
+      "text": [
+        "Kunibert sah sich die Wölfe an, einen nach dem anderen. Der größte lag ganz vorn und hatte eine graue Schnauze. Zwei lagen Rücken an Rücken. Einer hatte die Nase unter den Schwanz gesteckt. Sieben waren es, mit dem Kleinen. Der hatte seinen Schwanz endlich erwischt. Nun wusste er nicht, was er damit anfangen sollte, und ließ ihn wieder los."
+      ],
+      "weiter": "sp_los"
+    },
+    "lauer_warten": {
+      "text": [
+        "Kunibert lag einfach da und wartete ab. Die Kälte kroch ihm in die Zehen, dann in die Knie. Er wackelte mit den Zehen, das half ein bisschen. Er wackelte mit den Ohren, das half gar nicht. Hoch über ihm zog eine Wolke, die aussah wie ein Schlitten. Kunibert sah ihr nach, bis sie hinter dem Berg verschwunden war."
       ],
       "weiter": "sp_los"
     },
     "sp_los": {
       "text": [
+        "Es wurde ein langer, kalter Nachmittag. Dann war die Sonne weg, und auf einen Schlag war der ganze Hang blau.",
+        { "text": "Im Spalt stand ein Wolf auf und schüttelte sich. Dann der nächste. Auf leisen Pfoten liefen sie den Hang hinunter, einer hinter dem anderen, und keiner sah sich um.", "klang": "pfoten" },
         { "text": "Bald heulte es unten am Waldrand, weit weg. Geht die Sonne schlafen, dann gehen die Wölfe jagen.", "klang": "wolfsheulen" }
       ],
       "merkt": "jagdzeit",
@@ -496,7 +539,7 @@
       "text": [
         "Kunibert blieb mitten in der Halle stehen und wartete ab, ob etwas geschah. Was geschah, waren Dohlen. Erst landete eine auf dem Helm. Dann setzten sich zwei auf die Schultern. Dann saßen sie auf seinen Armen, eine neben der anderen, wie Wäsche auf der Leine. Sie hielten ihn für einen Pfahl.",
         { "wenn": "baum", "text": "Wer steht, ist ein Baum, dachte Kunibert. Für Dohlen stimmte das jedenfalls." },
-        "Kunibert traute sich nicht, die Nase zu kratzen. Im Herbst hatte ihn hier ein Drache angefaucht. Jetzt putzte ihm eine Dohle das Ohr. Erst als es dämmerte, flogen sie wieder hinauf unter die Decke. An seinem Umhang hingen drei schwarze Federn. Sonst brachte er nichts mit."
+        "Kunibert traute sich nicht, die Nase zu kratzen. Im Herbst hatte ihn hier ein Drache angefaucht. Jetzt putzte ihm eine Dohle das Ohr. Erst als es in der Halle dunkler wurde, flogen sie wieder hinauf unter die Decke. An seinem Umhang hingen drei schwarze Federn. Sonst brachte er nichts mit."
       ],
       "weiter": "heim"
     },
@@ -562,7 +605,7 @@
     "ki_schnee2": {
       "text": [
         "Den halben Tag saß er da und hörte dem Tropfen zu. Dann bekam die Mauer einen Bauch. Der Bauch wurde dicker. Pflatsch! Der ganze Schnee flog Kunibert ins Gesicht, und der Wind pfiff wieder, als hätte er nur einmal Luft geholt.",
-        "Kunibert grub seinen Helm aus. Von hier draußen hielt so eine Mauer nicht. Der Wind kam ja von drinnen und schob sie einfach weg. Der Klumpen war ein bisschen nass geworden. Aber er war noch da."
+        "Kunibert schüttelte sich den Schnee aus dem Kragen. Von hier draußen hielt so eine Mauer nicht. Der Wind kam ja von drinnen und schob sie einfach weg. Der Klumpen war ein bisschen nass geworden. Aber er war noch da."
       ],
       "merkt": "schneewarm",
       "weiter": "heim"
@@ -589,13 +632,13 @@
     "ki_abwarten": {
       "text": [
         "Kunibert setzte sich vor das Eis und wartete ab, ob das Gluckern näher kam. Es kam nicht näher. Es ging auch nicht weg. Einmal gluckerte es auf einmal ganz laut, und er sprang auf. Aber das war sein Bauch gewesen. Also setzte er sich wieder hin.",
-        "Von hier sah man das ganze Dorf. Kunibert zählte die Schornsteine. Zwölf waren es, und alle rauchten. In zwölf Töpfen schmolz jetzt Schnee, und alle warteten auf den Bach. Als es dämmerte, stand er auf und klopfte sich den Schnee ab. Der Klumpen steckte noch im Loch. Vor ihm im Schnee war jetzt eine Kuhle, genau so rund wie ein Ritter, der den ganzen Tag gesessen hat."
+        "Von hier sah man das ganze Dorf. Kunibert zählte die Schornsteine. Zwölf waren es, und alle rauchten. In zwölf Töpfen schmolz jetzt Schnee, und alle warteten auf den Bach. Als die Schatten lang wurden, stand er auf und klopfte sich den Schnee ab. Der Klumpen steckte noch im Loch. Vor ihm im Schnee war jetzt eine Kuhle, genau so rund wie ein Ritter, der den ganzen Tag gesessen hat."
       ],
       "weiter": "heim"
     },
     "heim": {
       "text": [
-        "Es wurde schon spät. Auf der Wiese vor dem Dorf bauten zwei Kinder einen Wolf aus Schnee. Es waren die beiden vom Brunnen. Der Wolf war schon so groß wie ein Kalb. Er hatte vier dicke Beine und zwei spitze Ohren. Aber irgendetwas fehlte ihm noch. Die Kinder kamen nicht darauf, was es war. Kunibert blieb stehen."
+        "Die Sonne stand schon tief. Auf der Wiese vor dem Dorf bauten zwei Kinder einen Wolf aus Schnee. Es waren die beiden vom Brunnen. Der Wolf war schon so groß wie ein Kalb. Er hatte vier dicke Beine und zwei spitze Ohren. Aber irgendetwas fehlte ihm noch. Die Kinder kamen nicht darauf, was es war. Kunibert blieb stehen."
       ],
       "frage": "Was fehlt dem Wolf aus Schnee?",
       "nachfrage": "Na? Was fehlt dem Wolf aus Schnee?",
@@ -707,7 +750,7 @@
         { "text": "Der Kutscher wischte seinen Teller mit Brot aus. „Drei Tage sind eine Menge“, sagte er. „In drei Tagen habe ich einmal einen ganzen Schlitten gebaut. Und der fährt heute noch.“ Da musste die Wirtin lächeln.", "stimmen": ["kutscher", "kutscher"] },
         "Oben im Dachzimmer lag nur noch der krumme Nagel auf dem Fensterbrett. Kunibert steckte den Löffel in den Stiefel. Dann holte er ihn wieder heraus und legte ihn unters Kopfkissen. Bei dieser Dohle wusste man nie.",
         "Durch das kleine Fenster sah er den Berg. Weiß und still stand er da. Der Drache war fort, das Feuer war aus. Aber ganz leer war der Berg nicht. Irgendwo tief da drin war das Wasser.",
-        { "text": "Noch drei Tage, dachte Kunibert. Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied" }
+        { "text": "Drei Tage sind eine Menge, dachte Kunibert. Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied" }
       ],
       "ende": true
     }
