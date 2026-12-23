@@ -58,7 +58,7 @@
   },
   "na_rand": {
    "text": [
-    "Heute dauert der Weg nur bis zum zweiten Frühstück. Oben legt sich Kunibert auf den Bauch. Tief unten liegt der Drache in der Glut wie einer in der Badewanne. Ein gelbes Auge geht auf. Es sieht den Ritter an, lange. Er könnte jetzt heraufkommen. Er hat zwei gesunde Flügel. Aber dann müsste er den Stein loslassen, und was man hier loslässt, das sinkt. Das Auge geht wieder zu. Kunibert sagt: Dann nicht. Und geht hinunter."
+    "Heute dauert der Weg nur bis zum zweiten Frühstück. Oben legt sich Kunibert auf den Bauch. Tief unten liegt der Drache in der Glut wie einer in der Badewanne. Ein gelbes Auge geht auf. Es sieht den Ritter an, lange. Er könnte jetzt heraufkommen. Er hat zwei gesunde Flügel. Aber nimmt er den Stein mit, wird er schwarz. Und lässt er ihn los, dann sinkt er. Das Auge geht wieder zu. Kunibert sagt: Dann nicht. Und geht hinunter."
    ],
    "weiter": "reisefertig"
   },
@@ -111,7 +111,7 @@
   },
   "waldrand": {
    "text": [
-    "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht nach Süden, eine lange Weile. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Brett jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
+    "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht lange nach Süden. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Brett jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
     {
      "wenn": "bezahlt",
      "text": "Mit bezahlt: Ganz frei ist es nicht, sagt sie dann. Da liegt ein grauer Stein aus dem Bach. Der kann nichts. Das habe ich gern."
@@ -130,15 +130,15 @@
     "Im Gasthaus brennt Licht. Vor der Tür bleibt Kunibert stehen.",
     {
      "wenn": "lied_trab",
-     "text": "Mit lied_trab: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es geht wie ein Pferd im Trab. Kunibert kennt es. Er hat es gepfiffen, als er losfuhr, und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+     "text": "Mit lied_trab: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es geht wie ein Pferd im Trab. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
     },
     {
      "wenn": "lied_treppe",
-     "text": "Mit lied_treppe: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es steigt wie eine Treppe, Stufe für Stufe. Kunibert kennt es. Er hat es gepfiffen, als er losfuhr, und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+     "text": "Mit lied_treppe: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es steigt wie eine Treppe, Stufe für Stufe. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
     },
     {
      "wenn": "lied_frage",
-     "text": "Mit lied_frage: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es hört auf wie eine Frage, und dann ist es einen Augenblick still. Kunibert kennt es. Er hat es gepfiffen, als er losfuhr, und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
+     "text": "Mit lied_frage: Aus der Küche summt es, leise, zum Klappern der Schüsseln. Es hört auf wie eine Frage, und dann ist es einen Augenblick still. Kunibert kennt es. Er hat es auf der Treppe gepfiffen und gedacht, es hört keiner. (Genau diese Melodie, gesummt. Niemand sagt etwas dazu.)"
     },
     {
      "wenn": {
@@ -165,7 +165,7 @@
   },
   "nacht": {
    "text": [
-    "Kunibert legt die Münzen für sein Zimmer hin, wie jeden Abend. Auf der Treppe knarrt die dritte Stufe am lautesten. Alles ist genau so wie an dem Morgen, als er ging.",
+    "Kunibert legt die Münzen für sein Zimmer hin, wie jeden Abend.",
     {
      "wenn": {
       "eins": [
@@ -174,9 +174,9 @@
        "o_sturz"
       ]
      },
-     "text": "Nur am Tag danach: Das Bett ist gemacht. Vielleicht ist es ja derselbe Tag, denkt er. Vielleicht hat er gar nicht lange geschlafen."
+     "text": "Nur am Tag danach: Auf der Treppe knarrt die dritte Stufe am lautesten. Alles ist genau so wie an dem Morgen, als er ging. Das Bett ist gemacht. Vielleicht ist es ja derselbe Tag, denkt er. Vielleicht hat er gar nicht lange geschlafen."
     },
-    "Vom kleinen Fenster sieht er die Dächer und in der Ferne den Berg mit dem dunklen Fleck. Im Süden steht der Himmel voller Sterne. Nur ganz unten, wenn man es weiß, ist er ein klein wenig rot, wie unter einem Deckel. Kunibert legt sich hin. Über ihm ist der Balken, genau richtig schief. Draußen in der Dachrinne klingelt etwas, winzig und hell, nur einmal. Kunibert macht die Augen zu. (Die Glut brennt noch, und einer liegt darauf. Ruhiges Ende, keine Frage.)"
+    "Oben im Dachzimmer steht vor dem kleinen Fenster der Himmel voller Sterne. Nur ganz unten im Süden, wenn man es weiß, ist er ein klein wenig rot, wie unter einem Deckel. Kunibert legt sich hin. Über ihm ist der Balken, genau richtig schief. Draußen in der Dachrinne klingelt etwas, winzig und hell, nur einmal. Kunibert macht die Augen zu. (Die Glut brennt noch, und einer liegt darauf. Ruhiges Ende, keine Frage.)"
    ],
    "ende": true
   },
@@ -219,7 +219,7 @@
      "wenn": "kam_rand",
      "text": "Mit kam_rand: Kunibert hat vom Rand geträumt. So nah war er schon."
     },
-    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Dann ist die mit dem Topf innen gegangen, sagt Kunibert. Die Alte nickt.",
+    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Dann ist die mit dem Topf beim zweiten Mal innen gegangen, sagt Kunibert. Die Alte nickt.",
     "Ein alter Gang, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Und das sagst du mir erst jetzt? Einmal hat ihn eine gefunden, sagt die Alte. Du weißt, was dann kam. Und im Berg ist es warm. Da wird dein Stein viel zu früh wach. Bis zum Guckloch muss er dunkel bleiben. (Anderer Weg, andere Tageszeit, andere Aufgabe als an Tag sechs. Das Wort gestern fällt nicht, und es gibt keine Frist: Wer diesen Tag noch einmal spielt, hört nichts Falsches.)"
    ],
    "weiche": [
@@ -774,7 +774,7 @@
   "schlund2": {
    "text": [
     "Tief unten platscht es, dick und langsam. Kunibert legt sich auf den Bauch und sieht hinunter. Der Drache liegt in der Glut wie einer in der Badewanne. Er deckt sie zu wie ein Deckel den Topf, und der rote Schein an den Wänden wird klein. In der Kralle hält er den Stein. (Kein Zuhause, keine Heimkehr: eine List, und seine eigene Gier.)",
-    "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, aber mehr aus Gewohnheit, und macht dabei schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
+    "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Er haucht, aber der Wind bläst länger. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, mehr aus Gewohnheit, und macht dabei schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
     "Nach den drei tiefen Tönen hört Kunibert die alte Frau, als stünde sie neben ihm. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Ja, sagt Kunibert laut. Jetzt tut er es. Denn wer so etwas hat, der muss darauf aufpassen, Tag und Nacht. (Der Rätselsatz löst sich, auf jedem Weg mit Sieg, und der Satz vom Aufpassen aus Tag eins mit ihm.)"
    ],
    "weiter": "hinaus"
@@ -1131,7 +1131,7 @@
   },
   "g_dampf_gut": {
    "text": [
-    "Mit atem: Diesmal ist es andersherum. Zischen: gehen, denn dann steht die weiße Wand vor den gelben Augen. Stille: flach liegen und ein Stein sein. Dann hat er die Quelle unter den Händen. Alles an ihm ist nass, und das Glas seiner Laterne ist weiß. (Kostet: Die Laterne zeigt nichts Feines mehr.)"
+    "Mit atem: Zischen: gehen, denn dann steht die weiße Wand vor den gelben Augen. Stille: flach liegen und ein Stein sein. Dann hat er die Quelle unter den Händen. Alles an ihm ist nass, und das Glas seiner Laterne ist weiß. (Kostet: Die Laterne zeigt nichts Feines mehr.)"
    ],
    "weiter": "gabelung",
    "merkt": "k_beschlagen"
@@ -1165,7 +1165,7 @@
   },
   "u7_hell": {
    "text": [
-    "Ohne kreis: Es wird hell, und Kunibert denkt: Jetzt sieht er mich erst recht. Er bleibt, wo er ist. Die Sonne steigt, die Ziegen gehen hinauf und kommen wieder herunter. Als es richtig warm wird, fängt der Stein an zu knistern, und Kunibert setzt sich mit ihm in den Bach. Dort sitzt er bis zum Abend, und es ist gar nicht so übel."
+    "Ohne kreis: Es wird hell, und Kunibert denkt: Jetzt sieht er mich erst recht. Er bleibt, wo er ist. Die Sonne steigt, die Ziegen gehen hinauf und kommen wieder herunter. Als es richtig warm wird, fängt der Stein an zu knistern, und Kunibert setzt sich mit ihm in den Bach. Dort sitzt er, bis der Mittag vorbei ist, und es ist gar nicht so übel."
    ],
    "weiter": "faden_weg"
   },
@@ -1369,7 +1369,7 @@
        }
       ]
      },
-     "text": "Mit nass: Das dicke Tuch hängt über dem Balken und tropft. Es hat den ganzen Tag nicht aufgehört."
+     "text": "Mit nass: Das dicke Tuch hängt über dem Balken. Es tropft immer noch."
     },
     {
      "wenn": {
