@@ -218,7 +218,7 @@ Kleine Wahl (höchstens eine, weil an den Versuchstagen höchstens fünf Wahlen 
 
 Alles spielt heute am Wagen und um den Wagen. Die alte Frau hört alles mit und sagt wenig. Feste Formeln und Siegbilder dürfen wiederkommen (der Hahn im Dunkeln, die kälteste Stunde, der Heimweg, das Licht im Gasthaus; die Wende hört ein Kind nur an einem der beiden Tage). Bilder einer Umkehr kommen nicht wieder. Kunibert erinnert sich an die lange Nacht: je ein Satz am Morgen für `g_dorf`, `g_glut`, `g_frau` und `g_dieb`. Das Wort „gestern“ fällt an Tag 7 nicht, damit der Morgen auch stimmt, wenn ein Kind den Tag noch einmal spielt. Wer in der langen Nacht den Dieb verjagt hat, hört in der Nacht: „Das hat er nicht vergessen.“
 
-**Am Morgen bringen Leute, was noch fehlt.** Die Weichen sind dieselben wie im Entwurf; darum ist der Tag immer zu gewinnen. Die Bäckerin hält den Henkel ihres Brotkorbs fest und verspricht ihr Wort (`zeuge`). Der Schmied stellt Kunibert den Kasten vor die Füße (`glutkasten`). Die Wirtin sagt es mehr zum Hahn als zu Kunibert: Er kräht, wenn der Mond unter ist (`stunde`). Der Hirtenjunge hält ein Lamm gegen die Morgensonne, und durch die Ohren scheint es rot: „So war es auch.“ (`glutbauch`).
+**Leute bringen, was noch fehlt** (geändert am 23.12.2026). Am Morgen, vor Frage 1: Die Bäckerin hält den Henkel ihres Brotkorbs fest und verspricht ihr Wort (`zeuge`). Am Mittag, nach Frage 1 und damit nah an der Frage, zu der es gehört: Der Schmied stellt Kunibert den Kasten vor die Füße (`glutkasten`), und beim Aufwickeln des roten Fadens kommt Kunibert auf die Stunde; die Wirtin bestätigt sie (`stunde`). Den Kasten bekommt jeder, der sonst mit keiner Taste gewinnen könnte: wer ihn nicht hat und auch nicht `scheu` zusammen mit `augenzu` oder `laternen`. Grund: Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt, jedes Mal mit demselben Wissen vom Morgen. Ein Kind, das immer drückt, darf dort nie festhängen. `glutbauch` und `anflug` zählen dafür nicht, weil damit nur gewinnt, wer wartet. Das Lamm in der Morgensonne (`glutbauch`) ist darum entfallen. Nachgerechnet über alle 8 192 Stände am Morgen: In jedem gewinnt mindestens eine Folge von Tasten (vorher in 1 536 Ständen keine).
 
 | Frage | Schwert | Schild | Laterne | Abwarten |
 | --- | --- | --- | --- | --- |
@@ -276,20 +276,20 @@ Jede Wahl hat den Weg „niemand drückt“. Klug ist er an vier festen Stellen:
 
 ## Was das Skript zeigt
 
-Stand 23.12.2026, nach der zweiten Überarbeitung neu gerechnet in dieser Sitzung: alle sieben Tage als Gerüst, acht Anfänge (jede Auswahl aus `pferd`, `wiedergut`, `bezahlt`). Alle Zahlen der Tabelle sind dieselben wie am 22.12.2026. Die Spalte für Staffel 2 stammt vom Entwurf vom 22.12.2026 (Tag 1 bis 3 als Folge, Tag 4 bis 7 als Gerüst); sie ist bei beiden Überarbeitungen nicht neu gerechnet.
+Stand 23.12.2026, nach der Änderung der Hilfe an Tag 7 neu gerechnet: alle sieben Tage als Gerüst, acht Anfänge (jede Auswahl aus `pferd`, `wiedergut`, `bezahlt`). Gegenüber dem 22.12.2026 sind nur die Wege, die Siege und das Raten über alle Tage anders; Tag 1 bis 6 sind gleich geblieben. Die Spalte für Staffel 2 stammt vom Entwurf vom 22.12.2026 (Tag 1 bis 3 als Folge, Tag 4 bis 7 als Gerüst); sie ist bei beiden Überarbeitungen nicht neu gerechnet.
 
 | Frage | Staffel 3 | Staffel 2 |
 | --- | --- | --- |
-| Wege durch die Staffel mit Tasten | 157 279 282 | 310 944 611 322 |
-| davon mit Sieg (Tag 6 oder 7) | 47 901 853 (30,5 %) | 33,6 % |
-| Wege mit dem Abwarten als vierter Wahl | 1 860 355 491, davon mit Sieg 34,8 % | 60 439 832 395 776, davon mit Sieg 23,9 % |
+| Wege durch die Staffel mit Tasten | 160 026 938 | 310 944 611 322 |
+| davon mit Sieg (Tag 6 oder 7) | 49 088 672 (30,7 %) | 33,6 % |
+| Wege mit dem Abwarten als vierter Wahl | 1 924 942 635, davon mit Sieg 34,9 % | 60 439 832 395 776, davon mit Sieg 23,9 % |
 | verschiedene Pläne, die gewinnen | 160: 80 an Tag 6 und 80 an Tag 7. Die Fragen von Tag 7 sind jetzt eigene Fragen und zählen darum eigens | 135 |
 | Sieg gleich beim ersten Versuch möglich | 84,7 % der Wege mit Tasten (Grenze der Tests: 85 %); 69,0 % aller Wege | 63,2 %; 31,7 % |
 | Nach einer Umkehr an Tag 6: Sieg an Tag 7 möglich | immer (27 614 411 von 27 614 411 Fällen) | immer |
 | Wer muss einen früheren Tag wiederholen? | niemand | niemand |
 | Sackgassen nach Tag 1 bis 6 | keine | keine |
 | Sieg durch Raten an Tag 6, wenn dort möglich | im Mittel 6,0 % (je nach Stand 0,0 % bis 49,4 %) | 4,9 % (bis 29,6 %) |
-| Sieg durch Raten an allen Tagen, über beide Versuche | 18,2 % (Grenze: 20 %) | 11,7 % |
+| Sieg durch Raten an allen Tagen, über beide Versuche | 18,9 % (Grenze: 20 %; ohne die Wiederholung von Tag 7) | 11,7 % |
 | Immer dieselbe Taste an Tag 6 | Schwert 0 %, Schild 0 %, Laterne 0 % | 2,1 %, 9,0 %, 4,3 % |
 | Sieg, wenn nie jemand drückt | nein (Abwarten und Gute Nacht) | nein |
 | Abwarten vor Tag 6 bringt etwas, das dort keine Taste bringt | nur an den zwei klugen Stellen (Tag 2 Hirtenjunge, Tag 3 Stall) | nur an den zwei klugen Stellen |
@@ -298,7 +298,7 @@ Stand 23.12.2026, nach der zweiten Überarbeitung neu gerechnet in dieser Sitzun
 | Wörter ohne Wirkung | keine | keine |
 | Zwei Tasten mit demselben Ziel | keine | keine |
 
-Was die Zahlen sagen (Einschätzung): Der erste Versuch ist viel öfter gewinnbar als im Winter. Jede Regel des Diebs hat viele Quellen, und an der Weide gewinnt das Warten jetzt auch ohne das Rätsel. Der Wert liegt knapp unter der Grenze der Tests (85 %): Wer noch eine Quelle für ein Wort dazunimmt, reißt sie leicht. Dafür gewinnt keine einzelne Taste (Grund im Abschnitt „Die lange Nacht: vier Fragen“), und wer nur rät, gewinnt an Tag 6 selten. Die 49,4 % (40 von 81 Tastenfolgen) gelten nur für Kinder, die fast alles gefunden haben: Wer alles hat, kann kaum noch falsch drücken. Raten über beide Versuche liegt mit 18,2 % nah an der Grenze von 20 %; das kommt von der Hilfe am Morgen von Tag 7. **Stellschrauben, wenn es zu leicht oder zu schwer wirkt:** die Hilfe am Morgen von Tag 7; was das Mitgebrachte an Tag 5 von selbst bringt; ob Bürgen bei Frage 1 das Dorf zweifeln lässt; ob das Warten an der Weide ohne `glutbauch` gewinnt.
+Was die Zahlen sagen (Einschätzung): Der erste Versuch ist viel öfter gewinnbar als im Winter. Jede Regel des Diebs hat viele Quellen, und an der Weide gewinnt das Warten jetzt auch ohne das Rätsel. Der Wert liegt knapp unter der Grenze der Tests (85 %): Wer noch eine Quelle für ein Wort dazunimmt, reißt sie leicht. Dafür gewinnt keine einzelne Taste (Grund im Abschnitt „Die lange Nacht: vier Fragen“), und wer nur rät, gewinnt an Tag 6 selten. Die 49,4 % (40 von 81 Tastenfolgen) gelten nur für Kinder, die fast alles gefunden haben: Wer alles hat, kann kaum noch falsch drücken. Raten über beide Versuche liegt mit 18,9 % nah an der Grenze von 20 %; das kommt von der Hilfe an Tag 7. **Stellschrauben, wenn es zu leicht oder zu schwer wirkt:** die Hilfe an Tag 7 (der Kasten muss aber bleiben, sonst hängt ein Kind fest); was das Mitgebrachte an Tag 5 von selbst bringt; ob Bürgen bei Frage 1 das Dorf zweifeln lässt; ob das Warten an der Weide ohne `glutbauch` gewinnt.
 
 Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finden und ob die Schwierigkeit stimmt. Gezählt sind Wege, nicht Kinder.
 
@@ -311,9 +311,9 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne); `abdruck` auch an Tag 4 (ein Satz am Morgen nach dem Mehl) |
 | `z_hirte` | 2 | Nur für den Text an Tag 3 (ein Satz beim Mühlespielen und vor dem Einschlafen), 4 (unter der Linde), 5 (im Dorf), 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
 | `scheu` | 1 | Tag 5 (Hilfe), Tag 6 und 7, Frage 2 (Dorfplatz) und Frage 3 (Laterne) |
-| `glutkasten` | 1 | Tag 2 (am Morgen bringt der Schmied ihn), Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel); auf dem Platz und an der Weide ein Satz, warum er dort nicht zählt |
+| `glutkasten` | 1 | Tag 2 (am Morgen bringt der Schmied ihn), Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel); auf dem Platz und an der Weide ein Satz, warum er dort nicht zählt. An Tag 7 bringt der Schmied ihn am Mittag allen, die sonst mit keiner Taste gewinnen |
 | `anflug` | 1 | Tag 2 und 3 (eigene Fassungen), Tag 5, Tag 6 und 7, Frage 2 (Bach) |
-| `stunde` | 1 | Tag 4 (Text in der Wache und am Morgen mit dem Stundenglas), Tag 5, Tag 6: die Stunden vor Frage 3. An Tag 7 bringt die Wirtin sie am Morgen, wenn sie fehlt |
+| `stunde` | 1 | Tag 4 (Text in der Wache und am Morgen mit dem Stundenglas), Tag 5, Tag 6: die Stunden vor Frage 3. An Tag 7 kommt sie am Mittag dazu, wenn sie fehlt |
 | `laternen`, `augenzu`, `glutbauch` | 3, 2, 1 | Tag 6 und 7, Frage 4 |
 | `pferd`, `wiedergut`, `bezahlt` | mitgebracht oder 3, 1, 3 | Tag 5 (Hilfe von selbst), Tag 6 und 7, Frage 1 und 3; `pferd` auch an Tag 3 |
 | `v_daumen` | 3 | Nur für den Schluss von Tag 3: Die alte Frau hat Kunibert gesagt, was er auf der Stirn trägt. Am Abend am Helm fällt darum ein anderer Satz. Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
@@ -382,7 +382,7 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | Idee | Hör-Beweis: Bei jedem Diebstahl derselbe leise Klang; wer zugehört hat, weiß, welchem Zeugen er glauben kann | **Als Bauteil verworfen:** Das Gerüst hat keinen falschen Zeugen, und ein Klang als Beweis wäre eine zweite Stelle, an der das Ohr entscheidet (Regel 10). Als Vorschlag übernommen: Das Schlürfen ist schon in der Nacht von Tag 2 leise zu hören und wird nie erklärt (Tag 2, kleine Wahl a; Regel 13) |
 | Idee | Die Dachrinne: Die Dohle ist zuerst mit verdächtig, und in der Rinne liegt eine graue Schuppe | Die Schuppen in der Rinne gab es schon (Tag 4, Tag 7). Neu: An Tag 1 ruft ein Kind „Vielleicht war es die Dohle!“, an Tag 5 sagt die Wirtin „Die war es also wirklich nicht.“ |
 | Idee | Takt-Stelle umgekehrt: Das Zeichen ist die Stille nach dem Klang | **Verworfen.** „Beim Schlürfen sind die Augen zu“ ist das Wissen, das bei Frage 4 wiederkommt; ein Zeichen in der Stille würde es umdrehen. Und Stille trifft ein Kind schwerer als einen Klang |
-| klein | Ohne Befund, beim Überarbeiten gefunden | Tag 6, nach dem Sieg: Der Drache faucht „die Lichter an, die jetzt überall aufgehen“ statt „die Laternen“; so stimmt der Satz auch, wenn Kunibert ohne Laternen gewinnt. Tag 7: Die Weiche für die Stunden vor Frage 3 ist fort, weil am Morgen jeder die Stunde bekommt |
+| klein | Ohne Befund, beim Überarbeiten gefunden | Tag 6, nach dem Sieg: Der Drache faucht „die Lichter an, die jetzt überall aufgehen“ statt „die Laternen“; so stimmt der Satz auch, wenn Kunibert ohne Laternen gewinnt. Tag 7: Die Weiche für die Stunden vor Frage 3 ist fort, weil jeder die Stunde bekommt |
 
 Der Leser schrieb außerdem: Am schwersten für Sechsjährige ist Frage 3, weil der Zweifel des Dorfs unsichtbar aus Frage 1 kommt. Das ist nicht umgebaut. An Tag 7 macht es ein Sinnesreiz vor der Frage hörbar (der Schmied stellt einen Fuß auf und sieht sich nach Kunibert um), und nach der Umkehr sagt der Schmied: „Ich hätte ja gewartet. Es hat mir nur keiner gesagt, dass ich soll.“ Es steht weiter unter „Offen“.
 
@@ -411,6 +411,8 @@ Drei unabhängige Leser haben die Überarbeitung gelesen: zwei mit Claude Fable,
 
 Nicht übernommen: ein neues Textwort für „zu leise gesagt“ (mehr Stände; dafür Sätze, die auf beiden Wegen stimmen). Zahlen vorher und nachher gleich: erster Versuch gewinnbar 84,7 % und 69,0 %, Raten 18,2 % und 6,0 %, keine Sackgasse, Tag 7 nach Umkehr immer.
 
+**Nachtrag 23.12.2026, beim Überarbeiten der Folge von Tag 7:** Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt. Ein blinder Vergleich fand Stände, in denen an Tag 7 nur das Abwarten gewann. Jetzt bringt der Schmied dort den Kasten, das Lamm ist entfallen, und Kasten und Stunde kommen am Mittag statt am Morgen (Abschnitt „Tag 7“). Der Hinweis am Abend auf die Weide (`h2_weide`) ist weg, weil ihn kein Weg mehr erreicht. Raten über alle Tage 18,2 % → 18,9 %, Tag 6 unverändert.
+
 ## Offen
 
 - **Stimmen:** Die Staffel hat vier wichtige Nebenfiguren ohne Stimme: Bäckerin, Hirtenjunge, das kleinste Kind, Müller. Das Gerüst kommt mit den sechs alten Stimmen aus, wenn der Erzähler ihre Sätze wiedergibt. Schöner wäre eine Stimme für die Bäckerin und eine für das Kind. Das entscheidet der Betreiber.
@@ -420,7 +422,7 @@ Nicht übernommen: ein neues Textwort für „zu leise gesagt“ (mehr Stände; 
 - **Die Weide:** Dort gewinnt nur das Abwarten, jetzt auch ohne das Rätsel. Der Nebel wird vorher deutlich gesagt, und er wird beim ersten Schluck rosa. Ob ein Kind das als Einladung zum Warten hört, zeigt die Hörprobe.
 - **Der erste Versuch ist sehr oft gewinnbar** (84,7 %, Grenze 85 %). Das ist die Folge von Befund 5. Wenn es zu leicht wirkt: Stellschrauben im Abschnitt „Was das Skript zeigt“.
 - **Der Wagen fährt nie:** Wer an Tag 7 scheitert, sieht den Kutscher wieder ein Eisen locker finden. Die alte Frau geht im Morgengrauen heim und sitzt am Morgen wieder oben. Das ist gewollt (kein böses Ende), nimmt der Frist aber beim dritten Mal den Ernst. Ob das stört, zeigt die Hörprobe.
-- **Am Abend von Tag 7 gibt es nur noch Hinweise,** keine Geschenke. Ob ein Kind sie versteht, zeigt die Hörprobe. Die Hilfe am Morgen bleibt stark.
+- **Am Abend von Tag 7 gibt es nur noch Hinweise,** keine Geschenke. Ob ein Kind sie versteht, zeigt die Hörprobe. Die Hilfe an Tag 7 bleibt stark.
 - **Tag 7 braucht den Müller, die Bäckerin und den Hirtenjungen oft.** Ohne eigene Stimmen gibt der Erzähler viele Sätze wieder; das spricht für die Stimmen oben.
 - **Der Topf am Meiler:** Sie hat dort gesessen und gewartet; das sagt sie jetzt. Worauf sie gewartet hat und warum sie schwieg, bleibt offen. Wenn der Betreiber mehr will, gehört es in Staffel 4 oder in den Epilog.
 - **Tag 4, Tag 6 und nach einer Umkehr auch Tag 7 enden in der Nacht oder am frühen Morgen** statt am Abend. Das Abendlied passt trotzdem (Kunibert geht schlafen); prüfen, wenn die Folgen stehen.
@@ -434,7 +436,7 @@ Nicht übernommen: ein neues Textwort für „zu leise gesagt“ (mehr Stände; 
 ## Nicht geprüft
 
 - Kein Mensch und kein Kind hat dieses Gerüst gelesen. Vier Leser haben es gelesen (Claude Opus den Entwurf; zwei mit Claude Fable und einer mit Claude Opus die erste Überarbeitung). Die zweite Überarbeitung vom 23.12.2026 haben zwei neue Leser gelesen (Fable und Opus). Die letzten rund zwanzig kleinen Ersetzungen danach hat kein eigener Leser mehr gelesen; geprüft sind sie mit dem Skript und den Tests.
-- Die Hinweise am Abend von Tag 7 sind nach der zweiten Überarbeitung nicht noch einmal mit dem kleinen Skript nachgerechnet. Geändert sind dort nur Wortlaute, keine Bedingungen.
+- Die Hinweise am Abend von Tag 7 sind nach der Änderung vom 23.12.2026 neu nachgerechnet (kleines Skript außerhalb des Repos): 394 688 Wege aus allen 8 192 Ständen am Morgen, in Gerüst und Folge. Jede Umkehr hat genau einen Hinweis, und die Taste, auf die er zeigt, kommt an ihrer Frage weiter. Nicht geprüft ist, ob ein Kind die Hinweise versteht.
 - Die Spalte für Staffel 2 in der Tabelle der Zahlen ist bei beiden Überarbeitungen nicht neu gerechnet.
 - Ob ein Sechsjähriger die Nächte allein gut hört. Das Gerüst hält sie leise; geprüft ist es nicht.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
