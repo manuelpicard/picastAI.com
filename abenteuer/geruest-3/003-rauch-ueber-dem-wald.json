@@ -86,7 +86,7 @@
   },
   "a_salz": {
    "text": [
-    "Seit einer Woche verkauft ihr im Dorf keiner mehr etwas. Kunibert läuft zurück, kauft Salz und Brot und trägt beides durch den nassen Wald. Die Bäckerin fragt nicht, für wen; sie legt ein zweites Brot dazu. Die alte Frau: Das war mein Preis, und du hast ihn gezahlt, bevor ich ihn genannt habe. Dafür ein Satz: Dein Dieb mag kein Licht. Stell eine Kerze neben meinen Topf, und er bleibt voll."
+    "Seit einer Woche verkauft ihr im Dorf keiner mehr etwas. Kunibert läuft zurück, kauft Salz und Brot und trägt beides durch den nassen Wald. Die Bäckerin fragt nicht, für wen; sie legt ein zweites Brot dazu. Die alte Frau: Das war mein Preis, und du hast ihn gezahlt, bevor ich ihn genannt habe. Dafür ein Satz: Dein Dieb mag kein Licht. Stell eine Kerze neben meinen Topf, und er bleibt voll. Beim Gehen steckt sie ihm ein Stück von dem Brot wieder in die Tasche. Ohne ein Wort."
    ],
    "merkt": [
     "bezahlt",
@@ -174,7 +174,7 @@
   },
   "s_kasten_kennt": {
    "text": [
-    "Mit glutkasten: Den ersten Kasten hat der Schmied am Bett stehen. Kunibert sagt, was der Schmied ihm angeboten hat: Jetzt brauche ich so einen. Der Schmied holt ihn herüber, ölt die Kette und zieht zwei Nieten nach; nach dem zweiten Schlag stimmt sein Takt wieder. Nimm ihn mit. Dann seht ihr ja, wer den Deckel aufmacht. Neu gebaut wird nichts; aber von heute an trägt Kunibert den Kasten selbst."
+    "Mit glutkasten: Einen Kasten hat Kunibert schon, und er sagt es auch. Der Schmied brummt: Dann gib ihn her. Er ölt die Kette und zieht zwei Nieten nach; nach dem zweiten Schlag stimmt sein Takt wieder. Dann seht ihr ja, wer den Deckel aufmacht. Neu gebaut wird nichts. (Den Kasten hat Kunibert seit dem Morgen von Tag zwei bei sich.)"
    ],
    "weiter": "abend"
   },
@@ -210,7 +210,7 @@
    "ohne_wahl": "schild",
    "wahl": {
     "schwert": {
-     "sagt": "Den Braunen satteln und den Bach hinaufreiten, solange noch Spuren da sind.",
+     "sagt": "Den Braunen satteln und den Bach hinaufreiten.",
      "ziel": "st_reiten"
     },
     "schild": {
@@ -252,20 +252,20 @@
   },
   "st_ritt": {
    "text": [
-    "Mit pferd: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. An der alten Weide bleibt er stehen, schnaubt und geht keinen Schritt unter den Baum. Kunibert sieht, warum: geknickte Äste hoch oben, tiefe Tritte im Ufer, und von hier ein niedergetretener Streifen zum Dorf. Bachaufwärts nichts. Der Dieb kommt den Bach herunter und landet hier."
+    "Mit pferd: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. An der alten Weide bleibt er stehen, schnaubt und geht keinen Schritt unter den Baum. Kunibert sieht, warum. Das Ufer hat der Regen glatt gewaschen. Aber hoch oben im Baum hängen geknickte Äste, armdick, und von hier liegt das Gras noch platt, ein breiter Streifen zum Dorf hin. Bachaufwärts steht jeder Halm. Der Dieb kommt den Bach herunter und landet hier."
    ],
    "merkt": "anflug",
    "weiter": "abend"
   },
   "st_ritt_kennt": {
    "text": [
-    "Mit pferd und anflug: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. Kunibert weiß, wohin: zur alten Weide. Der Braune bleibt zehn Schritte davor stehen, schnaubt und geht nicht weiter. Die Äste sind frisch geknickt, die Tritte neu. Kunibert kennt den Platz; jetzt kennt ihn der Braune auch und will ihn nicht noch einmal sehen."
+    "Mit pferd und anflug: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. Kunibert weiß, wohin: zur alten Weide. Der Braune bleibt zehn Schritte davor stehen, schnaubt und geht nicht weiter. Die Tritte hat der Regen fortgewaschen. Die geknickten Äste hängen noch hoch oben im Baum. Kunibert kennt den Platz; jetzt kennt ihn der Braune auch und will ihn nicht noch einmal sehen."
    ],
    "weiter": "abend"
   },
   "st_rutsch": {
    "text": [
-    "Ohne pferd: Der Braune kennt ihn nicht gut genug für Eile. Am Hoftor bleibt er einfach stehen, und Kunibert rutscht langsam vornüber in den Schlamm. Der Kutscher lacht, dass die Hühner auffliegen. Kunibert sitzt mitten in einem Tritt: drei Zehen, eine Ferse, quer über den Hof zum Waschhaus hin. Er sticht ihn aus dem Lehm und nimmt ihn mit, und den Schlamm an der Hose auch."
+    "Ohne pferd: Der Braune kennt ihn nicht gut genug für Eile. Am Hoftor bleibt er einfach stehen, und Kunibert rutscht langsam vornüber in den Schlamm. Der Kutscher lacht, dass die Hühner auffliegen. Kunibert sitzt in einer Pfütze, und die Pfütze hat eine Form: drei Zehen, eine Ferse. Der Tritt ist so tief in den Lehm gedrückt, dass der Regen ihn nicht fortgewaschen hat; das Wasser steht darin. Er sticht ihn aus dem Lehm und nimmt ihn mit, und den Schlamm an der Hose auch."
    ],
    "merkt": "abdruck",
    "weiter": "abend"
@@ -314,11 +314,7 @@
   "abend": {
    "text": [
     "Abend. Suppe; die Wirtin fragt nichts. Der Himmel reißt auf, die ersten Sterne stehen über dem Grat. Die Nacht wird klar und kalt. Die Wirtin schiebt den eisernen Topf über ihre Glut und stellt einen zweiten davor.",
-    {
-     "wenn": "bezahlt",
-     "text": "Mit bezahlt: In Kuniberts Tasche steckt ein Stück vom Brot der Bäckerin, das die alte Frau ihm wieder mitgegeben hat. Ohne ein Wort."
-    },
-    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+    "Dachzimmer, schiefer Balken. Kunibert schläft ein. Ruhiges Ende, keine Frage."
    ],
    "ende": true
   }

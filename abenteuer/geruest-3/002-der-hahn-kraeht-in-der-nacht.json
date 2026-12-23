@@ -8,6 +8,10 @@
   "morgen": {
    "text": [
     "Mitten in der Nacht hat der Hahn gekräht, im Stockdunkeln; Kunibert ist davon wach geworden und wieder eingeschlafen. Am Morgen kräht der Hahn noch einmal, heiser. Der Topf der Wirtin hat gehalten, ihr Herd ist warm. Dafür fehlt die Glut im Waschhaus, unter dem großen Kessel.",
+    {
+     "wenn": "glutkasten",
+     "text": "Mit glutkasten: Der Schmied kommt in die Gaststube, den Kasten aus Eisen unter dem Arm. Meine Glut ist noch da. Nimm du ihn, Ritter. Er stellt ihn neben Kuniberts Teller. (Von heute an hat Kunibert den Kasten bei sich.)"
+    },
     "Die Dohle: Sie bringt heute etwas. Auf dem Fensterbrett liegt ein angekohltes Hölzchen. Kunibert weiß nicht, woher.",
     "Das Gerede wird lauter. Der Müller erzählt in der Gaststube, er habe die alte Frau gesehen: nachts, am Meiler des Köhlers, mit einem Topf unter dem Arm. Er lügt nicht. Einer sagt: Man müsste mit ihr reden. Ein anderer: Man müsste sie fortschicken.",
     "Die Wirtin, für alle (Hinweis vor der klugen Stelle beim Hirtenjungen; er gilt nur dem Jungen und ist kein Tipp für später): Der Hirtenjunge redet nicht, wenn man ihn drängt. Bei dem muss man warten können, wie er bei seinen Schafen. Und sie sagt, wer nachts wach ist im Dorf: die Bäckerin am Ofen, der Hirtenjunge bei den Lämmern. Und die Kinder, die nicht im Bett bleiben und etwas an die Brunnenmauer gemalt haben."
@@ -64,7 +68,7 @@
   },
   "b_glimmer": {
    "text": [
-    "Die Bäckerin, leise: ein rotes Glimmen, tief über dem Bach, vom Waschhaus fort. Wie eine Laterne mit rotem Glas, nur dass keiner sie trug. Es stieg in den Nebel und war weg. Sie sagt: Die Alte hat keine rote Laterne. Und fliegen kann sie auch nicht. Glaube ich. Mehr will sie nicht sagen, schon gar nicht vor dem ganzen Dorf: Wer glaubt einer Bäckerin, die nachts Gespenster sieht."
+    "Die Bäckerin, leise: etwas Langes, Graues, tief über dem Bach, vom Waschhaus fort. Und darin ein rotes Glimmen, wie eine Laterne mit rotem Glas, nur dass keiner sie trug. Es stieg in den Nebel und war weg. Sie sagt: Die Alte hat keine rote Laterne. Und fliegen kann sie auch nicht. Glaube ich. Mehr will sie nicht sagen, schon gar nicht vor dem ganzen Dorf: Wer glaubt einer Bäckerin, die nachts Gespenster sieht."
    ],
    "merkt": "glutbauch",
    "weiter": "abend"
@@ -137,7 +141,7 @@
   },
   "h_weide_kennt": {
    "text": [
-    "Mit anflug: Die Weide kennt Kunibert schon, und er sagt es auch. Er sucht darum nicht, er vergleicht: Die geknickten Äste sind frisch, von dieser Nacht, und im Uferschlamm stehen neue Tritte über den alten. Der niedergetretene Streifen führt wieder auf das Dorf zu. Der Dieb landet jede Nacht am selben Platz. Neu ist das nicht, aber jetzt ist es sicher. (Dieselbe Entdeckung steht nie an zwei Tagen als neu da.)"
+    "Mit anflug: Die Weide kennt Kunibert schon, und er sagt es auch. Er sucht darum nicht, er vergleicht: Die geknickten Äste sind frisch, von dieser Nacht, und im Uferschlamm, den der Schauer glatt gewaschen hatte, stehen neue Tritte. Der niedergetretene Streifen führt wieder auf das Dorf zu. Der Dieb landet jede Nacht am selben Platz. Neu ist das nicht, aber jetzt ist es sicher. (Dieselbe Entdeckung steht nie an zwei Tagen als neu da.)"
    ],
    "weiter": "abend"
   },
@@ -220,7 +224,7 @@
   },
   "ki_augen": {
    "text": [
-    "Das Kleinste war am nächsten dran: hinter dem Waschtrog, zwei Schritte weit. Es sagt: Es hat mich nicht gesehen. Es hat die Augen zugemacht beim Trinken. Wie unser Kater an der Milch. Vorher, beim Schnuppern, waren die Augen auf, gelb und überall. Da habe ich mich nicht gerührt. Die Großen nicken. Kunibert merkt sich: beim Schnuppern Augen auf, beim Schlürfen Augen zu."
+    "Das Kleinste war am nächsten dran: hinter der Mauer am Waschhaus. Es sagt: Es hat mich nicht gesehen. Es hat die Augen zugemacht beim Trinken. Wie unser Kater an der Milch. Vorher, beim Schnuppern, waren die Augen auf, gelb und überall. Da habe ich mich nicht gerührt. Die Großen nicken. Kunibert merkt sich: beim Schnuppern Augen auf, beim Schlürfen Augen zu."
    ],
    "merkt": "augenzu",
    "weiter": "abend"
@@ -241,7 +245,7 @@
   "abend": {
    "text": [
     "Abend. Suppe; die Wirtin fragt nichts. In der Gaststube erzählt der Müller seine Geschichte noch einmal, und diesmal hören mehr zu. Einer sagt: Morgen gehen wir hin. Die Wirtin: Morgen regnet es. Sie hat recht, die Wolken hängen schon am Grat.",
-    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage. In der Nacht fängt der Regen an, und der Hahn bleibt still."
+    "Dachzimmer, schiefer Balken. Kunibert schläft ein. Ruhiges Ende, keine Frage. In der Nacht fängt der Regen an, und der Hahn bleibt still."
    ],
    "ende": true
   }
