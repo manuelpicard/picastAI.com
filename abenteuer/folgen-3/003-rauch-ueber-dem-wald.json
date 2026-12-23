@@ -64,7 +64,7 @@
     "d_warten": {
       "text": [
         "Kunibert wartete, ob sie den Korken von selbst wieder hinlegte. Die Dohle wartete auch. So sahen sie einander an, der Ritter und die Dohle, und keiner blinzelte.",
-        "Dann musste Kunibert blinzeln, nur ganz kurz. Als er die Augen wieder aufmachte, war der Tisch leer. Nur ein letzter blauer Fuß war noch darauf, gleich an der Kante."
+        "Dann musste Kunibert blinzeln, nur ganz kurz. Als er die Augen wieder aufmachte, war die Dohle fort und der Korken auch. Ihre blauen Füße liefen noch bis an die Tischkante. Dort hörten sie auf."
       ],
       "weiter": "stube"
     },
@@ -106,7 +106,7 @@
     "m_abwarten": {
       "text": [
         "Kunibert wartete noch ab, bis die Wege trocken waren. Mit nassen Stiefeln findet man nichts heraus.",
-        "Der Kutscher wollte auch nicht hinaus. Er holte das Brett mit den schwarzen und weißen Steinen, und sie setzten sich zum Mühlespielen ans Fenster. Auf dem Tisch waren noch die blauen Vogelfüße, einer hinter dem anderen, bis unter das Brett.",
+        "Der Kutscher wollte auch nicht hinaus. Er holte das Brett mit den schwarzen und weißen Steinen, und sie setzten sich zum Mühlespielen ans Fenster. Auf dem Tisch waren immer noch die blauen Vogelfüße. Sie liefen unter dem Brett hindurch.",
         {"text": "„Vorn drei Zehen, hinten eine“, sagte der Kutscher. „Damit halten sie sich am Ast fest. Alle, die Flügel haben.“", "stimmen": ["kutscher", "kutscher"]},
         {"wenn": "anflug", "text": "Wer an der alten Weide landet, der hat auch welche, dachte Kunibert."},
         {"wenn": "abdruck", "text": "Kunibert dachte an den großen Tritt, den er gefunden hatte. Dafür brauchte einer einen sehr dicken Ast."},
@@ -647,8 +647,8 @@
       "text": [
         "Der Kutscher nahm die zwei Laternen von der Wand und zündete sie an. Dann machte er die Klappen zu, klapp, klapp. Sofort war es wieder dunkel im Stall. Man sah nicht einmal, dass sie brannten.",
         {"text": "„Jetzt pass auf“, sagte der Kutscher und zog an einer Schnur. Beide Klappen sprangen auf, alle zwei auf einmal, und der Stall war hell wie von zwei Monden. Kunibert sah jeden Halm und jede Spinne. Der Kutscher sah Kunibert, und zwar von vorn, und musste gleich wieder husten. Der Braune zuckte nicht einmal.", "stimmen": ["kutscher"]},
+        {"wenn": "scheu", "text": "„Wer schon um eine kleine Flamme herumgeht“, sagte Kunibert, „der mag zwei Monde erst recht nicht.“", "stimmen": ["kunibert", "kunibert"]},
         {"text": "„Die leihe ich dir“, sagte der Kutscher. „Und wenn du sie brauchst, komme ich mit. Die zweite nimmt der Schmied. Der hat die längeren Arme.“", "stimmen": ["kutscher", "kutscher"]},
-        {"wenn": "scheu", "text": "„Und wer schon um eine kleine Flamme herumgeht“, sagte Kunibert, „der mag zwei Monde erst recht nicht.“", "stimmen": ["kunibert", "kunibert"]},
         "Kunibert durfte auch einmal an der Schnur ziehen. Und dann noch einmal. Und noch einmal, aber dann war wirklich Schluss. Und noch einmal."
       ],
       "merkt": "laternen",
