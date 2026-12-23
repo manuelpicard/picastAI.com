@@ -294,6 +294,40 @@ export function gefragt(folge) {
 }
 
 /**
+ * Stellen, an denen eine Folge nach etwas fragt, das Kunibert dort immer schon weiß: Der Knoten merkt es selbst (merkt gilt
+ * schon beim Betreten), oder jeder Weg hierher hat es heute gemerkt. Die eine Fassung hört dann jedes Kind, die andere keins.
+ * So wusste Kunibert in Staffel 3 an Tag 2 fünfmal „schon“, was er gerade erst erfuhr (gefunden am 23.12.2026).
+ * Nur für Folgen ohne Kreis (pruefeFolge prüft das vorher). Rückgabe: [{ knoten, wort }].
+ */
+export function schonGewusst(folge) {
+  const knoten = folge.knoten;
+  const herein = new Map(Object.keys(knoten).map((n) => [n, []])); // Knoten → [woher, was dieser Schritt dazu merkt]
+  for (const [name, k] of Object.entries(knoten)) {
+    const schritte = k.wahl === undefined
+      ? nachfolger(k).map((ziel) => ({ ziel }))
+      : [...Object.values(k.wahl), ...(k.warten ? [k.warten] : [])];
+    for (const x of schritte) herein.get(x.ziel).push([name, liste(x.merkt)]);
+  }
+  const fertig = new Map();
+  /** Was Kunibert in diesem Knoten auf jedem Weg heute schon gemerkt hat. */
+  const sicher = (name) => {
+    if (fertig.has(name)) return fertig.get(name);
+    const wege = herein.get(name).map(([woher, dazu]) => new Set([...sicher(woher), ...dazu]));
+    const alle = new Set([...(wege[0] ?? [])].filter((w) => wege.every((s) => s.has(w))));
+    for (const m of liste(knoten[name].merkt)) alle.add(m);
+    fertig.set(name, alle);
+    return alle;
+  };
+  const stellen = [];
+  for (const [name, k] of Object.entries(knoten)) {
+    const bedingungen = [...k.text, ...(k.weiche ?? [])].filter((x) => typeof x !== "string" && x.wenn !== undefined);
+    const woerter = new Set(bedingungen.flatMap((x) => woerterIn(x.wenn) ?? []));
+    for (const wort of woerter) if (sicher(name).has(wort)) stellen.push({ knoten: name, wort });
+  }
+  return stellen;
+}
+
+/**
  * Wörter, die eine Folge der Staffel merkt, nach denen aber noch keine Folge fragt.
  * Kein Fehler: Spätere Tage dürfen sie aufgreifen. Die Liste zeigt, welche Wahl noch nichts bewirkt.
  */
@@ -433,6 +467,8 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
   };
   besuche(folge.start, []);
   for (const name of namen) if (!zustand.has(name)) fehler.push(`Knoten ${name} ist nie erreichbar`);
+  if (fehler.length) return fehler;
+  for (const { knoten: name, wort } of schonGewusst(folge)) fehler.push(`Knoten ${name}: fragt nach "${wort}", das Kunibert hier immer schon weiß (merkt gilt beim Betreten). Erst fragen, dann merken: das Merken in den nächsten Knoten legen`);
   return fehler;
 }
 

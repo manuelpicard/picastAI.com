@@ -994,7 +994,7 @@
       ],
       "merkt": ["luft", "bach"],
       "weiche": [
-        { "wenn": { "eins": ["handschuhe", { "alle": ["kasten", { "nicht": { "eins": ["luft", "dicht"] } }] }, { "alle": ["kasten", "flasche", { "nicht": { "eins": ["trank", "zuheiss", "bezahlt"] } }] }] }, "ziel": "ea" },
+        { "wenn": { "eins": ["handschuhe", { "alle": ["kasten", "flasche", { "nicht": { "eins": ["trank", "zuheiss", "bezahlt"] } }] }] }, "ziel": "ea" },
         { "ziel": "eb" }
       ]
     },
