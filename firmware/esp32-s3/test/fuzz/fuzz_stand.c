@@ -89,9 +89,15 @@ int LLVMFuzzerTestOneInput(const uint8_t *eingabe, size_t groesse)
         int folge = kb_karte_naechste_folge(&stand, &s_karte, erlaubt != 0);
         VERLANGE(folge >= KB_KARTE_NUR_ENTWURF && folge < (int)s_karte.n_folgen);
     }
-    if (naechste >= 0) {
+    for (int f = 0; f < (naechste < 0 ? (int)s_karte.n_folgen : naechste); f++) {
+        VERLANGE((stand.gespielt >> f) & 1u); // kein Tag wird übersprungen
+    }
+    for (uint16_t f = 0; f < s_karte.n_folgen; f++) {
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&stand, (uint16_t)naechste, &vorher);
+        kb_abt_wissen_vor(&stand, &s_karte, f, &vorher);
+        for (uint16_t w = s_karte.n_woerter; w < KB_ABT_MAX_WOERTER; w++) {
+            VERLANGE(!kb_abt_weiss(&vorher, w));
+        }
     }
     return 0;
 }

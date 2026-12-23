@@ -345,9 +345,11 @@ test("spielen.mjs: der Stand geht von Tag zu Tag mit; ein abgebrochener Tag wird
   const datei = standDatei();
   let stand = leererStand();
   for (const [i, folge] of echt.folgen.entries()) {
-    // Ohne --tag kommt die nächste Folge, mit dem Wissen aus der Datei. Gespielt wird der Weg, der am meisten bringt.
+    // Ohne --tag kommt die nächste Folge, mit dem Wissen aus der Datei. Gespielt wird der Weg, der am meisten bringt, am
+    // liebsten den Sieg (ohne ihn käme der letzte Tag wieder).
     const vorher = [...wissenVor(stand, folge.id)];
-    const weg = wege(folge, vorher).reduce((a, b) => (b.heute.length > a.heute.length ? b : a));
+    const bringt = (w) => w.heute.length + (w.heute.includes("sieg") ? 100 : 0);
+    const weg = wege(folge, vorher).reduce((a, b) => (bringt(b) > bringt(a) ? b : a));
     const lauf = await starte([...echt.schalter, "--stand", datei, ...(i === 0 ? ["--neu"] : [])], tippe(weg.tasten));
     assert.equal(lauf.status, 0, lauf.stderr);
     const gelesen = lies(lauf.stdout);
@@ -554,6 +556,34 @@ test("spielen.mjs Staffel 2: Wissen aus dem Stand der Staffel davor, nur die Wö
   const eins = await starte(["--wurzel", wurzel, "--staffel", "1", "--tag", "1", "--stand", standDatei()], DRUCK.schwert);
   assert.equal(eins.status, 0, eins.stderr);
   assert.doesNotMatch(eins.stdout, /Aus der Staffel davor/);
+});
+
+// Der letzte Tag kommt wieder, bis Kunibert gewinnt (wie am Gerät, Karte Format 11): In der kleinen Test-Staffel 2 bringt
+// nur Tag 2 den Sieg, und nur mit dem Schwert.
+test("spielen.mjs: Der letzte Tag der Staffel ist wieder der nächste, bis Kunibert gewinnt", async () => {
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(ordner, "versuch-")));
+  const wieder = /\(Kunibert hat noch nicht gewonnen\. Dieser Tag kommt beim nächsten Mal wieder, bis er gewinnt\.\)/;
+  const spiele = (eingabe) => starte(["--wurzel", wurzel, "--staffel", "2"], eingabe);
+  const tag1 = await spiele(DRUCK.schwert);
+  assert.match(tag1.stdout, /^Tag 1: /m);
+  assert.doesNotMatch(tag1.stdout, wieder);
+  for (const druck of [DRUCK.schild, "\n\n"]) { // unten geblieben, dann abgewartet: beide Male kein Sieg
+    const verloren = await spiele(druck);
+    assert.equal(verloren.status, 0, verloren.stderr);
+    assert.match(verloren.stdout, /^Tag 2: /m);
+    assert.match(verloren.stdout, wieder);
+    assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "stand-2.json"), "utf8")), { tage: { "001-test-zwei-weg": ["freund"], "002-test-zwei-berg": [] } });
+  }
+  const gewonnen = await spiele(DRUCK.schwert);
+  assert.match(gewonnen.stdout, /^Tag 2: /m);
+  assert.doesNotMatch(gewonnen.stdout, wieder);
+  assert.match((await spiele("")).stdout, /Alle Folgen sind gespielt/);
+  // Ist die Staffel noch nicht ganz da (das Gerüst plant einen dritten Tag), kommt Tag 2 nicht wieder: Dann wartet Tag 3.
+  writeFileSync(join(wurzel, "stand-2.json"), JSON.stringify({ tage: { "001-test-zwei-weg": ["freund"], "002-test-zwei-berg": [] } }));
+  mkdirSync(join(wurzel, "geruest-2"));
+  writeFileSync(join(wurzel, "geruest-2", "003-spaeter.json"), "{}");
+  assert.match((await spiele("")).stdout, /Alle Folgen sind gespielt/);
 });
 
 // Bücher (eigene Spielstände für Geschwister, seit 14.12.2026; am Gerät STAND.TXT, STAND2.TXT, STAND3.TXT): --buch 1 ist

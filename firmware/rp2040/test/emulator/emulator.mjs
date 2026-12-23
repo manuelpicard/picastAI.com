@@ -11,6 +11,8 @@
 import { execFileSync } from "node:child_process";
 import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { SIEG, TAKT, WARTEN, leererStand, mitnehmenAus, titelSatz, wege, wissenNach, wissenVor } from "../../../../abenteuer/folge.mjs";
+import { staffelnFuerKarte } from "../../../../abenteuer/karte.mjs";
 import { Geraet, HOCH_FAKTOR } from "./geraet.mjs";
 import { ERSTER_SEKTOR, baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
 import { Abbild } from "./sd-karte.mjs";
@@ -124,10 +126,12 @@ function bereit(zeile) {
 const WAHL = ["schwert", "schild", "laterne"];
 /**
  * Spielt einen Tag wie ein Kind, das mitmacht: Erzähltaste, dann bei jeder Wahl reihum eine der leuchtenden Tasten,
- * zweimal (der zweite Druck bestätigt). Liefert { ende, wahlen }.
+ * zweimal (der zweite Druck bestätigt). Mit plan nimmt es an der n-ten Wahl die Taste plan[n]. Im Takt drückt es nie.
+ * Liefert { ende, wahlen, tasten }.
  */
-function spieleTag(g, { maxMs = 900000, erste = 0, taste = "erzaehl" } = {}) {
+function spieleTag(g, { maxMs = 900000, erste = 0, taste = "erzaehl", plan = null } = {}) {
   const ab = g.zeilen.length;
+  const tasten = [];
   if (taste) g.tippe(taste);
   let wahlen = 0;
   let seit = 0;
@@ -135,12 +139,14 @@ function spieleTag(g, { maxMs = 900000, erste = 0, taste = "erzaehl" } = {}) {
   while (g.ms < schluss) {
     g.laufe(100);
     const ende = g.zeilen.slice(ab).find((z) => /^Tag \d+ zu Ende/.test(z.text));
-    if (ende) return { ende, wahlen };
+    if (ende) return { ende, wahlen, tasten };
     const hell = g.licht();
     const an = WAHL.filter((w) => hell[w] > 0.15);
     seit = an.length >= 2 ? seit + 100 : 0;
     if (seit >= 600) {
-      const w = an[(erste + wahlen) % an.length];
+      const w = plan ? plan[wahlen] : an[(erste + wahlen) % an.length];
+      if (!an.includes(w)) break; // der Plan passt nicht zu dem, was leuchtet
+      tasten.push(w);
       g.tippe(w);
       g.laufe(1500);
       const danach = g.licht();
@@ -149,8 +155,45 @@ function spieleTag(g, { maxMs = 900000, erste = 0, taste = "erzaehl" } = {}) {
       seit = 0;
     }
   }
-  return { ende: null, wahlen };
+  return { ende: null, wahlen, tasten };
 }
+
+/** Wege durch einen Tag, auf denen das Kind nie wartet und im Takt nie drückt: So spielt spieleTag. */
+const gedrueckt = (folge, wissen) => wege(folge, [...wissen]).filter((w) => !w.tasten.some((t) => [WARTEN, TAKT.frueh, TAKT.ziel].includes(t)));
+/** Die Tasten eines solchen Weges, ohne die Takt-Stellen. */
+const nurTasten = (weg) => weg.tasten.filter((t) => WAHL.includes(t));
+
+/**
+ * Sucht einen Spielstand vor dem letzten Tag einer Staffel, von dem aus dieser Tag beides sein kann: verloren und
+ * gewonnen. Die Tage davor sind gewürfelt, immer gleich (feste Saat). Liefert { stand, verliert, gewinnt } oder null.
+ */
+function vorDemLetztenTag(folgen) {
+  let saat = 1;
+  const wuerfel = (n) => {
+    saat = (saat * 1103515245 + 12345) % 2147483648;
+    return Math.floor((saat / 2147483648) * n);
+  };
+  const letzter = folgen.at(-1);
+  for (let versuch = 0; versuch < 200; versuch++) {
+    const stand = leererStand();
+    for (const f of folgen.slice(0, -1)) {
+      const moeglich = gedrueckt(f, wissenVor(stand, f.id));
+      stand.tage[f.id] = moeglich[wuerfel(moeglich.length)].heute;
+    }
+    if (Object.values(stand.tage).some((woerter) => woerter.includes(SIEG))) continue;
+    const moeglich = gedrueckt(letzter, wissenVor(stand, letzter.id));
+    const gewinnt = moeglich.find((w) => w.heute.includes(SIEG));
+    const verliert = moeglich.find((w) => !w.heute.includes(SIEG));
+    if (gewinnt && verliert) return { stand, gewinnt, verliert };
+  }
+  return null;
+}
+
+/** Ein Spielstand als Text, wie das Gerät ihn schreibt: je Tag eine Zeile, am Ende #ENDE. Die Wörter sind hier sortiert. */
+const standAlsText = (tage) => `${Object.entries(tage).map(([id, woerter]) => `${[`${id}:`, ...[...woerter].sort()].join(" ")}\n`).join("")}#ENDE\n`;
+/** STAND.TXT aus einem Abbild, die Wörter jeder Zeile sortiert. */
+const standAusAbbild = (bild) => liesAusAbbild(bild, "KUNIBERT/STAND/STAND.TXT")?.toString()
+  .split("\n").map((zeile) => { const [id, ...woerter] = zeile.split(" "); return [id, ...woerter.sort()].join(" "); }).join("\n");
 
 function pausen(gehoert) {
   const p = gehoert.slice(1).map((x) => x.pauseMs).sort((a, b) => a - b);
@@ -1045,6 +1088,66 @@ const szenarien = {
       zahlen.absturzRuheMs = Math.round(laengste * 10000) / 10000;
       sag(`fünf Abstürze: nach höchstens ${(laengste * 1000).toFixed(0)} µs still, dann Neustart und wieder bereit; die Stelle steht im Protokoll`);
       sag("STAFFEL.KB mit 250.000 Byte: klare Meldung, kein Absturz");
+    },
+  },
+
+  staffelwechsel: {
+    gruppe: 3,
+    titel: "Zwei Staffeln auf einer Karte: den letzten Tag verlieren, noch einmal spielen, gewinnen, dann beginnt der Winter",
+    lauf() {
+      const { auswahl } = staffelnFuerKarte({ bis: 2 });
+      if (auswahl.length < 2) {
+        sag("übersprungen: Tag 1 von Staffel 2 ist gerade nicht freigegeben");
+        return;
+      }
+      const [eins, zwei] = auswahl;
+      const n = eins.folgen.length;
+      const plan = vorDemLetztenTag(eins.folgen);
+      if (!pruefe(eins.versuch !== null && plan !== null, "kein Spielstand gefunden, von dem aus der letzte Tag verloren und gewonnen sein kann")) return;
+      // Dreimal so schnell wie sonst: Hier geht es um die Reihenfolge der Tage, nicht um den Ton.
+      const k = baueKarte({ ziel: join(wahl.ordner, "karte-staffeln"), tempo: 3 * Number(wahl.tempo), bisStaffel: 2, stand: standAlsText(plan.stand.tage) });
+      const abbild = new Abbild(k.abbild);
+      const g = neuesGeraet(abbild, { laengen: k.laengen });
+      /** Spielt den Tag, der dran ist. Liefert auch, was dabei zu hören war und welcher Tag danach dran ist. */
+      const spiele = (was, plan) => {
+        const ab = g.gehoert.length;
+        const tag = spieleTag(g, { plan });
+        pruefe(tag.ende && / 0 fehlten/.test(tag.ende.text), `${was}: ${tag.ende?.text ?? "ging nicht zu Ende"}`);
+        const danach = () => g.zeilen.slice(g.zeilen.indexOf(tag.ende)).find((z) => ERSTE_ZEILE.test(z.text));
+        for (let i = 0; i < 80 && tag.ende && !danach(); i++) g.laufe(100);
+        return { ...tag, gehoert: g.gehoert.slice(ab), naechster: bereit(danach())?.tag };
+      };
+      const sagtTitel = (tag, { staffel }, folge) => tag.gehoert.some((x) => x.art === "T" && x.nummer === k.inhalt.stuecke.find((s) => s.text === titelSatz(staffel, folge))?.nummer);
+
+      pruefe(bereit(schalteEin(g))?.tag === n, `nach ${n - 1} Tagen ist Tag ${n} dran`);
+      g.laufe(300);
+      const verloren = spiele(`Tag ${n}, verloren`, nurTasten(plan.verliert));
+      pruefe(verloren.naechster === n, `verloren: Tag ${n} soll wieder dran sein, dran ist Tag ${verloren.naechster}`);
+      const gewonnen = spiele(`Tag ${n}, gewonnen`, nurTasten(plan.gewinnt));
+      pruefe(sagtTitel(gewonnen, eins, eins.folgen.at(-1)), `der Erzähler sagt Tag ${n} noch einmal an`);
+      pruefe(gewonnen.naechster === n + 1, `gewonnen: Der erste Tag der nächsten Staffel soll dran sein (Tag ${n + 1}), dran ist Tag ${gewonnen.naechster}`);
+      const winter = spiele("Staffel 2, Tag 1", null);
+      pruefe(sagtTitel(winter, zwei, zwei.folgen[0]), `der Erzähler sagt „${titelSatz(zwei.staffel, zwei.folgen[0])}“`);
+      if (zwei.folgen.length > 1) pruefe(winter.naechster === n + 2, `danach soll Tag 2 der Staffel 2 dran sein (Tag ${n + 2}), dran ist Tag ${winter.naechster}`);
+      const speicher = stapelBericht(g);
+      pruefeImmer(g, "staffelwechsel");
+      g.aus();
+
+      // Der Spielstand auf der Karte, nachgerechnet mit folge.mjs: In den Winter geht nur mit, was Staffel 1 mitgibt.
+      const bild = join(wahl.ordner, "nach-staffelwechsel.img");
+      abbild.speichere(bild);
+      const tage = { ...plan.stand.tage, [eins.folgen.at(-1).id]: plan.gewinnt.heute };
+      const mitgebracht = mitnehmenAus(eins.staffel, wissenNach({ tage }));
+      const gespielt = gedrueckt(zwei.folgen[0], mitgebracht).find((w) => nurTasten(w).join() === winter.tasten.join());
+      const soll = standAlsText({ ...tage, [zwei.folgen[0].id]: gespielt?.heute ?? ["(kein solcher Weg)"] });
+      const ist = standAusAbbild(bild);
+      pruefe(ist === soll, `Spielstand nach dem Staffelwechsel:\n${ist}\nerwartet:\n${soll}`);
+      pruefe(pruefeDateisystem(bild).sauber, "das Dateisystem ist danach sauber");
+      zahlen.staffelnDatenBytes = readFileSync(join(k.karte, "KUNIBERT", "STAFFEL.KB")).length;
+      zahlen.staffelnFreiBytes = speicher.freiZwischen;
+      if (symbole) pruefe(speicher.freiZwischen >= 64 * 1024, `Arbeitsspeicher mit zwei Staffeln: nur ${speicher.freiZwischen} Byte frei`);
+      sag(`Tag ${n} verloren, noch einmal gespielt und gewonnen, dann „${titelSatz(zwei.staffel, zwei.folgen[0])}“; mitgebracht: ${mitgebracht.join(", ") || "nichts"}`);
+      sag(`STAFFEL.KB mit ${auswahl.map((s) => s.folgen.length).join(" + ")} Tagen: ${zahlen.staffelnDatenBytes} Byte; frei bleiben ${speicher.freiZwischen} Byte`);
     },
   },
 

@@ -22,6 +22,11 @@ export const TASTEN = ["schwert", "schild", "laterne"];
  */
 export const WARTEN = "warten";
 /**
+ * Das Wort des Siegs: Wer es an einem Tag merkt, hat die Staffel gewonnen (im Gerüst an Tag 6, nach einer Umkehr an
+ * Tag 7). In jeder Staffel dasselbe Wort; in die nächste geht es nie mit.
+ */
+export const SIEG = "sieg";
+/**
  * Wohin es geht, wenn niemand drückt: im Gute-Nacht-Modus ohne_wahl, sonst Abwarten (eine Folge ohne "warten": ohne_wahl).
  * Grübelnde Kinder nicht übergehen (seit 14.12.2026): Ist eine Taste vorgemerkt (erster Druck, nicht bestätigt), nimmt
  * Kunibert diese Taste. Das Kind hat gezeigt, was es will. Wie kb_abt_niemand.
@@ -71,6 +76,16 @@ export function staffeln(wurzel = HIER) {
     .filter(Boolean)
     .map(Number)
     .sort((a, b) => a - b);
+}
+
+/**
+ * Wie viele Tage eine Staffel haben soll: die höchste Nummer vorn in den Dateinamen ihres Gerüsts und ihrer Folgen
+ * (007-….json: sieben). So weiß die Karte, ob eine Staffel ganz da ist, auch solange erst einige Tage geschrieben sind.
+ */
+export function tageGeplant(nummer, wurzel = HIER) {
+  const { geruest, folgen } = staffelOrte(nummer, wurzel);
+  const dateien = [geruest, folgen].flatMap((ordner) => (existsSync(ordner) ? readdirSync(ordner) : []));
+  return Math.max(0, ...dateien.map((n) => Number(/^(\d{3})-.*\.json$/.exec(n)?.[1] ?? 0)));
 }
 
 /** Die Staffel, an der die Werkstatt gerade arbeitet: die höchste, die es gibt (gibt es keine Datei: 1). */
@@ -771,9 +786,27 @@ export function tagBeenden(stand, lauf) {
   return { tage };
 }
 
-/** Die nächste Folge, die noch nicht gespielt ist (oder null, wenn alle gespielt sind). */
-export function naechsteFolge(staffel, stand) {
-  return staffel.folgen.find((id) => !(id in (stand?.tage ?? {}))) ?? null;
+/**
+ * Der letzte Versuch einer Staffel (Kennung) oder null: ihr letzter Tag, wenn alle ihre Tage da sind ("geplant":
+ * tageGeplant) und er den Sieg bringen kann. Gewinnt Kunibert dort nicht, kommt dieser Tag wieder, bis er gewinnt.
+ * Erst dann beginnt die nächste Staffel (docs/Kunibert-Bogen.md, „Reihenfolge“). Fehlt der letzte Tag noch, gibt es
+ * keinen letzten Versuch: Nach einer Umkehr wartet dann der Tag, der noch kommt.
+ */
+export function letzterVersuch(staffel, folgen, geplant = 0) {
+  const ids = staffel?.folgen ?? [];
+  const letzte = folgen.find((f) => f.id === ids.at(-1));
+  return letzte && ids.length >= geplant && merkbar(letzte).has(SIEG) ? letzte.id : null;
+}
+
+/**
+ * Die nächste Folge, die noch nicht gespielt ist, oder null, wenn alle gespielt sind. Mit versuch (letzterVersuch):
+ * Hat kein Tag dieser Staffel den Sieg gebracht, ist dieser Tag wieder der nächste (kb_abt_naechste_folge).
+ */
+export function naechsteFolge(staffel, stand, { versuch = null } = {}) {
+  const tage = stand?.tage ?? {};
+  const offen = staffel.folgen.find((id) => !(id in tage));
+  if (offen !== undefined) return offen;
+  return versuch !== null && !staffel.folgen.some((id) => tage[id].includes(SIEG)) ? versuch : null;
 }
 
 // --- Über Staffeln (seit 11.12.2026, Punkt N1205-1300-a, Teil 3) ---

@@ -50,6 +50,7 @@ clang "${CF[@]}" -o "$ORDNER/fuzz_abenteuer" "$Z/fuzz_abenteuer.c" "$M/kb_abente
 clang "${CF[@]}" -o "$ORDNER/fuzz_stand" "$Z/fuzz_stand.c" "$M/kb_abenteuer.c" "$M/kb_karte.c"
 
 node abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel "$ORDNER/karte" > /dev/null
+node abenteuer/karte.mjs --mit-entwuerfen --bis-staffel 2 --nur-daten --ziel "$ORDNER/karte-2" > /dev/null
 node firmware/esp32-s3/test/takt-karte.mjs "$ORDNER/takt"
 node "$Z/saat.mjs" "$ORDNER"
 
@@ -58,7 +59,7 @@ cd "$ORDNER"
 ./fuzz_abenteuer -max_total_time="$SEKUNDEN" -max_len=70000 -timeout=10 -print_final_stats=1 korpus-abenteuer 2> abenteuer.log \
   || { tail -n 30 abenteuer.log; echo "fuzz_abenteuer hat etwas gefunden (Eingabe: $ORDNER/crash-… oder timeout-…)." >&2; exit 1; }
 grep -E "^(stat::number_of_executed_units|stat::new_units_added)" abenteuer.log | sed 's/^/fuzz_abenteuer  /'
-KB_FUZZ_KARTE="$ORDNER/karte/KUNIBERT/STAFFEL.KB" ./fuzz_stand -max_total_time="$SEKUNDEN" -max_len=8192 -timeout=10 -print_final_stats=1 korpus-stand 2> stand.log \
+KB_FUZZ_KARTE="$ORDNER/karte-2/KUNIBERT/STAFFEL.KB" ./fuzz_stand -max_total_time="$SEKUNDEN" -max_len=8192 -timeout=10 -print_final_stats=1 korpus-stand 2> stand.log \
   || { tail -n 30 stand.log; echo "fuzz_stand hat etwas gefunden (Eingabe: $ORDNER/crash-… oder timeout-…)." >&2; exit 1; }
 grep -E "^(stat::number_of_executed_units|stat::new_units_added)" stand.log | sed 's/^/fuzz_stand      /'
 echo "Fuzzing: nichts gefunden (je Ziel $SEKUNDEN s)."

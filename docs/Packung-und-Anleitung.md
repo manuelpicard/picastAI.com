@@ -138,7 +138,9 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > **Wann ein Tag zählt:** Hören Sie das Abendlied, ist der Tag gespeichert, und es geht beim nächsten Mal mit dem neuen Tag weiter. Nur wenn den ganzen Tag niemand eine Taste gedrückt hat, zählt er nicht. Ein einziger Druck genügt, auch eine Pause.
 >
-> **Wenn alle Tage gehört sind:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören. Ist der Drache noch nicht besiegt, kann es Kunibert in einem anderen Buch von Anfang an neu versuchen.
+> **Wenn der Drache am letzten Tag noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Er weiß dann, was er am Morgen dieses Tages wusste. Ihr Kind kann jedes Mal anders entscheiden.
+>
+> **Wenn alle Tage gehört sind und der Drache besiegt ist:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören.
 >
 > ## Mehr Möglichkeiten vor dem Start
 >
@@ -159,7 +161,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > - **Wechseln:** Die Erzähltaste festhalten und dazu den Schild drücken. Der Erzähler nennt das nächste Buch und seinen nächsten Tag, und die Taste in der Farbe des Buchs leuchtet kurz. Die Reihenfolge ist rot, blau, gelb, wieder rot.
 > - **Starten:** Die Erzähltaste loslassen und dann kurz drücken.
 > - **Gut zu wissen:** Nach dem Einschalten gilt das Buch vom letzten Mal. Ist auch in einem anderen Buch schon ein Tag gehört, sagt der Erzähler gleich nach dem Einschalten, welches gilt, zum Beispiel: „Das blaue Buch.“ Ist es das falsche, wechseln Sie. Wer nur ein Buch benutzt, hört diesen Satz nach dem Einschalten nicht.
-> - **Ein Tipp:** Lassen Sie wenn möglich ein Buch frei. Wird der Drache nicht besiegt, kann Ihr Kind dort neu anfangen.
+> - **Ein Tipp:** Lassen Sie wenn möglich ein Buch frei. Dort kann Ihr Kind die ganze Geschichte später noch einmal erleben und anders entscheiden.
 >
 > ## Wenn etwas nicht geht
 >
@@ -171,9 +173,9 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > | Schwert, Schild oder Laterne tun nichts | Während erzählt wird, gehen sie nicht. Warten Sie, bis der Erzähler fragt und sie leuchten. |
 > | Gar keine Taste geht | Alle loslassen und eine einzelne drücken. Liegen drei oder vier Tasten zugleich unten, zählt absichtlich keine. |
 > | Mitten in der Geschichte fehlt ein Stück: Es ist ein paar Sekunden still, dann geht es weiter | Eine Stelle der Speicherkarte ist beschädigt; das Gerät überspringt sie. Kommt das öfter vor, hilft eine neue Karte: siehe „Für Erwachsene mit Computer“. |
-> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. Kommt derselbe Tag jeden Abend wieder, obwohl gedrückt wurde und das Abendlied zu hören war, ist die Speicherkarte wohl kaputt: siehe „Für Erwachsene mit Computer“. |
+> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. Ist es der letzte Tag, und der Drache ist noch nicht besiegt, soll das so sein: Kunibert versucht es noch einmal. Kommt ein anderer Tag jeden Abend wieder, obwohl gedrückt wurde und das Abendlied zu hören war, ist die Speicherkarte wohl kaputt: siehe „Für Erwachsene mit Computer“. |
 > | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Aus- und wieder einschalten: Werden mehrere Bücher benutzt, nennt der Erzähler, welches gilt. Zum Wechseln die Erzähltaste festhalten und den Schild drücken, bis er das richtige nennt. |
-> | „In diesem Buch ist kein neuer Tag da.“ | Alle Tage dieses Buchs sind gehört. Mit der Laterne alte Tage hören oder ein anderes Buch wählen. |
+> | „In diesem Buch ist kein neuer Tag da.“ | Alle Tage dieses Buchs sind gehört, und der Drache ist besiegt. Mit der Laterne alte Tage hören oder ein anderes Buch wählen. |
 > | Zu leise oder zu laut | Die Erzähltaste halten, dazu die Laterne (lauter) oder das Schwert (leiser). |
 >
 > ## Für Erwachsene mit Computer: die Speicherkarte
@@ -230,6 +232,7 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Tastenklänge: Prüfstand, Szenarien der Kinder-Arten; Ton zur Lautstärke: Szenario `entdecker` und `test_bedienung.c` |
 | Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
 | „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
+| Der letzte Tag kommt wieder, bis der Drache besiegt ist (seit 23.12.2026) | `kb_abenteuer.c` (`kb_abt_naechste_folge`, `kb_abt_wissen_vor`), Karte Format 11; Prüfstand, Szenarien `ende` und `winter`; Emulator, Szenario `staffelwechsel` |
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
@@ -275,6 +278,7 @@ Anlass: Auftrag des Betreibers, das ganze Gerät zu testen und zu verbessern (22
 - **Zwei Punkte aus „Offen“ sind erledigt:** Der Erzähler nennt nach dem Einschalten das Buch, wenn mehrere benutzt werden. Und das zweite Buch heißt jetzt „Das blaue Buch.“ wie die Taste. Prototyp 1 stört das nicht: Seine Firmware kennt noch keine Bücher. Vertont ist der Satz noch nicht, er kostet also kein zweites Mal.
 - **Neu in „Wenn etwas nicht geht“:** eine beschädigte Stelle der Speicherkarte (früher endete der Tag dort, jeden Abend an derselben Stelle; jetzt überspringt das Gerät sie), und eine Karte, die nichts mehr annimmt.
 - **Nachgerechnet:** Ein Tag dauert im Prüfstand so lange wie vorher (9:28 bis 16:09 Minuten).
+- **Der letzte Tag kommt wieder (selber Tag, später, Karte Format 11):** Wer den Drachen am letzten Tag nicht besiegte, konnte es bis dahin nur in einem anderen Buch ganz von vorn versuchen. Jetzt ist der letzte Tag wieder dran, bis Kunibert es schafft. Geändert sind „Am Ende eines Tages“, der Tipp zu den Büchern und zwei Zeilen in „Wenn etwas nicht geht“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-letzter-tag-2026-12-23.md`.
 
 ## Nicht geprüft
 

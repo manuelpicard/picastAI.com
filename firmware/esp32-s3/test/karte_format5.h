@@ -53,12 +53,13 @@ enum {
 enum { F5_BED_WORT = 1, F5_BED_NICHT = 2, F5_BED_ALLE = 3, F5_BED_GUTE_NACHT = 6 };
 
 typedef struct {
-    uint8_t d[512];
+    uint8_t d[8192]; /**< reicht auch für 32 Tage in karte_staffeln.h */
     size_t len;
     size_t nachfrage;  /**< Ort der Nachfrage (2 Byte): die „Ansage“ im Eintrag für „niemand drückt“ */
     size_t nacht_bed;  /**< Ort der Bedingung „nur bei Gute Nacht“ (1 Byte) im ersten Knoten */
     size_t wort_bed;   /**< Ort der Bedingung „nur mit geduckt“ (3 Byte) eines Absatzes */
     size_t weiche_bed; /**< Ort der Bedingung (3 Byte) der Weiche */
+    size_t staffel;    /**< Ort des Eintrags der Staffel (Tage, Wort des Siegs, Zahl der mitgebrachten Wörter: je 2 Byte) */
     size_t dabei_bed;  /**< Ort der Bedingung (3 Byte) des Dings für „Was Kunibert dabeihat“ */
 } f5_karte_t;
 
@@ -128,7 +129,13 @@ static void f5_baue(f5_karte_t *k)
     f5_32(k, 0);
     memcpy(k->d + k->len, "geduckt", 7);
     k->len += KB_ABT_WORT_LAENGE;
-    // Was Kunibert dabeihat: ein Ding
+    // Seit Format 11 die Tabelle der Staffeln: eine Staffel mit einem Tag, ohne letzten Versuch und ohne Mitgebrachtes
+    f5_16(k, 1);
+    k->staffel = k->len;
+    f5_16(k, 1);
+    f5_16(k, KB_ABT_KEIN);
+    f5_16(k, 0);
+    // Was Kunibert in dieser Staffel dabeihat: ein Ding
     f5_16(k, 1);
     f5_8(k, sizeof(wort));
     k->dabei_bed = k->len;

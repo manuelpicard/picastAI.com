@@ -17,6 +17,8 @@ enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // Seit Format 9: 13 = „In diesem Buch ist kein neuer Tag da.“ (kb_abt_kein_neuer_tag_satz), wenn das Kind die
 // Erzähltaste drückt und es im Buch keinen neuen Tag gibt.
 // Format 10: STAFFEL.KB wie in Format 9; neu ist, wo Tondateien und Stand auf der Karte liegen (kb_karte.h).
+// Format 11: mehrere Staffeln auf einer Karte. Wo bisher die Liste „Was Kunibert dabeihat“ stand, steht jetzt eine
+// Tabelle der Staffeln (staffel_t unten); jede hat ihre eigene Liste.
 enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, FEST_KEIN_NEUER_TAG = 13, N_FEST = 14 };
 
 #define KOPF        16u
@@ -207,10 +209,43 @@ static size_t woerter_ort(const kb_abt_karte_t *k)
     return KOPF + 2u * N_FEST + 4u * k->n_folgen;
 }
 
-/** Hinter den Namen der Wörter: 2 Byte Zahl der Dinge, je Ding eine Bedingung mit Länge und 2 Byte Tonstück. */
-static size_t dabei_ort(const kb_abt_karte_t *k)
+/** Hinter den Namen der Wörter (seit Format 11): 2 Byte Zahl der Staffeln, dann je Staffel ein Eintrag (staffel_lesen). */
+static size_t staffeln_ort(const kb_abt_karte_t *k)
 {
     return woerter_ort(k) + (size_t)KB_ABT_WORT_LAENGE * k->n_woerter;
+}
+
+/** Eine Staffel auf der Karte. */
+typedef struct {
+    uint16_t von;     /**< ihr erster Tag */
+    uint16_t bis;     /**< der Tag nach ihrem letzten */
+    uint16_t sieg;    /**< Das Wort des Siegs: Ohne es kommt der letzte Tag wieder. KB_ABT_KEIN: Er kommt nie wieder. */
+    uint16_t n_mit;   /**< so viele Wörter kann Kunibert aus der Staffel davor mitbringen */
+    size_t mit;       /**< Ort dieser Wörter, je 2 Byte */
+    uint16_t n_dabei; /**< Dinge für „Was Kunibert dabeihat“ */
+    size_t dabei;     /**< Ort der Dinge: je Ding eine Bedingung mit Länge und 2 Byte Tonstück */
+} staffel_t;
+
+/**
+ * Liest den Eintrag einer Staffel am Ort o: Zahl ihrer Tage, Wort des Siegs, Zahl der mitgebrachten Wörter und diese
+ * Wörter, Zahl der Dinge (je 2 Byte) und die Dinge. von ist ihr erster Tag. Rückgabe: der Ort hinter dem Eintrag.
+ */
+static size_t staffel_lesen(const kb_abt_karte_t *k, size_t o, uint16_t von, staffel_t *st)
+{
+    const uint8_t *d = k->d;
+    st->von = von;
+    st->bis = (uint16_t)(von + rd16(d, o));
+    st->sieg = rd16(d, o + 2);
+    st->n_mit = rd16(d, o + 4);
+    st->mit = o + 6;
+    o = st->mit + 2u * st->n_mit;
+    st->n_dabei = rd16(d, o);
+    st->dabei = o + 2;
+    o = st->dabei;
+    for (uint16_t i = 0; i < st->n_dabei; i++) {
+        o += 1u + d[o] + 2u;
+    }
+    return o;
 }
 
 static uint16_t n_knoten_von(const kb_abt_karte_t *k, uint16_t folge)
@@ -273,7 +308,7 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
     for (int i = 0; i < N_FEST; i++) {
         verlange(&r, lies(&r, 2) < k->n_stuecke);
     }
-    size_t nach_woertern = dabei_ort(k);
+    size_t nach_woertern = staffeln_ort(k);
     verlange(&r, nach_woertern <= len);
     // Wörter und Kennungen der Folgen stehen als Text in der Stand-Datei (kb_abt_stand_schreibe). Darum gilt für
     // beide: nur sichtbare ASCII-Zeichen ohne Doppelpunkt, und kein Name zweimal. Sonst läse das Gerät nach dem
@@ -287,12 +322,24 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
         }
     }
     if (r.ok) {
+        // Format 11: Jede Staffel hat mindestens einen Tag, und jeder Tag gehört zu genau einer Staffel.
         r.pos = nach_woertern;
-        k->n_dabei = (uint16_t)lies(&r, 2);
-        verlange(&r, k->n_dabei <= KB_ABT_MAX_DABEI);
-        for (uint16_t i = 0; i < k->n_dabei && r.ok; i++) {
-            verlange(&r, pruefe_mit_laenge(&r, k->n_woerter, false) > 0 && lies(&r, 2) < k->n_stuecke);
+        k->n_staffeln = (uint16_t)lies(&r, 2);
+        uint32_t tage = 0;
+        for (uint16_t i = 0; i < k->n_staffeln && r.ok; i++) {
+            uint32_t n_tage = lies(&r, 2);
+            uint32_t sieg = lies(&r, 2);
+            uint32_t n_mit = lies(&r, 2);
+            verlange(&r, n_tage >= 1 && (sieg == KB_ABT_KEIN || sieg < k->n_woerter));
+            tage += n_tage;
+            pruefe_woerter(&r, n_mit, k->n_woerter);
+            uint32_t n_dabei = lies(&r, 2);
+            verlange(&r, n_dabei <= KB_ABT_MAX_DABEI);
+            for (uint32_t j = 0; j < n_dabei && r.ok; j++) {
+                verlange(&r, pruefe_mit_laenge(&r, k->n_woerter, false) > 0 && lies(&r, 2) < k->n_stuecke);
+            }
         }
+        verlange(&r, tage == k->n_folgen);
     }
     size_t nach_tabellen = r.pos;
     for (uint16_t f = 0; f < k->n_folgen && r.ok; f++) {
@@ -749,8 +796,14 @@ bool kb_abt_dabei(kb_abt_lauf_t *l)
     l->vorgemerkt = -1;
     l->schlange_n = 0;
     l->schlange[l->schlange_n++] = rd16(d, KOPF + 2u * FEST_DABEI);
-    size_t p = dabei_ort(l->k) + 2;
-    for (uint16_t i = 0; i < l->k->n_dabei; i++) {
+    // Die Dinge der Staffel, in der dieser Tag liegt.
+    staffel_t st;
+    size_t o = staffel_lesen(l->k, staffeln_ort(l->k) + 2, 0, &st);
+    while (l->folge >= st.bis) {
+        o = staffel_lesen(l->k, o, st.bis, &st);
+    }
+    size_t p = st.dabei;
+    for (uint16_t i = 0; i < st.n_dabei; i++) {
         bool gilt_hier = gilt_mit_laenge(d, &p, &w, false); // Dinge hängen nie am Gute-Nacht-Modus
         if (gilt_hier) {
             l->schlange[l->schlange_n++] = rd16(d, p);
@@ -771,12 +824,39 @@ void kb_abt_stand_leer(kb_abt_stand_t *s)
     memset(s, 0, sizeof(*s));
 }
 
-void kb_abt_wissen_vor(const kb_abt_stand_t *s, uint16_t folge, kb_abt_wissen_t *aus)
+static bool gespielt(const kb_abt_stand_t *s, uint16_t folge)
+{
+    return folge < KB_ABT_MAX_FOLGEN && ((s->gespielt >> folge) & 1u) != 0;
+}
+
+void kb_abt_wissen_vor(const kb_abt_stand_t *s, const kb_abt_karte_t *k, uint16_t folge, kb_abt_wissen_t *aus)
 {
     memset(aus, 0, sizeof(*aus));
-    for (uint16_t f = 0; f < folge && f < KB_ABT_MAX_FOLGEN; f++) {
-        if ((s->gespielt >> f) & 1u) {
-            vereinige(aus, &s->tage[f]);
+    if (k == NULL || k->d == NULL) {
+        return;
+    }
+    size_t o = staffeln_ort(k) + 2;
+    uint16_t f = 0;
+    for (uint16_t i = 0; i < k->n_staffeln && f <= folge; i++) {
+        staffel_t st;
+        o = staffel_lesen(k, o, f, &st);
+        // Am Anfang einer Staffel bleibt vom Wissen der Staffel davor nur, was in diese mitgeht.
+        kb_abt_wissen_t mit;
+        memset(&mit, 0, sizeof(mit));
+        for (uint16_t w = 0; w < st.n_mit; w++) {
+            uint16_t wort = rd16(k->d, st.mit + 2u * w);
+            if (kb_abt_weiss(aus, wort)) {
+                kb_abt_merke(&mit, wort);
+            }
+        }
+        *aus = mit;
+        for (; f < st.bis && f < folge; f++) {
+            if (gespielt(s, f)) {
+                vereinige(aus, &s->tage[f]);
+            }
+        }
+        if (folge < st.bis) {
+            return;
         }
     }
 }
@@ -796,9 +876,23 @@ void kb_abt_tag_beenden(kb_abt_stand_t *s, const kb_abt_lauf_t *l)
 
 int kb_abt_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k)
 {
-    for (uint16_t f = 0; f < k->n_folgen; f++) {
-        if (((s->gespielt >> f) & 1u) == 0) {
-            return f;
+    if (k == NULL || k->d == NULL) {
+        return -1;
+    }
+    size_t o = staffeln_ort(k) + 2;
+    uint16_t f = 0;
+    for (uint16_t i = 0; i < k->n_staffeln; i++) {
+        staffel_t st;
+        o = staffel_lesen(k, o, f, &st);
+        bool gewonnen = st.sieg == KB_ABT_KEIN;
+        for (; f < st.bis; f++) {
+            if (!gespielt(s, f)) {
+                return f;
+            }
+            gewonnen = gewonnen || kb_abt_weiss(&s->tage[f], st.sieg);
+        }
+        if (!gewonnen) {
+            return st.bis - 1; // Noch ein Versuch: Der letzte Tag kommt wieder, bis Kunibert gewinnt.
         }
     }
     return -1;

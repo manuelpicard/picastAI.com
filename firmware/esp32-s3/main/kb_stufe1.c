@@ -489,7 +489,7 @@ static bool spiele_tag(uint16_t folge, bool alt)
 {
     kb_abt_wissen_t vorher;
     kb_karte_tag_t tag;
-    kb_abt_wissen_vor(&s_stand, folge, &vorher);
+    kb_abt_wissen_vor(&s_stand, &s_karte, folge, &vorher);
     // Ohne Tasten-Platine drückt niemand: Kunibert entscheidet an jeder Wahl selbst ("Gute Nacht").
     if (!kb_abt_beginne(&s_lauf, &s_karte, folge, &vorher, 1, !s_tasten_da)) {
         // Das liefert kb_abt_beginne nur, wenn es die Folge auf der Karte nicht gibt (oder keine Karte offen ist).

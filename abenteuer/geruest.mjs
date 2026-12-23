@@ -34,11 +34,11 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gilt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, TAKT, WARTEN, ohneDruck, staffelAus, mitnehmenVor } from "./folge.mjs";
+import { gilt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, SIEG, TAKT, WARTEN, ohneDruck, staffelAus, mitnehmenVor } from "./folge.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const GERUEST_ORDNER = join(HIER, "geruest");
-export const SIEG = "sieg";
+export { SIEG };
 /** Speichergrenze für JavaScript beim Durchrechnen (node --max-old-space-size), in MB; geruest.test.mjs prüft sie. */
 export const SPEICHER_MB = 1536;
 

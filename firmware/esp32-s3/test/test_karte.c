@@ -241,7 +241,8 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
 {
     const size_t knoten = kreis ? 12 : 4;
     size_t woerter = 16 + 28 + 4u * n_folgen; // seit Format 9 vierzehn feste Sätze
-    size_t anfang = woerter + 24u * n_woerter + 2; // dahinter 2 Byte: keine Dinge für „dabei“
+    size_t staffeln = woerter + 24u * n_woerter; // dahinter die Tabelle der Staffeln: eine einzige, ohne letzten Versuch,
+    size_t anfang = staffeln + 2 + 8;            // ohne Mitgebrachtes und ohne Dinge für „dabei“ (Format 11)
     size_t je_folge = 56 + 4 + knoten;
     *len = anfang + je_folge * n_folgen;
     uint8_t *d = calloc(1, *len);
@@ -255,6 +256,9 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
     for (uint16_t w = 0; w < n_woerter; w++) {
         snprintf((char *)d + woerter + 24u * w, 24, "wort-%03u-abcdefghijklmn", (unsigned)(w % 1000u));
     }
+    w16(d, staffeln, 1);
+    w16(d, staffeln + 2, n_folgen);
+    w16(d, staffeln + 4, KB_ABT_KEIN);
     for (uint16_t f = 0; f < n_folgen; f++) {
         size_t o = anfang + je_folge * f;
         w32(d, 44 + 4u * f, (uint32_t)o);
@@ -469,7 +473,7 @@ int main(int argc, char **argv)
     stand_b = stand_a;
     if (karte.n_folgen > 1) {
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&stand_b, 1, &vorher);
+        kb_abt_wissen_vor(&stand_b, &karte, 1, &vorher);
         PRUEFE(kb_abt_beginne(&lauf, &karte, 1, &vorher, 1, true));
         while (kb_abt_naechstes(&lauf).art != KB_ABT_ENDE) {
         }
@@ -932,7 +936,7 @@ int main(int argc, char **argv)
     if (karte.n_folgen > 1) {
         PRUEFE(kb_karte_naechste_folge(&gelesen, &karte, true) == 1);
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&gelesen, 1, &vorher);
+        kb_abt_wissen_vor(&gelesen, &karte, 1, &vorher);
         PRUEFE(memcmp(&vorher, &tag1, sizeof(vorher)) == 0); // Tag 2 weiß, was Tag 1 gebracht hat
         PRUEFE(kb_abt_beginne(&lauf, &karte, 1, &vorher, 2, false));
         kb_karte_spiele_tag(ordner, &lauf, 7, sammle, &z, &tag);
@@ -951,7 +955,7 @@ int main(int argc, char **argv)
     z.vergleiche = false;
     if (stumm_folge >= 0) {
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&stand, (uint16_t)stumm_folge, &vorher);
+        kb_abt_wissen_vor(&stand, &karte, (uint16_t)stumm_folge, &vorher);
         PRUEFE(kb_abt_beginne(&lauf, &karte, (uint16_t)stumm_folge, &vorher, 1, false));
     } else {
         PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));

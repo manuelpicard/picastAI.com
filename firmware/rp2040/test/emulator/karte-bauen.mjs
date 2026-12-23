@@ -47,15 +47,16 @@ export function pruefTon(kennung, werte) {
  * Sprechzeit (1 = echte Länge, rund 1 GB). rueckwaerts: Die Tondateien kommen in umgekehrter Reihenfolge auf die Karte;
  * dann stehen die Dateien von Tag 1 in ihren Ordnern ganz hinten, wo das Suchen am längsten dauert.
  * ohneStandOrdner: Der Ordner KUNIBERT/STAND fehlt (eine von Hand zusammenkopierte Karte); das Gerät legt ihn dann an.
+ * bisStaffel: alle Staffeln bis zu dieser (sonst nur Staffel 1). stand: Inhalt von STAND.TXT, dem Spielstand im roten Buch.
  * fat (16 oder 32), ohnePartition, groesseMb, clusterKb: eine andere Art von Karte, zum Beispiel eine alte kleine.
  * Liefert { abbild, laengen, inhalt, partitionBytes, karte }.
  */
-export function baueKarte({ ziel, tempo = 12, groesseMb = 4096, clusterKb = 32, staffel = null, mitEntwuerfen = false, rueckwaerts = false, ohneStandOrdner = false, fat = 32, ohnePartition = false }) {
+export function baueKarte({ ziel, tempo = 12, groesseMb = 4096, clusterKb = 32, bisStaffel = null, mitEntwuerfen = false, rueckwaerts = false, ohneStandOrdner = false, stand = null, fat = 32, ohnePartition = false }) {
   rmSync(ziel, { recursive: true, force: true });
   mkdirSync(ziel, { recursive: true });
   const karte = join(ziel, "karte");
   const args = [join(REPO, "abenteuer", "karte.mjs"), "--nur-daten", "--ziel", karte];
-  if (staffel) args.push("--staffel", String(staffel));
+  if (bisStaffel) args.push("--bis-staffel", String(bisStaffel));
   if (mitEntwuerfen) args.push("--mit-entwuerfen");
   execFileSync(process.execPath, args, { cwd: REPO, stdio: ["ignore", "ignore", "inherit"] });
   const inhalt = JSON.parse(readFileSync(join(karte, "inhalt.json"), "utf8"));
@@ -99,6 +100,11 @@ export function baueKarte({ ziel, tempo = 12, groesseMb = 4096, clusterKb = 32, 
   const umgebung = { ...still, env: { ...process.env, MTOOLS_SKIP_CHECK: "1" } };
   execFileSync("mmd", ["-i", bild, "::KUNIBERT", "::KUNIBERT/T", "::KUNIBERT/K", ...(ohneStandOrdner ? [] : ["::KUNIBERT/STAND"])], umgebung);
   execFileSync("mcopy", ["-i", bild, join(karte, "KUNIBERT", "STAFFEL.KB"), join(karte, "KUNIBERT", "KI-HINWEIS.TXT"), "::KUNIBERT/"], umgebung);
+  if (stand !== null) {
+    const datei = join(ziel, "STAND.TXT");
+    writeFileSync(datei, stand);
+    execFileSync("mcopy", ["-i", bild, datei, "::KUNIBERT/STAND/"], umgebung);
+  }
   // In der Reihenfolge der Nummern (oder genau umgekehrt), damit jedes Abbild gleich aussieht: Ordner für Ordner.
   if (rueckwaerts) dateien.reverse();
   const jeOrdner = new Map();

@@ -14,8 +14,9 @@
 // <Länge Stand>", danach genau so viele Bytes Eingaben und Stand-Text (ohne Trennzeichen). Nach jeder Spur folgt die
 // Zeile "##ENDE <0|1>" (1 = Fehler wie beim Rückgabewert eines einzelnen Laufs).
 // Erste Zeile (seit Format 6): "A <Titel-Stück dieser Folge> R <Rückblick-Stücke des zuletzt gespielten Tages>"
-// (ohne Rückblick: "R -"). Danach je Zeile: "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "H <Wörter von heute>"
-// und der neue Stand als Text.
+// (ohne Rückblick: "R -"). Zweite Zeile (seit Format 11): "M <Wörter, die Kunibert am Morgen weiß>". Danach je Zeile:
+// "T <Stück>", "K <Klang>", "W <Tasten> <vorgemerkt>", am Schluss "E", "N <nächste Folge ab 0 oder -1>" (seit Format 11),
+// "H <Wörter von heute>" und der neue Stand als Text.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,6 +34,18 @@ static uint8_t *lies_datei(const char *name, size_t *len)
     *len = d == NULL ? 0 : fread(d, 1, platz, f);
     fclose(f);
     return d;
+}
+
+/* Eine Zeile: der Buchstabe und die Wörter. */
+static void zeile_woerter(char art, const kb_abt_karte_t *karte, const kb_abt_wissen_t *w)
+{
+    printf("%c", art);
+    for (uint16_t i = 0; i < karte->n_woerter; i++) {
+        if (kb_abt_weiss(w, i)) {
+            printf(" %s", kb_abt_wort(karte, i));
+        }
+    }
+    printf("\n");
 }
 
 /* Spielt einen Tag und schreibt die Spur nach stdout. Rückgabe: 0 gut, 1 Fehler (Kreis oder Folge fehlt). */
@@ -56,7 +69,8 @@ static int spiele(const kb_abt_karte_t *karte, uint16_t folge, uint8_t spieler, 
     }
     printf("\n");
     kb_abt_wissen_t vorher;
-    kb_abt_wissen_vor(&stand, folge, &vorher);
+    kb_abt_wissen_vor(&stand, karte, folge, &vorher);
+    zeile_woerter('M', karte, &vorher);
     static kb_abt_lauf_t lauf;
     if (!kb_abt_beginne(&lauf, karte, folge, &vorher, spieler, gute_nacht)) {
         fprintf(stderr, "Diese Folge gibt es auf der Karte nicht\n");
@@ -90,14 +104,9 @@ static int spiele(const kb_abt_karte_t *karte, uint16_t folge, uint8_t spieler, 
             break;
         }
     }
-    printf("E%s\nH", lauf.fehler ? " Kreis" : "");
-    for (uint16_t w = 0; w < karte->n_woerter; w++) {
-        if (kb_abt_weiss(&lauf.heute, w)) {
-            printf(" %s", kb_abt_wort(karte, w));
-        }
-    }
-    printf("\n");
     kb_abt_tag_beenden(&stand, &lauf);
+    printf("E%s\nN %d\n", lauf.fehler ? " Kreis" : "", kb_abt_naechste_folge(&stand, karte));
+    zeile_woerter('H', karte, &lauf.heute);
     static char text[8192];
     kb_abt_stand_schreibe(&stand, karte, text, sizeof(text));
     fputs(text, stdout);

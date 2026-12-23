@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      10
+#define KB_ABT_FORMAT      11
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -54,7 +54,7 @@ typedef struct {
     uint16_t n_woerter;
     uint16_t n_stuecke;
     uint16_t n_klaenge;
-    uint16_t n_dabei; /**< Dinge für „Was Kunibert dabeihat“ */
+    uint16_t n_staffeln; /**< Staffeln auf der Karte, in der Reihenfolge ihrer Tage (seit Format 11) */
 } kb_abt_karte_t;
 
 typedef enum {
@@ -175,7 +175,8 @@ bool kb_abt_nochmal(kb_abt_lauf_t *l);
 
 /**
  * „Was Kunibert dabeihat“ (langer Druck auf die Erzähltaste): Steht eine Wahl an, sagt der Erzähler, was Kunibert
- * bei sich trägt (nie, was er weiß), danach wieder die Frage. false: Es steht keine Wahl an.
+ * bei sich trägt (nie, was er weiß), danach wieder die Frage. Es gelten die Dinge der Staffel, in der der Tag liegt.
+ * false: Es steht keine Wahl an.
  */
 bool kb_abt_dabei(kb_abt_lauf_t *l);
 
@@ -245,11 +246,19 @@ typedef struct {
 } kb_abt_stand_t;
 
 void kb_abt_stand_leer(kb_abt_stand_t *s);
-/** Was Kunibert am Morgen einer Folge weiß: alles aus den Tagen davor. */
-void kb_abt_wissen_vor(const kb_abt_stand_t *s, uint16_t folge, kb_abt_wissen_t *aus);
+/**
+ * Was Kunibert am Morgen einer Folge weiß: alles aus den Tagen davor in derselben Staffel, und aus der Staffel davor
+ * nur, was sie mitgibt (seit Format 11; staffel.mitnehmen, startwissen in abenteuer/folge.mjs). Ohne die Staffel davor
+ * auf der Karte beginnt er ohne Wissen.
+ */
+void kb_abt_wissen_vor(const kb_abt_stand_t *s, const kb_abt_karte_t *k, uint16_t folge, kb_abt_wissen_t *aus);
 /** Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. */
 void kb_abt_tag_beenden(kb_abt_stand_t *s, const kb_abt_lauf_t *l);
-/** Die nächste Folge, die noch nicht gespielt ist; -1, wenn alle gespielt sind. */
+/**
+ * Die nächste Folge, die noch nicht gespielt ist; -1, wenn alle gespielt sind. Seit Format 11 (naechsteFolge in
+ * abenteuer/folge.mjs): Hat Kunibert am letzten Tag einer Staffel nicht gewonnen, ist dieser Tag wieder der nächste,
+ * bis er gewinnt. Erst dann beginnt die nächste Staffel (docs/Kunibert-Bogen.md, „Reihenfolge“).
+ */
 int kb_abt_naechste_folge(const kb_abt_stand_t *s, const kb_abt_karte_t *k);
 /**
  * Der zuletzt gespielte Tag: die späteste gespielte Folge der Karte; -1, wenn noch keiner gespielt ist.
