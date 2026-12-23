@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
+  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
   MUSIK, istMusik, MAX_KLAENGE_JE_WEG,
 } from "./folge.mjs";
@@ -402,11 +402,26 @@ test("Stand: ein Tag ersetzt sein altes Wissen, spätere Tage verfallen", () => 
   assert.deepEqual(Object.keys(stand), ["tage"]);
 });
 
+test("schonGewusst: gefragt wird nur, was Kunibert hier noch nicht sicher weiß", () => {
+  const folge = (knoten) => ({ id: "x", start: "a", knoten });
+  const wahl = (schwert, schild) => ({ text: ["Los."], frage: "Was?", wahl: { schwert, schild }, warten: { ziel: "w" } });
+  const ende = { text: [{ wenn: "wort", text: "Das kannte er." }, "Aus."], ende: true };
+  // Nur ein Weg merkt es: Die Frage ist echt.
+  assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b" }), w: { text: ["Hm."], weiter: "b" }, b: ende })), []);
+  // Alle Wege merken es, auch das Abwarten: Danach zu fragen, ist sinnlos.
+  assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b", merkt: ["wort", "mehr"] }), w: { text: ["Hm."], merkt: "wort", weiter: "b" }, b: ende })), [{ knoten: "b", wort: "wort" }]);
+  // Der Knoten merkt es selbst: auch in einer Weiche und unter „nicht“.
+  assert.deepEqual(schonGewusst(folge({ a: { text: ["Los."], merkt: "wort", weiche: [{ wenn: { nicht: "wort" }, ziel: "b" }, { ziel: "c" }] }, b: { text: ["Nein."], ende: true }, c: { text: ["Ja."], ende: true } })), [{ knoten: "a", wort: "wort" }]);
+  // Erst fragen, dann merken: richtig.
+  assert.deepEqual(schonGewusst(folge({ a: { text: [{ wenn: "wort", text: "Das kannte er." }, "Los."], weiter: "b" }, b: { text: ["Aus."], merkt: "wort", ende: true } })), []);
+});
+
 test("die Prüfung findet kaputte Folgen", () => {
   const faelle = [
     ["Kreis", (f) => { f.knoten.berg_laterne.weiter = "morgen"; }, /Kreis/],
     ["totes Ziel", (f) => { f.knoten.bruecke.wahl.schild.ziel = "nirgends"; }, /ziel zeigt auf keinen Knoten/],
     ["nie erreichbar", (f) => { f.knoten.insel = { text: ["Eine Insel."], ende: true }; }, /nie erreichbar/],
+    ["gefragt und im selben Knoten gemerkt", (f) => { f.knoten.berg.merkt = "mut"; f.knoten.berg.text.unshift({ wenn: "mut", text: "Das wusste er schon." }); }, /Knoten berg: fragt nach "mut", das Kunibert hier immer schon weiß/],
     ["Ende mit Frage", (f) => { f.knoten.abend.text.push("Und was passiert wohl morgen?"); }, /fragt nicht nach/],
     ["Wort gegen den Kanon", (f) => { f.knoten.berg.text.push("Überall war Blut."); }, /passt nicht zum Kanon/],
     ["Ziffern", (f) => { f.knoten.berg.text.push("Er zählte bis 12."); }, /Ziffern/],
