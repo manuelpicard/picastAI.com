@@ -725,7 +725,9 @@ export const planFuer = (nummer) => (nummer === 1 ? planStaffel1 : planNachKnote
 /**
  * Die erste Frage eines Tags: die Knoten mit Wahl, die man vom Start aus über Weiter, Weichen und Takte (alle Zweige)
  * zuerst erreicht. Ein Takt ist keine Frage (dort gibt es kein Abwarten). Meist ein Knoten; ein Tag mit einer Weiche am
- * Morgen (Tag 7: Sieg schon da oder nicht) hat mehrere.
+ * Morgen (Tag 7: Sieg schon da oder nicht) hat mehrere. Kleine Wahlen davor (kleineWahl) zählen dazu, verschieben die
+ * erste Frage aber nicht: Danach ist alles gleich, und die nächste Frage ist immer noch die erste des Gerüsts (seit
+ * 23.12.2026, Staffel 2, Tag 6: Was tut Kunibert, bis es Mittag ist?).
  */
 export function ersteFragen(folge) {
   const erste = [];
@@ -737,7 +739,11 @@ export function ersteFragen(folge) {
     gesehen.add(name);
     const k = folge.knoten[name];
     if (!k || k.ende) continue;
-    if (k.wahl) { erste.push(name); continue; }
+    if (k.wahl) {
+      erste.push(name);
+      if (kleineWahl(folge, name)) for (const o of Object.values(k.wahl)) offen.push(o.ziel);
+      continue;
+    }
     if (k.takt) offen.push(k.takt.frueh, k.takt.ziel);
     if (k.weiter !== undefined) offen.push(k.weiter);
     for (const w of k.weiche ?? []) offen.push(w.ziel);
