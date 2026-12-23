@@ -6,7 +6,7 @@
   "knoten": {
     "nacht": {
       "text": [
-        { "text": "Der Hahn krähte, und Ritter Kunibert stand auf. So machte man das im Gasthaus. Kräht der Hahn, ist der Tag da.", "klang": "morgenlied" },
+        { "text": "Der Hahn krähte, und Ritter Kunibert machte die Augen auf. So geht das jeden Morgen im Gasthaus. Kräht der Hahn, ist der Tag da.", "klang": "morgenlied" },
         { "text": "Er setzte sich auf die Bettkante und zog den linken Stiefel an. Draußen krähte es noch einmal. Kunibert tastete nach dem rechten Stiefel. Er sah ihn nicht. Er sah überhaupt nichts.", "klang": "hahn" },
         "Es war stockdunkel. Im kleinen Fenster standen noch alle Sterne, nur der Mond war weg. Das war kein Morgen. Das war mitten in der Nacht. Und so kalt war es, dass Kunibert den einen Stiefel gleich anließ.",
         { "wenn": "stunde", "text": "Der Mond weg, und der Hahn kräht. Kunibert wusste, was das hieß. Irgendwo im Dorf war jetzt der Dieb. Und der Ritter hatte erst einen Stiefel an." },
@@ -36,7 +36,7 @@
     "n_schwert": {
       "text": [
         "Kunibert hüpfte. Klack machte der Stiefel. Tapp machte die Socke. Klack, tapp, bis ans kleine Fenster.",
-        "Unten lag Nebel, weiß wie Milch, und nur die Dächer guckten heraus. Nichts rührte sich. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
+        "Vom Bach kroch Nebel zwischen die Häuser, weiß wie Milch. Sonst rührte sich nichts. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
       ],
       "weiter": "topf"
     },
@@ -104,7 +104,7 @@
     "t_schild": {
       "text": [
         "Der Müller fing noch einmal von vorn an, und Kunibert nickte. Nicken ist höflich. Aber wenn einer müde ist, dann ist Nicken gefährlich. Der Kopf geht hinunter und kommt jedes Mal ein bisschen später wieder herauf.",
-        "Beim siebten Nicken blieb er unten. Dort stand der Brei. Er war noch warm. Die Wirtin legte wortlos ein Tuch neben Kuniberts Teller, und der Müller war ein kleines bisschen beleidigt."
+        "Beim siebten Nicken blieb er unten. Dort stand der Brei. Er war noch warm. Die Wirtin legte ein Tuch neben Kuniberts Schüssel und sagte kein Wort, und der Müller war ein kleines bisschen beleidigt."
       ],
       "weiter": "wirtin"
     },
@@ -125,7 +125,7 @@
     "wirtin": {
       "text": [
         "Dann standen die Leute auf und gingen an ihre Arbeit. Man müsste einmal mit ihr reden, sagte einer in der Tür. Man müsste sie fortschicken, sagte ein anderer.",
-        { "wenn": "glutkasten", "text": "Nur der Schmied blieb noch sitzen, mit ganz kleinen Augen. Er stellte etwas neben Kuniberts Teller, und der ganze Tisch wackelte. Es war der Kasten aus Eisen. „Meine Glut ist noch da“, sagte er. „Nimm du ihn, Ritter. Er knackt und leuchtet einem die ganze Nacht ins Gesicht.“ Kunibert trug ihn mit beiden Armen hinauf in sein Zimmer.", "stimmen": ["schmied", "schmied"] },
+        { "wenn": "glutkasten", "text": "Nur der Schmied blieb noch sitzen, mit ganz kleinen Augen. Er stellte etwas neben Kuniberts Schüssel, und der ganze Tisch wackelte. Es war der Kasten aus Eisen. „Meine Glut ist noch da“, sagte er. „Nimm du ihn, Ritter. Er knackt und leuchtet einem die ganze Nacht ins Gesicht.“ Kunibert trug ihn mit beiden Armen hinauf in sein Zimmer.", "stimmen": ["schmied", "schmied"] },
         { "text": "Die Wirtin wischte den Tisch ab. „Der Müller hat gesehen, was er gesehen hat“, sagte sie leise. „Aber er ist nicht der Einzige, der nachts wach ist. Man muss nur sehen, wer am Tag gähnt.“", "stimmen": ["wirtin", "wirtin"] },
         { "text": "„Heute gähnt doch jeder“, sagte Kunibert und gähnte. „Aber die Bäckerin gähnt jeden Morgen“, sagte die Wirtin. „Die steht die ganze Nacht am Ofen. Und der Hirtenjunge wacht draußen bei seinen Lämmern.“", "stimmen": ["kunibert", "wirtin", "wirtin"] },
         { "text": "Dann zeigte sie mit dem Lappen aus dem Fenster. Am Brunnen malten drei Kinder etwas an die Mauer. „Das Kleinste ist vorhin im Stehen eingeschlafen“, sagte sie. „Das passiert keinem Kind, das nachts im Bett war.“", "stimmen": ["wirtin", "wirtin"] },
@@ -215,7 +215,7 @@
     "b_glas": {
       "text": [
         "Die Bäckerin drehte das Glas um, und der Sand rieselte von vorn. Immer wenn er unten ist, sagte sie, kommt das nächste Blech in den Ofen. So geht die ganze Nacht. Und sie zählte es ihm auf. Erst die Brötchen. Dann das dunkle Brot. Dann der Hahn. Dann die Brezeln.",
-        { "text": "„Der Hahn?“, fragte Kunibert. Natürlich nicht in den Ofen, sagte die Bäckerin. Der kräht dann. Jedes Mal im selben Glas, gleich wenn der Mond untergegangen ist. Kälter wird es in der ganzen Nacht nicht. Da macht sie schnell die Ofentür zu, damit ihr die Hitze nicht davonläuft.", "stimmen": ["kunibert"] },
+        { "text": "„Der Hahn?“, fragte Kunibert. Natürlich nicht in den Ofen, sagte die Bäckerin. Der kräht dann. Jedes Mal im selben Glas, gleich wenn der Mond untergegangen ist. Kälter wird es in der ganzen Nacht nicht. Da mache ich schnell die Ofentür zu, sagte sie, damit mir die Hitze nicht davonläuft.", "stimmen": ["kunibert"] },
         { "wenn": { "nicht": "stunde" }, "text": "„Und das macht er jede Nacht?“, fragte Kunibert. Die Bäckerin schüttelte den Kopf. Wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln. Und am Morgen darauf fehlt im ganzen Dorf keine Glut.", "stimmen": ["kunibert"] },
         { "wenn": { "nicht": "stunde" }, "text": "Kunibert sah dem Sand zu. In einer klaren Nacht geht der Mond unter, und dann kommt der Dieb. Dann kräht der Hahn. Und bei Regen bleiben alle beide daheim." },
         { "wenn": "stunde", "text": "Das mit dem Mond wusste Kunibert schon. „Der Hahn kräht, weil dann der Dieb da ist“, sagte er. „Und der kommt nur in klaren Nächten.“ Die Bäckerin hob die Augenbrauen. Stimmt, sagte sie. Wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln.", "stimmen": ["kunibert", "kunibert"] },
@@ -293,7 +293,7 @@
         { "text": "„Da bist du ja“, sagte Kunibert und rückte den Helm gerade. Es regnete Weidenkätzchen. Die Weide kannte er. Suchen musste er hier nichts mehr. Er musste nur vergleichen.", "stimmen": ["kunibert"] },
         "Oben hing ein Ast herunter, der war gestern noch heil gewesen. Unten hatte der Regen den Schlamm glatt gewaschen wie einen Teller. Jetzt standen neue Tritte darin, tief wie Suppenschüsseln. Und wieder lief ein breiter Streifen plattes Gras auf das Dorf zu.",
         { "text": "„Schon wieder derselbe Baum“, sagte Kunibert. So wie der Schmied im Gasthaus immer auf derselben Bank sitzt. Gestern hatte er es sich gedacht. Heute wusste er es.", "stimmen": ["kunibert"] },
-        "Und warum ihn keiner kommen sah, das wusste er jetzt auch. In so einem Nebel sieht ein Ritter ja nicht einmal einen Baum, den er kennt.",
+        "Und warum keiner den Dieb kommen sah, das wusste er jetzt auch. In so einem Nebel sieht ein Ritter ja nicht einmal einen Baum, den er kennt.",
         "Als er wieder zu den Schafen kam, war sein Helm voller Weidenkätzchen, silbern und weich, bis über die Ohren. Der Junge sah ihn an. Er sah seine Lämmer an. Dann musste er sich ganz schnell umdrehen, und seine Schultern wackelten."
       ],
       "weiter": "abend"
