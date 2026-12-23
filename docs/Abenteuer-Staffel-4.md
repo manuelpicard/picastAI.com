@@ -50,7 +50,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Der heißeste Tag: Der Drache kreist über dem Haus der alten Frau. Lichtung, Schmiede oder Hang des Köhlers. Kunibert bekommt den Stein, und der Topf wird still. Gerüst: `abenteuer/geruest-4/001-der-heisseste-tag.json` | offen |
+| 1 | Der heißeste Tag: Der Drache kreist über dem Haus der alten Frau. Lichtung, Schmiede oder Hang des Köhlers. Kunibert bekommt den Stein, und der Topf wird still. Gerüst: `abenteuer/geruest-4/001-der-heisseste-tag.json` | offen (im Chat in Arbeit seit 23.12.2026, 17:20) |
 | 2 | Hinauf zum Pass: mit Wagen, Kutscher und alter Frau. Ein Abend zwischen Schnee und Sommer. Abwarten ist am Feuer klug. Gerüst: `abenteuer/geruest-4/002-hinauf-zum-pass.json` | offen |
 | 3 | In der Schlucht: Kunibert ist allein. Bachbett, Steig oder Höhle. Mittags wird der Stein wach, und der Kessel ist der Köder (Takt, für alle). Gerüst: `abenteuer/geruest-4/003-in-der-schlucht.json` | offen |
 | 4 | Am großen Fluss: die Fährfrau, die neun Dinge auf einmal fragt, dann der Drache tief über dem Wasser und ein Gewitter. Abwarten ist am Ufer klug. Gerüst: `abenteuer/geruest-4/004-am-grossen-fluss.json` | offen |
