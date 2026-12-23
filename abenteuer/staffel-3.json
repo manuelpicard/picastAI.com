@@ -2,7 +2,9 @@
   "id": "staffel-3",
   "titel": "Wer nimmt die Glut?",
   "tagesansage": "Es ist Frühling im Tal.",
-  "folgen": [],
+  "folgen": [
+    "001-der-kalte-herd"
+  ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
