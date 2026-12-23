@@ -350,16 +350,22 @@ class AktionTest(unittest.TestCase):
         self.assertIsNone(ap.ohne_bremse_bis(text, b(2026, 12, 22, 8, 59)))
         self.assertIsNone(ap.ohne_bremse_bis("", b(2026, 12, 22, 12)))
 
-    def test_nur_ein_lauf_an_der_werkstatt(self):
+    def test_hoechstens_drei_laeufe_an_der_werkstatt(self):
         start = eintrag(b(2026, 12, 22, 6, 37), "Start · Bauen · Di 22.12. 06:37")
         ende = eintrag(b(2026, 12, 22, 9, 0), "Ende · Bauen · Di 22.12. 09:00 · fertig")
         planen = eintrag(b(2026, 12, 22, 9, 1), "Start · Planen & Bericht · Di 22.12. 09:01")
-        self.assertEqual(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 30)), (b(2026, 12, 22, 6, 37), "Bauen"))
-        self.assertIsNone(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 37)), "nach drei Stunden gilt er als abgebrochen")
-        self.assertIsNone(ap.laufende_werkstatt([start, ende, planen], b(2026, 12, 22, 9, 30)))
-        for rolle, erwartet, gepostet in (("Prüfen", 10, 0), ("Planen & Bericht", 0, 1)):
+        self.assertEqual(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 30)), [(b(2026, 12, 22, 6, 37), "Bauen")])
+        self.assertEqual(ap.laufende_werkstatt([start], b(2026, 12, 22, 9, 37)), [], "nach drei Stunden gilt er als abgebrochen")
+        self.assertEqual(ap.laufende_werkstatt([start, ende, planen], b(2026, 12, 22, 9, 30)), [])
+        zweiter = eintrag(b(2026, 12, 22, 7, 0), "Start · Bauen · Di 22.12. 07:00")
+        dritter = eintrag(b(2026, 12, 22, 7, 30), "Start · Prüfen · Di 22.12. 07:30")
+        self.assertEqual([z for z, _ in ap.laufende_werkstatt([start, zweiter, ende], b(2026, 12, 22, 9, 10))],
+                         [b(2026, 12, 22, 7, 0)], "ein Ende gehört zum ältesten Start derselben Rolle")
+        drei = [start, zweiter, dritter]
+        for schon, rolle, erwartet, gepostet in (([start, zweiter], "Prüfen", 0, 1), (drei, "Prüfen", 10, 0),
+                                                 (drei, "Bauen", 10, 0), (drei, "Planen & Bericht", 0, 1)):
             with mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh") as gh, \
-                    mock.patch.object(ap, "eigene_kommentare", return_value=[start]), \
+                    mock.patch.object(ap, "eigene_kommentare", return_value=schon), \
                     mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 22, 8, 0)), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(ap.befehl_lauf(rolle, "start", ""), erwartet, rolle)
@@ -715,6 +721,64 @@ class FolgenTest(unittest.TestCase):
         self.assertTrue(ende.startswith("keine: Staffel 5 ist fertig geschrieben"), ende)
         # Die Tage einer späteren Staffel gehen genauso wie in Staffel 1.
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig, 2))
+
+    def test_tage_nebeneinander(self):
+        """Fassung 20: Belegte Tage überspringt die Zeile; ist nichts frei, sagt sie es."""
+        tage = [(1, "a", "überarbeitet (PR #1)"), (2, "b", "Entwurf (PR #2)"), (3, "c", "offen"), (4, "d", "offen")]
+        self.assertIn("Tag 2: Hörprobe", ap.naechste_station(tage))
+        self.assertIn("Tag 3: Entwurf", ap.naechste_station(tage, belegt={2}))
+        self.assertIn("Tag 4: Entwurf", ap.naechste_station(tage, belegt={2, 3}))
+        im_chat = tage[:3] + [(4, "d", "offen (im Chat in Arbeit seit 22.12.2026, 16:10)")]
+        nichts = ap.naechste_station(im_chat, spielprobe=False, belegt={2, 3})
+        self.assertTrue(nichts.startswith("keine frei: Tag 2, Tag 3, Tag 4 in Arbeit"), nichts)
+        self.assertNotIn("Spielprobe", nichts)
+
+    def test_belegte_tage_aus_dem_titel(self):
+        for titel, tage in (("[Autopilot N1] Staffel 2, Tag 4: Entwurf (ändert, was Kinder hören)", {4}),
+                            ("Staffel 2, Tag 4 bis 7: Entwürfe", {4, 5, 6, 7}), ("Staffel 2, Tag 5 und 6: Hörprobe", {5, 6}),
+                            ("Staffel 2, Tag 4, 6 und 7: Entwürfe", {4, 6, 7}), ("Staffel 3, Tag 4: Entwurf", set()),
+                            ("Gerüst Staffel 2", set()), (None, set())):
+            self.assertEqual(ap.belegte_tage(titel, 2), tage, titel)
+
+    def test_vorziehen(self):
+        """Ist in der aktuellen Staffel nichts frei, nennt `lage` den ersten freien Tag der nächsten Staffel."""
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+
+            def plan(nummer, *staende):
+                (wurzel / f"Abenteuer-Staffel-{nummer}.md").write_text(
+                    "| Tag | Folge | Stand |\n| --- | --- | --- |\n"
+                    + "".join(f"| {i} | A | {stand} |\n" for i, stand in enumerate(staende, 1)), encoding="utf-8")
+
+            def vor(*titel):
+                treffer = ap.naechste_mit_freiem_tag(ap.staffel_plaene(wurzel), 2, list(titel))
+                return treffer and treffer[0]
+
+            plan(2, "überarbeitet (PR #1)", "offen (im Chat in Arbeit)", "Entwurf (PR #2)")
+            self.assertIsNone(vor(), "Staffel 3 hat noch keinen Plan")
+            plan(3, "offen", "offen")
+            self.assertIsNone(vor(), "Tag 3 von Staffel 2 ist frei: Hörprobe")
+            self.assertEqual(vor("Staffel 2, Tag 3: überarbeitet"), 3)
+            self.assertEqual(vor("Staffel 2, Tag 3", "Staffel 3, Tag 1: Entwurf"), 3, "Tag 2 ist noch frei")
+            self.assertIsNone(vor("Staffel 2, Tag 3", "Staffel 3, Tag 1 und 2"))
+            plan(2, "überarbeitet (PR #1)", "überarbeitet (PR #2)")
+            self.assertIsNone(vor(), "Staffel 2 braucht jetzt ihre Spielprobe, nicht Staffel 3")
+
+    def test_aktuelle_staffel(self):
+        """Das Gerüst der nächsten Staffel darf schon dastehen: Die Werkstatt bleibt bei der ersten unfertigen."""
+        fertig = self.PLAN.replace("Entwurf (PR #162)", "überarbeitet (PR #171)").replace("| offen |", "| überarbeitet (PR #172) |")
+        erledigt = fertig + "\n**Spielprobe:** erledigt (PR #301, 12.12.2026)\n"
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+            def staffeln(*texte):
+                for n, text in enumerate(texte, 1):
+                    (wurzel / f"Abenteuer-Staffel-{n}.md").write_text(text, encoding="utf-8")
+                return ap.aktuelle_staffel(ap.staffel_plaene(wurzel))[0]
+            self.assertEqual(staffeln(erledigt, self.PLAN, self.PLAN), 2)
+            self.assertEqual(staffeln(erledigt, fertig, self.PLAN), 2, "die Spielprobe fehlt noch")
+            self.assertEqual(staffeln(erledigt, erledigt, self.PLAN), 3)
+            self.assertEqual(staffeln(erledigt, erledigt, erledigt), 3, "alle fertig: die höchste, dann Station 4")
+            self.assertEqual(staffeln(erledigt, "kein Plan", self.PLAN), 2, "ein unlesbarer Plan fällt auf")
 
     def test_spielprobe_und_staffel_in_der_zeile(self):
         fertig = self.PLAN.replace("Entwurf (PR #162)", "überarbeitet (PR #171)").replace("| offen |", "| überarbeitet (PR #172) |")

@@ -99,6 +99,9 @@ bool kb_seesaw_licht(const kb_seesaw_t *s, uint8_t licht, uint8_t hell)
         return false;
     }
     uint16_t wert = kb_seesaw_pwm(hell);
+    if (hell != 0 && wert < 256u) {
+        wert = 256u; // die Platine nutzt nur das obere Byte (analogWrite mit wert >> 8): Schwach bleibt an, nur 0 ist aus
+    }
     uint8_t d[5] = { BEREICH_TIMER, TIMER_PWM, PIN_LICHT[licht], (uint8_t)(wert >> 8), (uint8_t)wert };
     return s->schreibe(s->arg, d, sizeof(d));
 }

@@ -22,6 +22,23 @@ static int fails;
         }                                                              \
     } while (0)
 
+/**
+ * Der Stand, den das Gerät schreibt, kommt beim Lesen genauso wieder an. Das gilt für jede Karte, die
+ * kb_abt_oeffne annimmt, auch für eine beschädigte: Sonst wüsste Kunibert nach dem Ausschalten etwas anderes.
+ */
+static bool stand_haelt(const kb_abt_stand_t *stand, const kb_abt_karte_t *k)
+{
+    // Platz für den größten Stand, den eine Karte haben kann: jede Folge mit jedem Wort.
+    static char text[KB_ABT_MAX_FOLGEN * (KB_ABT_ID_LAENGE + 2 + KB_ABT_MAX_WOERTER * KB_ABT_WORT_LAENGE) + 1];
+    static kb_abt_stand_t gelesen;
+    size_t n = kb_abt_stand_schreibe(stand, k, text, sizeof(text));
+    if (n == 0) {
+        return false; // gespielt ist hier nie leer, und der Platz reicht immer
+    }
+    kb_abt_stand_lies(&gelesen, k, text, n);
+    return memcmp(stand, &gelesen, sizeof(*stand)) == 0;
+}
+
 /** Spielt jede Folge einmal ganz durch; "muster" bestimmt, was an den Wahlen gedrückt wird. Rückgabe: Schritte. */
 static unsigned spiele_alles(const kb_abt_karte_t *k, unsigned muster)
 {
@@ -67,6 +84,7 @@ static unsigned spiele_alles(const kb_abt_karte_t *k, unsigned muster)
             return 0; // ein Tag, der nicht endet
         }
         kb_abt_tag_beenden(&stand, &lauf);
+        CHECK(stand_haelt(&stand, k));
     }
     return schritte;
 }
@@ -335,9 +353,9 @@ static void teste_format5(void)
     // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
     const uint8_t fremd[] = { 7 };
     CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
-    // Eine Karte im alten Format 8 oder in einem neueren lehnt diese Firmware ab.
-    const uint8_t format_alt[] = { 8, 0 };
-    const uint8_t format_neu[] = { 10, 0 };
+    // Eine Karte im alten Format 9 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { 9, 0 };
+    const uint8_t format_neu[] = { 11, 0 };
     CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
     CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
 
@@ -385,6 +403,39 @@ int main(int argc, char **argv)
     CHECK(kb_abt_naechstes(&leer).art == KB_ABT_ENDE);
     CHECK(kb_abt_taste(&leer, 0) == KB_ABT_NICHTS);
     kb_abt_niemand(&leer);
+
+    // Namen, die die Stand-Datei nicht tragen kann: zwei gleiche Wörter, zwei gleiche Folgen, Leerzeichen,
+    // Doppelpunkt, Zeilenende, Zeichen außerhalb von ASCII. Solche Karten lehnt das Gerät ab (seit 22.12.2026).
+    CHECK(kb_abt_oeffne(&karte, gut, len) == KB_ABT_OK);
+    CHECK(karte.n_woerter >= 2 && karte.n_folgen >= 2); // die echte Staffel hat beides
+    if (karte.n_woerter >= 2 && karte.n_folgen >= 2) {
+        const size_t wort0 = (size_t)((const uint8_t *)kb_abt_wort(&karte, 0) - gut);
+        const size_t wort1 = (size_t)((const uint8_t *)kb_abt_wort(&karte, 1) - gut);
+        const size_t folge0 = (size_t)((const uint8_t *)kb_abt_folge_id(&karte, 0) - gut);
+        const size_t folge1 = (size_t)((const uint8_t *)kb_abt_folge_id(&karte, 1) - gut);
+        uint8_t *kopie = malloc(len);
+        static kb_abt_karte_t k2;
+        memcpy(kopie, gut, len);
+        memcpy(kopie + wort1, kopie + wort0, KB_ABT_WORT_LAENGE);
+        CHECK(kb_abt_oeffne(&k2, kopie, len) == KB_ABT_KAPUTT); // zwei Wörter heißen gleich
+        memcpy(kopie, gut, len);
+        memcpy(kopie + folge1, kopie + folge0, KB_ABT_ID_LAENGE);
+        CHECK(kb_abt_oeffne(&k2, kopie, len) == KB_ABT_KAPUTT); // zwei Folgen heißen gleich
+        static const uint8_t verboten[] = { ' ', ':', '\n', '\r', '\t', 0x7f, 0x80, 0xff };
+        for (size_t i = 0; i < sizeof(verboten); i++) {
+            memcpy(kopie, gut, len);
+            kopie[wort0] = verboten[i];
+            CHECK(kb_abt_oeffne(&k2, kopie, len) == KB_ABT_KAPUTT);
+            memcpy(kopie, gut, len);
+            kopie[folge1 + 1] = verboten[i];
+            CHECK(kb_abt_oeffne(&k2, kopie, len) == KB_ABT_KAPUTT);
+        }
+        // Ein anderer erlaubter Buchstabe an derselben Stelle ist in Ordnung: Die Prüfung trifft nur die Zeichen.
+        memcpy(kopie, gut, len);
+        kopie[folge1 + 1] = (uint8_t)(kopie[folge1 + 1] == '9' ? '8' : '9');
+        CHECK(kb_abt_oeffne(&k2, kopie, len) == KB_ABT_OK);
+        free(kopie);
+    }
 
     unsigned abgelehnt = 0;
     unsigned angenommen = 0;

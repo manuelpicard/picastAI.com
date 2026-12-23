@@ -1,5 +1,5 @@
 // Speicherkarte für die Bibliothek no-OS-FatFS-SD-SDIO-SPI-RPi-Pico (carlk3): eine Karte an SPI0.
-// Pins und Takt aus kb_rp_config.h.
+// Pins und Takt aus kb_rp_config.h. Was der Treiber anders macht als in der Bibliothek, steht in kb_rp_sd.c.
 #include "hw_config.h"
 
 #include "kb_rp_config.h"

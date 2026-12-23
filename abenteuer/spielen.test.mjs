@@ -7,13 +7,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { chmodSync, cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffeln, staffelOrte, mitnehmenVor, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
-import { DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
+import { spielBefehl, DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
+import { alleTastenklaenge } from "./tastenklang.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE } from "./test-folge-format-5.mjs";
 
 const SPIELEN = fileURLToPath(new URL("./spielen.mjs", import.meta.url));
@@ -30,6 +31,18 @@ const echt = (() => {
   const alle = alleFolgen().map(ladeFolge);
   return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: ["--staffel", "1"] };
 })();
+
+/**
+ * Jede spätere Staffel, zu der es Folgen gibt, in einem eigenen Ordner (--wurzel): So zählt kein Stand mit, den der
+ * Betreiber beim Spielen neben die echten Dateien gelegt hat. Bis 22.12.2026 lief hier nur Staffel 1.
+ */
+const spaetere = staffeln().filter((n) => n > 1 && ladeStaffel(staffelOrte(n).staffel).folgen?.length).map((n) => {
+  const wurzel = mkdtempSync(join(ordner, "wurzel-"));
+  for (const k of staffeln()) for (const teil of ["staffel", "folgen"]) if (existsSync(staffelOrte(k)[teil])) cpSync(staffelOrte(k)[teil], staffelOrte(k, wurzel)[teil], { recursive: true });
+  const staffel = ladeStaffel(staffelOrte(n).staffel);
+  const alle = alleFolgen(staffelOrte(n).folgen).map(ladeFolge);
+  return { nummer: n, staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), mitgenommen: mitnehmenVor(n), schalter: ["--wurzel", wurzel, "--staffel", String(n)] };
+});
 
 /** Eine Test-Staffel als Dateien, für die Schalter --staffel-datei und --folgen. */
 function alsDateien(staffel, folgen) {
@@ -95,9 +108,9 @@ function standDatei(stand) {
 }
 
 /** Startet spielen.mjs, tippt die Eingabe und wartet auf das Ende: { status, stdout, stderr }. */
-function starte(args, eingabe = "") {
+function starte(args, eingabe = "", env = {}) {
   return new Promise((fertig, fehler) => {
-    const kind = spawn(process.execPath, [SPIELEN, ...args]);
+    const kind = spawn(process.execPath, [SPIELEN, ...args], { env: { ...process.env, ...env } });
     let stdout = "";
     let stderr = "";
     kind.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
@@ -142,7 +155,7 @@ function lies(stdout) {
   while (erste < zeilen.length && !zeilen[erste].trim()) erste++;
   const tagesansage = /^(?:.*[.,] )?Tag [a-zäöüß]+: /.test(zeilen[erste] ?? "") ? zeilen[erste] : null;
   for (const z of zeilen.slice(tagesansage ? erste + 1 : kopf + 1, schluss < 0 ? undefined : schluss)) {
-    if (!z.trim() || z.startsWith("  Tasten: ") || z.startsWith("  (t = jetzt drücken")) continue;
+    if (!z.trim() || z.startsWith("  Tasten: ") || z.startsWith("  (t oder 1 bis 3 = jetzt drücken")) continue;
     if (z.trim() === ZWEITER_DRUCK_SATZ || z.trim() === MENUE_HINWEIS_SATZ) { hilfen.push(z.trim()); continue; }
     let v;
     if ((v = /^ {2}\(Niemand drückt mehr: Kunibert nimmt (\S+), /.exec(z))) { spur.push(["V", v[1]]); continue; }
@@ -246,15 +259,15 @@ function auswahl(folge, alle, vorher, hoechstens = 24) {
   return [...dabei].sort((a, b) => a - b).map((i) => alle[i]);
 }
 
-async function alleWege(quelle) {
-  assert.deepEqual(pruefeStaffel(quelle.staffel, quelle.folgen), []);
+async function alleWege(quelle, { hoechstens = 24 } = {}) {
+  assert.deepEqual(pruefeStaffel(quelle.staffel, quelle.folgen, { mitgenommen: quelle.mitgenommen }), []);
   const aufgaben = [];
   quelle.folgen.forEach((folge, i) => {
     for (const davor of staendeDavor(quelle, i + 1)) {
       const vorher = [...wissenVor(davor, folge.id)];
       const wegeHier = wege(folge, vorher);
       assert.ok(wegeHier.length > 0, folge.id);
-      const gewaehlt = auswahl(folge, wegeHier, vorher);
+      const gewaehlt = auswahl(folge, wegeHier, vorher, hoechstens);
       const ueberall = (liste) => new Set(liste.flatMap((w) => schritte(folge, w.tasten, vorher)));
       assert.deepEqual(ueberall(gewaehlt), ueberall(wegeHier), `${folge.id}: Die Auswahl lässt keinen Knoten, keine Taste, kein Abwarten und keine hörbare Zeile aus`);
       for (const w of gewaehlt) aufgaben.push({ tag: i + 1, tasten: w.tasten, davor });
@@ -271,6 +284,10 @@ test("spielen.mjs erzählt jeden Weg der echten Folgen wie vorlesen.mjs --nur-ge
   assert.ok(zahl >= echt.folgen.length);
 });
 
+test("spielen.mjs erzählt auch die Folgen der späteren Staffeln wie vorlesen.mjs: jede Taste, jedes Abwarten und jede hörbare Zeile einmal", async () => {
+  for (const s of spaetere) assert.ok(await alleWege(s, { hoechstens: 1 }) >= s.folgen.length, `Staffel ${s.nummer}`);
+});
+
 test("spielen.mjs mit einer anderen Staffel: Nachfrage je Wahl, Weiche, und im Takt zu früh, im Takt, abgewartet", async () => {
   await alleWege(format5);
   assert.equal(await alleWege(takt), 9, "drei Ausgänge im Takt mal Schwert, Schild und Abwarten");
@@ -281,6 +298,11 @@ test("spielen.mjs mit einer anderen Staffel: Nachfrage je Wahl, Weiche, und im T
   const genau = await vergleiche(takt, 1, [TAKT.ziel, "schild"], leererStand());
   assert.deepEqual(genau.gelesen.spur.slice(1, 7), [["T", k.frage], ["K", "Wind"], ["T", k.vorher.text], ["K", "Brüllen"], ["T", k.fenster.text], ["X", "im Takt"]]);
   assert.deepEqual(genau.weg.heute, ["genau"]);
+  // Am Gerät zählt im Takt jede der drei Tasten, nicht nur ein bestimmter Buchstabe.
+  for (const taste of ["T", "1", "2", "3"]) {
+    const e = await starte([...takt.schalter, "--neu", "--stand", standDatei()], `\n${taste}\n`);
+    assert.ok(lies(e.stdout).spur.some(([art, text]) => art === "X" && text === "im Takt"), taste);
+  }
 });
 
 test("spielen.mjs --gute-nacht: niemand tippt, Kunibert entscheidet selbst, und der Tag klingt wie bei vorlesen.mjs --gute-nacht", async () => {
@@ -416,6 +438,30 @@ test("spielen.mjs: Bedienhilfen wie am Gerät (Karte Format 8): „Drück noch e
   assert.deepEqual(lies((await starte([...echt.schalter, "--stand", standDatei(), "--neu", "--gute-nacht"])).stdout).hilfen, []);
 });
 
+// Statt aplay (Linux) oder afplay (macOS) ein kleines Skript, das nur aufschreibt, welche Datei es spielen soll.
+test("spielen.mjs --ton: jede Wahltaste klingt, erst beim Ansagen, dann beim Entscheiden; drückt niemand oder zählt der Takt, bleibt es still", { skip: process.platform === "win32" && "Unter Windows spielt PowerShell; das Skript hier ist für sh." }, async () => {
+  const werkzeug = mkdtempSync(join(ordner, "abspieler-")), klang = mkdtempSync(join(ordner, "klang-"));
+  const programm = join(werkzeug, spielBefehl("x")[0]);
+  writeFileSync(programm, '#!/bin/sh\nfor datei; do :; done\necho "$datei" >> "$KB_TEST_GESPIELT"\n');
+  chmodSync(programm, 0o755);
+  for (const k of alleTastenklaenge()) writeFileSync(join(klang, `${k.name}.wav`), k.wav);
+  const spiele = async (schalter, eingabe) => {
+    const liste = join(werkzeug, `gespielt-${nummer++}.txt`);
+    writeFileSync(liste, "");
+    const e = await starte([...schalter, "--stand", standDatei(), "--ton", "--klang", klang], eingabe, { PATH: `${werkzeug}${delimiter}${process.env.PATH}`, KB_TEST_GESPIELT: liste });
+    assert.equal(e.status, 0, e.stderr);
+    return readFileSync(liste, "utf8").split("\n").filter(Boolean).map((d) => basename(d, ".wav"));
+  };
+  // Der Takt: t ist kein Druck auf eine Wahltaste. Danach Schwert antippen, zum Schild wechseln, den Schild bestätigen.
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n2\n2\n"), ["taste_schwert", "taste_schild", "taste_schild_wahl"]);
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n1\n"), ["taste_schwert", "taste_schwert_wahl"]);
+  // Niemand drückt: Es klingt nichts. Einmal Schwert, dann niemand mehr: Kunibert nimmt das Schwert, ohne zweiten Klang.
+  assert.deepEqual(await spiele(takt.schalter, "t\n\n\n"), []);
+  assert.deepEqual(await spiele(takt.schalter, "t\n1\n\n\n"), ["taste_schwert"]);
+  // Eine Taste, die es an dieser Wahl nicht gibt (die Laterne), klingt nicht.
+  assert.deepEqual(await spiele(takt.schalter, "t\n3\n2\n2\n"), ["taste_schild", "taste_schild_wahl"]);
+});
+
 test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, wenn es einen Tag nicht gibt", async () => {
   const kaputt = kopie(FOLGE_TAKT);
   kaputt.knoten.abend.text = ["Und was passiert wohl morgen?"];
@@ -431,12 +477,29 @@ test("spielen.mjs spielt nichts, was die Prüfung nicht besteht, und sagt klar, 
     assert.match(fremd.stderr, new RegExp(`Tag ${tag} gibt es nicht \\(Tage 1 bis ${echt.folgen.length}\\)`));
     assert.equal(fremd.stdout, "");
   }
-  for (const args of [["--tag", "--neu", "--stand", datei], ["--neu", "--stand", datei, "--tag"]]) {
-    const ohneNummer = await starte(args);
-    assert.equal(ohneNummer.status, 1, args.join(" "));
-    assert.match(ohneNummer.stderr, /Nach --tag fehlt die Nummer des Tages/);
-    assert.equal(ohneNummer.stdout, "");
+  for (const [args, muster] of [
+    [["--tag", "--neu", "--stand", datei], /Hinter --tag fehlt der Wert/],
+    [["--neu", "--stand", datei, "--tag"], /Hinter --tag fehlt der Wert/],
+    [["--neu", "--stand"], /Hinter --stand fehlt der Wert/], // schrieb den Stand früher in eine Datei namens „undefined“ oder in den echten
+    [["--neuu", "--stand", datei], /Den Schalter --neuu gibt es nicht/],
+    [["2", "--stand", datei], /Mit „2“ kann das Werkzeug nichts anfangen/],
+    [["--spieler", "4", "--stand", datei], /--spieler braucht eine ganze Zahl von 1 bis 3/],
+  ]) {
+    const falsch = await starte(args);
+    assert.equal(falsch.status, 1, args.join(" "));
+    assert.match(falsch.stderr, muster);
+    assert.equal(falsch.stdout, "");
   }
+  // „--tag=1“ gilt wie „--tag 1“. Früher spielte der Abspieler dann still den nächsten Tag.
+  const gleich = await starte([...echt.schalter, "--tag=2", "--gute-nacht", "--neu", `--stand=${standDatei()}`]);
+  assert.match(gleich.stdout, /^\nTag 2: /);
+  // Ein Tippfehler in einer Datei: die Datei beim Namen, kein Stapel von Programmzeilen.
+  const krumm = alsDateien(STAFFEL_TAKT, [FOLGE_TAKT]);
+  writeFileSync(krumm.schalter[1], '{ "folgen": ["001-takt" ');
+  const kaputteDatei = await starte([...krumm.schalter, "--neu", "--stand", datei]);
+  assert.equal(kaputteDatei.status, 1);
+  assert.match(kaputteDatei.stderr, /staffel\.json: kein gültiges JSON/);
+  assert.doesNotMatch(kaputteDatei.stderr, /at .*\.mjs/);
   assert.ok(!existsSync(datei));
   // Die Nachfrage der Test-Folge ist eine eigene; so sieht der Betreiber sie, wenn er einmal nichts tippt.
   const f5 = await starte([...format5.schalter, "--neu", "--stand", standDatei()], "\n");
@@ -449,7 +512,7 @@ test("spielen.mjs --staffel <n>: eine Nummer wie bei den anderen Werkzeugen; ein
   assert.match(falsch.stderr, /Staffel 99 gibt es nicht/);
   assert.doesNotMatch(falsch.stderr, /ENOENT|at .*\.mjs/);
   const ohneNummer = await starte(["--staffel", "--neu", "--stand", standDatei()]);
-  assert.match(ohneNummer.stderr, /--staffel braucht eine Nummer/);
+  assert.match(ohneNummer.stderr, /Hinter --staffel fehlt der Wert/);
   // --staffel 1 spielt dasselbe wie die Dateien von Staffel 1.
   const mit = await starte(["--staffel", "1", "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
   const ohne = await starte(["--staffel-datei", STAFFEL_DATEI, "--folgen", FOLGEN_ORDNER, "--tag", "1", "--neu", "--stand", standDatei()], "\n".repeat(40));
@@ -539,7 +602,7 @@ test("spielen.mjs --buch: jedes Buch hat seinen eigenen Stand; ohne Schalter Buc
   for (const falsch of [["--buch", "4"], ["--buch", "0"], ["--buch", "rot"], ["--buch"]]) {
     const r = await spiele(falsch);
     assert.notEqual(r.status, 0, falsch.join(" "));
-    assert.match(r.stderr, /--buch braucht eine Nummer von 1 bis 3/);
+    assert.match(r.stderr, falsch.length > 1 ? /--buch braucht eine Nummer von 1 bis 3/ : /Hinter --buch fehlt der Wert/);
     assert.equal(r.stdout, "");
   }
 });

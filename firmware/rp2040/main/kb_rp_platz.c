@@ -1,0 +1,72 @@
+// Wohin das Gerät auf der Speicherkarte schreibt (siehe kb_rp_platz.h).
+#include "kb_rp_platz.h"
+
+#include <stddef.h>
+
+#include "diskio.h"
+
+#define BLOCK    512u /**< so viele Byte hat ein Block der Karte */
+#define JE_BLOCK 128u /**< so viele Stücke der Karte beschreibt ein Block der Belegungstabelle (FAT32: 4 Byte je Stück) */
+#define STELLEN  64u  /**< an rund so vielen Stellen, gleichmäßig über die Karte verteilt, wird nachgesehen */
+
+static FATFS *s_fs;
+static DWORD s_davor; /**< das letzte Stück vor der freien Stelle; 0: keine Stelle, FatFs sucht wie immer */
+
+typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
+
+/** Gehört an dieser Stelle der Tabelle schon ein Stück der Karte zu einer Datei? */
+static stelle_t sieh_nach(DWORD block)
+{
+    static BYTE inhalt[BLOCK]; // nicht auf dem Stapel (4 KB)
+    if (disk_read(s_fs->pdrv, inhalt, s_fs->fatbase + block, 1) != RES_OK) {
+        return UNLESBAR;
+    }
+    for (size_t i = 0; i < BLOCK; i++) {
+        if (inhalt[i] != 0) {
+            return BELEGT;
+        }
+    }
+    return LEER;
+}
+
+void kb_rp_platz_karte(FATFS *fs)
+{
+    s_fs = fs;
+    s_davor = 0;
+    if (fs == NULL || fs->fs_type != FS_FAT32) {
+        return;
+    }
+    DWORD bloecke = fs->n_fatent / JE_BLOCK; // nur ganze; FAT32 hat immer mindestens 511
+    DWORD schritt = bloecke / STELLEN;
+    stelle_t vorige = BELEGT;
+    for (DWORD b = schritt; schritt > 0 && b < bloecke; b += schritt) {
+        stelle_t diese = sieh_nach(b);
+        if (diese == UNLESBAR) {
+            return; // jeder Versuch kostet rund sechs Sekunden: Die Karte ist beschädigt, nicht an 64 Stellen warten
+        }
+        if (diese == LEER && vorige == LEER) {
+            s_davor = b * JE_BLOCK - 1; // FatFs sucht ab dem Stück danach
+            return;
+        }
+        vorige = diese;
+    }
+}
+
+DWORD kb_rp_platz_vor(void)
+{
+    if (s_fs == NULL) {
+        return 0;
+    }
+    DWORD sonst = s_fs->last_clst;
+    if (s_davor != 0) {
+        s_fs->last_clst = s_davor;
+    }
+    return sonst;
+}
+
+void kb_rp_platz_zurueck(DWORD sonst)
+{
+    if (s_fs != NULL && s_davor != 0) {
+        s_fs->last_clst = sonst;
+    }
+}

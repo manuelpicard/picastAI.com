@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { erzeugeKlaenge, fehlerHilfe, freieNummern, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt, zuMono } from "./klang-ki.mjs";
+import { erzeugeKlaenge, fehlerHilfe, freieNummern, haupt, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt, zuMono } from "./klang-ki.mjs";
 import { KLANG_AUFGABEN, klangAufbereiten, KLANG_BLENDE, KLANG_PEGEL, klangStand, versuchDatei } from "./aufnehmen.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { DienstFehler } from "./vertonen-ki.mjs";
@@ -144,4 +144,39 @@ test("erzeugeKlaenge speichert Stereo-Antworten als Mono mit der bestellten Län
   await erzeugeKlaenge({ klaenge: { pferd: { sekunden: 1.5, anzahl: 1, text: "horse" } }, erzeuge: stereo, ordner });
   const wav = readFileSync(join(ordner, "pferd", "versuch-1.wav"));
   assert.equal((wav.length - 44) / 2 / 24000, 1.5);
+});
+
+test("erzeugeKlaenge: Lässt sich nicht speichern, wird nichts gekauft; Bezahltes ohne Ton zählt zu den Kosten", async () => {
+  const klaenge = { a: { text: "x", sekunden: 1, anzahl: 3 }, b: { text: "y", sekunden: 1, anzahl: 3 } };
+  const datei = join(mkdtempSync(join(tmpdir(), "kunibert-klang-ki-")), "kein-ordner");
+  writeFileSync(datei, "x");
+  let n = 0;
+  const voll = await erzeugeKlaenge({ klaenge, ordner: datei, erzeuge: async () => { n++; return { pcm: Buffer.alloc(100), kosten: 40 }; } });
+  assert.deepEqual([n, voll.erzeugt, voll.fehler, voll.abgebrochen], [0, 0, 1, true]);
+  assert.match(Object.keys(voll.gruende)[0], /^Datei nicht gespeichert/);
+  const leer = await erzeugeKlaenge({ klaenge, ordner: mkdtempSync(join(tmpdir(), "kunibert-klang-ki-")), erzeuge: async () => ({ pcm: Buffer.alloc(0), kosten: 40 }) });
+  assert.deepEqual([leer.erzeugt, leer.kosten, leer.gruende], [0, 200, { "Antwort nicht brauchbar": 5 }]);
+});
+
+test("Befehl: erzeugt nur, was genannt ist; ohne Schalter, mit --liste oder mit Tippfehler wird nichts gesendet", async () => {
+  const lauf = async (argv, umgebung = {}) => {
+    const zeilen = [], anfragen = [], sag = (z) => zeilen.push(z);
+    const holen = async (url, opt) => { anfragen.push(JSON.parse(opt.body)); return { ok: true, headers: new Headers({ "character-cost": "40" }), arrayBuffer: async () => new Uint8Array(4800).buffer }; };
+    const ordner = mkdtempSync(join(tmpdir(), "kunibert-klang-ki-"));
+    const code = await haupt(argv, { umgebung: { ELEVENLABS_API_KEY: "test-schluessel-1234", ...umgebung }, holen, ordner, sag, warne: sag, melde: () => undefined });
+    assert.equal(zeilen.join("").includes("test-schluessel"), false);
+    return { code, text: zeilen.join("\n"), anzahl: anfragen.length };
+  };
+  const alle = Object.values({ ...ladeKlangKi().klaenge, ...ladeKlangKi().musik.stuecke }).reduce((n, k) => n + k.anzahl, 0);
+  for (const argv of [[], ["--liste"], ["--liste", "--alle"]]) {
+    const r = await lauf(argv);
+    assert.deepEqual([r.code, r.anzahl], [0, 0], argv.join(" "));
+    assert.match(r.text, new RegExp(`Fehlen: ${alle} Versuche`));
+  }
+  for (const [argv, umgebung] of [[["--nurr", "hahn"], {}], [["--nur"], {}], [["--nur", "gibtsnicht"], {}], [["hahn"], { npm_config_nur: "true" }]]) {
+    const r = await lauf(argv, umgebung);
+    assert.deepEqual([r.code, r.anzahl], [1, 0], argv.join(" "));
+  }
+  for (const argv of [["--nur", "hahn"], ["--nur=hahn"]]) assert.deepEqual([(await lauf(argv)).anzahl], [ladeKlangKi().klaenge.hahn.anzahl]);
+  assert.equal((await lauf(["--alle"])).anzahl, alle);
 });

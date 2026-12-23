@@ -1,5 +1,7 @@
 # Zeitmessung: Wo geht die Wartezeit hin?
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 Ein Kind wartet im Test 7 bis 9 Sekunden auf die Antwort auf eine kurze Frage und etwa 18 Sekunden auf einen Geschichtenteil. Woran das liegt, war bisher unbekannt. Server und Pi schreiben deshalb jetzt pro Anfrage eine Zeile mit den Zeiten ins Protokoll (Journal). Damit lässt sich nachlesen, welche Stufe die Zeit braucht.
 
 **In den Zeilen stehen nur Zahlen und feste Wörter.** Kein Text des Kindes, keine Antwort, keine Geräte-ID, kein Token.

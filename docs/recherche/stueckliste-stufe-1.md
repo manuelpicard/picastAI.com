@@ -2,6 +2,8 @@
 
 **Stand:** 29.11.2026, 19:25, Claude im Chat. Gehört zu Punkt N1129-1150-d der Arbeitsliste. **Für den Kauf gilt der Abschnitt „Einkaufsliste für die Ritterfigur“ (Nachtrag 19:25).** Die Abschnitte davor zeigen den Weg dorthin: Teil 1 von 12:40 (Händlerseiten von BerryBase), der Aufbau in der Ritterfigur von 15:15 und 18:30. Kein Kauf: Bestellen nur nach Bestätigung des Betreibers im Chat, und vorher wird die Lieferbarkeit neu geprüft.
 
+> **Für Prototyp 2 gilt diese Liste nicht:** Seine Teile stehen in [`../../hardware/platine/README.md`](../../hardware/platine/README.md) (bestellt am 15.12.2026). Die Einkaufsliste hier gehört zu Prototyp 1; gekauft und aufgebaut ist er seit 07.12.2026.
+
 ## Nachtrag 14.12.2026, 19:59: Entschieden
 
 Wort des Betreibers: „Ok dann das neue Setup so wie du es Vorschlägst, auch mit leuchte“. Damit gilt der Vorschlag unten, mit Licht in den Tasten. Platine: [`../../hardware/platine/README.md`](../../hardware/platine/README.md), Firmware: [`../../firmware/rp2040/`](../../firmware/rp2040/README.md). Nichts gekauft.

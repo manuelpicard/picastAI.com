@@ -3,7 +3,7 @@ import { usageFromAnthropic, type LlmUsage } from './costs.js';
 // Beide Aufrufstellen in brain.ts fragen strukturiertes JSON an; die Schicht bleibt
 // austauschbar, damit ein anderer zulässiger Anbieter ohne Umbau von brain.ts möglich ist.
 import type { KunibertConfig } from './config.js';
-import { providerErrorSummary } from './provider-errors.js';
+import { networkErrorCode, providerErrorSummary } from './provider-errors.js';
 
 /** Schema in Standard-JSON-Schema-Schreibweise (Kleinbuchstaben-Typen). */
 export interface JsonSchema {
@@ -183,7 +183,14 @@ export class AnthropicProvider implements LlmProvider {
         );
       }
       if (request.onText) return await readToolStream(response, request.onText, request.streamField ?? 'text', request.onUsage);
-      const body = (await response.json()) as { content?: Array<{ type: string; input?: unknown }>; usage?: unknown };
+      let body: { content?: Array<{ type: string; input?: unknown }>; usage?: unknown };
+      try {
+        body = JSON.parse(await response.text());
+      } catch (error) {
+        // Die Meldung von JSON.parse zeigt ein Stück der Antwort, also womöglich den Text für das Kind.
+        if (error instanceof SyntaxError) throw new LlmError('Anthropic: Antwort ist kein gültiges JSON', true);
+        throw error;
+      }
       if (request.onUsage) request.onUsage(usageFromAnthropic(body.usage));
       const block = body.content?.find((item) => item.type === 'tool_use');
       if (!block || !block.input || typeof block.input !== 'object' || Array.isArray(block.input)) {
@@ -193,7 +200,7 @@ export class AnthropicProvider implements LlmProvider {
     } catch (error) {
       if (error instanceof LlmError) throw error;
       if ((error as Error)?.name === 'AbortError') throw new LlmError('Anthropic: Zeitüberschreitung');
-      throw new LlmError(`Anthropic: Netzwerkfehler: ${(error as Error)?.message || 'unbekannt'}`, true);
+      throw new LlmError(`Anthropic: Netzwerkfehler (${networkErrorCode(error)})`, true);
     } finally {
       clearTimeout(timer);
     }

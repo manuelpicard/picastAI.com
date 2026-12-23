@@ -44,6 +44,16 @@
 //   - Licht aus, wenn niemand spielt (seit 17.12.2026): Nach kb_bed_dunkel_ms ohne neuen Druck und ohne Ton sind alle
 //     Lichter aus, zum Beispiel wenn das Gerät nach dem Abend an bleibt oder in der Pause vergessen wird. Jeder neue
 //     Druck macht sie wieder an und zählt wie sonst auch (die Erzähltaste startet also gleich den nächsten Tag).
+//   - Jede Wahltaste klingt (seit 22.12.2026; vom Betreiber gutgeheißen am 29.11.2026): beim ersten Druck, als fasste
+//     man das Ding an, beim zweiten, als benutzte man es (abenteuer/tastenklang.mjs; kb_karte_spiele_taste). Der Klang
+//     kommt vor der Ansage oder dem nächsten Satz. Nach dem zweiten Druck leuchtet die gewählte Taste noch kurz
+//     (KB_BED_NACHLEUCHTEN_MS), die anderen gehen gleich aus. Nur ein Druck klingt: Nimmt Kunibert eine einmal
+//     gedrückte Taste, weil niemand mehr drückt, bleibt es still. Im Takt und in den Menüs klingt nichts. Fehlen die Dateien
+//     auf der Karte, bleibt es still wie vorher.
+//   - Kerzenlicht (seit 22.12.2026): Während erzählt wird, brennt die Erzähltaste ganz schwach wie eine Kerze. Sie wirkt
+//     dann auch (kurz: Pause). Die Wahltasten bleiben dunkel, bis es etwas zu wählen gibt.
+//   - Nach dem Abendlied (seit 22.12.2026): Die Erzähltaste atmet dann nicht („drück mich“), sondern brennt in
+//     KB_BED_HERUNTER_MS langsam herunter und geht aus. Jeder neue Druck macht sie wieder an und zählt wie sonst.
 //
 // Reines C ohne ESP-IDF: Die Firmware (kb_stufe1.c) gibt Uhr, Tasten, Licht und Ton als Funktionen herein. So ist
 // alles hier auf dem Rechner getestet (test/test_bedienung.c). Das Gerät misst nichts über das Kind und merkt sich
@@ -126,7 +136,7 @@ typedef enum {
     KB_LICHT_PROBE,       /**< wie BEREIT, dazu blinkt die Laterne: Firmware zum Probehören, nur für Erwachsene */
     KB_LICHT_KEINE_KARTE, /**< Erzähltaste blinkt: keine oder keine passende Speicherkarte */
     KB_LICHT_NICHTS,      /**< Erzähltaste leuchtet schwach: nichts zu spielen (alles gespielt oder nur Entwürfe) */
-    KB_LICHT_ERZAEHLT,    /**< alles aus: Es wird erzählt, keine Wahl */
+    KB_LICHT_ERZAEHLT,    /**< Erzähltaste ganz schwach wie eine Kerze: Es wird erzählt, keine Wahl */
     KB_LICHT_WAHL,        /**< die Wahltasten der Maske leuchten, die vorgemerkte pulst; Erzähltaste schwach */
     KB_LICHT_TAKT,        /**< alle drei Wahltasten leuchten gleich, Erzähltaste aus */
     KB_LICHT_PAUSE,       /**< Pause: Erzähltaste atmet wie beim Start, drück mich, dann geht es weiter */
@@ -143,15 +153,32 @@ typedef struct {
     uint32_t blitz_bis;
 } kb_licht_t;
 
+/** Das Kerzenlicht beim Erzählen: so dunkel und so hell wird die Erzähltaste (schwächer als an einer Wahl: 60). */
+#define KB_LICHT_KERZE_MIN 16u
+#define KB_LICHT_KERZE_MAX 28u
+
 /** Helligkeit der vier Lichter (0 bis 255, Reihenfolge wie die Tasten) zu einem Zeitpunkt. */
 void kb_licht_berechne(const kb_licht_t *z, uint32_t jetzt, uint8_t hell[KB_BED_TASTEN]);
 
-// --- Pieps: zeigt beim Warten die neue Lautstärke ---
+/** So lange brennt die Erzähltaste nach dem Abendlied herunter (Millisekunden; vorläufig, am Gerät zu prüfen). */
+#define KB_BED_HERUNTER_MS 120000u
 
-/** Länge des Pieps in Abtastwerten (80 ms bei 24 000 Hz). */
-#define KB_BED_PIEPS_WERTE 1920u
-/** Ein Stück des Pieps (1000 Hz, weich ein- und ausgeblendet) ab Abtastwert start. Liefert, wie viele Werte es sind. */
-size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start);
+/** Helligkeit der Erzähltaste, seit_ms nach dem letzten Ton: flackert sanft, wird immer schwächer, am Ende 0. */
+uint8_t kb_licht_brennt_herunter(uint32_t jetzt, uint32_t seit_ms);
+
+/** So lange leuchtet die gewählte Taste nach der Entscheidung noch (Millisekunden, so lang wie der längste Tastenklang). */
+#define KB_BED_NACHLEUCHTEN_MS 800u
+
+// --- Pieps: ein gezupfter Ton zeigt beim Warten die neue Lautstärke ---
+
+/** Länge des Pieps in Abtastwerten (160 ms bei 24 000 Hz). */
+#define KB_BED_PIEPS_WERTE 3840u
+/**
+ * Ein Stück des Pieps ab Abtastwert start: wie eine gezupfte Saite, je Lautstärke ein eigener Ton, lauter klingt höher
+ * (seit 22.12.2026). An der lautesten und leisesten Stufe bleibt der Ton gleich: Weiter geht es nicht. Die Lautstärke
+ * selbst stellt der Aufrufer ein. Liefert, wie viele Werte es sind.
+ */
+size_t kb_bed_pieps(int16_t *werte, size_t n, size_t start, uint8_t stufe);
 
 // --- Das Gerät, von außen hereingegeben ---
 
@@ -206,6 +233,8 @@ typedef struct {
     uint32_t dunkel_ms;  /**< so lange ohne Druck und ohne Ton, dann sind alle Lichter aus (0 = nie; kb_bed_dunkel_ms) */
     uint32_t ruhig_seit; /**< seit dann drückt niemand und spielt nichts (letzter Druck, letzter Ton, kb_bed_wecken) */
     bool dunkel;         /**< die Lichter sind aus, weil niemand spielt; der nächste Druck oder Ton macht sie wieder an */
+    bool abend;          /**< der Tag ist aus, seitdem kam kein Druck: Die Erzähltaste brennt herunter */
+    uint8_t tastenklang; /**< Klang, der als Nächstes kommt: 2 · Taste, +1 nach dem zweiten Druck; 0xFF = keiner */
     uint8_t roh_vorher;  /**< die Tasten bei der letzten Abfrage (nur ein neuer Druck weckt das Licht) */
     bool weiter_aus_menue; /**< die letzte Bereitschaft endete mit „weiter“ im kleinen Menü (kb_bed_weiter_aus_menue) */
     int16_t puffer[KB_TON_BLOCK];
@@ -322,6 +351,7 @@ unsigned kb_bed_spiele_stuecke(kb_bed_t *b, const char *wurzel, const uint16_t *
  * Spielt den begonnenen Tag (kb_abt_beginne) bis zum Ende, mit Tasten und Licht. Wie kb_karte_spiele_tag, nur dass
  * an einer Wahl auf die Tasten gewartet wird (höchstens warte_ms, dann kb_abt_niemand) und ein Druck ein laufendes
  * Stück abbrechen kann. Ein abgebrochenes Stück zählt als gespielt (es war zu hören). Danach ist das Licht aus.
+ * Die Tastenklänge (kb_karte_spiele_taste) zählen nicht als Stück, und eine fehlende Datei zählt nicht als Lücke.
  */
 void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus);
 

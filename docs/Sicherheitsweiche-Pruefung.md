@@ -1,5 +1,7 @@
 # Sicherheitsweiche: Unterlage für die fachliche Prüfung
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md). „Stufe 1 bis 3“ meint hier die Stufen der Weiche, nicht das Gerät.
+
 Für eine Fachkraft ohne Programmierkenntnisse (zum Beispiel Kinderschutz, Pädagogik, Psychologie).
 
 **Stand:** 6. November 2026, Code-Stand `main` nach PR #14. **Quellen:** nur der Programmcode (`server-api/safety.ts`, `server-api/brain.ts`, `server-api/prompts.ts`) und die Tests (`server-api/safety.test.ts`, `server-api/brain.test.ts`). Was in den Tests steht, ist als **(Test)** gekennzeichnet. Sätze ohne diesen Vermerk wurden zusätzlich am 6. November 2026 mit dem Code ausprobiert; sie stehen nicht in den Tests.
