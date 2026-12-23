@@ -112,6 +112,8 @@ if (NUR === undefined && !LAST) testeStaffel("Kleine Wahlen: einmal gerechnet gi
     ende1: ende(), ende2: ende("z"), sieg_ende: ende(SIEG),
   } };
   assert.deepEqual(Object.keys(folge.knoten).filter((n) => kleineWahl(folge, n)), ["a", "c", "h", "y", "e"]);
+  // Eine kleine Wahl am Anfang zählt mit, und die Frage danach bleibt trotzdem eine erste Frage; dahinter ist Schluss.
+  assert.deepEqual(ersteFragen(folge), ["a", "b"]);
   const gleich = (f, vorher, plan) => {
     for (const mitPlan of [false, true]) {
       const o = { kompakt: true, ...(mitPlan ? { plan: (weg) => plan(weg, new Set(vorher), f) } : {}) };
@@ -494,7 +496,7 @@ test("Abwarten an den Versuchstagen: Zögern kostet, nur an der klugen Stelle un
     const gut = z.warten.gut.find((o) => o.startsWith(`Tag ${t.nr},`));
     assert.ok(noch.includes(gut), `Tag ${t.nr}: An der klugen Stelle (${gut}) führt Abwarten nie zum Sieg`);
     // Außer der klugen Stelle nur die erste Frage des Tags (dort verliert Kunibert Zeit, kann aber noch gewinnen).
-    // Welcher Knoten das ist, sagt ersteFragen (Staffel 1: c1); an Tag 7 führt eine Weiche am Morgen auch zu „nachher“.
+    // Welcher Knoten das ist, sagt ersteFragen (Staffel 1: c1; Staffel 2, Tag 6: mittag, eine kleine Wahl, und c1); an Tag 7 führt eine Weiche am Morgen auch zu „nachher“.
     const anders = noch.filter((o) => o !== gut);
     const erste = ersteFragen(t.folge).map((n) => `Tag ${t.nr}, ${n}`);
     assert.ok(anders.length >= 1, `Tag ${t.nr}: An der ersten Frage (${erste.join(", ")}) führt Abwarten nie zum Sieg`);
