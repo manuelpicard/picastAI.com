@@ -1,6 +1,6 @@
 import { decodeWavHeader, encodeWav, isPcmFormat, parseWav, resampleMono16, type WavInfo } from './audio.js';
 import type { KunibertConfig } from './config.js';
-import { summarizeErrorResponse } from './provider-errors.js';
+import { networkErrorCode, summarizeErrorResponse } from './provider-errors.js';
 import {
   GOOGLE_TTS_ENDPOINT,
   buildGoogleRequest,
@@ -151,7 +151,7 @@ export class OpenAiCompatibleSpeechToText implements SpeechToTextProvider {
     } catch (error) {
       if (error instanceof VoiceProviderError) throw error;
       if ((error as Error)?.name === 'AbortError') throw new VoiceProviderError('STT-Timeout', true);
-      throw new VoiceProviderError(`STT-Netzwerkfehler: ${(error as Error)?.message || 'unbekannt'}`, true);
+      throw new VoiceProviderError(`STT-Netzwerkfehler (${networkErrorCode(error)})`, true);
     } finally {
       timeout.cancel();
     }
@@ -190,7 +190,7 @@ export class OpenAiCompatibleTextToSpeech implements TextToSpeechProvider {
     } catch (error) {
       if (error instanceof VoiceProviderError) throw error;
       if ((error as Error)?.name === 'AbortError') throw new VoiceProviderError('TTS-Timeout', true);
-      throw new VoiceProviderError(`TTS-Netzwerkfehler: ${(error as Error)?.message || 'unbekannt'}`, true);
+      throw new VoiceProviderError(`TTS-Netzwerkfehler (${networkErrorCode(error)})`, true);
     } finally {
       timeout.cancel();
     }
@@ -253,7 +253,7 @@ export class GoogleTextToSpeech implements TextToSpeechProvider {
     } catch (error) {
       if (error instanceof VoiceProviderError) throw error;
       if ((error as Error)?.name === 'AbortError') throw new VoiceProviderError('TTS-Timeout', true);
-      throw new VoiceProviderError(`TTS-Netzwerkfehler (Google): ${(error as Error)?.message || 'unbekannt'}`, true);
+      throw new VoiceProviderError(`TTS-Netzwerkfehler (Google, ${networkErrorCode(error)})`, true);
     } finally {
       timeout.cancel();
     }
@@ -397,7 +397,7 @@ export class VoicePipeline {
         await this.synthesizeCached(text);
         succeeded++;
       } catch (error) {
-        console.warn('Aufwärmen der festen Sprechtexte fehlgeschlagen:', (error as Error)?.message || error);
+        console.warn('Aufwärmen der festen Sprechtexte fehlgeschlagen:', error instanceof VoiceProviderError ? error.message : networkErrorCode(error));
       }
     }
     return succeeded;

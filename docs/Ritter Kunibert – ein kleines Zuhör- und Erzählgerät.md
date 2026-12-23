@@ -1,5 +1,7 @@
 # Ritter Kunibert – ein kleines Zuhör- und Erzählgerät
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 **Stand:** erster Produktentwurf, kein gebautes Gerät. **Annahme für den ersten Prototyp:** Kinder ungefähr von 6 bis 10 Jahren. Die Altersgruppe ist noch zu bestätigen.
 
 ## Die Idee

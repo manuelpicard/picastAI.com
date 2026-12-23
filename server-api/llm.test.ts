@@ -77,6 +77,20 @@ test('AnthropicProvider: HTTP-Fehler, fehlendes Tool-Ergebnis und Netzwerkfehler
   );
 });
 
+test('AnthropicProvider: weder Schlüssel noch Antworttext stehen in einer Fehlermeldung', async () => {
+  const key = 'test-schluessel-1234';
+  const childText = 'Kunibert erwachte im Dachzimmer';
+  const make = (handler: () => Response) => new AnthropicProvider({ apiKey: key, model: 'm', retryDelayMs: 0, fetchImpl: fakeFetch(handler) });
+  // So meldet fetch einen Schlüssel mit Zeilenumbruch, und so ein Verbindungsfehler von Node.
+  await assert.rejects(() => make(() => { throw new TypeError(`Headers.append: "${key}" is an invalid header value.`); }).generateJson(REQUEST),
+    (error: unknown) => error instanceof LlmError && error.message === 'Anthropic: Netzwerkfehler (TypeError)');
+  await assert.rejects(() => make(() => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }); }).generateJson(REQUEST),
+    (error: unknown) => error instanceof LlmError && error.message === 'Anthropic: Netzwerkfehler (ECONNREFUSED)');
+  // Die Meldung von JSON.parse zeigt den Anfang der Antwort.
+  await assert.rejects(() => make(() => new Response(childText, { status: 200 })).generateJson(REQUEST),
+    (error: unknown) => error instanceof LlmError && error.message === 'Anthropic: Antwort ist kein gültiges JSON');
+});
+
 test('AnthropicProvider: Zeitüberschreitung wird als LlmError gemeldet', async () => {
   const provider = new AnthropicProvider({
     apiKey: 'k',

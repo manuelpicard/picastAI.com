@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildAudioUrl, normalizePublicBaseUrl, parentCookieSecure, parseTrustProxy } from './http-utils.js';
+import { asyncRoute, buildAudioUrl, normalizePublicBaseUrl, parentCookieSecure, parseTrustProxy } from './http-utils.js';
 
 test('parseTrustProxy: Standard ist aus', () => {
   assert.equal(parseTrustProxy(undefined), false);
@@ -98,4 +98,18 @@ test('parentCookieSecure: Secure über HTTPS und im Betrieb hinter einem Proxy a
     assert.equal(parentCookieSecure({ ...base, remoteAddress: local, production: false }), false, `${local} ohne Betrieb`);
   }
   assert.equal(parentCookieSecure({ ...base, remoteAddress: undefined }), false);
+});
+
+test('asyncRoute: Ein Fehler in der Route geht an die Fehlerbehandlung, statt den Server zu beenden', async () => {
+  const seen: unknown[] = [];
+  const error = new TypeError('Cannot convert object to primitive value');
+  const run = (handler: (req: string, res: string) => Promise<unknown>) =>
+    new Promise<void>((resolve) => {
+      asyncRoute(handler)('req', 'res', (err) => { seen.push(err); });
+      setImmediate(resolve);
+    });
+  await run(async (req, res) => { seen.push(`${req} ${res}`); });
+  assert.deepEqual(seen, ['req res'], 'ohne Fehler läuft next nicht');
+  await run(async () => { throw error; });
+  assert.deepEqual(seen, ['req res', error]);
 });

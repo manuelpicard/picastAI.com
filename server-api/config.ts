@@ -378,7 +378,7 @@ export function loadConfig(): KunibertConfig {
 
   return {
     port: parseNum(process.env.PORT, 3000),
-    host: process.env.HOST || '0.0.0.0',
+    host: process.env.HOST?.trim() || '127.0.0.1',
     adminToken: process.env.PICASTAI_ADMIN_TOKEN?.trim() || null,
     publicBaseUrl: normalizePublicBaseUrl(process.env.PICASTAI_PUBLIC_BASE_URL),
     trustProxy: parseTrustProxy(process.env.PICASTAI_TRUST_PROXY),

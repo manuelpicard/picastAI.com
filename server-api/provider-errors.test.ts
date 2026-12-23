@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractErrorCode, providerErrorSummary, summarizeErrorResponse } from './provider-errors.js';
+import { extractErrorCode, logReason, networkErrorCode, providerErrorSummary, summarizeErrorResponse } from './provider-errors.js';
+import { LlmError } from './llm.js';
+import { VoiceProviderError } from './voice.js';
 
 const CHILD_TEXT = 'Kunibert erwachte im Dachzimmer';
 
@@ -32,4 +34,25 @@ test('Freitext, HTML und Felder mit Leerzeichen ergeben nur den Status', () => {
 test('summarizeErrorResponse liest den Body und gibt nur die Kurzfassung zurück', async () => {
   const response = new Response(JSON.stringify({ error: { type: 'rate_limit_error', message: CHILD_TEXT } }), { status: 429 });
   assert.equal(await summarizeErrorResponse(response), 'HTTP 429 (rate_limit_error)');
+});
+
+test('Netzwerkfehler: nur Code oder Name, nie Adresse, Zugangsdaten oder Kopfzeile', () => {
+  assert.equal(networkErrorCode(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })), 'ECONNREFUSED');
+  assert.equal(networkErrorCode(new TypeError('Request cannot be constructed from a URL that includes credentials: http://name:geheim@sprache.example')), 'TypeError');
+  assert.equal(networkErrorCode(Object.assign(new Error('x'), { cause: { code: 'zwei Wörter' }, code: 'EAI_AGAIN' })), 'EAI_AGAIN');
+  for (const odd of [null, undefined, 'geheim', 7, {}]) assert.equal(networkErrorCode(odd), 'unbekannt');
+});
+
+test('Protokoll: eigene Fehler mit Meldung, fremde nur mit Name und Fundstelle', () => {
+  assert.equal(logReason(new LlmError('Anthropic: Zeitüberschreitung')), 'Anthropic: Zeitüberschreitung');
+  assert.equal(logReason(new VoiceProviderError('TTS-Timeout', true)), 'TTS-Timeout');
+  let error: unknown;
+  try { JSON.parse(CHILD_TEXT); } catch (err) { error = err; }
+  assert.ok((error as Error).message.includes('Kunibert'), 'JSON.parse zeigt ein Stück der Eingabe');
+  const line = logReason(error);
+  assert.match(line, /^SyntaxError\n\s+at /);
+  assert.ok(!line.includes('Kunibert'), line);
+  // Auch eine Meldung über mehrere Zeilen kommt nicht über den Stack ins Protokoll.
+  assert.ok(!logReason(new Error(`eins\n${CHILD_TEXT}\n  zwei`)).includes('Kunibert'));
+  assert.equal(logReason(CHILD_TEXT), 'unbekannter Fehler');
 });
