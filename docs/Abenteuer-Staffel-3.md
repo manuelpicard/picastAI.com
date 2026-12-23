@@ -1,6 +1,6 @@
 # Staffel 3: Wer nimmt die Glut? (Plan)
 
-**Stand:** 23.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, im Chat gebaut, 22.12.2026). Am selben Tag hat Claude Opus es gegengelesen, und Claude Fable hat es danach überarbeitet. Am 23.12.2026 haben drei weitere Leser die Überarbeitung gegengelesen (zwei mit Claude Fable, einer mit Claude Opus), und Claude Fable hat sie noch einmal überarbeitet (Gerüst, Abschnitt „Lektorat“). Dabei sind fast nur Texte geändert (dazu eine Taste im Gute-Nacht-Modus); die Zahlen sind neu gerechnet und gleich geblieben. Zwei neue Leser haben auch diese Änderung gelesen (Fable und Opus); ihre Befunde sind behoben. Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
+**Stand:** 23.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, im Chat gebaut, 22.12.2026). Am selben Tag hat Claude Opus es gegengelesen, und Claude Fable hat es danach überarbeitet. Am 23.12.2026 haben drei weitere Leser die Überarbeitung gegengelesen (zwei mit Claude Fable, einer mit Claude Opus), und Claude Fable hat sie noch einmal überarbeitet (Gerüst, Abschnitt „Lektorat“). Dabei sind fast nur Texte geändert (dazu eine Taste im Gute-Nacht-Modus); die Zahlen sind neu gerechnet und gleich geblieben. Zwei neue Leser haben auch diese Änderung gelesen (Fable und Opus); ihre Befunde sind behoben. Tag 1 ist als Entwurf geschrieben (PR #370), die anderen Tage noch nicht. Alles hier ist vorläufig, bis der Betreiber es ändert.
 
 Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 3, Frühling: Wer nimmt die Glut?“. Das Gerüst mit allen Wahlen, Wörtern und Zahlen: [`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md) und `abenteuer/geruest-3/`. Maß für jede Folge: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Muster: [`Abenteuer-Staffel-2.md`](Abenteuer-Staffel-2.md).
 
@@ -49,7 +49,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 | Tag | Folge | Stand |
 | --- | --- | --- |
-| 1 | Der kalte Herd: Die Glut ist fort, das Dorf verdächtigt die alte Frau. Meiler, Herd oder Esse. Gerüst: `abenteuer/geruest-3/001-der-kalte-herd.json` | offen |
+| 1 | Der kalte Herd: Die Glut ist fort, das Dorf verdächtigt die alte Frau. Meiler, Herd oder Esse. Gerüst: `abenteuer/geruest-3/001-der-kalte-herd.json` | Entwurf (PR #370) |
 | 2 | Der Hahn kräht in der Nacht: Wer war nachts wach? Bäckerin, Hirtenjunge oder die Kinder am Brunnen. Abwarten ist beim Hirtenjungen klug. Gerüst: `abenteuer/geruest-3/002-der-hahn-kraeht-in-der-nacht.json` | offen |
 | 3 | Rauch über dem Wald: Nach einer Regennacht fehlt nichts. Die alte Frau, der Schmied oder der Stall. Abwarten ist beim Braunen klug. Gerüst: `abenteuer/geruest-3/003-rauch-ueber-dem-wald.json` | offen |
 | 4 | Die Wache an der Esse: Das Dorf setzt eine Frist. Kunibert wacht allein in der Schmiede (Takt, für alle). Gerüst: `abenteuer/geruest-3/004-die-wache-an-der-esse.json` | offen |
@@ -59,7 +59,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 22.12.2026; das Gerüst steht und ist nach zweimal Gegenlesen überarbeitet, zuletzt am 23.12.2026 (PR #368); noch kein Tag ist geschrieben. Seit 23.12.2026 dürfen die Tage schon entstehen, während Staffel 2 ihre Hörproben hat; erst was in Staffel 2 frei ist, dann hier.)
+**Werkstatt:** offen (seit 22.12.2026; das Gerüst steht und ist nach zweimal Gegenlesen überarbeitet, zuletzt am 23.12.2026 (PR #368); Tag 1 als Entwurf seit 23.12.2026, PR #370. Seit 23.12.2026 dürfen die Tage schon entstehen, während Staffel 2 ihre Hörproben hat; erst was in Staffel 2 frei ist, dann hier.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -82,4 +82,4 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (der Drache im Frühling, die alte Frau und die Wende, der zweite Versuch am Wagen, Stimmen für Bäckerin und Kind).
 - **Claude:** Das zweite Gegenlesen ist erledigt (23.12.2026); die Befunde sind eingearbeitet. Was offen bleibt, steht im Gerüst unter „Offen“.
-- **Claude (Wochen-Autopilot):** Ist in Staffel 2 keine Station frei, hier der nächste freie Tag als Entwurf (Station 1), beginnend mit Tag 1.
+- **Claude (Wochen-Autopilot):** Ist in Staffel 2 keine Station frei, hier der nächste freie Tag: Tag 1 als Hörprobe und Überarbeitung (Station 2), Tag 2 bis 7 als Entwurf (Station 1).

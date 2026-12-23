@@ -143,7 +143,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (14.12.2026, 13:10, Chat): Befund 4 (Tag 5 und 7 mit nur einer Wahl) und der Teil von Befund 8 zum Drachen setzt N1214-1252-a um, ebenso Befund 2 (Köhler oder Schmied), weil die Folgen dafür ohnehin offen sind. Die anderen Befunde warten weiter auf das Wort des Betreibers.
 
 ### N1222-0950-a · Staffel 3: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
-- Rolle: Bauen · Prio: 1 · Status: offen (Station 4 erledigt, PR #366, 22.12.2026; Tag 1 Entwurf in Arbeit, vom Chat am 23.12.2026, 07:22 freigegeben) · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
+- Rolle: Bauen · Prio: 1 · Status: offen (Station 4 erledigt, PR #366, 22.12.2026; Tag 1 Entwurf erledigt, PR #370, 23.12.2026; nächste Station: Tag 1, Hörprobe) · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
 - Ziel: Nach der Spielprobe von Staffel 2 geht die Werkstatt ohne Pause weiter: Station 4 (Gerüst Staffel 3 nach dem Bogen, mit Lektorat), dann jeder Tag mit Station 1 und 2, dann Station 3 (Spielprobe). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Es gilt „Oft wählen“ (Messlatte, Abschnitt 2).
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-3.md` überarbeitet und mit Station 2 freigegeben sind, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle.
 - Angelegt (22.12.2026, 09:50, Chat, vorläufig): damit die Werkstatt im höheren Takt nicht auf die nächste Planung warten muss.
