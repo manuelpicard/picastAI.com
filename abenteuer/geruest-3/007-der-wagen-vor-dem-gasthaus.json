@@ -479,7 +479,7 @@
   },
   "hilfe_stunde": {
    "text": [
-    "Sie streut dem Hahn ein paar Körner hin und sagt es mehr zu ihm als zu Kunibert: Der ist nicht verrückt. Der kräht, wenn der Mond unter ist, in der kältesten Stunde, und dann kommt es. Vorher braucht keiner zu frieren. Kunibert versteht: Bis der Mond den Grat berührt, kann ein ganzes Dorf schlafen."
+    "Sie streut dem Hahn ein paar Körner hin: Der ist nicht verrückt. Kunibert hat ihm in der langen Nacht zugehört und sagt es selbst: Erst geht der Mond unter, dann kräht er, und dann kommt es. Bis der Mond den Grat berührt, kann ein ganzes Dorf schlafen."
    ],
    "merkt": "stunde",
    "weiter": "bereit"
@@ -687,7 +687,7 @@
      "wenn": "k_weide2",
      "text": "An der Weide: Die Kinder schlafen hinter dem Waschhaus, auf den Knien der Großen."
     },
-    "Nur zwei bleiben wach: Kunibert und, oben auf ihrem Topf, die alte Frau. Sie reden nicht. Als der Mond den Grat berührt, weckt Kunibert einen nach dem anderen, mit der Hand auf der Schulter. (An Tag sieben kennt jeder die Stunde: Fehlt sie, bringt die Wirtin sie am Morgen. Darum steht hier keine Weiche.)"
+    "Nur zwei bleiben wach: Kunibert und, oben auf ihrem Topf, die alte Frau. Sie reden nicht. Als der Mond den Grat berührt, weckt Kunibert einen nach dem anderen, mit der Hand auf der Schulter. (An Tag sieben kennt jeder die Stunde: Fehlt sie, kommt sie am Mittag dazu. Darum steht hier keine Weiche.)"
    ],
    "weiter": "rand"
   },
