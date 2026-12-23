@@ -47,14 +47,14 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 | 1 | Der Bach steht still: Der Bach ist stumm, der Brunnen fast leer, im Berg wohnen Wölfe. Teich, Dorfbrunnen oder die alte Frau. Gerüst: `abenteuer/geruest-2/001-der-bach-steht-still.json` | überarbeitet (PR #350), freigegeben (automatisch, PR #350, 20.12.2026) |
 | 2 | Spuren im Schnee: Wölfe am Spalt, der Köhler, der Riss bei den Dohlen. Abwarten ist am Spalt klug. Gerüst: `abenteuer/geruest-2/002-spuren-im-schnee.json` | überarbeitet (PR #353), freigegeben (automatisch, PR #353, 22.12.2026) |
 | 3 | In der Schmiede ist es warm: Der Kutscher berichtet vom Eis bei den Kiefern. Übungskampf im Hof der Schmiede (Takt, für alle). Dann Helfer und Dinge: Schmied, Kutscher im Stall, Wirtin auf dem Dachboden. Gerüst: `abenteuer/geruest-2/003-in-der-schmiede-ist-es-warm.json` | überarbeitet (PR #356), freigegeben (automatisch, PR #356, 22.12.2026) |
-| 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | Entwurf (PR #370) |
-| 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | Entwurf (PR #370) |
+| 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | Entwurf (PR #371) |
+| 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | Entwurf (PR #371) |
 | 6 | Der kürzeste Tag: der erste Versuch. Vier Fragen: Wölfe, Eis, Wasser, wieder die Wölfe. Gerüst: `abenteuer/geruest-2/006-der-kuerzeste-tag.json` | offen (im Chat in Arbeit seit 22.12.2026, 16:10) |
 | 7 | Frischer Schnee: nach einer Umkehr der zweite Versuch; nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-2/007-frischer-schnee.json` | offen (im Chat in Arbeit seit 22.12.2026, 16:10) |
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #370, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet. Tag 6 und 7 schreibt Claude im Chat, ebenso.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet. Tag 6 und 7 schreibt Claude im Chat, ebenso.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
