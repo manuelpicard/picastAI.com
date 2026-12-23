@@ -376,9 +376,10 @@
   },
   "schlund": {
    "text": [
-    "Dann ist es still. Kunibert kriecht an den Rand und sieht hinunter. Tief unten schwappt die Glut, einmal, wie Suppe in einem Topf. Und da liegt der Drache mittendrin, bis zum Hals, den Stein zwischen den Krallen. Zum ersten Mal in seinem Leben gibt es nichts, was er haben will und nicht hat. So warm war ihm noch nie. (Für ihn ist die Glut ein Bad. Es ist kein Zuhause und keine Heimkehr: Er war nie hier drin. Er ist hineingefallen, weil er nichts anderes sehen konnte. Niemand ist verletzt.)",
-    "Er sieht herauf. Jetzt sieht er Kunibert, zum allerersten Mal richtig. Er brüllt, dass die Steinchen springen. Er hebt einen Flügel, als wollte er heraufkommen. Der Flügel ragt in den kalten Wind. Da zieht er ihn wieder ein. Er sieht den Stein an, er sieht Kunibert an, und er bleibt liegen. Er ist böse, und er ist warm, und warm ist ihm lieber. (Er brüllt Kunibert nach, aber er folgt ihm nicht.)",
-    "Nach den drei tiefen Tönen versteht Kunibert, was die alte Frau am Pass gesagt hat. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Jetzt hält er sich selber fest, sagt Kunibert laut. Der Drache wird nicht mehr kommen, nicht morgen und nicht im Winter. Er hat, was er will, und deshalb kann er nicht mehr weg. (Der Rätselsatz löst sich hier, auf jedem Weg mit Sieg.)"
+    "Dann ist es still. Kunibert kriecht an den Rand und sieht hinunter. Tief unten schwappt die Glut, einmal, wie Suppe in einem Topf. Da liegt der Drache mittendrin, bis zum Hals, den Stein zwischen den Krallen. Er liegt darauf wie ein Deckel auf dem Topf, und der rote Schein an den Wänden wird klein. So warm war ihm noch nie. (Kein Zuhause und keine Heimkehr: Er war nie hier drin. Für ihn ist die Glut ein Bad. Der Deckel löst den Satz der Wirtin von Tag eins ein; niemand sagt das.)",
+    "Er sieht herauf. Jetzt hat er den Stein, und wer so etwas hat, der muss darauf aufpassen: Er sieht Kunibert sofort. Er brüllt, dass die Steinchen springen, und stemmt sich hoch, den Stein in den Krallen. Da fährt der kalte Wind darüber, und der Stein wird schwarz am Rand. Schnell taucht der Drache ihn wieder ein. Und dalassen kann er ihn nicht: Was man hier loslässt, das sinkt.",
+    "Er sieht den Stein an, er sieht Kunibert an, und er bleibt liegen. Er ist böse, und er ist warm, und warm ist ihm lieber. (Die List ist zu Ende gedacht: Mitnehmen kann er den Stein nicht, loslassen auch nicht. Er brüllt Kunibert nach, aber er folgt ihm nicht.)",
+    "Nach den drei tiefen Tönen versteht Kunibert, was die alte Frau am Pass gesagt hat. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Jetzt hält er sich selber fest, sagt Kunibert laut. Der Drache wird nicht mehr kommen, nicht morgen und nicht im Winter. (Der Rätselsatz löst sich hier, auf jedem Weg mit Sieg.)"
    ],
    "weiter": "abend_sieg"
   },
@@ -395,7 +396,7 @@
      "wenn": "k_glocken",
      "text": "Wenn das Dorf schon geläutet hat: Den halben Tag haben sie geläutet, bis ihnen die Arme wehtaten. Jetzt läuten sie noch einmal, zum Abendessen, einfach so, weil man es jetzt darf. (Kein Fest, keine Rede. Es gibt scharfe Suppe.)"
     },
-    "Der Türmer steht oben am Fenster und sieht den Berg an. Der Himmel über dem Schlund ist leer. Kunibert legt sich unter den schiefen Balken. Seine Hände riechen nach Eisen. Morgen will er nach Hause. Ruhiges Ende, keine Frage."
+    "Der Türmer steht oben am Fenster und sieht den Berg an. Der Himmel über dem Berg ist leer, und der rote Schein ist so klein wie eine Kerze im Fenster. Kunibert legt sich unter den schiefen Balken. Seine Hände riechen nach Eisen. Morgen will er nach Hause. Ruhiges Ende, keine Frage."
    ],
    "ende": true
   },
@@ -410,14 +411,14 @@
   "u_abend": {
    "text": [
     "Wie jede Umkehr: erst der Heimweg ins Dorf, die Kinder nehmen ihm den Rucksack ab, dann die lange Tafel und die scharfe Suppe; dort kommt, was oben vom Abend steht. Keiner lacht ihn aus. Die Alte sagt: Vom Berg ist noch jeder einmal wieder heruntergekommen. Die mit dem Topf auch, beim ersten Mal. Der Erzähler sagt nicht, was gefehlt hat.",
-    "Vom Turmfenster sieht Kunibert noch einmal hinauf. Oben am Rand, wo der Weg von heute ankommt, hat sich etwas Großes hingelegt, schwarz vor dem roten Schein. Der Drache weiß jetzt, dass der Stein in der Nähe ist. Er liegt auf den warmen Steinen und wartet. Ins Dorf kommt er nicht, dafür liegt er zu bequem. Aber der Weg von heute ist morgen zu. Kunibert denkt: Dann eben anders. (Gilt nach jeder Umkehr: Tag sieben ist ein anderer Weg.)",
+    "Vom Turmfenster sieht Kunibert noch einmal hinauf. Oben am Rand, wo der Weg von heute ankommt, hat sich etwas Großes hingelegt, schwarz vor dem roten Schein. Dumm ist der Drache nicht. Er hat gemerkt, dass sein Stein hier heraufkommt, zu ihm. Also muss er nicht suchen. Er liegt auf den warmen Steinen, wartet und sieht sich alles an, was den Hang heraufwill. Der Weg von heute ist zu. Kunibert denkt: Dann eben anders. (Gilt nach jeder Umkehr: Tag sieben ist ein anderer Weg.)",
     "Kammer, schiefer Balken. Der Stein liegt im Kasten und der Kasten im Wassereimer. Kunibert denkt an den Satz der alten Frau am Pass: Du kannst ihn nicht festhalten. Er hat ihn immer noch nicht verstanden. Ob er wichtig ist? Dann schläft er, sogar schnell. (Ein Faden zum Nachdenken, keine Lösung.) Ruhiges Ende, keine Frage."
    ],
    "ende": true
   },
   "u_sims": {
    "text": [
-    "Ohne zange: Er schleudert den Stein von der kleinen Schaufel, so weit er kann. Es ist nicht weit. Der Stein schlägt auf das Sims, springt noch einmal hoch und bleibt liegen. Der kalte Wind fällt darüber her, und er wird dunkel, noch bevor der Drache da ist. Der kreist über dem Schlund, brüllt und findet nichts als schwarze Steine. Kunibert liegt flach hinter dem Felsen, bis er abdreht. Dann angelt er sich den Stein mit dem Seil und dem Kessel zurück.",
+    "Ohne zange: Er schleudert den Stein von der kleinen Schaufel, so weit er kann. Es ist nicht weit. Der Stein schlägt auf das Sims, springt noch einmal hoch und bleibt liegen. Der kalte Wind fällt darüber her, und er wird dunkel, noch bevor der Drache da ist. Der kreist über dem Schlund, brüllt und findet nur schwarze Steine, einen neben dem anderen. Kunibert liegt flach hinter dem Felsen, bis er abdreht. Dann angelt er sich den Stein mit dem Seil und dem Kessel zurück.",
     "Am Abend legt der Glockengießer eine Zange auf den Tisch, so lang wie Kunibert selbst. Er macht vor, wie man damit wirft. Der Kellerschlüssel liegt jetzt auf dem Dach."
    ],
    "merkt": [
@@ -453,7 +454,7 @@
   },
   "sieg_kante": {
    "text": [
-    "Mit gier: Kunibert geht einfach weg, vier Schritte, hinter den Felsen. Er weiß ja, wen der Drache nicht sieht. Der landet, dass der Boden bebt, die Augen auf dem Stein. Er schnauft vor Freude. Und genau dieses Schnaufen ist zu viel: Der Stein wackelt, kippt und rollt über die Kante. Der Drache schnappt nach ihm und schnappt daneben und springt ihm nach, ohne einen Blick nach links oder rechts. Kunibert kommt hinter dem Felsen hervor. Er hat ihn wirklich nicht gesehen."
+    "Mit gier: Kunibert geht einfach weg, vier Schritte, hinter den Felsen. Er weiß ja: Solange der Drache etwas haben will, sieht er sonst nichts. Der landet, dass der Boden bebt, die Augen auf dem Stein. Er schnauft vor Freude. Und genau dieses Schnaufen ist zu viel: Der Stein wackelt, kippt und rollt über die Kante. Der Drache schnappt nach ihm und schnappt daneben und springt ihm nach, ohne einen Blick nach links oder rechts. Kunibert kommt hinter dem Felsen hervor. Er hat ihn wirklich nicht gesehen."
    ],
    "merkt": [
     "sieg",
@@ -465,14 +466,14 @@
    "merkt": "kam_rand",
    "weiter": "u_abend",
    "text": [
-    "Mit gier, aber der Stein war nicht durch und durch heiß: Er geht hinter den Felsen, ganz ruhig. Ihn sieht der Drache ja nicht. Aber auf der Kante bläst der Wind von allen Seiten. Der Stein wird dunkel, erst der Rand, dann die Mitte. Als der Drache landet, dass der Boden bebt, liegt da nichts, was leuchtet. Er schnuppert an der Kante, er schnuppert an Kuniberts Felsen, er brüllt und fliegt wieder auf.",
-    "Kunibert holt sich den schwarzen Stein und geht hinunter. Am Abend pustet er in seine Suppe. Außen heiß ist schnell kalt, ruft der Glockengießer und zeigt mit dem Löffel darauf. So etwas darf man nicht hinstellen! So etwas muss man gleich nehmen!"
+    "Mit gier, aber der Stein war nicht durch und durch heiß: Er geht hinter den Felsen, ganz ruhig. Aber auf der Kante bläst der Wind von allen Seiten. Der Stein wird dunkel, erst der Rand, dann die Mitte. So sieht ihn der Drache nicht mehr. Kunibert angelt ihn mit der Schaufel zu sich herüber, in den Kasten, Deckel zu. Dann bebt der Boden. Der Drache schnuppert genau da, wo es eben noch geleuchtet hat. Aber hier oben riecht alles nach faulen Eiern. Er brüllt und fliegt wieder auf.",
+    "Kunibert geht hinunter. Am Abend pustet er in seine Suppe. Außen heiß ist schnell kalt, sagt er. Meine Rede! ruft der Glockengießer. So etwas legt man nicht hin, so etwas nimmt man gleich! Und er isst seine Kartoffel im Stehen."
    ]
   },
   "u_zurueckgeholt": {
    "text": [
     "Ohne gier: Er legt ihn hin und geht hinter den Felsen. Aber der Drache kommt, und er kommt genau auf Kunibert zu. So sieht es jedenfalls aus. Woher soll Kunibert wissen, wen er meint? Im letzten Augenblick greift er mit der Schaufel um die Ecke, zieht den Stein zu sich und wirft den Umhang darüber. Es wird dunkel. Der Drache rauscht über sie hinweg, kreist und brüllt. Als er endlich abdreht, ist der Stein kalt und Kuniberts Umhang um ein Loch reicher.",
-    "Am Abend sagt ein Mann: Mir hat er einmal den Eimer aus der Hand geholt, einen neuen, blanken. Ich stand daneben. Mich hat er gar nicht gesehen. Der sieht nur, was er haben will."
+    "Am Abend sagt ein Mann: Mir hat er einmal den Eimer vom Brunnenrand geholt, einen neuen, blanken. Ich stand daneben, so nah wie du. Solange der etwas haben will, sieht er sonst nichts. Du hättest singen können."
    ],
    "merkt": [
     "gier",
@@ -537,8 +538,8 @@
    "merkt": "kam_rand",
    "weiter": "u_abend",
    "text": [
-    "Mit sturz, aber der Stein ist zu heiß zum Halten: Kunibert wartet auf den Augenblick. Er weiß genau, worauf. Nur der Stiel der Schaufel weiß es nicht. Er raucht, er knackt, er bricht. Der Stein fällt Kunibert vor die Füße. Ohne nachzudenken stülpt er den Kupferkessel darüber und setzt sich daneben. Der Drache rauscht vorbei, dreht um und sucht, was eben noch so schön geleuchtet hat.",
-    "Er findet einen Ritter, der neben einem Kessel sitzt. Das ist ihm gleich. Als er abdreht, ist der Stein schwarz. Am Abend schnitzt ein Mann einen neuen Stiel aus Eschenholz. Länger hält der auch nicht, sagt er. So etwas Heißes hält keiner lange in die Luft."
+    "Mit sturz, aber der Stein ist zu heiß zum Halten: Kunibert wartet auf den Augenblick. Er weiß genau, worauf. Nur der Stiel der Schaufel weiß es nicht. Er raucht, er knackt, er bricht. Der Stein fällt Kunibert vor die Füße. Ohne nachzudenken stülpt er den Kessel darüber und setzt sich daneben. Der Drache rauscht vorbei, dreht um und sucht, was eben noch so schön geleuchtet hat. Er findet einen verbeulten, schwarzen Kessel. Den will er nicht. Als er abdreht, ist der Stein kalt.",
+    "Am Abend schnitzt ein Mann einen neuen Stiel aus Eschenholz. Holz hält so etwas nicht lange aus, sagt Kunibert. Nein, sagt der Mann. Aber für die Suppe reicht es."
    ]
   },
   "u_flach": {
@@ -562,13 +563,13 @@
   },
   "f_abwarten": {
    "text": [
-    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Der Wind weht kalt vom Pass herüber. Er sieht zu, wie der Stein auf der Schaufel dunkler wird, erst die Ränder, dann die Mitte, dann die Linien."
+    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Der Wind weht kalt über die Kante. Er sieht zu, wie der Stein auf der Schaufel dunkler wird, erst die Ränder, dann die Mitte, dann die Linien."
    ],
    "weiter": "u_dunkel"
   },
   "u_dunkel": {
    "text": [
-    "Als der Drache da ist, ist nichts mehr da, was leuchtet. Er rauscht so dicht über Kunibert hinweg, dass der sich auf den Hosenboden setzt, und kreist über dem Schlund und brüllt nach seinem Stein. Der liegt auf der Schaufel, schwarz wie jeder andere. Kunibert legt ihn langsam in den Kasten. Der Drache sieht einen Ritter mit einer Schaufel. Das ist ihm gleich.",
+    "Da legt er ihn in den Kasten, macht den Deckel zu und setzt sich hinter den Felsen. Als der Drache da ist, ist nichts mehr da, was leuchtet. Er rauscht über den Felsen hinweg, kreist über dem Schlund und brüllt nach seinem Stein. Er spuckt sogar Feuer, einen langen Streifen, mitten in den leeren Himmel. Davon kommt der Stein auch nicht wieder.",
     "Am Abend spielen zwei Kinder unter dem Tisch Drache. Das eine hält einen Löffel hoch, das andere stürzt sich darauf. Du musst früher loslassen, sagt das eine. Oder später. Aber irgendwann musst du. Kunibert sieht ihnen lange zu."
    ],
    "merkt": "kam_rand",

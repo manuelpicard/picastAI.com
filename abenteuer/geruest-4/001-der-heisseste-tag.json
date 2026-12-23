@@ -9,7 +9,7 @@
    "text": [
     "Erwachen im Dachzimmer, schiefer Balken. Es ist Sommer, und schon am frühen Morgen ist es heiß unter dem Dach. Der Hahn kräht nur halb und lässt den Rest weg. Die Wirtin sagt ihre zwei Sätze über das Tal: Die alte Frau bekommt wieder Brot und Gruß wie alle anderen. Und jeder Herd im Dorf hat jetzt einen Deckel.",
     "Zum Frühstück gibt es kalte Milch. Die Dohle badet im Brunneneimer und nimmt dabei einen blanken Knopf mit. Dann wird es draußen still, mitten am Vormittag, so still, wie Kunibert es seit dem Herbst nicht mehr gehört hat. Die Leute ziehen die Läden zu.",
-    "Über dem Wald kreist der Drache, am hellen Tag. Nicht mehr dünn und nicht mehr grau: rot wie ein Ziegel, die Flügel breit wie zwei Scheunendächer. Der Sommer hat ihn stark gemacht; er liegt den ganzen Morgen auf den heißen Felsen, und wenn die Sonne hoch steht, fliegt er. (Neuer Grund: nicht Glut und nicht Schwäche, sondern Kraft. Der Sieg vom Frühling bleibt: An die Herde geht er nicht.) Er kreist immer über derselben Stelle, dem Haus der alten Frau. Dort liegt der Stein auf dem Regal.",
+    "Über dem Wald kreist der Drache, am hellen Tag. Nicht mehr dünn und nicht mehr grau: rot wie ein Ziegel, die Flügel breit wie zwei Scheunendächer. Der Sommer hat ihn stark gemacht; er liegt den ganzen Morgen auf den heißen Felsen, und wenn die Sonne hoch steht, fliegt er. Und seit gestern spuckt er wieder Feuer. (Neuer Grund: nicht Glut und nicht Schwäche, sondern Kraft. Der Sieg vom Frühling bleibt: An die Herde geht er nicht.) Er kreist immer über derselben Stelle, dem Haus der alten Frau. Dort liegt der Stein auf dem Regal.",
     "Kunibert denkt es zu Ende, bevor es ein anderer sagt: Solange der Stein im Tal ist, kommt der Drache wieder. Zweimal haben sie ihn fortgejagt, im Herbst aus dem Berg und im Frühling von der Glut. Ein drittes Mal hilft nur eins: Der Stein muss dorthin, woher er kam. In die Feuerberge, weit im Süden. Die Wirtin sagt nichts. Sie holt den großen Rucksack vom Haken und stellt ihn neben die Treppe."
    ],
    "frage": "Wohin geht Kunibert zuerst?",
@@ -68,15 +68,18 @@
   },
   "fr_laufen": {
    "text": [
-    "Kunibert läuft. In der Mitte der Lichtung fällt der Schatten auf ihn, und er bleibt vor Schreck stehen, genau in der Sonne. Der Drache ist so tief, dass das Gras sich biegt. Aber er sieht Kunibert gar nicht an. Die gelben Augen hängen an dem kleinen Fenster, hinter dem der Stein liegt. An der Tür sagt die alte Frau: Was er haben will, das sieht er. Alles andere ist ihm Gras. Du auch, Ritter. Kunibert ist fast ein wenig beleidigt."
+    "Kunibert läuft. In der Mitte der Lichtung fällt der Schatten auf ihn, und er bleibt vor Schreck stehen, genau in der Sonne. Der Drache ist so tief, dass das Gras sich biegt. Aber er sieht Kunibert gar nicht an. Die gelben Augen hängen an dem kleinen Fenster, hinter dem der Stein liegt.",
+    "Das wundert Kunibert. Im Herbst ist man an dem nicht so leicht vorbeigekommen. An der Tür sagt die alte Frau: Da hatte er den Stein. Jetzt will er ihn haben. Und solange er etwas haben will, sieht er sonst nichts. Halt den Stein nur nicht in der Hand, wenn er hinsieht. Dann sieht er dich sehr wohl."
    ],
    "merkt": "gier",
    "weiter": "zum_haus"
   },
   "zum_haus": {
    "text": [
-    "Gegen Abend fliegt der Drache zu seinen Felsen zurück. Er wird morgen wiederkommen. Kunibert steht im Haus der alten Frau. Auf dem Feuer blubbert ihr Topf wie immer. Auf dem Regal liegt der Stein auf seinem Fleck aus Ruß, schwarz und still, mit den feinen roten Linien.",
-    "Sie sagt, für alle hörbar, was Kunibert wissen muss: Im Winter hat er geschlafen, Ofen hin, Ofen her. Im Frühling hat der da oben nachts auf meinem Dach gesessen und gehorcht. Da war nichts zu hören. Aber jetzt scheint mittags die Sonne aufs Brett. Dann wird er wach, und dann kommt der andere. Kunibert sagt: Ich bringe ihn zurück. Sie rührt weiter. Das ist weit, sagt sie. Ich weiß es. (Die Regel der Staffel, für alle: Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach. Das kommt an jedem Tag einmal vor. Die Stelle ohne Moos auf ihrem Dach ist damit eingelöst.)",
+    "Gegen Abend fliegt der Drache zu seinen Felsen zurück. Quer über das Moos auf dem Dach der alten Frau läuft ein schwarzer Streifen, breit wie ein Weg, und an den Rändern raucht er noch. Heute das Dach, sagt sie. Er hat keine Geduld mehr. (Er ist wieder stark und spuckt Feuer. Verletzt ist niemand. Er weiß nicht genau, wo der Stein liegt: Er hört ihn nur, wenn er wach ist, und dann legt sie nasses Moos darüber.)",
+    "Kunibert steht in ihrem Haus. Auf dem Feuer blubbert ihr Topf wie immer. Auf dem Regal liegt der Stein auf seinem Fleck aus Ruß, schwarz und still, mit den feinen roten Linien.",
+    "Sie sagt, für alle hörbar, was Kunibert wissen muss: Im Winter hat er geschlafen, Ofen hin, Ofen her. Im Frühling hat der da oben nachts auf meinem Dach gesessen und gehorcht. Da war nichts zu hören. Aber jetzt scheint mittags die Sonne aufs Brett. Dann wird er wach, und dann kommt der andere. (Die Regel der Staffel, für alle: Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach. Das kommt an jedem Tag einmal vor. Die Stelle ohne Moos auf ihrem Dach ist damit eingelöst.)",
+    "Wer so etwas hat, sagt sie, der muss darauf aufpassen, Tag und Nacht. Sie sieht dabei nur den Stein an. Kunibert sagt: Ich bringe ihn zurück. Sie rührt weiter. Das ist weit, sagt sie. Ich weiß es. (Der Satz vom Aufpassen gilt hier ihr. Am Ende der Staffel gilt er dem Drachen und hält ihn fest. Niemand sagt das hier.)",
     "Sie nimmt den Stein vom Brett, und einen Augenblick sieht es aus, als stellte sie ihn wieder hin. Dann legt sie ihn Kunibert in die Hände. Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr. Zum ersten Mal, seit Kunibert ihn kennt, ist er still. Die alte Frau hört es auch. Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. (Spur für den Epilog: der kalte Topf, zu hören, ein Satz. Niemand erklärt es.)",
     "Kunibert dreht den Stein in der Hand. In einer Richtung knistert er, ganz leise: nach Süden. Das kennt er seit dem Herbst. Jetzt ist es der Weg."
    ],
@@ -195,7 +198,7 @@
   },
   "fr_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet am Waldrand, bis der Schatten fort ist. Das dauert. Einmal schläft er dabei fast ein. Die alte Frau ruft herüber: Bis du kommst, ist die Suppe kalt. Es ist ein Witz, denkt Kunibert. Ihr Topf wird ja nie kalt."
+    "Abwarten: Kunibert wartet am Waldrand, bis der Schatten fort ist. Das dauert. Dafür sieht er etwas: Mittags fällt ein Streifen Sonne durch das kleine Fenster, und der Drache fliegt so tief, dass die Bäume rauschen. Als der Streifen fort ist, kreist er wieder oben. Es liegt also an der Sonne. Die alte Frau ruft herüber: Bis du kommst, ist die Suppe kalt. Es ist ein Witz, denkt Kunibert. Ihr Topf wird ja nie kalt."
    ],
    "weiter": "zum_haus"
   },
@@ -246,7 +249,7 @@
   },
   "sc_abwarten": {
    "text": [
-    "Abwarten: Kunibert steht im Hof und wartet, bis dem Schmied etwas einfällt. Dem Schmied fällt ein, dass Kunibert ihm den Blasebalg treten könnte. Danach haben sie beide den Kopf im Trog. Zu dem, was Kunibert sonst noch brauchen könnte, sind sie nicht gekommen."
+    "Abwarten: Kunibert steht im Hof und wartet, bis dem Schmied etwas einfällt. Dem Schmied fällt ein, dass Kunibert ihm den Blasebalg treten könnte. Danach haben sie beide den Kopf im Trog. Etwas hat Kunibert dabei gesehen: Kaum liegt die rote Stange neben der Esse, wo es zieht, wird sie außen schon wieder schwarz. (Eine kleine Entdeckung ohne Wort. Am Berg gilt sie auch.)"
    ],
    "weiter": "zum_haus"
   },
@@ -329,7 +332,7 @@
   },
   "ha_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet ab, was der Köhler tut. Der Köhler tut, was er immer tut: Er nimmt die Schaufel und macht das Loch zu, in aller Ruhe. Für Fragen hat er danach keine Luft mehr. Kunibert trägt ihm Wasser hinauf, und sie sitzen eine Weile da und schwitzen."
+    "Abwarten: Kunibert wartet ab, was der Köhler tut. Der Köhler tut, was er immer tut: Er nimmt die Schaufel und macht das Loch zu, in aller Ruhe. Für Fragen hat er danach keine Luft mehr. Kunibert trägt ihm Wasser hinauf, und sie sitzen eine Weile da und sehen in den Himmel. Oben am Grat, wo der Wind kalt ist, dreht der Drache jedes Mal um. Er bleibt, wo es warm ist. (Eine kleine Entdeckung ohne Wort. Am Ende hält ihn genau das fest.)"
    ],
    "weiter": "zum_haus"
   },

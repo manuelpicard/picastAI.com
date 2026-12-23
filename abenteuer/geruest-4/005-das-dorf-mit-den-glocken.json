@@ -118,7 +118,8 @@
      },
      "text": "Mit einem Lied: Beim Abwaschen pfeift Kunibert sein Lied. Die Kinder können es nach dem zweiten Mal. Eins spielt es auf drei kleinen Glocken nach, in denen noch die Lappen stecken. Es klingt wie Klopfen an einer Tür."
     },
-    "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er sieht nur, was andere haben. Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte: Nicht den Stein zurückbringen und fortlaufen. Den Stein da hineinwerfen, dass der Drache es sieht. Dann springt er hinterher.",
+    "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er will nur, was andere haben. Den Stein hat er auch erst haben wollen, als ihn eine unter dem Arm hatte.",
+    "Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte. Nicht den Stein hineinwerfen und fortlaufen: Dann ist der Stein fort, aber der Drache nicht. Er muss ihn fallen sehen, rot und hell. Dann springt er hinterher. Der Drache könnte ihn ja selber heiß hauchen, das kann er. Nur hat er ihn dann schon in den Krallen und fliegt damit fort.",
     "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl im Kasten, und der Kasten steht im Brunnentrog. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
     "In der Kammer liegt Kunibert auf dem Rücken und sieht nach oben. Da ist ein Balken. Er ist schief. Genau richtig schief. Kunibert schläft ein, bevor er sich darüber freuen kann. Ruhiges Ende, keine Frage."
    ],
@@ -236,7 +237,7 @@
   },
   "w_abwarten": {
    "text": [
-    "Abwarten: Kunibert wartet im Schatten, ob ihn einer ruft. Die Kinder rufen ihn, ununterbrochen, aber nur, damit er noch einmal den Helm auf- und abnimmt. Am Abend kann er es sehr gut."
+    "Abwarten: Kunibert wartet im Schatten, ob ihn einer ruft. Die Kinder rufen ihn, ununterbrochen, denn er soll den Helm auf- und abnehmen. Dabei sieht er etwas: Oben am Hang geht eine Ziegenherde heim, mitten unter dem großen Schatten hindurch. Der Drache sieht nicht einmal hin. Ziegen gehen hier jeden Tag, sagt ein Kind, morgens hinauf und abends herunter. (Eine kleine Entdeckung ohne Wort. An Tag sieben gehen sie wieder.)"
    ],
    "weiter": "abend"
   },
@@ -283,20 +284,20 @@
   },
   "an_zuhoeren_kennt": {
    "text": [
-    "Mit gier: Einmal hat er mir den Eimer aus der Hand geholt, sagt ein Mann, einen neuen, blanken. Und dich hat er gar nicht angesehen, sagt Kunibert. Der Mann staunt. Woher weißt du das? Er ist bei uns nicht anders, sagt Kunibert. Da rücken sie auf der Bank zusammen, damit er sich setzen kann."
+    "Mit gier: Einmal hat er mir den Eimer vom Brunnenrand geholt, sagt ein Mann, einen neuen, blanken. Und dich hat er gar nicht angesehen, sagt Kunibert. Der Mann staunt. Woher weißt du das? Er ist bei uns nicht anders, sagt Kunibert. Da rücken sie auf der Bank zusammen, damit er sich setzen kann."
    ],
    "weiter": "nachmittag"
   },
   "an_zuhoeren_neu": {
    "text": [
-    "Ohne gier: Einmal hat er mir den Eimer aus der Hand geholt, sagt ein Mann, einen neuen, blanken. Ich stand daneben. Mich hat er nicht gesehen. Auf den Fuß getreten ist er mir, und er hat es nicht gemerkt. Was er haben will, das sieht er. Sonst nichts. Alle nicken. Den Eimer hat hier jeder schon einmal gehört."
+    "Ohne gier: Einmal hat er mir den Eimer vom Brunnenrand geholt, sagt ein Mann, einen neuen, blanken. Ich stand daneben. Auf den Fuß getreten ist er mir, und er hat es nicht gemerkt. Solange der etwas haben will, sieht er sonst nichts. Und wenn er es hat? fragt Kunibert. Dann passt er darauf auf wie ein Hofhund, sagt der Mann. Alle nicken. Den Eimer hat hier jeder schon einmal gehört."
    ],
    "merkt": "gier",
    "weiter": "nachmittag"
   },
   "an_abwarten": {
    "text": [
-    "Abwarten: Kunibert sagt nichts und wartet, ob jemand anders etwas sagt. Alle anderen warten auch. Nach einer Weile müssen die Leute kochen. Die Alte sagt im Gehen: Na, reden ist auch nicht jedem gegeben. Nur die Kinder bleiben und fragen, ob er seinen Mund verloren hat."
+    "Abwarten: Kunibert sagt nichts und wartet, ob jemand anders etwas sagt. Alle anderen warten auch. Es ist so still, dass man eine winzige Glocke hört. Ihr ist der Lappen herausgerutscht. Ein Kind stopft ihn schnell wieder hinein und streicht ihn glatt. Der Lappen ist ganz neu. Vergessen haben sie ihre Glocken also nicht, denkt Kunibert. Dann müssen die Leute kochen. (Eine kleine Entdeckung ohne Wort.)"
    ],
    "weiter": "nachmittag"
   }
