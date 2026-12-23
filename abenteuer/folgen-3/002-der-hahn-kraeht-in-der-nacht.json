@@ -69,7 +69,7 @@
         { "text": "Er machte das kleine Fenster auf und gähnte. Beim Gähnen gehen die Augen zu, da kann man nichts machen. Als er sie wieder aufmachte, saß draußen die Dohle, und auf dem Fensterbrett lag ein Hölzchen, schwarz und angekohlt. Sonst holte sie immer etwas. Heute brachte sie etwas. Das war fast noch verdächtiger.", "klang": "dohle" },
         { "wenn": "schuppe", "text": "Die wollte tauschen! Kunibert steckte schnell die graue Schuppe ein, die unter dem anderen Stiefel lag." },
         "Unten war der Herd warm, und es gab Brei. Dafür war die Glut im Waschhaus fort, drüben am Bach, unter dem großen Kessel. Drei Waschfrauen wärmten sich die blauen Finger.",
-        "Der Hahn hatte das halbe Dorf geweckt. Eine Waschfrau gähnte, dann gähnte der Schmied, und dann hatte Kunibert es wieder. Ein Gähnen bleibt nie allein.",
+        "Der Hahn hatte das halbe Dorf geweckt. Eine Waschfrau gähnte, dann der Schmied, und dann hatte Kunibert es wieder. Ein Gähnen springt immer gleich weiter.",
         "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. Ich habe jemanden gesehen, sagte er. In der Nacht, als dem Köhler die Glut fortkam. Oben am Meiler. Der Mond schien noch.",
         "Alle beugten sich vor. Der Müller holte Luft. Und genau da musste er gähnen. Die ganze Gaststube wartete. Die alte Frau, sagte er endlich. Mit einem Topf unter dem Arm.",
         { "text": "„Und was hat sie da gemacht?“, fragte Kunibert. Gefragt hatte der Müller sie nicht. Er war heimgegangen, und zwar schnell. Er log nicht, das sah man ihm an.", "stimmen": ["kunibert"] }
@@ -127,7 +127,7 @@
     "wirtin": {
       "text": [
         { "wenn": "stunde", "text": "„Und der Mond hat noch geschienen?“, fragte Kunibert. Der Müller nickte. „Aber der Dieb kommt immer erst, wenn der Mond untergegangen ist.“ Da war es kurz still. Der Schmied hob die Schultern. „Dann hat sie eben gewartet“, sagte er.", "stimmen": ["kunibert", "kunibert", "schmied"] },
-        "Dann standen die Leute auf und gingen an ihre Arbeit. Man müsste einmal mit ihr reden, sagte einer in der Tür. Man müsste sie fortschicken, sagte ein anderer. Der andere war lauter.",
+        "Dann standen die Leute auf und gingen an ihre Arbeit. Man müsste einmal mit ihr reden, sagte einer in der Tür. Man müsste sie fortschicken, sagte ein anderer. Und der war lauter.",
         "Neben der Tür stand die Bäckerin mit dem Brotkorb. Sie hatte alles gehört. Sie sah aus, als läge ihr etwas auf der Zunge. Dann stellte sie das Brot hin, ein bisschen zu fest, und ging.",
         { "wenn": "glutkasten", "text": "Nur der Schmied blieb noch sitzen, mit ganz kleinen Augen. Er stellte etwas neben Kuniberts Schüssel, und der ganze Tisch wackelte. Es war der Kasten aus Eisen. „Meine Glut ist noch da“, sagte er. „Nimm du ihn, Ritter. Er knackt und leuchtet einem die ganze Nacht ins Gesicht.“ Kunibert trug ihn mit beiden Armen hinauf in sein Zimmer.", "stimmen": ["schmied", "schmied"] },
         { "text": "Die Wirtin wischte den Tisch ab. „Der Müller hat gesehen, was er gesehen hat“, sagte sie leise. „Aber er ist nicht der Einzige, der nachts wach ist. Man muss nur sehen, wer am Tag gähnt.“", "stimmen": ["wirtin", "wirtin"] },
@@ -307,7 +307,7 @@
       "text": [
         { "text": "„Da bist du ja“, sagte Kunibert und rückte den Helm gerade. Es regnete Weidenkätzchen. Die Weide kannte er. Suchen musste er hier nichts mehr. Er musste nur vergleichen.", "stimmen": ["kunibert"] },
         "Oben hing ein Ast herunter, der war gestern noch heil gewesen. Unten hatte der Regen den Schlamm glatt gewaschen wie einen Teller. Jetzt standen neue Tritte darin, tief wie Suppenschüsseln. Und wieder lief ein breiter Streifen plattes Gras auf das Dorf zu.",
-        { "text": "„Schon wieder derselbe Baum“, sagte Kunibert. So wie der Schmied im Gasthaus immer auf derselben Bank sitzt. Einmal, das konnte Zufall sein. Zweimal, das war keiner mehr.", "stimmen": ["kunibert"] },
+        { "text": "„Schon wieder derselbe Baum“, sagte Kunibert. So wie der Schmied im Gasthaus immer auf derselben Bank sitzt. Einmal, das konnte Zufall sein. Zweimal, das war kein Zufall mehr.", "stimmen": ["kunibert"] },
         "Dass man im Nebel nichts sieht, hatte er gestern schon gesagt. Heute hatte er es am eigenen Helm gemerkt.",
         "Als er wieder zu den Schafen kam, war sein Helm voller Weidenkätzchen, silbern und weich, bis über die Ohren. Der Junge sah ihn an. Er sah seine Lämmer an. Dann musste er sich ganz schnell umdrehen, und seine Schultern wackelten."
       ],
@@ -462,7 +462,7 @@
     },
     "ki_bild_weg": {
       "text": [
-        "Erst war es nur grau, sagte das Kleinste, da hat man es kaum gesehen. Dann hat es im Waschhaus die ganze Glut ausgeschlürft. Und dann hat es innen drin geleuchtet, wie eine Laterne.",
+        "Erst war es nur grau, erzählte es, da hat man es kaum gesehen. Dann hat es im Waschhaus die ganze Glut ausgeschlürft. Und dann hat es innen drin geleuchtet, wie eine Laterne.",
         "Die Waschfrauen lachten schon wieder. Kunibert lachte nicht. Das Kleinste hielt ihm die Hand hin. Darin lag ein Krümel rote Kreide, klein wie eine Erbse. Das ganze Stück ist draufgegangen, sagte es. Und das war neu.",
         { "text": "„Ich glaube dir“, sagte er. Denn keiner verbraucht sein ganzes Stück rote Kreide für etwas, das es nicht gibt.", "stimmen": ["kunibert"] }
       ],
@@ -541,18 +541,18 @@
     },
     "schluss": {
       "text": [
-        "Mit offenem Mund kann keiner schimpfen. Der Schmied versuchte es trotzdem. Es klang wie eine Kuh. Da standen sie auf, einer nach dem anderen, und gingen heim ins Bett. Heute redete keiner mehr von der alten Frau. Vergessen hatte es keiner. Sie waren nur müde.",
+        "Mit offenem Mund kann keiner schimpfen. Der Schmied versuchte es trotzdem. Es klang wie eine Kuh. Da standen sie auf, einer nach dem anderen, und gingen heim ins Bett. Heute redete keiner mehr von der alten Frau. Vergessen war die Sache nicht. Sie waren nur alle müde.",
         { "text": "„Gute Nacht, Ritter“, sagte die Wirtin und stülpte den schweren Topf über die Glut. Klong.", "stimmen": ["wirtin"] },
         "Oben im Dachzimmer lag noch das schwarze Hölzchen auf dem Fensterbrett. Kunibert nahm es, und gleich waren zwei Finger schwarz. Damit konnte man ja malen! Er drehte seinen Schild um und malte innen hinein, was er wusste.",
         { "wenn": "stunde", "text": "Einen Berg, und dahinter verschwand der Mond. Und einen Hahn. Der sah aus wie ein Kissen mit Beinen." },
         { "wenn": "anflug", "text": "Einen langen krummen Strich, das war der Bach. Und am Ende vom Strich einen Baum." },
-        { "wenn": "scheu", "text": "Eine Flamme, und in großem Bogen eine Spur darum herum. So ging der Dieb." },
+        { "wenn": "scheu", "text": "Eine Flamme, und eine Spur, die einen großen Bogen darum machte. So ging der Dieb." },
         { "wenn": "glutbauch", "text": "Etwas Langes mit einem dicken Bauch. Der Bauch war rot. Das musste man sich dazudenken, das Hölzchen malte nur schwarz." },
         { "wenn": "augenzu", "text": "Ein Auge, das zu war. Das ging am schnellsten, es war nur ein Strich." },
         { "wenn": "z_hirte", "text": "Ein Schaf. Das war der Hirtenjunge, der etwas sagte, wenn man ihn fragte." },
         { "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }] }, "text": "Ein Brot. Das war die Bäckerin, die aufstand, wenn man sie rief." },
         { "wenn": "abdruck", "text": "Einen Fuß mit drei Zehen, so groß, wie er wirklich war. Die Ferse passte gerade noch hinein." },
-        { "wenn": "schuppe", "text": "Zuletzt legte er die graue Schuppe an den Rand und malte einmal außen herum. Dann steckte er sie schnell wieder ein. Die Dohle hatte gute Augen." },
+        { "wenn": "schuppe", "text": "Die graue Schuppe legte er an den Rand und malte einmal außen herum. Dann steckte er sie schnell wieder ein. Die Dohle hatte gute Augen." },
         { "wenn": { "nicht": { "eins": ["stunde", "anflug", "scheu", "glutbauch", "augenzu", "schuppe", "zeuge", "abdruck"] } }, "text": "Einen Topf. Dann noch einen, größer. Dann einen, der über den Rand hinausging. So hatte es der Müller erzählt. Was in dem Topf war, das konnte Kunibert nicht malen. Das hatte ja keiner gesehen." },
         "Dann drehte er den Schild wieder um. Von vorn sah man nichts davon.",
         "Das Hölzchen legte er hinaus aufs Fensterbrett. Er machte das Fenster zu und zog die Stiefel aus, diesmal alle beide. Da war das Hölzchen schon fort. Bei der Dohle waren auch Geschenke nur geliehen.",
