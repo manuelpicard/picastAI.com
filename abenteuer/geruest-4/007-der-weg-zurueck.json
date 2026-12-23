@@ -152,12 +152,12 @@
      },
      "text": "Ohne Lied: Aus der Küche summt es, leise, zum Klappern der Schüsseln: drei Lieder durcheinander, und keins geht zu Ende. So hat der Kutscher gepfiffen, am Abend vor der Reise. (Niemand sagt etwas dazu.)"
     },
-    "Als er die Tür aufmacht, hört es auf. Es riecht nach Suppe. An einem Tisch sitzt der Schmied und hebt die Hand, als wäre Kunibert nur kurz im Hof gewesen. Kunibert stellt ihm den leeren Kasten hin. Der Schmied klopft daran und horcht. Hat gehalten, sagt er zu dem Kasten. (Der Kasten bleibt im Dorf: Spur für den Epilog, dort trägt er Glut.)",
+    "Als er die Tür aufmacht, hört es auf. An einem Tisch sitzt der Schmied und hebt die Hand, als wäre Kunibert nur kurz im Hof gewesen. Kunibert stellt ihm den leeren Kasten hin. Der Schmied klopft daran und horcht. Hat gehalten, sagt er zu dem Kasten. (Der Kasten bleibt im Dorf: Spur für den Epilog, dort trägt er Glut.)",
     {
      "wenn": "wiedergut",
      "text": "Mit wiedergut: Neben dem Schmied sitzt der Köhler, der sonst nie im Dorf isst. Er rückt ein Stück, ohne aufzusehen, und da ist Platz für einen Ritter."
     },
-    "Die Wirtin nimmt den Kessel, dreht ihn ins Licht und fährt mit dem Daumen über die Beule, einmal hin und einmal her. Dann hängt sie ihn an seinen Haken. Sie stellt einen Teller Suppe hin, heiß, als hätte sie gewusst, wann. Kunibert isst. Niemand fragt ihn etwas. Er hat diese Stille vermisst, die ganze weite Reise lang.",
+    "Die Wirtin nimmt den Kessel, dreht ihn ins Licht und fährt mit dem Daumen über die Beule, einmal hin und einmal her. Dann hängt sie ihn an seinen Haken. Sie stellt einen Teller Suppe hin, heiß, als hätte sie gewusst, wann. Kunibert isst. Niemand fragt ihn etwas. Er hat diese Stille vermisst, die ganze Reise lang.",
     "Die Wirtin bleibt neben dem Tisch stehen, die Kelle in der Hand. Sie wischt über eine Stelle, die schon sauber ist. Und dann sagt sie etwas, das sie noch nie gesagt hat, nicht im Herbst, nicht im Winter und nicht im Frühling. Sie sagt: Und? War es weit? (Wörtlich so. Ihre erste Frage. Der Erzähler erklärt nicht, warum sie fragt.)",
     "Kunibert lässt den Löffel sinken. Er denkt an den Pass und an die Schlucht, an den Fluss und an die vielen Glocken. Es dauert ein bisschen. Hin schon, sagt er. Die Wirtin nickt. Sie gibt ihm noch eine Kelle. (Mehr nicht. Kein Fest; das Fest gehört dem Epilog.)"
    ],
@@ -219,8 +219,8 @@
      "wenn": "kam_rand",
      "text": "Mit kam_rand: Kunibert hat vom Rand geträumt. So nah war er schon."
     },
-    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Dann ist die mit dem Topf beim zweiten Mal innen gegangen, sagt Kunibert. Die Alte nickt.",
-    "Ein alter Gang, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Und das sagst du mir erst jetzt? Einmal hat ihn eine gefunden, sagt die Alte. Du weißt, was dann kam. Und im Berg ist es warm. Da wird dein Stein viel zu früh wach. Bis zum Guckloch muss er dunkel bleiben. (Anderer Weg, andere Tageszeit, andere Aufgabe als an Tag sechs. Das Wort gestern fällt nicht, und es gibt keine Frist: Wer diesen Tag noch einmal spielt, hört nichts Falsches.)"
+    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, sagt sie. Dann ist die mit dem Topf beim zweiten Mal innen gegangen, sagt Kunibert.",
+    "Es gibt einen alten Gang, sagt sie, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Und das sagst du mir erst jetzt? Einmal hat ihn eine gefunden, sagt sie. Du weißt, was dann kam. Und im Berg ist es warm. Da wird dein Stein viel zu früh wach. Bis zum Guckloch muss er dunkel bleiben. (Anderer Weg, andere Tageszeit, andere Aufgabe als an Tag sechs. Das Wort gestern fällt nicht, und es gibt keine Frist: Wer diesen Tag noch einmal spielt, hört nichts Falsches.)"
    ],
    "weiche": [
     {
@@ -349,7 +349,7 @@
   },
   "hang": {
    "text": [
-    "Der Hang liegt im Dunkeln. Oben wandern zwei gelbe Augen hin und her. Auf halber Höhe ist ein heller Fleck, die warme Quelle. Hinter dem Dorf wacht die Ziegenherde auf. Jeden Morgen steigt sie hier hinauf, das kennt der Drache schon. (Höchstens zwei Erinnerungen, sonst wird es vor der Frage zu lang.)",
+    "Der Hang liegt im Dunkeln. Oben wandern zwei gelbe Augen hin und her. Auf halber Höhe ist die warme Quelle, und weißer Dampf kommt und geht. Hinter dem Dorf wacht die Ziegenherde auf. Jeden Morgen steigt sie hier hinauf, das kennt der Drache schon. (Höchstens zwei Erinnerungen, sonst wird es vor der Frage zu lang.)",
     {
      "wenn": "glocken",
      "text": "Erinnerung an glocken, als Sinnesreiz: In jeder Tür steht jemand, ein Seil in der Hand, und sieht auf Kuniberts Kessel."
@@ -569,7 +569,7 @@
   },
   "wach": {
    "text": [
-    "Der Gang wird niedrig. Neben Kunibert läuft Wasser in einer Rinne, kaum breiter als ein Laib Brot, aber tiefer als sein Arm. In den Ecken liegt feine graue Asche. Da knistert es im Rucksack. Durch die Ritze am Kasten kommt ein roter Strich Licht. Der Stein wacht auf! Und wenn es im Berg leuchtet, sieht man das draußen durch jedes Loch.",
+    "Der Gang wird niedrig. Neben Kunibert läuft Wasser in einer Rinne, kaum breiter als ein Laib Brot, aber tiefer als sein Arm. In den Ecken liegt feine graue Asche. Da knistert es im Rucksack. Das Leder am Deckel ist geschrumpft, und durch die Ritze kommt ein roter Strich Licht. Der Stein wacht auf! Und was im Berg leuchtet, sieht man draußen durch jedes Loch.",
     {
      "wenn": "zange",
      "text": "Erinnerung an zange, als Sinnesreiz: Er hält die Hand in die Rinne. Bis zum Wasser reicht sie nicht. Hinter ihm stößt die lange Zange an die Decke."
@@ -1165,7 +1165,7 @@
   },
   "u7_hell": {
    "text": [
-    "Ohne kreis: Es wird hell, und Kunibert denkt: Jetzt sieht er mich erst recht. Er bleibt, wo er ist. Die Sonne steigt, die Ziegen gehen hinauf und kommen wieder herunter. Als es richtig warm wird, fängt der Stein an zu knistern, und Kunibert setzt sich mit ihm in den Bach. Dort sitzt er, bis der Mittag vorbei ist, und es ist gar nicht so übel."
+    "Ohne kreis: Es wird hell, und Kunibert denkt: Jetzt sieht er mich erst recht. Er bleibt, wo er ist. Die Sonne steigt, und die Ziegen gehen ohne ihn hinauf. Als es richtig warm wird, fängt der Stein an zu knistern, und Kunibert setzt sich mit ihm in den Bach. Dort sitzt er, bis der Mittag vorbei ist, und es ist gar nicht so übel."
    ],
    "weiter": "faden_weg"
   },

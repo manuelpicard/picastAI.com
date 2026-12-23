@@ -207,7 +207,7 @@
     },
     {
      "wenn": "k_nass",
-     "text": "Wenn der Stein nass ist: Kunibert reibt ihn mit dem Umhang trocken. Aus den feinen Linien läuft es nach, und er tropft einfach weiter."
+     "text": "Wenn der Stein nass ist: Kunibert reibt den Stein mit dem Umhang trocken. Aus den feinen Linien läuft es nach, und er tropft einfach weiter."
     },
     {
      "wenn": {
@@ -296,7 +296,7 @@
      "wenn": {
       "nicht": "k_glocken"
      },
-     "text": "Er kommt, und er kommt von ganz oben."
+     "text": "Der Drache kommt, und er kommt von ganz oben."
     },
     {
      "wenn": {
@@ -344,7 +344,7 @@
     },
     {
      "wenn": "k_glocken",
-     "text": "Wenn das Dorf geläutet hat: Er kommt nicht von oben. Er ist ja schon tief. Er kommt von der Seite, flach über den Dampf, die Flügel weit offen wie zwei Segel."
+     "text": "Wenn das Dorf geläutet hat: Der Drache kommt nicht von oben. Er ist ja schon tief. Er kommt von der Seite, flach über den Dampf, die Flügel weit offen wie zwei Segel."
     }
    ],
    "frage": "Der Drache kommt. Was tut Kunibert mit dem Stein?",
@@ -432,7 +432,7 @@
    "merkt": "kam_rand",
    "weiter": "u_abend",
    "text": [
-    "Mit zange, aber sie war im Spalt: Er packt den Stein mit der langen Zange und holt aus. Vorn ist das Eisen noch rot, und rotes Eisen ist weich. Die Zange biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims. Dort fällt der kalte Wind über ihn her, und bis der Drache heran ist, liegt da ein schwarzer Stein neben anderen schwarzen Steinen.",
+    "Mit zange, aber sie war im Spalt: Er packt den Stein mit der langen Zange und holt aus. Vorn ist das Eisen noch rot, und rotes Eisen ist weich. Die Zange biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims und kollert in eine Ritze, tief unter den Fels. Da leuchtet er für sich allein. Der Drache sieht nur noch schwarze Steine, einen neben dem anderen.",
     "Kunibert liegt flach hinter dem Felsen, bis das Brüllen weit weg ist. Dann angelt er sich den Stein mit Seil und Kessel zurück. Am Abend klopft der Glockengießer die Zange wieder gerade. Heiß machen kann sie, ruft er. Werfen kann sie auch. Aber nicht beides hintereinander!"
    ]
   },
@@ -446,7 +446,7 @@
   },
   "u_sims": {
    "text": [
-    "Ohne zange: Er schleudert den Stein von der kleinen Schaufel, so weit er kann. Es ist nicht weit. Der Stein schlägt auf das Sims, springt noch einmal hoch und bleibt liegen. Der kalte Wind fällt darüber her, und er wird dunkel, noch bevor der Drache da ist. Der kreist über dem Schlund, brüllt und findet nur schwarze Steine, einen neben dem anderen. Kunibert liegt flach hinter dem Felsen, bis er abdreht. Dann angelt er sich den Stein mit dem Seil und dem Kessel zurück.",
+    "Ohne zange: Er schleudert den Stein von der kleinen Schaufel, so weit er kann. Es ist nicht weit. Der Stein schlägt auf das Sims, springt noch einmal hoch und rollt in eine Ritze unter dem Fels. Da leuchtet er, und keiner sieht es. Der Drache kreist über dem Schlund, brüllt und findet nur schwarze Steine. Kunibert liegt flach hinter dem Felsen, bis er abdreht. Dann angelt er sich den Stein mit dem Seil und dem Kessel zurück.",
     "Am Abend legt der Glockengießer eine Zange auf den Tisch, so lang wie Kunibert selbst. Er macht vor, wie man damit wirft. Der Kellerschlüssel liegt jetzt auf dem Dach."
    ],
    "merkt": [
@@ -580,7 +580,7 @@
   },
   "u_zu_frueh": {
    "text": [
-    "Ohne sturz: Wann ist der richtige Augenblick? Kunibert weiß es nicht, und die Arme tun ihm weh. Er streckt die Schaufel hinaus und kippt sie, als die Flügel noch schlagen. Der Stein fällt, und der Drache hat alle Zeit der Welt: Er legt sich in die Kurve und schnappt danach, und nur weil er so hastig ist, stupst er ihn mit der Nase zur Seite, auf das Sims statt ins Maul. Dort bläst der Wind ihn dunkel. Der Drache sucht ihn lange. Als er abdreht, angelt Kunibert ihn mit dem Seil und dem Kessel herauf.",
+    "Ohne sturz: Wann ist der richtige Augenblick? Kunibert weiß es nicht, und die Arme tun ihm weh. Er streckt die Schaufel hinaus und kippt sie, als die Flügel noch schlagen. Der Stein fällt, und der Drache hat alle Zeit der Welt: Er legt sich in die Kurve und schnappt danach, und nur weil er so hastig ist, stupst er ihn mit der Nase zur Seite, auf das Sims statt ins Maul. Dort kollert er unter den Fels, und weg ist das Leuchten. Der Drache sucht ihn lange. Als er abdreht, angelt Kunibert ihn mit dem Seil und dem Kessel herauf.",
     "Am Abend erzählt ein Kind: Wenn er die Flügel zuklappt, kann er nicht mehr abbiegen. Dann saust er. Einmal ist er in unseren Misthaufen gesaust. Alle am Tisch wissen es noch."
    ],
    "merkt": [
@@ -591,7 +591,7 @@
   },
   "f_abwarten": {
    "text": [
-    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Der Wind weht kalt über die Kante. Er sieht zu, wie der Stein auf der Schaufel dunkler wird, erst die Ränder, dann die Mitte, dann die Linien."
+    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Er steht mitten im Wind, und er steht dort lange. Da wird sogar kalt, was durch und durch glüht: erst die Ränder, dann die Mitte, dann die Linien."
    ],
    "weiter": "u_dunkel"
   },
@@ -894,7 +894,7 @@
   "u_umhang": {
    "text": [
     "Ohne nass: Kaltes Wasser macht ihn still, das weiß Kunibert ja. Er taucht seinen Umhang in den Bach, bis er tropft, und wickelt den Kasten hinein, zweimal herum. Es wird kühl und still, und Kunibert geht los. Aber der Umhang ist dünn. Auf halbem Weg tropft er nicht mehr. Dann ist er trocken. Dann raucht er, und durch ein Loch leuchtet es rot. Der Drache hält in der Luft an. Kunibert rennt zurück und taucht alles zusammen in den Bach. Es zischt, und der Schatten zieht weiter. (Das Wasser war richtig gedacht. Gefehlt hat nur etwas Dickes, das es festhält.)",
-    "Am Abend hängt eine Wäscherin seinen Umhang auf und sieht durch das Loch. Nass war schon richtig, sagt sie. Aber nass reicht nicht. Dick muss es sein. Sie legt ihm ein Tuch in die Arme, so schwer, dass er in die Knie geht. Das hier tropft noch bis zum Abend."
+    "Am Abend hängt eine Wäscherin seinen Umhang auf und sieht durch das Loch. Nass war schon richtig, sagt sie. Aber nass reicht nicht. Dick muss es sein. Sie legt ihm ein Tuch in die Arme, so schwer, dass er in die Knie geht. Das hier tropft morgen noch."
    ],
    "merkt": [
     "nass",
