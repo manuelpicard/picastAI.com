@@ -100,7 +100,9 @@ export class SdKarte {
    *                 CMD59 ablehnt, gibt es im Projekt (Intenso 16 GB, 07.12.2026, firmware/esp32-s3/main/kb_sd_crc.c);
    *                 stoerung: { lesen, schreiben, schreibenNur }: In jedem n-ten gelesenen oder geschriebenen Block
    *                 (oder nur im n-ten geschriebenen) kippt unterwegs ein Bit: ein Wackler auf der Leitung. Die
-   *                 Prüfsumme passt dann nicht mehr
+   *                 Prüfsumme passt dann nicht mehr;
+   *                 unlesbar: (sektor) => true, wo die Karte beschädigt ist: Statt der Daten schickt sie die Fehlermarke
+   *                 „Fehlerkorrektur gescheitert“ (SD-Vorschrift, 7.3.3.3)
    */
   constructor(abbild, uhr, optionen = {}) {
     this.abbild = abbild;
@@ -115,11 +117,12 @@ export class SdKarte {
     this.haenger = optionen.haenger ?? null;
     this.pruefsummen = optionen.pruefsummen ?? "ja";
     this.stoerung = optionen.stoerung ?? null;
+    this.unlesbar = optionen.unlesbar ?? null;
     /** Vor jedem geschriebenen Sektor gefragt: "ok" schreibt, "weg" schreibt nicht, "halb" schreibt nur die erste Hälfte. */
     this.beiSchreiben = null;
     /** Nach jedem gelesenen Sektor gerufen (zum Zählen). */
     this.beiLesen = null;
-    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0, gestoertLesen: 0, gestoertSchreiben: 0, empfangen: 0 };
+    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0, gestoertLesen: 0, gestoertSchreiben: 0, empfangen: 0, unlesbar: 0, amStueck: 0 };
     this.verstoesse = [];
     this.strom();
   }
@@ -208,6 +211,12 @@ export class SdKarte {
 
   /** Einen Sektor des Inhalts an die Antwort hängen. Eine Störung auf der Leitung kippt darin ein Bit. */
   #sektorDaten(sektor, warteNs = 0) {
+    if (this.unlesbar?.(sektor)) {
+      this.aus.push(0xff, 0x04);
+      this.lesen = null;
+      this.zaehler.unlesbar++;
+      return;
+    }
     this.#daten(this.abbild.lies(sektor), warteNs);
     this.zaehler.gelesen++;
     if (this.stoerung?.lesen && this.zaehler.gelesen % this.stoerung.lesen === 0) {
@@ -390,8 +399,8 @@ export class SdKarte {
         let warte = this.leseNs;
         if (this.haenger && this.zaehler.lesebefehle % this.haenger.jeder === 0) warte = this.haenger.ms * 1e6;
         this.#antwort(0);
-        this.#sektorDaten(sektor, warte);
         if (nummer === 18) this.lesen = { sektor: sektor + 1 };
+        this.#sektorDaten(sektor, warte);
         return;
       }
       case 12:
@@ -403,6 +412,7 @@ export class SdKarte {
         const sektor = this.#sektor(arg);
         if (sektor === null) return;
         this.gutGeschrieben = 0;
+        if (nummer === 25) this.zaehler.amStueck++;
         this.schreiben = { sektor, mehr: nummer === 25 };
         this.#antwort(0);
         return;

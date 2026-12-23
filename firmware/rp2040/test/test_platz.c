@@ -67,10 +67,11 @@ static long stelle(void)
     DWORD davor = s_fs.last_clst;
     s_fs.last_clst = davor + 1; // FatFs legt etwas an und merkt sich das Stück
     kb_rp_platz_zurueck(sonst);
-    pruefe(s_fs.last_clst == PC_WERT, "danach steht wieder da, was der PC hinterlassen hat");
     if (davor == PC_WERT) {
+        pruefe(s_fs.last_clst == PC_WERT + 1, "ohne freie Stelle bleibt, was FatFs sich gemerkt hat");
         return -1;
     }
+    pruefe(s_fs.last_clst == PC_WERT, "danach steht wieder da, was der PC hinterlassen hat");
     pruefe((davor + 1) % 128 == 0, "die Suche beginnt am Anfang eines Blocks der Tabelle");
     return (long)((davor + 1) / 128);
 }
@@ -99,10 +100,15 @@ int main(void)
     memset(s_belegt + 300, 1, 900);
     pruefe(stelle() == 290, "ein Loch in der Geschichte, groß genug für zwei Stellen");
 
-    // Der erste leere Block lässt sich nicht lesen: Er zählt als belegt.
+    // Eine beschädigte Karte: Jeder Leseversuch an einer kaputten Stelle dauert rund sechs Sekunden. Nach dem ersten hört
+    // das Gerät auf zu suchen (vorher: an bis zu 64 Stellen, also minutenlang), und FatFs sucht wie immer.
     karte(480000, 330);
     s_kaputt = 348;
-    pruefe(stelle() == 464, "ein Lesefehler zählt als belegt");
+    pruefe(stelle() == -1, "nach einem Lesefehler sucht FatFs wie immer");
+    pruefe(s_gelesen == 6, "und das Gerät liest keine Stelle mehr danach");
+    karte(480000, 330);
+    s_kaputt = 464;
+    pruefe(stelle() == 406, "eine kaputte Stelle hinter dem gefundenen Platz stört nicht");
 
     // Die Karte ist voll, oder nur am Ende ist noch eine einzige Stelle leer: FatFs sucht wie immer.
     karte(480000, 3750);

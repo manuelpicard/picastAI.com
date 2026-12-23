@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Geraet, HOCH_FAKTOR } from "./geraet.mjs";
-import { baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
+import { ERSTER_SEKTOR, baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
 import { Abbild } from "./sd-karte.mjs";
 
 // --- Aufruf lesen ---
@@ -163,6 +163,7 @@ function pruefeImmer(g, was) {
   if (g.sd) {
     pruefe(g.sd.verstoesse.length === 0, `${was}: Die Firmware spricht falsch mit der Karte: ${g.sd.verstoesse.slice(0, 3).join("; ")}`);
     pruefe(g.sd.zaehler.crcFehler === 0, `${was}: ${g.sd.zaehler.crcFehler} Prüfsummen zwischen Firmware und Karte stimmten nicht`);
+    pruefe(g.sd.zaehler.amStueck === 0, `${was}: Das Gerät schreibt ${g.sd.zaehler.amStueck} Mal mehrere Blöcke in einem Zug (warum nicht: main/kb_rp_sd.c)`);
   }
   pruefe(g.ton.stockt === 0, `${was}: Der Tonausgang stockte ${g.ton.stockt} Mal (der Takt zum Verstärker setzte aus)`);
   pruefe(g.hoerer.ungleich === 0, `${was}: links und rechts waren ${g.hoerer.ungleich} Mal verschieden`);
@@ -184,16 +185,31 @@ function pruefeOhneZeit(abbild, was, partitionBytes) {
  * Das Gerät schreibt nur dorthin, wo auf der frischen Karte nichts von der Geschichte steht: in leere Stücke der Karte,
  * in leere Blöcke der Belegungstabelle (FAT), in den leeren Ordner STAND und in den Block, der die freien Stücke zählt
  * (FSINFO). Dann trifft ein Stromausfall nie einen Satz, auch wenn die Karte den Block verdirbt, den sie gerade schreibt.
+ * neuerOrdner: Das Gerät legt auch den Ordner STAND an; sein Eintrag gehört in den Ordner KUNIBERT, neben die Geschichte.
  */
-function pruefeNurInsFreie(sektoren, pfad, was) {
+function pruefeNurInsFreie(sektoren, pfad, was, { neuerOrdner = false } = {}) {
   const frisch = new Abbild(pfad);
   const fremd = [...new Set(sektoren)].filter((nummer) => {
     const b = frisch.lies(nummer);
     if (b.readUInt32LE(0) === 0x41615252) return false; // FSINFO
+    if (neuerOrdner && b.includes("STAFFEL KB ")) return false; // der Ordner KUNIBERT
     const ordner = b.toString("latin1", 0, 11) === ".          " && b.toString("latin1", 32, 43) === "..         ";
     return !b.subarray(ordner ? 64 : 0).every((x) => x === 0);
   });
   return pruefe(fremd.length === 0, `${was}: Das Gerät schreibt in ${fremd.length} Sektoren, in denen etwas von der Geschichte steht (${fremd.slice(0, 4).join(", ")})`);
+}
+
+/** Hier fängt ein PC an, freien Platz zu suchen, wenn er neue Dateien auf die Karte kopiert (Feld in FSINFO). */
+const platzHinweis = (pfad) => new Abbild(pfad).lies(ERSTER_SEKTOR + 1).readUInt32LE(492);
+
+/** Wo auf der Karte die Belegungstabelle (FAT) liegt: { von, bis } in Sektoren; ab dem Sektor leer steht nichts mehr darin. */
+function belegungstabelle(abbild) {
+  const b = abbild.lies(ERSTER_SEKTOR);
+  const von = ERSTER_SEKTOR + b.readUInt16LE(14);
+  const bis = von + b.readUInt32LE(36);
+  let leer = bis;
+  while (leer > von && abbild.lies(leer - 1).every((x) => x === 0)) leer--;
+  return { von, bis, leer };
 }
 
 function stapelBericht(g) {
@@ -297,6 +313,8 @@ const szenarien = {
       pruefe(liesAusAbbild(join(wahl.ordner, "nach-tag.img"), "KUNIBERT/STAND/STAND.TXT") !== null, "KUNIBERT/STAND/STAND.TXT liegt auf der Karte");
       pruefe(liesAusAbbild(join(wahl.ordner, "nach-tag.img"), "KUNIBERT/STAND/STAND.NEU") === null, "kein STAND.NEU bleibt liegen");
       pruefeOhneZeit(join(wahl.ordner, "nach-tag.img"), "nach zwei Tagen");
+      const hinweis = platzHinweis(join(wahl.ordner, "nach-tag.img"));
+      pruefe(hinweis === platzHinweis(karte.abbild), `Ein PC soll neue Dateien weiter hinter die Geschichte legen, nicht zum Stand (Stück ${hinweis}, vorher ${platzHinweis(karte.abbild)})`);
 
       const wieder = neuesGeraet(abbild);
       b = bereit(schalteEin(wieder));
@@ -775,6 +793,54 @@ const szenarien = {
     },
   },
 
+  unlesbar: {
+    gruppe: 2,
+    titel: "Eine beschädigte Karte: Stellen, die sich nicht mehr lesen lassen",
+    lauf() {
+      // 1. Hinter der Geschichte lässt sich die Belegungstabelle nicht lesen. Dort sucht das Gerät eine Stelle für den
+      //    Stand (main/kb_rp_platz.c). An jeder kaputten Stelle wartet der Kartentreiber dreimal zwei Sekunden: Mehr als
+      //    eine darf es nicht versuchen, sonst bleibt es minutenlang dunkel.
+      const abbild = new Abbild(karte.abbild);
+      const fat = belegungstabelle(abbild);
+      const g = neuesGeraet(abbild, { sd: { unlesbar: (s) => s > fat.leer && s < fat.bis } });
+      const z = schalteEin(g);
+      pruefe(bereit(z)?.tag === 1, `Belegungstabelle hinter der Geschichte unlesbar: ${z?.text ?? "nach 12 s keine Meldung"}`);
+      pruefe(g.sd.zaehler.unlesbar > 0, "das Gerät hat eine kaputte Stelle getroffen (sonst prüft dies nichts)");
+      g.laufe(300);
+      g.druecke("erzaehl");
+      g.laufe(150);
+      g.tippe("schild");
+      g.laufe(100);
+      g.lasse("erzaehl");
+      g.laufe(3000);
+      g.tippe("erzaehl");
+      g.laufe(3000);
+      pruefe(g.gehoert.length >= 2, `das Gerät erzählt trotzdem (${g.gehoert.length} Tonstücke)`);
+      pruefeImmer(g, "unlesbar");
+      g.aus();
+      abbild.speichere(join(wahl.ordner, "unlesbar.img"));
+      const buch = liesAusAbbild(join(wahl.ordner, "unlesbar.img"), "KUNIBERT/STAND/BUCH.TXT")?.toString();
+      pruefe(buch === "2\n", `und es speichert (BUCH.TXT: ${JSON.stringify(buch)})`);
+      if (z) sag(`Belegungstabelle hinter der Geschichte unlesbar: nach ${(z.ms / 1000).toFixed(1)} s bereit`);
+
+      // 2. Nach dem Einbinden lässt sich gar nichts mehr lesen: Das Gerät sagt es, blinkt und nimmt die nächste Karte.
+      let kaputt = false;
+      const h = neuesGeraet(new Abbild(karte.abbild), { sd: { unlesbar: (s) => {
+        const jetzt = kaputt;
+        if (s === ERSTER_SEKTOR + 1) kaputt = true; // FSINFO ist das Letzte, was FatFs beim Einbinden liest.
+        return jetzt;
+      } } });
+      h.an();
+      const meldung = h.warteAufZeile(ERSTE_ZEILE, 60000);
+      pruefe(/^KUNIBERT\/STAFFEL\.KB lässt sich nicht lesen/.test(meldung?.text ?? ""), `Karte ganz kaputt: ${meldung?.text ?? "nach 60 s keine Meldung"}`);
+      h.karte(new Abbild(karte.abbild), {});
+      const wieder = bereit(h.warteAufZeile(/^Bereit\./, 60000));
+      pruefe(wieder?.tag === 1, "danach liest das Gerät eine heile Karte");
+      if (meldung && wieder) sag(`gar nichts mehr lesbar: Meldung nach ${(meldung.ms / 1000).toFixed(1)} s, danach geht eine heile Karte`);
+      h.aus();
+    },
+  },
+
   absturz: {
     gruppe: 3,
     titel: "Absturz mitten im Satz; eine STAFFEL.KB, die nicht in den Speicher passt",
@@ -857,7 +923,13 @@ const szenarien = {
       const k = baueKarte({ ziel: join(wahl.ordner, "karte-ohne"), tempo: Number(wahl.tempo), ohneStandOrdner: true });
       const abbild = new Abbild(k.abbild);
       const g = neuesGeraet(abbild);
-      pruefe(bereit(schalteEin(g))?.tag === 1, "die Karte ohne Ordner STAND wird gelesen");
+      g.an();
+      const geschrieben = []; // von Anfang an: Den Ordner legt das Gerät schon beim Einschalten an.
+      g.sd.beiSchreiben = (sektor) => {
+        geschrieben.push(sektor);
+        return "ok";
+      };
+      pruefe(bereit(g.warteAufZeile(ERSTE_ZEILE, 12000))?.tag === 1, "die Karte ohne Ordner STAND wird gelesen");
       g.laufe(800);
       g.druecke("erzaehl");
       g.laufe(300);
@@ -871,6 +943,7 @@ const szenarien = {
       const buch = liesAusAbbild(join(wahl.ordner, "ohne.img"), "KUNIBERT/STAND/BUCH.TXT")?.toString();
       pruefe(buch === "2\n", `das Gerät legt den Ordner an und schreibt hinein (BUCH.TXT: ${JSON.stringify(buch)})`);
       pruefe(pruefeDateisystem(join(wahl.ordner, "ohne.img")).sauber, "das Dateisystem ist danach sauber");
+      pruefeNurInsFreie(geschrieben, k.abbild, "ohne Ordner STAND", { neuerOrdner: true });
       pruefeOhneZeit(join(wahl.ordner, "ohne.img"), "Ordner vom Gerät angelegt");
       const ordner = zeitstempel(join(wahl.ordner, "ohne.img"), "KUNIBERT").find((d) => d.name === "STAND");
       pruefe(ordner?.datum === "1980-00-00" && ordner?.zeit === "0:00", `der Ordner STAND selbst trägt keine Zeit (${ordner ? `${ordner.datum} ${ordner.zeit}` : "fehlt"})`);

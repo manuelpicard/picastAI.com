@@ -11,9 +11,10 @@
 // Darum sucht das Gerät nach dem Einbinden der Karte eine Stelle, an der die Tabelle leer ist, und legt alles, was es
 // schreibt, dort an. Nachgesehen wird an rund 64 Stellen der Karte; das kostet wenige Millisekunden. Zwei leere Stellen
 // hintereinander müssen es sein, genommen wird die zweite: So liegt immer ein Stück Tabelle dazwischen. Gibt es keine
-// (die Karte ist voll) oder ist es kein FAT32, sucht FatFs wie immer; das Gerät geht dann trotzdem.
+// (die Karte ist voll), lässt sich die Tabelle dort nicht lesen (die Karte ist beschädigt) oder ist es kein FAT32,
+// sucht FatFs wie immer; das Gerät geht dann trotzdem.
 //
-// Test: test/test_platz.c und das Szenario strom-weg im Emulator (test/emulator).
+// Test: test/test_platz.c und die Szenarien strom-weg, ohne-stand-ordner und unlesbar im Emulator (test/emulator).
 #include "ff.h"
 
 /** Nach jedem Einbinden (f_mount) rufen, vor dem ersten Schreiben. NULL: keine Karte mehr. */
@@ -27,6 +28,7 @@ DWORD kb_rp_platz_vor(void);
 
 /**
  * Nach dem Aufruf. FatFs schreibt diesen Wert auch auf die Karte, und ein PC fängt dort an, wenn er neue Dateien
- * darauf kopiert. Er soll weiter hinter den Tondateien anfangen, nicht beim Stand.
+ * darauf kopiert. Er soll weiter hinter den Tondateien anfangen, nicht beim Stand. Ohne freie Stelle bleibt, was FatFs
+ * sich gemerkt hat: Es sucht beim nächsten Mal ein Stück weiter hinten und kommt so meist von den Tondateien weg.
  */
 void kb_rp_platz_zurueck(DWORD sonst);

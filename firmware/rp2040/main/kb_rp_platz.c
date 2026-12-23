@@ -1,7 +1,6 @@
 // Wohin das Gerät auf der Speicherkarte schreibt (siehe kb_rp_platz.h).
 #include "kb_rp_platz.h"
 
-#include <stdbool.h>
 #include <stddef.h>
 
 #include "diskio.h"
@@ -13,19 +12,21 @@
 static FATFS *s_fs;
 static DWORD s_davor; /**< das letzte Stück vor der freien Stelle; 0: keine Stelle, FatFs sucht wie immer */
 
-/** Gehört an dieser Stelle der Tabelle noch kein Stück der Karte zu einer Datei? */
-static bool leer(DWORD block)
+typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
+
+/** Gehört an dieser Stelle der Tabelle schon ein Stück der Karte zu einer Datei? */
+static stelle_t sieh_nach(DWORD block)
 {
     static BYTE inhalt[BLOCK]; // nicht auf dem Stapel (4 KB)
     if (disk_read(s_fs->pdrv, inhalt, s_fs->fatbase + block, 1) != RES_OK) {
-        return false;
+        return UNLESBAR;
     }
     for (size_t i = 0; i < BLOCK; i++) {
         if (inhalt[i] != 0) {
-            return false;
+            return BELEGT;
         }
     }
-    return true;
+    return LEER;
 }
 
 void kb_rp_platz_karte(FATFS *fs)
@@ -37,14 +38,17 @@ void kb_rp_platz_karte(FATFS *fs)
     }
     DWORD bloecke = fs->n_fatent / JE_BLOCK; // nur ganze; FAT32 hat immer mindestens 511
     DWORD schritt = bloecke / STELLEN;
-    bool vorige_leer = false;
+    stelle_t vorige = BELEGT;
     for (DWORD b = schritt; schritt > 0 && b < bloecke; b += schritt) {
-        bool diese_leer = leer(b);
-        if (diese_leer && vorige_leer) {
+        stelle_t diese = sieh_nach(b);
+        if (diese == UNLESBAR) {
+            return; // jeder Versuch kostet rund sechs Sekunden: Die Karte ist beschädigt, nicht an 64 Stellen warten
+        }
+        if (diese == LEER && vorige == LEER) {
             s_davor = b * JE_BLOCK - 1; // FatFs sucht ab dem Stück danach
             return;
         }
-        vorige_leer = diese_leer;
+        vorige = diese;
     }
 }
 
@@ -62,7 +66,7 @@ DWORD kb_rp_platz_vor(void)
 
 void kb_rp_platz_zurueck(DWORD sonst)
 {
-    if (s_fs != NULL) {
+    if (s_fs != NULL && s_davor != 0) {
         s_fs->last_clst = sonst;
     }
 }
