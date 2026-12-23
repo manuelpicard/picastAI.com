@@ -93,7 +93,7 @@ Anlass: Frage des Betreibers (22:07): „Wie macht die Farbe-symbol Verteilung b
 - **Warum blau statt grün:** Das Gerät ist für Jungen, und nach meinem Wissen hat rund jeder zwölfte Junge eine Rot-Grün-Schwäche. Rot und Grün sehen für ihn fast gleich aus. Rot, Blau und Gelb kann er auseinanderhalten (Einschätzung). Grün war am 29.11. nur eine Notlösung, weil die blaue Adafruit-Taste fehlte; mit eigenen LEDs gibt es das Problem nicht mehr.
 - **Das Symbol trägt, die Farbe hilft:** Jede Kappe hat ihr Symbol erhaben oder vertieft (fühlbar), dazu dasselbe Symbol oben im Sockel. Kein Kind muss eine Farbe erkennen, um zu wählen. Die Lage hilft auch: Schwert links, Laterne rechts (wie die Hände der Figur).
 - **Bücher:** rot, blau, gelb statt rot, grün, gelb. Es bleiben die Farben der drei Wahltasten, darum leuchtet beim Buchwechsel weiter die Taste in der Farbe des Buchs.
-- **Was noch zu ändern ist (mit Prototyp 2, offen):** Satz „Das grüne Buch.“ wird „Das blaue Buch.“ (`abenteuer/ton.mjs`, `BUCH_SAETZE`, neu vertonen), dazu Test, Anleitung und Packungstext. Prototyp 1 behält seine grüne Taste und den grünen Satz, bis Prototyp 2 da ist.
+- **Was noch zu ändern ist (mit Prototyp 2):** Satz „Das grüne Buch.“ wird „Das blaue Buch.“ (`abenteuer/ton.mjs`, `BUCH_SAETZE`, neu vertonen), dazu Test, Anleitung und Packungstext. Prototyp 1 behält seine grüne Taste und den grünen Satz, bis Prototyp 2 da ist. **Erledigt am 23.12.2026** bis auf das Vertonen (ab 06.01.2027). Prototyp 1 stört das nicht: Auf ihm läuft noch die Firmware für Karte Format 6, und die kennt keine Bücher.
 
 ## Nachtrag 15.12.2026: Platine gezeichnet (Claude, vorläufig)
 

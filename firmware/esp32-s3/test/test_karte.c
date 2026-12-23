@@ -33,6 +33,8 @@ static const char *ordner;
 // Umbenennen wie FAT: Gibt es das Ziel schon, scheitert es (Linux würde es überschreiben). kb_karte.c benutzt
 // diese Fassung, wenn der Test mit -DKB_KARTE_UMBENENNEN=kb_test_umbenennen gebaut ist.
 static unsigned umbenannt;
+static unsigned lehnt_ab;    /**< so viele Male nimmt die Karte das Umbenennen noch nicht an */
+static unsigned meldet_nur;  /**< so viele Male klappt es, und die Karte meldet trotzdem einen Fehler */
 int kb_test_umbenennen(const char *alt, const char *neu);
 int kb_test_umbenennen(const char *alt, const char *neu)
 {
@@ -42,7 +44,18 @@ int kb_test_umbenennen(const char *alt, const char *neu)
         errno = EEXIST;
         return -1;
     }
-    return rename(alt, neu);
+    if (lehnt_ab > 0) {
+        lehnt_ab--;
+        errno = EIO;
+        return -1;
+    }
+    int ergebnis = rename(alt, neu);
+    if (ergebnis == 0 && meldet_nur > 0) {
+        meldet_nur--;
+        errno = EIO;
+        return -1;
+    }
+    return ergebnis;
 }
 
 /** "<ordner>/KUNIBERT/<name>" in einen festen Puffer (reihum einer von vier: nur kurz benutzen, nicht aufheben). */
@@ -635,6 +648,39 @@ int main(int argc, char **argv)
     PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK); // jetzt klappt das Aufräumen
     STAND_GLEICH(&gelesen, &stand_b);
     PRUEFE(!gibt_es(neu) && strcmp(inhalt(txt), ganz_b) == 0);
+    // Die Karte nimmt das Umbenennen nicht an: Das Gerät versucht es viermal.
+    schreibe_text(txt, ganz_a);
+    lehnt_ab = KB_KARTE_SCHREIB_VERSUCHE - 1;
+    PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand_b) == KB_KARTE_OK && lehnt_ab == 0);
+    PRUEFE(!gibt_es(neu) && strcmp(inhalt(txt), ganz_b) == 0);
+    // Nimmt sie es gar nicht an, liegt der Stand nur noch in STAND.NEU. So lange darf das Gerät STAND.NEU nicht leeren:
+    // Fiele dabei der Strom aus, wären alle Tage weg. Es speichert dann lieber den neuen Tag nicht.
+    schreibe_text(txt, ganz_a);
+    lehnt_ab = 1000;
+    PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand_b) == KB_KARTE_SCHREIBEN);
+    PRUEFE(lehnt_ab == 1000 - KB_KARTE_SCHREIB_VERSUCHE);
+    PRUEFE(!gibt_es(txt) && strcmp(inhalt(neu), ganz_b) == 0);
+    PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK);
+    STAND_GLEICH(&gelesen, &stand_b);
+    PRUEFE(lehnt_ab == 1000 - 2 * KB_KARTE_SCHREIB_VERSUCHE);
+    PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand_a) == KB_KARTE_SCHREIBEN);
+    PRUEFE(!gibt_es(txt) && strcmp(inhalt(neu), ganz_b) == 0);
+    // Geht es wieder, wird es zuerst STAND.TXT. Scheitert dann das Schreiben, bleibt der Stand davor.
+    lehnt_ab = 0;
+    schreibe_text(txt, ganz_a); // daneben liegt noch ein älterer: Auch dann zählt STAND.NEU
+    unsigned davor = umbenannt;
+    PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand_a) == KB_KARTE_OK && umbenannt == davor + 2);
+    PRUEFE(!gibt_es(neu) && strcmp(inhalt(txt), ganz_a) == 0);
+    // Es klappt, und die Karte meldet trotzdem einen Fehler: STAND.TXT ist schon der neue Stand und bleibt.
+    meldet_nur = 1;
+    PRUEFE(kb_karte_schreibe_stand(ordner, &karte, &stand_b) == KB_KARTE_OK && meldet_nur == 0);
+    PRUEFE(!gibt_es(neu) && gibt_es(txt) && strcmp(inhalt(txt), ganz_b) == 0);
+    remove(txt);
+    schreibe_text(neu, ganz_a);
+    meldet_nur = 1;
+    PRUEFE(kb_karte_lies_stand(ordner, &karte, &gelesen) == KB_KARTE_OK && meldet_nur == 0);
+    STAND_GLEICH(&gelesen, &stand_a);
+    PRUEFE(!gibt_es(neu) && gibt_es(txt) && strcmp(inhalt(txt), ganz_a) == 0);
     // STAND.NEU lässt sich nicht anlegen: SCHREIBEN, der alte Stand bleibt unverändert.
     schreibe_text(txt, ganz_a);
     ordner_anlegen(neu);
@@ -971,21 +1017,54 @@ int main(int argc, char **argv)
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
     PRUEFE(tag.abgebrochen && !tag.zu_ende && tag.gespielt == 2 && !kb_karte_tag_zaehlt(&tag, &lauf));
 
-    // Die Karte lässt sich mitten im Tag nicht lesen: sofort aufhören, zählt nicht.
+    // Unlesbare Stücke (hier: ein Ordner anstelle der Tondatei, der lässt sich öffnen, aber nicht lesen). In jeder Runde
+    // eins mehr, vom Anfang des Tages an hintereinander.
+    static char kaputt[KB_KARTE_UNLESBAR_MAX + 1][512];
+    unsigned n_kaputt = 0;
     PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
-    kb_abt_schritt_t erster = kb_abt_naechstes(&lauf);
-    PRUEFE(erster.art == KB_ABT_TON || erster.art == KB_ABT_KLANG);
-    static char kaputt[512];
-    snprintf(kaputt, sizeof(kaputt), "%s", ton_name(erster.art == KB_ABT_KLANG, erster.nummer));
-    remove(kaputt);
-    ordner_anlegen(kaputt);
-    z = sammler(0, 10);
-    z.vergleiche = false;
+    for (unsigned i = 0; i < KB_KARTE_UNLESBAR_MAX + 1; i++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&lauf);
+        PRUEFE(s.art == KB_ABT_TON || s.art == KB_ABT_KLANG); // so früh am Tag gibt es noch keine Wahl
+        snprintf(kaputt[i], sizeof(kaputt[i]), "%s", ton_name(s.art == KB_ABT_KLANG, s.nummer));
+    }
+    static char staffel[512], beiseite[512];
+    snprintf(staffel, sizeof(staffel), "%s", auf_karte("STAFFEL.KB"));
+    snprintf(beiseite, sizeof(beiseite), "%s", auf_karte("STAFFEL.WEG"));
+    for (; n_kaputt <= KB_KARTE_UNLESBAR_MAX; n_kaputt++) {
+        z = sammler(0, 10);
+        z.vergleiche = false;
+        PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+        kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+        // Bis zu vier hintereinander: Die Geschichte geht weiter, und der Tag zählt.
+        PRUEFE(tag.zu_ende && !tag.lesefehler && tag.unlesbar == 0 && kb_karte_tag_zaehlt(&tag, &lauf));
+        PRUEFE(tag.fehlten >= n_kaputt && tag.gespielt == stuecke_am_tag - tag.fehlten);
+        if (n_kaputt > 0) {
+            // Dieselbe Karte, aber auch STAFFEL.KB lässt sich nicht mehr lesen: Sie ist gezogen. Sofort aufhören, zählt nicht.
+            // Zuerst geht schon das Öffnen nicht, dann nur das Lesen (FatFs kennt den Ordner noch aus seinem Puffer).
+            PRUEFE(rename(staffel, beiseite) == 0);
+            for (int nur_lesen = 0; nur_lesen < 2; nur_lesen++) {
+                if (nur_lesen) {
+                    ordner_anlegen(staffel);
+                }
+                PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+                kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+                PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == 0);
+                PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf));
+            }
+            PRUEFE(remove(staffel) == 0 && rename(beiseite, staffel) == 0);
+        }
+        remove(kaputt[n_kaputt]);
+        ordner_anlegen(kaputt[n_kaputt]);
+    }
+    // Fünf hintereinander: zu viel Stille. Der Tag endet und zählt nicht.
     PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
     kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-    PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && !kb_karte_tag_zaehlt(&tag, &lauf));
-    remove(kaputt);
-    wav_datei(kaputt, 10, 5, 0, KB_ABT_TON_RATE, 1, false);
+    PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == KB_KARTE_UNLESBAR_MAX);
+    PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf));
+    for (unsigned i = 0; i < n_kaputt; i++) {
+        remove(kaputt[i]);
+        wav_datei(kaputt[i], 10, 5, 0, KB_ABT_TON_RATE, 1, false);
+    }
 
     // Ein Lauf, der nie begann (keine Folge), zählt nicht.
     PRUEFE(!kb_abt_beginne(&lauf, &karte, karte.n_folgen, NULL, 1, false));

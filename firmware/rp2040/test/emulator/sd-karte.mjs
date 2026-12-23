@@ -118,11 +118,15 @@ export class SdKarte {
     this.pruefsummen = optionen.pruefsummen ?? "ja";
     this.stoerung = optionen.stoerung ?? null;
     this.unlesbar = optionen.unlesbar ?? null;
-    /** Vor jedem geschriebenen Sektor gefragt: "ok" schreibt, "weg" schreibt nicht, "halb" schreibt nur die erste Hälfte. */
+    /**
+     * Vor jedem geschriebenen Sektor gefragt: "ok" schreibt; "weg" sagt „angenommen“ und schreibt nicht; "halb" schreibt
+     * nur die erste Hälfte; "abgelehnt" schreibt nicht und sagt es (Marke „Fehler beim Schreiben“, SD-Vorschrift,
+     * 7.3.3.1; danach steht der Fehler auch im Status, CMD13).
+     */
     this.beiSchreiben = null;
     /** Nach jedem gelesenen Sektor gerufen (zum Zählen). */
     this.beiLesen = null;
-    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0, gestoertLesen: 0, gestoertSchreiben: 0, empfangen: 0, unlesbar: 0, amStueck: 0 };
+    this.zaehler = { befehle: 0, lesebefehle: 0, gelesen: 0, geschrieben: 0, crcFehler: 0, gestoertLesen: 0, gestoertSchreiben: 0, empfangen: 0, unlesbar: 0, amStueck: 0, abgelehnt: 0 };
     this.verstoesse = [];
     this.strom();
   }
@@ -146,6 +150,7 @@ export class SdKarte {
     this.init = 0;
     this.crcAn = false;
     this.gutGeschrieben = 0;
+    this.status = 0;
   }
 
   /** Der Chip ist neu gestartet, die Karte nicht: Sie steht da wie eben, nur zählt die Zeit des Emulators wieder ab null. */
@@ -292,6 +297,12 @@ export class SdKarte {
       return;
     }
     const was = this.beiSchreiben ? this.beiSchreiben(sektor, d) : "ok";
+    if (was === "abgelehnt") {
+      this.zaehler.abgelehnt++;
+      this.status = 0x04;
+      this.aus = [0xed];
+      return;
+    }
     if (was === "ok") {
       this.abbild.schreibe(sektor, d);
     } else if (was === "halb") {
@@ -383,7 +394,8 @@ export class SdKarte {
         this.#antwort(arg === SEKTOR ? 0 : 0x40);
         return;
       case 13:
-        this.#antwort(0, [0x00]);
+        this.#antwort(0, [this.status]);
+        this.status = 0; // gelesen heißt gelöscht
         return;
       case 122: {
         const n = this.gutGeschrieben;

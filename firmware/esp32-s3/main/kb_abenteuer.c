@@ -10,7 +10,7 @@ enum { BED_WORT = 1, BED_NICHT = 2, BED_ALLE = 3, BED_EINS = 4, BED_ANZAHL = 5, 
 enum { PH_TEXT = 0, PH_NACH_TEXT, PH_SCHLANGE, PH_WARTE, PH_FERTIG, PH_NOCHMAL, PH_TAKT };
 enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // Seit Format 6: 5 = KI-Hinweis am ersten Tag, 6 = KI-Hinweis an jedem anderen Tag (auf der Karte, seit 07.12.2026 nicht gesprochen).
-// Seit Format 7: 7, 8, 9 = „Das rote Buch.“, „Das grüne Buch.“, „Das gelbe Buch.“ (eigene Spielstände, kb_abt_buch_satz),
+// Seit Format 7: 7, 8, 9 = „Das rote Buch.“, „Das blaue Buch.“, „Das gelbe Buch.“ (eigene Spielstände, kb_abt_buch_satz),
 // 10 = der Satz des kleinen Menüs (kb_abt_menue_satz).
 // Seit Format 8: 11 = „Drück noch einmal, dann tut er es.“ (nach der Ansage eines ersten Drucks), 12 = der Hinweis auf
 // das Menü am Ende von Tag 1 und 2 (kb_abt_menue_hinweis_satz).

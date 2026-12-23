@@ -66,7 +66,7 @@ static sdmmc_card_t *s_sd;
 static uint8_t *s_staffel;
 static kb_abt_karte_t s_karte;
 static kb_abt_stand_t s_stand;   /**< Stand des gewählten Buchs */
-static uint8_t s_buch = 1;        /**< das gewählte Buch: 1 rot, 2 grün, 3 gelb (KUNIBERT/STAND/BUCH.TXT) */
+static uint8_t s_buch = 1;        /**< das gewählte Buch: 1 rot, 2 blau, 3 gelb (KUNIBERT/STAND/BUCH.TXT) */
 static kb_abt_lauf_t s_lauf;
 static bool s_ton_an;
 static i2c_master_bus_handle_t s_i2c_bus;

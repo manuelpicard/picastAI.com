@@ -121,6 +121,12 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
   else
     echo "OFFEN   emulator         (Werkzeuge fehlen: emulator.sh --kann zeigt, welche; die CI prüft es, Job build-rp2040)"
   fi
+  # Speichern des Spielstands auf fast kaputten Karten, mit dem echten FatFs (firmware/rp2040/README.md), rund 30 s.
+  if bash firmware/rp2040/test/speichern.sh --kann >/dev/null 2>&1; then
+    pruefe speichern bash firmware/rp2040/test/speichern.sh
+  else
+    echo "OFFEN   speichern        (FatFs fehlt: speichern.sh --kann zeigt es; die CI prüft es, Job build-rp2040)"
+  fi
   # Fuzzing der Abenteuer-Logik (firmware/esp32-s3/README.md, Abschnitt „Fuzzing“), hier kurz: 20 s je Ziel.
   if bash firmware/esp32-s3/test/fuzz/fuzz.sh --kann >/dev/null 2>&1; then
     pruefe fuzz bash firmware/esp32-s3/test/fuzz/fuzz.sh 20
