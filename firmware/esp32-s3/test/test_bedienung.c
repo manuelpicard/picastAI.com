@@ -144,6 +144,11 @@ static void teste_seesaw(void)
     const uint8_t hell[] = { 0x08, 0x01, 0, 0xFF, 0xFF };
     PRUEFE(ss_gesendet(0, hell, sizeof(hell)));
     PRUEFE(!kb_seesaw_licht(&s, 4, 255)); // gibt es nicht
+    // Die Platine nutzt nur das obere Byte: Jede Helligkeit über 0 kommt dort mit mindestens 1 an, 0 ist aus.
+    for (unsigned h = 0; h < 40; h++) {
+        ss.n = 0;
+        PRUEFE(kb_seesaw_licht(&s, 0, (uint8_t)h) && ss.n == 1 && ss.log_n[0] == 5 && (ss.log[0][3] != 0) == (h != 0));
+    }
     PRUEFE(kb_seesaw_pwm(0) == 0 && kb_seesaw_pwm(255) == 65535);
     for (unsigned h = 1; h < 256; h++) {
         PRUEFE(kb_seesaw_pwm((uint8_t)h) > kb_seesaw_pwm((uint8_t)(h - 1))); // nie dunkler bei mehr
@@ -376,28 +381,71 @@ static void teste_licht(void)
     z.blitz = KB_BED_LATERNE;
     z.blitz_bis = 0x10u;
     kb_licht_berechne(&z, 0xFFFFFFF0u, h); // vor dem Überlauf: blitzt
-    PRUEFE(h[3] == 255 && h[0] == 0);
+    PRUEFE(h[3] == 255 && h[1] == 0 && h[2] == 0);
     kb_licht_berechne(&z, 0x20u, h); // danach: aus
     PRUEFE(h[3] == 0);
+
+    // Kerzenlicht beim Erzählen (22.12.2026): nur die Erzähltaste, immer an, immer schwächer als an einer Wahl (60).
+    // Sanft: höchstens alle 100 ms eine neue Helligkeit und nie ein Sprung um mehr als 2.
+    z.blitz = 0xFF;
+    unsigned kleinst = 255, groesst = 0, wechsel = 0;
+    int vorher = -1;
+    for (uint32_t t = 0; t < 120000; t += 20) {
+        kb_licht_berechne(&z, t, h);
+        PRUEFE(h[1] == 0 && h[2] == 0 && h[3] == 0);
+        kleinst = h[0] < kleinst ? h[0] : kleinst;
+        groesst = h[0] > groesst ? h[0] : groesst;
+        if (vorher >= 0 && h[0] != vorher) {
+            wechsel++;
+            PRUEFE(t % 100u == 0 && abs((int)h[0] - vorher) <= 2);
+        }
+        vorher = h[0];
+    }
+    PRUEFE(kleinst == KB_LICHT_KERZE_MIN && groesst == KB_LICHT_KERZE_MAX && KB_LICHT_KERZE_MAX < 40);
+    PRUEFE(wechsel > 300); // sie lebt: im Mittel mehr als zwei kleine Schritte je Sekunde
+    z.lang = true;
+    kb_licht_berechne(&z, 0, h);
+    PRUEFE(h[0] == 255);
+
+    // Nach dem Abendlied brennt sie herunter: am Anfang heller als beim Erzählen, dann von Viertel zu Viertel schwächer,
+    // am Ende aus.
+    unsigned viertel[4] = { 0 };
+    for (uint32_t t = 0; t < KB_BED_HERUNTER_MS; t += 20) {
+        unsigned hell = kb_licht_brennt_herunter(77777u + t, t);
+        unsigned v = t / (KB_BED_HERUNTER_MS / 4u);
+        viertel[v] = hell > viertel[v] ? hell : viertel[v];
+    }
+    PRUEFE(viertel[0] > KB_LICHT_KERZE_MAX && viertel[0] <= 16u + KB_LICHT_KERZE_MAX);
+    PRUEFE(viertel[0] > viertel[1] && viertel[1] > viertel[2] && viertel[2] > viertel[3] && viertel[3] <= 11);
+    PRUEFE(kb_licht_brennt_herunter(5, KB_BED_HERUNTER_MS) == 0 && kb_licht_brennt_herunter(5, 0xFFFFFFFFu) == 0);
 }
 
 static void teste_pieps(void)
 {
-    int16_t w[KB_BED_PIEPS_WERTE + 10];
-    size_t n = kb_bed_pieps(w, 100, 0) + kb_bed_pieps(w + 100, sizeof(w) / sizeof(w[0]) - 100, 100);
-    PRUEFE(n == KB_BED_PIEPS_WERTE);
-    PRUEFE(kb_bed_pieps(w, 10, KB_BED_PIEPS_WERTE) == 0);
-    int hoechst = 0;
-    for (size_t i = 0; i < n; i++) {
-        int b = w[i] < 0 ? -w[i] : w[i];
-        hoechst = b > hoechst ? b : hoechst;
+    static int16_t w[KB_BED_PIEPS_WERTE + 10], ganz[KB_BED_PIEPS_WERTE];
+    unsigned schwingungen = 0;
+    for (uint8_t stufe = 0; stufe < KB_TON_LAUT_STUFEN; stufe++) {
+        size_t n = kb_bed_pieps(w, 100, 0, stufe) + kb_bed_pieps(w + 100, sizeof(w) / sizeof(w[0]) - 100, 100, stufe);
+        PRUEFE(n == KB_BED_PIEPS_WERTE);
+        PRUEFE(kb_bed_pieps(ganz, KB_BED_PIEPS_WERTE, 0, stufe) == n && memcmp(ganz, w, sizeof(ganz)) == 0);
+        PRUEFE(kb_bed_pieps(w, 10, KB_BED_PIEPS_WERTE, stufe) == 0);
+        int hoechst = 0, hinten = 0;
+        unsigned null = 0;
+        for (size_t i = 0; i < n; i++) {
+            int b = abs(ganz[i]);
+            hoechst = b > hoechst ? b : hoechst;
+            hinten = i >= n - 480 && b > hinten ? b : hinten;
+            null += i > 0 && ganz[i - 1] < 0 && ganz[i] >= 0;
+            if (i < 96) {
+                PRUEFE(b <= (int)(8200 * i / 96)); // weich eingeblendet
+            }
+        }
+        PRUEFE(hoechst >= 6000 && hoechst <= 8200); // so laut wie der alte Pieps (8000), nie lauter als 1/4 von voll
+        PRUEFE(ganz[0] == 0 && abs(ganz[n - 1]) <= 1 && hinten <= 160); // die letzten 20 ms sind fast still: kein Knacks
+        PRUEFE(null > schwingungen + 3); // lauter klingt höher, jede Stufe hat ihren eigenen Ton
+        schwingungen = null;
     }
-    PRUEFE(hoechst == 8000);
-    PRUEFE(w[0] == 0 && w[n - 1] == 0); // weich ein und aus
-    for (size_t i = 0; i < 240; i++) {
-        int b = w[i] < 0 ? -w[i] : w[i];
-        PRUEFE(b <= (int)(8000 * i / 240)); // weich eingeblendet
-    }
+    PRUEFE(kb_bed_pieps(w, 100, 0, 200) == 100); // Unsinn: der höchste Ton
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -450,6 +498,8 @@ static struct {
     uint32_t alle_aus[8], wieder_an[8];
     unsigned n_alle_aus, n_wieder_an;
     uint32_t zuletzt_an_ms; // zuletzt leuchtete mindestens eine Taste
+    // Fenster: hellster und dunkelster Wert je Taste zwischen zwei Zeiten, während Ton spielt
+    struct { uint32_t von, bis; uint8_t max[4], min[4]; unsigned n; } fenster[2];
 } fx;
 
 static uint32_t fx_jetzt(void *arg)
@@ -551,6 +601,16 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
     if (fx.fehlerhaft_ton) {
         return false;
     }
+    for (unsigned f = 0; f < 2; f++) {
+        if (fx_jetzt(NULL) >= fx.fenster[f].von && fx_jetzt(NULL) < fx.fenster[f].bis) {
+            for (unsigned i = 0; i < 4; i++) {
+                uint8_t h = fx.hell[i];
+                fx.fenster[f].max[i] = h > fx.fenster[f].max[i] ? h : fx.fenster[f].max[i];
+                fx.fenster[f].min[i] = fx.fenster[f].n == 0 || h < fx.fenster[f].min[i] ? h : fx.fenster[f].min[i];
+            }
+            fx.fenster[f].n++;
+        }
+    }
     uint64_t luecke = fx.us - fx.letzter_ton_us;
     if (fx.letzter_ton_us != 0 && luecke >= 1000000u) {
         if (fx.luecken_n++ == 0) {
@@ -632,16 +692,9 @@ static void ordner(const char *name)
     }
 }
 
-/** Je Stück eine Datei: erster Wert MARKE, dann die Kennung (+ Nummer + 1 für Tonstücke, − Nummer − 1 für Klänge). */
-static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
+/** Eine kurze Tondatei: erster Wert MARKE, dann die Kennung. */
+static void schreibe_ton(const char *name, int kennung)
 {
-    char name[600];
-    snprintf(name, sizeof(name), "%s/KUNIBERT/T", wurzel);
-    ordner(name);
-    snprintf(name, sizeof(name), "%s/KUNIBERT/K", wurzel);
-    ordner(name);
-    snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER, wurzel); // wie auf jeder Karte von karte.mjs
-    ordner(name);
     static uint8_t datei[44 + 2 * STUECK_WERTE];
     memcpy(datei, "RIFF", 4);
     w32(datei, 4, 36 + 2 * STUECK_WERTE);
@@ -655,24 +708,56 @@ static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
     w16(datei, 34, 16);
     memcpy(datei + 36, "data", 4);
     w32(datei, 40, 2 * STUECK_WERTE);
+    w16(datei, 44, MARKE);
+    for (unsigned i = 1; i < STUECK_WERTE; i++) {
+        w16(datei, 44 + 2 * i, (uint16_t)(int16_t)kennung);
+    }
+    FILE *f = fopen(name, "wb");
+    if (f == NULL || fwrite(datei, 1, sizeof(datei), f) != sizeof(datei)) {
+        fprintf(stderr, "%s lässt sich nicht schreiben\n", name);
+        exit(1);
+    }
+    fclose(f);
+}
+
+/** Je Stück eine Datei; Kennung: + Nummer + 1 für Tonstücke, − Nummer − 1 für Klänge. */
+static void schreibe_toene(const char *wurzel, const kb_abt_karte_t *k)
+{
+    char name[600];
+    snprintf(name, sizeof(name), "%s/KUNIBERT/T", wurzel);
+    ordner(name);
+    snprintf(name, sizeof(name), "%s/KUNIBERT/K", wurzel);
+    ordner(name);
+    snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER, wurzel); // wie auf jeder Karte von karte.mjs
+    ordner(name);
     for (int klang = 0; klang < 2; klang++) {
         unsigned anzahl = klang ? k->n_klaenge : k->n_stuecke;
         for (unsigned nr = 0; nr < anzahl; nr++) {
-            int kennung = klang ? -(int)(nr + 1) : (int)(nr + 1);
-            w16(datei, 44, MARKE);
-            for (unsigned i = 1; i < STUECK_WERTE; i++) {
-                w16(datei, 44 + 2 * i, (uint16_t)(int16_t)kennung);
-            }
             // Karte Format 10: je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner
             snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%03u", wurzel, klang ? "K" : "T", nr / KB_KARTE_TON_JE_ORDNER);
             ordner(name);
             snprintf(name, sizeof(name), "%s/KUNIBERT/%s/%03u/%05u.WAV", wurzel, klang ? "K" : "T", nr / KB_KARTE_TON_JE_ORDNER, nr);
-            FILE *f = fopen(name, "wb");
-            if (f == NULL || fwrite(datei, 1, sizeof(datei), f) != sizeof(datei)) {
-                fprintf(stderr, "%s lässt sich nicht schreiben\n", name);
-                exit(1);
-            }
-            fclose(f);
+            schreibe_ton(name, klang ? -(int)(nr + 1) : (int)(nr + 1));
+        }
+    }
+}
+
+/** Kennung eines Tastenklangs in der Spur: 20000 + 2 · Taste, +1 nach dem zweiten Druck. */
+#define TASTEN_MARKE 20000
+static const char *const TASTEN_NAME[KB_ABT_TASTEN] = { "SCHWERT", "SCHILD", "LATERNE" };
+
+/** Schreibt die sechs Tastenklänge auf die Karte (mit da = false: löscht sie). */
+static void tasten_toene(const char *wurzel, bool da)
+{
+    char name[600];
+    snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_TASTEN_ORDNER, wurzel);
+    ordner(name);
+    for (unsigned i = 0; i < 2u * KB_ABT_TASTEN; i++) {
+        snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/%s%u.WAV", wurzel, TASTEN_NAME[i / 2], i % 2 + 1);
+        if (da) {
+            schreibe_ton(name, TASTEN_MARKE + (int)i);
+        } else {
+            remove(name);
         }
     }
 }
@@ -1152,6 +1237,213 @@ static void skript(uint32_t t, uint32_t von, uint32_t bis, unsigned taste)
     fx.skript[fx.skript_n].bis = t + bis;
     fx.skript[fx.skript_n].maske = (uint8_t)(1u << taste);
     fx.skript_n++;
+}
+
+/** Nimmt die Tastenklänge aus der Spur und zählt sie: n[0] erster Druck, n[1] zweiter Druck. */
+static void ohne_tastenklaenge(unsigned n[2])
+{
+    unsigned j = 0;
+    n[0] = n[1] = 0;
+    for (unsigned i = 0; i < fx.n_spur; i++) {
+        if (fx.spur[i] >= TASTEN_MARKE) {
+            n[(fx.spur[i] - TASTEN_MARKE) % 2]++;
+            continue;
+        }
+        fx.spur[j] = fx.spur[i];
+        fx.werte_je[j++] = fx.werte_je[i];
+    }
+    fx.n_spur = j;
+}
+
+/**
+ * Jede Wahltaste klingt (seit 22.12.2026): erster Druck, dann Klang 1, dann die Ansage; zweiter Druck, dann Klang 2, dann
+ * geht es weiter. Der Weg der Geschichte, die gespielten Stücke und das Zählen bleiben genau gleich.
+ */
+static void teste_tastenklang(const char *wurzel, const char *takt_wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    tasten_toene(wurzel, true);
+    kb_karte_tag_t tag;
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+
+    // Die erste Wahl mit Schwert, Schwert: Klang 1, Ansage, Klang 2, weiter. Alle Klänge ganz.
+    fx_neu(SPIELER_WARTE, "11");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "11", -1, &ref);
+    unsigned erster = 0;
+    while (erster < fx.n_spur && fx.spur[erster] != TASTEN_MARKE) {
+        erster++;
+    }
+    PRUEFE(erster > 0 && erster + 3 < fx.n_spur);
+    unsigned zweiter = erster + 1;
+    while (zweiter < fx.n_spur && fx.spur[zweiter] != TASTEN_MARKE + 1) {
+        zweiter++;
+    }
+    PRUEFE(zweiter > erster + 1 && zweiter + 1 < fx.n_spur); // dazwischen die Ansage, danach die Geschichte
+    PRUEFE(fx.werte_je[erster] == STUECK_WERTE && fx.werte_je[zweiter] == STUECK_WERTE);
+    PRUEFE(tag.gespielt == ref_n && tag.fehlten == 0); // Tastenklänge sind keine Stücke
+    unsigned n[2];
+    ohne_tastenklaenge(n);
+    PRUEFE(n[0] == 1 && n[1] == 1 && gleiche_spur() && gleicher_weg(&lauf, &ref));
+
+    // Zufällige Eingaben: immer derselbe Weg und dieselben Stücke wie die Logik allein.
+    static char eingaben[40];
+    unsigned klaenge = 0;
+    for (unsigned lauf_nr = 0; lauf_nr < 30; lauf_nr++) {
+        uint16_t folge = (uint16_t)zufall(k.n_folgen);
+        unsigned laenge = 1 + zufall(30);
+        for (unsigned i = 0; i < laenge; i++) {
+            eingaben[i] = "011223312345"[zufall(12)];
+        }
+        eingaben[laenge] = '\0';
+        fx_neu(SPIELER_WARTE, eingaben);
+        spiele(wurzel, &k, folge, &nichts, LAUT_VOLL, true, &tag);
+        referenz(&k, folge, &nichts, eingaben, -1, &ref);
+        PRUEFE(tag.gespielt == ref_n);
+        ohne_tastenklaenge(n);
+        klaenge += n[0] + n[1];
+        PRUEFE(gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 0);
+    }
+    PRUEFE(klaenge > 60);
+
+    // Schnell zweimal gedrückt: Der zweite Druck bricht den ersten Klang ab und entscheidet, die Ansage fällt weg. Danach
+    // leuchtet nur noch die gewählte Taste, gut eine halbe Sekunde, dann ist sie aus. Ein erster Lauf misst, wann gewartet wird.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    uint32_t t = (uint32_t)(fx.erste_luecke_us / 1000u);
+    fx_neu(SPIELER_SKRIPT, "");
+    skript(t, 200, 280, KB_BED_SCHWERT);
+    skript(t, 320, 400, KB_BED_SCHWERT);
+    fx.fenster[0].von = t + 440; fx.fenster[0].bis = t + 1100;
+    fx.fenster[1].von = t + 1200; fx.fenster[1].bis = t + 1300;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "11", -1, &ref);
+    PRUEFE(gleicher_weg(&lauf, &ref) && ref.weg[0] == KB_ABT_SCHWERT);
+    unsigned i1 = 0;
+    while (i1 < fx.n_spur && fx.spur[i1] != TASTEN_MARKE) {
+        i1++;
+    }
+    PRUEFE(i1 + 2 < fx.n_spur && fx.werte_je[i1] < STUECK_WERTE && fx.spur[i1 + 1] == TASTEN_MARKE + 1 &&
+           fx.werte_je[i1 + 1] == STUECK_WERTE && fx.spur[i1 + 2] < TASTEN_MARKE);
+
+    // Nachleuchten: Gleich nach dem zweiten Druck leuchtet nur noch die gewählte Taste, nach 0,8 s auch sie nicht mehr.
+    // Die Erzähltaste glimmt dabei.
+    PRUEFE(fx.fenster[0].n > 20 && fx.fenster[0].min[1] == 255 && fx.fenster[0].max[2] == 0 && fx.fenster[0].max[3] == 0);
+    PRUEFE(fx.fenster[1].n >= 3 && fx.fenster[1].max[1] == 0 && fx.fenster[1].max[2] == 0 && fx.fenster[1].max[3] == 0);
+    PRUEFE(fx.fenster[0].min[0] >= KB_LICHT_KERZE_MIN && fx.fenster[0].max[0] <= KB_LICHT_KERZE_MAX);
+    PRUEFE(fx.fenster[1].min[0] >= KB_LICHT_KERZE_MIN && fx.fenster[1].max[0] <= KB_LICHT_KERZE_MAX);
+
+    // Pause, während der zweite Klang noch spielt: Das Gerät hält an und geht danach mit dem nächsten Stück weiter.
+    fx_neu(SPIELER_SKRIPT, "");
+    skript(t, 200, 280, KB_BED_SCHWERT);
+    skript(t, 320, 400, KB_BED_SCHWERT);
+    skript(t, 430, 480, KB_BED_ERZAEHL);
+    skript(t, 3000, 3080, KB_BED_ERZAEHL);
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(bed.pausen == 1 && gleicher_weg(&lauf, &ref) && kb_karte_tag_zaehlt(&tag, &lauf));
+    PRUEFE(fx.luecke_max_us >= 2000000u && fx.luecke_max_us < 4000000u); // still vom ersten bis zum zweiten Druck, nicht länger
+
+    // Lauter, während ein Klang spielt: Er geht weiter, nur lauter. Der Weg bleibt.
+    fx_neu(SPIELER_SKRIPT, "");
+    skript(t, 100, 600, KB_BED_ERZAEHL);
+    skript(t, 640, 720, KB_BED_SCHWERT);
+    skript(t, 700, 1000, KB_BED_ERZAEHL);
+    skript(t, 760, 820, KB_BED_LATERNE);
+    spiele(wurzel, &k, 0, &nichts, (kb_bed_laut_t){ 5, 1, 9 }, true, &tag);
+    PRUEFE(kb_bed_stufe(&bed) == 6 && lauf.weg[0] == KB_ABT_SCHWERT);
+
+    // Eine kaputte Klang-Datei: still, sonst ändert sich nichts.
+    char name[600];
+    snprintf(name, sizeof(name), "%s/KUNIBERT/" KB_KARTE_TASTEN_ORDNER "/SCHWERT1.WAV", wurzel);
+    FILE *f = fopen(name, "wb");
+    PRUEFE(f != NULL);
+    if (f != NULL) {
+        fputs("kein Ton", f);
+        fclose(f);
+    }
+    fx_neu(SPIELER_WARTE, "11");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(tag.fehlten == 0 && kb_karte_tag_zaehlt(&tag, &lauf));
+    ohne_tastenklaenge(n);
+    referenz(&k, 0, &nichts, "11", -1, &ref);
+    PRUEFE(n[0] == 0 && n[1] == 1 && gleiche_spur() && gleicher_weg(&lauf, &ref));
+    tasten_toene(wurzel, false);
+    free(daten);
+
+    // Im Takt klingt keine Taste: Dort zählt der Moment, und der nächste Satz kommt sofort.
+    PRUEFE(kb_karte_lies_staffel(takt_wurzel, &daten, &len) == KB_KARTE_OK);
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    schreibe_toene(takt_wurzel, &k);
+    tasten_toene(takt_wurzel, true);
+    fx_neu(SPIELER_TAKT, "");
+    fx.takt_ziel = 2;
+    spiele(takt_wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    referenz(&k, 0, &nichts, "", 2, &ref);
+    PRUEFE(gleiche_spur() && gleicher_weg(&lauf, &ref) && unterbrochene() == 1);
+    tasten_toene(takt_wurzel, false);
+    free(daten);
+}
+
+/**
+ * Nach dem Abendlied (seit 22.12.2026): Die Erzähltaste ruft nicht mehr („atmet“), sondern brennt in zwei Minuten
+ * herunter und geht aus. Ein Druck macht sie wieder an und zählt wie sonst.
+ */
+static void teste_abend(const char *wurzel)
+{
+    static uint8_t *daten;
+    size_t len = 0;
+    PRUEFE(kb_karte_lies_staffel(wurzel, &daten, &len) == KB_KARTE_OK);
+    static kb_abt_karte_t k;
+    PRUEFE(kb_abt_oeffne(&k, daten, len) == KB_ABT_OK);
+    static kb_abt_stand_t eins;
+    memset(&eins, 0, sizeof(eins));
+    kb_abt_wissen_t nichts;
+    memset(&nichts, 0, sizeof(nichts));
+    kb_karte_tag_t tag;
+    int folge = -2;
+    static const kb_licht_art_t arten[] = { KB_LICHT_BEREIT, KB_LICHT_NICHTS };
+    for (unsigned i = 0; i < 2; i++) {
+        fx_neu(SPIELER_KEINER, "");
+        spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+        PRUEFE(tag.zu_ende && bed.abend);
+        uint32_t t = fx_jetzt(NULL);
+        memset(fx.hell_max, 0, sizeof(fx.hell_max));
+        fx.n_alle_aus = fx.n_wieder_an = 0;
+        // Kein Druck: Es wird dunkler und bleibt aus, auch ohne kb_bed_dunkel_ms.
+        PRUEFE(kb_bed_bereit(&bed, arten[i], wurzel, &k, &eins, 1, 200000, &folge) == KB_BED_BEREIT_ZEIT);
+        PRUEFE(fx.hell_max[0] > KB_LICHT_KERZE_MAX && fx.hell_max[0] <= 44);
+        PRUEFE(fx.hell_max[1] == 0 && fx.hell_max[2] == 0 && fx.hell_max[3] == 0);
+        PRUEFE(fx.zuletzt_an_ms >= t + KB_BED_HERUNTER_MS * 9 / 10 && fx.zuletzt_an_ms <= t + KB_BED_HERUNTER_MS);
+        PRUEFE(bed.dunkel && bed.abend);
+        // Ein Druck auf eine Taste, die hier nichts bewirkt: Die Erzähltaste atmet wieder.
+        fx.art = SPIELER_SKRIPT;
+        t = fx_jetzt(NULL);
+        skript(t, 1000, 1100, KB_BED_SCHWERT);
+        PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &eins, 1, 5000, &folge) == KB_BED_BEREIT_ZEIT);
+        PRUEFE(!bed.abend && fx.hell_max[0] >= 250);
+    }
+    // Die Erzähltaste zählt im Dunkeln beim ersten Mal, und mit dem neuen Tag ist der Abend vorbei.
+    fx_neu(SPIELER_KEINER, "");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    fx.art = SPIELER_SKRIPT;
+    uint32_t t = fx_jetzt(NULL);
+    skript(t, 150000, 150080, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit(&bed, KB_LICHT_BEREIT, wurzel, &k, &eins, 1, 0, &folge) == KB_BED_NEU && folge == 1);
+    PRUEFE(fx_jetzt(NULL) < t + 150200);
+    // Ein abgebrochener Tag (Fehler am Verstärker) ist kein Abend. Eine eingelegte Karte beendet ihn (kb_bed_wecken).
+    fx_neu(SPIELER_KEINER, "");
+    fx.fehlerhaft_ton = true;
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(tag.abgebrochen && !bed.abend);
+    bed.abend = true;
+    kb_bed_wecken(&bed);
+    PRUEFE(!bed.abend);
+    free(daten);
 }
 
 /** Bereitschaft mit alten Tagen und Rückblick (Karte Format 6). Die Tondateien hat teste_tage schon geschrieben. */
@@ -1975,7 +2267,30 @@ static void teste_start(void)
     PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 3000) == KB_BED_ZEIT);
     PRUEFE(kb_bed_stufe(&bed) == 6);
     PRUEFE(fx.ton_werte == (long)KB_BED_PIEPS_WERTE && fx.ton_ende_n == 1);
-    PRUEFE(fx.groesster == (int16_t)(8000 * (int32_t)kb_ton_laut_faktor(6) / 32768));
+    static int16_t ton6[KB_BED_PIEPS_WERTE];
+    int16_t hoechst6 = 0;
+    kb_bed_pieps(ton6, KB_BED_PIEPS_WERTE, 0, 6); // der Ton der neuen Stufe, in der neuen Stufe
+    kb_ton_stelle_leiser(ton6, KB_BED_PIEPS_WERTE, 6);
+    for (size_t i = 0; i < KB_BED_PIEPS_WERTE; i++) {
+        hoechst6 = abs(ton6[i]) > hoechst6 ? (int16_t)abs(ton6[i]) : hoechst6;
+    }
+    PRUEFE(fx.groesster == hoechst6);
+
+    // Schnell hintereinander lauter: Der zweite und dritte Druck fallen in den Ton des ersten und gehen nicht verloren.
+    // Die Laterne blitzt dabei gleich, nicht erst nach dem Ton.
+    fx_neu(SPIELER_SKRIPT, "");
+    kb_bed_init(&bed, &GERAET, (kb_bed_laut_t){ 5, 1, 9 }, 3000, 1000, true);
+    t = fx_jetzt(NULL);
+    fx.skript[0].von = t + 100; fx.skript[0].bis = t + 1000; fx.skript[0].maske = 1u << KB_BED_ERZAEHL;
+    for (unsigned i = 0; i < 3; i++) {
+        fx.skript[i + 1].von = t + 300 + 130 * i;
+        fx.skript[i + 1].bis = t + 365 + 130 * i;
+        fx.skript[i + 1].maske = 1u << KB_BED_LATERNE;
+    }
+    fx.skript_n = 4;
+    PRUEFE(kb_bed_warte_auf_start(&bed, KB_LICHT_BEREIT, 3000) == KB_BED_ZEIT);
+    PRUEFE(kb_bed_stufe(&bed) == 8 && fx.ton_werte == 3 * (long)KB_BED_PIEPS_WERTE);
+    PRUEFE(fx.hell_max[3] == 255);
 
     // Keine Karte: Erzähltaste blinkt.
     fx_neu(SPIELER_SKRIPT, "");
@@ -2087,6 +2402,8 @@ int main(int argc, char **argv)
     teste_hilfen(argv[1]);
     teste_ende_und_dunkel(argv[1]);
     teste_vor_letztem(argv[1]);
+    teste_tastenklang(argv[1], argv[2]);
+    teste_abend(argv[1]);
     teste_takt(argv[2]);
     teste_format5(argv[2]);
     teste_vor_letztem_takt(argv[2]);
