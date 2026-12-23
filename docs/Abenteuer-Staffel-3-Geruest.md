@@ -309,13 +309,14 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | Wort | Ab Tag | Wirkt |
 | --- | --- | --- |
 | `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne); `abdruck` auch an Tag 4 (ein Satz am Morgen nach dem Mehl) |
-| `z_hirte` | 2 | Nur für den Text an Tag 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
+| `z_hirte` | 2 | Nur für den Text an Tag 3 (ein Satz beim Mühlespielen und vor dem Einschlafen), 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
 | `scheu` | 1 | Tag 5 (Hilfe), Tag 6 und 7, Frage 2 (Dorfplatz) und Frage 3 (Laterne) |
 | `glutkasten` | 1 | Tag 2 (am Morgen bringt der Schmied ihn), Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel); auf dem Platz und an der Weide ein Satz, warum er dort nicht zählt |
 | `anflug` | 1 | Tag 2 und 3 (eigene Fassungen), Tag 5, Tag 6 und 7, Frage 2 (Bach) |
 | `stunde` | 1 | Tag 4 (Text in der Wache und am Morgen mit dem Stundenglas), Tag 5, Tag 6: die Stunden vor Frage 3. An Tag 7 bringt die Wirtin sie am Morgen, wenn sie fehlt |
 | `laternen`, `augenzu`, `glutbauch` | 3, 2, 1 | Tag 6 und 7, Frage 4 |
 | `pferd`, `wiedergut`, `bezahlt` | mitgebracht oder 3, 1, 3 | Tag 5 (Hilfe von selbst), Tag 6 und 7, Frage 1 und 3; `pferd` auch an Tag 3 |
+| `v_daumen` | 3 | Nur für den Schluss von Tag 3: Die alte Frau hat Kunibert gesagt, was er auf der Stirn trägt. Am Abend am Helm fällt darum ein anderer Satz. Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
 | `v_mehl`, `v_glas` | 4 | Nur für die Nacht an der Esse: Am Morgen bringen sie `abdruck` und `stunde`. Dazu je ein Satz in der Nacht und am Morgen |
 | `zweifel`, `k_platz`, `k_kasten`, `k_weide` | 6 | Nur für den Tag. `zweifel` dazu für einen Satz an Tag 7, Frage 1. An Tag 7 heißen sie `zweifel2` und so weiter |
 | `g_dorf`, `g_glut`, `g_frau`, `g_dieb` | 6 | Wie weit Kunibert beim ersten Versuch gekommen ist (Frage 1, 2, 3 oder 4). Nur für den Text an Tag 7: Er erinnert sich an die lange Nacht, und nach `g_dieb` redet das Dorf am Morgen anders. `g_glut` stellt an Tag 6 dazu eine Weiche (nach dem Streit um die Esse bringt der Schmied den Kasten) |
