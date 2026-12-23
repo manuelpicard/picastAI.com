@@ -309,7 +309,7 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | Wort | Ab Tag | Wirkt |
 | --- | --- | --- |
 | `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne); `abdruck` auch an Tag 4 (ein Satz am Morgen nach dem Mehl) |
-| `z_hirte` | 2 | Nur für den Text an Tag 3 (ein Satz beim Mühlespielen und vor dem Einschlafen), 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
+| `z_hirte` | 2 | Nur für den Text an Tag 3 (ein Satz beim Mühlespielen und vor dem Einschlafen), 4 (unter der Linde), 5 (im Dorf), 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
 | `scheu` | 1 | Tag 5 (Hilfe), Tag 6 und 7, Frage 2 (Dorfplatz) und Frage 3 (Laterne) |
 | `glutkasten` | 1 | Tag 2 (am Morgen bringt der Schmied ihn), Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel); auf dem Platz und an der Weide ein Satz, warum er dort nicht zählt |
 | `anflug` | 1 | Tag 2 und 3 (eigene Fassungen), Tag 5, Tag 6 und 7, Frage 2 (Bach) |
