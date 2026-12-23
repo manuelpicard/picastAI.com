@@ -62,7 +62,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   // Seit Format 6: die beiden KI-Hinweise als feste Sätze 5 und 6.
   assert.deepEqual(karte.stuecke[d.readUInt16LE(26)], { stimme: ERZAEHLER, text: KI_HINWEIS_TAG_1 });
   assert.deepEqual(karte.stuecke[d.readUInt16LE(28)], { stimme: ERZAEHLER, text: KI_HINWEIS_JEDER_TAG });
-  // Seit Format 7: die Sätze der drei Bücher (rot, grün, gelb) als feste Sätze 7 bis 9.
+  // Seit Format 7: die Sätze der drei Bücher (rot, blau, gelb) als feste Sätze 7 bis 9.
   for (const [i, satz] of BUCH_SAETZE.entries()) assert.deepEqual(karte.stuecke[d.readUInt16LE(30 + 2 * i)], { stimme: ERZAEHLER, text: satz });
   // Dazu der Satz des kleinen Menüs als fester Satz 10.
   assert.deepEqual(karte.stuecke[d.readUInt16LE(36)], { stimme: ERZAEHLER, text: MENUE_SATZ });
@@ -105,7 +105,7 @@ test("Format 7: Die Sätze der Bücher sind feste Sätze, kommen nach allen ande
   const kopf = readFileSync(join(FIRMWARE, "main", "kb_abenteuer.h"), "utf8");
   assert.match(kopf, new RegExp(`#define KB_ABT_FORMAT\\s+${FORMAT}\\b`), "karte.mjs und kb_abenteuer.h haben dieselbe Formatnummer");
   assert.match(kopf, new RegExp(`#define KB_ABT_BUECHER\\s+${BUCH_SAETZE.length}\\b`));
-  assert.deepEqual(BUCH_SAETZE, ["Das rote Buch.", "Das grüne Buch.", "Das gelbe Buch."]);
+  assert.deepEqual(BUCH_SAETZE, ["Das rote Buch.", "Das blaue Buch.", "Das gelbe Buch."]);
   for (const satz of BUCH_SAETZE) assert.ok(FESTE_SAETZE.includes(satz), "vertonen, KI-Vertonen und das Tonstudio kennen den Satz");
   // Ihre Nummern sind die letzten (danach der Satz des Menüs, seit Format 8 die beiden Bedienhilfen und seit Format 9
   // der Satz „kein neuer Tag“): Alle Stücke von Format 6 behalten ihre Nummern.

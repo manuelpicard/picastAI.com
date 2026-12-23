@@ -30,7 +30,7 @@ function rollen() {
 }
 
 function zeit(ms) {
-  const s = Math.max(0, ms) / 1000;
+  const s = Math.round(Math.max(0, ms) / 100) / 10; // erst runden, dann teilen: nie „12:60.0“
   const m = Math.floor(s / 60);
   return `${m}:${(s - m * 60).toFixed(1).padStart(4, "0")}`;
 }
