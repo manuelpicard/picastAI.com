@@ -183,6 +183,8 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
     warne("ELEVENLABS_API_KEY fehlt. In PowerShell einmalig: setx ELEVENLABS_API_KEY \"<Schlüssel>\" und ein neues Fenster öffnen. Nichts erzeugt.");
     return 1;
   }
+  // Klänge der Staffel, die noch niemand beschrieben hat: Auch --alle erzeugt sie nicht, darum steht es dabei.
+  const offen = nur ? "" : ohneBeschreibungText(ohneBeschreibung([{ staffel: nummer, klaenge: klaengeHier }]));
   const g = await erzeugeKlaenge({ klaenge: nurDas(ki.klaenge), ordner, nurZaehlen, melde, erzeuge: soundeffekt({ schluessel, modell: ki.modell, einfluss: ki.einfluss, holen }) });
   const m = g.abgebrochen
     ? { erzeugt: 0, fehler: 0, kosten: 0, sekunden: 0, fehlen: 0, gruende: {}, abgebrochen: false }
@@ -190,16 +192,15 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   const e = { erzeugt: g.erzeugt + m.erzeugt, fehler: g.fehler + m.fehler, kosten: g.kosten + m.kosten, sekunden: g.sekunden + m.sekunden, fehlen: g.fehlen + m.fehlen, abgebrochen: g.abgebrochen || m.abgebrochen, abbruchStatus: g.abbruchStatus ?? m.abbruchStatus, gruende: { ...g.gruende } };
   for (const [k, z] of Object.entries(m.gruende)) e.gruende[k] = (e.gruende[k] ?? 0) + z;
   if (nurZaehlen) {
-    sag(`${nur ? `„${nur}“` : `Staffel ${nummer}`}: Fehlen: ${e.fehlen} Versuche, zusammen ${g.sekunden} s Geräusch und ${m.sekunden} s Musik.`);
-    if (!nur) {
-      const offen = ohneBeschreibungText(ohneBeschreibung([{ staffel: nummer, klaenge: klaengeHier }]));
-      if (offen) sag(offen);
-    }
+    const sek = (x) => String(x).replace(".", ",");
+    sag(`${nur ? `„${nur}“` : `Staffel ${nummer}`}: Fehlen: ${e.fehlen} Versuche, zusammen ${sek(g.sekunden)} s Geräusch und ${sek(m.sekunden)} s Musik.`);
+    if (offen) sag(offen);
     if (!sch.an.has("liste")) sag("Nichts erzeugt. Zum Erzeugen: --nur <name> für eines oder --alle für alles, was dieser Staffel fehlt (andere Staffel: --staffel <n>).");
     return 0;
   }
   const gruende = Object.entries(e.gruende).map(([k, z]) => `${k} (${z}×)`).join(", ");
   sag(`\rNeue Versuche: ${e.erzeugt}${e.fehler ? ` · ${e.fehler} mit Fehler: ${gruende}` : ""}${e.abgebrochen ? " · abgebrochen" : ""} · Kosten laut ElevenLabs: ${e.kosten ? `${e.kosten} Credits` : "nicht genannt"}. Anhören und auswählen: npm run abenteuer:aufnehmen (Geräusche und Musik)`);
+  if (offen) sag(offen);
   const status = e.abbruchStatus ?? Number(Object.keys(e.gruende).find((k) => k.startsWith("Status "))?.slice(7));
   const hilfe = fehlerHilfe(status);
   if (hilfe) sag(hilfe);

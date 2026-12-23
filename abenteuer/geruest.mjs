@@ -28,7 +28,8 @@
 //  - ob jedes Wort später etwas ändert (an einer Weiche oder nur im Text);
 //  - Wahlen, bei denen zwei Tasten im selben Stand dasselbe Wissen bringen;
 //  - wie oft man durch bloßes Raten gewinnt (jede Taste gleich wahrscheinlich) und ohne je zu drücken;
-//  - Abwarten (niemand drückt, seit 30.11.2026): wo es etwas bringt, das keine Taste dort bringt, und wo es zum Sieg führt.
+//  - Abwarten (niemand drückt, seit 30.11.2026): wo es etwas bringt, das keine Taste dort bringt, und wo es zum Sieg führt;
+//  - der letzte Tag (seit 23.12.2026): in wie vielen Wegen dort nur gewinnt, wer an einer Stelle nicht drückt.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
@@ -258,6 +259,27 @@ export function tagWege(folge, vorher, { kompakt = false, plan: planVon, klein =
   return aus;
 }
 
+/**
+ * Gewinnt an diesem Tag auch ein Weg, auf dem an jeder Stelle gedrückt wird? Kein Abwarten an einer Frage; an einer
+ * Takt-Stelle zählt zu früh und im Takt, aber nicht der verpasste Takt. wissen: das Vorwissen am Morgen, ohne Sieg.
+ */
+export function gewinntMitTasten(folge, wissen) {
+  const gesehen = new Set(); // Knoten mit dem Neuen von heute, von denen kein Weg zum Sieg führt
+  const geh = (name, davor) => {
+    const k = folge.knoten[name];
+    const heute = new Set([...davor, ...liste(k.merkt)]);
+    if (k.ende) return heute.has(SIEG);
+    const hier = JSON.stringify([name, ...[...heute].sort()]);
+    if (gesehen.has(hier)) return false;
+    gesehen.add(hier);
+    if (k.takt) return geh(k.takt.frueh, heute) || geh(k.takt.ziel, heute);
+    if (k.wahl) return Object.values(k.wahl).some((w) => geh(w.ziel, new Set([...heute, ...liste(w.merkt)])));
+    if (k.weiche) return geh(k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, { has: (x) => wissen.has(x) || heute.has(x) })).ziel, heute);
+    return geh(k.weiter, heute);
+  };
+  return geh(folge.start, new Set());
+}
+
 const ENDE = 0, WEITER = 1, WEICHE = 2, WAHL = 3;
 const vorbereitetCache = new WeakMap();
 /** Eine Folge für tagWege vorbereitet: Wörter als Nummern, je Knoten Art und Wege. */
@@ -442,7 +464,9 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
   const warten = { orte: new Set(), bringt: new Map(), sieg: new Map() };
   // Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt (Karte Format 11, seit 23.12.2026), jedes Mal mit
   // demselben Wissen vom Morgen. Gewinnt dort nur das Abwarten, kommt ein Kind, das immer eine Taste drückt, nie weiter.
-  const letzterTag = { ohneSieg: 0, nurAbwarten: 0, beispiel: null };
+  // ohneSieg: Wege, auf denen am Morgen des letzten Tags der Sieg noch fehlt; nurAbwarten: die davon, auf denen heute nur
+  // gewinnt, wer an einer Stelle nicht drückt. …Tasten: nur Wege, auf denen auch davor immer eine Taste gedrückt wurde.
+  const letzterTag = { ohneSieg: 0, nurAbwarten: 0, ohneSiegTasten: 0, nurAbwartenTasten: 0, beispiel: null };
   // Am ersten Versuchstag (je Stand, gewichtet mit den Wegen bis dahin): Sieg gleich möglich? Raten? Immer dieselbe Taste?
   // Nach einer Umkehr: Kann der Tag danach gewinnen?
   let wegeVorVersuch = 0, sofort = 0, wegeVorVersuchTasten = 0, sofortTasten = 0, umkehr = 0, umkehrDannSieg = 0;
@@ -483,8 +507,12 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
       if (i === versuch) amVersuchstag(wege, s.wege, s.wegeTasten);
       if (i === letzter && !wissen.has(SIEG)) {
         letzterTag.ohneSieg += s.wege;
-        const siege = wege.filter((w) => w.heute.has(SIEG));
-        if (siege.length && siege.every((w) => w.anzahlTasten === 0)) { letzterTag.nurAbwarten += s.wege; letzterTag.beispiel ??= [...wissen].sort(); }
+        letzterTag.ohneSiegTasten += s.wegeTasten;
+        if (wege.some((w) => w.heute.has(SIEG)) && !gewinntMitTasten(tage[i].folge, wissen)) {
+          letzterTag.nurAbwarten += s.wege;
+          letzterTag.nurAbwartenTasten += s.wegeTasten;
+          letzterTag.beispiel ??= [...wissen].sort();
+        }
       }
       // Ab dem Versuchstag gibt es je Wissen genau einen Stand: gleich festhalten, was dieser Tag Neues bringen kann.
       // So rechnen die Fragen weiter unten („noch gewinnbar?“) denselben Tag nicht ein zweites Mal durch.
@@ -916,7 +944,8 @@ function bericht(z) {
   for (const s of z.sackgassen) z1.push(`  nach Tag ${s.nachTag}: ${s.staendeTot} von ${s.staende} Ständen (${zahl(s.wegeTot)} von ${zahl(s.wegeAlle)} Wegen)${s.beispiel ? ` · Beispiel: ${s.beispielMitgenommen ? `(mitgebracht: ${s.beispielMitgenommen.join(" ")}) ` : ""}${s.beispiel.map((x) => x.join(" ") || "–").join(" | ")}` : ""}`);
   z1.push("", `Vor Tag ${z.versuchTag}: Sieg gleich beim ersten Versuch möglich in ${pz(z.sofortTasten / z.wegeVorVersuchTasten)} der Wege, auf denen immer eine Taste gedrückt wurde (mit Abwarten an den Tagen davor: ${pz(z.sofort / z.wegeVorVersuch)} aller Wege).`);
   z1.push(`Nach einer Umkehr an Tag ${z.versuchTag}: Sieg am Tag danach möglich in ${zahl(z.umkehrDannSieg)} von ${zahl(z.umkehr)} Fällen (${pz(z.umkehrDannSieg / (z.umkehr || 1))}).`);
-  z1.push(`Am letzten Tag (am Gerät kommt er wieder, bis Kunibert gewinnt) gewinnt nur das Abwarten, nie eine Taste: ${z.letzterTag.nurAbwarten ? `in ${pz(z.letzterTag.nurAbwarten / z.letzterTag.ohneSieg)} der Wege, auf denen der Sieg noch fehlt · Beispiel (Wissen am Morgen): ${z.letzterTag.beispiel.join(" ") || "–"}` : "nie"}.`);
+  const lt = z.letzterTag;
+  z1.push(`Am letzten Tag (am Gerät kommt er wieder, bis Kunibert gewinnt) gewinnt nur, wer an einer Stelle nicht drückt: ${lt.nurAbwarten ? `in ${pz(lt.nurAbwarten / lt.ohneSieg)} der Wege, auf denen der Sieg noch fehlt (wer auch davor immer gedrückt hat: ${pz(lt.nurAbwartenTasten / (lt.ohneSiegTasten || 1))}) · Beispiel (Wissen am Morgen): ${lt.beispiel.join(" ") || "–"}` : "nie"}.`);
   z1.push("Ab welchem Tag man spielen muss, um noch zu gewinnen (Stand vor dem ersten Versuch, Wege):");
   for (const [k, n] of Object.entries(z.wiederholen)) z1.push(`  ab Tag ${k}: ${zahl(n)} (${pz(n / z.wegeVorVersuch)})`);
   z1.push("", "Wirkung jedes Worts (an welchen späteren Tagen eine Weiche oder nur ein Satz danach fragt):");

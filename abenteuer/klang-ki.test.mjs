@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { erzeugeKlaenge, fehlerHilfe, freieNummern, haupt, ladeKlangKi, musikstueck, pruefeKlangKi, soundeffekt, zuMono } from "./klang-ki.mjs";
-import { KLANG_AUFGABEN, klangAufbereiten, KLANG_BLENDE, KLANG_PEGEL, klangStand, versuchDatei } from "./aufnehmen.mjs";
+import { KLANG_AUFGABEN, klangAufbereiten, KLANG_BLENDE, KLANG_PEGEL, klangStand, ohneBeschreibung, versuchDatei } from "./aufnehmen.mjs";
 import { ladeStaffel, staffelOrte } from "./folge.mjs";
 import { passtZumGeraet } from "./karte.mjs";
 import { DienstFehler } from "./vertonen-ki.mjs";
@@ -181,7 +181,7 @@ test("Befehl: erzeugt nur, was genannt ist; ohne Schalter, mit --liste oder mit 
   for (const [argv, n] of [[[], 1], [["--liste"], 1], [["--liste", "--alle"], 1], [["--staffel", "2"], 2], [["--liste", "--staffel=3"], 3]]) {
     const r = await lauf(argv);
     assert.deepEqual([r.code, r.anzahl], [0, 0], argv.join(" "));
-    assert.match(r.text, new RegExp(`^Staffel ${n}: Fehlen: ${anzahl(n)} Versuche`));
+    assert.match(r.text, new RegExp(`^Staffel ${n}: Fehlen: ${anzahl(n)} Versuche, zusammen \\d+(,\\d+)? s Geräusch und \\d+(,\\d+)? s Musik\\.`));
   }
   assert.match((await lauf(["--nur", "amboss", "--liste"])).text, /^„amboss“: Fehlen: 3 Versuche, zusammen 36 s Geräusch und 0 s Musik\.$/);
   for (const [argv, umgebung] of [[["--nurr", "hahn"], {}], [["--nur"], {}], [["--nur", "gibtsnicht"], {}], [["hahn"], { npm_config_nur: "true" }], [["--alle", "--staffel", "99"], {}], [["--alle", "--staffel", "zwei"], {}], [["--nur", "hahn", "--staffel", "2"], {}]]) {
@@ -191,4 +191,9 @@ test("Befehl: erzeugt nur, was genannt ist; ohne Schalter, mit --liste oder mit 
   for (const argv of [["--nur", "hahn"], ["--nur=hahn"]]) assert.deepEqual([(await lauf(argv)).anzahl], [ladeKlangKi().klaenge.hahn.anzahl]);
   assert.equal((await lauf(["--alle"])).anzahl, alle);
   assert.equal((await lauf(["--alle", "--staffel", "2"])).anzahl, anzahl(2));
+  // Klänge ohne Beschreibung kann niemand erzeugen: Beim Zählen und nach dem Erzeugen steht, welche es sind.
+  for (const { staffel, namen } of ohneBeschreibung()) for (const art of ["--liste", "--alle"]) {
+    const { text } = await lauf([art, "--staffel", String(staffel)]);
+    assert.ok(text.includes(`Staffel ${staffel}, noch ohne Beschreibung`) && namen.every((x) => text.includes(x)), `${art}: ${text}`);
+  }
 });
