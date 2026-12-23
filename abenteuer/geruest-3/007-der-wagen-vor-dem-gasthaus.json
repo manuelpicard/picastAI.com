@@ -51,7 +51,7 @@
      "wenn": "g_dieb",
      "text": "Mit g_dieb (in der langen Nacht stand der Dieb an der Glut, und keiner hat ihn richtig gesehen; Kunibert erinnert sich): Am Brunnen erzählt jeder, was er gesehen hat, und jeder etwas anderes. Kunibert weiß: Heute muss er ihn so zeigen, dass am Morgen alle dasselbe sagen."
     },
-    "Der Köhler kommt vom Hang mit einem neuen Korb Glut und stellt ihn neben das Wagenrad. Und es kommen Leute, die helfen wollen. Sie bringen, was noch fehlt; niemand sagt, was in der langen Nacht gefehlt hat."
+    "Und es kommen Leute, die helfen wollen. Sie bringen, was noch fehlt; niemand sagt, was in der langen Nacht gefehlt hat. (Am Morgen, vor der ersten Frage, nur der Zeuge. Kasten und Stunde kommen erst nach der ersten Frage, dicht vor der Frage, für die sie da sind.)"
    ],
    "weiche": [
     {
@@ -83,7 +83,7 @@
      "ziel": "hilfe_zeuge"
     },
     {
-     "ziel": "hilfe_platz_frage"
+     "ziel": "wagen"
     }
    ]
   },
@@ -92,97 +92,6 @@
     "Die Bäckerin lässt den Henkel ihres Brotkorbs nicht los. Leise, zu Kunibert: Ich habe in der Nacht etwas Graues gesehen und es dem Dorf nicht gesagt. Ich dränge mich auch heute nicht vor. Aber frag vor allen, wer etwas gesehen hat. Dann sage ich es."
    ],
    "merkt": "zeuge",
-   "weiter": "hilfe_platz_frage"
-  },
-  "hilfe_platz_frage": {
-   "text": [
-    "Der Schmied kommt mit Hammer und Zange für den Huf über den Platz."
-   ],
-   "weiche": [
-    {
-     "wenn": {
-      "nicht": {
-       "eins": [
-        "scheu",
-        "glutkasten",
-        "anflug"
-       ]
-      }
-     },
-     "ziel": "hilfe_platz"
-    },
-    {
-     "ziel": "hilfe_stunde_frage"
-    }
-   ]
-  },
-  "hilfe_platz": {
-   "text": [
-    "Unter dem Arm trägt er einen Kasten aus Eisen mit einem Deckel an einer Kette. Er stellt ihn Kunibert vor die Füße und sieht dabei den Huf an. Falls es doch noch eine Nacht wird: Glut gehört in Eisen. Und in meinen Hof, da sind Mauern drum herum. Wenn der Deckel fällt, ist er zu."
-   ],
-   "merkt": "glutkasten",
-   "weiter": "hilfe_stunde_frage"
-  },
-  "hilfe_stunde_frage": {
-   "text": [
-    "Die Wirtin streut dem Hahn ein paar Körner hin."
-   ],
-   "weiche": [
-    {
-     "wenn": {
-      "nicht": "stunde"
-     },
-     "ziel": "hilfe_stunde"
-    },
-    {
-     "ziel": "hilfe_ende_frage"
-    }
-   ]
-  },
-  "hilfe_stunde": {
-   "text": [
-    "Sie sagt es mehr zum Hahn als zu Kunibert: Der ist nicht verrückt. Der kräht, wenn der Mond unter ist, in der kältesten Stunde, und dann kommt es. Vorher braucht keiner zu frieren. Kunibert versteht: Bis der Mond den Grat berührt, kann ein ganzes Dorf schlafen."
-   ],
-   "merkt": "stunde",
-   "weiter": "hilfe_ende_frage"
-  },
-  "hilfe_ende_frage": {
-   "text": [
-    "Am Wagenrad lehnt der Hirtenjunge, ein Lamm auf dem Arm."
-   ],
-   "weiche": [
-    {
-     "wenn": {
-      "nicht": {
-       "eins": [
-        "glutbauch",
-        "glutkasten",
-        {
-         "alle": [
-          "scheu",
-          {
-           "eins": [
-            "augenzu",
-            "laternen"
-           ]
-          }
-         ]
-        }
-       ]
-      }
-     },
-     "ziel": "hilfe_ende"
-    },
-    {
-     "ziel": "wagen"
-    }
-   ]
-  },
-  "hilfe_ende": {
-   "text": [
-    "Er hält das Lamm gegen die Morgensonne. Durch die Ohren scheint es rot. Dann sagt er, ohne dass einer gefragt hat: So war es auch. Erst grau. Dann hat es gefressen, und dann hat es geleuchtet, von innen, zwischen den Rippen, bis zum Hals. Man muss es nur fressen lassen. Er wird rot und sieht auf sein Lamm."
-   ],
-   "merkt": "glutbauch",
    "weiter": "wagen"
   },
   "wagen": {
@@ -516,7 +425,68 @@
   },
   "packen": {
    "text": [
-    "Die Stunde ist um, und der Wagen steht noch. Der Kutscher hat es mit dem Eisen auf einmal nicht mehr eilig. Kunibert richtet alles für die zweite Nacht. Man hört, was er hat; keine Liste.",
+    "Die Stunde ist um, und der Wagen steht noch. Der Kutscher hat es mit dem Eisen auf einmal nicht mehr eilig. Die alte Frau bleibt oben sitzen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": {
+       "eins": [
+        "glutkasten",
+        {
+         "alle": [
+          "scheu",
+          {
+           "eins": [
+            "augenzu",
+            "laternen"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ziel": "hilfe_platz"
+    },
+    {
+     "ziel": "hilfe_stunde_frage"
+    }
+   ]
+  },
+  "hilfe_platz": {
+   "text": [
+    "Am Mittag kommt der Schmied noch einmal über den Platz. Unter dem Arm trägt er einen Kasten aus Eisen mit einem Deckel an einer Kette. Er stellt ihn Kunibert vor die Füße und sieht dabei woandershin: Wenn es schon noch eine Nacht gibt. Glut gehört in Eisen. Und in meinen Hof, da sind Mauern drum herum. Wenn der Deckel fällt, ist er zu. (Der Kasten kommt zu jedem, der sonst mit keiner Taste gewinnen könnte: Wer ihn nicht hat und auch nicht scheu mit augenzu oder laternen. Grund: Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt, und ein Kind, das immer drückt, darf nie festhängen. glutbauch und anflug zählen darum hier nicht: Damit gewinnt nur, wer wartet.)"
+   ],
+   "merkt": "glutkasten",
+   "weiter": "hilfe_stunde_frage"
+  },
+  "hilfe_stunde_frage": {
+   "text": [
+    "Die Wirtin sitzt auf der Bank und wickelt ihren Faden auf. Der Hahn steht daneben."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "nicht": "stunde"
+     },
+     "ziel": "hilfe_stunde"
+    },
+    {
+     "ziel": "bereit"
+    }
+   ]
+  },
+  "hilfe_stunde": {
+   "text": [
+    "Sie streut dem Hahn ein paar Körner hin und sagt es mehr zu ihm als zu Kunibert: Der ist nicht verrückt. Der kräht, wenn der Mond unter ist, in der kältesten Stunde, und dann kommt es. Vorher braucht keiner zu frieren. Kunibert versteht: Bis der Mond den Grat berührt, kann ein ganzes Dorf schlafen."
+   ],
+   "merkt": "stunde",
+   "weiter": "bereit"
+  },
+  "bereit": {
+   "text": [
+    "Kunibert richtet alles für die zweite Nacht. Man hört, was er hat; keine Liste.",
     {
      "wenn": "glutkasten",
      "text": "Mit glutkasten: Der Kasten aus Eisen steht auf dem Wagenbrett, zu Füßen der alten Frau. Sie stellt die Füße darauf."
@@ -533,7 +503,7 @@
      "wenn": "abdruck",
      "text": "Mit abdruck: Der Tritt liegt wieder im Tuch."
     },
-    "Der Himmel ist blank. Die Nacht wird wieder klar und kalt."
+    "Der Himmel ist blank. Die Nacht wird wieder klar und kalt. Der Köhler kommt vom Hang mit einem neuen Korb Glut und stellt ihn neben das Wagenrad."
    ],
    "weiter": "wohin"
   },
@@ -686,11 +656,7 @@
      "ziel": "h2_kasten"
     },
     {
-     "wenn": "scheu",
      "ziel": "h2_scheu"
-    },
-    {
-     "ziel": "h2_weide"
     }
    ]
   },
@@ -703,12 +669,6 @@
   "h2_scheu": {
    "text": [
     "Mit scheu, ohne glutkasten: Die Wirtin deckt ihren Herd für die Nacht zu, bis kein Funke mehr zu sehen ist. Kunibert sieht zu und denkt an das eine Scheit, um das einer herumgegangen ist. Still und dunkel, mitten im Dorf: Das wäre ein Platz."
-   ],
-   "weiter": "bett"
-  },
-  "h2_weide": {
-   "text": [
-    "Nur mit anflug: Durch das Fenster hört Kunibert den Bach. Er denkt an die alte Weide: geknickte Äste, Tritte im Schlamm. Dort landet er, jede Nacht. Nicht irgendwo am Wasser."
    ],
    "weiter": "bett"
   },
