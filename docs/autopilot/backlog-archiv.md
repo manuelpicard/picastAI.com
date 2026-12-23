@@ -1538,3 +1538,8 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
 - Ziel: `karte.mjs` nahm ohne `--staffel` die höchste Staffel, in der schon eine Folge steht. Sobald Tag 1 von Staffel 2 als Entwurf in `staffel-2.json` steht (nächste Station der Werkstatt), bricht `firmware/rp2040/test/pruefstand.sh` (Karte ohne `--mit-entwuerfen`) mit „Keine Folge ist freigegeben“ ab; der CI-Job `pruefstand-rp2040` wird rot, und die Station könnte nicht gemergt werden. Die Firmware-Tests mit `--mit-entwuerfen` wechselten still auf eine Karte mit Staffel 2. Ohne `--staffel` gilt jetzt Staffel 1.
 - Fertig, wenn: gemergt, Test in `abenteuer/karte.test.mjs`, `abenteuer/README.md` angepasst.
 - Angelegt (18.12.2026, 18:20, Lauf „Planen & Bericht“, vorläufig).
+
+### N1223-1807-a · `ap.py` für mehrere Läufe zugleich: falsche Notbremse, Wochenbudget, Station 3 und 4
+- Rolle: Recherche · Prio: 2 · Status: erledigt (PR #387, 23.12.2026) · Bezug: Prüfung von PR #361 (Befunde 1, 3, 5, 7)
+- Ziel: Überlappen sich zwei Läufe „Bauen“, hält `ap.py` den ersten für abgebrochen: falsche NOTBREMSE (am 22. und 23.12. echt passiert) und zu wenig Verbrauch. Ein Ende gehört künftig zum ältesten offenen Start. Dazu: PRs zu Schlusslesung, Spielprobe und Gerüst belegen Station 3 und 4; Tage belegen nur PRs aus diesem Repo (auch die aus dem Chat), keine Forks; fertig ist ein Tag nur mit „überarbeitet“.
+- Fertig, wenn: gemergt, mit Tests für jeden der vier Fälle. Am besten vor Fr 25.12.2026, 08:00; danach bremst jeder Fehlalarm die Läufe.
