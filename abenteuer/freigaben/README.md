@@ -32,6 +32,7 @@ Gespielt und geprüft wird nur, was in `../folgen/` (und `../folgen-2/` usw.) li
 | `004-wer-hilft.vor-anschluesse-2026-12-23.json` | Kopie vor der Änderung, Wort des Betreibers 22.12.2026, 11:13 (Verbesserungen nach dem Hören der ganzen Staffel) | Tag 4, wie er auf `main` lag (`6ca27ec`), bevor die Fehler zwischen den Tagen behoben wurden |
 | `005-die-probe.vor-anschluesse-2026-12-23.json` | Kopie vor der Änderung, Wort des Betreibers 22.12.2026, 11:13 (Verbesserungen nach dem Hören der ganzen Staffel) | Tag 5, wie er auf `main` lag (`6ca27ec`), bevor die Fehler zwischen den Tagen behoben wurden |
 | `006-der-tag-an-dem-der-berg-kalt-wird.vor-anschluesse-2026-12-23.json` | Kopie vor der Änderung, Wort des Betreibers 22.12.2026, 11:13 (Verbesserungen nach dem Hören der ganzen Staffel) | Tag 6, wie er auf `main` lag (`6ca27ec`), bevor die Fehler zwischen den Tagen behoben wurden |
+| `007-noch-einmal-zum-berg.vor-anschluesse-2026-12-23.json` | Kopie vor der Änderung, Wort des Betreibers 22.12.2026, 11:13 (Verbesserungen nach dem Hören der ganzen Staffel) | Tag 7, wie er auf `main` lag (`6ca27ec`), bevor die Fehler zwischen den Tagen behoben wurden |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
 Seit 07.12.2026 gibt Station 2 der Folgen-Werkstatt einen Tag frei (`docs/autopilot/auftrag.md`, Abschnitt 6). Eine freigegebene Folge ändert sich nur auf eine Rückmeldung des Betreibers, in einem eigenen PR mit Lektorat; vorher kommt eine Kopie der alten Fassung hierher.
