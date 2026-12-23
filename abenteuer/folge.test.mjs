@@ -525,6 +525,58 @@ test("die Probe-Seite enthält Staffel und Folgen und keine offene Marke", async
   assert.throws(() => baueProbe({ vorlage, staffel: { ...ladeStaffel(), folgen: ["999-fehlt"] }, folgen: folgen(), fassung: "x" }), /Prüfung/);
 });
 
+test("Probe-Seite: Kopf, Tagesansage und Freigabe kommen aus den Daten, nicht fest aus Staffel 1", async () => {
+  const { baueProbe } = await import("./probe.mjs");
+  const { readFileSync } = await import("node:fs");
+  const { staffeln: nummern, staffelOrte: orte, titelSatz } = await import("./folge.mjs");
+  const vorlage = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
+  assert.doesNotMatch(vorlage, /Der Drache am Berg|Staffel 1 ·|gibt es noch nicht/);
+  for (const n of nummern()) {
+    const s = ladeStaffel(orte(n).staffel), alle = alleFolgen(orte(n).folgen).map(ladeFolge);
+    if (!alle.length) continue;
+    const seite = baueProbe({ vorlage, staffel: s, folgen: alle, fassung: "x", nummer: n, davor: n > 1 ? ladeStaffel(orte(n - 1).staffel) : undefined });
+    const daten = JSON.parse(/^const STAFFEL = (.*);$/m.exec(seite)[1]);
+    assert.deepEqual([daten.nummer, daten.titel], [n, s.titel]);
+    for (const f of alle) assert.equal(daten.ansagen[f.id], titelSatz(s, f));
+  }
+});
+
+test("erspielt: die gespielten Wege liegen im Rahmen, immer dieselben, und jeder Tag jeder Staffel hält die Grenze der Klänge", async () => {
+  const { erspielt, staffeln: nummern, staffelOrte: orte, mitnehmenVor: vor } = await import("./folge.mjs");
+  for (const n of nummern()) {
+    const s = ladeStaffel(orte(n).staffel), alle = alleFolgen(orte(n).folgen).map(ladeFolge);
+    const eins = erspielt(s, alle, { mitgenommen: vor(n), laeufe: 300 });
+    assert.deepEqual(eins, erspielt(s, alle, { mitgenommen: vor(n), laeufe: 300 }));
+    assert.equal(eins.size, s.folgen.length);
+    for (const [id, e] of eins) assert.ok(e.min > 0 && e.min <= e.max && e.klaenge <= MAX_KLAENGE_JE_WEG, id);
+  }
+  // Am ersten Tag von Staffel 1 gibt es kein Vorwissen: Jeder gespielte Weg ist einer aus wege().
+  const zahlen = wege(tag1(), []).map((w) => w.woerter);
+  const e = erspielt(ladeStaffel(), folgen(), { laeufe: 300 }).get(tag1().id);
+  assert.ok(zahlen.includes(e.min) && zahlen.includes(e.max));
+});
+
+test("Wörter gegen den Kanon: schlägt an, auch mitten im Wort, und lässt harmlose Wörter durch", () => {
+  // Jedes Wort steht in einem eigenen Absatz; die Prüfung meldet je Absatz.
+  const gemeldet = (woerter) => {
+    const alle = folgen().map((f) => structuredClone(f));
+    Object.values(alle[0].knoten).find((x) => x.ende).text.push(...woerter.map((w) => `Da stand das Wort ${w} im Buch.`));
+    return pruefeStaffel(ladeStaffel(), alle).flatMap((f) => /Wort "([^"]+)" passt nicht zum Kanon/.exec(f)?.[1] ?? []);
+  };
+  const schlimm = ["Blut", "blutig", "geblutet", "Drachenblut", "Nasenbluten", "tot", "mausetot", "tote", "totgeschlagen", "Totschlag", "Tod", "Todesangst", "todkrank", "tödlich", "töten", "sterben", "gestorben", "Mord", "Mörder", "ermordet", "Leiche", "umgebracht", "erschlagen", "ertrunken"];
+  assert.deepEqual(gemeldet(schlimm), schlimm);
+  assert.deepEqual(gemeldet(["Mordshunger", "Mordsspaß", "mordsmäßig", "Totem", "Sterbenswörtchen", "Blutbuche", "Blüte", "total", "Boot", "tosen", "Törtchen", "erschrocken", "Hammerschlag"]), []);
+});
+
+test("eine Datei mit einem Tippfehler im JSON wird beim Namen genannt", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join: verbinde, basename: letzter } = await import("node:path");
+  const ort = mkdtempSync(verbinde(tmpdir(), "kunibert-json-"));
+  writeFileSync(verbinde(ort, "001-x.json"), '{ "id": "001-x", }');
+  assert.throws(() => ladeFolge(verbinde(ort, "001-x.json")), new RegExp(`^Error: ${letzter(ort)}/001-x\\.json: kein gültiges JSON`));
+});
+
 test("Lektorat vom 29.11.2026: die Schuppe ist nie zugleich in der Tasche und auf dem Fensterbrett", () => {
   for (const vorher of [[], TAG1_ALLES]) for (const w of wege(tag2(), vorher)) {
     const abend = absaetze(tag2().knoten.abend, new Set([...vorher, ...w.heute])).join(" ");
@@ -739,9 +791,8 @@ test("Probe-Seite: Nachfrage beim ersten „Niemand drückt“ und ein Knopf fü
   const { ZWEITER_DRUCK_SATZ } = await import("./ton.mjs");
   assert.ok(vorlage.includes(`const ZWEITER_DRUCK_SATZ = ${JSON.stringify(ZWEITER_DRUCK_SATZ)};`));
   assert.match(vorlage, /if \(vorgemerkt\) waehle\(vorgemerkt, false\);/, "eine vorgemerkte Taste nimmt Kunibert, wie am Gerät");
-  // Fremde Quellen: nur die beiden Adressen für die Schrift, die es schon gab.
-  const fremd = [...vorlage.matchAll(/https?:\/\/[^"'\s)]+/g)].map((m) => new URL(m[0]).host);
-  assert.deepEqual([...new Set(fremd)].sort(), ["fonts.googleapis.com"]);
+  // Keine fremden Quellen (seit 22.12.2026 auch keine Schrift mehr von Google): Die Seite läuft ohne Netz.
+  assert.deepEqual([...vorlage.matchAll(/(?:https?:)?\/\/[a-z0-9-]+\.[a-z]{2,}/gi)].map((m) => m[0]), []);
 });
 
 // --- Regeln der Prüfung, die am Gerät vor Stille, Sackgassen und einem unruhigen Ende schützen ---
@@ -777,6 +828,8 @@ test("die Prüfung findet Stille, Sackgassen und ein unruhiges Ende", () => {
     ["Rede ohne Figur", (f) => { f.knoten.hof.text.push("„Hallo“, sagte er."); }, /Knoten hof: 1 wörtliche Reden, aber 0 Stimmen/],
     ["fremde Figur", (f) => { f.knoten.hof.text.push({ text: "„Hallo“, sagte er.", stimmen: ["zauberer"] }); }, /Figur "zauberer" steht nicht in staffel.figuren/],
     ["fremder Klang", (f) => { f.knoten.hof.text.push({ text: "Es donnerte.", klang: "donner" }); }, /Klang "donner" steht nicht in staffel.klaenge/],
+    ["Wort gegen den Kanon im Titel", (f) => { f.titel = "Der Tod des Drachen"; }, /titel: Wort "Tod"/],
+    ...["Er ist gestorben.", "Die Wunde hat geblutet.", "Es war tödlich kalt.", "Der Mörder kam.", "Er lief um sein Leben, zu Tode erschrocken."].map((t, i) => [`Wort gegen den Kanon ${i + 1}`, (f) => { f.knoten.hof.text.push(t); }, /Knoten hof: Wort ".+" passt nicht zum Kanon/]),
     ["Kopf der Datei", (f) => { f.id = "tag-eins"; f.titel = " "; }, /id fehlt[\s\S]*titel fehlt/],
   ];
   for (const [name, kaputt, muster] of faelle) {
@@ -786,6 +839,7 @@ test("die Prüfung findet Stille, Sackgassen und ein unruhiges Ende", () => {
   }
   // Die Staffel: Jede Folge hat ihre Datei, und „Was Kunibert dabeihat“ bleibt eine kurze Liste gesprochener Dinge.
   const staffelFaelle = [
+    ["Folge zweimal genannt", (s) => { s.folgen.push(s.folgen[0]); }, /staffel\.folgen nennt eine Folge zweimal/],
     ["Datei fehlt", (s) => { s.folgen.push("002-fehlt"); }, /Staffel nennt 002-fehlt, die Datei fehlt/],
     ["Satz zum Wissen leer", (s) => { s.wissen.kreide = " "; }, /für "kreide" fehlt der Satz in staffel.wissen/],
     ["dabei ist keine Liste", (s) => { s.dabei = { text: "Ein Ding." }; }, /staffel.dabei: eine Liste/],
@@ -801,6 +855,7 @@ test("die Prüfung findet Stille, Sackgassen und ein unruhiges Ende", () => {
     kaputt(s);
     assert.match(pruefeStaffel(s, [folge5]).join("\n"), muster, name);
   }
+  assert.match(pruefeStaffel(staffel5, [folge5, kopie(folge5)]).join("\n"), /zwei Dateien mit derselben ID/);
 });
 
 test("Format 6: KI-Hinweis, Titel zum Noch-einmal-Hören, Rückblick und zuletzt gespielter Tag", async () => {
@@ -1000,7 +1055,7 @@ test("Über Staffeln: aus Dateien, Prüfung mit den Wörtern der Staffel davor, 
   const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join: verbinde } = await import("node:path");
-  const { startwissenAusDateien, mitnehmenVor, ladeStaffelAus, ohneStaffelSchalter } = await import("./folge.mjs");
+  const { startwissenAusDateien, mitnehmenVor, ladeStaffelAus } = await import("./folge.mjs");
   const zwei = await import("./test-staffeln.mjs");
   const wurzel = zwei.legeAn(mkdtempSync(verbinde(tmpdir(), "staffeln-wissen-")));
   try {
@@ -1024,9 +1079,6 @@ test("Über Staffeln: aus Dateien, Prüfung mit den Wörtern der Staffel davor, 
     assert.equal(ladeStaffelAus([], wurzel).orte.nummer, 2, "ohne --staffel: die höchste Staffel mit Folgen");
     assert.equal(ladeStaffelAus(["--staffel=1"], wurzel).staffel.id, zwei.staffel1.id);
     assert.throws(() => ladeStaffelAus(["--staffel", "3"], wurzel), /Staffel 3 gibt es nicht/);
-    assert.deepEqual(ohneStaffelSchalter(["topf", "--staffel", "2", "hammer"]), ["topf", "hammer"]);
-    assert.deepEqual(ohneStaffelSchalter(["--staffel=2", "topf"]), ["topf"]);
-    assert.deepEqual(ohneStaffelSchalter(["topf"]), ["topf"]);
     // Im Lauf: Mitgebrachtes Wissen wirkt wie Wissen aus früheren Tagen (Absatz und Weiche).
     const lauf = beginne(zwei.folgen2[0], ["pferd"]);
     assert.ok(absaetzeImLauf(lauf).includes(zwei.PFERD_SATZ));

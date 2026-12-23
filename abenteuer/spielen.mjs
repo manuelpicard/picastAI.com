@@ -37,40 +37,45 @@ import { eigeneDatei } from "./aufnehmen.mjs";
 import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, TON_ORDNER } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { tastenklangName } from "./tastenklang.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { ganzeZahl, leseSchalter } from "./schalter.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, liesJson, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
-const args = process.argv.slice(2);
-const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const spieler = Math.min(3, Math.max(1, Number(wert("--spieler")) || 1));
+const ende = (meldung) => { console.error(meldung); process.exit(1); };
+let sch, spieler;
+try {
+  sch = leseSchalter(process.argv.slice(2), { mitWert: ["staffel", "tag", "spieler", "stand", "buch", "klang", "staffel-datei", "folgen", "wurzel"], ohneWert: ["gute-nacht", "neu", "ton", "eigene-stimme"], skript: "abenteuer/spielen.mjs" });
+  spieler = ganzeZahl(sch.werte.spieler, "spieler", { max: 3 }) ?? 1;
+} catch (e) { ende(e.message); }
+const args = sch.argv;
+const wert = (name) => sch.werte[name.slice(2)];
 const guteNacht = args.includes("--gute-nacht");
 const wurzel = wert("--wurzel") ?? dirname(fileURLToPath(import.meta.url));
 // --buch: 1 bis 3, ohne Schalter 1. Alles andere: sagen und enden, statt still im falschen Buch zu spielen.
 const mitBuch = args.includes("--buch");
 const buch = mitBuch ? Number(wert("--buch")) : 1;
-if (!Number.isInteger(buch) || buch < 1 || buch > BUCH_SAETZE.length) { console.error(`--buch braucht eine Nummer von 1 bis ${BUCH_SAETZE.length} (1 rot, 2 grün, 3 gelb).`); process.exit(1); }
+if (!Number.isInteger(buch) || buch < 1 || buch > BUCH_SAETZE.length) ende(`--buch braucht eine Nummer von 1 bis ${BUCH_SAETZE.length} (1 rot, 2 grün, 3 gelb).`);
 let orte;
-try { orte = staffelAus(args, wurzel, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
+try { orte = staffelAus(args, wurzel, { mitFolgen: true }); } catch (e) { ende(e.message); }
 // Jede Staffel hat ihren eigenen Stand: Die Kennungen der Tage beginnen in jeder Staffel wieder mit 001.
 const standDatei = wert("--stand") ?? join(wurzel, standName(orte.nummer, buch));
 // Was Kunibert aus der Staffel davor wissen kann, und was er davon wirklich mitbringt (Staffel 1: nichts).
-const mitgenommen = mitnehmenVor(orte.nummer, wurzel);
-const mitgebracht = startwissenAusDateien(orte.nummer, wurzel, buch);
-const davor = orte.nummer > 1 ? ladeStaffel(staffelOrte(orte.nummer - 1, wurzel).staffel) : {};
-
-const staffel = ladeStaffel(wert("--staffel-datei") ?? orte.staffel);
-const folgen = alleFolgen(wert("--folgen") ?? orte.folgen).map(ladeFolge);
-if (!staffel.folgen?.length) { console.error(`Staffel ${orte.nummer} hat noch keine Folgen.`); process.exit(1); }
+let mitgenommen, mitgebracht, davor, staffel, folgen, stand;
+try {
+  mitgenommen = mitnehmenVor(orte.nummer, wurzel);
+  mitgebracht = startwissenAusDateien(orte.nummer, wurzel, buch);
+  davor = orte.nummer > 1 ? ladeStaffel(staffelOrte(orte.nummer - 1, wurzel).staffel) : {};
+  staffel = ladeStaffel(wert("--staffel-datei") ?? orte.staffel);
+  folgen = alleFolgen(wert("--folgen") ?? orte.folgen).map(ladeFolge);
+  stand = !args.includes("--neu") && existsSync(standDatei) ? liesJson(standDatei) : leererStand();
+} catch (e) { ende(e.message); } // eine Datei mit einem Tippfehler: die Meldung nennt sie
+if (!staffel.folgen?.length) ende(`Staffel ${orte.nummer} hat noch keine Folgen.`);
 const fehler = pruefeStaffel(staffel, folgen, { mitgenommen });
-if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
+if (fehler.length) ende(fehler.join("\n"));
 
-let stand = !args.includes("--neu") && existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, "utf8")) : leererStand();
-// --tag ohne Nummer oder mit einem Tag, den es nicht gibt: sagen und enden, statt still einen anderen Tag zu spielen.
-const wunsch = args.includes("--tag") ? wert("--tag") ?? "" : undefined;
+// --tag mit einem Tag, den es nicht gibt: sagen und enden, statt still einen anderen Tag zu spielen.
+const wunsch = wert("--tag");
 const tag = wunsch === undefined ? 0 : Number(wunsch);
-if (wunsch !== undefined && !staffel.folgen[tag - 1]) {
-  console.error(wunsch === "" || wunsch.startsWith("--") ? `Nach --tag fehlt die Nummer des Tages (1 bis ${staffel.folgen.length}).` : `Tag ${wunsch} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`);
-  process.exit(1);
-}
+if (wunsch !== undefined && !staffel.folgen[tag - 1]) ende(`Tag ${wunsch} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`);
 const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
 const folge = folgen.find((f) => f.id === id); // ohne neuen Tag undefined: Der Erzähler sagt es unten (sag)
 
@@ -134,7 +139,7 @@ const frage = async () => {
   process.stdout.write("> ");
   const { value, done } = await zeilen.next();
   if (done) { console.log("\n(Eingabe zu Ende, der Tag ist nicht gespeichert.)"); process.exit(0); }
-  return value.trim();
+  return value.trim().toLowerCase();
 };
 
 // Mit --buch: zuerst das Buch, wie am Gerät nach einem Buchwechsel (dort folgt die Tagesansage gleich darauf).
@@ -154,14 +159,15 @@ for (;;) {
   for (const a of absaetzeMitTonImLauf(lauf)) erzaehle(a, staffel.klaenge ?? {});
   if (k.ende) break;
   if (k.takt) {
-    // Im Takt drücken: Am Gerät zählt, wann gedrückt wird. Hier: nach jedem Teil Enter = weiterhören, t = jetzt drücken.
+    // Im Takt drücken: Am Gerät zählt, wann gedrückt wird. Hier: nach jedem Teil Enter = weiterhören, t oder eine Taste = jetzt drücken.
     let ausgang = TAKT.weiter;
     sag(k.takt.frage);
     for (const [a, stufe] of [[absatzMitTon(k.takt.vorher), TAKT.frueh], [absatzMitTon(k.takt.fenster), TAKT.ziel]]) {
       erzaehle(a, staffel.klaenge ?? {}, { takt: true });
       if (guteNacht) continue;
-      console.log("  (t = jetzt drücken, Enter = weiterhören)");
-      if ((await frage()) === "t") { ausgang = stufe; gedrueckt = true; break; }
+      console.log("  (t oder 1 bis 3 = jetzt drücken, Enter = weiterhören)");
+      // Am Gerät zählt jede der drei Tasten.
+      if (/^[t123]$/.test(await frage())) { ausgang = stufe; gedrueckt = true; break; }
     }
     console.log(`  → ${ausgang === TAKT.frueh ? "zu früh" : ausgang === TAKT.ziel ? "im Takt" : "abgewartet"}\n`);
     schritt(lauf, ausgang);

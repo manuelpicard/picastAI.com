@@ -1,0 +1,310 @@
+{
+ "id": "003-rauch-ueber-dem-wald",
+ "titel": "Gerüst Tag 3: Rauch über dem Wald",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Es hat die ganze Nacht geregnet. Der Hahn hat nicht gekräht, und am Morgen fehlt nirgends Glut. Im Dorf sagen sie: Bei Regen bleibt die Alte eben daheim. Vom Fenster aus sieht Kunibert über dem Wald Rauch aufsteigen, dünn und gerade, wie jeden Tag. Ihr Topf wird nie kalt. Das halbe Dorf hat in dieser Woche kalt gegessen.",
+    "Und einer will noch wissen, was sie im Herbst gesagt hat, als sie den kalten Stein des Drachen nahm: Was der Drache verliert, das vermisst er nicht. Aber ich. Der Schmied: Da hört ihr es. Die vermisst immer etwas. (Spur für die Wende, für alle und im Wortlaut des Herbstes: Das Dorf dreht ihren Satz gegen sie. Was er wirklich heißt, sagt erst der Tag des Siegs.)",
+    "Die Dohle: Sie sitzt nass auf dem Fensterbrett und klaut heute den Korken vom Tintenfass des Schmieds, mitten aus der Gaststube.",
+    "Der Kutscher, beim Frühstück, für alle (Hinweis vor der klugen Stelle im Stall; er gilt nur dem Pferd und ist kein Tipp für später): Der Braune mag keine Eile. Wer bei dem etwas will, setzt sich hin und will erst einmal gar nichts.",
+    {
+     "wenn": "pferd",
+     "text": "Mit pferd: Der Kutscher zwinkert Kunibert zu. Dich kennt er ja schon."
+    },
+    "Der Schmied hat einen Zettel an die Linde genagelt: Morgen Mittag reden alle. Der Regen hört auf."
+   ],
+   "frage": "Wohin geht Kunibert heute?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "In den Wald, zur alten Frau.",
+     "ziel": "alte"
+    },
+    "schild": {
+     "sagt": "In die Schmiede, wo am lautesten geschimpft wird.",
+     "ziel": "schmied"
+    },
+    "laterne": {
+     "sagt": "In den Stall, zum Kutscher und zum Braunen.",
+     "ziel": "stall"
+    }
+   },
+   "warten": {
+    "ziel": "m_abwarten"
+   }
+  },
+  "m_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, bis die Wege trocken sind. Er spielt mit dem Kutscher Mühle und verliert. Bis die Wege trocken sind, ist es Abend."
+   ],
+   "weiter": "abend"
+  },
+  "alte": {
+   "text": [
+    "Der Wald tropft. Das Haus der alten Frau: Rauch aus dem Schornstein, im Topf blubbert es. Auf dem Dach fehlt an einer Stelle das Moos, als hätte dort etwas Schweres gesessen. Auf dem Regal liegt der kalte Stein mit den roten Linien, genau auf dem alten Fleck aus Ruß. Sie sieht nicht auf: Kommst du, um mich zu holen, oder kommst du, um zu fragen?",
+    {
+     "wenn": "bezahlt",
+     "text": "Mit bezahlt: Sie schiebt ihm mit dem Fuß einen Schemel hin."
+    },
+    {
+     "wenn": {
+      "nicht": "bezahlt"
+     },
+     "text": "Ohne bezahlt: Sie lässt ihn stehen. Unfreundlich ist sie nicht. Sie ist wie immer."
+    }
+   ],
+   "frage": "Was tut Kunibert bei der alten Frau?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Geradeheraus fragen: Nimmst du die Glut?",
+     "ziel": "a_frage"
+    },
+    "schild": {
+     "sagt": "Ihr holen, was ihr im Dorf keiner mehr verkauft: Salz und Brot.",
+     "ziel": "a_salz"
+    },
+    "laterne": {
+     "sagt": "Den Stein auf dem Regal ansehen und nach den roten Linien fragen.",
+     "ziel": "a_linien"
+    }
+   },
+   "warten": {
+    "ziel": "a_abwarten"
+   }
+  },
+  "a_frage": {
+   "text": [
+    "Sie lacht, trocken, einmal. Ich habe schon vieles genommen, Ritter. Glut war nicht dabei. Dann rührt sie im Topf und sagt, ohne ihn anzusehen: Wer Glut frisst, dem scheint sie durch die Rippen. Sieh mir auf die Rippen, wenn du magst. Kunibert versteht den Satz nicht. Er merkt ihn sich Wort für Wort. (Das Rätsel löst sich hörbar erst in der langen Nacht; bis dahin erklärt es niemand. Ob sie den Dieb kennt, sagt sie nicht.)"
+   ],
+   "merkt": "glutbauch",
+   "weiter": "abend"
+  },
+  "a_salz": {
+   "text": [
+    "Seit einer Woche verkauft ihr im Dorf keiner mehr etwas. Kunibert läuft zurück, kauft Salz und Brot und trägt beides durch den nassen Wald. Die Bäckerin fragt nicht, für wen; sie legt ein zweites Brot dazu. Die alte Frau: Das war mein Preis, und du hast ihn gezahlt, bevor ich ihn genannt habe. Dafür ein Satz: Dein Dieb mag kein Licht. Stell eine Kerze neben meinen Topf, und er bleibt voll."
+   ],
+   "merkt": [
+    "bezahlt",
+    "scheu"
+   ],
+   "weiter": "abend"
+  },
+  "a_linien": {
+   "text": [
+    "Sie nimmt den Stein vom Regal."
+   ],
+   "weiche": [
+    {
+     "wenn": "anflug",
+     "ziel": "a_linien_kennt"
+    },
+    {
+     "ziel": "a_linien_neu"
+    }
+   ]
+  },
+  "a_linien_neu": {
+   "text": [
+    "Sie fährt mit dem Fingernagel eine rote Linie entlang. Das hier ist euer Bach. Hier die Brücke. Hier steht eine Weide. Wer müde ist und über den Grat kommt, fällt den Bach herunter wie ein Blatt und bleibt an der Weide hängen. Kunibert: Woher weißt du das? Sie: Ich kann lesen. Sie legt den Stein zurück auf den Rußfleck. Mehr sagt sie nicht. (Faden des großen Bogens: Sie kann die Linien lesen. Wer da müde ist, sagt sie nicht.)"
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "a_linien_kennt": {
+   "text": [
+    "Mit anflug: Sie fährt mit dem Fingernagel eine rote Linie entlang. Das hier ist euer Bach. Hier die Brücke. Kunibert legt den Finger daneben: Und hier steht die Weide. Dort landet er. Sie sieht zum ersten Mal auf. Dann kannst du ja auch lesen, Ritter. Sie legt den Stein zurück auf den Rußfleck. Mehr sagt sie nicht. (Faden des großen Bogens: Sie kann die Linien lesen. Kunibert kennt den Platz schon; sie bestätigt ihn nur.)"
+   ],
+   "weiter": "abend"
+  },
+  "a_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab, was sie von selbst sagt. Sie rührt im Topf. Der Regen tropft vom Dach. Nach einer langen Weile sagt sie: Schweigen kostet bei mir nichts. Es bringt auch nichts. Er geht mit leeren Händen heim."
+   ],
+   "weiter": "abend"
+  },
+  "schmied": {
+   "text": [
+    "In der Schmiede. Der Schmied schlägt aus dem Takt, so wütend ist er. Er will morgen unter der Linde das große Wort führen. Die Esse brennt heute hoch und hell, weil er drei Tage Arbeit aufholen muss. Im festgestampften Lehm vor der Esse ist eine Mulde, die bisher keiner beachtet hat."
+   ],
+   "frage": "Was tut Kunibert in der Schmiede?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Mit anpacken und einen Kasten aus Eisen für die Glut schmieden.",
+     "ziel": "s_kasten"
+    },
+    "schild": {
+     "sagt": "Den Schmied ausreden lassen und dann fragen, in welchen Nächten nichts fehlte.",
+     "ziel": "s_scheu"
+    },
+    "laterne": {
+     "sagt": "Die Mulde im Lehm vor der Esse ableuchten.",
+     "ziel": "s_abguss"
+    }
+   },
+   "warten": {
+    "ziel": "s_abwarten"
+   }
+  },
+  "s_kasten": {
+   "text": [
+    "Kunibert krempelt die Ärmel hoch."
+   ],
+   "weiche": [
+    {
+     "wenn": "glutkasten",
+     "ziel": "s_kasten_kennt"
+    },
+    {
+     "ziel": "s_kasten_neu"
+    }
+   ]
+  },
+  "s_kasten_neu": {
+   "text": [
+    "Kunibert hält die Zange, der Schmied schlägt, und nach dem zweiten Niet stimmt der Takt wieder. Es wird ein Kasten aus Eisen, so groß wie ein Melkeimer, mit einem Deckel an einer Kette und Luftlöchern, klein wie Nagelköpfe. Der Schmied: Glut gehört in Eisen. Nimm ihn mit, wenn du ihn brauchst. Dann seht ihr ja, wer den Deckel aufmacht."
+   ],
+   "merkt": "glutkasten",
+   "weiter": "abend"
+  },
+  "s_kasten_kennt": {
+   "text": [
+    "Mit glutkasten: Den ersten Kasten hat der Schmied am Bett stehen. Kunibert sagt, was der Schmied ihm angeboten hat: Jetzt brauche ich so einen. Der Schmied holt ihn herüber, ölt die Kette und zieht zwei Nieten nach; nach dem zweiten Schlag stimmt sein Takt wieder. Nimm ihn mit. Dann seht ihr ja, wer den Deckel aufmacht. Neu gebaut wird nichts; aber von heute an trägt Kunibert den Kasten selbst."
+   ],
+   "weiter": "abend"
+  },
+  "s_scheu": {
+   "text": [
+    "Der Schmied schimpft, bis ihm die Luft ausgeht. Dann denkt er nach, weil Kunibert nicht widersprochen hat. In der einen Nacht, in der er durchgearbeitet hat und das Feuer hoch brannte, fehlte nichts. Nur wenn die Esse zugedeckt war und dunkel glomm. Er sagt: Der kommt nur, wenn es still glimmt. Und gleich hinterher: Die Alte sieht eben schlecht im Hellen. Kunibert behält den ersten Satz."
+   ],
+   "merkt": "scheu",
+   "weiter": "abend"
+  },
+  "s_abguss": {
+   "text": [
+    "Drei lange Furchen und eine Ferse, tief in den harten Boden gedrückt. Kunibert fragt: Wer tritt so tief? Der Schmied brummt. Dann gießt er, weil er es selbst wissen will, flüssiges Zinn in die Mulde und hebt den Abguss heraus: ein Tritt aus Zinn, drei Zehen, jede so dick wie ein Daumen. Kunibert darf ihn behalten. Der Schmied: Dann hat sie eben eine Harke. (abdruck ist immer ein Tritt mit drei Zehen und einer Ferse: auf der Schindel, im Lehm, in Zinn oder im Mehl. Nach dem Tag des Funds heißt er überall nur der Tritt.)"
+   ],
+   "merkt": "abdruck",
+   "weiter": "abend"
+  },
+  "s_abwarten": {
+   "text": [
+    "Abwarten: Kunibert wartet ab und tritt den Blasebalg, weil gerade keiner da ist. Der Schmied schimpft im Takt dazu. Am Abend hat Kunibert müde Beine und sonst nichts."
+   ],
+   "weiter": "abend"
+  },
+  "stall": {
+   "text": [
+    "Im Stall riecht es nach Heu und nassem Pferd. Der Braune steht in seiner Box und sieht Kunibert an. An der Wand hängen die zwei großen Kutschenlaternen mit ihren Klappen aus Blech. Im Türpfosten sind Kerben. Der Hof draußen ist ein einziger Schlamm.",
+    {
+     "wenn": "pferd",
+     "text": "Mit pferd: Der Braune kommt von selbst ans Gatter und schnaubt Kunibert in den Kragen."
+    }
+   ],
+   "frage": "Was tut Kunibert im Stall?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Den Braunen satteln und den Bach hinaufreiten, solange noch Spuren da sind.",
+     "ziel": "st_reiten"
+    },
+    "schild": {
+     "sagt": "Den Kutscher bitten, ihm die zwei Kutschenlaternen zu zeigen.",
+     "ziel": "st_laternen"
+    },
+    "laterne": {
+     "sagt": "Den Kutscher nach den Kerben im Türpfosten fragen.",
+     "ziel": "st_kerben"
+    }
+   },
+   "warten": {
+    "ziel": "st_warten",
+    "gut": true
+   }
+  },
+  "st_reiten": {
+   "text": [
+    "Kunibert sattelt den Braunen."
+   ],
+   "weiche": [
+    {
+     "wenn": {
+      "alle": [
+       "pferd",
+       "anflug"
+      ]
+     },
+     "ziel": "st_ritt_kennt"
+    },
+    {
+     "wenn": "pferd",
+     "ziel": "st_ritt"
+    },
+    {
+     "ziel": "st_rutsch"
+    }
+   ]
+  },
+  "st_ritt": {
+   "text": [
+    "Mit pferd: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. An der alten Weide bleibt er stehen, schnaubt und geht keinen Schritt unter den Baum. Kunibert sieht, warum: geknickte Äste hoch oben, tiefe Tritte im Ufer, und von hier ein niedergetretener Streifen zum Dorf. Bachaufwärts nichts. Der Dieb kommt den Bach herunter und landet hier."
+   ],
+   "merkt": "anflug",
+   "weiter": "abend"
+  },
+  "st_ritt_kennt": {
+   "text": [
+    "Mit pferd und anflug: Der Braune trägt ihn im ruhigen Schritt den Bach hinauf. Kunibert weiß, wohin: zur alten Weide. Der Braune bleibt zehn Schritte davor stehen, schnaubt und geht nicht weiter. Die Äste sind frisch geknickt, die Tritte neu. Kunibert kennt den Platz; jetzt kennt ihn der Braune auch und will ihn nicht noch einmal sehen."
+   ],
+   "weiter": "abend"
+  },
+  "st_rutsch": {
+   "text": [
+    "Ohne pferd: Der Braune kennt ihn nicht gut genug für Eile. Am Hoftor bleibt er einfach stehen, und Kunibert rutscht langsam vornüber in den Schlamm. Der Kutscher lacht, dass die Hühner auffliegen. Kunibert sitzt mitten in einem Tritt: drei Zehen, eine Ferse, quer über den Hof zum Waschhaus hin. Er sticht ihn aus dem Lehm und nimmt ihn mit, und den Schlamm an der Hose auch."
+   ],
+   "merkt": "abdruck",
+   "weiter": "abend"
+  },
+  "st_laternen": {
+   "text": [
+    "Der Kutscher nimmt die Laternen von der Wand. Klappen zu: Man sieht nicht einmal, dass sie brennen. Ein Zug an der Schnur: Beide Klappen springen auf einmal auf, und der Stall ist hell wie von zwei Monden. Der Braune zuckt nicht einmal. Der Kutscher: Die leihe ich dir. Und wenn du sie brauchst, komme ich mit, und die zweite nimmt der Schmied. Der hat die längeren Arme."
+   ],
+   "merkt": "laternen",
+   "weiter": "abend"
+  },
+  "st_kerben": {
+   "text": [
+    "Die Kerben hat der Kutscher geschnitzt: eine für jede Nacht, in der der Braune gegen die Wand tritt. Immer zur selben Zeit, wenn der Mond untergegangen ist und es am kältesten wird. Gleich danach kräht der Hahn. Für die letzte Nacht gibt es keine Kerbe: Da hat es geregnet, und der Braune hat geschlafen wie ein Fohlen."
+   ],
+   "merkt": "stunde",
+   "weiter": "abend"
+  },
+  "st_warten": {
+   "text": [
+    "Abwarten (klug): Kunibert dreht den Eimer um, setzt sich neben die Box und will gar nichts. Der Regen hört auf. Der Braune kaut. Nach einer langen Weile senkt er den Kopf und schnaubt Kunibert warm ins Haar. Der Kutscher, von der Tür: Jetzt kennt er dich.",
+    {
+     "wenn": "pferd",
+     "text": "Mit pferd: Sie kennen sich schon. Der Braune legt ihm das Kinn auf die Schulter und schläft im Stehen ein. Neu ist das nicht, aber schön."
+    }
+   ],
+   "merkt": "pferd",
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Suppe; die Wirtin fragt nichts. Der Himmel reißt auf, die ersten Sterne stehen über dem Grat. Die Nacht wird klar und kalt. Die Wirtin schiebt den eisernen Topf über ihre Glut und stellt einen zweiten davor.",
+    {
+     "wenn": "bezahlt",
+     "text": "Mit bezahlt: In Kuniberts Tasche steckt ein Stück vom Brot der Bäckerin, das die alte Frau ihm wieder mitgegeben hat. Ohne ein Wort."
+    },
+    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  }
+ }
+}
