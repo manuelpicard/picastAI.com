@@ -2,7 +2,7 @@
 // simuliertes Kind drückt die Tasten. Übersetzt werden dieselben Dateien wie für das Gerät (main/kb_rp_main.c,
 // main/kb_rp_datei.c, kb_abenteuer.c, kb_karte.c, kb_bedienung.c, kb_seesaw.c); nur das Pico-SDK und FatFs sind
 // ersetzt (test/sim/). Die Uhr ist simuliert und läuft nur, wenn die Firmware schläft oder auf den Verstärker wartet.
-// Die DMA meldet sich nach jedem Block Ton wie am Gerät (24 000 Abtastwerte je Sekunde).
+// Die DMA spielt den Ton im selben Tempo wie am Gerät (24 000 Werte der Datei je Sekunde) und meldet sich nach jedem Stück.
 //
 // Jedes Einschalten ist ein eigener Prozess (fork): Der Speicher ist danach weg, die Karte bleibt. So lässt sich der
 // Strom an jeder Stelle abschalten, auch mitten im Schreiben des Stands (FatFs-Ersatz: eine neu angelegte Datei ist
@@ -27,11 +27,14 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "diskio.h"
 #include "ff.h"
 #include "kb_abenteuer.h"
 #include "kb_bedienung.h"
 #include "kb_karte.h"
+#include "kb_rp_absturz.h"
 #include "kb_rp_config.h"
+#include "kb_rp_hoch.h"
 #include "kb_seesaw.h"
 #include "sim_pico.h"
 
@@ -42,6 +45,7 @@ static const uint TASTE_PIN[4] = { KB_PIN_TASTE_ERZAEHL, KB_PIN_TASTE_SCHWERT, K
 static const uint LICHT_PIN[4] = { KB_PIN_LICHT_ERZAEHL, KB_PIN_LICHT_SCHWERT, KB_PIN_LICHT_SCHILD, KB_PIN_LICHT_LATERNE };
 static const char *const TASTE_NAME[4] = { "Erzähltaste", "Schwert", "Schild", "Laterne" };
 
+#define VERSTAERKER_AN_US 7500 /**< so lange braucht der MAX98357A nach dem Einschalten höchstens (Datenblatt); davor hört man nichts */
 #define TON_AMPL   20000 /**< so laut sind die Tondateien des Prüfstands (Stufe 10 lässt sie unverändert) */
 #define PROBE_US   50000u /**< so oft schaut das Kind auf das Licht */
 #define RING       32u
@@ -131,6 +135,7 @@ typedef struct {
     const schritt_t *ablauf; /**< fester Ablauf oder NULL */
     uint64_t saat;
     int ton_aus_letztes;   /**< schaltet aus, sobald das letzte Stück des Tages (mit dem Abendlied) beginnt */
+    uint32_t uhr_start_ms; /**< so steht die Uhr der Firmware (Millisekunden, 32 Bit) beim Einschalten; sonst 0 */
 } auftrag_t;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -273,18 +278,27 @@ int sim_printf(const char *fmt, ...)
 // ---------------------------------------------------------------------------------------------------------------
 
 pio_hw_t sim_pio0;
-static bool g_dma_laeuft;
+uint32_t sim_ton_rate = 1;
+/** Ein DMA-Kanal: spielt n Wörter ab quelle und stößt danach den Kanal kette an, wie am Gerät. */
+typedef struct {
+    const uint32_t *quelle;
+    uint32_t n;
+    uint kette;
+    bool irq1_an, irq1_status;
+} dma_kanal_t;
+static dma_kanal_t g_dma[2];
+static int g_dma_vergeben;
+static int g_dma_jetzt = -1; /**< dieser Kanal spielt gerade (-1: noch keiner) */
 static uint64_t g_dma_ende;
-static const uint32_t *g_dma_quelle;
-static uint32_t g_dma_n;
+static uint64_t g_dma_rest;  /**< was beim Umrechnen von Wörtern in Mikrosekunden übrig bleibt: So geht die Uhr nicht falsch */
 static irq_handler_t g_irq;
-static bool g_irq1_an, g_irq1_status, g_irq_frei = true;
 static bool g_verstaerker;
 static uint64_t g_verstaerker_an_us;
 static bool g_seit_an_gehoert;
 static uint64_t g_zuletzt_hoerbar_us;
 static int g_stufe_zuletzt = -1;
 static bool g_pieps_laeuft;
+static bool g_pieps_stufe_gehoert; /**< bei diesem Pieps ist die Lautstärke schon erkannt */
 
 static uint8_t g_hell[4];
 static uint8_t g_ring[RING][4];
@@ -292,25 +306,9 @@ static unsigned g_ring_n;
 static void licht_probe(void);
 static void kind_zeit(void);
 
-static void ton_auswerten(int spitze)
+/** Was zu hören ist, je 21 ms (KB_TON_BLOCK Werte): An der Spitze erkennt der Prüfstand die Lautstärke und den Pieps. */
+static void ton_erkennen(int spitze)
 {
-    if (spitze == 0) {
-        g_pieps_laeuft = false;
-        return;
-    }
-    if (!g_verstaerker) {
-        g_erg.ton_ohne_verstaerker++;
-    } else if (!g_seit_an_gehoert) {
-        g_seit_an_gehoert = true;
-        int vorlauf = (int)(g_dma_ende - g_verstaerker_an_us) - (int)((uint64_t)g_dma_n * 1000000u / KB_ABT_TON_RATE);
-        if (g_erg.verstaerker_vorlauf_min_us < 0 || vorlauf < g_erg.verstaerker_vorlauf_min_us) {
-            g_erg.verstaerker_vorlauf_min_us = vorlauf;
-        }
-    }
-    g_zuletzt_hoerbar_us = g_dma_ende;
-    if (spitze > g_erg.max_ampl) {
-        g_erg.max_ampl = spitze;
-    }
     for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
         if (spitze == g_ampl_stufe[s]) {
             g_pieps_laeuft = false;
@@ -329,39 +327,85 @@ static void ton_auswerten(int spitze)
     }
     if (!g_pieps_laeuft) {
         g_pieps_laeuft = true;
+        g_pieps_stufe_gehoert = false;
         g_erg.pieps++;
-        for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
-            if (spitze == g_ampl_pieps[s]) {
-                g_erg.pieps_stufe = s;
+    }
+    for (int s = 0; s < KB_TON_LAUT_STUFEN && !g_pieps_stufe_gehoert; s++) {
+        if (spitze == g_ampl_pieps[s]) { // beim Ein- und Ausblenden ist er leiser: dann sagt es das nächste Mal
+            g_pieps_stufe_gehoert = true;
+            g_erg.pieps_stufe = s;
+            logz("PIEPS %d", s);
+        }
+    }
+}
+
+/** Ein Stück Ton ist gespielt (2,7 ms). dauer_us: so lange spielte es. */
+static void ton_auswerten(int spitze, uint64_t dauer_us)
+{
+    static int hoechste;
+    static unsigned stuecke;
+    if (spitze > 0) {
+        if (!g_verstaerker) {
+            g_erg.ton_ohne_verstaerker++;
+        } else if (!g_seit_an_gehoert) {
+            g_seit_an_gehoert = true;
+            int seit_an = (int)(g_dma_ende - g_verstaerker_an_us) - (int)dauer_us;
+            if (g_erg.verstaerker_vorlauf_min_us < 0 || seit_an < g_erg.verstaerker_vorlauf_min_us) {
+                g_erg.verstaerker_vorlauf_min_us = seit_an;
             }
         }
-        logz("PIEPS %d", g_erg.pieps_stufe);
+        g_zuletzt_hoerbar_us = g_dma_ende;
+        if (spitze > g_erg.max_ampl) {
+            g_erg.max_ampl = spitze;
+        }
+        hoechste = spitze > hoechste ? spitze : hoechste;
+        stuecke++;
     }
+    if (stuecke > 0 && (spitze == 0 || stuecke * dauer_us >= 21000u)) {
+        ton_erkennen(hoechste);
+        hoechste = 0;
+        stuecke = 0;
+    }
+    if (spitze == 0) {
+        g_pieps_laeuft = false;
+    }
+}
+
+static uint64_t dma_dauer_us(uint32_t n)
+{
+    uint64_t zaehler = (uint64_t)n * 1000000u + g_dma_rest;
+    g_dma_rest = zaehler % sim_ton_rate;
+    return zaehler / sim_ton_rate;
 }
 
 static void dma_fertig(void)
 {
+    dma_kanal_t *k = &g_dma[g_dma_jetzt];
+    // Nur jedes zweite Wort: Das sind die Werte der Datei. Dazwischen liegen berechnete (kb_rp_hoch.h), und die gehen an
+    // den Kanten eines Rechtecktons etwas über die Spitze hinaus.
     int spitze = 0;
-    for (uint32_t i = 0; i < g_dma_n; i++) {
-        int w = (int16_t)(uint16_t)(g_dma_quelle[i] >> 16);
+    for (uint32_t i = 0; i < k->n; i += KB_HOCH_FAKTOR) {
+        int w = (int16_t)(uint16_t)(k->quelle[i] >> 16);
         int b = w < 0 ? -w : w;
         if (b > spitze) {
             spitze = b;
         }
     }
-    ton_auswerten(spitze);
-    g_dma_laeuft = false;
-    g_irq1_status = true;
-    if (g_irq != NULL && g_irq1_an && g_irq_frei) {
+    ton_auswerten(spitze, (uint64_t)k->n * 1000000u / sim_ton_rate);
+    // Erst spielt der andere Kanal weiter, dann meldet sich die Unterbrechung, wie am Gerät.
+    k->irq1_status = true;
+    g_dma_jetzt = (int)k->kette;
+    g_dma_ende += dma_dauer_us(g_dma[g_dma_jetzt].n);
+    if (g_irq != NULL && k->irq1_an) {
         g_irq();
     }
 }
 
 static void vorlauf(uint64_t bis)
 {
-    while (g_us < bis || (g_dma_laeuft && g_dma_ende <= bis)) {
+    while (g_us < bis || (g_dma_jetzt >= 0 && g_dma_ende <= bis)) {
         uint64_t naechst = bis;
-        if (g_dma_laeuft && g_dma_ende < naechst) {
+        if (g_dma_jetzt >= 0 && g_dma_ende < naechst) {
             naechst = g_dma_ende;
         }
         uint64_t probe = (g_us / PROBE_US + 1u) * PROBE_US;
@@ -375,7 +419,7 @@ static void vorlauf(uint64_t bis)
         if (g_us % PROBE_US == 0) {
             licht_probe();
         }
-        if (g_dma_laeuft && g_dma_ende <= g_us) {
+        if (g_dma_jetzt >= 0 && g_dma_ende <= g_us) {
             dma_fertig();
         }
         if (g_us >= g_a.aus_bei_us) {
@@ -404,7 +448,9 @@ absolute_time_t get_absolute_time(void)
 }
 uint32_t to_ms_since_boot(absolute_time_t t)
 {
-    return (uint32_t)(t / 1000u);
+    // Wie am Gerät: 32 Bit, läuft nach 49,7 Tagen über. Mit uhr_start_ms beginnt die Uhr kurz vor dem Überlauf
+    // (Szenario „uhr“): So, als wäre das Gerät schon wochenlang an.
+    return (uint32_t)(t / 1000u) + g_a.uhr_start_ms;
 }
 absolute_time_t make_timeout_time_ms(uint32_t ms)
 {
@@ -425,17 +471,7 @@ bool stdio_init_all(void)
 }
 void __wfi(void)
 {
-    vorlauf(g_dma_laeuft ? g_dma_ende : g_us + 1000u);
-}
-uint32_t save_and_disable_interrupts(void)
-{
-    bool vorher = g_irq_frei;
-    g_irq_frei = false;
-    return vorher;
-}
-void restore_interrupts(uint32_t status)
-{
-    g_irq_frei = status != 0;
+    vorlauf(g_dma_jetzt >= 0 ? g_dma_ende : g_us + 1000u);
 }
 
 int pio_add_program(PIO pio, const pio_program_t *program)
@@ -460,12 +496,15 @@ void pio_sm_set_enabled(PIO pio, uint sm, bool enabled)
 int dma_claim_unused_channel(bool required)
 {
     (void)required;
-    return 3;
+    if (g_dma_vergeben >= 2) {
+        fprintf(stderr, "Prüfstand: Er kennt nur zwei DMA-Kanäle.\n");
+        exit(2);
+    }
+    return g_dma_vergeben++;
 }
 dma_channel_config dma_channel_get_default_config(uint channel)
 {
-    (void)channel;
-    return (dma_channel_config){ 0 };
+    return (dma_channel_config){ .kette = channel };
 }
 void channel_config_set_transfer_data_size(dma_channel_config *c, enum dma_channel_transfer_size size)
 {
@@ -483,33 +522,47 @@ void channel_config_set_dreq(dma_channel_config *c, uint dreq)
 {
     (void)c, (void)dreq;
 }
+void channel_config_set_ring(dma_channel_config *c, bool write, uint size_bits)
+{
+    c->ring_bits = write ? 0 : size_bits;
+}
+void channel_config_set_chain_to(dma_channel_config *c, uint chain_to)
+{
+    c->kette = chain_to;
+}
 void dma_channel_configure(uint channel, const dma_channel_config *config, volatile void *write_addr,
                            const volatile void *read_addr, uint transfer_count, bool trigger)
 {
-    (void)channel, (void)config, (void)write_addr, (void)read_addr, (void)transfer_count, (void)trigger;
+    (void)write_addr;
+    // Der Prüfstand spielt jedes Stück von vorn. Am Gerät stimmt das nur, wenn die Adresse genau im Stück im Kreis läuft.
+    uintptr_t ab = (uintptr_t)read_addr;
+    if (config->ring_bits == 0 || (1u << config->ring_bits) != transfer_count * 4u || ab % (1u << config->ring_bits) != 0) {
+        fprintf(stderr, "Prüfstand: Kanal %u läuft nicht genau in seinem Stück im Kreis.\n", channel);
+        exit(2);
+    }
+    g_dma[channel].quelle = (const uint32_t *)ab;
+    g_dma[channel].n = transfer_count;
+    g_dma[channel].kette = config->kette;
+    if (trigger) {
+        dma_channel_start(channel);
+    }
+}
+void dma_channel_start(uint channel)
+{
+    g_dma_jetzt = (int)channel;
+    g_dma_ende = g_us + dma_dauer_us(g_dma[channel].n);
 }
 void dma_channel_set_irq1_enabled(uint channel, bool enabled)
 {
-    (void)channel;
-    g_irq1_an = enabled;
-}
-void dma_channel_transfer_from_buffer_now(uint channel, const volatile void *read_addr, uint32_t transfer_count)
-{
-    (void)channel;
-    g_dma_quelle = (const uint32_t *)(uintptr_t)read_addr;
-    g_dma_n = transfer_count;
-    g_dma_laeuft = true;
-    g_dma_ende = g_us + ((uint64_t)transfer_count * 1000000u + KB_ABT_TON_RATE - 1u) / KB_ABT_TON_RATE;
+    g_dma[channel].irq1_an = enabled;
 }
 bool dma_channel_get_irq1_status(uint channel)
 {
-    (void)channel;
-    return g_irq1_status;
+    return g_dma[channel].irq1_status;
 }
 void dma_channel_acknowledge_irq1(uint channel)
 {
-    (void)channel;
-    g_irq1_status = false;
+    g_dma[channel].irq1_status = false;
 }
 void irq_add_shared_handler(uint num, irq_handler_t handler, uint8_t order_priority)
 {
@@ -1193,9 +1246,12 @@ static void schnittpunkt(const char *was, const char *name)
 static bool ist_ton(const char *pfad, int *art, unsigned *nr)
 {
     char a = 0;
+    unsigned o = 0;
     unsigned v = 0;
     int len = 0;
-    if (sscanf(pfad, "/KUNIBERT/%c/%5u.WAV%n", &a, &v, &len) == 2 && (size_t)len == strlen(pfad) && (a == 'T' || a == 'K')) {
+    // Karte Format 10: je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner (T/042/04217.WAV)
+    if (sscanf(pfad, "/KUNIBERT/%c/%3u/%5u.WAV%n", &a, &o, &v, &len) == 3 && (size_t)len == strlen(pfad) && (a == 'T' || a == 'K')
+        && o == v / KB_KARTE_TON_JE_ORDNER) {
         *art = a == 'T' ? 0 : 1;
         *nr = v;
         return true;
@@ -1409,7 +1465,7 @@ FRESULT f_close(FIL *fp)
             fclose(f);
         }
         logz("DATEI geschrieben %s %zu", fp->name, fp->n);
-        if (strcmp(fp->name, "KUNIBERT/BUCH.TXT") == 0) {
+        if (strcmp(fp->name, "KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT") == 0) {
             g_erg.buch_geschrieben++;
         }
         free(fp->puffer);
@@ -1458,6 +1514,44 @@ FRESULT f_rename(const TCHAR *path_old, const TCHAR *path_new)
         g_erg.gespeichert++;
     }
     return FR_OK;
+}
+
+/** Ordner anlegen (die Firmware tut das nach dem Einbinden für KUNIBERT/STAND, falls er fehlt). */
+FRESULT f_mkdir(const TCHAR *path)
+{
+    if (!g_eingehaengt || !g_karte_drin) {
+        return FR_NOT_READY;
+    }
+    char p[1200];
+    snprintf(p, sizeof(p), "%s%s%s", g_karte, path[0] == '/' ? "" : "/", path);
+    struct stat st;
+    if (stat(p, &st) == 0) {
+        return FR_EXIST;
+    }
+    schnittpunkt("Ordner anlegen", path);
+    logz("ORDNER angelegt %s", path[0] == '/' ? path + 1 : path);
+    return mkdir(p, 0755) == 0 ? FR_OK : FR_DENIED;
+}
+
+/** kb_rp_sd.c des Geräts: Die Karte beim nächsten Einbinden neu anmelden. Der Prüfstand hat keinen Kartentreiber. */
+void kb_rp_sd_neu_anmelden(void)
+{
+}
+
+/** Ein Block der Karte, an FatFs vorbei (kb_rp_platz.c). Hier ist die Karte ein Ordner auf dem Rechner: Es gibt keine. */
+DRESULT disk_read(BYTE pdrv, BYTE *buff, LBA_t sector, UINT count)
+{
+    (void)pdrv, (void)buff, (void)sector, (void)count;
+    return RES_ERROR;
+}
+
+/** kb_rp_absturz.c des Geräts: Neustart nach einem Absturz. Hier meldet einen Absturz der Speicherwächter. */
+void kb_rp_absturz_start(void)
+{
+}
+
+void kb_rp_absturz_melden(void)
+{
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1524,9 +1618,9 @@ static int stand_tage(int buch, unsigned *maske, bool *neu_da)
     static const char *const NEU[3] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
     char p[1200];
     struct stat st;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, NEU[buch - 1]);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, NEU[buch - 1]);
     *neu_da = stat(p, &st) == 0;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/%s", g_karte, TXT[buch - 1]);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, TXT[buch - 1]);
     *maske = 0;
     FILE *f = fopen(p, "rb");
     if (f == NULL) {
@@ -1555,7 +1649,7 @@ static int stand_tage(int buch, unsigned *maske, bool *neu_da)
 static int buch_auf_karte(void)
 {
     char p[1200];
-    snprintf(p, sizeof(p), "%s/KUNIBERT/BUCH.TXT", g_karte);
+    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT", g_karte);
     FILE *f = fopen(p, "rb");
     if (f == NULL) {
         return 1;
@@ -1592,7 +1686,8 @@ static void neue_karte(const char *name)
 {
     char p[4400];
     snprintf(g_karte, sizeof(g_karte), "%s/karte-%s", g_ordner, name);
-    snprintf(p, sizeof(p), "rm -rf '%s' && mkdir -p '%s/KUNIBERT' && cp '%s' '%s/KUNIBERT/STAFFEL.KB'", g_karte, g_karte,
+    // Der Ordner für den Stand ist da, wie auf jeder Karte von abenteuer/karte.mjs.
+    snprintf(p, sizeof(p), "rm -rf '%s' && mkdir -p '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "' && cp '%s' '%s/KUNIBERT/STAFFEL.KB'", g_karte, g_karte,
              g_staffel_kb, g_karte);
     if (system(p) != 0) {
         fprintf(stderr, "Karte für %s ließ sich nicht anlegen\n", name);
@@ -1653,8 +1748,11 @@ static ergebnis_t start(const auftrag_t *a, int nr, uint64_t pause_s)
     ergebnis_t e = einschalten(a, nr);
     PRUEFE(e.grund < 3, "Einschalten %d: Absturz oder hängt (Grund %d, zuletzt „%s“)", nr, e.grund, e.letzte);
     PRUEFE(e.max_ampl <= TON_AMPL, "Einschalten %d: lauter als die Tondatei (%d > %d)", nr, e.max_ampl, TON_AMPL);
-    PRUEFE(e.ton_ohne_verstaerker == 0, "Einschalten %d: %d Blöcke Ton bei ausgeschaltetem Verstärker", nr,
+    PRUEFE(e.ton_ohne_verstaerker == 0, "Einschalten %d: %d Stücke Ton bei ausgeschaltetem Verstärker", nr,
            e.ton_ohne_verstaerker);
+    PRUEFE(e.verstaerker_vorlauf_min_us < 0 || e.verstaerker_vorlauf_min_us >= VERSTAERKER_AN_US,
+           "Einschalten %d: Der Ton kam %d Mikrosekunden nach dem Einschalten des Verstärkers, der braucht bis zu %d", nr,
+           e.verstaerker_vorlauf_min_us, VERSTAERKER_AN_US);
     PRUEFE(e.stufe_min < 0 || e.stufe_min >= KB_LAUT_MIN, "Einschalten %d: Lautstärke %d unter der Untergrenze", nr,
            e.stufe_min);
     PRUEFE(e.stufe_max <= KB_LAUT_MAX, "Einschalten %d: Lautstärke %d über der Obergrenze", nr, e.stufe_max);
@@ -1756,7 +1854,7 @@ static void sz_strom(void)
     start(&a, 1, 60);
     stand_pruefen(1, 1, "strom, nach Tag 1");
     char sicher[2400];
-    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-tag1.txt'", g_karte, g_ordner);
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT' '%s/stand-tag1.txt'", g_karte, g_ordner);
     if (system(sicher) != 0) {
         printf("  (Sicherung des Stands ging nicht)\n");
     }
@@ -1764,7 +1862,7 @@ static void sz_strom(void)
     for (long k = 1; k <= 12; k++) {
         // zurück auf den Stand nach Tag 1
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'", g_karte,
                  g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -1794,7 +1892,7 @@ static void sz_strom(void)
     int verloren = 0;
     for (int i = 0; i < 12; i++) {
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/STAND.TXT'", g_karte,
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* && cp '%s/stand-tag1.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'", g_karte,
                  g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -1955,14 +2053,14 @@ static void sz_hand_oft(int n)
     }
     stand_pruefen(1, 2, "hand-oft, nach zwei Tagen");
     char sicher[2400];
-    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/STAND.TXT' '%s/stand-hand.txt'", g_karte, g_ordner);
+    snprintf(sicher, sizeof(sicher), "cp '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT' '%s/stand-hand.txt'", g_karte, g_ordner);
     if (system(sicher) != 0) {
         printf("  (Sicherung des Stands ging nicht)\n");
     }
     int buch = 0, alt = 0, menue = 0, laut = 0, tag = 0, nichts = 0;
     for (int i = 1; i <= n; i++) {
         char p[4400];
-        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/STAND* '%s'/KUNIBERT/BUCH.TXT && cp '%s/stand-hand.txt' '%s/KUNIBERT/STAND.TXT'",
+        snprintf(p, sizeof(p), "rm -f '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND* '%s'/KUNIBERT/" KB_KARTE_STAND_ORDNER "/BUCH.TXT && cp '%s/stand-hand.txt' '%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND.TXT'",
                  g_karte, g_karte, g_ordner, g_karte);
         if (system(p) != 0) {
             printf("  (Zurücksetzen ging nicht)\n");
@@ -2259,18 +2357,76 @@ static void sz_vergessen(void)
     stand_pruefen(1, 2, "vergessen zum Schluss");
 }
 
-// --- 11. Zufall: viele Kinder, viele Abende ---
-static void sz_zufall(int laeufe)
+// --- 11. Uhr: Die Uhr der Firmware (Millisekunden, 32 Bit) läuft nach 49,7 Tagen über ---
+// Ein Gerät am Ladekabel kann so lange an sein. Der Überlauf fällt hier in jede Lage: mitten ins Erzählen, an eine
+// Wahl, ins Speichern, in die Minuten nach dem Tag, in die Zeit, in der das Licht schon aus ist. Jedes Mal muss der
+// Abend genauso gelingen wie sonst: ein Tag zu Ende, gespeichert, Licht nach KB_DUNKEL_S aus und nie wieder an.
+static const schritt_t ABLAUF_UHR_WECKEN[] = {
+    { S_MARKE, 0, 0, 0, "Eingeschaltet und liegen gelassen: Nach fünf Minuten geht das Licht aus" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_ZEIT, 7 * 60 * 1000, 0, 0, NULL },
+    { S_MARKE, 0, 0, 0, "Dann die Erzähltaste: Der Tag beginnt wie sonst" },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
+static void sz_uhr(void)
 {
-    neue_karte("zufall");
-    printf("zufall: %d Mal ein Kind mit zufälliger Art, Ausschalten zu zufälligen Zeiten\n", laeufe);
-    int vorher[4] = { 0, 0, 0, 0 }, abstuerze = 0, tage = 0;
+    printf("uhr: Die Uhr des Geräts läuft über (nach 49,7 Tagen am Strom), zu 33 verschiedenen Zeitpunkten\n");
+    int gut = 0;
+    // Der Überlauf kommt 1 bis 30 Minuten nach dem Einschalten; das Gerät bleibt 40 Minuten an.
+    for (int minute = 1; minute <= 30; minute++) {
+        char name[32];
+        snprintf(name, sizeof(name), "uhr-%02d", minute);
+        neue_karte(name);
+        auftrag_t a = auftrag(P_BRAV, 1, 1300);
+        a.aus_nach_ende_ms = -1;
+        a.grenze_us = 40ull * 60u * 1000000u;
+        a.uhr_start_ms = 0u - (uint32_t)minute * 60000u - 137u; // 137: nicht genau auf einer Abfrage der Tasten
+        ergebnis_t e = start(&a, minute, 60);
+        bool ok = e.tage_ende == 1 && e.gespeichert == 1 && e.dunkel_von_selbst == 1 && e.geweckt == 0;
+        PRUEFE(ok, "uhr, Überlauf nach %d min: %d Tage zu Ende, %d gespeichert, Licht %d Mal von selbst aus, %d Mal wieder an",
+               minute, e.tage_ende, e.gespeichert, e.dunkel_von_selbst, e.geweckt);
+        stand_pruefen(1, 1, name);
+        gut += ok ? 1 : 0;
+    }
+    printf("  Überlauf nach 1 bis 30 Minuten: %d von 30 Abenden wie sonst (Tag zu Ende, gespeichert, Licht aus)\n", gut);
+    // Der Überlauf, während das Gerät wartet (Licht atmet), im Dunkeln, und im Tag nach dem Wecken.
+    static const int NACH_S[3] = { 120, 360, 480 };
+    for (int i = 0; i < 3; i++) {
+        char name[32];
+        snprintf(name, sizeof(name), "uhr-wecken-%d", i + 1);
+        neue_karte(name);
+        auftrag_t a = auftrag(P_BRAV, 99, 1310);
+        a.ablauf = ABLAUF_UHR_WECKEN;
+        a.aus_nach_ende_ms = -1;
+        a.grenze_us = 60ull * 60u * 1000000u;
+        a.uhr_start_ms = 0u - (uint32_t)NACH_S[i] * 1000u - 137u;
+        ergebnis_t e = start(&a, i + 1, 60);
+        PRUEFE(e.dunkel_von_selbst == 1 && e.geweckt == 1 && e.tage_ende == 1 && e.gespeichert == 1,
+               "uhr, wecken, Überlauf nach %d s: Licht %d Mal von selbst aus, %d Mal geweckt, %d Tage zu Ende, %d gespeichert",
+               NACH_S[i], e.dunkel_von_selbst, e.geweckt, e.tage_ende, e.gespeichert);
+        stand_pruefen(1, 1, name);
+        printf("  Überlauf nach %d s, Druck nach 7 min: Licht von selbst aus %d, geweckt %d, Tag zu Ende %d, gespeichert %d\n",
+               NACH_S[i], e.dunkel_von_selbst, e.geweckt, e.tage_ende, e.gespeichert);
+    }
+}
+
+// --- 12. Zufall: viele Kinder, viele Abende. In zwei Hälften mit eigener Saat, damit beide nebeneinander laufen können ---
+static void sz_zufall(const char *name, int laeufe, uint64_t saat)
+{
+    neue_karte(name);
+    g_zufall = saat * 2654435761ull + 88172645463325252ull; // gleich, welche Szenarien davor liefen
+    printf("%s: %d Mal ein Kind mit zufälliger Art, Ausschalten zu zufälligen Zeiten\n", name, laeufe);
+    int vorher[4] = { 0, 0, 0, 0 }, abstuerze = 0, tage = 0, umbenennen_offen = 0;
     for (int i = 1; i <= laeufe; i++) {
-        auftrag_t a = auftrag((int)(zufall() % P_ANZAHL), zwischen(1, 3), 20000u + (uint64_t)i);
+        auftrag_t a = auftrag((int)(zufall() % P_ANZAHL), zwischen(1, 3), saat + (uint64_t)i);
         if (prozent(50)) {
             a.aus_bei_us = (uint64_t)zwischen(1, 50 * 60) * 1000000u;
         }
-        if (prozent(15)) {
+        if (prozent(15) && i < laeufe) { // nicht beim letzten Mal: Danach schaltet niemand mehr ein
             a.schnitt_bei = zwischen(1, 6);
         }
         ergebnis_t e = start(&a, i, 3600);
@@ -2280,16 +2436,23 @@ static void sz_zufall(int laeufe)
             unsigned m;
             bool neu;
             int t = stand_tage(b, &m, &neu);
-            PRUEFE(t >= 0, "zufall %d: Stand von Buch %d kaputt", i, b);
-            PRUEFE(t >= vorher[b], "zufall %d: Buch %d hat Tage verloren (%d nach %d)", i, b, t, vorher[b]);
+            PRUEFE(t >= 0, "%s %d: Stand von Buch %d kaputt", name, i, b);
+            if (t == 0 && neu && a.schnitt_bei > 0 && i < laeufe) {
+                // Strom weg zwischen dem Löschen von STAND.TXT und dem Umbenennen von STAND.NEU: Der neue Stand ist da,
+                // nur noch unter dem anderen Namen. Das nächste Einschalten holt ihn, und dann zählt er hier.
+                umbenennen_offen++;
+                continue;
+            }
+            PRUEFE(t >= vorher[b], "%s %d: Buch %d hat Tage verloren (%d nach %d)", name, i, b, t, vorher[b]);
             vorher[b] = t > vorher[b] ? t : vorher[b];
         }
         if (vorher[buch_auf_karte()] >= g_tage) {
-            neue_karte("zufall"); // das Buch ist durch: neue Karte, weiter
+            neue_karte(name); // das Buch ist durch: neue Karte, weiter
             memset(vorher, 0, sizeof(vorher));
         }
     }
-    printf("  %d Läufe, %d Tage gespeichert, %d Abstürze\n", laeufe, tage, abstuerze);
+    printf("  %d Läufe, %d Tage gespeichert, %d Abstürze; %d Mal ging der Strom mitten im Umbenennen des Stands weg\n", laeufe,
+           tage, abstuerze, umbenennen_offen);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -2415,7 +2578,9 @@ int main(int argc, char **argv)
     if (WENN("festhalten")) sz_festhalten();
     if (WENN("ende")) sz_ende();
     if (WENN("vergessen")) sz_vergessen();
-    if (WENN("zufall")) sz_zufall(60);
+    if (WENN("uhr")) sz_uhr();
+    if (WENN("zufall")) sz_zufall("zufall", 30, 20000);
+    if (WENN("zufall-2")) sz_zufall("zufall-2", 30, 30000);
     printf("%s: %d Fehler\n", g_fehler ? "NICHT BESTANDEN" : "BESTANDEN", g_fehler);
     return g_fehler ? 1 : 0;
 }

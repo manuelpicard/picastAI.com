@@ -15,10 +15,11 @@
 //                      baut karte.mjs die Karte nicht (startwissenFehlt; offen, abenteuer/README.md „Mehrere Staffeln“).
 //   --wurzel <Ordner>  Staffeln aus einem anderen Ordner (für die Tests)
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
-// Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/00000.WAV …, <Ziel>/KUNIBERT/K/00000.WAV …
-// und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT
-// (Hinweis zu KI für Erwachsene, abenteuer/ki-hinweis.mjs; die Firmware liest sie nicht).
-// Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND.TXT und STAND.NEU)
+// Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/000/00000.WAV …, <Ziel>/KUNIBERT/K/000/00000.WAV …
+// (je 100 Tondateien ein Unterordner, seit Format 10) und <Ziel>/inhalt.json (welche Nummer welcher Satz ist; bleibt am
+// Rechner). Dazu <Ziel>/KUNIBERT/KI-HINWEIS.TXT (Hinweis zu KI für Erwachsene, abenteuer/ki-hinweis.mjs; die Firmware
+// liest sie nicht) und der leere Ordner <Ziel>/KUNIBERT/STAND für den Stand des Geräts.
+// Neu entstehen nur STAFFEL.KB und die Ordner T und K. Der Stand des Geräts (KUNIBERT/STAND/STAND.TXT und andere)
 // bleibt liegen, auch wenn --ziel direkt auf die Speicherkarte zeigt. inhalt.json liegt dann auch dort; das Gerät
 // liest sie nicht, und sie enthält nur Sätze und Nummern.
 // Das Format der Datei steht in firmware/esp32-s3/README.md, Abschnitt „Stufe 1“.
@@ -46,7 +47,16 @@ import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 // Format 9 (17.12.2026): ein neuer fester Satz im Kopf, Nummer 13 „In diesem Buch ist kein neuer Tag da.“
 // (KEIN_NEUER_TAG_SATZ: Erzähltaste, wenn es im Buch keinen neuen Tag gibt, danach der Hinweis auf das Menü; vorher
 // blieb das Gerät still). Sein Tonstück kommt ganz hinten.
-export const FORMAT = 9;
+// Format 10 (22.12.2026): Die Datei STAFFEL.KB bleibt, wie sie ist; geändert hat sich, wo die Dateien auf der Karte
+// liegen. Tonstücke und Klänge liegen zu je 100 in Unterordnern (T/042/04217.WAV): Das Gerät findet eine Datei dann
+// nach rund 10 gelesenen Sektoren statt nach bis zu 270, und zwischen den Sätzen entsteht auch am Ende der Staffel
+// keine Pause. Der Stand des Geräts liegt im eigenen Ordner STAND (STAND/STAND.TXT, STAND/BUCH.TXT): Das Gerät
+// schreibt nie mehr in den Ordner, in dem die Geschichte eingetragen ist (firmware/esp32-s3/main/kb_karte.h).
+export const FORMAT = 10;
+/** So viele Tondateien liegen in einem Unterordner (wie KB_KARTE_TON_JE_ORDNER in kb_karte.h). */
+export const TON_JE_ORDNER = 100;
+/** Der Ordner für den Stand des Geräts (wie KB_KARTE_STAND_ORDNER in kb_karte.h). */
+export const STAND_ORDNER = "STAND";
 export const KEIN = 0xffff;
 export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
@@ -63,7 +73,7 @@ const u16 = (v) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };
 const u32 = (v) => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; };
 const fest = (text, laenge, was) => {
   const b = Buffer.alloc(laenge);
-  if (!/^[\x21-\x7e]+$/.test(text) || text.length >= laenge) throw new Error(`${was} „${text}“: nur ASCII ohne Leerzeichen, höchstens ${laenge - 1} Zeichen`);
+  if (!/^[\x21-\x7e]+$/.test(text) || text.includes(":") || text.length >= laenge) throw new Error(`${was} „${text}“: nur ASCII ohne Leerzeichen und ohne Doppelpunkt, höchstens ${laenge - 1} Zeichen`);
   b.write(text, "latin1");
   return b;
 };
@@ -253,7 +263,8 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge, titel: titelNr, rueckblick: rueckNr };
 }
 
-export const dateiName = (nummer) => `${String(nummer).padStart(5, "0")}.WAV`;
+/** Der Ort einer Tondatei im Ordner T oder K: Unterordner und Name, zum Beispiel "042/04217.WAV". */
+export const dateiName = (nummer) => `${String(Math.floor(nummer / TON_JE_ORDNER)).padStart(3, "0")}/${String(nummer).padStart(5, "0")}.WAV`;
 
 /**
  * Ist das eine WAV-Datei, wie die Firmware sie spielt: PCM, mono, 16 Bit, 24 000 Hz, einfacher Kopf mit 44 Byte,
@@ -274,10 +285,13 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
   const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, gespielteVarianten(n, { ordner: klangOrdner })]));
   const karte = packe(staffel, folgen, { varianten });
   const wurzel = join(ziel, "KUNIBERT");
-  // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (STAND.TXT, STAND.NEU) bleibt.
+  // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (Ordner STAND) bleibt.
   for (const alt of ["T", "K", "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
-  mkdirSync(join(wurzel, "T"), { recursive: true });
-  mkdirSync(join(wurzel, "K"), { recursive: true });
+  for (const [ordner, anzahl] of [["T", karte.stuecke.length], ["K", karte.klaenge.length]]) {
+    mkdirSync(join(wurzel, ordner), { recursive: true });
+    for (let n = 0; n < anzahl; n += TON_JE_ORDNER) mkdirSync(join(wurzel, ordner, dateiName(n).split("/")[0]), { recursive: true });
+  }
+  mkdirSync(join(wurzel, STAND_ORDNER), { recursive: true });
   writeFileSync(join(wurzel, "STAFFEL.KB"), karte.daten);
   writeFileSync(join(wurzel, KI_HINWEIS_DATEINAME), KI_HINWEIS_DATEI, "utf8");
   const ergebnis = { stuecke: karte.stuecke.length, mitTon: 0, fehlen: 0, klaenge: karte.klaenge.length, mitKlang: 0, falschesFormat: 0 };
@@ -324,7 +338,7 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
       for (const d of alle) writeFileSync(d, machLauter(readFileSync(d), ergebnis.gewinnDb));
     }
   }
-  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt }, null, 1)}\n`);
+  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ format: FORMAT, folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt }, null, 1)}\n`);
   return ergebnis;
 }
 

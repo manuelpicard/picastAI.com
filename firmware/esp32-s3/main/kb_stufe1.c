@@ -1,7 +1,7 @@
 // Ritter Kunibert – Grundgerät (Richtung C, Stufe 1): spielt fertige Abenteuer-Folgen von der Speicherkarte.
 // Ohne WLAN und ohne Mikrofon: Diese Betriebsart übersetzt keinen Quelltext dafür (main/CMakeLists.txt),
-// und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (STAND.TXT; seit
-// 14.12.2026 je Buch: STAND.TXT, STAND2.TXT, STAND3.TXT, und welches Buch gilt, in BUCH.TXT).
+// und der Verstärker bekommt keinen Eingang. Das Gerät merkt sich nur, wo die Geschichte steht (je Buch
+// STAND.TXT, STAND2.TXT, STAND3.TXT, und welches Buch gilt, in BUCH.TXT; seit Karte Format 10 im Ordner KUNIBERT/STAND).
 //
 // Teil 3 und 4 von 4 (N1129-1150-e): Speicherkarte über SPI, Ton über I2S, Stand (Teil 3); vier Leuchttasten über
 // die Tasten-Platine Adafruit 5296 (I2C, seesaw), Lautstärke über die Tasten, Licht, Wartezeit an einer Wahl (Teil 4).
@@ -13,6 +13,7 @@
 // Rechner getestet. Hier steht nur, was das Gerät selbst braucht.
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -65,7 +66,7 @@ static sdmmc_card_t *s_sd;
 static uint8_t *s_staffel;
 static kb_abt_karte_t s_karte;
 static kb_abt_stand_t s_stand;   /**< Stand des gewählten Buchs */
-static uint8_t s_buch = 1;        /**< das gewählte Buch: 1 rot, 2 grün, 3 gelb (KUNIBERT/BUCH.TXT) */
+static uint8_t s_buch = 1;        /**< das gewählte Buch: 1 rot, 2 grün, 3 gelb (KUNIBERT/STAND/BUCH.TXT) */
 static kb_abt_lauf_t s_lauf;
 static bool s_ton_an;
 static i2c_master_bus_handle_t s_i2c_bus;
@@ -420,9 +421,16 @@ static bool karte_einlegen(void)
     }
     kb_abt_fehler_t geprueft = kb_abt_oeffne(&s_karte, s_staffel, len);
     if (geprueft != KB_ABT_OK) {
-        ESP_LOGW(TAG, "STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 neueres Format, 3 beschädigt).", (int)geprueft);
+        ESP_LOGW(TAG, "STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 anderes Format, 3 beschädigt). Karte neu bauen.",
+                 (int)geprueft);
         karte_auswerfen();
         return false;
+    }
+    // Der Ordner für den Stand (Karte Format 10). abenteuer/karte.mjs legt ihn an; fehlt er trotzdem, legt ihn das
+    // Gerät einmal an. Klappt das nicht (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
+    char ordner[KB_KARTE_WURZEL_MAX + 32];
+    if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
+        (void)mkdir(ordner, 0775); // gibt es ihn schon, ändert das nichts
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);
     fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);

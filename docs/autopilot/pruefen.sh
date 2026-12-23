@@ -94,7 +94,8 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
     echo "OFFEN   caddy            (Caddy nicht installiert; die CI prüft es, Job caddy)"
   fi
   if command -v shellcheck >/dev/null 2>&1; then
-    pruefe shellcheck shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh firmware/rp2040/test/*.sh
+    pruefe shellcheck shellcheck -S warning deploy/*.sh pi-client/*.sh docs/autopilot/*.sh firmware/rp2040/test/*.sh \
+      firmware/rp2040/test/emulator/*.sh firmware/esp32-s3/test/fuzz/*.sh
   else
     echo "OFFEN   shellcheck       (nicht installiert; die CI prüft es)"
   fi
@@ -107,11 +108,24 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
   fi
   if command -v cc >/dev/null 2>&1; then
     pruefe firmware-logik firmware_logik
-    # Prüfstand von Prototyp 2: echte RP2040-Firmware, simuliertes Kind (firmware/rp2040/README.md), rund 1 Minute.
+    # Prüfstand von Prototyp 2: echte RP2040-Firmware, simuliertes Kind (firmware/rp2040/README.md), knapp 2 Minuten.
     pruefe pruefstand bash firmware/rp2040/test/pruefstand.sh
   else
     echo "OFFEN   firmware-logik   (kein C-Compiler; die CI prüft die Firmware)"
     echo "OFFEN   pruefstand       (kein C-Compiler; die CI prüft ihn, Job pruefstand-rp2040)"
+  fi
+  # Die fertig gebaute RP2040-Firmware im Emulator, mit nachgebildeter Speicherkarte (firmware/rp2040/README.md,
+  # Abschnitt „Emulator“), rund 3 Minuten. Nur, wo ARM-Compiler, Pico-SDK, FatFs, dosfstools und mtools da sind.
+  if bash firmware/rp2040/test/emulator/emulator.sh --kann >/dev/null 2>&1; then
+    pruefe emulator bash firmware/rp2040/test/emulator/emulator.sh
+  else
+    echo "OFFEN   emulator         (Werkzeuge fehlen: emulator.sh --kann zeigt, welche; die CI prüft es, Job build-rp2040)"
+  fi
+  # Fuzzing der Abenteuer-Logik (firmware/esp32-s3/README.md, Abschnitt „Fuzzing“), hier kurz: 20 s je Ziel.
+  if bash firmware/esp32-s3/test/fuzz/fuzz.sh --kann >/dev/null 2>&1; then
+    pruefe fuzz bash firmware/esp32-s3/test/fuzz/fuzz.sh 20
+  else
+    echo "OFFEN   fuzz             (clang mit libFuzzer fehlt; die CI prüft es, Workflow Fuzzing)"
   fi
   lebenszeichen
 fi
