@@ -292,7 +292,7 @@
     },
     "wache_heim": {
       "text": [
-        "Hineingehen konnte er trotzdem nicht mehr. Der weite Bogen hatte gedauert, und nun war es stockdunkel. Aber das mit dem Wind, das nahm er mit."
+        "Hinein kam er trotzdem nicht. Die Wache lag ja mitten im Spalt, und inzwischen war es stockdunkel. Aber das mit dem Wind, das nahm er mit."
       ],
       "merkt": "wind",
       "weiter": "heim_nacht"
@@ -434,7 +434,7 @@
         "Kunibert blieb in der leeren Höhle stehen und wartete ab, ob sich etwas rührte. Tropf, machte es. Lange nichts. Tropf. Er zählte mit. Bei hundert raschelte es hinter ihm, und er fuhr herum. Das war sein eigener Umhang. Der Wind spielte damit.",
         { "wenn": {"nicht": "riss"}, "text": "Am Umhang hing noch der Faden, an dem einmal der Knopf gesessen hatte. Der Faden wehte. Er zeigte wie ein kleiner Finger in den Berg hinein, hinunter zum niedrigen Gang." },
         { "wenn": "riss", "text": "Unten am Umhang hing ein loser Faden. Der Faden wehte. Er zeigte wie ein kleiner Finger in den Berg hinein, hinunter zum niedrigen Gang." },
-        "Kunibert zählte weiter. Bei zweihundert fing er noch einmal von vorn an, weil er sich verzählt hatte. Ein leerer Berg ist wirklich sehr leer, dachte er. Dann wurde es draußen vor dem Spalt hell. Der Mond kam, und Kunibert musste hinaus. Gefunden hatte er nichts. Aber er wusste jetzt, wohin der Wind wollte."
+        "Kunibert zählte weiter. Bei zweihundert fing er noch einmal von vorn an, weil er sich verzählt hatte. Ein leerer Berg ist wirklich sehr leer, dachte er. Dann wurde der Himmel draußen hell. Gleich kam der Mond, und Kunibert musste hinaus. Gefunden hatte er nichts. Aber er wusste jetzt, wohin der Wind wollte."
       ],
       "weiter": "sp_heim"
     },
@@ -499,7 +499,7 @@
     },
     "h_horchen": {
       "text": [
-        "Kunibert legte den Schild auf den kalten Boden und sich selbst darauf, das Ohr an der Ritze und den großen Eingang im Blick. Drüben atmete es. Ein ganzes Rudel atmet nicht im Takt. Einer schnaufte. Einer pfiff ein wenig durch die Nase. Und einer jaulte im Traum, ganz hoch und leise.",
+        "Kunibert legte den Schild auf den kalten Boden und sich selbst darauf, das Ohr an der Ritze und den großen Eingang im Blick. Ein ganzes Rudel atmet nicht im Takt. Einer schnaufte. Einer pfiff ein wenig durch die Nase. Und einer jaulte im Traum, ganz hoch und leise.",
         { "wenn": "jagdzeit", "text": "Wann sie aufbrechen, wusste Kunibert schon. Aber gingen auch wirklich alle?" },
         "Einmal kamen Pfoten heran. Etwas schnüffelte auf der anderen Seite, ganz nah. Dann nieste es, und die Pfoten tappten beleidigt davon. Kunibert presste sich die Hand auf den Mund, damit er nicht lachte.",
         { "text": "Der Himmel im Eingang wurde rot. Dann rutschte die Sonne hinter den Berg, und gleich darauf stand drüben einer auf. Dann noch einer. Viele Pfoten tappten an der Ritze vorbei und hinaus.", "klang": "pfoten" },
@@ -510,7 +510,7 @@
     },
     "h_horchen2": {
       "text": [
-        { "text": "Weit weg am Waldrand heulte es. Im Gang blieb es still. Kunibert blieb liegen. Erst als draußen der Mond über dem Wald stand, tappten die Pfoten wieder herein.", "klang": "wolfsheulen" },
+        { "text": "Weit weg am Waldrand heulte es. Im Gang war es nun still. Kunibert blieb liegen. Erst als draußen der Mond über dem Wald stand, tappten die Pfoten wieder herein.", "klang": "wolfsheulen" },
         "Geht die Sonne schlafen, dann gehen die Wölfe jagen. Kommt der Mond, dann kommen sie heim. Kunibert stand auf, steif wie ein Besenstiel. Gesehen hatte er den ganzen Tag nur Ruß. Aber die Ohren hatten sich gelohnt."
       ],
       "merkt": "jagdzeit",
@@ -549,7 +549,7 @@
         "Unter den zwei krummen Bäumen kam sonst der Bach aus dem Berg gesprungen. Jetzt steckte dort der Klumpen Eis, grün wie eine alte Flasche. Kunibert klopfte an. Dahinter gluckerte es, ganz leise. Das Wasser war noch da. Es konnte nur nicht heraus.",
         { "text": "Gleich daneben war im Herbst noch ein Loch gewesen, durch das man in den Berg kriechen konnte. Das Eis hatte es zugemacht, bis auf eine Ritze. Und aus der Ritze pfiff der Wind. Hinten am Spalt war er hineingefahren, und dann war er durch den ganzen leeren Berg gezogen. Hier wollte er wieder hinaus.", "klang": "wind" },
         { "wenn": "meissel", "text": "Kunibert setzte den Meißel an und schlug zu. Kling. Kling. Kling. Nach einer Stunde war ein Loch im Eis, so groß wie eine Nuss. Der Klumpen aber war so dick wie ein Baum. So dauerte es bis zum Frühling. Vielleicht war das Eis irgendwo dünner. Hier draußen war es das nicht." },
-        "Er hielt die Laterne dicht an den Klumpen, um hineinzusehen. Da knackte es im Eis, laut und scharf. Kunibert zog die warme Laterne schnell wieder zurück."
+        "Kunibert hielt die Laterne dicht an den Klumpen, um hineinzusehen. Da knackte es im Eis, laut und scharf. Schnell zog er die warme Laterne wieder zurück."
       ],
       "frage": "Was tut Kunibert mit dem Klumpen Eis?",
       "nachfrage": "Na? Was tut Kunibert mit dem Klumpen Eis?",
@@ -593,7 +593,7 @@
     },
     "ki_schnee": {
       "text": [
-        "Eine Schaufel hatte Kunibert nicht. Aber er hatte einen Schild. Damit schob er den Schnee zusammen, eine Ladung nach der anderen, und klopfte ihn vor der Ritze fest. Die Mauer wurde hoch und dick. Das Pfeifen wurde leiser. Dann hörte es auf, und man hörte auf einmal die Kiefern knarren.",
+        "Eine Schaufel hatte Kunibert nicht. Aber er hatte einen Schild. Damit schob er den Schnee zusammen, eine Ladung nach der anderen, und klopfte ihn vor der Ritze fest. Die Mauer wurde hoch und dick. Das Pfeifen wurde leiser. Dann war es still, und auf einmal hörte man die Kiefern knarren.",
         { "wenn": {"nicht": "schneewarm"}, "text": "Kunibert setzte sich hin und schnaufte. Tropf, machte es hinter der Mauer. Tropf, tropf. Er horchte. Es taute ja! Dabei war es kein bisschen wärmer geworden.", "klang": "tropfen" },
         { "wenn": {"nicht": "schneewarm"}, "text": "Nur der Wind kam nicht mehr hin. „Dann ist es der Wind, der alles zufrieren lässt“, sagte Kunibert. „Und der Schnee hält ihn ab.“ Wie eine dicke Decke lag der Schnee auf dem Eis. Darunter fror es nicht weiter.", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": "schneewarm", "text": "Kunibert setzte sich hin und horchte. Er wusste schon, was jetzt kam. Schnee ist wie eine Decke, da kommt der Wind nicht durch. Und wo kein Wind hinkommt, friert es nicht weiter. Tropf, machte es hinter der Mauer. Tropf, tropf. „Na bitte“, sagte Kunibert.", "stimmen": ["kunibert"], "klang": "tropfen" }
@@ -629,7 +629,7 @@
     },
     "ki_abwarten": {
       "text": [
-        "Kunibert setzte sich vor das Eis und wartete ab, ob das Gluckern näher kam. Es kam nicht näher. Es ging auch nicht weg. Einmal gluckerte es auf einmal ganz laut, und er sprang auf. Aber das war sein Bauch gewesen. Also setzte er sich wieder hin.",
+        "Kunibert setzte sich vor das Eis und wartete ab, ob das Gluckern näher kam. Es kam nicht näher. Es ging auch nicht weg. Einmal gluckerte es ganz laut, und er sprang auf. Aber das war sein Bauch gewesen. Also setzte er sich wieder hin.",
         "Von hier sah man das ganze Dorf. Kunibert zählte die Schornsteine. Zwölf waren es, und alle rauchten. In zwölf Töpfen schmolz jetzt Schnee, und alle warteten auf den Bach. Als die Schatten lang wurden, stand er auf und klopfte sich den Schnee ab. Der Klumpen steckte noch im Loch. Vor ihm im Schnee war jetzt eine Kuhle, genau so rund wie ein Ritter, der den ganzen Tag gesessen hat."
       ],
       "weiter": "heim"
