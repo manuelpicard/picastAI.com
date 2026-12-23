@@ -174,8 +174,8 @@
     },
     "fr_abwarten": {
       "text": [
-        "Kunibert wartete unter den Bäumen, bis der große Schatten fort war. Das dauerte. Der Hund schlief ein. Dafür sah Kunibert etwas. Mittags fiel ein Streifen Sonne durch das kleine Fenster, und drinnen fing es an zu knistern. Sofort kam der Drache so tief herunter, dass die Bäume rauschten. Dann war der Streifen fort, und es war wieder still. Es lag also an der Sonne.",
-        {"text": "„Bis du kommst, ist die Suppe kalt“, rief die alte Frau herüber. Das war ein Witz, dachte Kunibert. Ihr Topf wurde ja nie kalt.", "stimmen": ["alte_frau"]}
+        "Kunibert wartete unter den Bäumen, ob der große Schatten fortging. Er ging nicht fort. Der Hund schlief ein. Aber Kunibert sah etwas. Als die Sonne genau über dem Haus stand, fiel ein Streifen Licht durch das kleine Fenster, und drinnen fing es an zu knistern. Sofort kam der Drache so tief herunter, dass die Bäume rauschten. Dann war der Streifen fort, und es war wieder still. Es lag also an der Sonne.",
+        {"text": "„Bis du kommst, ist die Suppe kalt“, rief die alte Frau herüber. Das war ein Witz. Ihr Topf wurde ja nie kalt. Aber Kunibert ging lieber doch hinüber.", "stimmen": ["alte_frau"]}
       ],
       "weiter": "fr_bleibt_gesehen"
     },
