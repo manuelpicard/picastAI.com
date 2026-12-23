@@ -365,7 +365,7 @@ Der Epilog (Staffel 5, drei Tage) erntet diese Dinge. Jedes steht im Gerüst ein
 14. Fährfrau, Alte, Glockengießer, Türmer, Wäscherin und die Kinder haben keine eigene Stimme (Abschnitt „Offen“). Bis das entschieden ist, gibt der Erzähler wieder, was sie sagen. Der Glockengießer hört schlecht und redet laut; das ist Spaß, kein Spott.
 15. Höchstens sieben Klänge je Weg. Neu sind die Lieder, das Summen, `topf_still`, `sausen`, `bergatem`, `glocken`, `gloeckchen` und `ziege`. Der Atem des Bergs ist weich und nie plötzlich.
 16. **Was Kunibert weiß oder hat, das sagt und nutzt er.** Kennt er etwas schon, sagt er es selbst (die Fassungen `…_kennt`). Niemand schenkt ihm, was er schon hat.
-17. **Ein Wort, ein Ding:** Der Stein ist so groß wie ein Laib Brot. Drei ruhige Atemzüge gehören dem Berg, zwei dem blinden Drachen. Die dünnste Linie ist immer die der alten Frau. Asche macht Glut unsichtbar, Wasser macht sie aus.
+17. **Ein Wort, ein Ding:** Der Stein ist so groß wie ein Laib Brot. Drei ruhige Atemzüge gehören dem Berg, zwei dem blinden Drachen. Die dünnste Linie ist immer die der alten Frau. Asche macht Glut unsichtbar, Wasser macht sie aus. Unterwegs ist der Stein mit `nass` jeden Tag eingewickelt. Am Morgen von Tag 6 liegt das nasse Tuch nur obenauf: Eingewickelt wird der Stein erst, wenn das Kind an der ersten Frage das Schild nimmt. Sonst ist er oben trocken, und die Mittagssonne weckt ihn.
 18. **Die alte Frau bleibt zweideutig.** Ob sie gern mitgegangen wäre, sieht man ihr nicht an. Ob sie es bereut, sagt sie nicht.
 
 ## Lektorat
@@ -400,7 +400,7 @@ Noch kein Gegenlesen durch einen zweiten Leser. Beim Fertigbauen hat Claude Opus
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat dieses Gerüst gelesen, und auch kein zweiter Leser. Geprüft ist es mit dem Skript und den Tests; dazu hat Claude Opus jeden Knoten einmal im Wortlaut gelesen, nicht jeden Weg.
+- Kein Mensch und kein Kind hat dieses Gerüst gelesen, und auch kein zweiter Leser. Geprüft ist es mit dem Skript und den Tests; dazu hat Claude Opus jeden Knoten einmal im Wortlaut gelesen und zwei Zufallswochen am Stück (eine ganz, eine ab Tag 6), nicht jeden Weg. Ein kleines Skript außerhalb des Repos hat 40 000 Zufallswochen durchgespielt: Kein Knoten blieb ohne Text, und kaum ein Satz kam in einer Woche zweimal vor (nur feste Formeln wie der Balken, der Wassereimer und der Rätselsatz).
 - Ob die Kosten zwischen den Fragen für ein Kind hörbar und gerecht sind.
 - Ob ein Sechsjähriger die Reise allein gut hört: allein in der Schlucht, die Nacht im Berg, das Auge am Fenster.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
