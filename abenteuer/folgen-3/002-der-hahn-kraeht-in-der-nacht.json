@@ -35,7 +35,7 @@
     },
     "n_schwert": {
       "text": [
-        "Kunibert hüpfte. Klack machte der Stiefel. Tapp machte die Socke. Klack, tapp, klack, tapp, bis ans kleine Fenster.",
+        "Kunibert hüpfte. Klack machte der Stiefel. Tapp machte die Socke. Klack, tapp, bis ans kleine Fenster.",
         "Unten lag Nebel, weiß wie Milch, und nur die Dächer guckten heraus. Nichts rührte sich. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
       ],
       "weiter": "topf"
@@ -65,11 +65,11 @@
       "text": [
         { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder. Da war es wieder ein ganz gewöhnliches Haus. Kunibert gähnte und schlief ein, so wie er war.", "stimmen": ["wirtin"] },
         "Als er zum zweiten Mal aufwachte, schien die Sonne, und er hatte immer noch einen Stiefel an.",
-        { "wenn": "schuppe", "text": "Der andere stand auf dem Fensterbrett, und die graue Schuppe lag sicher darunter. Kunibert steckte sie ein." },
+        { "wenn": "schuppe", "text": "Der andere stand auf dem Fensterbrett, mitten auf der grauen Schuppe. Kunibert steckte sie ein." },
         { "text": "Er machte das kleine Fenster auf und gähnte. Beim Gähnen gehen die Augen zu, da kann man nichts machen. Als er sie wieder aufmachte, saß draußen die Dohle, und auf dem Fensterbrett lag ein Hölzchen, schwarz und angekohlt. Sonst holte sie immer etwas. Heute brachte sie etwas. Das war fast noch verdächtiger.", "klang": "dohle" },
         "Unten war der Herd warm, und es gab Brei. Dafür war die Glut im Waschhaus fort, drüben am Bach, unter dem großen Kessel. Drei Waschfrauen wärmten sich die blauen Finger.",
         "Und alle gähnten. Der Hahn hatte das halbe Dorf geweckt, und ein Gähnen bleibt nie allein. Es sprang von einer Waschfrau zur nächsten, dann zum Schmied, und dann hatte Kunibert es wieder.",
-        "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. Vorletzte Nacht, sagte er, als das mit dem Meiler war, da hat er am Meiler jemanden gesehen.",
+        "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. Vorletzte Nacht, sagte er, als beim Köhler die Glut verschwand, da hat er jemanden gesehen, oben am Meiler.",
         "Alle beugten sich vor. Der Müller holte Luft. Und genau da musste er gähnen, und die ganze Gaststube musste warten. Die alte Frau, sagte er endlich. Mit einem Topf unter dem Arm.",
         { "text": "„Und was hat sie da gemacht?“, fragte Kunibert. Gefragt hatte der Müller sie nicht. Er war heimgegangen, und zwar schnell. Er log nicht, das sah man ihm an.", "stimmen": ["kunibert"] }
       ],
@@ -165,7 +165,7 @@
       "text": [
         { "text": "In der Backstube war es so warm, dass Kunibert gleich den Umhang aufmachte. Es roch nach frischem Brot. „Guten Morgen“, sagte er. Gute Nacht, sagte die Bäckerin.", "stimmen": ["kunibert"] },
         "Für sie war jetzt Abend. Wenn die anderen aufstehen, geht eine Bäckerin ins Bett. Nur den einen Teig wollte sie noch kneten. Sie gähnte, und weil sie beide Hände im Teig hatte, konnte sie keine davorhalten. Kunibert sah alle ihre Zähne. Dann gähnte er auch. Es half nichts, er musste.",
-        "Er fing vom Müller an und von dem Topf. Die Bäckerin sah nicht auf. Sie sagte nicht ja, und sie sagte nicht nein. Sie knetete nur auf einmal doppelt so schnell. Auf dem Brett über dem Ofen stand ein Glas, darin rieselte Sand."
+        "Er fing vom Müller an und von dem Topf. Die Bäckerin sah nicht auf. Sie sagte nicht ja, und sie sagte nicht nein. Aber sie knetete auf einmal doppelt so schnell. Auf dem Brett über dem Ofen stand ein Glas, darin rieselte Sand."
       ],
       "frage": "Was tut Kunibert bei der Bäckerin?",
       "nachfrage": "Na? Was tut Kunibert bei der Bäckerin?",
@@ -313,7 +313,7 @@
     "h_hund": {
       "text": [
         { "text": "Das Lamm zog der Junge selbst heraus, mit einem Griff. Kunibert hockte sich zum Hund. „Komm, wir gehen an den Bach“, sagte er. Der Hund sah in die andere Richtung.", "stimmen": ["kunibert"] },
-        "Kunibert hatte noch ein Stück Wurst in der Tasche. Er legte es ins Gras, ein Stück näher am Bach. Der Hund kroch darauf zu, den Bauch am Boden. Auf halbem Weg blieb er liegen, als wäre dort ein Zaun. Er sah die Wurst an. Er sah den Nebel an. Dann gähnte er. Müde war er nicht. Hunde gähnen auch, wenn ihnen etwas unheimlich ist.",
+        "Kunibert hatte noch ein Stück Wurst in der Tasche. Er legte es ins Gras, ein paar Schritte näher am Bach. Der Hund kroch darauf zu, den Bauch am Boden. Auf halbem Weg blieb er liegen, als wäre dort ein Zaun. Er sah die Wurst an. Er sah den Nebel an. Dann gähnte er. Müde war er nicht. Hunde gähnen auch, wenn ihnen etwas unheimlich ist.",
         "Jede klare Nacht, sagte der Junge auf einmal. Nie bei Regen. Das waren sechs Wörter. Für ihn war das eine lange Rede.",
         { "wenn": { "nicht": "stunde" }, "text": "Den Rest musste Kunibert sich zusammenfragen. „Da knurrt er zum Bach hin?“ Der Junge nickte. „Wenn der Mond scheint?“ Kopfschütteln. „Wenn der Mond untergegangen ist und es am kältesten wird?“ Nicken. „Und dann kräht im Dorf der Hahn?“ Der Junge nickte gleich zweimal.", "stimmen": ["kunibert", "kunibert", "kunibert", "kunibert"] },
         { "wenn": { "nicht": "stunde" }, "text": "In einer klaren Nacht geht der Mond unter, dachte Kunibert. Dann kommt der Dieb. Der Hund weiß es zuerst, und der Hahn sagt es weiter. Nur zugehört hatte den beiden bisher keiner." },
@@ -327,8 +327,8 @@
       "text": [
         "Kunibert setzte sich neben den Jungen ins Gras und wartete. Er fragte nichts. Der Junge stand einmal auf, zog das Lamm aus dem Schlamm wie eine Rübe und schnitzte weiter.",
         "Die Schafe fraßen sich von links nach rechts über die Wiese. Dann fraßen sie sich von rechts nach links. Der Junge gähnte. Kunibert gähnte zurück. So verging der Vormittag.",
-        "Dann war der Stock fertig, und er war ein Hahn geworden. Der Schnabel stand weit offen, und wo die Augen hingehörten, waren zwei Striche. So hat es ausgesehen, sagte der Junge. Kunibert hätte am liebsten zehn Fragen auf einmal gestellt. Er nickte nur.",
-        "Da redete der Junge weiter. In der Nacht war ihm ein Lamm davongelaufen. Er trug es heim, am Waschhaus vorbei, und dort stand etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und schlürfte, und dabei kniff es die Augen fest zu. Wie der Hahn, wenn er kräht. Der Junge ging auf Zehenspitzen vorbei, und es merkte nichts.",
+        "Dann war der Stock fertig, und er war ein Hahn geworden. Der Schnabel stand weit offen, und wo die Augen hingehörten, waren zwei Striche. So hat es ausgesehen, sagte der Junge. Kunibert hatte sofort zehn Fragen im Kopf. Er nickte nur.",
+        "Da redete der Junge weiter. In der Nacht war ihm ein Lamm davongelaufen. Er trug es heim, und im Waschhaus stand etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und schlürfte, und dabei kniff es die Augen fest zu. Wie der Hahn, wenn er kräht. Der Junge ging auf Zehenspitzen vorbei, und es merkte nichts.",
         "Erst als es wieder herumschnupperte, gingen die Augen auf. Gelb waren die. Da bin ich gerannt, sagte der Junge.",
         "So viel hatte er den ganzen Winter nicht geredet. Er steckte den hölzernen Hahn in die Tasche. Wenn du mich fragst, sagte er, vor allen, dann sage ich es auch den Großen. Kunibert nickte. Das konnte er jetzt richtig gut."
       ],
@@ -384,8 +384,8 @@
       "text": [
         "Von da oben kam es, sagte das Große, und zwar so! Es hängte sich das nasse Tuch um, breitete die Arme aus und lief am Bach entlang, ganz tief geduckt. Man hörte nur das Tuch. Wusch. Wusch. An der alten Weide ließ es sich ins Gras fallen. Platsch.",
         "Und dann ist es gelaufen, riefen die zwei anderen, ins Dorf hinein! Das Große kam auf allen vieren zurück. Das Tuch schleifte hinterher und war nicht mehr weiß. Es fliegt wie ein nasses Tuch, sagte es und schnaufte. Genau so.",
-        "Kunibert sah vom Nebel zur Weide und von der Weide zum Dorf. Den Bach herunter fliegt er, dachte er. An der Weide landet er. Und dann geht er zu Fuß. Darum hatte ihn auf der Straße nie einer kommen sehen.",
-        { "text": "„Das habt ihr gut gesehen“, sagte er. Das Große wurde rot vor Stolz. Dann wurde es noch viel röter, denn hinter ihm standen die Waschfrauen. Kunibert merkte sich die Weide. Die Waschfrauen merkten sich das Große. Das Tuch wuschen sie noch einmal, alle zusammen, und Kunibert half beim Auswringen.", "stimmen": ["kunibert"] }
+        "Kunibert sah vom Nebel zur Weide und von der Weide zum Dorf. Den Bach herunter fliegt der Dieb, dachte er. An der Weide landet er, und dann geht er zu Fuß. Darum hatte ihn auf der Straße nie einer kommen sehen.",
+        { "text": "„Das habt ihr gut gesehen“, sagte er. Das Große wurde rot vor Stolz. Dann wurde es noch viel röter, denn hinter ihm standen die Waschfrauen. Kunibert merkte sich die Weide. Die Waschfrauen merkten sich das Große. Das Tuch wuschen dann alle zusammen noch einmal, auch der Ritter.", "stimmen": ["kunibert"] }
       ],
       "merkt": "anflug",
       "weiter": "abend"
@@ -395,7 +395,7 @@
         { "text": "„Von da oben kam es“, sagte Kunibert, bevor eins den Mund aufmachen konnte. „Ganz tief, den Bach herunter. Und an der alten Weide ist es gelandet.“ Drei Münder gingen auf, und diesmal war es kein Gähnen. Woher weißt du das, fragte das Kleinste. Du bist doch groß.", "stimmen": ["kunibert", "kunibert"] },
         "Das Große zeigte es ihm trotzdem. Es hängte sich das nasse Tuch um, breitete die Arme aus und lief am Bach entlang, ganz tief geduckt. Wusch. Wusch. An der Weide ließ es sich ins Gras fallen. Platsch. So fliegt es, rief es. Wie ein nasses Tuch!",
         "Bisher hatte Kunibert nur geknickte Äste gesehen und Tritte im Schlamm. Aber die drei hier hatten es selbst gesehen. Und das ganze Dorf hatte sie nicht ein einziges Mal danach gefragt.",
-        { "text": "„Ich glaube euch“, sagte er. Das Große wurde rot vor Stolz. Dann wurde es noch viel röter, denn hinter ihm standen die Waschfrauen. Das Tuch wuschen sie noch einmal, alle zusammen, und Kunibert half beim Auswringen.", "stimmen": ["kunibert"] }
+        { "text": "„Ich glaube euch“, sagte er. Das Große wurde rot vor Stolz. Dann wurde es noch viel röter, denn hinter ihm standen die Waschfrauen. Das Tuch wuschen dann alle zusammen noch einmal, auch der Ritter.", "stimmen": ["kunibert"] }
       ],
       "weiter": "abend"
     },
@@ -432,7 +432,7 @@
     "abend": {
       "text": [
         "Am Abend hingen dicke Wolken am Berg, und die Gaststube war voll. Die Wirtin stellte Kunibert seine Suppe hin und fragte nichts.",
-        "Der Müller erzählte schon wieder, und heute Abend hörten noch viel mehr zu. Der Topf war seit dem Morgen gewachsen. Die alte Frau konnte ihn nur noch rollen.",
+        "Der Müller erzählte schon wieder, und jetzt hörten alle zu. Der Topf war seit dem Morgen gewachsen. Die alte Frau konnte ihn nur noch rollen.",
         { "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }] }, "text": "Die Bäckerin saß nicht dabei. Die schlief jetzt, damit sie nachts wach sein konnte. Aber auf Kuniberts Umhang war noch ihre Hand aus Mehl. Er klopfte sie nicht ab." },
         { "wenn": "z_hirte", "text": "Der Hirtenjunge saß nicht dabei. Der war draußen bei seinen Lämmern. Aufrufen kann man nur einen, der da ist. Kunibert aß seine Suppe und konnte warten." },
         { "wenn": { "alle": [{ "nicht": "zeuge" }, { "eins": ["stunde", "anflug", "scheu", "augenzu", "glutbauch", "schuppe", "abdruck"] }] }, "text": "Kunibert wusste etwas, das nicht in die Geschichte vom Müller passte. Noch war es nur ein kleines Stück. Er behielt es für sich und aß seine Suppe." },
