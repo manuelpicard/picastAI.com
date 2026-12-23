@@ -27,6 +27,7 @@ Gespielt und geprüft wird nur, was in `../folgen/` (und `../folgen-2/` usw.) li
 | `001-der-bach-steht-still.freigegeben-2026-12-20.json` | automatisch, Station 2, PR #350 (Wort des Betreibers 07.12.2026, 12:54) | Staffel 2, Tag 1. Fassung von PR #350 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR); die Folge liegt in `../folgen-2/` |
 | `002-spuren-im-schnee.freigegeben-2026-12-22.json` | automatisch, Station 2, PR #353 (Wort des Betreibers 07.12.2026, 12:54) | Staffel 2, Tag 2. Fassung von PR #353 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR); die Folge liegt in `../folgen-2/` |
 | `003-in-der-schmiede-ist-es-warm.freigegeben-2026-12-22.json` | automatisch, Station 2, PR #356 (Wort des Betreibers 07.12.2026, 12:54) | Staffel 2, Tag 3. Fassung von PR #356 (Hörprobe, Überarbeitung, Lektorat und Rückblick in einem PR); die Folge liegt in `../folgen-2/` |
+| `004-der-leere-berg.freigegeben-2026-12-23.json` | automatisch, Station 2, PR #373 (Wort des Betreibers 07.12.2026, 12:54) | Staffel 2, Tag 4. Fassung von PR #373 (Hörprobe, Überarbeitung, Lektorat, Nachprüfung und Rückblick in einem PR); die Folge liegt in `../folgen-2/` |
 
 Regel (Wort des Betreibers, allgemein): Eine freigegebene Datei wird nie überschrieben, ohne dass vorher eine Kopie liegt.
 Seit 07.12.2026 gibt Station 2 der Folgen-Werkstatt einen Tag frei (`docs/autopilot/auftrag.md`, Abschnitt 6). Eine freigegebene Folge ändert sich nur auf eine Rückmeldung des Betreibers, in einem eigenen PR mit Lektorat; vorher kommt eine Kopie der alten Fassung hierher.
