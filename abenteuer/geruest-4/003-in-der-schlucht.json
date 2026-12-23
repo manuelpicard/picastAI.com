@@ -94,10 +94,10 @@
   "nach_mittag": {
    "text": [
     "Der Kessel hat jetzt eine Beule. Kunibert hält ihn gegen das Licht und denkt an die Wirtin. (Auf jedem Weg hat der Kessel danach eine Beule; am letzten Abend sieht die Wirtin sie an.) Unter dem Fels ist der Stein wieder kalt und still. Kunibert legt ihn in den Kasten zurück, nimmt den Helm und geht, bis die Schlucht breiter wird und der Himmel wieder ein Himmel ist.",
-    "Abend. Unter einem Felsdach macht er ein kleines Feuer und kocht zum ersten Mal in seinem Leben selbst eine Suppe: Wasser, Brot, eine Zwiebel. Der Kessel steht schief wegen der Beule, und unten wird er schwarz vom Feuer. Blank wie die Sonne ist er nun nicht mehr. Die Suppe schmeckt nach Rauch und nach Zwiebel und nach sonst nichts. Er isst sie ganz auf. So gut wie die der Wirtin ist sie nicht. Aber sie ist von ihm. (Spur für den Epilog: Kunibert kocht.)",
+    "Abend. Vor einem Felsdach macht er ein kleines Feuer und kocht zum ersten Mal in seinem Leben selbst eine Suppe: Wasser, Brot, eine Zwiebel. Der Kessel steht schief wegen der Beule, und unten wird er schwarz vom Feuer. Blank wie die Sonne ist er nun nicht mehr. Die Suppe schmeckt nach Rauch und nach Zwiebel und nach sonst nichts. Er isst sie ganz auf, und mit dem Abwaschwasser gießt er das Feuer aus. So gut wie die der Wirtin ist sie nicht. Aber sie ist von ihm. (Spur für den Epilog: Kunibert kocht.)",
     {
      "wenn": "glut",
-     "text": "Mit glut: Er legt der Glut im kleinen Topf ein Stück Kohle nach. Die Nacht ist kalt, aber der Topf ist warm wie eine Katze."
+     "text": "Mit glut: Er legt der Glut im kleinen Topf ein Stück Kohle nach und stellt ihn ein gutes Stück vom Felsdach weg, hinter einen Stein. Die Nacht ist kalt. Kunibert zieht den Umhang bis zur Nase, und am anderen Ende zieht die Dohle."
     },
     "Heute fragt ihn niemand etwas. Es ist so still, dass er die Dohle im Schlaf seufzen hört.",
     {

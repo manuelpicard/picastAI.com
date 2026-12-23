@@ -127,13 +127,17 @@
     "Vom Turmfenster sieht man den Schlund von der Seite: einen Kessel aus Fels, so groß wie das ganze Tal, und tief unten rote Glut, die sich langsam bewegt wie Haferbrei. Wärmer ist es nirgends auf der Welt, sagt die Alte. Er hat davor gelegen, so lange ich denken kann, und hat nie hineingesehen. Er will nur, was andere haben. Den Stein hat er auch erst haben wollen, als ihn eine unter dem Arm hatte.",
     "Kunibert schaut lange. Da fällt ihm ein, wie es gehen könnte. Nicht den Stein hineinwerfen und fortlaufen: Dann ist der Stein fort, aber der Drache nicht. Er muss ihn fallen sehen, rot und hell. Dann springt er hinterher. Der Drache könnte ihn ja selber heiß hauchen, das kann er. Nur hat er ihn dann schon in den Krallen und fliegt damit fort.",
     "Draußen zieht der Drache seine Kreise um die Berge. Ins Dorf kommt er nicht; was er sucht, liegt still und kühl im Kasten, und der Kasten steht im Brunnentrog. Morgen muss der Stein ihn rufen. Aber erst oben, erst am Rand, keinen Augenblick früher. (Die Aufgabe des großen Tags, für alle ausgesprochen: unterwegs dunkel, oben heiß.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Der kleine Topf schläft unten vor der Werkstatt, im Freien, zwischen den großen Töpfen vom Glockengießer. Kunibert hat ihm noch ein Stück Kohle gegeben."
+    },
     "In der Kammer liegt Kunibert auf dem Rücken und sieht nach oben. Da ist ein Balken. Er ist schief. Genau richtig schief. Kunibert schläft ein, bevor er sich darüber freuen kann. Ruhiges Ende, keine Frage."
    ],
    "ende": true
   },
   "w_glut": {
    "text": [
-    "Zum Dank füllt ihm der Glockengießer einen kleinen Topf aus Ton: Glut aus dem Ofen, Asche darüber und ein Loch im Deckel wie eine Erbse. Glut und Luft, sagt er, daraus wird alles heiß, auch die dickste Glocke. Man muss nur langsam pusten. Er zeigt es, und seine Backen werden rund wie zwei Äpfel. Und trocken muss es sein, ruft er. Trocken!"
+    "Zum Dank füllt ihm der Glockengießer einen kleinen Topf aus Ton: Glut aus dem Ofen, Asche darüber und ein Loch im Deckel wie eine Erbse. Glut und Luft, sagt er, daraus wird alles heiß, auch die dickste Glocke. Man muss nur langsam pusten. Er zeigt es, und seine Backen werden rund wie zwei Äpfel. Und trocken muss es sein, ruft er. Trocken! Und nachts vor die Tür damit, wie mit dem Hund!"
    ],
    "merkt": "glut",
    "weiter": "abend"

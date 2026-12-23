@@ -23,7 +23,7 @@
     },
     {
      "wenn": "glut",
-     "text": "Mit glut: Der kleine Topf ist warm. Er bläst einmal in das Loch, und es leuchtet zurück. Er legt ein Stück Kohle nach."
+     "text": "Mit glut: Vor der Werkstatt steht sein kleiner Topf und ist noch warm. Er bläst einmal in das Loch, und es leuchtet zurück. Er legt ein Stück Kohle nach."
     },
     {
      "wenn": "glocken",
@@ -440,6 +440,10 @@
    "text": [
     "Wie jede Umkehr: erst der Heimweg ins Dorf, die Kinder nehmen ihm den Rucksack ab, dann die lange Tafel und die scharfe Suppe; dort kommt, was oben vom Abend steht. Keiner lacht ihn aus. Die Alte sagt: Vom Berg ist noch jeder einmal wieder heruntergekommen. Die mit dem Topf auch, beim ersten Mal. Der Erzähler sagt nicht, was gefehlt hat.",
     "Vom Turmfenster sieht Kunibert noch einmal hinauf. Oben am Rand, wo der Weg von heute ankommt, hat sich etwas Großes hingelegt, schwarz vor dem roten Schein. Dumm ist der Drache nicht. Er hat gemerkt, dass sein Stein hier heraufkommt, zu ihm. Also muss er nicht suchen. Er liegt auf den warmen Steinen, wartet und sieht sich alles an, was den Hang heraufwill. Der Weg von heute ist zu. Kunibert denkt: Dann eben anders. (Gilt nach jeder Umkehr: Tag sieben ist ein anderer Weg.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Im kleinen Topf ist frische Glut. Er bleibt unten vor der Tür, und keiner sieht, dass es darin glüht."
+    },
     "Kammer, schiefer Balken. Der Stein liegt im Kasten und der Kasten im Wassereimer. Kunibert denkt an den Satz der alten Frau am Pass: Du kannst ihn nicht festhalten. Er hat ihn immer noch nicht verstanden. Ob er wichtig ist? Dann schläft er, sogar schnell. (Ein Faden zum Nachdenken, keine Lösung.) Ruhiges Ende, keine Frage."
    ],
    "ende": true

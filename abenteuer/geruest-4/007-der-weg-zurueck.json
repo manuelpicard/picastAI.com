@@ -341,7 +341,7 @@
     },
     {
      "wenn": "glut",
-     "text": "Mit glut: Am Gürtel hängt der kleine Topf, mit frischer Glut und Asche obenauf."
+     "text": "Mit glut: Vor der Tür steht der kleine Topf, frische Glut, Asche obenauf. Er hängt ihn an den Gürtel."
     },
     "Die Dohle schläft noch. Zum ersten Mal ist er vor ihr auf."
    ],
@@ -1341,7 +1341,7 @@
     "In der Kammer unter dem Turm liegt der Stein im Kasten und schläft, als wäre nichts gewesen. (Der Faden: genau ein Hinweis auf etwas, das den Stein dunkel hält.)",
     {
      "wenn": "glut",
-     "text": "Mit glut: Der kleine Topf steht daneben auf dem Brett. Man sieht nicht, dass er brennt."
+     "text": "Mit glut: Unten vor der Tür steht der kleine Topf. Alle gehen daran vorbei. Keiner sieht, dass es darin glüht."
     },
     {
      "wenn": {

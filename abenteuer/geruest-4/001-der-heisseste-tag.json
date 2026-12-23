@@ -125,7 +125,7 @@
     },
     {
      "wenn": "glut",
-     "text": "Mit glut: Der kleine Topf mit der Glut steht auf der Fensterbank, und Kunibert legt das erste Stück Kohle nach."
+     "text": "Mit glut: Der kleine Topf mit der Glut bleibt draußen im Hof, auf dem Stein neben dem Brunnen. Kunibert legt das erste Stück Kohle nach. Dass es darin glüht, sieht man nicht. (An allen Tagen: Glut steht nachts im Freien, nie in einem Raum, in dem jemand schläft.)"
     },
     {
      "wenn": {
@@ -242,7 +242,7 @@
   },
   "sc_glut": {
    "text": [
-    "Der Schmied legt eine kalte Stange in die Esse und tritt den Blasebalg, langsam, ganz langsam. Grau wird dunkelrot, dunkelrot wird hell. Heiß wird etwas nicht, weil einer es eilig hat, sagt er. Glut und Luft, mehr braucht es nicht. Er füllt Kunibert einen kleinen Topf aus Ton mit Glut, eine dicke Lage Asche darüber und ein Loch im Deckel, so groß wie eine Erbse. Jeden Abend ein Stück Kohle nachlegen, dann lebt sie bis zu den Feuerbergen."
+    "Der Schmied legt eine kalte Stange in die Esse und tritt den Blasebalg, langsam, ganz langsam. Grau wird dunkelrot, dunkelrot wird hell. Heiß wird etwas nicht, weil einer es eilig hat, sagt er. Glut und Luft, mehr braucht es nicht. Er füllt Kunibert einen kleinen Topf aus Ton mit Glut, eine dicke Lage Asche darüber und ein Loch im Deckel, so groß wie eine Erbse. Jeden Abend ein Stück Kohle nachlegen, dann lebt sie bis zu den Feuerbergen. Und nachts stellst du sie vor die Tür, sagt er noch. Glut schläft draußen. Nie da, wo du schläfst."
    ],
    "merkt": "glut",
    "weiter": "zum_haus"
