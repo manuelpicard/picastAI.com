@@ -35,7 +35,7 @@
   "an_wahrheit": {
    "text": [
     "Kunibert steigt auf den Brunnenrand. Ja, sagt er. Er kommt mir nach. Vielleicht schon heute Abend. Ich bringe den Stein zurück, damit er nie wieder fortfliegt, nicht zu uns und nicht zu euch. Wie, weiß ich noch nicht genau. Ein paar machen ihre Türen zu. Dann sagt die Alte: Die mit dem Topf hat uns damals nichts gesagt. Kein Wort. Du sagst es wenigstens.",
-    "Sie zieht den Lappen aus der kleinsten Glocke. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Wir läuten für dich. Er hört sie leider auch. Dann kommt er immer tief herunter und sieht nach, wer da lärmt."
+    "Sie zieht den Lappen aus der kleinsten Glocke. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Aber er hört sie leider auch. Dann kommt er tief herunter und sieht nach, wer da lärmt. Darum läuten wir erst, wenn du es willst. Sie klopft an seinen Kupferkessel. Einmal da drauf. Kupfer hört man weit."
    ],
    "merkt": "glocken",
    "weiter": "nachmittag"
@@ -107,6 +107,7 @@
   "abend": {
    "text": [
     "Abend. Er darf in der Kammer unter dem Glockenturm schlafen. Es gibt Suppe, sehr scharf. Am Tisch fragen elf Leute gleichzeitig. Kunibert denkt an einen Tisch, an dem niemand fragt, und wird auf einmal sehr müde. (Die Fragen der anderen, zum letzten Mal so viele.)",
+    "Der Glockengießer hört keine Frage, also antwortet er auf keine. Er zeigt Kunibert über den Tisch seinen Holzlöffel. Der ist vorn schwarz und nur noch halb so lang. Holz hält so etwas Heißes nicht lange aus, ruft er. Und Handschuhe noch kürzer! Dann beißt er in sein Brot, frisch aus dem Ofen, und verbrennt sich nicht. Außen heiß ist schnell kalt! Nur was durch und durch glüht, das bleibt heiß! (Für alle zu hören. Zwei Sätze, die am Berg zählen: der Stiel der Schaufel und der Stein aus der kleinen Glut.)",
     {
      "wenn": {
       "eins": [
@@ -167,7 +168,7 @@
   },
   "w_glocken": {
    "text": [
-    "Als es kühler wird, sagt Kunibert ihnen beim Nähen, was morgen geschieht, ganz ohne Brunnenrand. Er sagt auch das Schlimme. Keiner steht auf. Die Alte beißt einen Faden ab. Die mit dem Topf hat uns damals nichts gesagt, sagt sie. Dann zieht sie den Lappen aus der Glocke über ihrer Tür. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Wir läuten. Er hört sie leider auch. Dann kommt er immer tief herunter und sieht nach, wer da lärmt."
+    "Als es kühler wird, sagt Kunibert ihnen beim Nähen, was morgen geschieht, ganz ohne Brunnenrand. Er sagt auch das Schlimme. Keiner steht auf. Die Alte beißt einen Faden ab. Die mit dem Topf hat uns damals nichts gesagt, sagt sie. Dann zieht sie den Lappen aus der Glocke über ihrer Tür. Im Dampf sieht da oben keiner die Hand vor den Augen. Wenn du die Glocken im Rücken hörst, gehst du geradeaus. Er hört sie leider auch. Dann kommt er tief herunter und sieht nach, wer da lärmt. Schlag an deinen Kessel, wenn du sie brauchst. Vorher läuten wir nicht."
    ],
    "merkt": "glocken",
    "weiter": "abend"
