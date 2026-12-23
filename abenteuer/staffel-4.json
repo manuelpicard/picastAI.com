@@ -2,7 +2,9 @@
   "id": "staffel-4",
   "titel": "Die Reise zu den Feuerbergen",
   "tagesansage": "Es ist Sommer.",
-  "folgen": [],
+  "folgen": [
+    "001-der-heisseste-tag"
+  ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
     "wirtin": "Die Wirtin: ruhig und warm, spricht leise, fragt nichts",
