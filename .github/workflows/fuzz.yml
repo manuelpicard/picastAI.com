@@ -1,0 +1,53 @@
+name: Fuzzing
+
+# Fuzzing der Abenteuer-Logik der Firmware (firmware/esp32-s3/test/fuzz, erklärt in firmware/esp32-s3/README.md,
+# Abschnitt „Fuzzing“): Der Fuzzer verändert eine Karte, die Tastendrücke und den Stand so lange, bis er neue Wege im
+# Programm findet. Läuft nur, wenn sich die Logik, das Format der Karte oder die Fuzzer selbst ändern. Nicht bei
+# Folgen-PRs: Ein Fund ist ein Fehler in der Firmware, nicht in einer Folge.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/esp32-s3/main/kb_abenteuer.*"
+      - "firmware/esp32-s3/main/kb_karte.*"
+      - "firmware/esp32-s3/test/fuzz/**"
+      - "firmware/esp32-s3/test/takt-karte.mjs"
+      - "abenteuer/karte.mjs"
+      - ".github/workflows/fuzz.yml"
+  pull_request:
+    paths:
+      - "firmware/esp32-s3/main/kb_abenteuer.*"
+      - "firmware/esp32-s3/main/kb_karte.*"
+      - "firmware/esp32-s3/test/fuzz/**"
+      - "firmware/esp32-s3/test/takt-karte.mjs"
+      - "abenteuer/karte.mjs"
+      - ".github/workflows/fuzz.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: clang mit libFuzzer
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang libclang-rt-dev
+      - name: Zwei Minuten je Ziel
+        run: bash firmware/esp32-s3/test/fuzz/fuzz.sh 120
+      # Ein Fund liegt als Datei crash-… oder timeout-… im Arbeitsordner: aufheben, damit er sich nachstellen lässt.
+      - name: Fund aufheben
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-fund
+          path: |
+            /tmp/kb_fuzz/crash-*
+            /tmp/kb_fuzz/timeout-*
+            /tmp/kb_fuzz/oom-*
+            /tmp/kb_fuzz/*.log
+          if-no-files-found: ignore
+          retention-days: 30

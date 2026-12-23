@@ -86,6 +86,10 @@ for (const zeile of readFileSync(logDatei, "utf8").split("\n")) {
       aus.push(`${rel()}  ♪ Klang: ${klang.get(nr) ?? nr}`);
       continue;
     }
+    if (ak === "G") {
+      aus.push(`${rel()}  ♪ Taste: ${["Schwert", "Schild", "Laterne"][Math.floor(nr / 2)]}, ${nr % 2 ? "entschieden" : "erster Druck"}`);
+      continue;
+    }
     const s = stueck.get(nr);
     const text = s?.text ?? `(Stück ${nr})`;
     const r = rolle.get(text) ?? (nr >= 3306 ? "Satz des Geräts" : "");

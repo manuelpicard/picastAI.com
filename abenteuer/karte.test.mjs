@@ -3,13 +3,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, kiHinweis, titelSatz, rueckblick, zuletztGespielt } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, FESTE_SAETZE, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED } from "./karte.mjs";
+import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER, TASTEN_ORDNER } from "./karte.mjs";
+import { machLauter } from "./lauter.mjs";
+import { alleTastenklaenge } from "./tastenklang.mjs";
 import { mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI } from "./ki-hinweis.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
@@ -99,7 +101,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
 });
 
 test("Format 7: Die Sätze der Bücher sind feste Sätze, kommen nach allen anderen Stücken und werden vertont", () => {
-  assert.equal(FORMAT, 9);
+  assert.equal(FORMAT, 10);
   const kopf = readFileSync(join(FIRMWARE, "main", "kb_abenteuer.h"), "utf8");
   assert.match(kopf, new RegExp(`#define KB_ABT_FORMAT\\s+${FORMAT}\\b`), "karte.mjs und kb_abenteuer.h haben dieselbe Formatnummer");
   assert.match(kopf, new RegExp(`#define KB_ABT_BUECHER\\s+${BUCH_SAETZE.length}\\b`));
@@ -225,6 +227,40 @@ test("Karte: Tondateien kommen unter ihrer Nummer auf die Karte, falsche Formate
   assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(1))));
 });
 
+test("Karte: jede Wahltaste hat ihre zwei Klänge auf der Karte, auch ohne Dateien im Klang-Ordner", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-tasten-"));
+  const tonOrdner = join(ordner, "ton"), klangOrdner = join(ordner, "klang"), ziel = join(ordner, "karte");
+  mkdirSync(tonOrdner); mkdirSync(klangOrdner);
+  const auf = (datei) => join(ziel, "KUNIBERT", datei);
+  const bau = (mehr = {}) => schreibeKarte({ staffel, folgen, ziel, kennungen: { [ERZAEHLER]: "stimme-a" }, tonOrdner, klangOrdner, ...mehr });
+  // Ohne Dateien: frisch gerechnet, dieselben wie im Klang-Ordner. Sie zählen nicht als Tonstück und nicht als Klang.
+  assert.equal(bau().mitKlang, 0);
+  const klaenge = alleTastenklaenge();
+  const dateien = ["SCHWERT1.WAV", "SCHWERT2.WAV", "SCHILD1.WAV", "SCHILD2.WAV", "LATERNE1.WAV", "LATERNE2.WAV"];
+  assert.deepEqual(readdirSync(auf(TASTEN_ORDNER)).sort(), [...dateien].sort());
+  dateien.forEach((d, i) => assert.ok(readFileSync(auf(`${TASTEN_ORDNER}/${d}`)).equals(klaenge[i].wav), d));
+  assert.ok(klaenge.every((k) => passtZumGeraet(k.wav)));
+  const inhalt = () => JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8")).tasten;
+  assert.deepEqual(inhalt()[1], { datei: "TASTEN/SCHWERT2.WAV", taste: "schwert", art: "wahl" });
+  // Eine eigene Datei im Klang-Ordner geht vor; im falschen Format zählt sie nicht.
+  writeFileSync(join(klangOrdner, "taste_schild.wav"), wav());
+  writeFileSync(join(klangOrdner, "taste_laterne.wav"), wav(16000));
+  assert.equal(bau().falschesFormat, 1);
+  assert.ok(readFileSync(auf("TASTEN/SCHILD1.WAV")).equals(wav()));
+  assert.ok(readFileSync(auf("TASTEN/LATERNE1.WAV")).equals(klaenge[4].wav));
+  // Lauter für den kleinen Lautsprecher: derselbe Gewinn wie für die Stimme, sonst gingen die Klänge unter.
+  const leise = wav();
+  for (let i = 44; i + 1 < leise.length; i += 2) leise.writeInt16LE(i % 4 ? 2000 : -2000, i);
+  writeFileSync(join(tonOrdner, tonName(karte.stuecke[0].text, "stimme-a")), leise);
+  const { gewinnDb } = bau({ lauter: true });
+  assert.ok(gewinnDb > 5);
+  assert.ok(readFileSync(auf("TASTEN/SCHWERT1.WAV")).equals(machLauter(klaenge[0].wav, gewinnDb)));
+  // Nur die Daten: keine Tondateien, auch diese nicht (und alte sind weg).
+  bau({ nurDaten: true });
+  assert.ok(!existsSync(auf(TASTEN_ORDNER)));
+  assert.deepEqual(inhalt(), []);
+});
+
 test("Karte: passtZumGeraet lehnt ab, was das Gerät stumm überspringen würde", () => {
   const mitLaenge = (laenge, gesamt = 44 + 480) => { const b = wav().subarray(0, gesamt); const c = Buffer.from(b); c.writeUInt32LE(laenge, 40); return c; };
   assert.equal(passtZumGeraet(mitLaenge(0)), false); // Kopf sagt: keine Daten
@@ -239,14 +275,24 @@ test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
   const ziel = join(mkdtempSync(join(tmpdir(), "kunibert-stand-")), "karte");
   schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
   const kunibert = join(ziel, "KUNIBERT");
-  writeFileSync(join(kunibert, "STAND.TXT"), "001-x: wort\n#ENDE\n");
-  writeFileSync(join(kunibert, "STAND.NEU"), "001-x:\n#ENDE\n");
-  writeFileSync(join(kunibert, "T", "00000.WAV"), wav());
+  // Seit Format 10 liegt der Stand im eigenen Ordner STAND. Den legt schon der erste Bau an.
+  const stand = join(kunibert, STAND_ORDNER);
+  assert.ok(existsSync(stand), "der Ordner für den Stand ist auf der Karte");
+  writeFileSync(join(stand, "STAND.TXT"), "001-x: wort\n#ENDE\n");
+  writeFileSync(join(stand, "STAND.NEU"), "001-x:\n#ENDE\n");
+  writeFileSync(join(stand, "STAND2.TXT"), "001-x:\n#ENDE\n");
+  writeFileSync(join(stand, "BUCH.TXT"), "2\n");
+  writeFileSync(join(kunibert, "T", "000", "00000.WAV"), wav());
+  mkdirSync(join(kunibert, "T", "999"));
+  writeFileSync(join(kunibert, "T", "999", "99900.WAV"), wav());
   writeFileSync(join(kunibert, "STAFFEL.KB"), "alt");
   schreibeKarte({ staffel, folgen, ziel, nurDaten: true });
-  assert.equal(readFileSync(join(kunibert, "STAND.TXT"), "utf8"), "001-x: wort\n#ENDE\n");
-  assert.equal(readFileSync(join(kunibert, "STAND.NEU"), "utf8"), "001-x:\n#ENDE\n");
-  assert.ok(!existsSync(join(kunibert, "T", "00000.WAV"))); // alte Tondateien sind weg
+  assert.equal(readFileSync(join(stand, "STAND.TXT"), "utf8"), "001-x: wort\n#ENDE\n");
+  assert.equal(readFileSync(join(stand, "STAND.NEU"), "utf8"), "001-x:\n#ENDE\n");
+  assert.equal(readFileSync(join(stand, "STAND2.TXT"), "utf8"), "001-x:\n#ENDE\n");
+  assert.equal(readFileSync(join(stand, "BUCH.TXT"), "utf8"), "2\n");
+  assert.ok(!existsSync(join(kunibert, "T", "000", "00000.WAV"))); // alte Tondateien sind weg
+  assert.ok(!existsSync(join(kunibert, "T", "999"))); // und alte Unterordner auch
   assert.ok(readFileSync(join(kunibert, "STAFFEL.KB")).equals(karte.daten));
   assert.ok(existsSync(join(kunibert, "K")));
 });
@@ -517,11 +563,42 @@ test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-N
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 
+test("Format 10: Tondateien liegen zu je 100 in Unterordnern, der Stand hat einen eigenen Ordner, wie in kb_karte.h", () => {
+  assert.equal(dateiName(0), "000/00000.WAV");
+  assert.equal(dateiName(99), "000/00099.WAV");
+  assert.equal(dateiName(100), "001/00100.WAV");
+  assert.equal(dateiName(4217), "042/04217.WAV");
+  assert.equal(dateiName(65535), "655/65535.WAV");
+  const kopf = readFileSync(join(FIRMWARE, "main", "kb_karte.h"), "utf8");
+  assert.match(kopf, new RegExp(`#define KB_KARTE_TON_JE_ORDNER\\s+${TON_JE_ORDNER}u\\b`), "karte.mjs und kb_karte.h legen gleich viele Tondateien in einen Unterordner");
+  assert.match(kopf, new RegExp(`#define KB_KARTE_STAND_ORDNER\\s+"${STAND_ORDNER}"`), "karte.mjs und kb_karte.h nennen den Ordner für den Stand gleich");
+  const quelle = readFileSync(join(FIRMWARE, "main", "kb_karte.c"), "utf8");
+  assert.match(quelle, /"%s\/%03u\/%05u\.WAV"/, "kb_karte.c baut den Namen einer Tondatei wie dateiName");
+  // Die Karte selbst: Jeder Unterordner ist da, auch ohne Tondateien (das Gerät legt keine Ordner für Ton an), und
+  // inhalt.json nennt jede Tondatei mit ihrem Unterordner.
+  const ziel = mkdtempSync(join(tmpdir(), "kunibert-format10-"));
+  try {
+    const gebaut = schreibeKarte({ staffel: staffel5, folgen: [folge5], ziel, nurDaten: true });
+    const inhalt = JSON.parse(readFileSync(join(ziel, "inhalt.json"), "utf8"));
+    assert.equal(inhalt.format, FORMAT);
+    assert.ok(inhalt.stuecke.length > 0);
+    for (const [n, st] of inhalt.stuecke.entries()) {
+      assert.equal(st.datei, `T/${dateiName(n)}`);
+      assert.ok(existsSync(join(ziel, "KUNIBERT", "T", dateiName(n).split("/")[0])), `Unterordner für Tonstück ${n}`);
+    }
+    for (const kl of inhalt.klaenge ?? []) assert.match(kl.datei, /^K\/\d{3}\/\d{5}\.WAV$/);
+    assert.ok(existsSync(join(ziel, "KUNIBERT", "K", "000")));
+    assert.ok(gebaut);
+  } finally {
+    rmSync(ziel, { recursive: true, force: true });
+  }
+});
+
 test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.json; Folgen ohne Nachfrage behalten ihre Stücke", () => {
-  assert.equal(FORMAT, 9);
+  assert.equal(FORMAT, 10);
   assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
   const kt = packe(staffel5, [folge5]);
-  assert.equal(kt.daten.readUInt16LE(4), 9);
+  assert.equal(kt.daten.readUInt16LE(4), FORMAT);
   const nr = kt.stuecke.findIndex((s) => s.text === NACHFRAGE);
   assert.ok(nr >= 0, "die Nachfrage hat eine Nummer");
   assert.deepEqual(kt.stuecke[nr], { stimme: ERZAEHLER, text: NACHFRAGE });
@@ -818,7 +895,6 @@ test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; o
   assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { nicht: { alle: ["sattel"] } }, text: "Kein Sattel." }] }, [], ["alle", "nicht"]), []);
   assert.deepEqual(startwissenFehlt(staffel, folgen, []), [], "Staffel 1: nichts aus einer Staffel davor");
   const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-staffeln-")));
-  const { rmSync } = await import("node:fs");
   t.after(() => rmSync(wurzel, { recursive: true, force: true }));
   const baue = (...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", ...args], { encoding: "utf8" });
   const eins = baue("--staffel", "1", "--ziel", join(wurzel, "k1"));
@@ -833,7 +909,7 @@ test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; o
   // Mit Entwürfen: Die Folgen fragen nach pferd und mut aus Staffel 1, das kann das Format nicht.
   const davor = baue("--staffel", "2", "--mit-entwuerfen", "--ziel", join(wurzel, "k3"));
   assert.equal(davor.status, 1);
-  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 9\)/);
+  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 10\)/);
   assert.ok(!existsSync(join(wurzel, "k3", "KUNIBERT", "STAFFEL.KB")));
   // --staffel=2 (mit Gleichheitszeichen) wählt Staffel 2 wie --staffel 2.
   assert.match(baue("--staffel=2", "--ziel", join(wurzel, "k6")).stderr, /Keine Folge ist freigegeben/);

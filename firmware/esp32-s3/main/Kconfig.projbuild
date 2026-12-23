@@ -104,7 +104,8 @@ menu "Ritter Kunibert"
             help
                 So lange ohne neuen Druck auf eine Taste und ohne Ton, dann sind alle Lichter aus
                 (bereit, Pause, ohne Karte, ohne neuen Tag). An einer Wahl, im Takt und im Menü
-                nie. Jeder neue Druck macht sie wieder an und zählt wie sonst. Seit 17.12.2026
+                nie. Nach dem Ende eines Tages ist die Erzähltaste unabhängig davon nach
+                2 Minuten dunkel. Jeder neue Druck macht sie wieder an und zählt wie sonst. Seit 17.12.2026
                 (Gerätetest am Prüfstand: ein vergessenes Gerät leuchtete die ganze Nacht).
                 Vorläufig, am Gerät mit Erwachsenen zu prüfen.
 

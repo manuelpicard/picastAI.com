@@ -17,7 +17,7 @@ int KB_KARTE_UMBENENNEN(const char *alt, const char *neu);
 #define KB_KARTE_UMBENENNEN rename
 #endif
 
-/** Platz für "<wurzel>/KUNIBERT/T/00000.WAV" und "<wurzel>/KUNIBERT/STAND.NEU" mit der längsten Wurzel. */
+/** Platz für "<wurzel>/KUNIBERT/TASTEN/LATERNE1.WAV" (der längste Name) mit der längsten Wurzel. */
 #define PFAD_LAENGE (KB_KARTE_WURZEL_MAX + 32)
 /** So groß wird der Puffer zuerst; reicht er nicht, wird er verdoppelt, bis zur Grenze der Datei. */
 #define ANFANG_PUFFER 2048u
@@ -45,7 +45,30 @@ static kb_karte_fehler_t lies_datei(const char *name, size_t max, uint8_t **date
     if (f == NULL) {
         return errno == ENOENT ? KB_KARTE_FEHLT : KB_KARTE_LESEN;
     }
+    // Verrät die Datei ihre Länge, ist der Puffer gleich passend: Er wird dann nie verdoppelt. Mit dem Verdoppeln
+    // belegte eine Staffel von 42 KB am Ende 64 KB und beim Umziehen kurz 96 KB. Der RP2040 hat nur 264 KB, und eine
+    // Staffel über 128 KB wäre dort am Speicher gescheitert, weit unter KB_KARTE_STAFFEL_MAX.
     size_t groesse = ANFANG_PUFFER;
+    if (fseek(f, 0, SEEK_END) == 0) {
+        long ende = ftell(f);
+        if (fseek(f, 0, SEEK_SET) != 0) {
+            fclose(f);
+            return KB_KARTE_LESEN;
+        }
+        if (ende > 0 && (unsigned long)ende > max) {
+            // Zu groß, wenn sich wirklich etwas lesen lässt. (Ein Ordner mit diesem Namen meldet auf dem Rechner eine
+            // riesige Länge, lässt sich aber nicht lesen: Das ist ein Lesefehler.)
+            unsigned char probe;
+            bool lesbar = fread(&probe, 1, 1, f) == 1;
+            fclose(f);
+            return lesbar ? KB_KARTE_GROESSE : KB_KARTE_LESEN;
+        }
+        if (ende > 0) {
+            groesse = (size_t)ende + 1; // ein Byte mehr: So endet das Lesen, ohne dass der Puffer voll wird
+        }
+    } else {
+        clearerr(f); // die Länge bleibt unbekannt: lesen und bei Bedarf verdoppeln
+    }
     size_t n = 0;
     uint8_t *puffer = malloc(groesse + 1);
     kb_karte_fehler_t fehler = puffer == NULL ? KB_KARTE_SPEICHER : KB_KARTE_OK;
@@ -122,11 +145,16 @@ static bool entferne(const char *name)
     return remove(name) == 0 || errno == ENOENT;
 }
 
-/** Die Dateien des Stands eines Buchs: Buch 1 STAND.TXT und STAND.NEU, Buch 2 und 3 STAND2 und STAND3 (8.3-Namen). */
+/**
+ * Die Dateien des Stands eines Buchs: Buch 1 STAND.TXT und STAND.NEU, Buch 2 und 3 STAND2 und STAND3 (8.3-Namen).
+ * Seit Karte Format 10 liegen sie im eigenen Ordner KUNIBERT/STAND (kb_karte.h, KB_KARTE_STAND_ORDNER).
+ */
 static bool stand_pfade(char *txt, char *neu, const char *wurzel, uint8_t buch)
 {
-    static const char *const TXT[KB_KARTE_BUECHER] = { "STAND.TXT", "STAND2.TXT", "STAND3.TXT" };
-    static const char *const NEU[KB_KARTE_BUECHER] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
+    static const char *const TXT[KB_KARTE_BUECHER] = { KB_KARTE_STAND_ORDNER "/STAND.TXT", KB_KARTE_STAND_ORDNER "/STAND2.TXT",
+                                                       KB_KARTE_STAND_ORDNER "/STAND3.TXT" };
+    static const char *const NEU[KB_KARTE_BUECHER] = { KB_KARTE_STAND_ORDNER "/STAND.NEU", KB_KARTE_STAND_ORDNER "/STAND2.NEU",
+                                                       KB_KARTE_STAND_ORDNER "/STAND3.NEU" };
     if (buch < 1 || buch > KB_KARTE_BUECHER) {
         return false;
     }
@@ -255,12 +283,22 @@ kb_karte_fehler_t kb_karte_schreibe_stand_buch(const char *wurzel, const kb_abt_
     return KB_KARTE_OK;
 }
 
+bool kb_karte_stand_ordner(const char *wurzel, char *aus, size_t platz)
+{
+    char name[PFAD_LAENGE];
+    if (aus == NULL || !pfad(name, wurzel, KB_KARTE_STAND_ORDNER) || strlen(name) >= platz) {
+        return false;
+    }
+    memcpy(aus, name, strlen(name) + 1);
+    return true;
+}
+
 // --- Bücher ---
 
 uint8_t kb_karte_lies_buch(const char *wurzel)
 {
     char name[PFAD_LAENGE];
-    if (!pfad(name, wurzel, "BUCH.TXT")) {
+    if (!pfad(name, wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT")) {
         return 1;
     }
     uint8_t *text = NULL;
@@ -292,7 +330,7 @@ kb_karte_fehler_t kb_karte_schreibe_buch(const char *wurzel, uint8_t buch)
     if (buch < 1 || buch > KB_KARTE_BUECHER) {
         return KB_KARTE_PFAD;
     }
-    if (!pfad(name, wurzel, "BUCH.TXT")) {
+    if (!pfad(name, wurzel, KB_KARTE_STAND_ORDNER "/BUCH.TXT")) {
         return KB_KARTE_PFAD;
     }
     char text[2] = { (char)('0' + buch), '\n' };
@@ -379,15 +417,9 @@ void kb_ton_stelle_leiser(int16_t *werte, size_t n, uint8_t stufe)
     }
 }
 
-kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
-                           void *arg)
+/** Spielt eine Tondatei: Kopf prüfen, dann Block für Block an die Senke. */
+static kb_spiel_t spiele_datei(const char *name, uint8_t stufe, kb_ton_senke_t senke, void *arg)
 {
-    char teil[16];
-    char name[PFAD_LAENGE];
-    int t = snprintf(teil, sizeof(teil), "%s/%05u.WAV", klang ? "K" : "T", (unsigned)nummer);
-    if (t <= 0 || (size_t)t >= sizeof(teil) || !pfad(name, wurzel, teil)) {
-        return KB_SPIEL_LESEN;
-    }
     errno = 0;
     FILE *f = fopen(name, "rb");
     if (f == NULL) {
@@ -437,6 +469,35 @@ kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint
         ergebnis = KB_SPIEL_FORMAT; // nichts zu hören: zählt wie eine kaputte Datei
     }
     return ergebnis;
+}
+
+kb_spiel_t kb_karte_spiele(const char *wurzel, bool klang, uint16_t nummer, uint8_t stufe, kb_ton_senke_t senke,
+                           void *arg)
+{
+    char teil[20];
+    char name[PFAD_LAENGE];
+    // Je KB_KARTE_TON_JE_ORDNER Dateien ein Unterordner (Karte Format 10): T/042/04217.WAV.
+    int t = snprintf(teil, sizeof(teil), "%s/%03u/%05u.WAV", klang ? "K" : "T",
+                     (unsigned)nummer / KB_KARTE_TON_JE_ORDNER, (unsigned)nummer);
+    if (t <= 0 || (size_t)t >= sizeof(teil) || !pfad(name, wurzel, teil)) {
+        return KB_SPIEL_LESEN;
+    }
+    return spiele_datei(name, stufe, senke, arg);
+}
+
+kb_spiel_t kb_karte_spiele_taste(const char *wurzel, uint8_t taste, bool zweiter, uint8_t stufe, kb_ton_senke_t senke,
+                                 void *arg)
+{
+    static const char *const NAME[KB_ABT_TASTEN][2] = {
+        { KB_KARTE_TASTEN_ORDNER "/SCHWERT1.WAV", KB_KARTE_TASTEN_ORDNER "/SCHWERT2.WAV" },
+        { KB_KARTE_TASTEN_ORDNER "/SCHILD1.WAV", KB_KARTE_TASTEN_ORDNER "/SCHILD2.WAV" },
+        { KB_KARTE_TASTEN_ORDNER "/LATERNE1.WAV", KB_KARTE_TASTEN_ORDNER "/LATERNE2.WAV" },
+    };
+    char name[PFAD_LAENGE];
+    if (taste >= KB_ABT_TASTEN || !pfad(name, wurzel, NAME[taste][zweiter ? 1 : 0])) {
+        return KB_SPIEL_LESEN;
+    }
+    return spiele_datei(name, stufe, senke, arg);
 }
 
 // --- Ein Tag ohne Wahltasten ---

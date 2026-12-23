@@ -11,6 +11,8 @@
 
 typedef unsigned char BYTE;
 typedef unsigned int UINT;
+typedef uint32_t DWORD;
+typedef uint32_t LBA_t;
 typedef uint64_t FSIZE_t;
 typedef char TCHAR;
 
@@ -41,15 +43,22 @@ typedef enum {
 #define FA_WRITE         0x02
 #define FA_CREATE_ALWAYS 0x08
 
+#define FS_FAT32 3
+
+/** Nur, was main/kb_rp_platz.c liest. Der Prüfstand hat keine Belegungstabelle: fs_type bleibt 0 (test_platz.c setzt mehr). */
 typedef struct {
-    int dummy;
+    BYTE fs_type;
+    BYTE pdrv;
+    DWORD last_clst;
+    DWORD n_fatent;
+    LBA_t fatbase;
 } FATFS;
 
 typedef struct {
     int art;          /**< 1 Datei auf dem Rechner (lesen), 2 Tondatei des Prüfstands, 3 schreiben */
     FILE *f;
     char pfad[1200];
-    char name[64];    /**< Name auf der Karte, zum Beispiel KUNIBERT/T/00012.WAV */
+    char name[64];    /**< Name auf der Karte, zum Beispiel KUNIBERT/T/000/00012.WAV */
     uint8_t *puffer;  /**< beim Schreiben: steht erst nach f_close auf der Karte */
     size_t n, platz;
     FSIZE_t pos, groesse;
@@ -68,3 +77,4 @@ FSIZE_t f_tell(FIL *fp);
 FSIZE_t f_size(FIL *fp);
 FRESULT f_unlink(const TCHAR *path);
 FRESULT f_rename(const TCHAR *path_old, const TCHAR *path_new);
+FRESULT f_mkdir(const TCHAR *path);

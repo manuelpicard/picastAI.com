@@ -134,6 +134,16 @@ Anlass: zweite Prüfung von PR #325. Aus `kicad/kunibert-p2.kicad_pcb` sind alle
 - **Beim ersten Einschalten messen:** Nur mit Akku, ohne USB, soll an C20 (VBUS) weniger als 1 V liegen. Grund: R14 (100 kΩ) zieht VBUS auf Masse. Lässt die Diode D1 rückwärts zu viel Strom durch, steigt VBUS, und Q1 schaltet den Akku nur halb durch; bei fast leerem Akku ginge das Gerät dann zu früh aus (Einschätzung). Abhilfe wäre R14 = 10 kΩ, auch für die Serie.
 - **Nicht geprüft:** ob die Gerber-Dateien genau dieser Platine entsprechen, die Drehung der Teile (zeigt die Vorschau von JLCPCB) und alles, was man nur messen kann.
 
+### Nachtrag 22.12.2026, abends: was die Firmware von den Teilen braucht (Claude, vorläufig)
+
+Anlass: Auftrag des Betreibers „teste das gesamte gerät komplett durch“. Die Firmware lief dafür auf einem nachgebildeten Chip ([`../../firmware/rp2040/README.md`](../../firmware/rp2040/README.md), Abschnitt „Emulator“). An der Platine ist nichts zu ändern.
+
+- **Flash:** Bestellt ist ein W25Q128JVS mit 16 MB (`fertigung/kunibert-p2-bom.csv`), nicht der W25Q16JV mit 2 MB aus den Tabellen oben. Das passt: Die Firmware rechnet mit 2 MB und nutzt davon nur einen kleinen Teil. Für die Serie reichen 2 MB.
+- **Quarz:** Der Quarz `ABLS-12.000MHZ-B4-T` in der großen Bauform braucht nach dem Einschalten länger, bis er ruhig schwingt. Die Firmware wartet darum rund 64 ms statt der üblichen 6 ms (`firmware/rp2040/CMakeLists.txt`, `PICO_XOSC_STARTUP_DELAY_MULTIPLIER`). Wer auf diese Platine eine andere Firmware spielt, setzt dieselbe Zahl; sonst startet sie unter Umständen nicht.
+- **Verstärker:** Der bestellte MAX98357A kann laut [Datenblatt](https://www.analog.com/media/en/knowledge-bundles/max98357a-max98357b.md) keine 24 kHz („NOT supported“), und so viele Werte je Sekunde haben unsere Tondateien. Die Firmware rechnet den Ton darum auf 48 kHz hoch. Der NS4168 aus dem Nachtrag 22:10 kann 8 bis 96 kHz; mit 48 kHz gehen beide. Wer den Verstärker mit einer anderen Firmware probiert, nimmt 48 kHz.
+- **Speicherkarte:** Karten mit 4 bis 32 GB (FAT32). Karten bis 2 GB kann der Kartentreiber nicht lesen. Größere sind ab Werk anders formatiert (exFAT) und nicht geprüft; eine mit 64 GB, als FAT32 formatiert, ging im Emulator.
+- **Strom im Leerlauf:** Ist das Gerät an und dunkel, schläft der Prozessor 99,9 % der Zeit. Der Takt läuft aber weiter. Geschätzt sind das 25 bis 30 mA mit Karte und Regler; ein Akku mit 1.200 mAh wäre nach ein bis zwei Tagen leer. Darum steht in der Anleitung „Bitte ausschalten“. Am Gerät messen (offen).
+
 ## Nicht geprüft
 
 - Nichts davon ist gebaut, gelötet oder gemessen. Die Firmware baut, ist aber auf keinem Gerät gelaufen.
