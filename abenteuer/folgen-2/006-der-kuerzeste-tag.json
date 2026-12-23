@@ -24,7 +24,15 @@
         { "text": "Und dann war da noch die lange Stange. Kunibert drehte sich damit um. Hinten fiel ein Besen um, und vorn ein Eimer.", "wenn": "stange" },
         { "text": "Das war alles. Es klapperte kein bisschen.", "wenn": { "nicht": { "eins": ["eisnaegel", "seil", "meissel", "windlicht", "stange"] } } }
       ],
-      "weiter": "mittag"
+      "weiche": [
+        {
+          "wenn": "schleppe",
+          "ziel": "aufbruch"
+        },
+        {
+          "ziel": "mittag"
+        }
+      ]
     },
     "mittag": {
       "text": [
@@ -77,13 +85,14 @@
     },
     "aufbruch": {
       "text": [
-        { "text": "Da fuhr der Kutscher mit dem Schlitten vor, hinten den Sack mit den Knochen. Er stopfte Stroh in die Schellen am Geschirr, in jede einzelne. „Die sind heute still“, sagte er. „Bis du sie brauchst.“", "wenn": "schleppe", "stimmen": ["kutscher", "kutscher"] },
+        { "text": "Um Mittag fuhr der Kutscher mit dem Schlitten vor, hinten den Sack mit den Knochen. In jeder Schelle am Geschirr steckte Stroh. „Die sind heute still“, sagte er. „Bis du sie brauchst.“", "wenn": "schleppe", "stimmen": ["kutscher", "kutscher"] },
         { "text": "Der Braune blies Kunibert warm in den Kragen.", "wenn": "pferd" },
         { "text": "„Ich warte unten am Waldrand“, sagte der Kutscher. „Tritt hinter dem Felsen hervor und heb den Arm. Dann fahre ich los.“ Kunibert nickte. Der Braune nickte auch.", "wenn": "schleppe", "stimmen": ["kutscher", "kutscher"] },
         { "text": "Kunibert ging los. Gestern hatten alle auf den Tisch geklopft. Heute standen sie nur in den Türen und sahen ihm nach. Unter der steinernen Brücke war es still.", "klang": "aufbruch" },
         { "text": "Im Wald stand die Tür der alten Frau offen, mitten in der Kälte. Erst als Kunibert vorbei war, ging sie zu.", "wenn": "bezahlt" },
-        "Den Hang hinauf führte der feste Weg, den sie gestern getreten hatten. Kuniberts Schatten ging neben ihm her, lang und dünn wie eine Bohnenstange.",
-        { "text": "Am Weg stand der Köhler. Er hob die schwarze Hand und ließ sie oben, bis Kunibert vorüber war.", "wenn": "wiedergut" }
+        { "text": "Den Hang hinauf führte der feste Weg, den sie gestern getreten hatten. Kuniberts Schatten ging neben ihm her, lang und dünn wie eine Bohnenstange.", "wenn": { "nicht": "schleppe" } },
+        { "text": "Den Hang hinauf führte der feste Weg, den sie gestern getreten hatten.", "wenn": "schleppe" },
+        { "text": "Am Weg stand der Köhler. Er hob die schwarze Hand und ließ sie oben, bis Kunibert vorüber war.", "wenn": { "alle": ["wiedergut", { "nicht": "schleppe" }] } }
       ],
       "weiter": "c1"
     },
