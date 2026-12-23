@@ -1,19 +1,49 @@
 # picastAI.com — Ritter Kunibert als erstes Produkt
 
-Ein bildschirmloses Zuhör- und Erzählgerät: Ein Kind drückt die **Sprechtaste** und stellt eine Frage, oder es drückt die **Erzähltaste** und hört eine neue Geschichte von Ritter Kunibert, im Geist der Geschichten, die ein Vater sich einmal ausgedacht hat.
+Ein Spielzeug zum Zuhören und Mitentscheiden, für Jungen, ohne Altersgrenze. Es spielt fertige Abenteuer von Ritter Kunibert von einer Speicherkarte. Mit drei Tasten (Schwert, Schild, Laterne) entscheidet das Kind, was Kunibert tut. Den Drachen zu besiegen ist eine echte Herausforderung. Kein Mikrofon, kein WLAN, kein Bluetooth, kein Bildschirm.
 
-**Seit 29.11.2026 gilt Richtung C:** ein Gerät ohne Netz und ohne Mikrofon mit Abenteuer-Folgen zum Mitentscheiden (`abenteuer/`). Seit 12.12.2026 gibt es keinen späteren Live-Modus mehr; das Gerät bleibt dauerhaft ohne WLAN und Bluetooth. Beschreibung: [`docs/Produkt-Richtung-C.md`](docs/Produkt-Richtung-C.md). Die Beschreibung unten (Sprechtaste, Server, Pi-Client) stammt aus der Zeit davor; dieser Code ist geparkt.
+Die Geschichten sind im Geist derer, die ein Vater sich einmal ausgedacht hat. Was das Produkt ist und sein soll: [`docs/Produkt-Richtung-C.md`](docs/Produkt-Richtung-C.md) und [`docs/Kunibert-Versprechen.md`](docs/Kunibert-Versprechen.md).
 
-| Ordner | Inhalt | Stand |
-| --- | --- | --- |
-| `abenteuer/` | Folgen zum Mitentscheiden mit drei Tasten, Prüfer und Abspieler am Rechner | erste Folge als Entwurf, nur Text |
-| `docs/` | Ursprungsgeschichte, Gerätekonzept, Hardware-Liste, Softwarearchitektur, **Kunibert-Kanon v0.1** und picastAI-Geräte-API | Pi-Vertikalschnitt in Arbeit |
-| `docs/ai-context/` | Gesprächsarchiv und historische Produktbeschreibung als Kontext für künftige KI-Sitzungen; verweist teils auf Pfade, die es nicht (mehr) gibt, z. B. `firmware/arduino-giga/` | Kontextarchiv 2026-10-02 bis 2026-10-14 |
-| `pi-client/` | Raspberry-Pi-Client: GPIO-Tasten, begrenzte Aufnahme, Antwort holen und abspielen | erweitert: Zustandsautomat, LED-Signale, Mikrofon-Aus, ALSA-Diagnose, Hardware-Mocks; Tests |
-| `firmware/esp32-s3/` | Firmware für das Endgerät (ESP32-S3, ESP-IDF): gleicher Ablauf und gleiche Schnittstelle wie der Pi-Client | Entwurf, baut in der CI, auf keinem Gerät gelaufen |
-| `deploy/` | Server-Betrieb: Einrichtung hinter Caddy, systemd-Dienst, Produktions-`.env`, Checkliste für den ersten Durchlauf mit echtem Pi (nicht auf einem echten Server ausgeführt) | Vorbereitet |
-| `server-api/` | Server hinter der API mit STT-/TTS-Providern, Sicherheitsweiche, Erzählmotor (Claude, siehe `docs/LLM-Anbieter.md`) und AudioStore | HTTP-Vertikalschnitt implementiert |
-| `demo/` | Skript für den Live-Durchlauf (Client → Server → gespeichertes Abspiel-Audio) | – |
+**Ausprobieren** (Node 22, kein Netz, kein Schlüssel):
 
-**Produktplattform:** `picastAI.com` ist die kommerzielle Plattform. Spracheingabe, Kuration, Erzähl-Engine und Eltern-Bereich sollen dort als kontrollierte Dienste zusammenlaufen; `manualAI.org` ist als Non-Profit-Struktur vorgesehen. Der Prototyp läuft auf einem Raspberry Pi 5, das Endgerät wird ein ESP32-S3 (Entscheidung vom 7. bis 9.11.2026); beide sind bildschirmlose, authentisierte Clients derselben Schnittstelle (`docs/picastAI-Pi-API.md`). Hinweise für KI-Sitzungen stehen in `CLAUDE.md`.
-**Aktueller Vertikalschnitt:** Raspberry-Pi-WAV → konfigurierbarer STT-Provider → Sicherheitsweiche/Brain → konfigurierbarer TTS-Provider → geschützter WAV-Abruf. Ohne Provider-Key bleiben deterministische Fallbacks für lokale Tests aktiv.
+```bash
+npm ci
+node abenteuer/spielen.mjs --staffel 1 --neu   # die erste Staffel als Text spielen: 1 Schwert, 2 Schild, 3 Laterne
+node abenteuer/probe.mjs --staffel 1           # schreibt abenteuer/probe.html zum Durchklicken im Browser, auch am Handy
+```
+
+Beides ist für Erwachsene. Bis zur Rechtsprüfung testen nur Erwachsene.
+
+## Was wo liegt
+
+| Ordner | Inhalt |
+| --- | --- |
+| `abenteuer/` | die Folgen (JSON), Prüfer, Abspieler am Rechner, Probe-Seite, Werkzeuge für Stimmen und Klänge, Bau der Speicherkarte, Druckvorlagen: [`abenteuer/README.md`](abenteuer/README.md) |
+| `firmware/rp2040/` | Firmware für Prototyp 2 (RP2040 ohne Funk), mit Prüfstand am Rechner: [`firmware/rp2040/README.md`](firmware/rp2040/README.md) |
+| `firmware/esp32-s3/` | Firmware für Prototyp 1 (M5Stack AtomS3 Lite) und die gemeinsame Abenteuer-Logik; die Live-Teile darin sind geparkt: [`firmware/esp32-s3/README.md`](firmware/esp32-s3/README.md) |
+| `hardware/` | Platine, Sockel und Figur zum Drucken: [`hardware/platine/README.md`](hardware/platine/README.md), [`hardware/sockel-treppe/README.md`](hardware/sockel-treppe/README.md) |
+| `docs/` | Produkt, Plan der Staffeln, Kanon, Messlatte, Stimme, Packung und Anleitung |
+| `docs/autopilot/` | der Wochen-Autopilot, der die Folgen schreibt und prüft |
+| `docs/ai-context/` | Archiv aus dem Oktober 2026; nicht der aktuelle Stand |
+| `pruefungen/` | Prüfungen für das ganze Repo (keine Schlüssel in Dateien, keine toten Links) |
+
+Der Stand der Folgen steht nur in den Tabellen „Die Tage“: [Staffel 1](docs/Abenteuer-Staffel-1.md), [Staffel 2](docs/Abenteuer-Staffel-2.md).
+
+## Geparkt seit 12.12.2026: der frühere Live-Modus
+
+Bis zum 12.12.2026 war eine zweite Stufe geplant, in der das Kind mit dem Gerät spricht und Claude live erzählt. Die gibt es nicht mehr. Der Code bleibt im Repo, wird nicht weiterentwickelt und läuft nirgends im Betrieb. Seine Tests laufen weiter.
+
+| Ordner | Inhalt |
+| --- | --- |
+| `server.ts`, `server-api/` | Server mit Spracherkennung, Sicherheitsweiche, Erzähler (Claude) und Sprachausgabe |
+| `pi-client/` | Client für den Raspberry Pi 5 |
+| `deploy/` | Einrichtung des Servers; nie auf einem echten Server ausgeführt |
+| `src/`, `index.html` | Web-Simulator und Dashboard |
+| `demo/` | Attrappe für `aplay` im Live-Durchlauf |
+| `firebase-*`, `firestore.rules` | Einstellungen für die Geräteliste in Firestore |
+
+## Webseite
+
+Unter picastai.com gibt es noch keine Webseite (Stand 22.12.2026: Platzhalterseite des Domain-Anbieters). Ein Text für eine Produktseite steht in [`docs/Packung-und-Anleitung.md`](docs/Packung-und-Anleitung.md).
+
+Hinweise für KI-Sitzungen, alle Prüfungen vor einem Commit und die festen Regeln stehen in [`CLAUDE.md`](CLAUDE.md).

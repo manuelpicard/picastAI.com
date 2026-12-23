@@ -1,6 +1,6 @@
 # Das Kunibert-Versprechen und woran wir Erfolg messen
 
-**Stand:** 29.11.2026, Entwurf von Claude, vorläufig. Der Betreiber hat die Richtung am 29.11.2026, 12:30 gutgeheißen („Sehr gut. Mach das weiter.“). Den Wortlaut kann er jederzeit ändern. An diesen Sätzen wird jede spätere Entscheidung gemessen, auch der Live-Modus.
+**Stand:** 29.11.2026, Entwurf von Claude, vorläufig. Der Betreiber hat die Richtung am 29.11.2026, 12:30 gutgeheißen („Sehr gut. Mach das weiter.“). Den Wortlaut kann er jederzeit ändern. An diesen Sätzen wird jede spätere Entscheidung gemessen. (Den Live-Modus, der hier früher mitgemeint war, gibt es seit 12.12.2026 nicht mehr.)
 
 ## Das Versprechen (Grundgerät, Stufe 1)
 
@@ -39,7 +39,7 @@ Zeigt ein Test mehr Warnzeichen als gute Zeichen, wird das Produkt geändert, ni
 ## Nicht geprüft
 
 - Ob diese Zeichen bei jüngeren und bei älteren Hörern die richtigen sind (es gibt kein Alterslimit, Wort des Betreibers, 29.11.2026, 13:00). Das ist eine Einschätzung ohne Fachperson; ein Gespräch mit einer Pädagogin oder einem Pädagogen steht aus ([`Gespraechsleitfaden-Traeger.md`](Gespraechsleitfaden-Traeger.md)).
-- Ob Satz 8 für eine künstliche Stimme mehr verlangt als einen Hinweis auf der Packung (Kennzeichnung, Punkt N1129-1150-f der Arbeitsliste). Keine Rechtsberatung. Vorschlag vom 06.12.2026 (Claude, vorläufig): ja, zusätzlich ein gesprochener Hinweis am Anfang jedes Tages; siehe [`Stimme.md`](Stimme.md), Nachtrag 06.12.2026, 21:35.
+- Ob Satz 8 für eine künstliche Stimme mehr verlangt als einen Hinweis auf der Packung (Kennzeichnung, Punkt N1129-1150-f der Arbeitsliste). Keine Rechtsberatung. Vorschlag vom 06.12.2026 (Claude, vorläufig): ja, zusätzlich ein gesprochener Hinweis am Anfang jedes Tages; siehe [`Stimme.md`](Stimme.md), Nachtrag 06.12.2026, 21:35. **Entschieden (Wort des Betreibers, 07.12.2026, 17:44): kein gesprochener Hinweis.** Den Hinweis tragen die Packung, die Anleitung und `KI-HINWEIS.TXT` auf der Speicherkarte. Restrisiko nach Art. 50 der KI-Verordnung: siehe `Stimme.md`.
 
 ## Nächste Schritte
 

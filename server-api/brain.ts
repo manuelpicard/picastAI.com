@@ -1,4 +1,5 @@
-import { createLlmProvider, type JsonSchema, type LlmProvider } from './llm.js';
+import { createLlmProvider, LlmError, type JsonSchema, type LlmProvider } from './llm.js';
+import { logReason } from './provider-errors.js';
 import {
   ANSWER_SYSTEM,
   EPISODE_CLOSING,
@@ -383,10 +384,12 @@ export function remainingWords(minWords: number, maxWords: number, heard: string
   return { min, max: Math.max(min + 30, maxWords - heardWords) };
 }
 
+/** Kürzt auf höchstens maxWords Wörter, wenn möglich am Ende eines Satzes. Absätze bleiben (sie sind Sprechpausen). */
 export function trimWords(text: string, maxWords: number): string {
-  const words = (text || '').replace(/\s+/g, ' ').trim().split(' ');
+  const words = [...(text || '').matchAll(/\S+/g)];
   if (words.length <= maxWords) return text;
-  const cut = words.slice(0, maxWords).join(' ');
+  const last = words[maxWords - 1];
+  const cut = text.slice(words[0].index, last.index + last[0].length);
   const end = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('!'), cut.lastIndexOf('?'), cut.lastIndexOf('“'));
   return end > cut.length / 2 ? cut.slice(0, end + 1) : cut + ' ...';
 }
@@ -1103,9 +1106,9 @@ export class Brain {
     // Gesperrt, Einwilligung widerrufen oder Schlafmodus: kein Aufruf mehr (N1120-1610-b). Der Aufrufer
     // fängt den Fehler wie bei einem aufgebrauchten Zeitbudget; server.ts antwortet dann mit 401 oder
     // dem festen Satz.
-    if (!llmAllowed(timer)) throw new Error('Anfrage angehalten, kein weiterer Sprachmodell-Aufruf');
+    if (!llmAllowed(timer)) throw new LlmError('Anfrage angehalten, kein weiterer Sprachmodell-Aufruf');
     const left = budgetTimeoutMs(timer, TTS_RESERVE_MS);
-    if (left !== undefined && left < MIN_LLM_MS) throw new Error('Zeitbudget der Anfrage aufgebraucht, kein weiterer Sprachmodell-Aufruf');
+    if (left !== undefined && left < MIN_LLM_MS) throw new LlmError('Zeitbudget der Anfrage aufgebraucht, kein weiterer Sprachmodell-Aufruf');
     return left;
   }
 
@@ -1154,7 +1157,7 @@ export class Brain {
         return await this.handleStory(!storyActive(state), state, '', timer, '', sink, resume);
       }
     } catch (err) {
-      console.error('Brain execution error:', err);
+      console.error('Brain execution error:', logReason(err));
       return {
         kind: 'hinweis',
         speech: ERROR_RESPONSE_DE,
@@ -1249,10 +1252,10 @@ export class Brain {
         if (parsed.category === 'frage' && parsed.speech) {
           // Gleiche Vorlese-Glättung wie bei Geschichten: kein Markdown, Zahlen als Wörter.
           const speech = prepareStoryText(trimWords(parsed.speech, this.answerMaxWords + 20));
-          if (!speech) throw new Error('Antwort des Sprachmodells ist leer');
+          if (!speech) throw new LlmError('Antwort des Sprachmodells ist leer');
           // Ausgabe-Check: bei Treffer greift der Fallback unten (catch-Pfad).
           if (timer.timeSync('ausgabecheck', () => screenOutput(speech, 'answer'))) {
-            throw new Error('Antwort des Sprachmodells durch Ausgabe-Check abgelehnt');
+            throw new LlmError('Antwort des Sprachmodells durch Ausgabe-Check abgelehnt');
           }
           return {
             kind: 'frage',
@@ -1264,7 +1267,7 @@ export class Brain {
       } catch (llmErr) {
         // Fällt die Einordnung aus, gilt wie ohne Schalter der feste Ersatz, nicht die frühe Geschichte.
         early?.discard();
-        console.warn(`LLM-Antwort (${this.llmName}) fehlgeschlagen, verwende Fallback:`, llmErr);
+        console.warn(`LLM-Antwort (${this.llmName}) fehlgeschlagen, verwende Fallback:`, logReason(llmErr));
       }
     }
 
@@ -1397,20 +1400,28 @@ export class Brain {
       let spokenWords = 0;
       let rawDone = 0;
       let blocked = false;
-      const speak = (raw: string): boolean => {
-        const paragraph = prepareStoryText(raw);
-        if (!paragraph) return true;
+      // Der Teil ist lang genug: Der Rest wird nicht mehr gesprochen. Anders als blocked ist das kein Fehler,
+      // die Geschichte rückt weiter.
+      let full = false;
+      const speak = (raw: string): void => {
+        let paragraph = prepareStoryText(raw);
+        if (!paragraph) return;
+        const rest = this.storyMaxWords + 50 - spokenWords;
+        if (paragraph.split(/\s+/).length > rest) {
+          full = true;
+          // Was noch passt, bis zum Ende eines Satzes. Passt kein ganzer Satz, endet der Teil mit dem Absatz davor.
+          paragraph = rest > 0 ? trimWords(paragraph, rest) : '';
+          if (!paragraph || paragraph.endsWith(' ...')) return;
+        }
         const words = paragraph.split(/\s+/).length;
-        if (spokenWords + words > this.storyMaxWords + 50) return false;
         if (timer.timeSync('ausgabecheck', () => screenOutput(paragraph, 'story'))) {
           blocked = true;
-          return false;
+          return;
         }
         if (!spoken.length) sink!.begin({ done: phase === 'finale', resumed: Boolean(retell) });
         spoken.push(paragraph);
         spokenWords += words;
         sink!.say(paragraph);
-        return true;
       };
       // Höchstens zwei Versuche: Lehnt der Ausgabe-Check einen Teil ab, bekommt das Modell einen
       // Hinweis und schreibt ihn neu, wenn noch genug Zeit bleibt. Sonst greift die Ersatzgeschichte.
@@ -1433,9 +1444,7 @@ export class Brain {
             ...(sink && attempt === 1 ? {
               onText: (partial: string) => {
                 const pieces = partial.split(PARAGRAPH_SPLIT);
-                while (!blocked && rawDone < pieces.length - 1) {
-                  if (!speak(pieces[rawDone++])) { blocked = true; break; }
-                }
+                while (!blocked && !full && rawDone < pieces.length - 1) speak(pieces[rawDone++]);
               },
             } : {}),
           })) as {
@@ -1445,9 +1454,7 @@ export class Brain {
           if (spoken.length || blocked) {
             // Ton-Strom: den Rest sprechen; der Text des Teils ist genau das Gesprochene.
             const pieces = String(parsed.text || '').split(PARAGRAPH_SPLIT);
-            while (!blocked && rawDone < pieces.length) {
-              if (!speak(pieces[rawDone++])) break;
-            }
+            while (!blocked && !full && rawDone < pieces.length) speak(pieces[rawDone++]);
             if (blocked || !spoken.length) {
               if (!spoken.length) {
                 // Nichts gesprochen: wie ein abgelehnter Teil behandeln (zweiter Versuch ohne Strom).
@@ -1458,7 +1465,7 @@ export class Brain {
                   retryNote = 'Wichtig: Ein erster Entwurf wurde vom automatischen Prüfer abgelehnt. Schreib den Teil neu und vermeide jedes Wort über Blut, Tod, Sterben, Töten und Verletzungen, auch in Redewendungen.';
                   continue;
                 }
-                throw new Error('Geschichte des Sprachmodells durch Ausgabe-Check abgelehnt');
+                throw new LlmError('Geschichte des Sprachmodells durch Ausgabe-Check abgelehnt');
               }
               warnTurn(timer, `LLM-Geschichte (${this.llmName}) mitten im Strom angehalten (${spoken.length} Absätze gesprochen)`);
               return this.streamAbort(newEpisode ? state : kept, spoken, sink!);
@@ -1474,7 +1481,7 @@ export class Brain {
               retryNote = 'Wichtig: Rufe das Werkzeug auf und schreibe den ganzen Teil in das Feld text.';
               continue;
             }
-            throw new Error('Geschichte des Sprachmodells ist leer');
+            throw new LlmError('Geschichte des Sprachmodells ist leer');
           }
           const metrics = storyMetrics(text);
           // Nur Zahlen ins Protokoll, nie der Text (CLAUDE.md).
@@ -1498,7 +1505,7 @@ export class Brain {
                 'jedes Wort über Blut, Tod, Sterben, Töten und Verletzungen, auch in Redewendungen.';
               continue;
             }
-            throw new Error('Geschichte des Sprachmodells durch Ausgabe-Check abgelehnt');
+            throw new LlmError('Geschichte des Sprachmodells durch Ausgabe-Check abgelehnt');
           }
           // Ende nur im Finale: Eine Folge ist ein ganzer Tag und endet am Abend im Gasthaus (Wort des
           // Betreibers 14.11., 10:42). Ein früheres "fertig" von Claude zählt nicht; es gilt die Teilezahl.
@@ -1525,10 +1532,10 @@ export class Brain {
           return this.storyResult(text, part, updatedState, spoken.length ? sink : undefined, basis);
         } catch (err) {
           if (spoken.length) {
-            warnTurn(timer, `LLM-Geschichte (${this.llmName}) mitten im Strom abgebrochen (${spoken.length} Absätze gesprochen):`, (err as Error)?.message || err);
+            warnTurn(timer, `LLM-Geschichte (${this.llmName}) mitten im Strom abgebrochen (${spoken.length} Absätze gesprochen):`, logReason(err));
             return this.streamAbort(newEpisode ? state : kept, spoken, sink!);
           }
-          warnTurn(timer, `LLM-Geschichte (${this.llmName}) fehlgeschlagen, verwende Fallback:`, err);
+          warnTurn(timer, `LLM-Geschichte (${this.llmName}) fehlgeschlagen, verwende Fallback:`, logReason(err));
           break;
         }
       }

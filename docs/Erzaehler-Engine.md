@@ -1,5 +1,7 @@
 # Erzähler-Engine (Stand 14.11.2026)
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 So entsteht ein Teil einer Kunibert-Folge. Code: `server-api/brain.ts` (Ablauf, Zustand), `server-api/prompts.ts` (Texte an Claude), Kanon: `docs/Kunibert-Kanon.md`.
 
 ## Ablauf je Teil

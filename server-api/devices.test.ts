@@ -139,6 +139,16 @@ test('Store: Widerruf eines per Umgebung provisionierten Geräts gilt nach Neust
   });
 });
 
+test('ein Gerät aus der Umgebung bekommt über die Verwaltung kein neues Token (nach dem Neustart gälte wieder das alte)', async () => {
+  await withEnv({ ...CLEAN, NODE_ENV: 'production', PICASTAI_DEVICE_ID: 'pi-1', PICASTAI_DEVICE_TOKEN: 'geheim-und-lang-genug' }, async () => {
+    const registry = new DeviceRegistry(new FakeStore());
+    await assert.rejects(() => registry.register('pi-1'), /PICASTAI_DEVICE_TOKEN/);
+    assert.equal(registry.verify('pi-1', 'geheim-und-lang-genug'), true);
+    const other = await registry.register('pi-2');
+    assert.equal(registry.verify('pi-2', other.token), true);
+  });
+});
+
 test('Store: Einträge ohne Token-Hash können sich nicht authentifizieren', async () => {
   await withEnv({ ...CLEAN, NODE_ENV: 'production' }, async () => {
     const store = new FakeStore();

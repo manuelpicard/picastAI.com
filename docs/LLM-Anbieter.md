@@ -1,5 +1,7 @@
 # Sprachmodell-Anbieter (Antworten und Geschichten)
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 Der Server erzeugt Antworten und Kunibert-Geschichten über einen austauschbaren Anbieter (`server-api/llm.ts`). Derzeit gibt es **Claude (Anthropic)**. **Gemini wurde entfernt:** Googles Bedingungen für die Gemini-API verbieten Anwendungen, die sich an unter 18-Jährige richten oder wahrscheinlich von ihnen genutzt werden (Stand 5.11.2026, rechtlich prüfen lassen). Sprache-zu-Text und Text-zu-Sprache sind davon getrennt (siehe Abschnitt „Sprachdienste“ unten und `docs/picastAI-Pi-API.md`).
 
 ## Auswahl

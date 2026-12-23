@@ -49,7 +49,7 @@ Kleiner Tipp: Steht eine Wahl an, hört man mit einem kurzen Druck auf die weiß
 - Hat Kunibert umkehren müssen? Dann: Was hat er gelernt, das er morgen braucht?
 
 **Tag 7: Der Morgen danach**
-- Was war anders als beim ersten Mal?
+- Musste Kunibert gestern umkehren? Dann: Was war heute anders als beim ersten Mal?
 - Wer im Dorf hat Kunibert am meisten geholfen, die ganze Woche über?
 - Und zum Schluss: Wie geht es wohl dem Drachen jetzt? (Es gibt keine richtige Antwort.)
 
@@ -67,7 +67,7 @@ Wenn Ihr Kind nach einer Folge Angst hat oder schlecht schläft, hören Sie bitt
 
 ## Nicht geprüft
 
-- Ob die Fragen zu den Tagen 3 bis 7 noch passen, wenn diese Folgen geschrieben sind. Sie folgen dem Gerüst vom 30.11.2026.
+- Ob die Fragen zu den Tagen 3 bis 7 gut zu den fertigen Folgen passen. Geprüft sind am 22.12.2026 nur die Titel und, dass die erste Frage zu Tag 7 auch nach einem Sieg an Tag 6 stimmt.
 - Ob die Fragen für jüngere und ältere Kinder passen (kein Alterslimit). Das zeigt erst ein Test mit Erwachsenen, die ihr Kind kennen; vorher gilt die „Freigabe-Checkliste vor dem ersten Kind“.
 - „Sagen Sie uns Bescheid“: Ein Kontaktweg fehlt noch (offen).
 - Satz und Druck: Das Blatt ist nur als Text da. Gestaltung offen.

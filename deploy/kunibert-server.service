@@ -9,6 +9,9 @@ Wants=network-online.target
 User=kunibert
 Group=kunibert
 WorkingDirectory=/opt/kunibert/app
+# Steht vor der Datei und gilt, falls die Zeile dort fehlt: Ohne production startet der Server hinter Caddy nicht
+# (server-api/start-pruefung.ts). Eine Zeile NODE_ENV in der Datei geht vor.
+Environment=NODE_ENV=production
 EnvironmentFile=/etc/kunibert/kunibert.env
 # Die Anwendung liest keine .env-Datei selbst; alle Einstellungen kommen aus der Umgebung.
 ExecStart=/usr/bin/node --import tsx server.ts

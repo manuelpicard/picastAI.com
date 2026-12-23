@@ -179,6 +179,14 @@ test('cleanState begrenzt Werte und setzt ungültige Zustände zurück', () => {
   assert.equal(cleaned.summary.length, 900);
 });
 
+test('trimWords behält die Absätze (jeder Absatz ist eine Sprechpause)', () => {
+  const text = 'Eins zwei drei.\n\nVier fünf sechs. Sieben\nacht neun zehn.';
+  assert.equal(trimWords(text, 7), 'Eins zwei drei.\n\nVier fünf sechs.');
+  assert.equal(trimWords(text, 50), text);
+  assert.equal(trimWords(`  ${text}`, 7), 'Eins zwei drei.\n\nVier fünf sechs.');
+  assert.equal(trimWords('', 5), '');
+});
+
 test('trimWords kürzt an einer Satzgrenze', () => {
   assert.equal(trimWords('Eins zwei drei. Vier fünf sechs. Sieben acht neun.', 7), 'Eins zwei drei. Vier fünf sechs.');
   assert.equal(trimWords('kurz', 10), 'kurz');
@@ -1221,6 +1229,38 @@ test('Ton-Strom: Treffer schon im ersten Absatz: nichts gesprochen, zweiter Vers
   assert.equal(llm.calls[1].onText, undefined, 'zweiter Versuch ohne Strom');
   assert.ok(!result.streamed);
   assert.equal(result.story_state.part, 2);
+});
+
+test('Ton-Strom: ein zu langer Teil endet nach dem letzten Absatz, der noch passt, und die Folge rückt vor', async () => {
+  const state = { ...cleanState({}), ep: 2, part: 1, target: 5, plan: 'p', summary: 's' };
+  const extra = 'Danach geschah noch sehr viel mehr, als in diesen Teil passt.';
+  // Höchstens 20 + 50 Wörter: fünf Absätze zu 14 Wörtern passen, der sechste nicht mehr.
+  const text = [...Array(5).fill(LONG_PARA), extra, 'Der letzte Satz.'].join('\n\n');
+  assert.equal(LONG_PARA.split(' ').length, 14);
+  const llm = new StreamingFakeLlm([{ result: story(text, { summary: 'neu' }) }]);
+  const { events, sink } = recordingSink();
+  const result = await new Brain(llm, { storyMinWords: 5, storyMaxWords: 20 }).handle('weiter', '', state, NO_TIMER_FOR_TEST, sink);
+  assert.deepEqual(events.slice(0, 6), ['begin:false', ...Array(5).fill(LONG_PARA)]);
+  assert.ok(!events.includes(STORY_PAUSE_TEXT), 'keine Pause: Es ist nichts schiefgegangen');
+  assert.ok(!events.includes(extra) && !events.includes('Der letzte Satz.'), 'nach dem ersten Absatz, der nicht passt, kommt keiner mehr');
+  assert.equal(llm.calls.length, 1);
+  assert.equal(result.story_state.part, 2);
+  assert.equal(result.story_state.summary, 'neu');
+});
+
+test('Ton-Strom: Von einem zu langen Absatz kommt, was bis zum Satzende noch passt', async () => {
+  const state = { ...cleanState({}), ep: 2, part: 1, target: 5, plan: 'p', summary: 's' };
+  const long = Array(12).fill(LONG_PARA).join(' '); // 168 Wörter in einem Absatz
+  const run = async (text: string) => {
+    const { events, sink } = recordingSink();
+    const result = await new Brain(new StreamingFakeLlm([{ result: story(text) }]), { storyMinWords: 5, storyMaxWords: 20 }).handle('weiter', '', state, NO_TIMER_FOR_TEST, sink);
+    assert.equal(result.story_state.part, 2);
+    return events;
+  };
+  // 14 Wörter sind gesprochen, 56 passen noch: vier Sätze zu 14 Wörtern.
+  assert.deepEqual((await run(`${LONG_PARA}\n\n${long}\n\nNie gehört.`)).slice(0, 3), ['begin:false', LONG_PARA, Array(4).fill(LONG_PARA).join(' ')]);
+  // Schon der erste Absatz ist zu lang: fünf Sätze.
+  assert.deepEqual((await run(`${long}\n\nNie gehört.`)).slice(0, 2), ['begin:false', Array(5).fill(LONG_PARA).join(' ')]);
 });
 
 test('Ton-Strom: Claude bricht nach dem ersten Absatz ab: Pause statt Ersatzgeschichte', async () => {

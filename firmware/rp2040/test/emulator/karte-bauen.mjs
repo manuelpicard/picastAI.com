@@ -15,7 +15,7 @@ import { KOPF_WERTE } from "./geraet.mjs";
 const HIER = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HIER, "..", "..", "..", "..");
 const RATE = 24000;
-const ERSTER_SEKTOR = 8192; // die Partition beginnt bei 4 MB, wie auf gekauften Karten
+export const ERSTER_SEKTOR = 8192; // die Partition beginnt bei 4 MB, wie auf gekauften Karten
 
 /** Eine Prüf-Tondatei: WAV, mono, 16 Bit, 24 kHz. kennung: Nummer der Datei, bei Klängen mit 0x8000. */
 export function pruefTon(kennung, werte) {

@@ -1,5 +1,7 @@
 # Checkliste: Server und erster Durchlauf mit dem echten Pi
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](../docs/Produkt-Richtung-C.md).
+
 Nur mit **erwachsenen Testpersonen** und unkritischen Sätzen, bis Datenschutz- und Sicherheitsprüfung abgeschlossen sind. Tests mit Kindern oder Kinderstimmen erst nach der „Freigabe-Checkliste vor dem ersten Kind“ (Doc „Datenschutz-Folgenabschätzung“ des Betreibers).
 
 Für den Server gibt es zwei Wege. Teil B bis D gelten für beide.

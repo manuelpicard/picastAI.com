@@ -19,7 +19,9 @@ import { config, getSafeConfigSummary, llmConfigWarnings, parentStateWarnings, t
 import { isAdminTokenConfigured, verifyAdminAuthorization } from './server-api/admin-auth.js';
 import { VoicePipeline, VoiceProviderError } from './server-api/voice.js';
 import { FirestoreDeviceStore } from './server-api/firestore-service.js';
-import { buildAudioUrl, parentCookieSecure } from './server-api/http-utils.js';
+import { asyncRoute, buildAudioUrl, parentCookieSecure } from './server-api/http-utils.js';
+import { logReason } from './server-api/provider-errors.js';
+import { isLocalHostHeader, startProblems } from './server-api/start-pruefung.js';
 import { ERROR_RESPONSE_DE, SAFETY_RESPONSE_DE, UNCLEAR_RESPONSE_DE } from './server-api/safety.js';
 import { budgetTimeoutMs, NO_TIMER, pendingWaitMs, settlesWithin, ttsTimeoutMs, TurnTimer, type StageTimer } from './server-api/timing.js';
 
@@ -34,6 +36,15 @@ const HOST = config.host;
 // erkennt der Server https nur, wenn PICASTAI_TRUST_PROXY gesetzt ist.
 app.disable('x-powered-by');
 if (config.trustProxy) app.set('trust proxy', config.trustProxy);
+// Ohne NODE_ENV=production gelten Entwicklungsgeräte mit bekannten Tokens. Dann antwortet der Server nur, wenn er
+// auch als dieser Rechner angesprochen wird: Ein Tunnel, ein Proxy oder eine fremde Webseite, deren Name auf 127.0.0.1
+// zeigt, bringt seinen eigenen Namen mit.
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (isLocalHostHeader(req.headers.host)) return next();
+    res.status(403).json({ error: 'only_local_without_production' });
+  });
+}
 // Hinter Caddy auf demselben Rechner ohne PICASTAI_TRUST_PROXY sieht jede Anfrage aus, als käme sie
 // von 127.0.0.1: Dann teilen sich alle Eltern die Wartezeit beim Koppeln (server-api/kopplungsschutz.ts).
 // Einmal warnen, ohne Adresse.
@@ -147,13 +158,26 @@ startPurging({ states: deviceStoryStates, prefetcher, audio: store, streams, sto
 // übrig, wenn der Server auf eine laufende Vorbereitung wartet und sie nicht rechtzeitig fertig wird.
 const PREFETCH_FRESH_RESERVE_MS = 70_000;
 
-// Multer für WAV Uploads (max 2 MB)
+// Multer für WAV Uploads (max 2 MB). Eine Aufnahme und wenige kurze Felder (session_id, locale, transcript,
+// story_state …): Ohne Grenzen dürfte eine Anfrage beliebig viele Felder zu je 1 MB in den Arbeitsspeicher legen.
 const upload = multer({
   limits: {
     fileSize: 2 * 1024 * 1024,
+    files: 1,
+    fields: 10,
+    fieldSize: 64 * 1024,
+    parts: 12,
   },
   storage: multer.memoryStorage(),
 });
+
+/** Nimmt die Aufnahme an. Ein abgebrochener oder kaputter Upload ist ein Fehler der Anfrage (400), nicht des Servers. */
+function uploadAudio(req: Request, res: Response, next: NextFunction): void {
+  upload.single('audio')(req, res, (err: unknown) => {
+    if (err && !(err instanceof multer.MulterError)) return next(Object.assign(new Error('bad_upload'), { type: 'upload.failed' }));
+    return next(err);
+  });
+}
 
 const corsOrigins = (process.env.PICASTAI_CORS_ORIGINS || '')
   .split(',')
@@ -622,8 +646,8 @@ app.post(
   '/v1/device/question',
   requireDevice,
   startTurnTimer,
-  upload.single('audio'),
-  async (req: Request, res: Response): Promise<any> => {
+  uploadAudio,
+  asyncRoute(async (req: Request, res: Response): Promise<any> => {
     const deviceId = res.locals.deviceId as string;
     const timer = res.locals.timer as TurnTimer;
     timer.mode = 'frage';
@@ -668,7 +692,7 @@ app.post(
       const resume = stops.resumeFor(deviceId, state);
       return await respondTurn(req, res, deviceId, timer, 'answer', generation, (sink) => brain.handle('frage', transcript, state || {}, timer, sink, resume));
     } catch (err) {
-      console.error('Error in /v1/device/question:', err);
+      console.error('Error in /v1/device/question:', logReason(err));
       if (err instanceof VoiceProviderError) {
         return res.status(err.retryable ? 503 : 502).json({ error: 'voice_provider_failed', retryable: err.retryable });
       }
@@ -679,13 +703,13 @@ app.post(
       }
       return res.status(500).json({ error: 'internal_error' });
     }
-  }
+  })
 );
 
 app.post(
   '/v1/device/kunibert-story',
   startTurnTimer,
-  async (req: Request, res: Response): Promise<any> => {
+  asyncRoute(async (req: Request, res: Response): Promise<any> => {
     const timer = res.locals.timer as TurnTimer;
     timer.mode = 'weiter';
     let deviceId: string;
@@ -702,7 +726,7 @@ app.post(
 
     // locale und age_band nimmt der Vertrag entgegen, derzeit gilt aber nur de-DE und
     // die serverseitig konfigurierte Altersgruppe (KUNIBERT_AGE).
-    const requestedLength = String(req.body?.length || 'short');
+    const requestedLength: unknown = req.body?.length || 'short';
     if (requestedLength !== 'short') {
       return res.status(400).json({ error: 'unsupported_length' });
     }
@@ -747,13 +771,13 @@ app.post(
       if (refusal) return await refuse(req, res, deviceId, 'kunibert_story', timer, refusal);
       return sendWholeTurn(req, res, deviceId, result, 'kunibert_story', generation);
     } catch (err) {
-      console.error('Error in /v1/device/kunibert-story:', err);
+      console.error('Error in /v1/device/kunibert-story:', logReason(err));
       if (err instanceof VoiceProviderError) {
         return res.status(err.retryable ? 503 : 502).json({ error: 'voice_provider_failed', retryable: err.retryable });
       }
       return res.status(500).json({ error: 'internal_error' });
     }
-  }
+  })
 );
 
 // POST /v1/device/playback-stopped {turn_id, heard_seconds}: Das Kind hat Kunibert per Taste angehalten
@@ -785,6 +809,11 @@ app.post('/v1/device/playback-stopped', requireDevice, (req: Request, res: Respo
     if (pending?.turnId === turnId) pending.stop();
   }
   return res.status(204).end();
+});
+
+// HEAD ist keine Art, Audio abzuholen: Express leitet HEAD sonst an GET weiter, und das Audio (nur einmal abrufbar) wäre weg.
+app.head(['/v1/device/audio/:turn_id', '/v1/turn/:turn_id/audio'], (_req: Request, res: Response) => {
+  res.set('Allow', 'GET').status(405).end();
 });
 
 app.get('/v1/device/audio/:turn_id', (req: Request, res: Response): any => {
@@ -868,8 +897,8 @@ app.post(
   '/v1/turn',
   requireDevice,
   startTurnTimer,
-  upload.single('audio'),
-  async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+  uploadAudio,
+  asyncRoute(async (req: Request, res: Response): Promise<any> => {
     try {
       const deviceId = res.locals.deviceId as string;
       const timer = res.locals.timer as TurnTimer;
@@ -958,14 +987,14 @@ app.post(
 
       return res.json(responseBody);
     } catch (err: any) {
-      console.error('Error in /v1/turn:', err);
+      console.error('Error in /v1/turn:', logReason(err));
       if (err instanceof VoiceProviderError) {
         return res.status(err.retryable ? 503 : 502).json({ error: 'voice_provider_failed', retryable: err.retryable });
       }
       // Keine Fehlertexte nach außen (können Provider-Antworten und Interna enthalten).
       return res.status(500).json({ error: 'internal_error' });
     }
-  }
+  })
 );
 
 // GET /v1/turn/:turn_id/audio
@@ -1005,7 +1034,7 @@ app.get('/v1/turn/:turn_id/audio', (req: Request, res: Response): any => {
 // POST /v1/device/pairing-code: Das Gerät (beide Tasten 5 s gehalten) holt einen sechsstelligen
 // Code und spricht ihn. Fester Satz mit Ziffern, ohne Sprachmodell. Geht auch ohne Einwilligung
 // und im Schlafmodus: Mit dem Code richten die Eltern das Gerät erst ein.
-app.post('/v1/device/pairing-code', requireDevice, startTurnTimer, async (req: Request, res: Response): Promise<any> => {
+app.post('/v1/device/pairing-code', requireDevice, startTurnTimer, asyncRoute(async (req: Request, res: Response): Promise<any> => {
   const deviceId = res.locals.deviceId as string;
   const timer = res.locals.timer as TurnTimer;
   timer.mode = 'kopplung';
@@ -1039,7 +1068,7 @@ app.post('/v1/device/pairing-code', requireDevice, startTurnTimer, async (req: R
     console.error('Fehler in /v1/device/pairing-code.');
     return res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 const PARENT_COOKIE = 'kb_eltern';
 /** Vorläufig: Das Eltern-Cookie gilt 180 Tage (ohne Datei der Eltern-Steuerung nur bis zum nächsten Neustart, siehe eltern.ts). */
@@ -1240,10 +1269,14 @@ app.get('/api/devices', requireAdminAuth, (_req: Request, res: Response) => {
   res.json({ devices: registry.list() });
 });
 
-app.post('/api/devices', requireAdminAuth, async (req: Request, res: Response): Promise<any> => {
-  const { deviceId, name } = req.body;
-  if (!deviceId) {
+app.post('/api/devices', requireAdminAuth, asyncRoute(async (req: Request, res: Response): Promise<any> => {
+  const { deviceId, name } = req.body ?? {};
+  // Nur Text: Eine Liste wie ["prototype-001"] käme sonst als Schlüssel in die Geräteliste, den keine Anmeldung findet.
+  if (typeof deviceId !== 'string' || !deviceId) {
     return res.status(400).json({ error: 'deviceId required' });
+  }
+  if (name !== undefined && (typeof name !== 'string' || name.length > 120)) {
+    return res.status(400).json({ error: 'bad_name' });
   }
   try {
     return res.json(await registry.register(deviceId, name));
@@ -1254,9 +1287,9 @@ app.post('/api/devices', requireAdminAuth, async (req: Request, res: Response): 
     }
     return res.status(400).json({ error: err.message });
   }
-});
+}));
 
-app.post('/api/devices/:id/revoke', requireAdminAuth, async (req: Request, res: Response): Promise<any> => {
+app.post('/api/devices/:id/revoke', requireAdminAuth, asyncRoute(async (req: Request, res: Response): Promise<any> => {
   const deviceId = String(req.params.id);
   // Ein gesperrtes Gerät braucht seine Geschichte nicht mehr (Stand, Vorbereitung, wartendes Audio)
   // und keine Eltern-Steuerung (Einwilligung, Einstellungen, Codes, Eltern-Tokens). Das geschieht
@@ -1271,7 +1304,7 @@ app.post('/api/devices/:id/revoke', requireAdminAuth, async (req: Request, res: 
     }
   });
   return res.json({ success, persisted });
-});
+}));
 
 // POST /api/devices/:id/kopplungscode: Kopplungscode als Text für den Betreiber (Tests mit
 // Erwachsenen, solange Pi-Client und Firmware den Code noch nicht sprechen; deploy/eltern-einwilligung.mjs).
@@ -1304,6 +1337,12 @@ app.get('/api/status', requireAdminAuth, (req: Request, res: Response) => {
   });
 });
 
+// Unbekannte Adressen der Schnittstelle: 404 als JSON. Sonst bekäme ein Gerät mit einem Tippfehler im Pfad die
+// Weboberfläche (index.html) mit Status 200.
+app.use(['/v1', '/api'], (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'not_found' });
+});
+
 // ------------------------------------------------------------
 // Fehlerbehandlung: Upload- und JSON-Fehler als JSON-Antwort mit passendem Status
 // ------------------------------------------------------------
@@ -1316,6 +1355,9 @@ app.use((err: any, _req: Request, res: Response, next: NextFunction): any => {
   if (err instanceof multer.MulterError) {
     const tooLarge = err.code === 'LIMIT_FILE_SIZE';
     return res.status(tooLarge ? 413 : 400).json({ error: tooLarge ? 'audio_too_large' : 'bad_upload' });
+  }
+  if (err?.type === 'upload.failed') {
+    return res.status(400).json({ error: 'bad_upload' });
   }
   if (err?.type === 'entity.too.large') {
     return res.status(413).json({ error: 'payload_too_large' });
@@ -1330,7 +1372,7 @@ app.use((err: any, _req: Request, res: Response, next: NextFunction): any => {
   if (Number.isInteger(status) && status >= 400 && status < 500) {
     return res.status(status).json({ error: 'bad_request' });
   }
-  console.error('Unbehandelter Fehler:', err);
+  console.error('Unbehandelter Fehler:', logReason(err));
   return res.status(500).json({ error: 'internal_error' });
 });
 
@@ -1340,6 +1382,13 @@ app.use((err: any, _req: Request, res: Response, next: NextFunction): any => {
 
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
+
+  const problems = startProblems(process.env, config);
+  if (problems.length) {
+    for (const problem of problems) console.error(`❌ ${problem}`);
+    console.error('Der Server startet so nicht.');
+    process.exit(1);
+  }
 
   if (!isProd) {
     console.warn(
@@ -1383,7 +1432,8 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      // Auch der Kanal für das Neuladen (eigener Port) nur auf diesem Rechner, sonst lauscht er im ganzen Netz.
+      server: { middlewareMode: true, hmr: { host: '127.0.0.1' } },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -1411,6 +1461,7 @@ async function startServer() {
 }
 
 startServer().catch((err) => {
+  // Hier ist noch keine Äußerung im Spiel; die Meldung (zum Beispiel „Port belegt“) hilft beim Einrichten.
   console.error('Fehler beim Starten des Servers:', err);
   process.exit(1);
 });

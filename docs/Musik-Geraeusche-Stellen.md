@@ -121,6 +121,8 @@ Auf das Wort des Betreibers (14.12.2026, 12:52). Gemacht hat es Claude Fable im 
 
 ## Nächste Schritte
 
+**Erledigt (Stand 22.12.2026):** Die Klänge stehen in allen sieben Tagen der Staffel 1, Morgenlied und Abendlied an jedem Tag (PR #277; vom Betreiber freigegeben am 09.12.2026). Wo in neuen Folgen Klänge stehen, legt die Werkstatt fest. Was hier folgt, ist der Plan von damals.
+
 Stand 01.12.2026, 18:30 (Planung des Autopiloten, vorläufig). Bis dahin stand hier, dass der Lauf „Bauen“ nach dem Merge des PR zu Tag 1 die Zeilen in beide Folgen einträgt. Das gilt nicht mehr: Tag 1 ist seit 01.12.2026, 12:19 freigegeben, und Tag 2 wird bei seiner Hörprobe neu gefasst. Einzelheiten: Punkt N1201-1130-a in [`autopilot/backlog.md`](autopilot/backlog.md).
 
 - **Tag 1 (freigegeben):** Die Zeilen „neu“ und „streichen“ trägt kein Lauf ein. Der PR dafür wartet auf das Wort des Betreibers; Claude macht ihn im Chat mit Fable und kopiert vorher die Fassung von PR #216 nach `abenteuer/freigaben/`.
