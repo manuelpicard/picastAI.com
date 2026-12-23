@@ -206,7 +206,7 @@
   },
   "abend": {
    "text": [
-    "Abend. Der Herd brennt wieder, die Suppe ist heiß; die Wirtin fragt nichts. In der Gaststube reden sie über die alte Frau, noch leise. Die Wirtin stellt den Lautesten die Teller hin: Wer reden will, isst erst auf. Heute Nacht schiebt sie einen eisernen Topf über die Glut.",
+    "Abend. Der Herd brennt wieder, die Suppe ist heiß; die Wirtin fragt nichts. In der Gaststube reden sie über die alte Frau, noch leise. Die Wirtin stellt den Lautesten die Teller hin: Wer reden will, isst erst auf. Heute Nacht schiebt sie einen eisernen Topf über die Glut. Zu Kunibert sagt sie dabei, halblaut: In keiner Kammer hat etwas gefehlt. Der will nur an die Glut. (Für alle und kein Rätselwort: Von den Schlafenden will der Dieb nichts.)",
     {
      "wenn": "schuppe",
      "text": "Mit schuppe: Kunibert legt die graue Schuppe aufs Fensterbrett und stellt seinen Stiefel darauf, wegen der Dohle."
@@ -215,7 +215,7 @@
      "wenn": "abdruck",
      "text": "Mit abdruck: Die Schindel mit dem Rußabdruck lehnt neben dem Bett an der Wand."
     },
-    "Dachzimmer, schiefer Balken, das kleine Fenster steht einen Spalt offen. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+    "Dachzimmer, schiefer Balken. Kunibert schläft ein. Ruhiges Ende, keine Frage."
    ],
    "ende": true
   }
