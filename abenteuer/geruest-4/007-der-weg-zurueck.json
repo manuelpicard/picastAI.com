@@ -418,8 +418,24 @@
      "text": "Mit sohlen, aber nach Sonnenaufgang: Er stellt einen Fuß mit der Holzsohle in den breiten Gang. Das Holz fängt an zu riechen. Er zieht ihn wieder zurück."
     },
     {
-     "wenn": "atem",
+     "wenn": {
+      "alle": [
+       "atem",
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
      "text": "Erinnerung an atem, als Sinnesreiz: Weit weg zischt es, lang. Dann ist es still. Und in der Stille bewegt sich etwas an seinem Gesicht, ganz leicht, wie wenn einer eine Tür aufmacht."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "atem",
+       "k_ziege"
+      ]
+     },
+     "text": "Mit atem, wenn die Ziege dabei ist: Weit weg zischt es, lang. Dann ist es still. Und in der Stille bewegt sich etwas an seinem Gesicht, ganz warm. Es ist die Ziege. Sie schnaubt."
     },
     {
      "wenn": {
@@ -876,8 +892,19 @@
    ],
    "weiche": [
     {
-     "wenn": "atem",
+     "wenn": {
+      "alle": [
+       "atem",
+       {
+        "nicht": "k_ziege"
+       }
+      ]
+     },
      "ziel": "i_fuehlen_gut"
+    },
+    {
+     "wenn": "atem",
+     "ziel": "u7_schnauben"
     },
     {
      "ziel": "u7_luft"
@@ -889,6 +916,13 @@
     "Mit atem: Er weiß, worauf er wartet. Der Berg zischt, lang, und aus allen drei Gängen kommt es warm. Dann die Pause, drei ruhige Atemzüge. Und in der Pause zieht es kühl an seinem Gesicht vorbei, in den schmalen Gang hinein: Dort holt der Berg Luft. Wo er Luft holt, da ist es offen, da ist der Schlund. Kunibert geht in den schmalen Gang, immer der kühlen Luft nach, und bleibt stehen, wenn es zischt."
    ],
    "weiter": "wach"
+  },
+  "u7_schnauben": {
+   "text": [
+    "Mit atem, aber die Ziege ist dabei: Er weiß genau, worauf er wartet. Es zischt, dann ist es still. Und in der Stille bläst es ihm warm ins Gesicht, aus dem ersten Gang. Beim nächsten Mal warm aus dem zweiten. Dann warm von hinten, in den Kragen, und es riecht nach Umhang. Die Ziege steht immer da, wo er gerade fühlt, und schnaubt.",
+    "Er schiebt sie weg. Sie kommt wieder. Im Rucksack knistert es längst, und rotes Licht fällt auf alle drei Gänge und auf eine zufriedene kleine Ziege. Kunibert läuft zur Quelle zurück und taucht den Kasten ein. Die Ziege trinkt daneben."
+   ],
+   "weiter": "u7_abend"
   },
   "u7_luft": {
    "text": [
