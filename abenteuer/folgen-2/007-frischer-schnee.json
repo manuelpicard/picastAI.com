@@ -938,13 +938,13 @@
     "nachher": {
       "text": [
         { "text": "Durch das kleine Fenster kam helles Licht. Über Nacht war frischer Schnee gefallen. Und von der Brücke herauf hörte man den Bach, ganz leise unter dem Eis. Dann hatte Kunibert das also nicht geträumt.", "klang": "bach" },
-        "Plitsch. Kunibert sah nach oben. Am schiefen Balken hing schon der nächste Tropfen und wurde dicker. Im ganzen Tal hatte es eine Woche lang kein Wasser gegeben. Und jetzt kam es durchs Dach."
+        "Plitsch. Kunibert sah nach oben. Am schiefen Balken hing schon der nächste Tropfen und wurde dicker. Eine Woche lang hatte das ganze Tal jeden Tropfen gezählt. Und jetzt kam das Wasser durchs Dach."
       ],
       "frage": "Es tropft Kunibert ins Bett. Was tut er?",
       "nachfrage": "Na? Es tropft Kunibert ins Bett. Was tut er?",
       "ohne_wahl": "schild",
       "wahl": {
-        "schwert": { "sagt": "Aus dem Fenster aufs Dach steigen.", "ziel": "dt_dach" },
+        "schwert": { "sagt": "In den Hof laufen und an der Dachrinne rütteln.", "ziel": "dt_dach" },
         "schild": { "sagt": "Den Helm unter die Tropfen stellen.", "ziel": "dt_helm" },
         "laterne": { "sagt": "Dem Tropfen nachgehen, bis er weiß, woher er kommt.", "ziel": "dt_nach" }
       },
@@ -952,7 +952,7 @@
     },
     "dt_dach": {
       "text": [
-        "Kunibert stieg aus dem Fenster aufs Dach. Dort lag der frische Schnee so dick wie sein Kopfkissen. Nur um den Schornstein herum war er getaut, denn die Wirtin kochte wieder mit großen Töpfen. Daneben stand die Dohle und schimpfte in die Dachrinne hinein. Kunibert machte einen Schritt auf sie zu. Der Schnee machte auch einen Schritt. Dann saßen sie beide unten im Hof, der Schnee und der Ritter."
+        "Kunibert lief in den Hof, packte das Rohr der Dachrinne mit beiden Händen und rüttelte. Von oben schimpfte die Dohle. Kunibert rüttelte noch einmal. Unten machte es Plopp. Ein Stück Eis schoss aus dem Rohr wie ein Korken, sauste quer über den Hof und dem Hahn genau zwischen den Beinen hindurch. Der Hahn sah dem Eis nach. Dann sah er sehr streng Kunibert an."
       ],
       "weiter": "n_rinne"
     },
@@ -964,7 +964,7 @@
     },
     "dt_nach": {
       "text": [
-        "Kunibert legte den Finger an den Balken und ging dem Wasser nach, am Balken entlang, um die Ecke und bis zum Fenster. Er steckte den Kopf hinaus. Am heißen Schornstein taute der Schnee, denn die Wirtin kochte wieder mit großen Töpfen. Das Wasser lief in die Dachrinne. Nur war in der Dachrinne kein Platz. Etwas blinkte darin. Und darauf saß die Dohle und machte sich breit. Da lief Kunibert hinunter in den Hof."
+        "Kunibert legte den Finger an den Balken und ging dem Wasser nach, am Balken entlang, um die Ecke und bis zum Fenster. Er sah hinaus. Draußen lief die Dachrinne, und sie lief über. Etwas blinkte darin. Und darauf saß die Dohle und machte sich breit. Da lief Kunibert hinunter in den Hof."
       ],
       "weiter": "n_rinne"
     },
@@ -976,9 +976,9 @@
     },
     "n_rinne": {
       "text": [
-        "Im Hof stand schon die Wirtin und sah am Haus hinauf. Oben lief die Dachrinne über. Unten kam kein Tropfen heraus. Dann gluckste es in der Rinne. Sie wackelte. Und dann kam alles auf einmal, ein Schwall Wasser, eine Eichel, ein Löffel, der eigentlich in Kuniberts Stiefel gehörte, und sogar der krumme Nagel, den die Dohle ihm selbst geschenkt hatte.",
-        { "text": "Zuletzt sprang etwas Kleines, Blankes heraus und rollte der Wirtin genau vor die Schuhe. „Mein Fingerhut“, sagte sie und steckte ihn sich auf den Finger. Dann sahen beide zur Dohle hinauf. Die Dohle sah sich den Himmel an.", "stimmen": ["wirtin"] },
-        "Den Knopf hatte sie selbst im Schnabel. Sie flog zum Dachfenster, legte ihn aufs Fensterbrett und nahm dafür ihre graue Feder wieder mit. Ach so! Die Feder war gar kein Geschenk gewesen. Die hatte sie Kunibert nur geliehen, bis er seinen Knopf wiederbekam.",
+        "Im Hof stand schon die Wirtin und sah am Haus hinauf. Heute kochte sie wieder mit großen Töpfen, und um den heißen Schornstein taute der Schnee. Oben lief die Dachrinne über. Unten kam nichts heraus. Dann gluckste es in der Rinne. Sie wackelte. Und dann kam alles auf einmal, ein Schwall Wasser, eine Eichel, ein Löffel, der eigentlich in Kuniberts Stiefel gehörte, und sogar der krumme Nagel, den die Dohle ihm selbst geschenkt hatte.",
+        { "text": "Zuletzt sprang etwas Kleines, Blankes heraus und rollte der Wirtin genau vor die Schuhe. Es war ihr Fingerhut. „Erst das Wasser“, sagte sie und setzte ihn sich auf den Finger. „Und dann der.“ Beide sahen zur Dohle hinauf. Die Dohle sah sich den Himmel an.", "stimmen": ["wirtin", "wirtin"] },
+        "Den Knopf hatte sie im Schnabel. Sie flog zum Dachfenster, legte ihn aufs Fensterbrett und nahm dafür ihre graue Feder wieder mit. Ach so! Geschenkt war die gar nicht gewesen. Nur geliehen, bis Kunibert seinen Knopf wiederbekam.",
         { "text": "Der Hahn krähte dazu, so laut er konnte, und kniff dabei die Augen zu. Als er sie wieder aufmachte, fehlte ihm hinten eine Feder. Und die Dohle hatte zwei.", "klang": "hahn" }
       ],
       "weiter": "n_stube"
@@ -986,7 +986,7 @@
     "n_stube": {
       "text": [
         "Zum Frühstück bekam Kunibert einen Becher Wasser, voll bis an den Rand. Er trank ihn aus und bekam noch einen. Danach wusch er sich, zum ersten Mal seit einer Woche. Sogar hinter den Ohren.",
-        "Vor dem Gasthaus wartete das ganze Dorf mit Stroh und Schaufeln. Heute wollten sie den Berg winterfest machen, damit kein Wind mehr hindurchpfiff und der Bach offen blieb. Durch den frischen Schnee lief erst eine einzige Spur. Viele Pfoten waren vom Berg heruntergekommen und in den Wald gelaufen. Zurück lief keine.",
+        "Vor dem Gasthaus wartete das ganze Dorf mit Stroh und Schaufeln. Heute wollten sie alle Löcher im Berg zustopfen, damit der Wind den Bach nie wieder zufror. Durch den frischen Schnee lief erst eine einzige Spur. Viele Pfoten waren vom Berg heruntergekommen und in den Wald gelaufen. Zurück lief keine.",
         "Der Kutscher führte den Braunen zum Spalt. Die Wirtin nahm die Kinder mit zu den zwei Kiefern. Nur der Köhler ging nicht mit den anderen. Er stand vor der Spur und sah ihr nach."
       ],
       "frage": "Wo packt Kunibert mit an?",
@@ -1001,7 +1001,7 @@
     },
     "n_spalt": {
       "text": [
-        "Der Spalt war leer. Wo die Wölfe geschlafen hatten, waren nur noch runde Kuhlen. Der Kutscher spannte den Braunen vor den ersten Felsbrocken. Der sollte die Tür werden.",
+        "Der Spalt war leer. Eine letzte Nacht hatten die Wölfe noch hier geschlafen. Jetzt waren da nur noch runde Kuhlen. Der Kutscher spannte den Braunen vor den ersten Felsbrocken. Der sollte die Tür werden.",
         { "text": "Aber der Braune zog nicht. Er spitzte die Ohren. Aus dem dunklen Gang kam ein Geräusch. Chrrr, machte es. Und nach einer Weile wieder. Chrrr.", "klang": "pferd" }
       ],
       "frage": "Da schnarcht etwas im leeren Berg. Was tut Kunibert?",
@@ -1042,7 +1042,7 @@
       "text": [
         "Dann sprang er in langen Sätzen den Hang hinunter, der großen Spur nach, zu den anderen in den Wald.",
         "Jetzt zog der Braune. Einen Felsbrocken nach dem anderen zog er vor den Spalt. Nur der letzte wollte nicht. Der Braune zog. Der Kutscher schob den Brocken. Kunibert schob den Kutscher. Da gab der Brocken nach, und der Kutscher lag auf dem Bauch und Kunibert obendrauf. Der Braune sah sich nicht einmal um.",
-        "In die Lücken stopften sie Stroh und Schnee. Der Wind fauchte noch einmal, dann musste er draußen bleiben. Kunibert legte das Ohr an den Fels. Dahinter war es ganz still. Der Berg schlief."
+        { "text": "In die Lücken stopften sie Stroh und Schnee. Dann zündete der Kutscher seine Laterne an. „Dreimal hat mir der Wind am Berg das Licht ausgeblasen“, sagte er. „Dreimal!“ Er hielt sie vor den zugestopften Spalt. Keiner sagte etwas. Die Flamme zuckte ein wenig. Dann stand sie still. Und dahinter war es auch still. Der Berg schlief.", "stimmen": ["kutscher", "kutscher"] }
       ],
       "weiter": "n_abend"
     },
@@ -1087,7 +1087,7 @@
     },
     "nk_zu": {
       "text": [
-        { "text": "Zwischen den Steinen neben dem Loch fand das kleinste Kind einen alten Halm, grau und trocken. Der steckte dort schon viele Jahre. „Der ist noch von meinem Großvater“, sagte die Wirtin. Sie steckte ihn mitten in das frische Stroh. „Und jetzt weiß ich auch, wozu.“", "stimmen": ["wirtin", "wirtin"] },
+        { "text": "Zwischen den Steinen neben dem Loch fand das kleinste Kind einen alten Halm, grau und trocken. Der steckte dort schon viele Jahre. „Der ist noch von meinem Großvater“, sagte die Wirtin und steckte ihn mitten in das frische Stroh. Da gehörte er hin.", "stimmen": ["wirtin"] },
         "Aus dem Stroh, das übrig war, und aus viel Schnee bauten die Kinder einen Ritter. Er bekam einen Kochtopf auf den Kopf und sollte auf den Berg aufpassen. Kunibert gab ihm die Hand. Die Hand ging dabei ab, und er steckte sie ihm schnell wieder an."
       ],
       "weiter": "n_abend"
@@ -1141,8 +1141,8 @@
     },
     "n_abwarten": {
       "text": [
-        "Kunibert konnte sich nicht entscheiden und wartete ab. Das Dorf wartete nicht. Alle zogen los, und es wurde still. Kunibert ging einmal die Straße hinauf und einmal wieder hinunter. Er sagte dem Hahn Guten Tag. Dann setzte er sich auf das Geländer der steinernen Brücke und ließ die Beine baumeln. Unter ihm gluckerte der Bach. Und dann gluckerte er nicht mehr.",
-        "Kunibert sah hinunter. Ein Eisbrocken war den Bach herabgekommen, groß wie eine Tür, und hatte sich unter der Brücke quergelegt. Dahinter stieg schon das Wasser. Und im ganzen Dorf war keiner mehr da, nur ein Ritter und ein Hahn."
+        "Kunibert konnte sich nicht entscheiden und wartete ab. Das Dorf wartete nicht. Alle zogen los, und es wurde still. Kunibert ging einmal die Straße hinauf und einmal wieder hinunter. Er sagte dem Hahn Guten Tag. Dann setzte er sich neben der steinernen Brücke auf einen Stein und hörte dem Bach zu. Der Bach gluckerte. Und dann gluckerte er nicht mehr.",
+        "Kunibert sprang auf. Ein Eisbrocken war den Bach herabgekommen, groß wie eine Tür, und hatte sich unter der Brücke quergelegt. Dahinter stieg schon das Wasser. Und im ganzen Dorf war keiner mehr da, nur ein Ritter und ein Hahn."
       ],
       "frage": "Der Eisbrocken klemmt unter der Brücke. Was tut Kunibert?",
       "nachfrage": "Na? Der Eisbrocken klemmt unter der Brücke. Was tut Kunibert?",
@@ -1162,13 +1162,13 @@
     },
     "na_schieben": {
       "text": [
-        "Kunibert legte sich am Ufer auf den Bauch und schob mit dem Schild. Erst schob er sanft. Dann schob er fest. Der Brocken drehte sich, ganz langsam, wie ein Schrank in einem engen Flur. Dann passte er hindurch und schwamm davon. Der Schild hatte eine neue Beule, gleich neben der alten."
+        "Kunibert hielt sich mit einer Hand an der Brücke fest und schob mit dem Schild. Erst schob er sanft. Dann schob er fest. Der Brocken drehte sich, ganz langsam, wie ein Schrank in einem engen Flur. Dann passte er hindurch und schwamm davon. Der Schild hatte eine neue Beule, gleich neben der alten."
       ],
       "weiter": "na_zurueck"
     },
     "na_leuchten": {
       "text": [
-        "Kunibert leuchtete unter die Brücke. Oben klemmte der Brocken nicht, und unten klemmte er auch nicht. Nur an der Seite steckte ein Ast, dünn wie ein Daumen. Kunibert streckte sich und zog den Ast heraus. Plopp. Da schwamm der riesige Brocken davon, als wäre nichts gewesen."
+        "Kunibert leuchtete unter die Brücke. Oben klemmte der Brocken nicht, und unten klemmte er auch nicht. Nur an der Seite steckte ein Ast, dünn wie ein Daumen. Kunibert holte die längste Harke vom ganzen Dorf und zog damit den Ast heraus. Plopp. Da schwamm der riesige Brocken davon, als wäre nichts gewesen."
       ],
       "weiter": "na_zurueck"
     },
@@ -1180,7 +1180,7 @@
     },
     "na_zurueck": {
       "text": [
-        "Der Bach gluckerte wieder, und Kunibert setzte sich zurück auf das Geländer. Noch drei Brocken kamen an diesem Nachmittag den Bach herunter, aber lauter kleine. Er ließ sie alle durch.",
+        "Der Bach gluckerte wieder, und Kunibert setzte sich wieder auf seinen Stein. Noch drei Brocken kamen an diesem Nachmittag den Bach herunter, aber lauter kleine. Er ließ sie alle durch.",
         "Als es dämmerte, kam das Dorf vom Berg zurück, und alle erzählten durcheinander, vom Braunen, der Felsen zog, von Stroh in den Haaren und von einem Wolf, der verschlafen hatte. Das alles hatte Kunibert verpasst. Aber der Bach lief unter der Brücke hindurch, und darauf hatte er aufgepasst."
       ],
       "weiter": "n_abend"
@@ -1231,7 +1231,7 @@
     },
     "n_nacht": {
       "text": [
-        "Es gab kein Fest an diesem Abend, und keiner hielt eine Rede. Einer nach dem anderen sagte Gute Nacht. Aber draußen blieb jeder noch kurz am Brunnen stehen und horchte hinein. Zuletzt schob die Wirtin die Glut im Herd unter die Asche, damit sie bis zum Morgen hielt."
+        "Dann sagte einer nach dem anderen Gute Nacht. Aber draußen blieb jeder noch kurz am Brunnen stehen und horchte hinein. Zuletzt schob die Wirtin die Glut im Herd unter die Asche, damit sie bis zum Morgen hielt."
       ],
       "weiter": "nacht_bach"
     },
