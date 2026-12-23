@@ -482,7 +482,7 @@
       "text": [
         "Kunibert wartete ab, bis der Schmied fertig geschimpft hatte. Solange trat er den Blasebalg. Pff, machte der Blasebalg. Der Schmied schimpfte im Takt dazu.",
         "Als er mit seiner Rede am Ende war, fing er wieder von vorn an. Beim dritten Mal konnte Kunibert sie auswendig. Es war eine lange Rede. Dass der Schmied selbst etwas gesehen hatte, kam darin nicht vor. Das fiel Kunibert erst jetzt auf.",
-        "Am Abend hatte er müde Beine. Auf dem Blasebalg waren elf blaue Flecken, und einer sah aus wie eine Nase."
+        "Danach hatte er müde Beine. Auf dem Blasebalg waren elf blaue Flecken, und einer sah aus wie eine Nase."
       ],
       "weiter": "abend"
     },
@@ -602,7 +602,7 @@
     },
     "st_ritt_kennt": {
       "text": [
-        {"text": "Diesmal wusste Kunibert, wohin. Der Braune trug ihn den Bach hinauf, Schritt für Schritt. Zehn Schritte vor der alten Weide blieb er stehen und schnaubte.", "klang": "bach"},
+        {"text": "Kunibert wusste genau, wohin er wollte. Der Braune trug ihn den Bach hinauf, Schritt für Schritt. Zehn Schritte vor der alten Weide blieb er stehen und schnaubte.", "klang": "bach"},
         {"text": "„Ich weiß“, sagte Kunibert und klopfte ihm den Hals. „Hier landet er.“ Die Tritte im Schlamm hatte der Regen fortgewaschen. Aber hoch oben im Baum hingen noch die geknickten Äste, dick wie ein Arm.", "stimmen": ["kunibert", "kunibert"]},
         "Der Braune sah hinauf. Dann sah er Kunibert an, als hätte der sich den Baum ausgedacht. Er drehte sich um und ging nach Hause. Jetzt kannten sie den Platz beide. Der Braune wollte ihn nicht noch einmal sehen.",
         "Auf dem Dorfplatz drehten sich alle nach ihnen um. Kunibert setzte sich gerade hin. Zu Pferd sieht ein Ritter eben nach etwas aus."
@@ -746,9 +746,32 @@
         "Da fing der Schmied an zu lachen. Er lachte, bis ihm die Tränen kamen, und die waren auch ein bisschen blau. Nun lachten alle mit. Ein paar sahen zu Kunibert herüber und lachten gleich noch einmal von vorn. Kunibert lachte höflich mit.",
         {"text": "Eine Weile redete keiner von der alten Frau. Dann stand der Schmied auf. „Morgen Mittag“, sagte er. „Unter der Linde.“ Er sagte es leiser als am Morgen. Aber er sagte es.", "stimmen": ["schmied", "schmied"]},
         "Als alle heimgegangen waren, sah die Wirtin durch die Scheibe in den klaren Himmel. Dann schob sie den eisernen Topf über ihre Glut und stellte einen zweiten davor.",
-        "Oben im Dachzimmer nahm Kunibert den Helm ab und wollte ihn an den Haken hängen. Da war etwas. Mitten auf der Stirn. Dick und rund und blau. Es war ein Daumen.",
-        {"wenn": {"nicht": "v_daumen"}, "text": "Tock, hatte es am Morgen gemacht. Den ganzen Tag war Kunibert damit herumgelaufen. Alle hatten es gesehen, und keiner hatte ein Wort gesagt. Nur der Lappen. Jetzt verstand er den Lappen."},
-        {"wenn": "v_daumen", "text": "Tock, hatte es am Morgen gemacht. Den ganzen Tag war Kunibert damit herumgelaufen. Alle hatten es gesehen, und nur eine hatte es ihm gesagt. Du trägst einen Daumen auf der Stirn. Das war gar kein Rätsel gewesen. Die alte Frau hatte einfach gesagt, wie es war."},
+        "Oben im Dachzimmer nahm Kunibert den Helm ab und wollte ihn an den Haken hängen. Da war etwas. Mitten auf der Stirn. Dick und rund und blau. Es war ein Daumen."
+      ],
+      "weiche": [
+        {
+          "wenn": "v_daumen",
+          "ziel": "helm_wald"
+        },
+        {
+          "ziel": "helm_dorf"
+        }
+      ]
+    },
+    "helm_wald": {
+      "text": [
+        "Tock, hatte es am Morgen gemacht. Den ganzen Tag war Kunibert damit herumgelaufen. Alle hatten es gesehen, und nur eine hatte es ihm gesagt. Du trägst einen Daumen auf der Stirn. Das war gar kein Rätsel gewesen. Die alte Frau hatte einfach gesagt, wie es war."
+      ],
+      "weiter": "schlaf"
+    },
+    "helm_dorf": {
+      "text": [
+        "Tock, hatte es am Morgen gemacht. Den ganzen Tag war Kunibert damit herumgelaufen. Alle hatten es gesehen, und keiner hatte ein Wort gesagt. Nur der Lappen. Jetzt verstand er den Lappen."
+      ],
+      "weiter": "schlaf"
+    },
+    "schlaf": {
+      "text": [
         "Kunibert setzte sich aufs Bett und lachte, ganz allein und ganz leise. Dann rieb er den Helm mit dem Ärmel blank. Was hatten sie im Dorf wohl noch alles gesehen und keinem gesagt?",
         {"wenn": "stunde", "text": "Der Mond stand hell über den Dächern. Kunibert wollte wach bleiben, bis er unterging, und auf den Hahn horchen. Dafür legte er sich schon einmal hin. Im Liegen kann man auch wach sein."},
         {"text": "Hinter der Scheibe stand der Rauch über dem Wald, dünn und gerade, bis hinauf zu den Sternen. Kunibert zog die Decke über die Ohren, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied"}
