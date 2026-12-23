@@ -44,12 +44,12 @@ export const MENUE_SATZ = "Schwert: weiter. Schild: ein anderes Buch. Laterne: g
  */
 export const ZWEITER_DRUCK_SATZ = "Drück noch einmal, dann tut er es.";
 /**
- * Das Menü auffindbar machen (seit 14.12.2026, Karte Format 8): Am Ende von Tag 1 und Tag 2 der Staffel sagt der
- * Erzähler nach dem letzten Stück diesen Satz, nur wenn der Tag zählt und nie bei „alte Tage noch einmal“
+ * Das Menü auffindbar machen (seit 14.12.2026, Karte Format 8): Am Ende der ersten beiden Tage der Karte (Staffel 1,
+ * Tag 1 und 2) sagt der Erzähler nach dem letzten Stück diesen Satz, nur wenn der Tag zählt und nie bei „alte Tage noch einmal“
  * (MENUE_HINWEIS_TAGE, kb_bed_menue_hinweis).
  */
 export const MENUE_HINWEIS_SATZ = "Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.";
-/** Nach so vielen ersten Tagen der Staffel kommt MENUE_HINWEIS_SATZ (Tag 1 und Tag 2). */
+/** Nach so vielen Tagen am Anfang der Karte kommt MENUE_HINWEIS_SATZ (Staffel 1, Tag 1 und Tag 2). */
 export const MENUE_HINWEIS_TAGE = 2;
 /**
  * Kein neuer Tag im Buch (seit 17.12.2026, Karte Format 9): Drückt das Kind die Erzähltaste (oder im Menü „Schwert:

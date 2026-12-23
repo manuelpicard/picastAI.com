@@ -568,6 +568,7 @@ test("spielen.mjs: Der letzte Tag der Staffel ist wieder der nächste, bis Kunib
   const tag1 = await spiele(DRUCK.schwert);
   assert.match(tag1.stdout, /^Tag 1: /m);
   assert.doesNotMatch(tag1.stdout, wieder);
+  assert.ok(!tag1.stdout.includes(MENUE_HINWEIS_SATZ), "der Hinweis auf das Menü kommt nur an den ersten Tagen von Staffel 1");
   for (const druck of [DRUCK.schild, "\n\n"]) { // unten geblieben, dann abgewartet: beide Male kein Sieg
     const verloren = await spiele(druck);
     assert.equal(verloren.status, 0, verloren.stderr);

@@ -50,10 +50,10 @@ python3 -m unittest discover -s docs/autopilot -p "test_*.py"   # Werkzeuge des 
 # -v "$PIP_CERT":/ca.crt:ro einfügen (PIP_CERT als absoluter Pfad; hinten angehängt gingen die Schalter ans Testskript).
 docker run --rm -e KUNIBERT_INSTALLER_TEST=1 -v "$PWD":/src:ro debian:trixie bash /src/pi-client/install_raspberry_pi.test.sh
 # Prüfstand von Prototyp 2 (seit 17.12.2026): die echte RP2040-Firmware auf dem Rechner, ein simuliertes Kind drückt die
-# Tasten (knapp 2 Minuten; Szenarien und Protokolle: firmware/rp2040/README.md, Abschnitt „Prüfstand“; CI: Job pruefstand-rp2040):
+# Tasten (1 bis 3 Minuten, je nach Rechner; Szenarien und Protokolle: firmware/rp2040/README.md, Abschnitt „Prüfstand“; CI: Job pruefstand-rp2040):
 bash firmware/rp2040/test/pruefstand.sh
 # Emulator von Prototyp 2 (seit 22.12.2026): dieselbe UF2-Datei, die aufs Gerät kommt, auf einem nachgebildeten RP2040 mit
-# nachgebildeter Speicherkarte (rund 3 Minuten; braucht arm-none-eabi-gcc, cmake, mtools, dosfstools und das Pico-SDK,
+# nachgebildeter Speicherkarte (rund 5 Minuten; braucht arm-none-eabi-gcc, cmake, mtools, dosfstools und das Pico-SDK,
 # sonst mit --kann vorher fragen; firmware/rp2040/README.md, Abschnitt „Emulator“; CI: Job build-rp2040):
 bash firmware/rp2040/test/emulator/emulator.sh
 # Speichern des Spielstands auf 4.000 fast kaputten Karten, mit dem echten FatFs (seit 23.12.2026, rund 30 s; braucht FatFs in

@@ -138,7 +138,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > **Wann ein Tag zählt:** Hören Sie das Abendlied, ist der Tag gespeichert, und es geht beim nächsten Mal mit dem neuen Tag weiter. Nur wenn den ganzen Tag niemand eine Taste gedrückt hat, zählt er nicht. Ein einziger Druck genügt, auch eine Pause.
 >
-> **Wenn der Drache am letzten Tag noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Er weiß dann, was er am Morgen dieses Tages wusste. Ihr Kind kann jedes Mal anders entscheiden.
+> **Wenn der Drache an Tag sieben, dem letzten Tag der Geschichte, noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Der Tag beginnt jedes Mal gleich, und Ihr Kind kann anders entscheiden. Es ist egal, mit welcher Taste Sie ihn starten.
 >
 > **Wenn alle Tage gehört sind und der Drache besiegt ist:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören.
 >
@@ -153,7 +153,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > Nichts davon? Die Erzähltaste kurz drücken oder 10 Sekunden warten. Nach den ersten beiden Tagen erinnert der Erzähler am Ende an dieses Menü.
 >
-> **Was ist zuletzt geschehen?** Den Schild 1 Sekunde halten. Der Erzähler sagt in drei Sätzen, was am letzten Tag geschah. Danach beginnt gleich der neue Tag; wollen Sie ihn noch nicht hören, schalten Sie aus. Den Rückblick gibt es nur, wenn schon ein Tag gehört wurde und noch ein neuer da ist.
+> **Was ist zuletzt geschehen?** Den Schild 1 Sekunde halten. Der Erzähler sagt in drei Sätzen, was am zuletzt gehörten Tag geschah. Danach beginnt gleich der neue Tag; wollen Sie ihn noch nicht hören, schalten Sie aus. Den Rückblick gibt es nur, wenn schon ein Tag gehört wurde und noch ein neuer da ist.
 >
 > **Alte Tage noch einmal hören:** Die Laterne drücken. Der Erzähler nennt den zuletzt gehörten Tag, und die Laterne blinkt. Jeder weitere Druck geht einen Tag zurück. Die Erzähltaste spielt den genannten Tag. Dabei darf man auch anders entscheiden: Am eigentlichen Abenteuer ändert das nichts. Doch lieber der neue Tag? Das Schwert drücken und danach die Erzähltaste. Drückt eine Minute lang niemand, gilt von selbst wieder der neue Tag.
 >
@@ -173,7 +173,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 > | Schwert, Schild oder Laterne tun nichts | Während erzählt wird, gehen sie nicht. Warten Sie, bis der Erzähler fragt und sie leuchten. |
 > | Gar keine Taste geht | Alle loslassen und eine einzelne drücken. Liegen drei oder vier Tasten zugleich unten, zählt absichtlich keine. |
 > | Mitten in der Geschichte fehlt ein Stück: Es ist ein paar Sekunden still, dann geht es weiter | Eine Stelle der Speicherkarte ist beschädigt; das Gerät überspringt sie. Kommt das öfter vor, hilft eine neue Karte: siehe „Für Erwachsene mit Computer“. |
-> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. Ist es der letzte Tag, und der Drache ist noch nicht besiegt, soll das so sein: Kunibert versucht es noch einmal. Kommt ein anderer Tag jeden Abend wieder, obwohl gedrückt wurde und das Abendlied zu hören war, ist die Speicherkarte wohl kaputt: siehe „Für Erwachsene mit Computer“. |
+> | Derselbe Tag beginnt noch einmal | Er war noch nicht bis zum Abendlied gehört, oder niemand hat eine Taste gedrückt. Oder ein alter Tag ist gewählt (die Laterne blinkt): dann das Schwert drücken. Ist es Tag sieben, und der Drache ist noch nicht besiegt, soll das so sein: Kunibert versucht es noch einmal. Kommt sonst ein Tag jeden Abend wieder, obwohl gedrückt wurde und das Abendlied zu hören war, ist die Speicherkarte wohl kaputt: siehe „Für Erwachsene mit Computer“. |
 > | Die Geschichte ist an einer anderen Stelle als gedacht | Vielleicht gilt ein anderes Buch. Aus- und wieder einschalten: Werden mehrere Bücher benutzt, nennt der Erzähler, welches gilt. Zum Wechseln die Erzähltaste festhalten und den Schild drücken, bis er das richtige nennt. |
 > | „In diesem Buch ist kein neuer Tag da.“ | Alle Tage dieses Buchs sind gehört, und der Drache ist besiegt. Mit der Laterne alte Tage hören oder ein anderes Buch wählen. |
 > | Zu leise oder zu laut | Die Erzähltaste halten, dazu die Laterne (lauter) oder das Schwert (leiser). |
@@ -232,7 +232,7 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Tastenklänge: Prüfstand, Szenarien der Kinder-Arten; Ton zur Lautstärke: Szenario `entdecker` und `test_bedienung.c` |
 | Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
 | „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
-| Der letzte Tag kommt wieder, bis der Drache besiegt ist (seit 23.12.2026) | `kb_abenteuer.c` (`kb_abt_naechste_folge`, `kb_abt_wissen_vor`), Karte Format 11; Prüfstand, Szenarien `ende` und `winter`; Emulator, Szenario `staffelwechsel` |
+| Der letzte Tag kommt wieder, bis der Drache besiegt ist, egal mit welcher Taste er beginnt (seit 23.12.2026) | `kb_abenteuer.c` (`kb_abt_naechste_folge`, `kb_abt_wissen_vor`), `kb_bedienung.c` (`gehoerter_tag`), Karte Format 11; Prüfstand, Szenarien `ende` und `winter`; Emulator, Szenario `staffelwechsel` |
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
@@ -278,7 +278,7 @@ Anlass: Auftrag des Betreibers, das ganze Gerät zu testen und zu verbessern (22
 - **Zwei Punkte aus „Offen“ sind erledigt:** Der Erzähler nennt nach dem Einschalten das Buch, wenn mehrere benutzt werden. Und das zweite Buch heißt jetzt „Das blaue Buch.“ wie die Taste. Prototyp 1 stört das nicht: Seine Firmware kennt noch keine Bücher. Vertont ist der Satz noch nicht, er kostet also kein zweites Mal.
 - **Neu in „Wenn etwas nicht geht“:** eine beschädigte Stelle der Speicherkarte (früher endete der Tag dort, jeden Abend an derselben Stelle; jetzt überspringt das Gerät sie), und eine Karte, die nichts mehr annimmt.
 - **Nachgerechnet:** Ein Tag dauert im Prüfstand so lange wie vorher (9:28 bis 16:09 Minuten).
-- **Der letzte Tag kommt wieder (selber Tag, später, Karte Format 11):** Wer den Drachen am letzten Tag nicht besiegte, konnte es bis dahin nur in einem anderen Buch ganz von vorn versuchen. Jetzt ist der letzte Tag wieder dran, bis Kunibert es schafft. Geändert sind „Am Ende eines Tages“, der Tipp zu den Büchern und zwei Zeilen in „Wenn etwas nicht geht“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-letzter-tag-2026-12-23.md`.
+- **Der letzte Tag kommt wieder (selber Tag, später, Karte Format 11):** Wer den Drachen am letzten Tag nicht besiegte, konnte es bis dahin nur in einem anderen Buch ganz von vorn versuchen. Jetzt ist der letzte Tag wieder dran, bis Kunibert es schafft. Geändert sind „Am Ende eines Tages“, der Tipp zu den Büchern, der Rückblick („am zuletzt gehörten Tag“) und zwei Zeilen in „Wenn etwas nicht geht“. Ein Leser, der nur das Repo kannte (Claude), hat die Sätze gegen den Code gehalten; danach steht dort „Tag sieben“ statt „letzter Tag“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-letzter-tag-2026-12-23.md`.
 
 ## Nicht geprüft
 

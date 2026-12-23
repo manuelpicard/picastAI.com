@@ -3,21 +3,19 @@
 // was es hört (Wortlaut von der Karte), welche Tasten leuchten, was es drückt. Dazu je Tag ein paar Zahlen.
 //
 // Aufruf:  node firmware/rp2040/test/protokoll.mjs <Szenario.log> <inhalt.json der Karte> [--voll] [--zahlen]
+//           (inhalt.json liegt neben der Karte des Prüfstands: karte/, für winter.log karte-2/)
 //   --voll    jeden Satz ganz (sonst gekürzt)
 //   --zahlen  nur die Zahlen je Tag
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { alleFolgen, ladeFolge, staffeln, staffelOrte } from "../../../abenteuer/folge.mjs";
+import { KUNIBERT_ENTSCHEIDET, werEntscheidet } from "../../../abenteuer/ton.mjs";
 
-const hier = dirname(fileURLToPath(import.meta.url));
-const FOLGEN = join(hier, "../../../abenteuer/folgen");
 const TASTE = ["Erzähltaste", "Schwert", "Schild", "Laterne"];
 
-/** Rolle eines Satzes aus den Folgen: Frage, Nachfrage, Ansage einer Taste. Sonst ist es Erzählung. */
+/** Rolle eines Satzes aus den Folgen aller Staffeln: Frage, Nachfrage, Ansage einer Taste. Sonst ist es Erzählung. */
 function rollen() {
   const r = new Map();
-  for (const datei of readdirSync(FOLGEN).filter((d) => d.endsWith(".json"))) {
-    const f = JSON.parse(readFileSync(join(FOLGEN, datei), "utf8"));
+  for (const f of staffeln().flatMap((n) => alleFolgen(staffelOrte(n).folgen)).map(ladeFolge)) {
     for (const k of Object.values(f.knoten ?? {})) {
       if (typeof k.frage === "string") r.set(k.frage, "Frage");
       if (typeof k.nachfrage === "string") r.set(k.nachfrage, "Nachfrage");
@@ -55,6 +53,8 @@ const inhalt = JSON.parse(readFileSync(inhaltDatei, "utf8"));
 const stueck = new Map(inhalt.stuecke.map((s) => [s.nummer, s]));
 const klang = new Map((inhalt.klaenge ?? []).map((k) => [k.nummer, k.name]));
 const rolle = rollen();
+// Die festen Sätze des Geräts, die Titel und die Rückblicke haben ihre Nummern nach allen Sätzen der Folgen (karte.mjs).
+const abGeraet = inhalt.stuecke.find((s) => s.text === werEntscheidet("schwert"))?.nummer ?? Infinity;
 
 const aus = [];
 const tage = [];
@@ -92,11 +92,11 @@ for (const zeile of readFileSync(logDatei, "utf8").split("\n")) {
     }
     const s = stueck.get(nr);
     const text = s?.text ?? `(Stück ${nr})`;
-    const r = rolle.get(text) ?? (nr >= 3306 ? "Satz des Geräts" : "");
+    const r = rolle.get(text) ?? (nr >= abGeraet ? "Satz des Geräts" : "");
     if (tag) {
       if (r === "Frage") tag.fragen.push(t);
       if (r === "Nachfrage") tag.nachfragen++;
-      if (nr === 3309) tag.ueberlegt++;
+      if (text === KUNIBERT_ENTSCHEIDET) tag.ueberlegt++;
     }
     const wer = s?.stimme && s.stimme !== "erzaehler" ? s.stimme : "Erzähler";
     const kurz = voll || text.length <= 110 ? text : `${text.slice(0, 107)}…`;

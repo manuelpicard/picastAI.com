@@ -1912,6 +1912,35 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
     PRUEFE(buch == 1 && folge == k.n_folgen - 1);
     PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_buch_satz(&k, 1) + 1 && fx.spur[1] == kb_abt_titel(&k, (uint16_t)folge) + 1);
+    // Dieser Tag ist zugleich der letzte, den das Kind gehört hat. Er zählt auch, wenn es ihn über die Laterne oder über
+    // „gestern noch einmal“ im Menü startet: Sonst hörte es den Sieg, und danach wäre derselbe Tag wieder dran.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
+    PRUEFE(folge == k.n_folgen - 1 && fx.n_spur == 1 && fx.spur[0] == kb_abt_titel(&k, (uint16_t)folge) + 1);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2600, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
+    PRUEFE(folge == k.n_folgen - 1);
+    // Der Tag davor bleibt ein alter Tag. Und ist am letzten Tag gewonnen, ist auch er nur noch ein alter Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 1150, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_ALT);
+    PRUEFE(folge == k.n_folgen - 2);
+    alles_gespielt(&stand, &k, true);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_ALT);
+    PRUEFE(folge == k.n_folgen - 1);
 
     // Außerhalb der Bereitschaft bewirkt Erzähltaste + Schild nichts: Beim Warten auf den Start nicht, und während eines
     // Tages auch nicht (es zählt nur als Zeichen, dass jemand da ist).

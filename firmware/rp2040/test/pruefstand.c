@@ -2416,6 +2416,30 @@ static const schritt_t ABLAUF_ENDE[] = {
     { S_AUS, 0, 0, 0, NULL },
 };
 
+/** Zwei andere Wege zum letzten Tag, den das Kind schon gehört hat: über die Laterne und über das Menü. */
+static const schritt_t ABLAUF_LATERNE[] = {
+    { S_MARKE, 0, 0, 0, "Verloren: Die Laterne nennt den letzten Tag, die Erzähltaste startet ihn" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+static const schritt_t ABLAUF_GESTERN[] = {
+    { S_MARKE, 0, 0, 0, "Verloren: Erzähltaste lang, dann im Menü die Laterne (gestern noch einmal)" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 800, 0, 0, NULL },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
 static void sz_ende(void)
 {
     neue_karte("ende");
@@ -2438,11 +2462,29 @@ static void sz_ende(void)
                "ende, verloren: Titel %d Mal, %d Tage begonnen, %d zu Ende, %d gespeichert, „kein neuer Tag“ %d Mal",
                v.satz[M_TITEL], v.tag_beginn, v.tage_ende, v.gespeichert, v.satz[M_KEIN_NEU]);
         stand_pruefen(1, g_tage, "ende, letzter Tag noch einmal");
+        // Egal, womit das Kind diesen Tag startet: Er zählt. (Über die Laterne kommt der Titel zweimal: Erst nennt der
+        // Erzähler den Tag, dann beginnt er damit.)
+        const struct {
+            const schritt_t *weg;
+            const char *name;
+            int titel;
+        } WEGE[] = { { ABLAUF_LATERNE, "Laterne", 2 }, { ABLAUF_GESTERN, "Menü, gestern noch einmal", 1 } };
+        for (int i = 0; i < 2; i++) {
+            stand_schreiben(g_tage, false);
+            v = ablauf(WEGE[i].weg, g_tage + 2 + i, 1101u + (uint64_t)i);
+            PRUEFE(v.tag_beginn == 1 && v.tage_ende == 1 && v.gespeichert == 1 && v.satz[M_TITEL] == WEGE[i].titel,
+                   "ende, verloren, %s: %d Tage begonnen, %d zu Ende, %d gespeichert, Titel %d Mal", WEGE[i].name,
+                   v.tag_beginn, v.tage_ende, v.gespeichert, v.satz[M_TITEL]);
+            stand_pruefen(1, g_tage, "ende, letzter Tag auf einem anderen Weg");
+        }
+        printf("  verloren, dann über die Laterne oder das Menü gestartet: Der Tag zählt auch\n");
+    } else {
+        printf("  Der letzte Tag dieser Karte bringt keinen Sieg oder es fehlen noch Tage: „verloren“ ausgelassen\n");
     }
 
     // Gewonnen: Erst jetzt gibt es keinen neuen Tag mehr.
     stand_schreiben(g_tage, true);
-    ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 2, 1008);
+    ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 4, 1008);
     printf("  gewonnen: sechs Minuten nichts: Licht %s, ein Druck macht es %s; Erzähltaste zweimal und Menü „weiter“: „kein "
            "neuer Tag“ %d Mal gehört, Hinweis auf das Menü %d Mal; Laterne nennt Tag %d (%d), Erzähltaste spielt ihn "
            "noch einmal (%d)\n",
@@ -2573,14 +2615,17 @@ static void sz_uhr(void)
 }
 
 // --- 12. Zufall: viele Kinder, viele Abende. In zwei Hälften mit eigener Saat, damit beide nebeneinander laufen können ---
-/** schon: Im roten Buch sind am Anfang so viele Tage gespielt, ohne Sieg. */
-static void sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
+/**
+ * schon: Im roten Buch sind am Anfang so viele Tage gespielt, ohne Sieg. Rückgabe: So oft hat ein Kind im roten Buch den
+ * ersten Tag der zweiten Staffel zu Ende gehört.
+ */
+static int sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
 {
     neue_karte(name);
     stand_schreiben(schon, false);
     g_zufall = saat * 2654435761ull + 88172645463325252ull; // gleich, welche Szenarien davor liefen
     printf("%s: %d Mal ein Kind mit zufälliger Art, Ausschalten zu zufälligen Zeiten\n", name, laeufe);
-    int vorher[4] = { 0, schon, 0, 0 }, abstuerze = 0, tage = 0, umbenennen_offen = 0, verloren = 0, weiter = 0;
+    int vorher[4] = { 0, schon, 0, 0 }, abstuerze = 0, tage = 0, umbenennen_offen = 0, verloren = 0, gewonnen = 0, neue_staffel = 0;
     for (int i = 1; i <= laeufe; i++) {
         // Steht im roten Buch die ganze erste Staffel, aber kein Sieg, ist ihr letzter Tag wieder dran (das prüft start()
         // bei jedem „Bereit“). Zufällig drückende Kinder gewinnen fast nie: Jedes zweite Mal trägt der Prüfstand den Sieg ein.
@@ -2589,7 +2634,7 @@ static void sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
             verloren++;
             if (prozent(50)) {
                 stand_schreiben(g_staffel[0].tage, true);
-                weiter++;
+                gewonnen++;
             }
         }
         auftrag_t a = auftrag((int)(zufall() % P_ANZAHL), zwischen(1, 3), saat + (uint64_t)i);
@@ -2614,6 +2659,7 @@ static void sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
                 continue;
             }
             PRUEFE(t >= vorher[b], "%s %d: Buch %d hat Tage verloren (%d nach %d)", name, i, b, t, vorher[b]);
+            neue_staffel += b == 1 && t > g_staffel[0].tage && vorher[b] <= g_staffel[0].tage;
             vorher[b] = t > vorher[b] ? t : vorher[b];
         }
         if (naechster_tag(buch_auf_karte()) < 0) {
@@ -2624,8 +2670,9 @@ static void sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
         }
     }
     printf("  %d Läufe, %d Tage gespeichert, %d Abstürze; %d Mal ging der Strom mitten im Umbenennen des Stands weg; %d Mal "
-           "war Staffel 1 gespielt und verloren, %d Mal davon ging es nach einem Sieg weiter\n", laeufe, tage, abstuerze,
-           umbenennen_offen, verloren, weiter);
+           "war Staffel 1 gespielt und verloren, %d Mal davon mit Sieg nachgeholt, danach %d Mal ein Tag der nächsten Staffel\n",
+           laeufe, tage, abstuerze, umbenennen_offen, verloren, gewonnen, neue_staffel);
+    return neue_staffel;
 }
 
 // --- 13. Zwei Staffeln auf einer Karte: vom letzten Tag der ersten in die zweite (Karte Format 11) ---
@@ -2635,7 +2682,13 @@ static void sz_winter(void)
         printf("winter: übersprungen, die Karte hat nur eine Staffel\n");
         return;
     }
-    sz_zufall("winter", 20, 40000, g_staffel[0].tage - 1);
+    // Der Wechsel soll wirklich vorkommen, auch wenn sich die Folgen ändern und der Zufall damit anders fällt: notfalls
+    // kommen noch einmal 20 Kinder dran.
+    int gewechselt = 0;
+    for (int i = 0; i < 4 && gewechselt == 0; i++) {
+        gewechselt = sz_zufall("winter", 20, 40000 + 1000 * (uint64_t)i, g_staffel[0].tage - 1);
+    }
+    PRUEFE(gewechselt > 0, "winter: Kein Kind kam in die zweite Staffel, das Szenario prüft den Wechsel nicht");
 }
 
 // ---------------------------------------------------------------------------------------------------------------

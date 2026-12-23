@@ -578,6 +578,17 @@ static menue_t menue(kb_bed_t *b, const char *wurzel, const kb_abt_karte_t *k, b
 }
 
 /**
+ * Das Kind startet einen Tag, den es schon gehört hat (Laterne, oder „gestern noch einmal“ im Menü). Der zählt nicht noch
+ * einmal. Eine Ausnahme: Hat Kunibert am letzten Tag einer Staffel verloren, ist dieser Tag zugleich der nächste neue
+ * (kb_abt_naechste_folge). Dann zählt er, egal mit welcher Taste er beginnt. Sonst hörte das Kind den Sieg, und am
+ * nächsten Abend stünde Kunibert wieder vor dem Drachen.
+ */
+static kb_bed_bereit_t gehoerter_tag(int folge, int naechste)
+{
+    return folge == naechste ? KB_BED_NEU : KB_BED_ALT;
+}
+
+/**
  * Bereitschaft; buch_ansage 1 bis 3: zuerst das Buch ansagen (fester Satz, mit_tag: dann der Titel des nächsten neuen
  * Tages) und die Taste in seiner Farbe leuchten lassen. Ein Druck bricht die Ansage ab und zählt danach wie sonst.
  */
@@ -619,7 +630,7 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
             }
             letzter_druck = jetzt(b);
             if (e.art == KB_BED_KURZ) {
-                ergebnis = gewaehlt >= 0 ? KB_BED_ALT : KB_BED_NEU;
+                ergebnis = gewaehlt >= 0 ? gehoerter_tag(gewaehlt, naechste) : KB_BED_NEU;
                 *folge = gewaehlt >= 0 ? gewaehlt : naechste;
                 fertig = true;
             } else if (e.art == KB_BED_LANG) {
@@ -641,7 +652,7 @@ static kb_bed_bereit_t bereit(kb_bed_t *b, kb_licht_art_t art, const char *wurze
                     *folge = -1;
                     fertig = true;
                 } else if (m == MENUE_GESTERN) {
-                    ergebnis = KB_BED_ALT;
+                    ergebnis = gehoerter_tag(zuletzt, naechste);
                     *folge = zuletzt;
                     fertig = true;
                 } else {

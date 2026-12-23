@@ -225,8 +225,9 @@ for (;;) {
   console.log("");
 }
 rl.close();
-// Der Hinweis auf das Menü nach Tag 1 und 2 (Karte Format 8), wie am Gerät nur an einem neuen Tag, an dem gedrückt wurde.
-if (gedrueckt && !schonGespielt && staffel.folgen.indexOf(id) < MENUE_HINWEIS_TAGE) sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
+// Der Hinweis auf das Menü nach Tag 1 und 2 (Karte Format 8), wie am Gerät nur an einem neuen Tag, an dem gedrückt wurde,
+// und nur ganz am Anfang: Wer in Staffel 2 ist, hat ihn schon zweimal gehört.
+if (gedrueckt && !schonGespielt && (ausDateien || orte.nummer === 1) && staffel.folgen.indexOf(id) < MENUE_HINWEIS_TAGE) sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
 stand = tagBeenden(stand, lauf);
 writeFileSync(standDatei, `${JSON.stringify(stand, null, 2)}\n`);
 const alles = [...mitgebracht, ...wissenVor(stand, "999"), ...lauf.heute];

@@ -1055,20 +1055,32 @@ test("Karte: Die Geschichte springt nie; die nächste Staffel kommt erst dazu, w
   assert.equal(tageGeplant(1, wurzel), 1);
   const nur1 = staffelnFuerKarte({ bis: 2, wurzel });
   assert.deepEqual(nur1.auswahl.map((s) => [s.nummer, s.folgen.length, s.versuch]), [[1, 1, null]]);
-  assert.equal(nur1.fehlt, null);
+  assert.equal(nur1.fehlt, "Die Karte endet mit Staffel 1: Von Staffel 2 ist noch kein Tag freigegeben.");
   const beide = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
   assert.deepEqual(beide.auswahl.map((s) => [s.nummer, s.folgen.length, s.mitgenommen, s.versuch]), [[1, 1, [], null], [2, 2, ["mut", "pferd"], "002-test-zwei-berg"]]);
+  assert.equal(beide.fehlt, null);
   // Nur Staffel 2, zum Probehören. --bis-tag schneidet die letzte Staffel ab; dann gibt es keinen letzten Versuch.
   assert.deepEqual(staffelnFuerKarte({ von: 2, bis: 2, wurzel, mitEntwuerfen: true }).auswahl.map((s) => s.nummer), [2]);
-  assert.deepEqual(staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true, bisTag: 1 }).auswahl.map((s) => [s.folgen.length, s.versuch]), [[1, null], [1, null]]);
+  assert.deepEqual(staffelnFuerKarte({ von: 2, bis: 2, wurzel }), { auswahl: [], fehlt: "Von Staffel 2 ist noch kein Tag freigegeben." });
+  const kurz = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true, bisTag: 1 });
+  assert.deepEqual(kurz.auswahl.map((s) => [s.folgen.length, s.versuch]), [[1, null], [1, null]]);
+  assert.equal(kurz.fehlt, null, "so gewünscht: kein Hinweis");
   assert.throws(() => staffelnFuerKarte({ bis: 3, wurzel, mitEntwuerfen: true }), /Staffel 3 gibt es nicht/);
-  // Das Gerüst plant drei Tage für Staffel 1: Solange zwei fehlen, bleibt Staffel 2 fort, und die Karte sagt es.
-  mkdirSync(join(wurzel, "geruest"));
-  writeFileSync(join(wurzel, "geruest", "003-spaeter.json"), "{}");
-  assert.equal(tageGeplant(1, wurzel), 3);
-  const luecke = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
-  assert.deepEqual(luecke.auswahl.map((s) => s.nummer), [1]);
-  assert.equal(luecke.fehlt, "Staffel 2 ist nicht auf der Karte: Von Staffel 1 sind erst 1 von 3 Tagen da.");
+  // Das Gerüst plant einen Tag mehr, als geschrieben ist. In der letzten Staffel: Ihr letzter Tag ist noch nicht der
+  // letzte Versuch (nach einer Umkehr wartet das Gerät auf den Tag, der noch kommt), und die Karte sagt, was fehlt.
+  const plane = (ordner, datei) => { mkdirSync(join(wurzel, ordner), { recursive: true }); writeFileSync(join(wurzel, ordner, datei), "{}"); };
+  plane("geruest-2", "003-spaeter.json");
+  const offen = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
+  assert.deepEqual(offen.auswahl.map((s) => [s.nummer, s.folgen.length, s.versuch]), [[1, 1, null], [2, 2, null]]);
+  assert.equal(offen.fehlt, "Die Karte endet mit Staffel 2: Von ihr sind erst 2 von 3 Tagen da.");
+  // In einer Staffel davor: Schon ein einziger fehlender Tag hält die nächste Staffel fort.
+  for (const [datei, geplant] of [["002-spaeter.json", 2], ["003-spaeter.json", 3]]) {
+    plane("geruest", datei);
+    assert.equal(tageGeplant(1, wurzel), geplant);
+    const luecke = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
+    assert.deepEqual(luecke.auswahl.map((s) => s.nummer), [1]);
+    assert.equal(luecke.fehlt, `Die Karte endet mit Staffel 1: Von ihr ist erst 1 von ${geplant} Tagen da.`);
+  }
 });
 
 test("Karte: --staffel und --bis-staffel am Rechner; ohne beide Staffel 1, Entwürfe nur mit --mit-entwuerfen", async (t) => {
@@ -1108,13 +1120,29 @@ test("Karte: --staffel und --bis-staffel am Rechner; ohne beide Staffel 1, Entw�
     assert.deepEqual(auf(ziel).folgen.map((f) => f.id), zwei.staffel1.folgen);
     assert.equal(/--bis-staffel 2/.test(ohne.stdout), ziel === "k6", "der Hinweis kommt nur, wenn Tage da sind, die auf die Karte dürfen");
   }
-  // Falsche Angaben: sagen und enden, ohne eine Karte.
-  for (const [args, meldung] of [[["--staffel", "1", "--bis-staffel", "2"], /gehen nicht zusammen/], [["--bis-staffel"], /braucht eine Zahl/], [["--bis-staffel", "0"], /braucht eine Zahl/], [["--bis-staffel=9"], /Staffel \d gibt es nicht/], [["--bis-tag", "x"], /braucht eine Zahl/]]) {
+  // Falsche Angaben: sagen und enden, ohne eine Karte. Auch ein Schalter, den es nicht gibt (--bistag): Sonst käme still
+  // die falsche Karte heraus.
+  for (const [args, meldung] of [[["--staffel", "1", "--bis-staffel", "2"], /gehen nicht zusammen/], [["--bis-staffel"], /fehlt der Wert/], [["--bis-staffel", "0"], /braucht eine ganze Zahl/], [["--bis-staffel=9"], /Staffel \d gibt es nicht/], [["--bis-tag", "x"], /braucht eine ganze Zahl/], [["--bistag", "1"], /Den Schalter --bistag gibt es nicht/], [["2"], /kann das Werkzeug nichts anfangen/]]) {
     const falsch = baue("k7", ...args);
     assert.equal(falsch.status, 1, args.join(" "));
     assert.match(falsch.stderr, meldung);
+    assert.match(falsch.stderr, /Keine Karte gebaut/);
     assert.ok(!da("k7"));
   }
+  // Mit Gleichheitszeichen ist es derselbe Schalter, auch beim Ziel.
+  const gleich = spawnSync(process.execPath, [join(HIER, "karte.mjs"), `--wurzel=${wurzel}`, "--nur-daten", `--ziel=${join(wurzel, "k8")}`, "--bis-staffel=2"], { encoding: "utf8" });
+  assert.equal(gleich.status, 0, gleich.stderr);
+  assert.match(gleich.stdout, /Die Karte endet mit Staffel 1: Von Staffel 2 ist noch kein Tag freigegeben\./);
+  assert.ok(da("k8"));
+  // Der Hinweis auf Staffel 2 ist nur ein Hinweis: Wer weniger Tage wünscht, bekommt ihn nicht, und ein Fehler in einem
+  // Entwurf von Staffel 2 hält die Karte mit Staffel 1 nicht auf.
+  assert.doesNotMatch(baue("k9", "--mit-entwuerfen", "--bis-tag", "1").stdout, /Staffel 2/);
+  const datei = join(wurzel, "folgen-2", readdirSync(join(wurzel, "folgen-2"))[0]);
+  writeFileSync(datei, readFileSync(datei, "utf8").replace(/"start": ?"[^"]*"/, '"start": "nirgends"'));
+  assert.equal(baue("k10", "--mit-entwuerfen", "--bis-staffel", "2").status, 1, "Staffel 2 hat jetzt einen Fehler");
+  const trotzdem = baue("k11", "--mit-entwuerfen");
+  assert.equal(trotzdem.status, 0, trotzdem.stderr);
+  assert.ok(da("k11"));
 });
 
 test("Karte: warnt, wenn der Spielstand auf der Karte Tage hat, die es auf der neuen nicht gibt", async (t) => {
@@ -1129,6 +1157,10 @@ test("Karte: warnt, wenn der Spielstand auf der Karte Tage hat, die es auf der n
   stand("STAND3.TXT", "001-test-eins-stall:\r\n002-test-zwei-berg: sieg\r\n#ENDE\r\n");
   stand("BUCH.TXT", "3\n");
   assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall"]), ["001-test-zwei-weg", "002-test-zwei-berg"]);
+  // Ging beim Speichern der Strom weg, liest das Gerät STAND2.NEU: Auch die Tage darin zählen.
+  stand("STAND2.NEU", "001-test-drei-weg:\n#ENDE\n");
+  assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall"]), ["001-test-drei-weg", "001-test-zwei-weg", "002-test-zwei-berg"]);
+  rmSync(join(ziel, "KUNIBERT", STAND_ORDNER, "STAND2.NEU"));
   assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall", "001-test-zwei-weg", "002-test-zwei-berg"]), []);
   // Am Rechner: Die Karte wird gebaut, der Stand bleibt liegen, und die Meldung nennt die Tage und den Ausweg.
   const baue = (...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", "--ziel", ziel, ...args], { encoding: "utf8" });

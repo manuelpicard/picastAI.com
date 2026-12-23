@@ -4,9 +4,10 @@
 #
 # Aufruf (aus dem Hauptordner des Repos):
 #   bash firmware/rp2040/test/pruefstand.sh [Szenario ...]     ohne Szenario: alle, fünf Gruppen nebeneinander
-#                                                              (gut 2 Minuten mit vier Kernen)
+#                                                              (1 bis 3 Minuten mit vier Kernen)
 # Protokolle: $KB_PRUEFSTAND (Vorgabe /tmp/kb_pruefstand), je Szenario <Name>.log. Lesbar machen:
 #   node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json
+# (für winter.log die andere Karte: karte-2/inhalt.json)
 set -euo pipefail
 
 cd "$(dirname "$0")/../../.."
@@ -48,7 +49,7 @@ baue_karte() { # Ordner, dann Schalter für abenteuer/karte.mjs
   node "$F/rp2040/test/dauern.mjs" "$ORDNER/$1/inhalt.json" > "$ORDNER/$1.txt"
 }
 baue_karte karte
-baue_karte karte-2 --bis-staffel 2
+if [ "$#" -eq 0 ] || [[ " $* " == *" winter "* ]]; then baue_karte karte-2 --bis-staffel 2; fi
 spiele() { # Szenarien. "winter" steht für sich, wegen der anderen Karte.
   local k=karte
   if [ "$1" = winter ]; then k=karte-2; fi
