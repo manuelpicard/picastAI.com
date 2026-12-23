@@ -44,6 +44,11 @@
 #define KB_KARTE_TASTEN_ORDNER "TASTEN"
 /** Letzte Zeile von STAND.NEU und STAND.TXT (ebenso STAND2 und STAND3): Wer sie liest, weiß, dass die Datei ganz geschrieben ist. */
 #define KB_KARTE_STAND_ENDE  "#ENDE\n"
+/**
+ * So oft versucht das Gerät, etwas zu schreiben, wenn die Karte es nicht annimmt (seit 23.12.2026; jede Datei und beim
+ * RP2040 auch der Ordner STAND). Der RP2040 nimmt jedes Mal eine andere Stelle der Karte (firmware/rp2040/main/kb_rp_platz.h).
+ */
+#define KB_KARTE_SCHREIB_VERSUCHE 4u
 
 typedef enum {
     KB_KARTE_OK = 0,

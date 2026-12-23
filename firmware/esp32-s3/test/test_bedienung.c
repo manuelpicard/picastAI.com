@@ -480,6 +480,7 @@ static struct {
     uint64_t ruhe_bis_us;
     bool gehandelt;          // an dieser Wahl schon etwas getan (bis wieder Ton kommt)
     bool frueh_getan;
+    unsigned frueh_bei;      // bei diesem Stück der Spur war das
     unsigned takt_zaehler;
     unsigned takt_ziel;
     bool takt_licht_falsch;
@@ -636,6 +637,7 @@ static bool fx_ton(void *arg, const int16_t *w, size_t n)
         if (fx.art == SPIELER_FRUEH && wahl_licht() && !fx.frueh_getan && fx.druck == 0) {
             // Gleich beim ersten Stück einer Wahl (Frage oder „wer entscheidet“) drücken, nicht erst beim Warten.
             fx.frueh_getan = true;
+            fx.frueh_bei = fx.n_spur - 1;
             fx.gehandelt = true;
             char c = fx.eingaben[fx.eingabe_i] != '\0' ? fx.eingaben[fx.eingabe_i++] : '0';
             if (c >= '1' && c <= '3') {
@@ -1552,6 +1554,28 @@ static void teste_unlesbar(const char *wurzel)
     spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
     PRUEFE(spur_ohne(ganz, n, kaputt, 2 * KB_KARTE_UNLESBAR_MAX, &fehlten) && tag.zu_ende && tag.fehlten == fehlten);
     for (unsigned i = 0; i < 2 * KB_KARTE_UNLESBAR_MAX; i++) {
+        mache_unlesbar(wurzel, kaputt[i], false);
+    }
+
+    // Vier unlesbare, dann die Frage, in die das Kind gleich hineindrückt, dann eine unlesbare Ansage: Auch ein Stück,
+    // das ein Druck abbricht, war lesbar. Danach zählt das Gerät wieder von vorn.
+    fx_neu(SPIELER_FRUEH, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    static int gedrueckt[4096];
+    unsigned m = fx.n_spur;
+    unsigned frage = fx.frueh_bei;
+    memcpy(gedrueckt, fx.spur, sizeof(gedrueckt));
+    PRUEFE(tag.zu_ende && fx.frueh_getan && frage >= KB_KARTE_UNLESBAR_MAX && fx.werte_je[frage] < STUECK_WERTE);
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
+        kaputt[i] = gedrueckt[i < KB_KARTE_UNLESBAR_MAX ? frage - 1 - i : frage + 1];
+        PRUEFE(kaputt[i] != gedrueckt[frage]);
+        mache_unlesbar(wurzel, kaputt[i], true);
+    }
+    fx_neu(SPIELER_FRUEH, "1");
+    spiele(wurzel, &k, 0, &nichts, LAUT_VOLL, true, &tag);
+    PRUEFE(spur_ohne(gedrueckt, m, kaputt, KB_KARTE_UNLESBAR_MAX + 1, &fehlten) && tag.zu_ende && !tag.lesefehler);
+    PRUEFE(tag.fehlten == fehlten);
+    for (unsigned i = 0; i <= KB_KARTE_UNLESBAR_MAX; i++) {
         mache_unlesbar(wurzel, kaputt[i], false);
     }
     free(daten);

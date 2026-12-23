@@ -18,7 +18,8 @@
 // Nimmt die Karte einen Block nicht an, hält FatFs ihn fest und will ihn vor jedem weiteren Zugriff noch einmal
 // schreiben. Solange das scheitert, liest es auch nichts mehr, keinen einzigen Satz: Der Tag endete dann ohne das
 // Abendlied, und ohne den Ordner STAND wurde die Karte nie bereit. Darum bindet das Gerät die Karte danach neu ein (das
-// vergisst den Block) und schreibt künftig an einer anderen Stelle.
+// vergisst den Block) und schreibt künftig weiter hinten. kb_karte.c versucht eine Datei bis zu viermal
+// (KB_KARTE_SCHREIB_VERSUCHE): Drei schlechte Stellen hält das aus.
 //
 // Test: test/test_platz.c und die Szenarien strom-weg, ohne-stand-ordner, unlesbar und schreibfehler im Emulator
 // (test/emulator).

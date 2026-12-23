@@ -333,12 +333,17 @@ static bool karte_einlegen(void)
         return false;
     }
     // Der Ordner für den Stand (Karte Format 10). abenteuer/karte.mjs legt ihn an; fehlt er trotzdem, legt ihn das
-    // Gerät einmal an. Klappt das nicht (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
+    // Gerät an. Nimmt die Karte das nicht an, versucht es das Gerät an einer anderen Stelle, wie bei den Dateien. Klappt
+    // es nirgends (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
     char ordner[KB_KARTE_WURZEL_MAX + 32];
     if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
-        DWORD sonst = kb_rp_platz_vor();
-        kb_rp_platz_ergebnis(f_mkdir(ordner));
-        kb_rp_platz_zurueck(sonst);
+        FRESULT fr = FR_DISK_ERR;
+        for (unsigned i = 0; fr == FR_DISK_ERR && i < KB_KARTE_SCHREIB_VERSUCHE && kb_rp_platz_bereit(); i++) {
+            DWORD sonst = kb_rp_platz_vor();
+            fr = f_mkdir(ordner);
+            kb_rp_platz_zurueck(sonst);
+            kb_rp_platz_ergebnis(fr);
+        }
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);
     fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);

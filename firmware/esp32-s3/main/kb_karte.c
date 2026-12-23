@@ -231,13 +231,14 @@ static bool schreibe_einmal(const char *name, const char *text, size_t len)
     return ok;
 }
 
-/**
- * Wie schreibe_einmal. Nimmt die Karte die Datei nicht an, kommt noch ein Versuch (seit 23.12.2026): Der RP2040 schreibt
- * sie dann an eine andere Stelle der Karte (firmware/rp2040/main/kb_rp_platz.h).
- */
+/** Wie schreibe_einmal, mit bis zu KB_KARTE_SCHREIB_VERSUCHE Versuchen. */
 static bool schreibe_datei(const char *name, const char *text, size_t len)
 {
-    return schreibe_einmal(name, text, len) || schreibe_einmal(name, text, len);
+    bool ok = false;
+    for (unsigned i = 0; !ok && i < KB_KARTE_SCHREIB_VERSUCHE; i++) {
+        ok = schreibe_einmal(name, text, len);
+    }
+    return ok;
 }
 
 kb_karte_fehler_t kb_karte_schreibe_stand(const char *wurzel, const kb_abt_karte_t *k, const kb_abt_stand_t *s)

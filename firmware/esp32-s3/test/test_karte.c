@@ -994,11 +994,18 @@ int main(int argc, char **argv)
         PRUEFE(tag.fehlten >= n_kaputt && tag.gespielt == stuecke_am_tag - tag.fehlten);
         if (n_kaputt > 0) {
             // Dieselbe Karte, aber auch STAFFEL.KB lässt sich nicht mehr lesen: Sie ist gezogen. Sofort aufhören, zählt nicht.
+            // Zuerst geht schon das Öffnen nicht, dann nur das Lesen (FatFs kennt den Ordner noch aus seinem Puffer).
             PRUEFE(rename(staffel, beiseite) == 0);
-            PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
-            kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
-            PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == 0 && !kb_karte_tag_zaehlt(&tag, &lauf));
-            PRUEFE(rename(beiseite, staffel) == 0);
+            for (int nur_lesen = 0; nur_lesen < 2; nur_lesen++) {
+                if (nur_lesen) {
+                    ordner_anlegen(staffel);
+                }
+                PRUEFE(kb_abt_beginne(&lauf, &karte, 0, NULL, 1, false));
+                kb_karte_spiele_tag(ordner, &lauf, 10, sammle, &z, &tag);
+                PRUEFE(tag.lesefehler && !tag.zu_ende && tag.gespielt == 0 && tag.fehlten == 0);
+                PRUEFE(!kb_karte_tag_zaehlt(&tag, &lauf));
+            }
+            PRUEFE(remove(staffel) == 0 && rename(beiseite, staffel) == 0);
         }
         remove(kaputt[n_kaputt]);
         ordner_anlegen(kaputt[n_kaputt]);

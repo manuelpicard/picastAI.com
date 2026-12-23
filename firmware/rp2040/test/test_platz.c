@@ -166,7 +166,11 @@ int main(void)
     pruefe(gewaehlt() == 522, "und geschrieben wird künftig in 522 (464 ist auch leer)");
     pruefe(kb_rp_platz_bereit() && s_eingebunden == 1, "das genügt einmal");
     kb_rp_platz_ergebnis(FR_DISK_ERR);
-    pruefe(kb_rp_platz_bereit() && gewaehlt() == 406, "geht es auch dort nicht, wieder die erste Stelle");
+    pruefe(kb_rp_platz_bereit() && gewaehlt() == 638, "geht es auch dort nicht, wieder weiter hinten (580 ist auch leer)");
+    // Kommt dahinter keine Stelle mehr, beginnt die Suche wieder vorn.
+    memset(s_belegt + 696, 1, 3750 - 696);
+    kb_rp_platz_ergebnis(FR_DISK_ERR);
+    pruefe(kb_rp_platz_bereit() && gewaehlt() == 406, "dahinter ist alles belegt: wieder die erste Stelle");
     // Die Karte ist gezogen: Auch das Einbinden geht nicht. Bei jedem Zugriff kommt ein Versuch, mehr nicht.
     kb_rp_platz_ergebnis(FR_DISK_ERR);
     s_stumm = true;
@@ -174,7 +178,7 @@ int main(void)
     pruefe(!kb_rp_platz_bereit() && s_eingebunden == 1 && !kb_rp_platz_bereit() && s_eingebunden == 2, "gezogene Karte");
     s_stumm = false;
     pruefe(kb_rp_platz_bereit() && s_eingebunden == 3 && gewaehlt() == 522, "steckt sie wieder, geht es weiter");
-    // Eine neue Karte fängt von vorn an: nichts gemieden, nichts abgelehnt.
+    // Eine neue Karte fängt von vorn an: keine Stelle gilt als schlecht, nichts als abgelehnt.
     kb_rp_platz_ergebnis(FR_DISK_ERR);
     kb_rp_platz_karte(NULL);
     pruefe(stelle() == 406 && kb_rp_platz_bereit() && s_eingebunden == 3, "nach dem Auswerfen ist alles vergessen");

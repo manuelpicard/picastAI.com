@@ -11,7 +11,7 @@
 
 static FATFS *s_fs;
 static DWORD s_davor;    /**< das letzte Stück vor der freien Stelle; 0: keine Stelle, FatFs sucht wie immer */
-static DWORD s_gemieden; /**< in diesem Block der Tabelle nahm die Karte zuletzt nichts an; 0: keiner */
+static DWORD s_ab;       /**< erst ab diesem Block der Tabelle suchen: Davor nahm die Karte schon etwas nicht an */
 static bool s_abgelehnt; /**< die Karte nahm etwas nicht an und ist noch nicht neu eingebunden */
 
 typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
@@ -20,7 +20,7 @@ typedef enum { BELEGT, LEER, UNLESBAR } stelle_t;
 static stelle_t sieh_nach(DWORD block)
 {
     static BYTE inhalt[BLOCK]; // nicht auf dem Stapel (4 KB)
-    if (block == s_gemieden) {
+    if (block < s_ab) {
         return BELEGT;
     }
     if (disk_read(s_fs->pdrv, inhalt, s_fs->fatbase + block, 1) != RES_OK) {
@@ -40,7 +40,7 @@ void kb_rp_platz_karte(FATFS *fs)
     s_davor = 0;
     s_abgelehnt = false;
     if (fs == NULL) {
-        s_gemieden = 0; // die nächste Karte ist vielleicht eine andere
+        s_ab = 0; // die nächste Karte ist vielleicht eine andere
         return;
     }
     if (fs->fs_type != FS_FAT32) {
@@ -94,7 +94,12 @@ bool kb_rp_platz_bereit(void)
     if (f_mount(s_fs, "", 1) != FR_OK) {
         return false; // beim nächsten Zugriff noch einmal
     }
-    s_gemieden = s_davor == 0 ? 0 : (s_davor + 1) / JE_BLOCK;
+    // Jedes Mal ein Stück weiter hinten. Findet sich dort nichts mehr, wieder von vorn.
+    s_ab = s_davor == 0 ? 0 : (s_davor + 1) / JE_BLOCK + 1;
     kb_rp_platz_karte(s_fs);
+    if (s_davor == 0 && s_ab != 0) {
+        s_ab = 0;
+        kb_rp_platz_karte(s_fs);
+    }
     return true;
 }
