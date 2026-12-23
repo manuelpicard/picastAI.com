@@ -4,6 +4,7 @@ Aufruf im Repo-Ordner: python3 -m unittest discover -s docs/autopilot -p "test_*
 """
 import contextlib
 import io
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -104,6 +105,18 @@ class PrTest(unittest.TestCase):
         self.assertFalse(ap.ist_eigen(pr(ref="feature/x")))
         self.assertFalse(ap.ist_eigen(pr(login="jemand")))
         self.assertFalse(ap.ist_eigen(pr(titel="Wochen-Autopilot: Hilfsprogramm")))
+
+    def test_wer_belegt_eine_station(self):
+        """Ein PR aus einem Fork belegt nichts, auch ohne „[Autopilot“ im Titel; ein PR aus dem Chat schon."""
+        jetzt = b(2026, 12, 23, 12, 0)
+        titel = "Staffel 3, Tag 7: Entwurf (ändert, was Kinder hören)"
+        chat = pr(titel=titel, ref="claude/project-thread-abc123")
+        for wer, erwartet in ((chat, True), (pr(titel=titel, ref="tag-7", repo="fremd/picastAI.com", login="fremd"), False),
+                              (pr(titel=titel, repo="fremd/picastAI.com"), False), (pr(titel=titel, login="fremd"), False),
+                              ({"title": titel, "head": {"repo": None}, "user": None}, False),   # gelöschter Fork
+                              (pr(titel="[Autopilot N1] " + titel, body="Status: in Arbeit (23.12. 11:30)"), True),
+                              (pr(titel="[Autopilot N1] " + titel, body="Status: in Arbeit (23.12. 10:30)"), False)):  # verwaist
+            self.assertEqual(ap.belegt_station(wer, ap.einstufen(wer, jetzt)[0]), erwartet, wer)
 
     def test_belegte_ids(self):
         self.assertEqual(ap.belegte_ids("[Autopilot R59 R60 R62] Abstimmung"), ["R59", "R60", "R62"])
@@ -315,6 +328,132 @@ class WochenbudgetTest(unittest.TestCase):
         self.assertAlmostEqual(ap.wochenverbrauch(eintraege, self.beginn, self.bis, b(2026, 11, 30, 8)), 2 * (45 + 22))
 
 
+class ZugleichTest(unittest.TestCase):
+    """Seit Fassung 20 laufen bis zu drei Läufe zugleich (Punkt N1223-1807-a): Ein zweiter Start derselben Rolle ist
+    kein Zeichen, dass der erste abbrach."""
+    beginn = b(2026, 12, 18, 8)
+    bis = beginn + timedelta(days=7)
+
+    def verbrauch(self, eintraege, zeit):
+        return ap.wochenverbrauch([e for e in eintraege if ap.iso(e["created_at"]) <= zeit], self.beginn, self.bis, zeit)
+
+    def abbrueche(self, eintraege, zeit):
+        return ap.abbrueche([e for e in eintraege if ap.iso(e["created_at"]) <= zeit], self.beginn, self.bis, zeit)
+
+    def test_zwei_laeufe_ueberlappen(self):
+        eintraege = [
+            eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),
+            eintrag(b(2026, 12, 19, 11, 0), "Start · Bauen · Sa 19.12. 11:00"),
+            eintrag(b(2026, 12, 19, 12, 0), "Ende · Bauen · Sa 19.12. 12:00 · Tag 4"),
+            eintrag(b(2026, 12, 19, 13, 0), "Ende · Bauen · Sa 19.12. 13:00 · Tag 5"),
+        ]
+        for zeit in (b(2026, 12, 19, 11, 5), b(2026, 12, 19, 12, 5), b(2026, 12, 19, 13, 0), b(2026, 12, 20, 9, 0)):
+            self.assertEqual(self.abbrueche(eintraege, zeit), [], zeit)
+        self.assertEqual([(l.start, l.ende) for l in ap.lies_laeufe(eintraege)],
+                         [(b(2026, 12, 19, 9, 37), b(2026, 12, 19, 12, 0)), (b(2026, 12, 19, 11, 0), b(2026, 12, 19, 13, 0))])
+        self.assertAlmostEqual(self.verbrauch(eintraege, b(2026, 12, 20, 9)), 2 * (143 + 120))
+
+    def test_laufprotokoll_vom_22_und_23_12(self):
+        # Echte Einträge (gelesen am 23.12.2026). Bis dahin meldete `lage` hier zwei Abbrüche, die keine waren.
+        eintraege = [
+            eintrag(b(2026, 12, 22, 9, 46), "Start · Bauen · Di 22.12. 09:46"),
+            eintrag(b(2026, 12, 22, 15, 54), "Start · Bauen · Di 22.12. 15:54"),
+            eintrag(b(2026, 12, 22, 16, 7), "Ende · Bauen · Di 22.12. 16:07 · abgelöst"),
+            eintrag(b(2026, 12, 22, 16, 8), "Ende · Bauen · Di 22.12. 16:07 · Staffel 2, Tag 3"),
+            eintrag(b(2026, 12, 23, 7, 22), "Start · Bauen · Mi 23.12. 07:22"),
+            eintrag(b(2026, 12, 23, 12, 22), "Start · Bauen · Mi 23.12. 12:21"),
+            eintrag(b(2026, 12, 23, 12, 24), "Ende · Bauen · Mi 23.12. 12:24 · Staffel 3, Tag 1"),
+            eintrag(b(2026, 12, 23, 12, 37), "Start · Bauen · Mi 23.12. 12:37"),
+            eintrag(b(2026, 12, 23, 14, 7), "Ende · Bauen · Mi 23.12. 14:07 · Staffel 2, Tag 4"),
+            eintrag(b(2026, 12, 23, 14, 32), "Ende · Bauen · Mi 23.12. 14:32 · Staffel 2, Tag 5"),
+        ]
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 22, 12, 0)), [], "läuft noch")
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 22, 13, 0)), [(b(2026, 12, 22, 9, 46), "Bauen")])
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 22, 16, 10)), [], "ein spätes Ende hebt den Abbruch auf")
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 23, 14, 45)), [])
+        # Kein Lauf zählt mehr nur pauschal 45 Minuten: 240 (Höchstwert) und 13, dann 240, 2 und 90.
+        self.assertAlmostEqual(self.verbrauch(eintraege, b(2026, 12, 23, 14, 45)), 2 * (240 + 13 + 240 + 2 + 90))
+
+    def test_echter_abbruch_bleibt_auch_bei_spaeteren_laeufen(self):
+        """Ein Ende gehört nicht einfach zum ältesten Start: Sonst nähme es ein Lauf dem abgebrochenen ab."""
+        abgebrochen = b(2026, 12, 19, 9, 37)
+        eintraege = [eintrag(abgebrochen, "Start · Bauen · Sa 19.12. 09:37")]
+        for stunde in (12, 15, 18):
+            eintraege += [eintrag(b(2026, 12, 19, stunde, 37), f"Start · Bauen · Sa 19.12. {stunde}:37"),
+                          eintrag(b(2026, 12, 19, stunde + 1, 37), f"Ende · Bauen · Sa 19.12. {stunde + 1}:37 · fertig")]
+        for zeit in (b(2026, 12, 19, 12, 40), b(2026, 12, 19, 14, 0), b(2026, 12, 19, 18, 40), b(2026, 12, 21, 6, 0)):
+            self.assertEqual(self.abbrueche(eintraege, zeit), [(abgebrochen, "Bauen")], zeit)
+        self.assertAlmostEqual(self.verbrauch(eintraege, b(2026, 12, 21, 6)), 2 * (45 + 3 * 60))
+        # Auch ein langer Lauf nimmt dem abgebrochenen das Ende nicht weg.
+        lang = eintraege + [eintrag(b(2026, 12, 20, 2, 37), "Start · Bauen · So 20.12. 02:37"),
+                            eintrag(b(2026, 12, 20, 7, 0), "Ende · Bauen · So 20.12. 07:00 · fertig")]
+        self.assertEqual(self.abbrueche(lang, b(2026, 12, 21, 6)), [(abgebrochen, "Bauen")])
+
+    def test_ende_nennt_seinen_start(self):
+        """Seit 23.12.2026 nennt `lauf … ende` den Start, den sich `lauf … start` im selben Container gemerkt hat."""
+        eintraege = []
+
+        def posten(pfad, methode="GET", daten=None):
+            eintraege.append(eintrag(uhr, daten["body"]))
+
+        with tempfile.TemporaryDirectory() as ordner, mock.patch.object(ap, "finde_issue", return_value=1), \
+                mock.patch.object(ap, "gh", side_effect=posten), mock.patch.object(ap, "eigene_kommentare", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            for uhr, container, art in ((b(2026, 12, 23, 7, 22), "a", "start"), (b(2026, 12, 23, 12, 21), "b", "start"),
+                                        (b(2026, 12, 23, 12, 24), "a", "ende"), (b(2026, 12, 23, 12, 25), "a", "ende")):
+                with mock.patch.object(ap, "START_MERKER", Path(ordner) / container), mock.patch.object(ap, "jetzt", return_value=uhr):
+                    self.assertEqual(ap.befehl_lauf("Bauen", art, "Tag 1" if art == "ende" else ""), 0)
+            with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
+                self.assertEqual(ap.gemerkter_start("Prüfen"), "", "gehört einer anderen Rolle")
+                self.assertEqual(ap.gemerkter_start("Bauen"), "Mi 23.12. 07:22")
+                with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), self.assertRaises(ap.GhFehler):
+                    ap.befehl_lauf("Bauen", "start", "")
+                self.assertEqual(ap.gemerkter_start("Bauen"), "", "ein gescheiterter Start lässt keinen alten Merker liegen")
+            (Path(ordner) / "a").write_text("[]", encoding="utf-8")
+            with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
+                self.assertEqual(ap.gemerkter_start("Bauen"), "", "unlesbar")
+        self.assertEqual(eintraege[2]["body"], "Ende · Bauen · Mi 23.12. 12:24 (Start Mi 23.12. 07:22) · Tag 1")
+        # Das Ende geht an den Start von 07:22, obwohl der ältere als 175 Minuten ist; das doppelte Ende geht an keinen.
+        self.assertEqual([l.ende for l in ap.lies_laeufe(eintraege)], [b(2026, 12, 23, 12, 24), None])
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 23, 14, 0)), [])
+        self.assertEqual(ap.laufende_werkstatt(eintraege, b(2026, 12, 23, 14, 0)), [(b(2026, 12, 23, 12, 21), "Bauen")])
+        # An der Wochengrenze: Der Start liegt vor den Einträgen, das Ende nimmt dem neuen Lauf nichts weg.
+        freitag = [eintrag(b(2026, 12, 18, 9, 37), "Start · Bauen · Fr 18.12. 09:37"),
+                   eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start Fr 18.12. 06:37) · fertig")]
+        self.assertEqual(self.abbrueche(freitag, b(2026, 12, 18, 13, 0)), [(b(2026, 12, 18, 9, 37), "Bauen")])
+        # Von Hand geschrieben und unvollständig: Dann gilt die Vermutung.
+        von_hand = [freitag[0], eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start 09:37) · fertig")]
+        self.assertEqual(self.abbrueche(von_hand, b(2026, 12, 18, 13, 0)), [])
+        # Ein Ende ohne Angabe nimmt keinen Start, den ein anderes Ende nennt.
+        gemischt = [eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),
+                    eintrag(b(2026, 12, 19, 10, 0), "Start · Bauen · Sa 19.12. 10:00"),
+                    eintrag(b(2026, 12, 19, 11, 0), "Ende · Bauen · Sa 19.12. 11:00 · ohne Angabe"),
+                    eintrag(b(2026, 12, 19, 12, 0), "Ende · Bauen · Sa 19.12. 12:00 (Start Sa 19.12. 09:37) · fertig")]
+        self.assertEqual([l.ende for l in ap.lies_laeufe(gemischt)], [b(2026, 12, 19, 12, 0), b(2026, 12, 19, 11, 0)])
+
+    def test_kein_fehlalarm_nach_dem_loesen(self):
+        eintraege = [
+            eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),     # beide bricht das Limit ab
+            eintrag(b(2026, 12, 19, 11, 30), "Start · Bauen · Sa 19.12. 11:30"),
+            eintrag(b(2026, 12, 19, 12, 45), "Notbremse · gelöst · Sa 19.12. 12:45 · Absturz"),
+            eintrag(b(2026, 12, 19, 12, 50), "Start · Bauen · Sa 19.12. 12:50"),
+            eintrag(b(2026, 12, 19, 13, 50), "Ende · Bauen · Sa 19.12. 13:50 · fertig"),
+        ]
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 19, 18, 0)), [])
+        self.assertAlmostEqual(self.verbrauch(eintraege, b(2026, 12, 19, 18, 0)), 2 * (45 + 45 + 60))
+
+    def test_rollen_und_ende_ohne_start(self):
+        eintraege = [
+            eintrag(b(2026, 12, 19, 7, 0), "Ende · Bauen · Sa 19.12. 07:00 · Start lag davor"),
+            eintrag(b(2026, 12, 19, 9, 0), "Start · Prüfen · Sa 19.12. 09:00"),
+            eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen (Weihnachts-Aktion) · Sa 19.12. 09:37"),
+            eintrag(b(2026, 12, 19, 10, 0), "Ende · Bauen · Sa 19.12. 10:00 · fertig"),
+        ]
+        self.assertEqual([l.ende for l in ap.lies_laeufe(eintraege)], [None, b(2026, 12, 19, 10, 0)])
+        self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 19, 13, 0)), [(b(2026, 12, 19, 9, 0), "Prüfen")])
+        self.assertEqual(ap.lies_laeufe([]), [])
+
+
 class AktionTest(unittest.TestCase):
     """Seit 22.12.2026: Aktion, in der die Nutzung nur halb zählt, und ein Zeitraum ohne Bremse."""
     ZEILE = "Nutzung zählt anders: 21.12.2026 20:00 bis 04.01.2027 01:00 · mal 0,5"
@@ -366,6 +505,7 @@ class AktionTest(unittest.TestCase):
                                                  (drei, "Bauen", 10, 0), (drei, "Planen & Bericht", 0, 1)):
             with mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh") as gh, \
                     mock.patch.object(ap, "eigene_kommentare", return_value=schon), \
+                    mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
                     mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 22, 8, 0)), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(ap.befehl_lauf(rolle, "start", ""), erwartet, rolle)
@@ -737,8 +877,46 @@ class FolgenTest(unittest.TestCase):
         for titel, tage in (("[Autopilot N1] Staffel 2, Tag 4: Entwurf (ändert, was Kinder hören)", {4}),
                             ("Staffel 2, Tag 4 bis 7: Entwürfe", {4, 5, 6, 7}), ("Staffel 2, Tag 5 und 6: Hörprobe", {5, 6}),
                             ("Staffel 2, Tag 4, 6 und 7: Entwürfe", {4, 6, 7}), ("Staffel 3, Tag 4: Entwurf", set()),
+                            ("Staffel 2: Tag 4: Entwurf", {4}), ("Staffel 2, Tag 5 und Tag 6: Entwürfe", {5, 6}),
+                            ("Staffel 2, Tag 4-7: Entwürfe", {4, 5, 6, 7}), ("Staffel 2, Tage 4–6", {4, 5, 6}),
+                            ("Staffel 2, Tag 4 – 3 Wahlen mehr", {4}), ("Staffel 2, Tag 7-1", {7}),
                             ("Gerüst Staffel 2", set()), (None, set())):
             self.assertEqual(ap.belegte_tage(titel, 2), tage, titel)
+
+    def test_station_3_und_4_belegt(self):
+        """Ein offener PR zu Schlusslesung, Spielprobe oder Gerüst belegt die Station (Punkt N1223-1807-a)."""
+        for titel, stationen in (
+                ("[Autopilot N1209-1807-b] Staffel 2: Schlusslesung und Spielprobe (ändert, was Kinder hören)", {3}),
+                ("[Autopilot N1129-1150-b] Staffel 2: Spielprobe der ganzen Staffel (ändert, was Kinder hören)", {3}),
+                ("Schlusslesung Staffel 2", {3}), ("Staffel 1: Schlusslesung und Spielprobe", set()),
+                ("[Autopilot N1] Gerüst Staffel 3 (ändert, was Kinder hören)", {4}), ("Staffel 3: Gerüst der sieben Tage", {4}),
+                ("Gerüst Staffel 2", set()), ("Gerüst-Werkzeug: Staffel 3 rechnet schneller", set()),
+                ("Staffel 2, Tag 7: Hörprobe", set()), (None, set())):
+            self.assertEqual(ap.belegte_stationen(titel, 2), stationen, titel)
+        alle = [(1, "a", "überarbeitet (PR #170)")]
+        drei = ap.naechste_station(alle, 2, stationen={3})
+        self.assertTrue(drei.startswith("keine frei: Station 3"), drei)
+        self.assertIn("VORZIEHEN", drei)
+        self.assertIn("„Staffel 2: Schlusslesung und Spielprobe“ im Titel", ap.naechste_station(alle, 2, stationen={4}))
+        vier = ap.naechste_station(alle, 2, spielprobe=True, werkzeuge=True, stationen={4})
+        self.assertTrue(vier.startswith("keine frei: Station 4 (Gerüst Staffel 3)"), vier)
+        self.assertIn("„Gerüst Staffel 3“ im Titel", ap.naechste_station(alle, 2, spielprobe=True, werkzeuge=True, stationen={3}))
+        # Genau diese Titel nennt die Zeile, und genau sie belegen die Station.
+        self.assertEqual(ap.belegte_stationen("[Autopilot N1] Staffel 2: Schlusslesung und Spielprobe", 2), {3})
+        fertig = "| Tag | Folge | Stand |\n| --- | --- | --- |\n| 1 | A | überarbeitet (PR #1) |\n"
+        self.assertIn("Nächste Station: Station 3", ap.folgen_zeile(fertig, 2, titel=["Staffel 2, Tag 1: Klänge"]))
+        self.assertIn("Nächste Station: keine frei: Station 3",
+                      ap.folgen_zeile(fertig, 2, titel=["Staffel 2: Schlusslesung und Spielprobe"]))
+
+    def test_fertig_ist_nur_ueberarbeitet(self):
+        tage = [(1, "a", "überarbeitet (PR #1)"), (2, "b", "in Arbeit (im Chat, seit 23.12.2026)")]
+        station = ap.naechste_station(tage)
+        self.assertTrue(station.startswith("keine frei: Tag 2 in Arbeit"), station)
+        unklar = ap.naechste_station([(1, "a", "geschrieben")])
+        self.assertTrue(unklar.startswith("keine frei: Den Stand von Tag 1 („geschrieben“)"), unklar)
+        self.assertIn("Tag 2: Entwurf", ap.naechste_station([(1, "a", "geschrieben"), (2, "b", "offen")]))
+        self.assertTrue(ap.tag_fertig("Überarbeitet (PR #1), freigegeben"))
+        self.assertFalse(ap.tag_fertig("überarbeitet (PR #1), im Chat in Arbeit seit 23.12.2026"), "nicht anfassen")
 
     def test_vorziehen(self):
         """Ist in der aktuellen Staffel nichts frei, nennt `lage` den ersten freien Tag der nächsten Staffel."""
@@ -763,6 +941,11 @@ class FolgenTest(unittest.TestCase):
             self.assertIsNone(vor("Staffel 2, Tag 3", "Staffel 3, Tag 1 und 2"))
             plan(2, "überarbeitet (PR #1)", "überarbeitet (PR #2)")
             self.assertIsNone(vor(), "Staffel 2 braucht jetzt ihre Spielprobe, nicht Staffel 3")
+            probe = "[Autopilot N1] Staffel 2: Schlusslesung und Spielprobe (ändert, was Kinder hören)"
+            self.assertEqual(vor(probe), 3, "ein Lauf macht die Spielprobe schon: der nächste nimmt Staffel 3")
+            self.assertIsNone(vor(probe, "Staffel 3, Tag 1 und 2"))
+            plan(2, "überarbeitet (PR #1)", "in Arbeit (im Chat)")
+            self.assertEqual(vor(), 3, "„in Arbeit“ ohne „offen“ davor ist nicht fertig")
 
     def test_aktuelle_staffel(self):
         """Das Gerüst der nächsten Staffel darf schon dastehen: Die Werkstatt bleibt bei der ersten unfertigen."""
@@ -779,6 +962,8 @@ class FolgenTest(unittest.TestCase):
             self.assertEqual(staffeln(erledigt, erledigt, self.PLAN), 3)
             self.assertEqual(staffeln(erledigt, erledigt, erledigt), 3, "alle fertig: die höchste, dann Station 4")
             self.assertEqual(staffeln(erledigt, "kein Plan", self.PLAN), 2, "ein unlesbarer Plan fällt auf")
+            in_arbeit = erledigt.replace("überarbeitet (PR #172)", "in Arbeit (im Chat)")
+            self.assertEqual(staffeln(erledigt, in_arbeit, self.PLAN), 2, "fertig ist ein Tag nur mit „überarbeitet“")
 
     def test_spielprobe_und_staffel_in_der_zeile(self):
         fertig = self.PLAN.replace("Entwurf (PR #162)", "überarbeitet (PR #171)").replace("| offen |", "| überarbeitet (PR #172) |")
@@ -1002,6 +1187,29 @@ class SchalterTest(unittest.TestCase):
         self.assertIn("pi-client/kunibert.py", text)
         self.assertIn("#159 · Autopilot · vor dem Ausschalten angelegt", text)
         self.assertIn("schalter an", text)
+
+
+class AlterStandTest(unittest.TestCase):
+    def test_fehlt_der_neueste_commit_von_main(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            def git(*teile):
+                return subprocess.run(["git", "-C", ordner, "-c", "user.name=t", "-c", "user.email=t@example.org",
+                                       "-c", "commit.gpgsign=false", *teile], check=True, capture_output=True, text=True).stdout.strip()
+
+            git("init", "-q")
+            git("commit", "-q", "--allow-empty", "-m", "eins")
+            eins = git("rev-parse", "--short=7", "HEAD")
+            git("commit", "-q", "--allow-empty", "-m", "zwei")
+            zwei = git("rev-parse", "--short=7", "HEAD")
+            with mock.patch.object(ap, "ORDNER", Path(ordner)):
+                self.assertFalse(ap.stand_ist_alt(eins), "der eigene Stand ist neuer")
+                self.assertFalse(ap.stand_ist_alt(zwei))
+                git("checkout", "-q", "--detach", eins)
+                self.assertTrue(ap.stand_ist_alt(zwei))
+                self.assertTrue(ap.stand_ist_alt("0123456"), "noch nicht geholt")
+                self.assertFalse(ap.stand_ist_alt(""), "unbekannt")
+                with mock.patch.object(ap.subprocess, "run", side_effect=FileNotFoundError):
+                    self.assertFalse(ap.stand_ist_alt(zwei), "ohne Git kein Hinweis")
 
 
 class IssueTest(unittest.TestCase):
