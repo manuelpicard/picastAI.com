@@ -370,7 +370,7 @@
     "kreisel_schnalle": {
       "text": [
         { "text": "Kunibert griff an seinen Gürtel, machte die Schnalle ab und warf sie auf den Haufen. Klirr. „So“, sagte er. „Jetzt reicht es.“ Da steckte das Kind seinen Kreisel wieder ein, ganz schnell und ganz tief.", "stimmen": ["kunibert", "kunibert"] },
-        "Aber ein Gürtel ohne Schnalle hält nicht. Kunibert machte drei Schritte, da hing ihm die Hose auf den Knien. Die Wirtin sah gar nicht richtig hin. Sie nahm eine Schnur und band ihm den Gürtel zu, mit einem doppelten Knoten."
+        "Aber ein Gürtel ohne Schnalle hält nicht. Kunibert machte drei Schritte, da hing ihm die Hose auf den Knien. Die Wirtin sah gar nicht richtig hin. Sie band ihm den Gürtel mit einer Schnur zu, mit einem doppelten Knoten. Die Schnalle legte ihm der Schmied später wieder hin, als das Kind nicht hersah. Eisen war genug da."
       ],
       "weiter": "eis_hof"
     },
@@ -422,7 +422,7 @@
     "we_naegel": {
       "text": [
         "Weit kam er nicht. Seine Füße wollten nach vorn, und der Rest von ihm wollte das nicht. Rums. Da saß er.",
-        { "text": "Der Schmied half ihm hoch und sah sich die Stiefel von unten an. „Glatt wie Seife“, sagte er. Er nahm die alte Türangel vom Haufen, machte sie glühend und klopfte Nägel daraus, kurz und mit dicken Köpfen. Zwölf schlug er in den linken Stiefel und zwölf in den rechten. Kunibert saß so lange in Socken am Feuer. Die Wirtin nähte weiches Leder in die Stiefel, damit innen nichts drückte.", "stimmen": ["schmied"] },
+        { "text": "Der Schmied half ihm hoch und sah sich die Stiefel von unten an. „Glatt wie Seife“, sagte er. Das wusste Kunibert seit Tagen. Der Schmied nahm die alte Türangel vom Haufen, machte sie glühend und klopfte Nägel daraus, kurz und mit dicken Köpfen. Zwölf schlug er in den linken Stiefel und zwölf in den rechten. Kunibert saß so lange in Socken am Feuer. Die Wirtin nähte weiches Leder in die Stiefel, damit innen nichts drückte.", "stimmen": ["schmied"] },
         { "text": "Dann stellte sich Kunibert mitten auf den blanken Hof und hielt den Kindern einen Strick hin. „Zieht mal“, sagte er. Drei Kinder zogen. Kunibert stand. Sechs Kinder zogen. Kunibert stand. Dann zog der Müller mit und seine Frau auch und am Ende sogar der Schmied. Da riss der Strick. Alle saßen auf dem Eis, nur Kunibert nicht.", "stimmen": ["kunibert"] }
       ],
       "merkt": "eisnaegel",
@@ -431,10 +431,10 @@
     "we_meissel": {
       "text": [
         { "text": "Der Schmied verschränkte die Arme. „Wenn du morgen vor dem dicken Eis stehst“, sagte er, „womit machst du es dann auf?“ Kunibert machte den Mund auf. Dann machte er ihn wieder zu.", "stimmen": ["schmied", "schmied"] },
-        { "wenn": "eisfeuer", "text": "„Nicht mit Feuer“, sagte er endlich. „Das habe ich gestern probiert. Jetzt haben die Kinder dort oben eine Rutschbahn.“ Der Schmied war auch schon gerutscht.", "stimmen": ["kunibert", "kunibert"] },
-        { "text": "Der Schmied wühlte im Haufen, bis er das härteste Stück fand. Kunibert trat den Blasebalg, bis das Eisen gelb war. Dann klang der Hammer. Zum Schluss steckte er das Eisen in einen Eimer Schnee, denn Wasser hatte er ja keins. Es zischte. „Ein Eismeißel“, sagte er. „Und den kleinen Hammer bekommst du dazu.“", "stimmen": ["schmied", "schmied"] },
-        "Vor der Tür lag ein Eisblock vom Teich. Kunibert setzte den Meißel an.",
-        { "wenn": "schlag", "text": "Er wartete einen Atemzug lang, wie beim Strohritter. Dann schlug er zu, gar nicht fest. Ein Stück sprang heraus, so sauber wie aus einem Kuchen geschnitten. Der Schmied legte den Kopf schief." },
+        { "wenn": "eisfeuer", "text": "„Nicht mit Feuer“, sagte er endlich. „Das habe ich gestern probiert. Jetzt ist der halbe Hang eine Eisbahn.“ Der Schmied nickte. Die sah man bis ins Dorf glänzen.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "Der Schmied wühlte im Haufen, bis er das härteste Stück fand. Kunibert trat den Blasebalg, bis das Eisen gelb war. Dann klang der Hammer. Zum Schluss steckte der Schmied das Eisen in einen Eimer Schnee, denn Wasser hatte er ja keins. Es zischte. „Ein Eismeißel“, sagte er. „Und den kleinen Hammer bekommst du dazu.“", "stimmen": ["schmied", "schmied"] },
+        "Neben der Tür stand ein Trog voll Eis. Kunibert setzte den Meißel an.",
+        { "wenn": "schlag", "text": "Er wartete einen Atemzug lang, wie beim Strohritter. Dann schlug er zu, gar nicht fest. Ein Stück sprang heraus, so sauber wie aus einem Kuchen geschnitten. Der Schmied nickte nur." },
         { "wenn": { "nicht": "schlag" }, "text": "Er schlug zu, so fest er konnte. Es krachte, und die Splitter flogen bis auf den Hut vom Müller. Nach zwanzig Schlägen war im Eis ein Loch. Es war krumm, und Kunibert keuchte. Aber es war ein Loch." },
         "Und die Wirtin nähte dem Meißel eine Tasche aus Leder."
       ],
@@ -443,8 +443,8 @@
     },
     "we_schlag": {
       "text": [
-        { "text": "Der Schmied ließ sich den Meißel zeigen. „Das Eisen ist gut“, sagte er. „Da muss ich nichts Neues schmieden. Der Rest ist Übung.“ Er zeigte auf den großen Trog neben der Tür. Der war voll Eis, bis auf den Grund.", "stimmen": ["schmied", "schmied"] },
-        "Beim letzten Mal war Kunibert der Meißel abgerutscht. Also hielt er ihn diesmal ganz fest und schlug zu, so stark er konnte. Der Meißel sprang ihm aus der Hand und schlitterte über den Hof. Im Eis war nur ein Kratzer.",
+        { "text": "Der Schmied wog den Meißel in der Hand. Er hatte ihn ja selbst gemacht. „Das Eisen ist gut“, sagte er. „Der Rest ist Übung. Und geübt wird heute.“ Er zeigte auf den großen Trog neben der Tür. Der war voll Eis, bis auf den Grund.", "stimmen": ["schmied", "schmied"] },
+        "Vorgestern war Kunibert der Meißel abgerutscht. Also hielt er ihn diesmal ganz fest und schlug zu, so stark er konnte. Der Meißel sprang ihm aus der Hand und schlitterte über den Hof. Im Eis war nur ein Kratzer.",
         { "text": "„Zu fest“, sagte der Schmied. „Hör zu.“ Er klopfte mit dem Fuß, langsam und immer gleich, und zählte dazu. „Eins. Zwei. Drei.“ Kunibert schlug mit, nur ganz leicht, und immer auf dieselbe Stelle. Beim ersten Schlag geschah nichts. Beim zweiten knackte es leise. Beim dritten sprang das Eis auf, quer durch den ganzen Trog.", "stimmen": ["schmied", "schmied", "schmied"], "klang": "eis" },
         { "text": "„So“, sagte der Schmied. „Nicht fest. Im rechten Augenblick.“ Kunibert machte es noch einmal, und dann ohne Zählen. Die Stücke sammelte die Wirtin in ihre Schürze und trug sie in die Küche. Daraus wurde Suppe.", "stimmen": ["schmied", "schmied"] }
       ],
@@ -453,7 +453,11 @@
     },
     "we_fertig": {
       "text": [
-        { "text": "Der Schmied sah sich alles an, was Kunibert für das Eis hatte. Dann verschränkte er die Arme. „Und wenn du morgen vor dem dicken Eis stehst?“, fragte er. „Wie machst du es auf?“ Kunibert beugte sich vor und sagte es ihm ins Ohr. Der Schmied zog die Augenbrauen hoch. „Das kann gehen“, sagte er. „Dann brauchst du mich heute gar nicht.“", "stimmen": ["schmied", "schmied", "schmied", "schmied"] },
+        { "wenn": "eisnaegel", "text": "Der Schmied drehte Kuniberts Fuß um und drückte auf jeden Nagel. Keiner wackelte." },
+        { "wenn": { "alle": ["stange", { "nicht": "eisnaegel" }] }, "text": "Die lange Stange hatte Kunibert mitgebracht. Der Schmied bog sie über dem Knie. Sie hielt." },
+        { "wenn": { "nicht": { "eins": ["eisnaegel", "stange"] } }, "text": "„Auf welches Eis trittst du da drinnen?“, fragte der Schmied. „Auf das dunkle“, sagte Kunibert. „Das weiße bricht.“ Der Schmied nickte.", "stimmen": ["schmied", "kunibert", "kunibert"] },
+        { "wenn": "meissel", "text": "Den Meißel zog er noch einmal über den Schleifstein, bis er blinkte. „Und nicht fest“, sagte er. „Im rechten Augenblick“, sagte Kunibert. Der Schmied brummte zufrieden. „Dann brauchst du mich heute gar nicht“, sagte er.", "stimmen": ["schmied", "kunibert", "schmied"] },
+        { "wenn": { "nicht": "meissel" }, "text": "Dann verschränkte er die Arme. „Und wenn du morgen vor dem dicken Eis stehst?“, fragte er. „Wie machst du es auf?“ Kunibert beugte sich vor und sagte es ihm ins Ohr. Der Schmied zog die Augenbrauen hoch. „Das kann gehen“, sagte er. „Dann brauchst du mich heute gar nicht.“", "stimmen": ["schmied", "schmied", "schmied", "schmied"] },
         "Also bekam jeder sein Eisen zurück. Der Müller trug die Türangel wieder heim, und seine Frau bekam die Pfanne sogar ohne Loch.",
         "Nur die Wirtin war noch nicht fertig. Sie ließ sich Kuniberts Stiefel geben und nähte Lappen hinein, dick und weich, aus einer alten roten Decke. Kunibert saß in Socken am Feuer und sah ihr zu. Dann zog er die Stiefel an und wackelte mit den Zehen. Gelernt hatte er heute nichts. Aber so warme Füße hatte im ganzen Dorf keiner."
       ],
