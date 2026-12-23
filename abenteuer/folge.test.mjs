@@ -955,6 +955,35 @@ test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zus
   assert.deepEqual(plaene, nummern, "docs/Abenteuer-Staffel-<n>.md und abenteuer/staffel-<n>.json");
 });
 
+// Die Wirtin stellt die Suppe hin und fragt nichts (docs/Kunibert-Bogen.md, Faden 1). Ihre erste Frage kommt erst am
+// letzten Abend von Staffel 4; bis dahin hat keine Rede von ihr ein Fragezeichen, auch nicht in den Gerüsten.
+test("Die Wirtin fragt nie: vor Staffel 4, Tag 7 hat keine Rede von ihr ein Fragezeichen", async () => {
+  const { existsSync } = await import("node:fs");
+  const { staffeln: alleNummern, staffelOrte: orte, teile: inTeilen } = await import("./folge.mjs");
+  const fragen = (f, wo) => Object.entries(f.knoten).flatMap(([name, k]) =>
+    [...[k.text ?? []].flat(), ...[k.takt?.vorher, k.takt?.fenster].filter(Boolean)].flatMap(inTeilen)
+      .filter((t) => t.stimme === "wirtin" && t.text.includes("?"))
+      .map((t) => `${wo}, Tag ${Number(f.id.slice(0, 3))}, Knoten ${name}: ${t.text}`));
+  const gefunden = [];
+  let reden = 0;
+  for (const n of alleNummern().filter((x) => x <= 4)) {
+    const o = orte(n);
+    for (const [art, ordner] of [["", o.folgen], [" (Gerüst)", o.geruest]]) {
+      if (!existsSync(ordner)) continue;
+      for (const f of alleFolgen(ordner).map(ladeFolge)) {
+        if (n === 4 && Number(f.id.slice(0, 3)) >= 7) continue;
+        gefunden.push(...fragen(f, `Staffel ${n}${art}`));
+        reden += JSON.stringify(f).split('"wirtin"').length - 1;
+      }
+    }
+  }
+  assert.ok(reden > 50, `nur ${reden} Reden der Wirtin gefunden: Heißt ihre Stimme noch „wirtin“?`);
+  assert.deepEqual(gefunden, [], "Die Wirtin fragt nie (docs/Kunibert-Bogen.md, Faden 1): Mach daraus einen Aussagesatz");
+  // Der Test schlägt an: bei ihr, aber nicht bei anderen.
+  const probe = { id: "002-probe", knoten: { abend: { text: [{ text: "„Noch Suppe?“, fragte die Wirtin. „Gibt es Brot?“, fragte Kunibert.", stimmen: ["wirtin", "kunibert"] }] } } };
+  assert.deepEqual(fragen(probe, "Staffel 1"), ["Staffel 1, Tag 2, Knoten abend: „Noch Suppe?“"]);
+});
+
 // --- Musik und Klänge je Weg (Teil 3, 07.12.2026) ---
 
 // Verlangt für freigegebene Tage: Ein Entwurf, der vor Teil 3 begonnen hat, bekommt das Morgenlied spätestens mit der
