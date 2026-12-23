@@ -99,7 +99,7 @@
    "text": [
     "Dann stellte die Bäckerin einen Korb Brot auf den Wagen, für unterwegs.",
     {
-     "text": "Genau so hat sie nachts am Meiler gesessen, rief der Müller. „Genau so“, sagte die alte Frau.",
+     "text": "Genau so hat die Alte nachts am Meiler gesessen, rief der Müller. „Genau so“, sagte die alte Frau.",
      "wenn": {
       "nicht": "g_dieb"
      },
@@ -108,7 +108,7 @@
      ]
     },
     {
-     "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied. Heute sollte keiner mehr Kalb sagen können.",
+     "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied. Heute Nacht sollte keiner mehr Kalb sagen können.",
      "wenn": "g_dieb",
      "stimmen": [
       "schmied"
@@ -343,7 +343,7 @@
      "wenn": "wiedergut"
     },
     {
-     "text": "Da legte der Schmied das Eisen in den Sand. „Dann eben noch eine Nacht“, sagte er. „Weil du es bist, Ritter.“ Aber geglaubt hatte ihm keiner.",
+     "text": "Endlich legte der Schmied das Eisen in den Sand. „Dann eben noch eine Nacht“, sagte er. „Weil du es bist, Ritter.“ Aber geglaubt hatte ihm keiner.",
      "stimmen": [
       "schmied",
       "schmied"
@@ -424,7 +424,7 @@
   },
   "c1_abwarten": {
    "text": [
-    "Kunibert wartete ab, ob ein anderer den Wagen aufhielt. Der Schmied nahm schon das Eisen in die Zange."
+    "Vielleicht hielt ja ein anderer den Wagen auf. Kunibert wartete. Der Schmied nahm schon das Eisen in die Zange."
    ],
    "weiche": [
     {
@@ -600,7 +600,7 @@
   },
   "ei_warten": {
    "text": [
-    "Kunibert wartete und sah zu. Der Kutscher konnte das gut allein. Er ließ dem Schmied den Hammer in die Tränke fallen und dann die Zange. Und als nichts mehr da war, die Mütze."
+    "Kunibert sah erst einmal zu. Der Kutscher konnte das gut allein. Er ließ dem Schmied den Hammer in die Tränke fallen und dann die Zange. Und als nichts mehr da war, die Mütze."
    ],
    "weiter": "ei_ende"
   },
@@ -1198,7 +1198,7 @@
   },
   "kn_warten": {
    "text": [
-    "Kunibert wartete, ob sie es sein ließ. Er wartete vielleicht drei Löffel Suppe lang. Dann saß da keine Katze mehr, und ein Knäuel lag da auch nicht mehr."
+    "Vielleicht ließ sie es ja sein. Kunibert wartete drei Löffel Suppe lang. Dann saß da keine Katze mehr, und ein Knäuel lag da auch nicht mehr."
    ],
    "weiter": "kn_ende"
   },
@@ -1501,7 +1501,7 @@
   },
   "h3_dunkel": {
    "text": [
-    "Der Müller stellte ein Lämpchen auf den Tisch und putzte es. So eins war heute Nacht also auch am Wagen gewesen. Kunibert sah in die kleine Flamme. Er kannte einen, der machte um jede Flamme einen Bogen."
+    "Der Müller stellte ein Lämpchen auf den Tisch und putzte es. So eins war heute Nacht also auch am Wagen gewesen. Kunibert sah in die kleine Flamme. So klein war sie, und einer hatte trotzdem nicht hinsehen mögen."
    ],
    "weiter": "knaeuel"
   },
@@ -1896,14 +1896,14 @@
   "h4": {
    "text": [
     {
-     "text": "Danach schob das Dorf den Wagen mit der alten Frau wieder vor das Gasthaus. Bergauf war er viel schwerer.",
+     "text": "Danach schob das Dorf den Wagen wieder vor das Gasthaus. Bergauf war er viel schwerer.",
      "wenn": "k_weide2"
     },
     {
-     "text": "Danach schob das Dorf den Wagen mit der alten Frau wieder vor das Gasthaus.",
+     "text": "Danach schob das Dorf den Wagen wieder vor das Gasthaus.",
      "wenn": "k_kasten2"
     },
-    "Die Wirtin brachte ihr zuerst eine Decke und eine Schüssel Suppe hinaus. Danach bekamen die anderen etwas, und drinnen war es bald warm und voll. Die Wirtin fragte nichts."
+    "Die Wirtin brachte der alten Frau zuerst eine Decke und eine Schüssel Suppe auf den Wagen. Danach bekamen die anderen etwas, und drinnen war es bald warm und voll. Die Wirtin fragte nichts."
    ],
    "weiche": [
     {
@@ -1976,7 +1976,7 @@
      ]
     },
     "Es war derselbe wie im Herbst, nur ohne Feuer. Für den weiten Weg nach Süden war er zu schwach gewesen. Also war er umgekehrt und hatte sich genommen, was hier glühte, und wer davon fror, das war ihm gleich.",
-    "Er fauchte die Lichter an. Aber alle waren wach. Da lief er, und dann flog er, schwer wie ein nasser Sack, den Bach hinauf und über den Grat. Keiner lief ihm nach. Nur die alte Frau sah ihm lange nach. Was sie dabei dachte, sagte sie nicht.",
+    "Er fauchte, so böse er konnte. Aber keiner rannte weg. Da rannte er selbst, und dann flog er, schwer wie ein nasser Sack, den Bach hinauf und über den Grat. Keiner lief ihm nach. Nur die alte Frau sah ihm lange nach. Was sie dabei dachte, sagte sie nicht.",
     {
      "text": "Ganz oben leuchtete es noch einmal rot, klein wie ein Funke. „Wer Glut frisst, dem scheint sie durch die Rippen“, sagte sie.",
      "klang": "fluegel",
@@ -2181,7 +2181,7 @@
   },
   "wer_warten": {
    "text": [
-    "Kunibert wartete, ob es noch einer zugab. Es gab keiner zu. Aber es ging auch keiner weg. Und wenn sie dachten, dass gerade niemand hinsah, dann schob jeder seine Sache noch ein Stück nach vorn, damit man sie besser sah."
+    "Vielleicht gab es ja noch einer zu. Es gab keiner zu. Aber es ging auch keiner weg. Und wenn sie dachten, dass gerade niemand hinsah, dann schob jeder seine Sache noch ein Stück nach vorn, damit man sie besser sah."
    ],
    "weiter": "dohle"
   },
@@ -2632,7 +2632,7 @@
   },
   "s_warten": {
    "text": [
-    "Kunibert wartete, ob sie den Faden losließ. Es wurde langsam dunkel. Sie ließ nicht los. Wer den ganzen Tag lang festhält, dachte Kunibert, der lässt auch nachts nicht los. Also nahm er die Strümpfe und die Nadeln und ging hin."
+    "Irgendwann ließ sie bestimmt los, dachte Kunibert. Es wurde langsam dunkel. Sie ließ nicht los. Wer den ganzen Tag lang festhält, der hört auch nachts nicht damit auf. Also nahm er die Strümpfe und die Nadeln und ging hin."
    ],
    "weiter": "s_haus"
   },
