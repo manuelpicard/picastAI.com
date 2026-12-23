@@ -861,7 +861,7 @@
         "Vor der Tür stand noch das kleinste Kind. Es sah sich seinen Schlitten an, von oben und von unten. Er war ganz geblieben. Da schob es ihn wieder zu Kunibert hin. Der Ritter durfte ihn behalten, bis er ihn nicht mehr brauchte.",
         "Oben im Dachzimmer hängte Kunibert den Helm an den Haken. Draußen auf dem Fensterbrett landete die Dohle. Sie sah durch die Scheibe nach ihrer grauen Feder. Die steckte noch am Helm. Das schien ihr zu genügen.",
         { "text": "Eins ging Kunibert nicht aus dem Kopf. Im Wald hatten die Wölfe doch so viel Platz. Warum wohnten sie ausgerechnet im Berg?", "wenn": { "nicht": "durst" } },
-        { "text": "Eins ging Kunibert nicht aus dem Kopf. Der will bloß gucken, wer da kommt. Das hatte die Wirtin einmal von dem jungen Wolf gesagt. Ob das bei den großen auch so war?", "wenn": { "alle": ["durst", { "nicht": "baum" }] } },
+        { "text": "Eins ging Kunibert nicht aus dem Kopf. Von dem jungen Wolf hatte die Wirtin einmal gesagt, der will bloß gucken, wer da kommt. Ob das bei den großen auch so war?", "wenn": { "alle": ["durst", { "nicht": "baum" }] } },
         { "text": "Eins ging Kunibert nicht aus dem Kopf. Beim Spalt blies der Wind in den Berg hinein, und bei den Kiefern pfiff er wieder heraus. Was machte er da drinnen eigentlich die ganze Nacht?", "wenn": { "alle": ["durst", "baum"] } },
         { "text": "Hinter den Dächern stand der Berg im Mondlicht, dick zugedeckt. Der lief nicht weg. Und Kunibert auch nicht. Er zog die Decke bis zur Nase, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied" }
       ],
@@ -905,7 +905,7 @@
       "text": [
         { "text": "In das schwarze Loch lief kein Tropfen mehr. „Hallo, Bach!“, rief Kunibert. Er hörte es selbst nicht, so laut war der Bach.", "klang": "berg_kalt", "stimmen": ["kunibert"] },
         "Draußen schien der Mond. Unter den zwei krummen Kiefern sprang der Bach in sein altes Bett. Kunibert setzte sich auf den Schlitten und ließ los. Der Bach lief links, und der Ritter fuhr rechts. Bis zum Wald lag der Ritter vorn.",
-        "Dort standen sieben Wölfe am Ufer und tranken. In den Berg mussten sie nun nicht mehr. Kunibert drehte sich so lange nach ihnen um, dass der Bach als Erster an der Brücke war.",
+        "Dort standen sieben Wölfe am Ufer und probierten das neue Wasser. In den Berg mussten sie nun nicht mehr. Kunibert drehte sich so lange nach ihnen um, dass der Bach als Erster an der Brücke war.",
         { "text": "An der Brücke stand die alte Frau. „Im Berg sind rote Linien im Fels“, sagte Kunibert. „Wie in deinem Stein.“ Sie nickte, nur einmal, und ging.", "stimmen": ["kunibert", "kunibert"] },
         { "text": "Nach drei Schritten drehte sie sich noch einmal um. Das tat sie sonst nie.", "wenn": "bezahlt" }
       ],
@@ -1192,7 +1192,7 @@
         { "text": "Da heulte es im Wald, lang und hell, erst einer und dann alle. Vor einer Woche hätte jetzt keiner mehr weitergegessen. Der Köhler legte nur den Kopf schief und zählte mit. „Sieben“, sagte er. „Alle da.“ Und dann löffelten alle weiter.", "klang": "wolfsheulen", "stimmen": ["koehler", "koehler"] },
         { "text": "Draußen drückte der Braune seine Nase ans Fenster, bis die Scheibe ganz beschlagen war.", "wenn": "pferd" },
         { "text": "Der Köhler rückte auf der Bank ein Stück näher zu Kunibert. Gesagt hat er nichts.", "wenn": "wiedergut" },
-        { "text": "Auf der Schwelle lag ein Bund getrockneter Kräuter. Wer ihn gebracht hatte, hatte keiner gesehen. Aber im Schnee war die Spur von einem Stock.", "wenn": "bezahlt" },
+        { "text": "Auf der Schwelle lag ein Bund getrockneter Kräuter. Gesehen hatte keiner etwas. Aber im Schnee war die Spur von einem Stock.", "wenn": "bezahlt" },
         "Nach dem Essen holte Kunibert den Knopf aus der Tasche und legte ihn auf den Tisch. Am Umhang war dort, wo er hingehörte, nur noch ein Loch. Die Wirtin stellte ihr Nähzeug daneben, die Nadel, den Faden und den Fingerhut."
       ],
       "frage": "Wie kommt der Knopf wieder an den Umhang?",
