@@ -368,7 +368,7 @@
      "wenn": "kam_rand",
      "text": "Mit kam_rand: Kunibert hat vom Rand geträumt. So nah war er schon."
     },
-    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er damals auch, als die mit dem Topf zum zweiten Mal losging. Darum ging sie innen: durch den alten Gang, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Gern reden sie im Dorf nicht davon. Jeder weiß, was dann kam.",
+    "Oben am Rand liegt der Drache und bewacht den Weg durch die Asche. So lag er auch, als die mit dem Topf zum zweiten Mal losging. Da ging sie innen: durch den alten Gang, von der warmen Quelle bis zu einem Guckloch in der Wand vom Schlund. Gern reden sie im Dorf nicht davon.",
     "Innen, sagt die Alte. Innen, sagt Kunibert und sucht seine Stiefel. Im Berg ist es warm, sagt sie. Da wird dein Stein viel zu früh wach. Bis zum Guckloch muss er dunkel bleiben. (Anderer Weg, andere Tageszeit, andere Aufgabe als an Tag sechs. Dieser Tag kommt wieder, bis Kunibert gewinnt. Darum ist der Gang hier keine Neuigkeit: Der Erzähler sagt, was im Dorf jeder weiß, und die beiden reden darüber wie über den Weg zum Bäcker. Das Wort gestern fällt nicht, es gibt keine Frist, und nichts geschieht zum ersten Mal.)"
    ],
    "weiche": [
@@ -390,7 +390,7 @@
   },
   "hilfe_weg": {
    "text": [
-    "Ohne glocken und atem: In keiner Glocke steckt noch ein Lappen. Ein Kind drückt Kunibert einen Holzlöffel in die Hand, für den Kessel. Einmal draufschlagen, sagt es, dann läuten wir. Da muss er hinsehen."
+    "Ohne glocken und atem: In keiner Glocke steckt noch ein Lappen. Ein Kind gibt Kunibert einen Holzlöffel für den Kessel. Einmal draufschlagen, sagt es, dann läuten wir. Da muss er hinsehen."
    ],
    "merkt": "glocken",
    "weiter": "gasse"
@@ -419,7 +419,7 @@
   },
   "hilfe_stein": {
    "text": [
-    "Ohne zange, nass und glut: Die Wäscherin legt ihm ein dickes Tuch in die Arme, frisch aus dem Trog. Da drinnen schwitzt sogar der Fels, sagt sie. Dick und nass bleibt dein Stein kühl."
+    "Ohne zange, nass und glut: Die Wäscherin gibt ihm ein dickes Tuch, frisch aus dem Trog. Da drinnen schwitzt sogar der Fels, sagt sie. Dick und nass bleibt dein Stein kühl."
    ],
    "merkt": "nass",
    "weiter": "brunnen"
@@ -447,7 +447,7 @@
   },
   "hilfe_ende": {
    "text": [
-    "Ohne gier und zange: Auf dem Brunnenrand sitzt ein Mann, einen Deckel auf den Knien. Die Pfanne dazu hat der Drache. Der Mann erzählt es jedem, der vorbeikommt: Ich stand daneben. Solange der etwas haben will, sieht er sonst nichts. Auch keinen Ritter, sagt Kunibert. Auch keinen Ritter."
+    "Ohne gier und zange: Auf dem Brunnenrand sitzt ein Mann mit einem Deckel. Die Pfanne dazu hat der Drache, das erzählt er jedem. Ich stand daneben, sagt er. Solange der etwas haben will, sieht er sonst nichts. Auch keinen Ritter, sagt Kunibert. Auch keinen Ritter."
    ],
    "merkt": "gier",
    "weiter": "letztes_haus"
@@ -476,7 +476,7 @@
   },
   "hilfe_gang": {
    "text": [
-    "Ohne sohlen, atem und linien: Sie nimmt Kuniberts Hand und zieht mit Kohle einen Strich hinein, dünn wie ein Haar. Drinnen teilt sich der Gang, sagt sie. Im Fels sind rote Linien, dicke und dünne. Die mit dem Topf ist immer der dünnsten nachgegangen. Sie kam heil zurück."
+    "Ohne sohlen, atem und linien: Mit Kohle zieht sie ihm einen Strich in die Hand, dünn wie ein Haar. Drinnen teilt sich der Gang, sagt sie. Da sind rote Linien im Fels. Die mit dem Topf ist immer der dünnsten nachgegangen."
    ],
    "merkt": "linien",
    "weiter": "aufbruch"
@@ -492,7 +492,7 @@
      "wenn": "glut",
      "text": "Mit glut: Vor der Tür steht der kleine Topf, frische Glut, Asche obenauf. Er hängt ihn an den Gürtel."
     },
-    "Die Dohle schläft noch, den Kopf unter dem Flügel."
+    "Die Dohle schläft noch."
    ],
    "weiter": "hang"
   },
@@ -592,7 +592,7 @@
   },
   "g_laeuten_gut": {
    "text": [
-    "Mit glocken: Da läuten sie alle, große und winzige, dass die Dächer summen. Die gelben Augen fahren herum. Der Drache will hinunter und nachsehen, wer da lärmt. Aber dann wäre der Rand leer. Also bleibt er und schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
+    "Mit glocken: Da läuten sie alle, dass die Dächer summen. Die gelben Augen fahren herum. Der Drache will hinunter und nachsehen. Aber dann wäre der Rand leer. Also bleibt er und schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
    ],
    "weiter": "gabelung",
    "merkt": "k_ohren"
@@ -802,8 +802,8 @@
      "wenn": "k_ziege",
      "text": "Wenn die Ziege dabei ist: Wo es wärmer wird, bleibt die Ziege stehen. Dumm ist sie nicht."
     },
-    "Dann bläst ihm Luft ins Gesicht. Da ist das Guckloch. Der Fels steht Kunibert davor bis an die Brust, wie eine Mauer. Für einen Drachen ist es ein Mauseloch. Tief unten liegt die Glut, riesengroß. Hoch oben, genau über Kunibert, liegt der Drache auf dem Rand und sieht hinaus auf den Hang. Nur sein langer roter Schwanz hängt herunter. (Das Loch heißt nie Fenster: Ein Fenster hat jedes Kind neben dem Bett. Kunibert steht immer hinter dem Fels und beugt sich nie hinaus.)",
-    "Jetzt darf der Stein wach werden. Kunibert hält ihn auf der Schaufel ins Loch. Aus dem Schlund kommt es heißer als an jedem Mittag. Erst wird er trocken, dann wird er rot. Oben schnuppert es. (Höchstens zwei Erinnerungen.)",
+    "Dann bläst ihm Luft ins Gesicht. Da ist das Guckloch. Der Fels steht Kunibert davor bis an die Brust. Für einen Drachen ist es ein Mauseloch. Tief unten liegt die Glut. Hoch oben, genau über Kunibert, liegt der Drache auf dem Rand und sieht hinaus auf den Hang. Nur sein langer roter Schwanz hängt herunter. (Das Loch heißt nie Fenster: Ein Fenster hat jedes Kind neben dem Bett. Kunibert steht immer hinter dem Fels und beugt sich nie hinaus.)",
+    "Jetzt darf der Stein wach werden. Kunibert hält ihn auf der Schaufel ins Loch. Da ist es heißer als an jedem Mittag. Erst wird er trocken, dann rot. Oben schnuppert es. (Höchstens zwei Erinnerungen.)",
     {
      "wenn": "gier",
      "text": "Erinnerung an gier, als Sinnesreiz: Es sucht etwas, das leuchtet. Etwas, nicht jemanden."
@@ -923,7 +923,7 @@
   "schlund2": {
    "text": [
     "Tief unten platscht es, dick und langsam. Kunibert legt das Kinn auf den Fels und sieht hinunter. Der Drache liegt in der Glut wie einer in der Badewanne. Er deckt sie zu wie ein Deckel den Topf, und der rote Schein an den Wänden wird klein. In der Kralle hält er den Stein. (Kein Zuhause, keine Heimkehr: eine List, und seine eigene Gier.)",
-    "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Er haucht, aber der Wind bläst länger. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, mehr aus Gewohnheit, und macht dabei schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
+    "Da sieht er Kunibert. Er brüllt und schiebt sich hoch, bis in die kühle Morgenluft. Da wird der Stein in der Kralle am Rand schwarz. Er haucht, aber der Wind bläst länger. Schnell taucht er ihn wieder ein. Und loslassen? Was man hier loslässt, das sinkt. Er brüllt noch einmal, mehr aus Gewohnheit, und macht schon die Augen zu. (Er hat, was er wollte; darum sieht er Kunibert jetzt. Er bleibt böse. Niemand bedauert ihn, und er bedauert nichts.)",
     "Nach den drei tiefen Tönen hört Kunibert die alte Frau, als stünde sie neben ihm. Du kannst ihn nicht festhalten. Das muss er schon selber tun. Ja, sagt Kunibert laut. Jetzt hält er sich selber fest. Denn wer so etwas hat, der muss darauf aufpassen, Tag und Nacht. (Der Rätselsatz löst sich, auf jedem Weg mit Sieg, und der Satz vom Aufpassen aus Tag eins mit ihm.)"
    ],
    "weiter": "hinaus"
@@ -1015,7 +1015,7 @@
   },
   "z_warten": {
    "text": [
-    "Kunibert bleibt hinter dem Fels stehen, vor sich die Schaufel mit dem Stein, und tut gar nichts."
+    "Kunibert bleibt hinter dem Fels stehen, die Schaufel in der Hand, und tut gar nichts."
    ],
    "weiche": [
     {
@@ -1029,7 +1029,7 @@
   },
   "sieg_warten": {
    "text": [
-    "Abwarten (klug), mit sturz: Oben wirft sich der Drache in die Luft, die Flügel weit offen, und kreist über dem Schlund, groß und rot. Kunibert rührt sich nicht. Jetzt noch nicht. Dann klappen die Flügel zu, und es saust. Jetzt kann er nicht mehr abbiegen. Die Schaufel kippt fast von allein. Der Stein fällt, und der Drache saust vorbei, die Augen auf dem Stein, tiefer und tiefer."
+    "Abwarten (klug), mit sturz: Oben wirft sich der Drache in die Luft, die Flügel weit offen, und kreist über dem Schlund. Kunibert rührt sich nicht. Jetzt noch nicht. Dann klappen die Flügel zu, und es saust. Jetzt kann er nicht mehr abbiegen. Die Schaufel kippt fast von allein. Der Stein fällt, und der Drache saust ihm nach, tiefer und tiefer."
    ],
    "merkt": "sieg",
    "weiter": "schlund2"
@@ -1254,7 +1254,7 @@
   },
   "g_ziegen_gut": {
    "text": [
-    "Mit pferd: Tiere mögen keine Eile. Er geht, wenn sie gehen, und bleibt stehen, wenn sie stehen bleiben. Die gelben Augen wandern über die Herde. Ziegen. Jeden Morgen Ziegen. Bei der Quelle bleiben zwei zurück: eine große mit einem Helm und die kleine weiße, die immer noch an seinem Umhang kaut. (Kostet: Sie frisst auch nasse Tücher.)"
+    "Mit pferd: Tiere mögen keine Eile. Er geht, wenn sie gehen, und bleibt stehen, wenn sie stehen bleiben. Die gelben Augen wandern über die Herde. Ziegen. Jeden Morgen Ziegen. Bei der Quelle bleiben zwei zurück: eine große mit einem Helm und die kleine weiße. Sie kaut immer noch. (Kostet: Sie frisst auch nasse Tücher.)"
    ],
    "weiter": "gabelung",
    "merkt": "k_ziege"
