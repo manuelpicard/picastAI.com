@@ -201,7 +201,7 @@
     },
     {
      "wenn": "z_hirte",
-     "text": "Erinnerung an zeuge, als Sinnesreiz (mit z_hirte): Hinter dem Wagenrad steht der Hirtenjunge, den Hund am Strick, und sieht Kunibert an."
+     "text": "Erinnerung an zeuge, als Sinnesreiz (mit z_hirte): Der Hirtenjunge hat das Lamm abgesetzt. Er steht jetzt hinter dem Wagenrad, den Hund am Strick, und sieht Kunibert an."
     },
     {
      "wenn": "pferd",
@@ -226,7 +226,7 @@
        "abdruck"
       ]
      },
-     "text": "Mit schuppe oder abdruck: Das Wagenbrett neben der alten Frau ist leer und so breit wie ein Tisch."
+     "text": "Mit schuppe oder abdruck: Neben dem Brotkorb ist auf dem Wagenbrett noch Platz, so breit wie ein Tisch."
     }
    ],
    "frage": "Wie hält Kunibert den Wagen auf?",
@@ -424,7 +424,7 @@
        "abdruck"
       ]
      },
-     "text": "Mit zeuge, schuppe oder abdruck: Was Kunibert sonst noch hätte, kommt nach dem Lachen zu spät."
+     "text": "Mit zeuge, schuppe oder abdruck: Was Kunibert sonst noch hätte, kommt jetzt zu spät."
     }
    ],
    "weiter": "wagennacht"
@@ -434,7 +434,7 @@
     "Ohne schuppe und ohne abdruck: Kunibert kommt mit leeren Händen. Er legt sie auf das Brett und erzählt, was er weiß. Die alte Frau klopft an ihren Topf: Mit leeren Händen kenne ich mich aus. Der Müller: Erzählen kann jeder. Das Dorf geht an seine Arbeit.",
     {
      "wenn": "zeuge",
-     "text": "Mit zeuge: Neben dem Wagen wartet jemand darauf, gefragt zu werden. Aber Kunibert hat erzählt statt gefragt."
+     "text": "Mit zeuge: Am Wagen geht eine Hand ein kleines Stück hoch und wieder herunter. Das Dorf ist schon unterwegs."
     }
    ],
    "weiter": "wagennacht"
@@ -629,7 +629,7 @@
   "u_eimer": {
    "text": [
     "Ohne glutkasten: Wohin mit der Glut im Hof? Auf dem blanken Boden will der Schmied sie nicht haben, und seine Esse gibt er nicht her. Kunibert nimmt, was da ist: den hölzernen Tränkeimer des Braunen. Es dauert nicht lange, da qualmt der Eimer. Der Braune schnaubt, und der Schmied kippt den Löschtrog darüber. Zisch. Im Eimer schwimmt schwarze Kohle. Die alte Frau, von oben: Holz und Glut vertragen sich nur im Herd.",
-    "Ohne Glut keine Falle. Das Dorf schiebt den Wagen zurück vor das Gasthaus und geht heim. Später hört Kunibert den Hahn im Dunkeln krähen und weiß, was jetzt irgendwo im Dorf geschieht."
+    "Ohne Glut keine Falle. Das Dorf schiebt den Wagen zurück vor das Gasthaus und geht heim. Kunibert weiß: Wenn heute Nacht der Hahn im Dunkeln kräht, geschieht es wieder, irgendwo im Dorf."
    ],
    "weiter": "h2"
   },
@@ -672,7 +672,7 @@
      "wenn": "glutkasten",
      "text": "Mit glutkasten (ein Satz sagt, warum er nicht geholfen hat): Der Kasten aus Eisen ist die ganze Fahrt leer mitgerollt, unter ihren Füßen."
     },
-    "Später hört Kunibert den Hahn im Dunkeln krähen und weiß, was jetzt irgendwo im Dorf geschieht."
+    "Kunibert weiß: Wenn heute Nacht der Hahn im Dunkeln kräht, geschieht es wieder, irgendwo im Dorf."
    ],
    "weiter": "h2"
   },
@@ -696,7 +696,7 @@
   },
   "h2_kasten": {
    "text": [
-    "Mit glutkasten: Der Kasten aus Eisen steht neben Kuniberts Teller. Er klappt den Deckel auf und zu, auf und zu. Glut gehört in Eisen, hat der Schmied gesagt. Und sein Hof hat Mauern."
+    "Mit glutkasten: Den Kasten aus Eisen hat Kunibert vom Wagen mit hereingebracht. Er steht neben seinem Teller, und Kunibert klappt den Deckel auf und zu, auf und zu. Glut gehört in Eisen, hat der Schmied gesagt. Und sein Hof hat Mauern."
    ],
    "weiter": "bett"
   },
@@ -1036,7 +1036,7 @@
        "k_weide2"
       ]
      },
-     "text": "Erinnerung an glutbauch im Nebel: Kirschrot. Kunibert weiß, woher die Farbe kommt."
+     "text": "Erinnerung an glutbauch im Nebel: Kirschrot. Da war doch etwas, denkt Kunibert."
     },
     {
      "wenn": "laternen",
@@ -1177,7 +1177,7 @@
   },
   "sieg_glut": {
    "text": [
-    "Mit glutbauch: Kunibert flüstert: Lasst ihn fressen. Zählt seine Rippen. Der Schmied versteht es nicht, aber er bleibt sitzen, weil Kunibert es so sicher sagt. Und dann geschieht es: Zwischen den grauen Schuppen geht ein rotes Glimmen auf, erst am Bauch. Dann leuchtet eine Rippe, dann die nächste, eine nach der anderen den langen Leib hinauf. Auf den Knien der Großen zählen die Kinder flüsternd mit. Bei der siebten sagt der Schmied laut: Das ist kein Kalb.",
+    "Mit glutbauch: Kunibert flüstert: Lasst ihn fressen. Zählt seine Rippen. Der Schmied versteht es nicht, aber er bleibt sitzen, weil Kunibert es so sicher sagt. Und dann geschieht es: Zwischen den grauen Schuppen geht ein rotes Glimmen auf, erst am Bauch. Dann leuchtet eine Rippe, dann die nächste, eine nach der anderen den langen Leib hinauf. Von weitem zählen die Kinder flüsternd mit. Bei der siebten sagt der Schmied laut: Das ist kein Kalb.",
     "Nach den drei tiefen Tönen sagt die alte Frau von oben, leise: Wer Glut frisst, dem scheint sie durch die Rippen. Das ganze Dorf sieht jede Rippe.",
     {
      "wenn": "k_weide2",
@@ -1327,7 +1327,7 @@
   },
   "flucht": {
    "text": [
-    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden: So weit hat es nicht gereicht, dafür war er zu schwach. Er ist im Tal geblieben und hat genommen, was hier glühte. Dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, fliegt ein leerer Korb durch die Luft. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
+    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden: So weit hat es nicht gereicht, dafür war er zu schwach. Er ist umgekehrt und hat genommen, was hier glühte. Dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, fliegt ein leerer Korb durch die Luft. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
     "Aber jetzt sind alle wach, alle stehen, und überall ist Licht. Das mag er nicht. Er flieht: halb gelaufen, halb geflogen, den Bach hinauf, schwer wie ein nasses Tuch, über den Grat. Niemand wirft etwas, niemand läuft ihm nach. Die alte Frau sieht ihm von ihrem Wagen aus nach, länger als alle anderen. Was sie dabei denkt, sagt sie nicht.",
     {
      "wenn": {

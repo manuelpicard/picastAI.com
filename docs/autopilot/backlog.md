@@ -149,6 +149,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Angelegt (22.12.2026, 09:50, Chat, vorläufig): damit die Werkstatt im höheren Takt nicht auf die nächste Planung warten muss.
 - Dazu (22.12.2026, 22:30, Chat, vorläufig): Das Gerüst (Station 4) ist schon da, im Chat gebaut und gegengelesen (Auftrag, Fassung 20). Es fehlen die Folgen. Vor Tag 6 und 7 das Gerüst dieser Tage noch einmal gegenlesen.
 - Dazu (23.12.2026, 07:30, Chat, vorläufig): Die Bedingung „Nach N1209-1807-b“ ist weg (Wort des Betreibers, 22.12.2026, 16:32: „gut, der autopilot sollte bis zum reset alles verbraucht haben“). Ist in Staffel 2 keine Station frei, nimmt ein Lauf hier den nächsten freien Tag (`ap.py lage` nennt ihn in der Zeile „VORZIEHEN“). Was Staffel 2 noch nicht erzählt hat, steht nur im Gerüst.
+- Dazu (23.12.2026, 07:50, Lauf „Prüfen“, vorläufig): Das Gegenlesen ist erledigt, das Gerüst ist danach überarbeitet (PR #368). Wer einen Tag schreibt, nimmt diese Fassung.
 
 ### N1222-0950-b · Staffel 4: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1222-0950-a · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`

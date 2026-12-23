@@ -264,7 +264,7 @@
     "Ohne schuppe und ohne abdruck: Kunibert hat nichts hinzulegen. Er erzählt, was er gesehen hat. Der Müller: Erzählen kann ich auch. Das Dorf geht nach Hause.",
     {
      "wenn": "zeuge",
-     "text": "Mit zeuge: In der zweiten Reihe wartet jemand darauf, gerufen zu werden. Aber Kunibert hat erzählt statt gerufen, und nun stehen alle schon."
+     "text": "Mit zeuge: Einen Augenblick lang bleibt noch jemand stehen und sieht zu Kunibert her. Aber da gehen die anderen schon."
     }
    ],
    "merkt": "g_dorf",
@@ -446,7 +446,7 @@
   },
   "c2_glutbett": {
    "text": [
-    "Mit scheu: Kunibert nimmt den Kindern die Fackeln ab. Kein Feuer. Er schüttet die Glut flach auf die Steine und deckt sie mit Asche zu, bis sie nur noch dunkel glimmt. Alle Fenster am Platz sind finster, und in den Stuben ist keiner: Das ganze Dorf hockt draußen im Dunkeln, unter der Linde und hinter der Brunnenmauer, in Decken und Mänteln.",
+    "Mit scheu: Kunibert nimmt den Kindern die Fackeln ab. Kein Feuer. Er schüttet die Glut flach auf die Steine und deckt sie mit Asche zu, bis sie nur noch dunkel glimmt. Alle Fenster am Platz sind finster, und in den Stuben ist keiner: Das ganze Dorf hockt draußen im Dunkeln, unter der Linde und hinter der Brunnenmauer, in Decken und Mänteln. Die Großen mit den Kindern sitzen hinter der Mauer.",
     {
      "wenn": "glutkasten",
      "text": "Mit glutkasten (ein Satz sagt, warum er hier nicht zählt): Den Kasten stellt Kunibert zu den Decken. Aus dem tiefen Eisen riecht die Glut nicht über den ganzen Platz."
@@ -471,7 +471,7 @@
   },
   "c2_kasten": {
    "text": [
-    "Mit glutkasten: Kunibert stellt den Kasten aus Eisen mitten in den Hof und füllt ihn mit Glut. Der Deckel steht offen und hängt an seiner Kette über dem Rand. Das Dorf hockt hinter der Hofmauer und in der dunklen Schmiede."
+    "Mit glutkasten: Kunibert stellt den Kasten aus Eisen mitten in den Hof und füllt ihn mit Glut. Der Deckel steht offen und hängt an seiner Kette über dem Rand. Das Dorf hockt hinter der Hofmauer, und die Großen mit den Kindern sitzen in der dunklen Schmiede."
    ],
    "merkt": "k_kasten",
    "weiter": "nacht"
@@ -492,7 +492,7 @@
   },
   "c2_weide": {
    "text": [
-    "Mit anflug: nicht irgendwo am Bach, sondern unter der alten Weide, wo er landet. Kunibert schüttet die Glut auf einen flachen Stein am Ufer. Das Dorf hockt im Schilf und hinter dem Waschhaus. Der Nebel steigt vom Wasser und wird dichter; der Bach rauscht laut.",
+    "Mit anflug: nicht irgendwo am Bach, sondern unter der alten Weide, wo er landet. Kunibert schüttet die Glut auf einen flachen Stein am Ufer. Das Dorf hockt im Schilf, und die Großen mit den Kindern sitzen hinter dem Waschhaus. Der Nebel steigt vom Wasser und wird dichter; der Bach rauscht laut.",
     {
      "wenn": "glutkasten",
      "text": "Mit glutkasten (ein Satz sagt, warum er hier nicht zählt): Den Kasten stellt Kunibert zu den Decken. Aus dem tiefen Eisen riecht die Glut nicht durch den Nebel."
@@ -730,11 +730,11 @@
   },
   "u_tumult": {
    "text": [
-    "Keiner hält das Dorf. Der Schmied steht auf. Dann stehen alle auf, einer nach dem anderen, und reden halblaut durcheinander. Keiner fasst die alte Frau an; als Erste steht die Bäckerin neben ihr. Sie steht mittendrin, den leeren Topf unter dem Arm, und sagt nichts. Ein Stück bachaufwärts faucht etwas, heiser, und Flügel schlagen fort in den Nebel. Im Gemurmel hört es nur Kunibert. Die Glut liegt noch da. Der Schmied: Weil wir sie rechtzeitig erwischt haben.",
+    "Der Schmied steht auf. Dann stehen alle auf, einer nach dem anderen, und reden halblaut durcheinander. Keiner fasst die alte Frau an; als Erste steht die Bäckerin neben ihr. Sie steht mittendrin, den leeren Topf unter dem Arm, und sagt nichts. Ein Stück bachaufwärts faucht etwas, heiser, und Flügel schlagen fort in den Nebel. Im Gemurmel hört es nur Kunibert. Die Glut liegt noch da. Der Schmied: Weil wir sie rechtzeitig erwischt haben.",
     "Sie geht heim in den Wald, allein; keiner hält sie auf, und keiner geht ihr nach. Heimweg durch das dunkle Dorf. Im Gasthaus brennt noch Licht; die Wirtin hat Suppe für alle, die mitgefroren haben. An der Hintertür steht die Bäckerin, die um diese Stunde ohnehin am Ofen ist, ein warmes Brot unter dem Arm.",
     {
      "wenn": "zweifel",
-     "text": "Wenn das Dorf zweifelte (das gibt es hier nur nach dem Abwarten): Die waren sich nicht mehr sicher, Ritter. Ein Wort von dir, und der Schmied wäre sitzen geblieben. Und wenn du mich brauchst: Ich stehe auf."
+     "text": "Wenn das Dorf zweifelte (das gibt es hier nur nach dem Abwarten): Die waren sich nicht mehr sicher, Ritter. Der Schmied wäre beinahe sitzen geblieben. Und wenn du mich brauchst: Ich stehe auf."
     },
     {
      "wenn": {
@@ -838,7 +838,7 @@
        "k_weide"
       ]
      },
-     "text": "Erinnerung an glutbauch im Nebel: Rosa. Kunibert weiß, was da durch den Nebel scheint."
+     "text": "Erinnerung an glutbauch im Nebel: Rosa. Dazu fällt Kunibert etwas ein, das er sich gemerkt hat."
     },
     {
      "wenn": "laternen",
@@ -1156,7 +1156,7 @@
   },
   "flucht": {
    "text": [
-    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden: So weit hat es nicht gereicht, dafür war er zu schwach. Er ist im Tal geblieben und hat genommen, was hier glühte. Dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, knickt ein Zaun um. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
+    "Jetzt sagt der Erzähler es, und der Schmied sagt es als Erster laut: der Drache. Nicht fort nach Süden: So weit hat es nicht gereicht, dafür war er zu schwach. Er ist umgekehrt und hat genommen, was hier glühte. Dünn und grau, ohne Feuer, und doch derselbe: Er faucht die Lichter an, die jetzt überall aufgehen, und schnappt nach der letzten Glut, und wo sein Schwanz hinschlägt, knickt ein Zaun um. Er ist nicht arm dran. Er nimmt, was andere zum Leben brauchen, und es ist ihm gleich.",
     "Aber jetzt sind alle wach, alle stehen, und überall ist Licht. Das mag er nicht. Er flieht: halb gelaufen, halb geflogen, den Bach hinauf, schwer wie ein nasses Tuch, über den Grat. Niemand wirft etwas, niemand läuft ihm nach.",
     {
      "wenn": {
