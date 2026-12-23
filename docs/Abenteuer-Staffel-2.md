@@ -50,11 +50,11 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 | 4 | Der leere Berg: Kunibert sieht den Berg von innen oder das Eis bei den Kiefern. Am Abend die Frist. Gerüst: `abenteuer/geruest-2/004-der-leere-berg.json` | Entwurf (PR #371) |
 | 5 | Das Dorf packt an: Die Dohle und der Fingerhut. Das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-2/005-das-dorf-packt-an.json` | Entwurf (PR #371) |
 | 6 | Der kürzeste Tag: der erste Versuch. Vier Fragen: Wölfe, Eis, Wasser, wieder die Wölfe. Gerüst: `abenteuer/geruest-2/006-der-kuerzeste-tag.json` | Entwurf (PR #372) |
-| 7 | Frischer Schnee: nach einer Umkehr der zweite Versuch; nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-2/007-frischer-schnee.json` | offen (im Chat in Arbeit seit 22.12.2026, 16:10) |
+| 7 | Frischer Schnee: nach einer Umkehr der zweite Versuch; nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-2/007-frischer-schnee.json` | Entwurf (PR #374) |
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet. Tag 6 ebenso, PR #372, die Überarbeitung zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist. Tag 7 schreibt Claude im Chat, ebenso.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet. Tag 6 ebenso, PR #372, die Überarbeitung zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist. Tag 7 ebenso, PR #374, mit Claude Opus.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -76,5 +76,5 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 ## Nächste Schritte
 
 - **Claude (Wochen-Autopilot):** Tag 4, 5 und 6: Hörprobe und Überarbeitung (Station 2), je Tag ein Lauf. Allen dreien fehlt noch der Rückblick („Was zuletzt geschah“).
-- **Claude (Chat):** Tag 7: Entwurf (Station 1). Danach auch dort die Hörprobe.
+- **Claude (Wochen-Autopilot):** Tag 7: Hörprobe und Überarbeitung, ebenso. Danach die Schlusslesung und die Spielprobe (Station 3).
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.
