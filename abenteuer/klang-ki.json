@@ -57,6 +57,66 @@
       "sekunden": 3,
       "anzahl": 3,
       "text": "Early morning in a quiet village: a rooster crows once, far away in the distance, soft and natural with a little room echo. Not close, not loud. No music, no voices."
+    },
+    "dohle": {
+      "sekunden": 2,
+      "anzahl": 3,
+      "text": "A single jackdaw calls twice, bright and cheeky: tchack, tchack. Close by but not loud, not harsh. One bird only, no flock, no music, no voices."
+    },
+    "wolfsheulen": {
+      "sekunden": 8,
+      "anzahl": 3,
+      "text": "Two or three wolves howl far away at the edge of a winter forest at dusk: long, high howls that slowly swell and slowly fade. Very distant and soft, no growling, no sudden loud sounds. No music, no voices."
+    },
+    "pfoten": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "A whole pack of wolves trots past on stone and packed snow: many soft, padded footsteps, steady and quiet, coming a little closer and then moving away. No growling, no panting, no barking, nothing loud. No music, no voices."
+    },
+    "eis": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "A frozen mountain lake sings: one long, bright, glassy tone glides across the ice, then a single deep crack in the distance, not sudden and not loud. Cold, wide and a little magical. No water splashing, no music, no voices."
+    },
+    "tropfen": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "Water drips slowly inside a stone cave: single drops, drip, drip, drip, with a soft echo and quiet in between. No stream, no music, no voices."
+    },
+    "schellen": {
+      "sekunden": 6,
+      "anzahl": 3,
+      "text": "Small sleigh bells on a horse's harness jingle at a steady trot, close at first, then moving away across the snow. Bright and cheerful, nothing loud. No music, no voices."
+    },
+    "schwung": {
+      "sekunden": 4,
+      "anzahl": 3,
+      "text": "A heavy sandbag on a rope swings past in a wide circle, twice: one slow, soft whoosh, a short pause, then a second soft whoosh. No impact, no metal, no music, no voices."
+    },
+    "amboss": {
+      "sekunden": 12,
+      "anzahl": 3,
+      "text": "A blacksmith's hammer strikes an iron anvil twelve times at a slow, perfectly even pace, about one strike per second: bright, clear metallic clangs, each one ringing out softly, all equally loud. Village forge, no music, no voices."
+    },
+    "regen": {
+      "sekunden": 5,
+      "anzahl": 3,
+      "text": "Steady, gentle rain drums on a wooden shingle roof, heard from inside a small attic room at night. Even and calm. No thunder, no wind, no music, no voices."
+    },
+    "schnuppern": {
+      "sekunden": 4,
+      "anzahl": 3,
+      "text": "A very large animal sniffs slowly in the dark: deep air drawn in and breathed out through a big nose, first to one side, then to the other, calm and curious. Quiet, no growling, nothing sudden or loud. No music, no voices."
+    },
+    "schluerfen": {
+      "sekunden": 8,
+      "anzahl": 3,
+      "text": "A very large creature slurps something hot, deep and long, like someone enjoying a giant bowl of soup: one long slurp, a short pause, then a second long slurp. Funny rather than scary, soft start, nothing sudden or loud. No growling, no music, no voices."
+    },
+    "fauchen": {
+      "sekunden": 3,
+      "anzahl": 3,
+      "text": "A hoarse, weak hiss of a large creature that has lost its fire: breathy, raspy air with a soft start, short, not loud. A little pitiful, not scary. No roar, no music, no voices."
     }
   },
   "musik": {

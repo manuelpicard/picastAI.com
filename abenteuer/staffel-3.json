@@ -31,11 +31,11 @@
     "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
     "topf": "Etwas blubbert in einem Topf über dem Feuer.",
     "knistern": "Es knackt und knistert, ganz leise.",
-    "hammer": "Ein Hammer schlägt auf einen Amboss, helle Schläge in ruhigem Gleichmaß.",
+    "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
     "schnuppern": "Etwas Großes schnuppert: Luft zieht langsam ein und aus, hin und her. Leise, nie plötzlich laut.",
     "schluerfen": "Etwas Großes schlürft, tief und lang, wie einer, der heiße Suppe trinkt.",
     "fauchen": "Ein heiseres Fauchen ohne Feuer. Es läuft weich an und ist nicht laut.",
-    "fluegel": "Große Flügel schlagen schwer, wie nasse Tücher, und entfernen sich."
+    "fluegel": "Große Flügel schlagen dreimal, schwer wie nasse Tücher, dann wird es still."
   },
   "mitnehmen": [
     "pferd",

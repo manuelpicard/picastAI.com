@@ -38,7 +38,8 @@
     "topf": "Etwas blubbert in einem Topf über dem Feuer.",
     "knistern": "Es knackt und knistert, ganz leise.",
     "schwung": "Ein Sandsack saust am Seil durch die Luft: wusch, und noch einmal wusch.",
-    "hammer": "Ein Hammer schlägt auf einen Amboss, helle Schläge in ruhigem Gleichmaß, zwölf lang."
+    "hammer": "Ein Hammer schlägt auf einen Amboss, drei helle Schläge.",
+    "amboss": "Der Takt am Amboss: helle Schläge in ruhigem Gleichmaß, zwölf lang."
   },
   "mitnehmen": [
     "pferd",

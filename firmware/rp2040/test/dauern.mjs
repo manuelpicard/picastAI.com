@@ -25,6 +25,9 @@ export const KLANG_SEKUNDEN = {
   pferd: 3.59, kutsche: 7.12, topf: 6.12, bruellen: 7.8, wind: 3.6, steinchen: 2.28, fluegel: 2.24, knistern: 3.73,
   zischen: 2.6, hammer: 2.63, abendlied: 15.43, bach: 5.12, morgenlied: 5.74, aufbruch: 10.47, berg_kalt: 23.98,
   hahn: 2.24, denkpause: 4.5,
+  // Staffel 2 und 3: noch nicht erzeugt, darum die geplanten Längen (abenteuer/klang-ki.json, seit 23.12.2026).
+  dohle: 2, wolfsheulen: 8, pfoten: 5, eis: 5, tropfen: 5, schellen: 6, schwung: 4, amboss: 12,
+  regen: 5, schnuppern: 4, schluerfen: 8, fauchen: 3,
 };
 
 export function stimmeSekunden(stimme, text) {

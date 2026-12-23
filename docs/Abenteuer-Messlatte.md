@@ -12,7 +12,7 @@ An dieser Liste wird jede Folge gemessen: beim Schreiben, im Lektorat vor dem Me
 - Warm, ruhig, leicht verschmitzt. Keine Moralpredigt, keine Erklärung, was man lernen soll.
 - Nichts, was nur gelesen stimmt: keine Ziffern, keine Listen, keine Klammern, keine Überschriften.
 - Jede Ansage einer Taste (`sagt`) ist ein kurzer Satz und klingt nach einer Tat, nicht nach einem Menü.
-- Jede wörtliche Rede hat ihre Figur (`stimmen`). Klänge (`klang`) sind sparsam, höchstens sieben auf einem Weg (Musik zählt mit; die Prüfung der Staffel meldet mehr), sie schwellen an und erschrecken nie. Der Drache spricht nicht.
+- Jede wörtliche Rede hat ihre Figur (`stimmen`). Klänge (`klang`) sind sparsam, höchstens sieben auf einem Weg (Musik zählt mit; die Prüfung der Staffel meldet mehr), sie schwellen an und erschrecken nie. Ein Name ist ein Klang, in allen Staffeln: Soll es anders klingen oder länger dauern (das Fenster im Takt), bekommt er einen neuen Namen in `staffel-<n>.json`. Der Drache spricht nicht.
 - Musik ist der Rahmen eines Tages und erzählt nicht mit (Plan vom 30.11.2026, eingebaut 07.12.2026): `morgenlied` am ersten Absatz jedes Tages, `abendlied` am letzten. `aufbruch` nur an Tag 6 und 7, wenn Kunibert das Dorf zum Berg verlässt; `berg_kalt` nur nach dem Sieg, am Absatz nach dem, in dem der Drache davonfliegt. Nie im Absatz direkt vor einer Wahl und nie im Takt (die Prüfung meldet es), keine Musik für Gefahr, Umkehr, Scheitern, Orte oder den Drachen. Musik spielt immer in derselben Fassung.
 
 **2. Bedeutet jede Wahl etwas?**
