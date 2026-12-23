@@ -600,7 +600,7 @@ def entscheide_fahrplan(zeilen, rolle: str, zeitpunkt: datetime) -> tuple[bool, 
 
 WOCHENBUDGET_RE = re.compile(r"^[ \t>*_-]*Wochenbudget\b[^:\n]*:[ \t*_]*(\d+)\s*Minuten", re.IGNORECASE | re.MULTILINE)
 LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·([^·\n]*)")
-GENANNTER_START_RE = re.compile(r"\(Start ([^)]+)\)")
+GENANNTER_START_RE = re.compile(r"\(Start ((?:Mo|Di|Mi|Do|Fr|Sa|So) \d{2}\.\d{2}\. \d{2}:\d{2})\)")
 # `lauf … start` merkt sich hier die Uhrzeit seiner Zeile, `lauf … ende` nennt sie. Jeder Lauf hat seinen eigenen Container.
 START_MERKER = Path(tempfile.gettempdir()) / "kunibert-autopilot-start.json"
 # Diese Rollen zählen zum Verbrauch, je Minute mit dem Gewicht ihres Modells (Fassung 9, 04.12.2026):
@@ -752,7 +752,7 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
             laeufe.append(Lauf(zeit, name, uhrzeit))
         else:
             genannt = GENANNTER_START_RE.search(uhrzeit)
-            enden.append((zeit, normale_rolle(name), genannt.group(1).strip() if genannt else ""))
+            enden.append((zeit, normale_rolle(name), genannt.group(1) if genannt else ""))
     for zeit, rolle, genannt in enden:
         lauf = next((l for l in laeufe if genannt and l.rolle == rolle and l.uhrzeit == genannt and l.ende is None), None)
         if lauf:
@@ -1443,7 +1443,11 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = 
 
 
 def merke_start(rolle: str, uhrzeit: str) -> None:
+    """Ohne Uhrzeit: einen alten Merker löschen (vor dem Eintragen, falls das Eintragen scheitert)."""
     try:
+        if not uhrzeit:
+            START_MERKER.unlink(missing_ok=True)
+            return
         START_MERKER.write_text(json.dumps({"rolle": normale_rolle(rolle), "uhrzeit": uhrzeit}), encoding="utf-8")
     except OSError:
         pass   # dann nennt das Ende keinen Start, und lies_laeufe vermutet ihn
@@ -1478,6 +1482,8 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             print(f"Pause: Es arbeiten schon {len(laufend)} Läufe an der Werkstatt ({wer}). "
                   "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
             return 10
+    if art == "start":
+        merke_start(rolle, "")
     start = gemerkter_start(rolle) if art == "ende" else ""
     zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" (Start {start})" if start else "")
              + (f" · {kurz(ergebnis, 200)}" if ergebnis else ""))

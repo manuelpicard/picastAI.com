@@ -406,6 +406,9 @@ class ZugleichTest(unittest.TestCase):
             with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
                 self.assertEqual(ap.gemerkter_start("Prüfen"), "", "gehört einer anderen Rolle")
                 self.assertEqual(ap.gemerkter_start("Bauen"), "Mi 23.12. 07:22")
+                with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), self.assertRaises(ap.GhFehler):
+                    ap.befehl_lauf("Bauen", "start", "")
+                self.assertEqual(ap.gemerkter_start("Bauen"), "", "ein gescheiterter Start lässt keinen alten Merker liegen")
             (Path(ordner) / "a").write_text("[]", encoding="utf-8")
             with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
                 self.assertEqual(ap.gemerkter_start("Bauen"), "", "unlesbar")
@@ -415,9 +418,12 @@ class ZugleichTest(unittest.TestCase):
         self.assertEqual(self.abbrueche(eintraege, b(2026, 12, 23, 14, 0)), [])
         self.assertEqual(ap.laufende_werkstatt(eintraege, b(2026, 12, 23, 14, 0)), [(b(2026, 12, 23, 12, 21), "Bauen")])
         # An der Wochengrenze: Der Start liegt vor den Einträgen, das Ende nimmt dem neuen Lauf nichts weg.
-        montag = [eintrag(b(2026, 12, 18, 9, 37), "Start · Bauen · Fr 18.12. 09:37"),
-                  eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start Fr 18.12. 06:37) · fertig")]
-        self.assertEqual(self.abbrueche(montag, b(2026, 12, 18, 13, 0)), [(b(2026, 12, 18, 9, 37), "Bauen")])
+        freitag = [eintrag(b(2026, 12, 18, 9, 37), "Start · Bauen · Fr 18.12. 09:37"),
+                   eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start Fr 18.12. 06:37) · fertig")]
+        self.assertEqual(self.abbrueche(freitag, b(2026, 12, 18, 13, 0)), [(b(2026, 12, 18, 9, 37), "Bauen")])
+        # Von Hand geschrieben und unvollständig: Dann gilt die Vermutung.
+        von_hand = [freitag[0], eintrag(b(2026, 12, 18, 10, 30), "Ende · Bauen · Fr 18.12. 10:30 (Start 09:37) · fertig")]
+        self.assertEqual(self.abbrueche(von_hand, b(2026, 12, 18, 13, 0)), [])
         # Ein Ende ohne Angabe nimmt keinen Start, den ein anderes Ende nennt.
         gemischt = [eintrag(b(2026, 12, 19, 9, 37), "Start · Bauen · Sa 19.12. 09:37"),
                     eintrag(b(2026, 12, 19, 10, 0), "Start · Bauen · Sa 19.12. 10:00"),
