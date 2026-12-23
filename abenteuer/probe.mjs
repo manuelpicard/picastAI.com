@@ -8,7 +8,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, staffelAus, staffelOrte, mitnehmenVor, ohneStaffelSchalter } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, staffelAus, staffelOrte, mitnehmenVor, titelSatz } from "./folge.mjs";
+import { leseSchalter, SchalterFehler } from "./schalter.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 
@@ -18,14 +19,15 @@ export const fuerScript = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
 /**
  * Baut die Seite. davor: die Staffel davor (Staffel n ≥ 2). Dann stehen in den Daten der Seite die Wörter aus ihrem
  * mitnehmen mit ihrem Satz (aus_staffel_davor), und die Prüfung kennt sie vom ersten Tag an. Ohne: wie bisher.
+ * nummer: die Nummer der Staffel für die Kopfzeile. Dazu kommt je Folge ihre Tagesansage (ansagen, titelSatz).
  */
-export function baueProbe({ vorlage, staffel, folgen, fassung, davor }) {
+export function baueProbe({ vorlage, staffel, folgen, fassung, davor, nummer = 1 }) {
   const mitgenommen = [...new Set(davor?.mitnehmen ?? [])].sort();
   const fehler = pruefeStaffel(staffel, folgen, { mitgenommen });
   if (fehler.length) throw new Error(`Die Staffel besteht die Prüfung nicht:\n${fehler.join("\n")}`);
   const nachId = new Map(folgen.map((f) => [f.id, f]));
   const reihe = staffel.folgen.map((id) => nachId.get(id));
-  const teile = { __FASSUNG__: fuerScript(String(fassung)).slice(1, -1), __STAFFEL__: fuerScript(mitgenommen.length ? { ...staffel, aus_staffel_davor: Object.fromEntries(mitgenommen.map((w) => [w, staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w])) } : staffel), __FOLGEN__: fuerScript(reihe) };
+  const teile = { __FASSUNG__: fuerScript(String(fassung)).slice(1, -1), __STAFFEL__: fuerScript({ ...staffel, nummer, ansagen: Object.fromEntries(reihe.map((f) => [f.id, titelSatz(staffel, f)])), ...(mitgenommen.length ? { aus_staffel_davor: Object.fromEntries(mitgenommen.map((w) => [w, staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w])) } : {}) }), __FOLGEN__: fuerScript(reihe) };
   let seite = vorlage;
   for (const [marke, wert] of Object.entries(teile)) {
     if (seite.split(marke).length !== 2) throw new Error(`Die Vorlage braucht ${marke} genau einmal`);
@@ -35,19 +37,21 @@ export function baueProbe({ vorlage, staffel, folgen, fassung, davor }) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const i = args.indexOf("--fassung");
-  const fassung = i >= 0 ? args.splice(i, 2)[1] : new Date().toISOString().slice(0, 16).replace("T", " ");
-  let orte;
-  try { orte = staffelAus(args, undefined, { mitFolgen: true }); } catch (e) { console.error(e.message); process.exit(1); }
-  const ziel = ohneStaffelSchalter(args)[0] ?? join(HIER, "probe.html");
-  const seite = baueProbe({
-    vorlage: readFileSync(join(HIER, "probe-vorlage.html"), "utf8"),
-    staffel: ladeStaffel(orte.staffel),
-    folgen: alleFolgen(orte.folgen).map(ladeFolge),
-    fassung,
-    davor: orte.nummer > 1 && mitnehmenVor(orte.nummer).length ? ladeStaffel(staffelOrte(orte.nummer - 1).staffel) : undefined,
-  });
-  writeFileSync(ziel, seite);
-  console.log(`Probe-Seite geschrieben: ${ziel} (Staffel ${orte.nummer}, ${seite.length} Zeichen, Fassung ${fassung})`);
+  try {
+    const sch = leseSchalter(process.argv.slice(2), { mitWert: ["fassung", "staffel"], frei: 1, skript: "abenteuer/probe.mjs" });
+    const fassung = sch.werte.fassung ?? new Date().toISOString().slice(0, 16).replace("T", " ");
+    const orte = staffelAus(sch.argv, undefined, { mitFolgen: true });
+    const ziel = sch.frei[0] ?? join(HIER, "probe.html");
+    if (!/\.html?$/i.test(ziel)) throw new SchalterFehler(`Die Zieldatei endet auf .html, nicht „${ziel}“.`);
+    const seite = baueProbe({
+      vorlage: readFileSync(join(HIER, "probe-vorlage.html"), "utf8"),
+      staffel: ladeStaffel(orte.staffel),
+      folgen: alleFolgen(orte.folgen).map(ladeFolge),
+      fassung,
+      nummer: orte.nummer,
+      davor: orte.nummer > 1 && mitnehmenVor(orte.nummer).length ? ladeStaffel(staffelOrte(orte.nummer - 1).staffel) : undefined,
+    });
+    writeFileSync(ziel, seite);
+    console.log(`Probe-Seite geschrieben: ${ziel} (Staffel ${orte.nummer}, ${seite.length} Zeichen, Fassung ${fassung})`);
+  } catch (e) { console.error(e.message); process.exit(1); }
 }

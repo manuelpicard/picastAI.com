@@ -1,11 +1,11 @@
 # KI-Kontext für picastAI.com / Ritter Kunibert
 
-Dieses Verzeichnis enthält historische Entscheidungen und Gesprächskontext zur Wiederverwendung in künftigen KI-Sitzungen. Es ist **kein Ersatz für den aktuellen Projektstand**. Stand November 2026: Den aktuellen Einstieg gibt [`CLAUDE.md`](../../CLAUDE.md) im Wurzelordner; die Übergabe vom 1. November ist inzwischen selbst Archiv (seither: kein Gemini und kein OpenAI mehr, eigener Sprachserver, Pi 5 als Prototyp, ESP32-S3 als Endgerät).
+Dieses Verzeichnis enthält historische Entscheidungen und Gesprächskontext zur Wiederverwendung in künftigen KI-Sitzungen. Es ist **kein Ersatz für den aktuellen Projektstand**. Stand November 2026: Den aktuellen Einstieg gibt [`CLAUDE.md`](../../CLAUDE.md) im Wurzelordner; die Übergabe vom 1. November ist inzwischen selbst Archiv (seither: kein Gemini und kein OpenAI mehr, eigener Sprachserver, Pi 5 als Prototyp, ESP32-S3 als Endgerät). Auch das ist überholt: Seit 29.11.2026 gilt [Richtung C](../Produkt-Richtung-C.md), seit 12.12.2026 gibt es keinen Live-Modus mehr, und Prototyp 2 ist ein RP2040 ohne Funk.
 
 ## Beim Start einer neuen KI-Sitzung
 
-1. Lies zuerst das Repository-`README.md` und `ORGANIZATION.md`.
-2. Lies die aktuelle [`KI-Übergabe vom 1. November 2026`](handoff-2026-11-01.md) für den letzten Code-/Teststand und die offenen nächsten Schritte.
+1. Lies zuerst [`CLAUDE.md`](../../CLAUDE.md), dann das Repository-`README.md`. Dort steht der aktuelle Stand.
+2. Die [`KI-Übergabe vom 1. November 2026`](handoff-2026-11-01.md) ist Archiv: Ihr Code- und Teststand und ihre nächsten Schritte gelten nicht mehr.
 3. Prüfe Branch, Remote und Commit und hole aktuelle Änderungen aus GitHub, bevor du an Dateien arbeitest.
 4. Lies [`Kunibert-Kanon.md`](../Kunibert-Kanon.md) für Figuren und Storyregeln sowie den aktuellen Erzählcode/Prompts.
 5. Lies [`conversation-context-2026-10-02-to-2026-10-14.md`](conversation-context-2026-10-02-to-2026-10-14.md) für ältere Nutzerentscheidungen und Verlauf.

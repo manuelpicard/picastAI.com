@@ -85,3 +85,13 @@ export function parentCookieSecure(request: {
   if (forwarded.split(',').some((value) => value.trim().toLowerCase() === 'https')) return true;
   return request.production && isLoopbackAddress(request.remoteAddress);
 }
+
+/**
+ * Eine Route mit await. Express 4 fängt abgelehnte Promises nicht: Ein Fehler vor dem try einer Route beendete früher
+ * den ganzen Server. So landet er in der Fehlerbehandlung am Ende von server.ts.
+ */
+export function asyncRoute<Req, Res>(handler: (req: Req, res: Res) => Promise<unknown>) {
+  return (req: Req, res: Res, next: (error?: unknown) => void): void => {
+    handler(req, res).catch(next);
+  };
+}

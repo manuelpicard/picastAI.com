@@ -9,7 +9,7 @@
 // Läuft ohne Netz und ohne Sprachmodell. Format und Regeln: abenteuer/README.md.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 
@@ -114,16 +114,15 @@ export function ladeStaffelAus(argv, wurzel = HIER) {
   return { orte, staffel, folgen, mitgenommen, fehler: pruefeStaffel(staffel, folgen, { mitgenommen }) };
 }
 
-/** Die Argumente ohne --staffel <n> (oder --staffel=<n>): für Werkzeuge, die die übrigen Wörter als Namen lesen. */
-export function ohneStaffelSchalter(argv) {
-  const aus = [...argv];
-  const i = aus.findIndex((a) => a === "--staffel" || a.startsWith("--staffel="));
-  if (i >= 0) aus.splice(i, aus[i].includes("=") ? 1 : 2);
-  return aus;
-}
-
 // Wörter, die laut docs/Kunibert-Kanon.md (Spannung und Sicherheit) in keiner Folge stehen.
-const VERBOTEN = /(?<![\p{L}])(blut\p{L}*|tot|tote\p{L}*|töte\p{L}*|getötet|sterb\p{L}*|starb\p{L}*|stirbt|leiche\p{L}*)(?![\p{L}])/iu;
+// „blut“ zählt auch mitten im Wort (Drachenblut, Nasenbluten). Harmlos und darum ausgenommen: Mordshunger, Mordsspaß,
+// Totem, kein Sterbenswörtchen. Wer eine Lücke findet, trägt das Wort hier und im Test dazu nach.
+const VERBOTEN = new RegExp(`(?<!\\p{L})(${[
+  "\\p{L}*blut(?!buche)\\p{L}*", "(?:mause|halb|schein)?tot", "tote(?!m)\\p{L}*", "totge\\p{L}*", "totsch\\p{L}*", "tode?", "todes\\p{L}*", "todkrank\\p{L}*",
+  "tödlich\\p{L}*", "töte\\p{L}*", "getötet\\p{L}*", "sterb(?!enswörtchen)\\p{L}*", "starb\\p{L}*", "stirbt", "gestorben\\p{L}*", "verstorben\\p{L}*",
+  "mord(?!s(?:hunger|spaß|kerl|mäßig))\\p{L}*", "mörder\\p{L}*", "ermord\\p{L}*", "leiche", "leichen\\p{L}*", "leichnam\\p{L}*",
+  "umgebracht", "umzubringen", "umbring\\p{L}*", "erschlagen\\p{L}*", "erschlug\\p{L}*", "ertrunken\\p{L}*", "ertrank\\p{L}*", "ertrink\\p{L}*", "erstochen\\p{L}*",
+].join("|")})(?!\\p{L})`, "iu");
 const MAX_ABSATZ = 600;
 /**
  * Musik (Plan vom 30.11.2026, Teil 3 seit 07.12.2026): Sie ist der Rahmen eines Tages und erzählt nicht mit.
@@ -147,8 +146,14 @@ export const MAX_RUECKBLICK = 8;
 /** Ein Satz des Rückblicks ist kurz wie eine Nachfrage. */
 export const MAX_RUECKBLICK_SATZ = 160;
 
+/** Eine JSON-Datei. Ein Tippfehler darin (Komma, Anführungszeichen) nennt die Datei und die Stelle. */
+export function liesJson(datei) {
+  const text = readFileSync(datei, "utf8");
+  try { return JSON.parse(text); } catch (e) { throw new Error(`${basename(dirname(datei))}/${basename(datei)}: kein gültiges JSON (${e.message})`); }
+}
+
 export function ladeFolge(datei) {
-  return JSON.parse(readFileSync(datei, "utf8"));
+  return liesJson(datei);
 }
 
 /** Alle Folgen eines Ordners, nach Namen sortiert. Eine neue Staffel hat noch keinen Ordner: dann keine. */
@@ -158,7 +163,7 @@ export function alleFolgen(ordner = FOLGEN_ORDNER) {
 }
 
 export function ladeStaffel(datei = STAFFEL_DATEI) {
-  return JSON.parse(readFileSync(datei, "utf8"));
+  return liesJson(datei);
 }
 
 const liste = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
@@ -309,6 +314,7 @@ export function pruefeFolge(folge, bekannt = new Set(), { figuren, klaenge } = {
   const namen = Object.keys(knoten);
   if (typeof folge?.id !== "string" || !/^[0-9]{3}-[a-z0-9-]+$/.test(folge.id)) fehler.push("id fehlt oder hat die falsche Form (zum Beispiel 001-name)");
   if (typeof folge?.titel !== "string" || !folge.titel.trim()) fehler.push("titel fehlt");
+  else pruefeGesprochenes(folge.titel, "titel", fehler); // die Tagesansage liest ihn vor
   if (!["entwurf", "freigegeben"].includes(folge?.freigabe)) fehler.push('freigabe muss "entwurf" oder "freigegeben" sein');
   if (!knoten[folge?.start]) fehler.push("start zeigt auf keinen Knoten");
 
@@ -462,6 +468,8 @@ function pruefeTakt(k, wo, namen, fehler) {
 export function pruefeStaffel(staffel, folgen, { mitgenommen = [] } = {}) {
   const fehler = [];
   const nachId = new Map(folgen.map((f) => [f.id, f]));
+  for (const f of folgen) if (nachId.get(f.id) !== f) fehler.push(`${f.id}: zwei Dateien mit derselben ID`);
+  if (new Set(staffel?.folgen ?? []).size !== (staffel?.folgen ?? []).length) fehler.push("staffel.folgen nennt eine Folge zweimal");
   const bekannt = new Set(mitgenommen);
   for (const id of staffel?.folgen ?? []) {
     const f = nachId.get(id);
@@ -661,6 +669,44 @@ export function wege(folge, vorher = []) {
   return ergebnis;
 }
 
+/**
+ * Spielt die ganze Staffel "laeufe" Mal mit zufälligen Tasten durch (immer dieselben: feste Saat) und merkt sich je Tag
+ * den kürzesten und den längsten Weg und die meisten Klänge. wege() rechnet je Tag nur ganz ohne und mit allem Vorwissen;
+ * beides kommt im Spiel oft gar nicht vor, und manches dazwischen ist kürzer oder länger (Staffel 1, Tag 7: der
+ * kürzeste gespielte Weg hat unter 950 Wörter, gerechnet waren es 1113). Alle Stände durchzurechnen dauert zu lange (allein bis Tag 5 über 67.000).
+ * Rückgabe: Map(Folge → { min, max, klaenge, tasten und vorher: der Weg mit den meisten Klängen und was Kunibert an dem Morgen schon wusste }).
+ */
+export function erspielt(staffel, folgen, { mitgenommen = [], laeufe = 2000, saat = 1 } = {}) {
+  let z = saat >>> 0;
+  const wuerfel = (n) => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return Math.floor((z / 2 ** 32) * n); };
+  const nachId = new Map(folgen.map((f) => [f.id, f]));
+  const tage = (staffel?.folgen ?? []).map((id) => nachId.get(id)).filter(Boolean);
+  const aus = new Map(tage.map((f) => [f.id, { min: Infinity, max: 0, klaenge: 0, tasten: [], vorher: [] }]));
+  for (let i = 0; i < laeufe; i++) {
+    const weiss = new Set(mitgenommen.filter(() => wuerfel(2) === 1));
+    for (const f of tage) {
+      const vorher = [...weiss]; // was Kunibert an diesem Morgen schon weiß
+      const lauf = beginne(f, weiss);
+      let woerter = 0, klaenge = 0;
+      for (;;) {
+        const k = f.knoten[lauf.name];
+        for (const a of absaetzeMitTonImLauf(lauf)) { woerter += a.text.split(/\s+/).length; if (a.klang) klaenge++; }
+        if (k.ende) break;
+        const wahl = k.wahl ? [...Object.keys(k.wahl), ...(k.warten ? [WARTEN] : [])] : k.takt ? Object.values(TAKT) : [undefined];
+        const t = wahl[wuerfel(wahl.length)];
+        if (k.takt) for (const a of [k.takt.vorher, ...(t === TAKT.frueh ? [] : [k.takt.fenster])]) if (typeof a !== "string" && a?.klang) klaenge++;
+        schritt(lauf, t);
+      }
+      const e = aus.get(f.id);
+      e.min = Math.min(e.min, woerter);
+      e.max = Math.max(e.max, woerter);
+      if (klaenge > e.klaenge) { e.klaenge = klaenge; e.tasten = [...lauf.tasten]; e.vorher = vorher; }
+      for (const w of lauf.heute) weiss.add(w);
+    }
+  }
+  return aus;
+}
+
 // --- Am Anfang eines Tages (Karte Format 6, seit 07.12.2026) ---
 
 /**
@@ -776,7 +822,7 @@ export function startwissen(nummer, { staffelVon, standVon }) {
 
 /** startwissen aus den Dateien in "wurzel": staffel-<k>.json und die Stände (standName) daneben, alle aus demselben Buch. */
 export function startwissenAusDateien(nummer, wurzel = HIER, buch = 1) {
-  const json = (datei, sonst) => (existsSync(datei) ? JSON.parse(readFileSync(datei, "utf8")) : sonst);
+  const json = (datei, sonst) => (existsSync(datei) ? liesJson(datei) : sonst);
   return startwissen(nummer, {
     staffelVon: (k) => json(staffelOrte(k, wurzel).staffel, {}),
     standVon: (k) => json(join(wurzel, standName(k, buch)), leererStand()),

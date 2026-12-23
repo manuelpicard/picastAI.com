@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, wege, beginne, schritt, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, wege, beginne, schritt, WARTEN, staffeln, staffelOrte, mitnehmenVor, titelSatz } from "./folge.mjs";
 import { vorlese, ausgabe } from "./vorlesen.mjs";
 import { KUNIBERT_ENTSCHEIDET } from "./ton.mjs";
 import { folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
@@ -11,18 +11,21 @@ import { folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge
 const staffel = ladeStaffel();
 const folgen = alleFolgen().map(ladeFolge);
 
-test("vorlesen: jeder Weg jeder Folge hat dieselben Wörter und dasselbe Wissen wie in wege()", () => {
-  const bekannt = [];
-  for (const folge of folgen) {
-    for (const vorher of [[], bekannt]) {
-      for (const w of wege(folge, vorher)) {
-        const weg = vorlese(folge, w.tasten, vorher);
-        assert.deepEqual(weg.tasten, w.tasten, folge.id);
-        assert.equal(weg.woerter, w.woerter, `${folge.id} ${w.tasten.join(",")}`);
-        assert.deepEqual(weg.heute, w.heute, `${folge.id} ${w.tasten.join(",")}`);
+test("vorlesen: jeder Weg jeder Folge jeder Staffel hat dieselben Wörter und dasselbe Wissen wie in wege()", () => {
+  for (const n of staffeln()) {
+    const staffel = ladeStaffel(staffelOrte(n).staffel);
+    const bekannt = mitnehmenVor(n);
+    for (const folge of alleFolgen(staffelOrte(n).folgen).map(ladeFolge)) {
+      for (const vorher of [[], bekannt]) {
+        for (const w of wege(folge, vorher)) {
+          const weg = vorlese(folge, w.tasten, vorher);
+          assert.deepEqual(weg.tasten, w.tasten, folge.id);
+          assert.equal(weg.woerter, w.woerter, `${folge.id} ${w.tasten.join(",")}`);
+          assert.deepEqual(weg.heute, w.heute, `${folge.id} ${w.tasten.join(",")}`);
+        }
       }
+      for (const id of Object.keys(staffel.wissen)) if (!bekannt.includes(id)) bekannt.push(id);
     }
-    for (const id of Object.keys(staffel.wissen)) if (!bekannt.includes(id)) bekannt.push(id);
   }
 });
 
@@ -150,16 +153,23 @@ test("vorlesen: --tag und --staffel im Aufruf (falsche Angaben sind Fehler, nich
   for (const [args, meldung] of [
     [["--tag", "0"], /Tag 0 gibt es nicht/],
     [["--tag", "99"], /Tag 99 gibt es nicht/],
-    [["--tag"], /Nach --tag fehlt die Nummer/],
-    [["--tag", "--tasten", "schwert"], /Nach --tag fehlt die Nummer/],
+    [["--tag"], /Hinter --tag fehlt der Wert/],
+    [["--tag", "--tasten", "schwert"], /Hinter --tag fehlt der Wert/],
+    [["--staffel=1", "--tag=1", "--taste", "schwert"], /Den Schalter --taste gibt es nicht/],
+    [["--staffel=1", "--tag=1", "--tasten", "schwert,,laterne"], /--tasten: Zwischen zwei Kommas steht nichts/],
+    [["--staffel=1", "--tag=1", "--tasten", Array(30).fill("-").join()], /Zu viele Tasten: Dieser Weg hat \d+ Wahlen, angegeben sind 30/],
+    [["--staffel=1", "--tag=1", "--wege", "--tasten", "schwert"], /--wege zeigt alle Wege/],
     [["--tag", "1", "--staffel", "99"], /Staffel 99 gibt es nicht/],
-    [["--tag", "1", "--staffel"], /--staffel braucht eine Nummer/],
+    [["--tag", "1", "--staffel"], /Hinter --staffel fehlt der Wert/],
     [["--staffel", "1", "--tag", "1", "--weiss", "gibtsnicht"], /Unbekanntes Wissen: gibtsnicht \(Wörter stehen in abenteuer\/staffel-1\.json\)/],
   ]) {
     const r = rufe(...args);
     assert.equal(r.status, 1, args.join(" "));
     assert.match(r.stderr, meldung, args.join(" "));
   }
+  // „--tag=2“ ist Tag 2 (früher still Tag 1), und wer nur hört, hört zuerst die Tagesansage.
+  const gleich = rufe("--staffel=1", "--tag=2", "--tasten=schwert", "--nur-gehoert");
+  assert.equal(gleich.stdout.split("\n")[0], titelSatz(staffel, folgen[1]));
   // Ohne --tag Tag 1 (hier ausdrücklich in Staffel 1).
   const ohneTag = rufe("--staffel", "1", "--wege");
   assert.equal(ohneTag.status, 0, ohneTag.stderr);

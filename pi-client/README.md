@@ -1,9 +1,11 @@
 # Raspberry-Pi-Client für Ritter Kunibert
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](../docs/Produkt-Richtung-C.md).
+
 Der Client läuft auf zwei Geräten, mit demselben Code:
 
 - **Erster Aufbau: Raspberry Pi 5 (4 GB)** mit Raspberry Pi OS Lite, USB-Mikrofon und getrenntem USB-Lautsprecher, zwei Tastern und Status-LED. Siehe [Erster Aufbau](#erster-aufbau-pi-5-mit-usb-mikrofon-und-usb-lautsprecher).
-- **Endgerät (Serie): ESP32-S3** (Entscheidung des Betreibers, 7. bis 9.11.2026). Dieser Python-Client läuft dort nicht; er dient als Vorlage für den Ablauf (`docs/picastAI-Pi-API.md`). Der Pi Zero 2 W mit Audio-HAT ist nicht mehr geplant; die Hinweise zu WM8960-/ReSpeaker-HATs unten bleiben für den Fall, dass jemand einen Pi mit HAT nutzt.
+- **Endgerät im früheren Live-Modus: ESP32-S3** (Entscheidung des Betreibers, 7. bis 9.11.2026; das heutige Gerät ist ein RP2040 ohne Funk und hat mit diesem Client nichts zu tun). Dieser Python-Client läuft dort nicht; er dient als Vorlage für den Ablauf (`docs/picastAI-Pi-API.md`). Der Pi Zero 2 W mit Audio-HAT ist nicht mehr geplant; die Hinweise zu WM8960-/ReSpeaker-HATs unten bleiben für den Fall, dass jemand einen Pi mit HAT nutzt.
 
 > **Stand:** Weder der Client noch das Installationsskript wurden bisher auf echter Pi-Hardware ausgeführt. Getestet sind die Python-Unit-Tests, der Client gegen einen lokalen Server und das Installationsskript in einem frischen Debian-13-Container ([`install_raspberry_pi.test.sh`](install_raspberry_pi.test.sh), in der CI als Job `pi-installer`; Einzelheiten unten). Was am echten Pi noch zu prüfen ist, steht am Ende des Abschnitts zum ersten Aufbau.
 

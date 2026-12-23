@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { DEV_DEVICES } from './start-pruefung.js';
 
 export interface DeviceEntry {
   deviceId: string;
@@ -36,19 +37,22 @@ export function storeErrorCode(err: unknown): string {
 
 export class DeviceRegistry {
   private devices: Map<string, DeviceEntry> = new Map();
+  /** Das Gerät aus der Umgebung (PICASTAI_DEVICE_ID): Sein Token steht dort und gilt nach jedem Neustart wieder. */
+  private envDeviceId: string | null = null;
 
   constructor(private readonly store: DeviceStore | null = null) {
     // Entwicklungsgeräte mit bekannten Tokens gibt es nur außerhalb von
     // Produktion. Für das erste Gerät wird ein eigener Token über
     // Umgebungsvariablen provisioniert; echte Tokens stehen nicht im Quellcode.
+    // Ohne Produktion lauscht der Server nur auf diesem Rechner (startProblems in start-pruefung.ts).
     if (process.env.NODE_ENV !== 'production') {
-      this.addDeviceWithRawToken('prototype-1', 'test-token-kunibert-2026', 'Raspberry Pi Prototyp #1');
-      this.addDeviceWithRawToken('simulator-web', 'sim-web-token-xyz-123', 'Web Client Simulator');
+      for (const dev of DEV_DEVICES) this.addDeviceWithRawToken(dev.deviceId, dev.token, dev.name);
     }
 
     const configuredDeviceId = process.env.PICASTAI_DEVICE_ID || process.env.KUNIBERT_DEVICE_ID;
     const configuredToken = process.env.PICASTAI_DEVICE_TOKEN || process.env.KUNIBERT_DEVICE_TOKEN;
     if (configuredDeviceId && configuredToken) {
+      this.envDeviceId = configuredDeviceId;
       this.addDeviceWithRawToken(
         configuredDeviceId,
         configuredToken,
@@ -122,6 +126,10 @@ export class DeviceRegistry {
     // erneutes Anlegen derselben ID das Gerät still wieder zulassen.
     if (previous?.revoked) {
       throw new Error('Diese Geräte-ID ist widerrufen. Bitte eine neue Geräte-ID verwenden.');
+    }
+    // Ein neues Token für das Gerät aus der Umgebung gälte nur bis zum Neustart; danach gälte wieder das alte.
+    if (deviceId === this.envDeviceId) {
+      throw new Error('Das Token dieser Geräte-ID steht in der Umgebung (PICASTAI_DEVICE_TOKEN). Dort ändern oder eine andere Geräte-ID verwenden.');
     }
     const created = this.add(deviceId, name);
     if (this.store) {

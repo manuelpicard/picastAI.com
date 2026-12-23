@@ -2,13 +2,15 @@
 
 **Stand:** 30.11.2026, 14:50, Nachträge 15:30 (Lautsprecher) und 16:45 (vereinfacht: ohne Drehknopf, ohne Einbaubuchse), Entwurf von Claude, vorläufig. Auf das Wort des Betreibers (30.11.2026, 14:31): „sollten wir nicht erstmal die hardware komplett klären bevor ich meinen kumpel mit dem 3d druck bescheid gebe … so wenig wie möglich machen. kein löten oder so“.
 
+> **Dieses Dokument beschreibt Prototyp 1** (M5Stack AtomS3 Lite, alles gesteckt). Er ist bestellt und läuft seit 07.12.2026. Für **Prototyp 2** (RP2040 ohne Funk, eigene Platine, seit 14.12.2026) gelten [`../hardware/platine/README.md`](../hardware/platine/README.md) und [`../hardware/sockel-treppe/README.md`](../hardware/sockel-treppe/README.md).
+
 ## Ergebnis
 
 - **Die Teile stehen fest, und alles wird nur gesteckt.** Kein Löten, kein Werkzeug außer einem kleinen Schraubendreher für den Deckel. Gekauft wird die Liste aus [`recherche/stueckliste-stufe-1.md`](recherche/stueckliste-stufe-1.md), Abschnitt „Einkaufsliste für die Ritterfigur“ (zwei Sätze bei DigiKey, 75,18 € ohne Mehrwertsteuer, Stand 30.11.2026, 16:40).
 - **Bauweise: Burgsockel.** Die ganze Technik steckt in einem Sockel von 200 x 140 x 80 mm; die Ritterfigur steht oben drauf und ist reine Deko. So kann dein Freund die Figur frei gestalten, und die Technik passt sicher. Plan, Maße und Vorlagen: [`../hardware/sockel/`](../hardware/sockel/README.md).
 - **Seit 15.12.2026 für Prototyp 2 (Platine RP2040, Wunsch des Betreibers):** Steintreppe 130 × 177 mm, Podest 69 mm hoch, Kunibert oben; hinten eine Schräge mit der eingeklickten Platine, vier Tasten oben an der Schräge, USB-C und Ein/Aus unten, Loch für die Lade-LED; Akku und Lautsprecher innen; mit Skript: [`../hardware/sockel-treppe/`](../hardware/sockel-treppe/README.md).
 - **Seit 07.12.2026 Variante 1 (vorläufig): ganze Figur auf rundem Sockel**, alle vier Tasten im Sockel, rund 21 cm Durchmesser und 7,5 cm hoch. Druckteile und Anleitung: [`../hardware/figur/`](../hardware/figur/README.md) und [`../hardware/sockel-rund/`](../hardware/sockel-rund/README.md). Der Burgsockel bleibt als Rückfall.
-- **Reihenfolge:** erst bestellen (nur mit deinem Okay), dann die echten Teile nachmessen (zehn Minuten mit einem Messschieber, Liste unten), dann passe ich den Plan an, **dann** bekommt dein Freund alles. Vorher drucken lohnt nicht: Drei Maße stehen in keiner Quelle.
+- **Reihenfolge (erledigt für Prototyp 1):** erst bestellen (nur mit deinem Okay), dann die echten Teile nachmessen (zehn Minuten mit einem Messschieber, Liste unten), dann passe ich den Plan an, **dann** bekommt dein Freund alles. Vorher drucken lohnt nicht: Drei Maße stehen in keiner Quelle.
 
 ## Die Teile und ihre Maße
 
@@ -88,8 +90,8 @@ Kein Werkzeug, kein Löten. Rund 30 bis 45 Minuten je Gerät, das meiste davon s
 Diese Teile sind die beste Wahl für **jetzt**, nicht für ein Gerät im Laden. Fertige Module kosten mehr und brauchen mehr Platz als eine eigene Platine.
 
 - **Jetzt (Prototyp):** fertige Module zum Stecken. Ziel: Geschichten, Tasten und Klang am echten Gerät prüfen, ohne Löten und ohne eigene Platine.
-- **Später (Seriengerät):** eine eigene Platine mit demselben Chip (ESP32-S3), Verstärker und Kartenschlitz, dazu Tasten und Lautsprecher, gespritztes Gehäuse. Teilekosten je Gerät deutlich unter denen des Prototyps (Einschätzung, ohne Angebot). Dafür braucht es einen Elektronik-Entwickler oder einen Fertiger, Prüfungen für Spielzeug (Sicherheit von Spielzeug, elektrische Sicherheit; keine Rechtsberatung) und eine Stückzahl.
-- **Warum der Prototyp trotzdem richtig ist:** Die Firmware läuft auf demselben Chip. Was jetzt gebaut und getestet wird (Abenteuer-Logik, Karte, Ton), geht auf die eigene Platine mit. Nur die Anschlussbelegung ändert sich.
+- **Später (Seriengerät):** eine eigene Platine mit einem Chip ohne Funk (seit 14.12.2026 RP2040, vorher war hier derselbe Chip ESP32-S3 geplant), Verstärker und Kartenschlitz, dazu Tasten und Lautsprecher, gespritztes Gehäuse. Teilekosten je Gerät deutlich unter denen des Prototyps (Einschätzung, ohne Angebot). Dafür braucht es einen Elektronik-Entwickler oder einen Fertiger, Prüfungen für Spielzeug (Sicherheit von Spielzeug, elektrische Sicherheit; keine Rechtsberatung) und eine Stückzahl.
+- **Warum der Prototyp trotzdem richtig ist:** Die Abenteuer-Logik ist auf beiden Chips dieselbe Datei. Was jetzt gebaut und getestet wird (Abenteuer-Logik, Karte, Ton), geht auf die eigene Platine mit. Neu sind nur die Treiber und die Anschlussbelegung.
 - **Geprüft und verworfen (29.11. und 30.11.2026):** kleine Tasten von M5Stack an einem Verteiler (klein, laut, Licht unklar); fertige Geräte mit Lautsprecher und Tasten von M5Stack (haben ein Mikrofon oder einen Bildschirm, die Tasten sind klein); Spieler für Kinder mit fertigen Tasten (spielen nur Listen ab, keine Entscheidungen).
 
 ## Nachtrag 07.12.2026, 12:45: Teile da (Claude im Chat, vorläufig)
@@ -121,6 +123,6 @@ Diese Teile sind die beste Wahl für **jetzt**, nicht für ein Gerät im Laden. 
 
 ## Nächste Schritte
 
-- **Du, im Chat:** „DigiKey-Warenkorb“ schreiben. Ich prüfe die Lieferbarkeit neu und lege den Warenkorb an; bestellt wird erst nach deinem Okay. Adresse und Zahlung gibst du selbst ein.
+- ~~**Du, im Chat:** „DigiKey-Warenkorb“ schreiben.~~ Erledigt: Die Teile sind da, Prototyp 1 läuft seit 07.12.2026.
 - **Du oder dein Freund, wenn die Teile da sind:** die fünf Maße oben messen und mir schicken (Foto mit Messschieber reicht).
 - **Claude:** Plan und Fühlringe an die Maße anpassen, dann bekommt dein Freund den fertigen Plan, die Vorlagen und die Fühlringe.

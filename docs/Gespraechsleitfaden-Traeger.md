@@ -45,7 +45,7 @@ Drei bis fünf Gespräche reichen für den Anfang. Je verschiedener die Orte, de
 
 9. Was würde Sie davon abhalten, es einzusetzen?
 10. Es hat kein Mikrofon und kein Netz. Spielt das für Sie oder Ihren Träger eine Rolle?
-11. Später könnte es einen Zusatz geben, mit dem eine KI live erzählt, wenn ein Erwachsener ihn einschaltet. Wäre das für Sie ein Grund dafür oder dagegen?
+11. Neue Geschichten kommen nur auf einer Speicherkarte, die ein Erwachsener wechselt, nie übers Internet. Passt das in Ihren Alltag, und wer würde es tun?
 
 **Geld und Weg**
 

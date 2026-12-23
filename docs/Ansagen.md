@@ -1,5 +1,7 @@
 # Feste Ansagen für den Pi
 
+> **Geparkt seit 12.12.2026:** Dieses Dokument beschreibt den früheren Live-Modus. Den gibt es nicht mehr. Das Gerät läuft ohne Mikrofon, WLAN und Server. Heute gilt [`Produkt-Richtung-C.md`](Produkt-Richtung-C.md).
+
 Der Pi spielt feste Zwischensätze, wenn die Antwort länger dauert. (Die KI-Ansage beim ersten Einschalten kommt aus dem Server und nicht aus diesen Dateien, siehe [pi-client/README.md](../pi-client/README.md).) Die Sprachdateien (WAV) liegen **nicht im Repo**, weil die Stimme noch nicht festgelegt ist. Du erzeugst sie mit einem Befehl.
 
 ## Die Dateien
