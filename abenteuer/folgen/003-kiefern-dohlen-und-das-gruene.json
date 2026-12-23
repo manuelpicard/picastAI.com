@@ -7,7 +7,7 @@
     "morgen": {
       "text": [
         { "text": "Ritter Kunibert wachte auf, weil jemand an sein Fenster klopfte. Tock. Tock, tock.", "klang": "morgenlied" },
-        "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert. Am Bettpfosten hing sein Helm, oben mit dem Helmbusch, den Federn auf dem Helm.",
+        "Er setzte sich auf, ganz langsam, und zog den Kopf ein. Der schiefe Balken strich ihm nur über die Haare. Na also, dachte Kunibert. Am Bettpfosten hing sein Helm, und die Federn vom Helmbusch standen in alle Richtungen ab.",
         "Draußen vor der Scheibe saß ein schwarzer Vogel mit grauem Nacken. Eine Dohle. Dohlen holen sich gern alles, was glänzt. Diese hier legte den Kopf schief und klopfte noch einmal mit dem Schnabel an das Glas.",
         { "wenn": {"nicht": {"eins": ["schuppenschild", "kasten"]}}, "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett die Schuppe lag. Aber die Schuppe glänzte doch gar nicht mehr. Seit gestern war sie grau und kalt wie ein Kieselstein." },
         { "wenn": "kasten", "text": "Sie klopfte genau dort, wo drinnen auf dem Fensterbrett der Glutkasten stand. Durch die Ritze am Deckel schimmerte es rot. Die Schuppe darin war die ganze Nacht warm geblieben." },
@@ -249,7 +249,7 @@
       "text": [
         "Am Nachmittag kam noch ein Schauer. Diesmal lief das Wasser durch die Rinne und gluckerte in die Tonne, so wie es sich gehört. Es klang fast wie ein kleiner Bach. Kunibert saß wieder am kleinen Fenster, das Kinn auf den Armen, und hörte zu, bis die Tonne voll war.",
         "Die Dohlen kreisten, und der Rauch zwischen den Kiefern kam und ging. Mehr gab es am Berg heute nicht zu sehen.",
-        { "text": "Als es am Abend nach Suppe roch, stieg Kunibert hinunter in die Gaststube. Dort saß schon der Kutscher und erzählte jedem von der Dohle mit dem Nagel. Bei ihm war der Nagel inzwischen so lang wie ein Finger. „Stimmt doch, Ritter?“, rief er. Kunibert löffelte seine Suppe und sagte lieber nichts.", "stimmen": ["kutscher"] }
+        { "text": "Als es am Abend nach Suppe roch, stieg Kunibert hinunter in die Gaststube. Dort saß schon der Kutscher und erzählte jedem von der Dohle mit dem Nagel. Bei ihm war der Nagel inzwischen so lang wie ein Finger. „Stimmt doch, Ritter?“, rief er. Kunibert löffelte seine Suppe und sagte lieber nichts. Bald stand der Kutscher auf. Er musste noch zum Waldrand, wie jeden Abend.", "stimmen": ["kutscher"] }
       ],
       "weiter": "abend"
     },
@@ -1453,8 +1453,8 @@
       "text": [
         "Warme Luft strich ihm über das Gesicht. Erst sah er nur Schwarz.",
         { "wenn": {"nicht": "glutstein"}, "text": "Dann, tief unten, etwas Rotes. Es wurde deutlicher, je länger er hinsah. Ein Stein, nicht größer als ein Laib Brot. Er glühte. Das also war das rote Licht des Köhlers." },
-        { "wenn": "schuld", "text": "Dann, tief unten, das Rote. Da war er wieder, der Stein, nicht größer als ein Laib Brot. Gestern hatte Kunibert nur einen Augenblick hingesehen. Heute hatte er Zeit." },
-        { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Dann, tief unten, das Rote. Da war er, der Stein, nicht größer als ein Laib Brot. Gestern hatte Kunibert ihn vom Felsvorsprung aus gesehen. Von hier oben sah er aus wie ein Funke in einem Brunnen." },
+        { "wenn": "schuld", "text": "Dann, tief unten, das Rote. Da war er wieder, der Stein. Gestern hatte Kunibert nur einen Augenblick hingesehen. Heute hatte er Zeit." },
+        { "wenn": {"alle": ["glutstein", {"nicht": "schuld"}]}, "text": "Dann, tief unten, das Rote. Da war er, der Stein. Gestern hatte Kunibert ihn vom Felsvorsprung aus gesehen. Von hier oben sah er aus wie ein Funke in einem Brunnen." },
         "Und um den Stein herum lag der Drache, wie einer, der etwas hütet. Kunibert sah nur ein Stück von ihm: einen Rücken, breit wie ein Scheunendach, der sich langsam hob und senkte. Kunibert sah hinunter wie durch ein Schlüsselloch.",
         { "wenn": {"nicht": "glutstein"}, "text": "So sitzt eine Henne auf ihrem Ei, dachte Kunibert. Dieser Stein war dem Drachen wichtig." }
       ],
@@ -1858,7 +1858,7 @@
         { "wenn": {"alle": ["ohne_schuppe", {"nicht": "kasten"}]}, "text": "Oben im Dachzimmer stellte er das grüne Fläschchen aufs Fensterbrett, genau dorthin, wo zwei Nächte lang die Schuppe gelegen hatte. Die lag jetzt im Wald, bei der alten Frau." },
         { "wenn": {"alle": ["flasche", "schuppenschild"]}, "text": "Das grüne Fläschchen stellte er aufs Fensterbrett." },
         { "wenn": {"alle": ["flasche", {"nicht": {"eins": ["bezahlt", "schuppenschild"]}}]}, "text": "Das grüne Fläschchen stellte er daneben." },
-        "Er stellte die Stiefel unter das Fenster und hängte den Helm an den Bettpfosten. Vor dem kleinen Fenster standen die Sterne über den Dächern. Die Dohlen schliefen längst, oben in ihrer grauen Wand.",
+        "Er stellte die Stiefel unter das Fenster und hängte den Helm an den Bettpfosten. Vor dem kleinen Fenster standen die Sterne über den Dächern. Nur weit hinten am Waldrand war der Himmel noch rot. Ein langes Abendrot, dachte Kunibert und gähnte. Die Dohlen schliefen längst, oben in ihrer grauen Wand.",
         { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
       ],
       "ende": true
