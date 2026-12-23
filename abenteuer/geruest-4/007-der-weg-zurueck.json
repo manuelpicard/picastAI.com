@@ -260,7 +260,7 @@
   },
   "waldrand": {
    "text": [
-    "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht lange nach Süden. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Brett jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
+    "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht lange nach Süden. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Regal jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
     {
      "wenn": "bezahlt",
      "text": "Mit bezahlt: Ganz frei ist es nicht, sagt sie dann. Da liegt ein grauer Stein aus dem Bach. Der kann nichts. Das habe ich gern."
@@ -1534,7 +1534,7 @@
   },
   "wi_geschichte": {
    "text": [
-    "Kunibert erzählt sie. Es war einmal ein Stein, der lag auf einem Brett. Und dann? fragen die Kinder. Dann lag er da, sagt Kunibert. Den ganzen Montag. Am Dienstag kam eine Fliege. Am Mittwoch flog sie wieder fort. Als er beim Donnerstag ist, fragt keiner mehr. Vier Kinder schlafen, und der Glockengießer auch."
+    "Kunibert erzählt sie. Es war einmal ein Stein, der lag auf einem Regal. Und dann? fragen die Kinder. Dann lag er da, sagt Kunibert. Den ganzen Montag. Am Dienstag kam eine Fliege. Am Mittwoch flog sie wieder fort. Als er beim Donnerstag ist, fragt keiner mehr. Vier Kinder schlafen, und der Glockengießer auch."
    ],
    "weiter": "faden_dunkel"
   },
