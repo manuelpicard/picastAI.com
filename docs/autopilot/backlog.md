@@ -141,6 +141,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Angelegt (13.12.2026, 06:38, Lauf „Bauen“, vorläufig). Station 4 (N1209-1807-b) wartet nicht darauf.
 - Dazu (14.12.2026, 18:25, Planung): N1214-1252-a ist mit PR #310 gemergt (14.12.2026). Den Wunsch nach mehr Wahlen überall setzt N1214-1631-a um. Offen für das Wort des Betreibers bleiben vor allem: Tag 6 beim ersten Versuch zu leicht, Tag 7 nach einer Umkehr ohne Hahn und Dank.
 - Dazu (14.12.2026, 13:10, Chat): Befund 4 (Tag 5 und 7 mit nur einer Wahl) und der Teil von Befund 8 zum Drachen setzt N1214-1252-a um, ebenso Befund 2 (Köhler oder Schmied), weil die Folgen dafür ohnehin offen sind. Die anderen Befunde warten weiter auf das Wort des Betreibers.
+- Dazu (23.12.2026, 12:40, Chat, vorläufig): Auf das Wort des Betreibers vom 22.12.2026, 11:13 („Mache einen gesamt-test und implementieren Verbesserungen“) sind die Fehler zwischen den Tagen behoben (Plan von Staffel 1, Abschnitt „Hörprobe der ganzen Staffel“). Offen bleibt nur, was die Regeln des Spiels ändert: Tag 6 ist beim ersten Versuch eher leicht. Das entscheidet der Betreiber, wenn er die Staffel gelesen hat.
 
 ### N1222-0950-a · Staffel 3: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen (Station 4 erledigt, PR #366, 22.12.2026; Tag 1 Entwurf erledigt, PR #370, 23.12.2026; nächste Station: Tag 1, Hörprobe) · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
