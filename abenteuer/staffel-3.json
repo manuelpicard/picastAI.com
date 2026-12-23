@@ -3,7 +3,8 @@
   "titel": "Wer nimmt die Glut?",
   "tagesansage": "Es ist Frühling im Tal.",
   "folgen": [
-    "001-der-kalte-herd"
+    "001-der-kalte-herd",
+    "003-rauch-ueber-dem-wald"
   ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
@@ -70,6 +71,7 @@
     "laternen": "Der Kutscher leiht seine zwei Kutschenlaternen. Ein Zug an der Schnur, und beide springen auf einmal auf.",
     "augenzu": "Beim Schnuppern hat der Dieb die Augen offen. Beim Schlürfen kneift er sie zu.",
     "glutbauch": "Wenn der Dieb Glut gefressen hat, leuchtet er rot zwischen den Rippen.",
+    "v_daumen": "Die alte Frau hat gesagt: Du trägst einen Daumen auf der Stirn.",
     "v_mehl": "In der Nacht an der Esse lag Mehl auf dem Boden.",
     "v_glas": "In der Nacht an der Esse stand das Stundenglas der Bäckerin neben Kunibert.",
     "zweifel": "Beim ersten Versuch hat das Dorf an seinem Verdacht gezweifelt.",
