@@ -36,6 +36,7 @@
     "n_schwert": {
       "text": [
         "Kunibert hüpfte. Klack machte der Stiefel. Tapp machte die Socke. Klack, tapp, bis ans kleine Fenster.",
+        { "wenn": "schuppe", "text": "Dort stand der andere Stiefel, mitten auf der grauen Schuppe. Der hatte Wache." },
         "Vom Bach kroch Nebel zwischen die Häuser, weiß wie Milch. Sonst rührte sich nichts. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
       ],
       "weiter": "topf"
@@ -63,14 +64,14 @@
     },
     "topf": {
       "text": [
-        { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder. Da war es wieder ein ganz gewöhnliches Haus. Kunibert gähnte und schlief ein, so wie er war.", "stimmen": ["wirtin"] },
+        { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder. Da war es wieder ein ganz gewöhnliches Haus, und Kunibert schlief ein, so wie er war.", "stimmen": ["wirtin"] },
         "Als er zum zweiten Mal aufwachte, schien die Sonne, und er hatte immer noch einen Stiefel an.",
-        { "wenn": "schuppe", "text": "Der andere stand auf dem Fensterbrett, mitten auf der grauen Schuppe. Kunibert steckte sie ein." },
         { "text": "Er machte das kleine Fenster auf und gähnte. Beim Gähnen gehen die Augen zu, da kann man nichts machen. Als er sie wieder aufmachte, saß draußen die Dohle, und auf dem Fensterbrett lag ein Hölzchen, schwarz und angekohlt. Sonst holte sie immer etwas. Heute brachte sie etwas. Das war fast noch verdächtiger.", "klang": "dohle" },
+        { "wenn": "schuppe", "text": "Dabei sah sie auf den anderen Stiefel und auf die graue Schuppe darunter. Das sollte wohl ein Tausch sein. Kunibert steckte die Schuppe schnell ein." },
         "Unten war der Herd warm, und es gab Brei. Dafür war die Glut im Waschhaus fort, drüben am Bach, unter dem großen Kessel. Drei Waschfrauen wärmten sich die blauen Finger.",
-        "Und alle gähnten. Der Hahn hatte das halbe Dorf geweckt, und ein Gähnen bleibt nie allein. Es sprang von einer Waschfrau zur nächsten, dann zum Schmied, und dann hatte Kunibert es wieder.",
-        "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. Vorletzte Nacht, sagte er, als beim Köhler die Glut verschwand, da hat er jemanden gesehen, oben am Meiler.",
-        "Alle beugten sich vor. Der Müller holte Luft. Und genau da musste er gähnen, und die ganze Gaststube musste warten. Die alte Frau, sagte er endlich. Mit einem Topf unter dem Arm.",
+        "Der Hahn hatte das halbe Dorf geweckt. Eine Waschfrau gähnte, dann gähnte der Schmied, und dann hatte Kunibert es wieder. Ein Gähnen bleibt nie allein.",
+        "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. In der Nacht, als dem Köhler die Glut fortkam, da habe ich jemanden gesehen, sagte er. Oben am Meiler. Der Mond schien noch.",
+        "Alle beugten sich vor. Der Müller holte Luft. Und genau da musste er gähnen. Die ganze Gaststube wartete. Die alte Frau, sagte er endlich. Mit einem Topf unter dem Arm.",
         { "text": "„Und was hat sie da gemacht?“, fragte Kunibert. Gefragt hatte der Müller sie nicht. Er war heimgegangen, und zwar schnell. Er log nicht, das sah man ihm an.", "stimmen": ["kunibert"] }
       ],
       "frage": "Alle glauben dem Müller. Was tut Kunibert?",
@@ -96,8 +97,9 @@
     },
     "t_schwert": {
       "text": [
-        { "text": "„Ein Topf ist noch kein Dieb“, sagte Kunibert laut. Die Löffel blieben in der Luft stehen. „Und wozu trägt einer mitten in der Nacht einen Topf spazieren?“, fragte der Schmied.", "stimmen": ["kunibert", "schmied"] },
-        { "text": "Kunibert dachte nach. „Das weiß ich nicht“, sagte er. „Aber ihr wisst es auch nicht.“ Der Schmied machte den Mund auf, um etwas zu sagen. Es wurde nur ein Gähnen.", "stimmen": ["kunibert", "kunibert"] }
+        { "text": "„Ein Topf ist noch kein Dieb“, sagte Kunibert laut. Die Löffel blieben in der Luft stehen. „War denn Glut darin?“ Der Müller dachte nach, denn er war ein ehrlicher Mann. Nein, sagte er. Glut hatte er keine gesehen.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Natürlich nicht“, sagte der Schmied. „Da war ja der Deckel drauf.“ Alle nickten. Kunibert wunderte sich. Von einem Deckel hatte der Müller gar nichts gesagt.", "stimmen": ["schmied", "schmied"] },
+        { "text": "„Und wozu trägt einer nachts einen Topf spazieren?“, fragte der Schmied. „Das weiß ich nicht“, sagte Kunibert. „Aber ihr wisst es auch nicht.“", "stimmen": ["schmied", "kunibert", "kunibert"] }
       ],
       "weiter": "wirtin"
     },
@@ -118,16 +120,18 @@
     "t_warten": {
       "text": [
         "Kunibert wartete ab, ob ein anderer etwas dagegen sagte. Es sagte keiner etwas. Sie nickten, einer nach dem anderen, rund um den Tisch.",
-        "Nur die Bäckerin nickte nicht. Die war gerade mit dem Brotkorb hereingekommen. Sie sah den Müller an und machte den Mund auf. Dann machte sie ihn wieder zu, stellte das Brot hin und ging."
+        "Dann fiel einer Waschfrau ein, dass sie die alte Frau auch schon einmal gesehen hatte. Im Wald! Mit einem Korb! Und was hatte sie da gemacht? Beeren gepflückt! Alle schüttelten den Kopf, als wäre das etwas ganz Schlimmes. Kunibert aß gern Beeren. Er sah lieber in seinen Brei."
       ],
       "weiter": "wirtin"
     },
     "wirtin": {
       "text": [
-        "Dann standen die Leute auf und gingen an ihre Arbeit. Man müsste einmal mit ihr reden, sagte einer in der Tür. Man müsste sie fortschicken, sagte ein anderer.",
+        { "wenn": "stunde", "text": "„Und der Mond hat noch geschienen?“, fragte Kunibert. Der Müller nickte. „Aber der Dieb kommt immer erst, wenn der Mond untergegangen ist.“ Da war es kurz still. Dann hob der Schmied die Schultern. „Dann hat sie eben gewartet“, sagte er.", "stimmen": ["kunibert", "kunibert", "schmied"] },
+        "Dann standen die Leute auf und gingen an ihre Arbeit. Man müsste einmal mit ihr reden, sagte einer in der Tür. Man müsste sie fortschicken, sagte ein anderer. Der andere war lauter.",
+        "Neben der Tür stand die Bäckerin mit dem Brotkorb. Sie hatte alles gehört. Sie sah aus, als läge ihr etwas auf der Zunge. Dann stellte sie das Brot hin, ein bisschen zu fest, und ging.",
         { "wenn": "glutkasten", "text": "Nur der Schmied blieb noch sitzen, mit ganz kleinen Augen. Er stellte etwas neben Kuniberts Schüssel, und der ganze Tisch wackelte. Es war der Kasten aus Eisen. „Meine Glut ist noch da“, sagte er. „Nimm du ihn, Ritter. Er knackt und leuchtet einem die ganze Nacht ins Gesicht.“ Kunibert trug ihn mit beiden Armen hinauf in sein Zimmer.", "stimmen": ["schmied", "schmied"] },
         { "text": "Die Wirtin wischte den Tisch ab. „Der Müller hat gesehen, was er gesehen hat“, sagte sie leise. „Aber er ist nicht der Einzige, der nachts wach ist. Man muss nur sehen, wer am Tag gähnt.“", "stimmen": ["wirtin", "wirtin"] },
-        { "text": "„Heute gähnt doch jeder“, sagte Kunibert und gähnte. „Aber die Bäckerin gähnt jeden Morgen“, sagte die Wirtin. „Die steht die ganze Nacht am Ofen. Und der Hirtenjunge wacht draußen bei seinen Lämmern.“", "stimmen": ["kunibert", "wirtin", "wirtin"] },
+        { "text": "„Heute gähnt doch jeder“, sagte Kunibert. „Aber die Bäckerin gähnt jeden Morgen“, sagte die Wirtin. „Die steht die ganze Nacht am Ofen. Und der Hirtenjunge wacht draußen bei seinen Lämmern.“", "stimmen": ["kunibert", "wirtin", "wirtin"] },
         { "text": "Dann zeigte sie mit dem Lappen aus dem Fenster. Am Brunnen malten drei Kinder etwas an die Mauer. „Das Kleinste ist vorhin im Stehen eingeschlafen“, sagte sie. „Das passiert keinem Kind, das nachts im Bett war.“", "stimmen": ["wirtin", "wirtin"] },
         { "text": "Sie hängte den Lappen über den Eimer. „Der Hirtenjunge redet nicht, wenn man ihn drängt“, sagte sie noch. „Bei dem muss man warten können. So wie er bei seinen Schafen.“", "stimmen": ["wirtin", "wirtin"] }
       ],
