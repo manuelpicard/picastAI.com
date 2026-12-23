@@ -209,6 +209,7 @@ Eine Bedingung ist ein Wort oder eins von `{ "alle": […] }`, `{ "eins": […] 
 - Jeder Weg endet (kein Kreis), jeder Knoten ist erreichbar, jede Wahl hat mindestens zwei Tasten, ein `ohne_wahl` und einen Weg `warten` mit eigenem Knoten.
 - Der erste Absatz jedes Warte-Wegs sagt hörbar, dass Kunibert wartet. Kein Weg mit Abwarten bringt an einem Tag mehr als der beste Weg mit Tasten, und wer an einem Tag nie drückt, erfährt am wenigsten.
 - Eine Folge nutzt nur Wissen, das am selben oder an einem früheren Tag gemerkt werden kann, und sie geht auch ohne jedes Vorwissen zu Ende.
+- **Erst fragen, dann merken (seit 23.12.2026).** `merkt` gilt schon beim Betreten eines Knotens. Fragt ein Absatz oder eine Weiche dort nach einem Wort, das der Knoten selbst oder jeder Weg hierher schon gemerkt hat, hört jedes Kind dieselbe Fassung, meistens „das wusste er schon“. Das ist ein Fehler (`schonGewusst` in `folge.mjs`). Abhilfe: das Merken in den nächsten Knoten legen.
 - Eine Folge ist ein Tag. Das Ende fragt nicht nach ([`docs/Kunibert-Kanon.md`](../docs/Kunibert-Kanon.md), festgelegt am 14.11.2026).
 - Kein Blut, kein Tod, keine Ziffern im Text, in der Frage, in der Nachfrage und in den Ansagen (Zahlen ausschreiben, es wird vorgelesen).
 - `nachfrage` gibt es nur an einer Wahl, höchstens 160 Zeichen. `gute_nacht` gibt es nur in der Bedingung eines Absatzes, nie in einer Weiche, in `staffel.dabei`, in `merkt` oder als Wort in `staffel.wissen`.

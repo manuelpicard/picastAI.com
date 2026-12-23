@@ -36,7 +36,7 @@
     "treppe_schwert": {
       "text": [
         "Kunibert nahm zwei Stufen auf einmal. Die Treppe knarrte, krachte und ächzte, als wollte sie sich beschweren. Auf halber Höhe rutschte ihm der Helm über die Augen, und die letzten drei Stufen nahm er blind.",
-        { "text": "Unten landete er mit einem Rums. Aus der Küche rief die Wirtin: „Ist da was eingestürzt?“ „Nur ich“, rief Kunibert zurück.", "stimmen": ["wirtin", "kunibert"] }
+        { "text": "Unten landete er mit einem Rums. Aus der Küche rief die Wirtin: „Da ist was eingestürzt!“ „Nur ich“, rief Kunibert zurück.", "stimmen": ["wirtin", "kunibert"] }
       ],
       "weiter": "morgen"
     },
@@ -466,7 +466,8 @@
     },
     "heim_bruecke": {
       "text": [
-        "Bei der alten Frau brannte ein Licht hinter dem Fenster, und der Topf vor dem Haus dampfte noch. Als Kunibert über die Brücke kam, gingen im Dorf die ersten Lichter an."
+        "Bei der alten Frau brannte ein Licht hinter dem Fenster, und der Topf vor dem Haus dampfte noch. Als Kunibert über die Brücke kam, gingen im Dorf die ersten Lichter an.",
+        "Im Gasthaus sah die Wirtin die kaputte Laterne. Sie kramte im Schrank, bis sie ein altes Glas fand. Es passte."
       ],
       "weiter": "heim"
     },
@@ -532,7 +533,8 @@
     "spalt_dunkel_heim": {
       "text": [
         "Gesehen hatte er nicht viel. Aber den Weg kannte er jetzt mit geschlossenen Augen: zehn Schritte geradeaus, dann links. Und dahinter glühte etwas.",
-        "Er hob die Laterne auf und machte sich auf den Heimweg. Den ganzen Weg durch den Wald zählte er leise vor sich hin und merkte es nicht einmal."
+        "Er hob die Laterne auf und machte sich auf den Heimweg. Den ganzen Weg durch den Wald zählte er leise vor sich hin und merkte es nicht einmal.",
+        "Im Gasthaus sah die Wirtin die kaputte Laterne. Sie kramte im Schrank, bis sie ein altes Glas fand. Es passte."
       ],
       "weiter": "heim"
     },
@@ -1723,7 +1725,7 @@
     },
     "abend": {
       "text": [
-        "Die Wirtin stellte ihm einen Teller Suppe hin. Sie sah den Staub und den Ruß an ihm, aber sie fragte nichts. Sie summte leise vor sich hin, während sie die Becher spülte.",
+        "Die Wirtin stellte ihm einen Teller Suppe hin. Sie sah den Staub und den Ruß an ihm und nickte nur. Sie summte leise vor sich hin, während sie die Becher spülte.",
         "Die zwei Bauern am Nebentisch redeten über das Wetter und über den Drachen. Mehr über das Wetter.",
         { "wenn": "gesehen", "text": "Sein Helmbusch roch immer noch angesengt. Der Drache hatte ihn gesehen. Aber hier in der Gaststube war die Suppe warm, und die Wirtin summte. Und der Drache lag oben im Berg bei seinem Stein. Den ließ er nicht allein." },
         { "wenn": "handschuhe", "text": "Die Köhlerhandschuhe lagen neben dem Teller und machten einen schwarzen Fleck auf den Tisch. Als die Wirtin den Fleck sah, stellte sie das Brot ein Stück weiter weg." },

@@ -931,7 +931,7 @@
         "Anziehen ging nicht mehr. Und ohne Umhang bleibt man nicht lange in einem kalten Berg. Kunibert klemmte sich das Brett unter den Arm, ging den Weg zurück, den er gekommen war, und dann schnell durch den Schnee nach Hause.",
         { "text": "Am Waldrand wartete der Kutscher mit dem Schlitten. Er warf Kunibert eine Decke um, und der Braune zog sie beide heim.", "wenn": "schleppe" },
         "In jedem Fenster im Dorf brannte ein Licht. Die Wirtin stellte den Umhang neben den Herd. Er blieb von allein stehen. Kunibert aß seine Suppe und erzählte von dem Wind, der sich nicht aussperren ließ. Nach einer Weile machte der Umhang eine kleine Verbeugung und sank zusammen.",
-        { "text": "„Weißt du, warum es hier drinnen nicht zieht?“, fragte die Wirtin. Sie zeigte mit dem Kochlöffel zur Decke. „Auf dem Dach liegt der Schnee so hoch wie ein Stuhl. Da kommt kein Wind durch. Schnee hält warm.“ Kunibert ging vor die Tür und steckte den Arm in den Schneehaufen, bis zum Ellbogen. Außen biss der Wind. Drinnen biss nichts. Da stand er eine ganze Weile, mit einem Arm im Schnee.", "stimmen": ["wirtin", "wirtin"] }
+        { "text": "„Hier drinnen zieht es nicht“, sagte die Wirtin. Sie zeigte mit dem Kochlöffel zur Decke. „Auf dem Dach liegt der Schnee so hoch wie ein Stuhl. Da kommt kein Wind durch. Schnee hält warm.“ Kunibert ging vor die Tür und steckte den Arm in den Schneehaufen, bis zum Ellbogen. Außen biss der Wind. Drinnen biss nichts. Da stand er eine ganze Weile, mit einem Arm im Schnee.", "stimmen": ["wirtin", "wirtin"] }
       ],
       "merkt": "schneewarm",
       "weiter": "abend_licht"

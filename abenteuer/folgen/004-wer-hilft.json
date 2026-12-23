@@ -8,10 +8,10 @@
       "text": [
         { "text": "Ritter Kunibert wachte auf, weil ihn etwas in der Nase kitzelte. Er schnupperte. Es roch verbrannt.", "klang": "morgenlied" },
         "Aus der Küche kam das nicht. Der Wirtin brannte nie etwas an. Kunibert rollte sich seitwärts aus dem Bett, unter dem schiefen Balken hindurch, und stieß das kleine Fenster auf.",
-        "Über den Dächern hing dünner, grauer Rauch. Er kam vom Waldrand. Gestern waren die Bäume dort noch gelb und rot gewesen. Heute zog sich ein schwarzer Streifen am Wald entlang, so lang wie die ganze Dorfstraße. An einer Stelle qualmte es noch.",
+        "Über den Dächern hing dünner, grauer Rauch. Er kam vom Waldrand. Gestern waren die Bäume dort noch gelb und rot gewesen. Heute zog sich ein schwarzer Streifen am Wald entlang, so lang wie die ganze Dorfstraße. An einer Stelle qualmte es noch. Abendrot war das gestern also nicht gewesen.",
         "Weit dahinter stand der Berg mit dem dunklen Fleck. Der sah aus wie immer.",
         "Die Treppe knarrte auf jeder Stufe. Unten in der Gaststube stellte ihm die Wirtin Brot und heiße Milch hin.",
-        { "text": "„Gestern Abend ist er über den Waldrand geflogen“, sagte sie leise. „So tief wie noch nie. Und zum ersten Mal hat er dort Feuer gespuckt. Der Kutscher stand gleich daneben, mit Pferd und Wagen. Geschehen ist keinem etwas.“", "stimmen": ["wirtin", "wirtin"] },
+        { "text": "„Gestern Abend ist er über den Waldrand geflogen“, sagte sie leise. „Ganz tief. Und zum ersten Mal hat er dort Feuer gespuckt. Der Kutscher stand gleich daneben, mit Pferd und Wagen. Geschehen ist keinem etwas.“", "stimmen": ["wirtin", "wirtin"] },
         "Am Nebentisch steckten zwei Bauern die Köpfe zusammen. Sie verstanden es nicht. Am Waldrand gab es doch nichts als Bäume! Unruhig war der Drache, da waren sie sich einig. Unruhig wie ein Hund vor dem Gewitter.",
         "Unter der Bank am Herd hatte sich die Katze der Wirtin verkrochen. Und neben der Tür lag ein Blatt auf dem Boden, schwarz wie Kohle."
       ],
@@ -1178,8 +1178,8 @@
         "Kunibert war gekommen, um den Köhler um Hilfe zu bitten. Jetzt stand er da, und der Köhler hatte nicht einmal Zeit, ihn anzusehen.",
         "Der Köhler zog schon wieder Kohlen. An seinen Händen trug er Handschuhe, dick und steif und schwarz vom Ruß. Damit fasste er glühende Stücke an wie andere Leute Kartoffeln. Und schon rannte er wieder zum nächsten roten Auge."
       ],
-      "frage": "Worum bittet Kunibert den Köhler?",
-      "nachfrage": "Na? Worum bittet Kunibert den Köhler?",
+      "frage": "Was tut Kunibert beim Köhler?",
+      "nachfrage": "Na? Was tut Kunibert beim Köhler?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
@@ -1204,8 +1204,8 @@
         "Kunibert war gekommen, um den Köhler um Hilfe zu bitten. Jetzt stand er da, und der Köhler hatte nicht einmal Zeit, ihn anzusehen.",
         "Der Köhler zog schon wieder Kohlen. An Kuniberts Gürtel hingen die Köhlerhandschuhe, die er vor zwei Tagen hier bekommen hatte. Und unten am Ende der Wiese blinkte der Bach, zu dem er damals die Eimer getragen hatte. Schon rannte der Köhler wieder zum nächsten roten Auge."
       ],
-      "frage": "Worum bittet Kunibert den Köhler?",
-      "nachfrage": "Na? Worum bittet Kunibert den Köhler?",
+      "frage": "Was tut Kunibert beim Köhler?",
+      "nachfrage": "Na? Was tut Kunibert beim Köhler?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {
@@ -1589,7 +1589,7 @@
     "schmied": {
       "text": [
         "Kunibert ging durchs Dorf. Am Brunnen standen die Leute mit leeren Eimern. Die Kurbel drehte sich leer. Die Kette war gerissen, und der Eimer lag irgendwo tief unten im Wasser.",
-        "Die Schmiede lag am Dorfrand, und man hörte sie, bevor man sie sah. Aber heute klang der Hammer anders als sonst. Ein Schlag. Lange nichts. Wieder ein Schlag. Und dazwischen wurde geschimpft.",
+        "Den Hammer des Schmieds hörte man bis hierher. Aber heute klang er anders als sonst. Ein Schlag. Lange nichts. Wieder ein Schlag. Und dazwischen wurde geschimpft. Kunibert ging dem Hämmern nach, bis zur Schmiede am Dorfrand.",
         "Drinnen stand der Schmied, breit wie ein Schrank. Hinter ihm brannte das Feuer in der Esse. Mit der Zange hielt er ein dickes, glühendes Eisen auf den Amboss. In der anderen Hand hielt er den großen Hammer. Er schlug zu, und das Eisen rutschte weg. Er rückte es zurecht. Bis er wieder ausholte, war es schon dunkelrot.",
         { "text": "„Eine Brunnenkette!“, schimpfte er. „Dafür braucht es dickes Eisen. Und für dickes Eisen braucht es zwei: einen, der hält, und einen, der zuschlägt. Ich bin aber nur einer.“", "stimmen": ["schmied", "schmied"] },
         { "wenn": "sproede", "text": "Dann sah er, wer in der Tür stand. „Ritter! Du kommst wie gerufen. Kannst du zuschlagen?“", "stimmen": ["schmied"] },
@@ -2210,7 +2210,7 @@
     },
     "abend": {
       "text": [
-        "Als die letzten Gäste gegangen waren, wischte die Wirtin die Tische ab. Bei Kunibert blieb sie einen Augenblick stehen. Sie fragte nichts.",
+        "Als die letzten Gäste gegangen waren, wischte die Wirtin die Tische ab. Um Kuniberts Becher wischte sie einfach herum.",
         "Kunibert gähnte. Hinten in der Gaststube wartete die Treppe zum Dachzimmer, die auf jeder Stufe knarrt."
       ],
       "frage": "Wie geht Kunibert heute die Treppe hinauf?",
@@ -2257,8 +2257,8 @@
     },
     "ab_horchen": {
       "text": [
-        "Kunibert stieg langsam hinauf und horchte bei jeder Stufe. Die erste brummte tief wie ein alter Bär. Die vierte piepste wie eine Maus.",
-        "Am lautesten war die siebte. Sie knarrte, als er hinauftrat, und noch einmal, als er weiterging. Die merkte sich Kunibert."
+        "Kunibert stieg langsam hinauf und horchte bei jeder Stufe. Die unterste knarrte wie ein altes Tor, als er hinauftrat, und noch einmal, als er weiterging. Eine in der Mitte brummte, und die oberste piepste nur wie eine Maus.",
+        "Lauter als die unterste war keine. Die merkte sich Kunibert."
       ],
       "weiter": "abend_nacht"
     },
@@ -2274,7 +2274,7 @@
         { "wenn": {"alle": ["flasche", {"eins": ["schuppenschild", "kasten"]}, {"nicht": "ohne_schuppe"}]}, "text": "Auf dem Fensterbrett stand das grüne Fläschchen, eiskalt wie am ersten Tag." },
         { "wenn": "seil", "text": "Das aufgerollte Seil legte er neben das Bett." },
         "Er stellte die Stiefel unter das Fenster, hängte den Helm an den Bettpfosten und sah noch einmal hinaus. Draußen war es Nacht. Am Waldrand glühte nichts mehr, und es roch schon wieder nach nassem Laub. Der Drache war noch immer oben in seinem Berg, weit weg.",
-        "Irgendwo unten im Dunkeln schnaubte leise das Pferd des Kutschers. Es hatte wieder das Maul voll Hafer, und das klang zufrieden.",
+        "Irgendwo unten im Dunkeln schnaubte leise das Pferd des Kutschers. Es hatte das Maul voll Hafer. Wenn nichts mehr brennt, schmeckt es auch einem Pferd wieder.",
         { "text": "Dann zog er die Decke bis zur Nase, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied" }
       ],
       "ende": true

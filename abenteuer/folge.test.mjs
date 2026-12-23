@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, leererStand, wissenVor, tagBeenden, naechsteFolge, letzterVersuch, tageGeplant, SIEG, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
+  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, letzterVersuch, tageGeplant, SIEG, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
   MUSIK, istMusik, MAX_KLAENGE_JE_WEG,
 } from "./folge.mjs";
@@ -402,6 +402,20 @@ test("Stand: ein Tag ersetzt sein altes Wissen, spätere Tage verfallen", () => 
   assert.deepEqual(Object.keys(stand), ["tage"]);
 });
 
+test("schonGewusst: gefragt wird nur, was Kunibert hier noch nicht sicher weiß", () => {
+  const folge = (knoten) => ({ id: "x", start: "a", knoten });
+  const wahl = (schwert, schild) => ({ text: ["Los."], frage: "Was?", wahl: { schwert, schild }, warten: { ziel: "w" } });
+  const ende = { text: [{ wenn: "wort", text: "Das kannte er." }, "Aus."], ende: true };
+  // Nur ein Weg merkt es: Die Frage ist echt.
+  assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b" }), w: { text: ["Hm."], weiter: "b" }, b: ende })), []);
+  // Alle Wege merken es, auch das Abwarten: Danach zu fragen, ist sinnlos.
+  assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b", merkt: ["wort", "mehr"] }), w: { text: ["Hm."], merkt: "wort", weiter: "b" }, b: ende })), [{ knoten: "b", wort: "wort" }]);
+  // Der Knoten merkt es selbst: auch in einer Weiche und unter „nicht“.
+  assert.deepEqual(schonGewusst(folge({ a: { text: ["Los."], merkt: "wort", weiche: [{ wenn: { nicht: "wort" }, ziel: "b" }, { ziel: "c" }] }, b: { text: ["Nein."], ende: true }, c: { text: ["Ja."], ende: true } })), [{ knoten: "a", wort: "wort" }]);
+  // Erst fragen, dann merken: richtig.
+  assert.deepEqual(schonGewusst(folge({ a: { text: [{ wenn: "wort", text: "Das kannte er." }, "Los."], weiter: "b" }, b: { text: ["Aus."], merkt: "wort", ende: true } })), []);
+});
+
 test("Letzter Versuch: Der letzte Tag der Staffel kommt wieder, bis Kunibert gewinnt (wie kb_abt_naechste_folge)", () => {
   const st = { folgen: ["001-a", "002-b", "003-c"] };
   const stand = (...tage) => ({ tage: Object.fromEntries(tage.map((w, i) => [st.folgen[i], w])) });
@@ -431,6 +445,7 @@ test("die Prüfung findet kaputte Folgen", () => {
     ["Kreis", (f) => { f.knoten.berg_laterne.weiter = "morgen"; }, /Kreis/],
     ["totes Ziel", (f) => { f.knoten.bruecke.wahl.schild.ziel = "nirgends"; }, /ziel zeigt auf keinen Knoten/],
     ["nie erreichbar", (f) => { f.knoten.insel = { text: ["Eine Insel."], ende: true }; }, /nie erreichbar/],
+    ["gefragt und im selben Knoten gemerkt", (f) => { f.knoten.berg.merkt = "mut"; f.knoten.berg.text.unshift({ wenn: "mut", text: "Das wusste er schon." }); }, /Knoten berg: fragt nach "mut", das Kunibert hier immer schon weiß/],
     ["Ende mit Frage", (f) => { f.knoten.abend.text.push("Und was passiert wohl morgen?"); }, /fragt nicht nach/],
     ["Wort gegen den Kanon", (f) => { f.knoten.berg.text.push("Überall war Blut."); }, /passt nicht zum Kanon/],
     ["Ziffern", (f) => { f.knoten.berg.text.push("Er zählte bis 12."); }, /Ziffern/],
@@ -977,6 +992,35 @@ test("Staffeln im Repo: jede gültig, IDs verschieden, Plan und Datei passen zus
   const plaene = liste(new URL("../docs/", import.meta.url))
     .map((d) => /^Abenteuer-Staffel-([1-9]\d*)\.md$/.exec(d)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
   assert.deepEqual(plaene, nummern, "docs/Abenteuer-Staffel-<n>.md und abenteuer/staffel-<n>.json");
+});
+
+// Die Wirtin stellt die Suppe hin und fragt nichts (docs/Kunibert-Bogen.md, Faden 1). Ihre erste Frage kommt erst am
+// letzten Abend von Staffel 4; bis dahin hat keine Rede von ihr ein Fragezeichen, auch nicht in den Gerüsten.
+test("Die Wirtin fragt nie: vor Staffel 4, Tag 7 hat keine Rede von ihr ein Fragezeichen", async () => {
+  const { existsSync } = await import("node:fs");
+  const { staffeln: alleNummern, staffelOrte: orte, teile: inTeilen } = await import("./folge.mjs");
+  const fragen = (f, wo) => Object.entries(f.knoten).flatMap(([name, k]) =>
+    [...[k.text ?? []].flat(), ...[k.takt?.vorher, k.takt?.fenster].filter(Boolean)].flatMap(inTeilen)
+      .filter((t) => t.stimme === "wirtin" && t.text.includes("?"))
+      .map((t) => `${wo}, Tag ${Number(f.id.slice(0, 3))}, Knoten ${name}: ${t.text}`));
+  const gefunden = [];
+  let reden = 0;
+  for (const n of alleNummern().filter((x) => x <= 4)) {
+    const o = orte(n);
+    for (const [art, ordner] of [["", o.folgen], [" (Gerüst)", o.geruest]]) {
+      if (!existsSync(ordner)) continue;
+      for (const f of alleFolgen(ordner).map(ladeFolge)) {
+        if (n === 4 && Number(f.id.slice(0, 3)) >= 7) continue;
+        gefunden.push(...fragen(f, `Staffel ${n}${art}`));
+        reden += JSON.stringify(f).split('"wirtin"').length - 1;
+      }
+    }
+  }
+  assert.ok(reden > 50, `nur ${reden} Reden der Wirtin gefunden: Heißt ihre Stimme noch „wirtin“?`);
+  assert.deepEqual(gefunden, [], "Die Wirtin fragt nie (docs/Kunibert-Bogen.md, Faden 1): Mach daraus einen Aussagesatz");
+  // Der Test schlägt an: bei ihr, aber nicht bei anderen.
+  const probe = { id: "002-probe", knoten: { abend: { text: [{ text: "„Noch Suppe?“, fragte die Wirtin. „Gibt es Brot?“, fragte Kunibert.", stimmen: ["wirtin", "kunibert"] }] } } };
+  assert.deepEqual(fragen(probe, "Staffel 1"), ["Staffel 1, Tag 2, Knoten abend: „Noch Suppe?“"]);
 });
 
 // --- Musik und Klänge je Weg (Teil 3, 07.12.2026) ---
