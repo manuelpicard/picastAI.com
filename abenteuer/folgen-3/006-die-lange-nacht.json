@@ -22,7 +22,7 @@
      ]
     },
     {
-     "text": "So ging es also nicht. Am Herd strickte die Wirtin an einem roten Strumpf. Sie biss den Faden ab und rollte Kunibert das Knäuel hinüber. Es war so groß wie ein Kohlkopf. „Das reicht einmal durchs ganze Dorf“, sagte sie.",
+     "text": "So ging es also nicht. Am Herd strickte die Wirtin an einem roten Strumpf. Sie biss den Faden ab und rollte Kunibert das Knäuel hinüber, so groß wie ein Kohlkopf. „Das reicht einmal durchs ganze Dorf“, sagte sie.",
      "stimmen": [
       "wirtin"
      ]
@@ -1109,7 +1109,7 @@
   "frau": {
    "text": [
     {
-     "text": "Dann war der Mond fort. Es war die kälteste Stunde. Im Dorf krähte der Hahn, mitten im Dunkeln. Neben Kunibert stand seine Laterne, die Klappe zu.",
+     "text": "Dann war der Mond fort. Im Dorf krähte der Hahn, mitten im Dunkeln. Neben Kunibert stand seine Laterne, die Klappe zu.",
      "klang": "hahn"
     },
     "Da kamen Schritte, aber nicht vom Bach, sondern vom Wald. Es war die alte Frau, und unter dem Arm trug sie einen Topf. Zupf-zupf, ging es durch den Faden, von allen Seiten. Da ist sie! Mit dem Topf!",
@@ -1428,9 +1428,9 @@
   },
   "dieb": {
    "text": [
-    "Die alte Frau saß auf ihrem Topf und sah gar nicht hin. Sie sah nur den Schmied an, und der Schmied atmete nicht. Aber noch war es bloß ein Schatten. Morgen früh konnte so ein Schatten alles gewesen sein, ein Kalb oder ein großer Hund. Kunibert musste ihn zeigen, ganz und deutlich.",
+    "Die alte Frau saß auf ihrem Topf und sah gar nicht hin. Sie sah nur den Schmied an, und der Schmied atmete nicht. Aber noch war er bloß ein Schatten. Morgen früh konnte so ein Schatten alles gewesen sein, ein Kalb oder ein großer Hund. Kunibert musste ihn zeigen, ganz und deutlich.",
     {
-     "text": "Er schnupperte, nach links und nach rechts, und zwei gelbe Augen wanderten über die Steine. Dann senkte er die Schnauze in die Glut und schlürfte, tief und lang.",
+     "text": "Der Schatten schnupperte, nach links und nach rechts, und zwei gelbe Augen wanderten über die Steine. Dann senkte er die Schnauze in die Glut und schlürfte, tief und lang.",
      "klang": "schluerfen"
     },
     {
@@ -1578,7 +1578,7 @@
   "sieg_kasten": {
    "text": [
     "Er bekam die Kette zu fassen. Klapp! Der Deckel fiel zu, und die Schnauze steckte fest. Der Dieb fuhr hoch, und der Kasten fuhr mit. Fauchen konnte er nicht mehr, nur noch schnauben. Er schüttelte sich, dass es schepperte, und rings an der Mauer ging ein Licht nach dem anderen an.",
-    "Da stand er mitten im Hof, für jeden zu sehen: dünn, grau wie Asche und mit einem Kasten auf der Nase. Hinten in der Schmiede lachte ein Kind. Dann streifte er ihn am Torpfosten ab."
+    "Da stand er mitten im Hof, für jeden zu sehen: dünn, grau wie Asche und mit einem Kasten auf der Nase. Hinten in der Schmiede lachte ein Kind. Dann streifte er den Kasten am Torpfosten ab."
    ],
    "merkt": [
     "sieg",
@@ -1598,7 +1598,7 @@
   },
   "sieg_laterne": {
    "text": [
-    "Beim Schlürfen ging er. Beim Schnuppern stand er still wie ein Zaunpfahl, und sein Knie machte keinen Mucks. Der Tropfen Öl vom Schmied hielt. So ging er an einem ganzen Dorf vorbei, und keiner zupfte, und keiner atmete. Dann stand er neben dem langen Kopf und machte die Klappe auf.",
+    "Beim Schlürfen ging er. Beim Schnuppern stand er still wie ein Zaunpfahl, und sein Knie machte keinen Mucks. Der Tropfen Öl vom Schmied hielt. So ging er an einem ganzen Dorf vorbei, und keiner zupfte. Dann stand er neben dem langen Kopf und machte die Klappe auf.",
     "Licht auf grauen Schuppen. Licht auf dünnen Flügeln und auf Krallen. Die Augen gingen auf, gelb, und sahen nur noch Weiß. Hinter Kunibert stand das ganze Dorf auf."
    ],
    "merkt": [
@@ -1667,7 +1667,7 @@
      ]
     },
     "Ja, es war der Drache. Bis nach Süden war er nicht gekommen, dafür war er zu schwach. Also war er umgekehrt und hatte gefressen, was hier glühte. Wer davon fror, das war ihm ganz gleich.",
-    "Er fauchte die Lichter an, aber es wurden immer mehr. Da floh er, schwer wie ein nasses Tuch, den Bach hinauf und über den Grat. Wo sein Schwanz hinschlug, knickte ein Zaun um. Keiner warf etwas. Keiner lief ihm nach.",
+    "Er fauchte jedes Licht an, aber es wurden immer mehr. Da floh er, schwer wie ein nasses Tuch, den Bach hinauf und über den Grat. Wo sein Schwanz hinschlug, knickte ein Zaun um. Keiner warf etwas. Keiner lief ihm nach.",
     {
      "text": "Hoch oben leuchtete es auf einmal rot zwischen seinen Rippen, klein wie eine Laterne. „Wer Glut frisst, dem scheint sie durch die Rippen“, sagte die alte Frau leise.",
      "klang": "fluegel",
@@ -1737,7 +1737,7 @@
     },
     "Kunibert trug ihr den Topf heim, durch den Wald. Groß wie ein Eimer war der, mehr nicht. Baden hätte darin keiner können. Sie trug den Faden. Er lief hinter ihnen her, rot zwischen den Tannen, bis in ihr Haus.",
     {
-     "text": "Auf dem Regal lag der kalte Stein, genau auf seinem Fleck aus Ruß. „Warum wolltest du ihn so sehr?“, fragte Kunibert.",
+     "text": "Auf dem Regal lag der kalte Stein. „Warum wolltest du ihn so sehr?“, fragte Kunibert.",
      "stimmen": [
       "kunibert"
      ]
@@ -1861,7 +1861,7 @@
   "u_schatten": {
    "text": [
     "Licht, das ruft sich leicht. Aber wer eine Lampe hatte, musste sie erst anzünden, im Dunkeln und mit kalten Fingern. Klick. Klick. Klick. Als die erste brannte, war da nur noch Asche. Einer hatte einen Schwanz gesehen und einer einen Flügel. Der Müller hatte ein Kalb gesehen.",
-    "Die alte Frau stand auf. Ihr Topf war warm, aber nur vom Daraufsitzen. Sie ging heim, das Ende vom Faden noch in der Hand.",
+    "Die alte Frau stand auf. Ihr Topf war warm, aber nur vom Daraufsitzen. Sie nahm ihn und ging heim, das Ende vom Faden noch in der Hand.",
     {
      "text": "Im Gasthaus gab es Suppe für alle, die mitgefroren hatten. Der Kutscher hängte zwei große Laternen an den Haken neben der Tür, die Klappen zu. Man sah nicht, dass sie brannten. Dann zog er an einer Schnur. Klapp! Beide sprangen auf, und die ganze Gaststube kniff die Augen zu. „Die eine nehme ich“, sagte er, „und die andere der Schmied.“",
      "stimmen": [
@@ -1879,7 +1879,7 @@
      "text": "Der Dieb schlürfte. Der Dieb hörte auf. Jetzt, dachte Kunibert und ging los. Nach zwei Schritten sahen ihn zwei gelbe Augen an. Ein heiseres Fauchen, ohne eine einzige Flamme, und der Schatten war fort. Kunibert machte die Klappe auf. Das Licht fiel auf ein bisschen Asche. Ein Kalb, sagte der Müller. Ich sage ja, ein Kalb.",
      "klang": "fauchen"
     },
-    "Die alte Frau stand auf. Ihr Topf war warm, aber nur vom Daraufsitzen. Sie ging heim, das Ende vom Faden noch in der Hand.",
+    "Die alte Frau stand auf. Ihr Topf war warm, aber nur vom Daraufsitzen. Sie nahm ihn und ging heim, das Ende vom Faden noch in der Hand.",
     "Im Gasthaus gab es Suppe für alle, die mitgefroren hatten. Das kleinste Kind, in eine Decke gewickelt, erzählte es der Wirtin, und Kunibert hörte zu. Mich hat es nie gesehen, sagte es. Beim Schnuppern sind die Augen auf. Aber beim Trinken macht es sie zu, wie unser Kater an der Milch."
    ],
    "merkt": "g_dieb",
@@ -2088,7 +2088,7 @@
   },
   "schlaf": {
    "text": [
-    "Kunibert sah noch einmal aus dem kleinen Fenster. Im Stall brannte Licht. Der Kutscher stand beim Braunen, hielt ihm einen Huf hoch und pfiff leise vor sich hin. So spät noch?",
+    "Kunibert sah noch einmal aus dem kleinen Fenster. Im Stall brannte jetzt Licht. Der Kutscher stand beim Braunen, hielt ihm einen Huf hoch und pfiff leise vor sich hin. So spät noch?",
     {
      "text": "Dann wurde der Himmel langsam grau. Das war eine lange Nacht gewesen. Aber der Faden war noch ein Stück länger. Er lag auf der Decke und rührte sich nicht mehr, und unter dem schiefen Balken schlief Ritter Kunibert ein.",
      "klang": "abendlied"
