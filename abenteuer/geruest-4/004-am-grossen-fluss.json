@@ -1,0 +1,222 @@
+{
+ "id": "004-am-grossen-fluss",
+ "titel": "Gerüst Tag 4: Am großen Fluss",
+ "freigabe": "entwurf",
+ "geruest": true,
+ "start": "morgen",
+ "knoten": {
+  "morgen": {
+   "text": [
+    "Erwachen unter dem Felsdach. Die Dohle sitzt auf seinem Knie und hält ein Stück Zwiebel im Schnabel, das ihr nicht schmeckt. Hinter der letzten Biegung hört die Schlucht auf, und da liegt der große Fluss, breit wie zehn Dorfplätze nebeneinander, braun und langsam. Der Sommer hat ihn flach gemacht; überall sehen Sandbänke heraus. Dahinter, noch weit weg, stehen drei schwarze Berge.",
+    "Am anderen Ufer liegt eine Fähre, ein breites Boot an einem Seil. Eine Frau mit einem großen Hut steht darauf. Sie ruft herüber: Ich komme, wenn ich komme! Hier hat es keiner eilig. Außer dem Eisvogel! (Hinweis für die kluge Stelle, für alle zu hören.) Dann ruft sie noch: Wer bist du? Wo kommst du her? Was hast du im Rucksack? Der Fluss trägt nur die Hälfte davon herüber.",
+    "Kunibert dreht den Stein. Es knistert, schneller als gestern, und immer noch nach Süden, über das Wasser."
+   ],
+   "frage": "Wie will Kunibert über den Fluss?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Zu Fuß über die Sandbänke, von einer zur nächsten.",
+     "ziel": "fl_waten"
+    },
+    "schild": {
+     "sagt": "Am Seil mit anpacken und die Fähre herüberziehen.",
+     "ziel": "fl_seil"
+    },
+    "laterne": {
+     "sagt": "Erst am Ufer niederknien und lange ins Wasser sehen.",
+     "ziel": "fl_wasser"
+    }
+   },
+   "warten": {
+    "ziel": "fl_eisvogel",
+    "gut": true
+   }
+  },
+  "fl_waten": {
+   "text": [
+    "Drei Sandbänke lang geht es gut. Die vierte ist keine Sandbank, sie sieht nur so aus. Sie ist Schlamm. Kunibert steht bis zu den Knien darin, und als die Fährfrau ihn mit ihrem langen Haken herausangelt, kommen die Stiefel nicht mit. Er steht auf Socken in ihrem Boot. Sie lacht, bis sie sich setzen muss."
+   ],
+   "weiche": [
+    {
+     "wenn": "sohlen",
+     "ziel": "fl_waten_kennt"
+    },
+    {
+     "ziel": "fl_waten_neu"
+    }
+   ]
+  },
+  "fl_waten_kennt": {
+   "text": [
+    "Mit sohlen: Dann sieht sie die Holzsohlen an seinem Rucksack. Du hast welche und ziehst sie nicht an? Die sind für heißen Boden, sagt Kunibert. Und die Stiefel sind für trockenen, sagt sie. Sie zeigt ihm, wie man die Riemen kreuzt, damit man auf dem Holz auch rennen kann. Die Stiefel angelt sie noch heraus."
+   ],
+   "weiter": "faehre"
+  },
+  "faehre": {
+   "text": [
+    "Mittag, mitten auf dem Fluss. Elf Ziegen fahren auch mit. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort.",
+    {
+     "wenn": {
+      "nicht": "nass"
+     },
+     "text": "Ohne nass: Da knistert es im Rucksack, laut genug für alle. Sie hält den Mund und sieht nach oben. Kunibert taucht den ganzen Rucksack ins Wasser, bis es still ist. Aha, sagt sie. Das hast du im Rucksack. Aber gehört hat es noch einer. (Der Stein wacht mittags auf, wie jeden Tag.)"
+    },
+    {
+     "wenn": "nass",
+     "text": "Mit nass: Die Sonne steht ganz oben. Im Rucksack bleibt es still, denn der Kasten liegt dick und nass eingepackt. Der Stein verschläft den Mittag. Aber der ganze Fluss glitzert, und wo etwas glitzert, sieht der Drache nach. (Der Stein würde mittags aufwachen, wie jeden Tag.)"
+    },
+    "Der rote Punkt über dem Fluss ist auf einmal kein Punkt mehr. Der Drache kommt herunter, so tief, dass seine Flügel Wellen machen. Er spuckt Feuer, einen langen Streifen quer über das Wasser. Es zischt, und der halbe Fluss ist weiß vor Dampf. Ein Fisch springt heraus und ist empört. (Das Feuer geht weit an der Fähre vorbei. Er sucht den Stein, nicht die Leute. Schwillt an, kein Schreck.)",
+    "Dann dreht er um. Zum ersten Mal an diesem Tag fragt die Fährfrau nichts."
+   ],
+   "frage": "Der Drache kommt zurück. Wo verstecken sie sich?",
+   "ohne_wahl": "schild",
+   "wahl": {
+    "schwert": {
+     "sagt": "Im Dampf. Die Fähre am Seil mitten hineinziehen, so schnell es geht.",
+     "ziel": "fe_dampf"
+    },
+    "schild": {
+     "sagt": "Unter dem alten Boot, das umgedreht auf der Fähre liegt. Erst die Ziegen, dann sie beide.",
+     "ziel": "fe_ziegen"
+    },
+    "laterne": {
+     "sagt": "Bei der Sandbank mit dem Treibholz. Sich flach hinlegen und genau hinsehen, was er tut.",
+     "ziel": "fe_holz"
+    }
+   },
+   "warten": {
+    "ziel": "fe_abwarten"
+   }
+  },
+  "fe_dampf": {
+   "text": [
+    "Im Dampf ist es warm und weiß wie in der Waschküche. Kunibert zieht, die Fährfrau zieht, und keiner sieht die eigene Hand. Über ihnen rauscht etwas Großes hin und her und wieder hin. Den Nebel hat er selbst gemacht, flüstert die Fährfrau. Und jetzt findet er sich darin nicht zurecht."
+   ],
+   "weiter": "gewitter"
+  },
+  "gewitter": {
+   "text": [
+    "Da donnert es. Der Himmel im Westen ist schwarz wie die Esse des Schmieds. Der große Schatten zuckt, dreht ab und fliegt nach Süden, zu den warmen Bergen. Nass wird der nicht gern, sagt die Fährfrau. Den haben wir vom Hals. Dafür haben wir das Gewitter. Der erste Windstoß nimmt ihr den Hut.",
+    "Zu zweit ziehen sie die Fähre an Land, bis zum Bauch im Wasser. Es blitzt, und einen Augenblick lang sind sie da, viel näher als am Morgen: drei schwarze Berge, der mittlere oben offen wie ein Topf ohne Deckel. Hattest du keine Angst? fragt die Fährfrau. Doch, sagt Kunibert. (Die zehnte Frage, und die erste, auf die sie eine Antwort bekommt. Der Topf ohne Deckel bekommt am Tag des Siegs einen.)"
+   ],
+   "weiter": "abend"
+  },
+  "abend": {
+   "text": [
+    "Abend. Das alte Boot liegt umgedreht im Sand, und alle liegen darunter, auch die Ziegen. Draußen tropft es nur noch. Es gibt Fischsuppe aus dem Kupferkessel, und die Fährfrau fragt: Hast du Geschwister? Kannst du schwimmen? Wie kam die Beule in den Kessel? Schnarchst du? Warum sagst du nichts? Weil du fragst, denkt Kunibert, aber das sagt er nicht, das wäre unhöflich. Er denkt an die Wirtin. (Ob der Weg weit war, fragt sie nicht. Diese Frage gehört am Ende der Wirtin.)",
+    {
+     "wenn": "glut",
+     "text": "Mit glut: Der kleine Topf hat den Regen gut überstanden. Kunibert legt ein Stück Kohle nach und macht das Erbsenloch frei."
+    },
+    "Über ihm ist der Boden vom Boot, und der ist rund. Rund ist nicht schief. Aber der Fluss rauscht, und eine Ziege schnarcht. Kunibert schläft ein. Ruhiges Ende, keine Frage."
+   ],
+   "ende": true
+  },
+  "fe_ziegen": {
+   "text": [
+    "Elf Ziegen, eine Fährfrau und ein Ritter unter einem Boot. Es riecht. Draußen rauschen die Flügel, und die Fährfrau stellt flüsternd vor: Das ist Grete. Das ist die andere Grete. Das ist Hans, der ist aber auch eine Grete. Jedes Mal, wenn es über ihnen dunkel wird, rücken sie ein Stück näher zusammen, bis Kunibert zwischen zwei Ziegen steckt wie ein Brief im Umschlag. Ein altes Boot will der Drache nicht. Er fliegt darüber weg."
+   ],
+   "weiter": "gewitter"
+  },
+  "fe_holz": {
+   "text": [
+    "Auf der Sandbank liegt lauter Treibholz, und die Fähre sieht auch nicht viel neuer aus. Sie ziehen die Köpfe ein und sind Holz. Sogar die Ziegen. Durch ein Astloch sieht Kunibert ihn vorbeifliegen. Eine Welle spritzt ihm an den Bauch, und der große Drache zuckt zusammen wie einer, der in kaltes Wasser steigt."
+   ],
+   "weiter": "gewitter"
+  },
+  "fe_abwarten": {
+   "text": [
+    "Abwarten: Kunibert überlegt, und die Fährfrau überlegt auch. Der Drache überlegt nicht. Er rauscht vorbei, die Augen auf dem Wasser, und der Wind von seinen Flügeln schiebt die Fähre am Seil entlang, bis sie fast drüben ist. So schnell, sagt die Fährfrau, war ich noch nie. Wo sein Feuer war, ist das Wasser warm wie in einer Wanne."
+   ],
+   "weiter": "gewitter"
+  },
+  "fl_waten_neu": {
+   "text": [
+    "Ohne sohlen: Dann bindet sie ihm Sohlen aus dickem Holz unter, mit Riemen, wie man sie hier auf dem heißen Sand trägt. Damit kannst du auf einer Herdplatte tanzen, sagt sie. Behalte sie. Wo du hinwillst, ist alles eine Herdplatte. Die Stiefel angelt sie auch noch heraus."
+   ],
+   "merkt": "sohlen",
+   "weiter": "faehre"
+  },
+  "fl_seil": {
+   "text": [
+    "Kunibert zieht, die Fährfrau zieht, und in der Mitte vom Fluss treffen sie sich. Seine Hände brennen, aber sie sagt: Du kannst arbeiten. Unter ihrer Bank steht ein kleiner Topf aus Ton, und darin glimmt es: Glut für den Teer, mit dem sie das Boot dicht hält."
+   ],
+   "weiche": [
+    {
+     "wenn": "glut",
+     "ziel": "fl_seil_kennt"
+    },
+    {
+     "ziel": "fl_seil_neu"
+    }
+   ]
+  },
+  "fl_seil_kennt": {
+   "text": [
+    "Mit glut: Kunibert stellt seinen eigenen daneben. Sie hebt den Deckel, sieht die Asche und nickt. So einen hat hier nicht jeder, sagt sie. Sie legt ihm ein Stück harte Kohle dazu, die hält länger, und wickelt den Topf in ein Stück Leder. Nass ist sie aus."
+   ],
+   "weiter": "faehre"
+  },
+  "fl_seil_neu": {
+   "text": [
+    "Ohne glut: Asche darüber, ein Loch im Deckel wie eine Erbse. So fährt mein Feuer seit dem Frühjahr über den Fluss, sagt sie, und keiner sieht es. Nur nass werden darf es nicht. Und wenn ich es brauche: langsam pusten. Nie schnell. Sie füllt ihm einen zweiten Topf ab."
+   ],
+   "merkt": "glut",
+   "weiter": "faehre"
+  },
+  "fl_wasser": {
+   "text": [
+    "Das Wasser ist so glatt, dass die drei Berge darin auf dem Kopf stehen. Kunibert sucht eine flache Stelle und findet etwas anderes: Das Wasser zittert. Lauter winzige Ringe, obwohl kein Wind geht, und von weit her zischt es dazu, lang und leise. Dann ist der Fluss auf einmal still wie ein Tisch, drei ruhige Atemzüge lang. Dann zittert er wieder."
+   ],
+   "weiche": [
+    {
+     "wenn": "atem",
+     "ziel": "fl_wasser_kennt"
+    },
+    {
+     "ziel": "fl_wasser_neu"
+    }
+   ]
+  },
+  "fl_wasser_kennt": {
+   "text": [
+    "Mit atem: Er schnauft also immer noch, genau wie vom Pass aus. Dort hat Kunibert es nur gesehen. Hier hört er es auch, und der ganze Fluss hört mit. Als er aufsieht, liegt die Fähre neben ihm. Ich habe dreimal gerufen, sagt die Fährfrau."
+   ],
+   "weiter": "faehre"
+  },
+  "fl_wasser_neu": {
+   "text": [
+    "Ohne atem: Kunibert zählt es dreimal nach, und er merkt, dass er dabei mitatmet. Der Berg atmet. Erst zischt er lange aus, dann holt er Luft, und solange er Luft holt, ist alles still. Als er aufsieht, liegt die Fähre neben ihm. Ich habe dreimal gerufen, sagt die Fährfrau."
+   ],
+   "merkt": "atem",
+   "weiter": "faehre"
+  },
+  "fl_eisvogel": {
+   "text": [
+    "Abwarten (klug): Kunibert setzt sich ans Ufer und wartet, bis die Fähre kommt. Er tut gar nichts. Da sieht er den Eisvogel, blau wie ein Funke. Er sitzt auf einem Ast und sieht ins Wasser. Dann klappt er die Flügel zu und stürzt. Der Fisch zieht im letzten Augenblick weg, und der Eisvogel saust daneben, mitten ins Schilf. Er kommt heraus, schüttelt sich und tut, als wäre das Absicht gewesen."
+   ],
+   "weiche": [
+    {
+     "wenn": "sturz",
+     "ziel": "fl_eisvogel_kennt"
+    },
+    {
+     "ziel": "fl_eisvogel_neu"
+    }
+   ]
+  },
+  "fl_eisvogel_kennt": {
+   "text": [
+    "Mit sturz: Kunibert muss lachen. Das hat er bei einem viel Größeren auch schon gesehen. Der ist danach genauso davongeflogen, als wäre es Absicht gewesen."
+   ],
+   "weiter": "faehre"
+  },
+  "fl_eisvogel_neu": {
+   "text": [
+    "Ohne sturz: Kunibert denkt lange darüber nach. Wer die Flügel zuklappt, kann nicht mehr abbiegen. Der kleine Blaue nicht. Und ein großer Roter dann wohl auch nicht."
+   ],
+   "merkt": "sturz",
+   "weiter": "faehre"
+  }
+ }
+}
