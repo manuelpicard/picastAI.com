@@ -466,7 +466,7 @@
         { "wenn": { "nicht": { "eins": ["eisnaegel", "stange"] } }, "text": "„Auf welches Eis trittst du da drinnen?“, fragte der Schmied. „Auf das dunkle“, sagte Kunibert. „Das weiße bricht.“ Der Schmied nickte.", "stimmen": ["schmied", "kunibert", "kunibert"] },
         { "wenn": "meissel", "text": "Den Meißel zog er noch einmal über den Schleifstein, bis er blinkte. „Und nicht fest“, sagte er. „Im rechten Augenblick“, sagte Kunibert. Der Schmied brummte zufrieden. „Dann brauchst du mich heute gar nicht“, sagte er.", "stimmen": ["schmied", "kunibert", "schmied"] },
         { "wenn": { "nicht": "meissel" }, "text": "Dann verschränkte er die Arme. „Und wenn du morgen vor dem dicken Eis stehst?“, fragte er. „Wie machst du es auf?“", "stimmen": ["schmied", "schmied"] },
-        { "wenn": { "alle": ["tiefwarm", { "nicht": "meissel" }] }, "text": "„Tief im Berg ist Wasser, das dampft“, sagte Kunibert. „Und wo es dampft, ist kein Eis.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": { "alle": ["tiefwarm", { "nicht": "meissel" }] }, "text": "„Wasser von ganz tief unten ist wärmer als die Luft“, sagte Kunibert. „Und wo es dampft, ist kein Eis.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": { "alle": ["schneewarm", { "nicht": { "eins": ["tiefwarm", "meissel"] } }] }, "text": "„Schnee hält den Wind ab“, sagte Kunibert. „Darunter friert es nicht weiter.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": { "nicht": "meissel" }, "text": "Der Schmied zog die Augenbrauen hoch. „Das kann gehen“, sagte er. „Dann brauchst du mich heute gar nicht.“", "stimmen": ["schmied", "schmied"] },
         "Für den Haufen hatte er trotzdem eine Idee. Kunibert trat den Blasebalg, und der Schmied klopfte aus dem alten Eisen lauter kleine Sachen. Wozu, das verriet er nicht. Nur die Pfanne gab er zurück, sogar ohne Loch.",
@@ -574,7 +574,7 @@
         "Eine Spur war breiter als alle anderen. Kunibert ging ihr nach, tief zwischen die Bäume hinein. Sie führte zum Waldbach. Der war bis auf den Grund gefroren, hart wie eine Straße.",
         "Das Eis war zerkratzt, von einem Ufer zum anderen, von lauter Krallen. An einer Stelle hatten die Wölfe ein richtiges Loch gescharrt, so tief wie ein Eimer. Kunibert griff hinein. Unten war auch nur Eis.",
         { "text": "„Hier haben sie gewohnt“, brummte der Köhler. „Bis der Winter so hart wurde. Dann sind sie in den Berg gezogen.“ Kunibert sah zum Berg hinüber. Dort war es dunkel, und es zog durch jede Ritze. Was wollten sie da?", "stimmen": ["koehler", "koehler"] },
-        { "wenn": "tiefwarm", "text": "Dann fiel ihm der Dampf ein, tief unten im Berg." },
+        { "wenn": "tiefwarm", "text": "Dann fiel ihm der Dampf ein. Was von ganz tief unten kommt, friert nicht so schnell." },
         { "text": "„Wasser“, sagte er langsam. „Hier haben sie danach gegraben und keins gefunden. Aber im Berg gibt es noch welches. Darum sind sie dort. Die wollen uns gar nichts tun. Die haben bloß Durst.“ Der Köhler nickte. „Wie wir“, sagte er.", "stimmen": ["kunibert", "kunibert", "koehler"], "klang": "denkpause" },
         { "wenn": "jagdzeit", "text": "Auf dem Heimweg rutschte die Sonne hinter den Berg, und weit drüben liefen graue Punkte in den Wald." }
       ],
