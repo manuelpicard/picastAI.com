@@ -36,7 +36,7 @@
     "treppe_schwert": {
       "text": [
         "Kunibert nahm zwei Stufen auf einmal. Die Treppe knarrte, krachte und ächzte, als wollte sie sich beschweren. Auf halber Höhe rutschte ihm der Helm über die Augen, und die letzten drei Stufen nahm er blind.",
-        { "text": "Unten landete er mit einem Rums. Aus der Küche rief die Wirtin: „Ist da was eingestürzt?“ „Nur ich“, rief Kunibert zurück.", "stimmen": ["wirtin", "kunibert"] }
+        { "text": "Unten landete er mit einem Rums. Aus der Küche rief die Wirtin: „Da ist was eingestürzt!“ „Nur ich“, rief Kunibert zurück.", "stimmen": ["wirtin", "kunibert"] }
       ],
       "weiter": "morgen"
     },

@@ -1387,7 +1387,7 @@
         { "wenn": {"nicht": "flasche"}, "text": "Das grüne Fläschchen war bei der alten Frau geblieben, auf ihrem Fensterbrett." },
         "Auf der steinernen Brücke blieb Kunibert lange stehen und sah dem Bach zu. Als er ins Dorf kam, stand die Sonne schon tief.",
         { "wenn": {"nicht": {"eins": ["schuppenschild", "kasten"]}}, "text": "Daheim trug er zuerst die Schuppe hinauf und legte sie zurück aufs Fensterbrett." },
-        { "text": "Am Abend in der Gaststube rückte er seinen Stuhl ganz nah an den Herd, so nah, dass ihm die Knie heiß wurden. Die Wirtin fragte, ob ihm kalt sei. „Nein“, sagte Kunibert. „Ich wollte nur wissen, wie das ist.“", "stimmen": ["kunibert", "kunibert"] }
+        { "text": "Am Abend in der Gaststube rückte er seinen Stuhl ganz nah an den Herd, so nah, dass ihm die Knie heiß wurden. Die Wirtin hielt ihm eine Decke hin. „Nein, danke“, sagte Kunibert. „Ich wollte nur wissen, wie das ist.“", "stimmen": ["kunibert", "kunibert"] }
       ],
       "weiter": "abend"
     },

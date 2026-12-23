@@ -1589,7 +1589,7 @@
     "schmied": {
       "text": [
         "Kunibert ging durchs Dorf. Am Brunnen standen die Leute mit leeren Eimern. Die Kurbel drehte sich leer. Die Kette war gerissen, und der Eimer lag irgendwo tief unten im Wasser.",
-        "Den Hammer des Schmieds hörte man bis hierher. Aber heute klang er anders als sonst. Ein Schlag. Lange nichts. Wieder ein Schlag. Und dazwischen wurde geschimpft.",
+        "Den Hammer des Schmieds hörte man bis hierher. Aber heute klang er anders als sonst. Ein Schlag. Lange nichts. Wieder ein Schlag. Und dazwischen wurde geschimpft. Kunibert ging dem Hämmern nach, bis zur Schmiede am Dorfrand.",
         "Drinnen stand der Schmied, breit wie ein Schrank. Hinter ihm brannte das Feuer in der Esse. Mit der Zange hielt er ein dickes, glühendes Eisen auf den Amboss. In der anderen Hand hielt er den großen Hammer. Er schlug zu, und das Eisen rutschte weg. Er rückte es zurecht. Bis er wieder ausholte, war es schon dunkelrot.",
         { "text": "„Eine Brunnenkette!“, schimpfte er. „Dafür braucht es dickes Eisen. Und für dickes Eisen braucht es zwei: einen, der hält, und einen, der zuschlägt. Ich bin aber nur einer.“", "stimmen": ["schmied", "schmied"] },
         { "wenn": "sproede", "text": "Dann sah er, wer in der Tür stand. „Ritter! Du kommst wie gerufen. Kannst du zuschlagen?“", "stimmen": ["schmied"] },

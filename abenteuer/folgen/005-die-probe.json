@@ -141,8 +141,8 @@
         { "wenn": { "eins": [{ "nicht": "schuld" }, "wiedergut"] }, "text": "Der Köhler kratzte sich den Bart. „Kann sein“, brummte er. „Wenn ihm einer den Stein wegnimmt. Und wenn er ihn sich nicht gleich zurückholt.“", "stimmen": ["koehler", "koehler"] },
         { "wenn": { "alle": ["schuld", { "nicht": "wiedergut" }] }, "text": "Der Köhler sah ihn nicht an. „Kann sein“, brummte er in seinen Becher. „Wenn ihm einer den Stein wegnimmt. Und wenn er ihn sich nicht gleich zurückholt.“", "stimmen": ["koehler", "koehler"] },
         "Das Feuer kam dem Dorf immer näher. Erst hatte der Drache am Waldrand Funken gespuckt, heute schon am Hang des Köhlers. Morgen, dachte Kunibert. Morgen hole ich den Stein.",
-        { "wenn": { "eins": ["lockfeuer", "wiedergut"] }, "text": "Als der Köhler aufstand, ging Kunibert mit ihm bis zur Tür. „Morgen“, sagte er leise. Der Köhler sah ihn lange an. „Dann brennt am anderen Hang mein Holz, sobald es dämmert“, brummte er. „Da sieht er hin und nicht zu dir.“ Dann nickte er einmal und stapfte davon, zurück zu seinem Hang. Dort passte so lange der Hirtenjunge auf.", "stimmen": ["kunibert", "koehler", "koehler"] },
-        { "wenn": { "nicht": { "eins": ["lockfeuer", "wiedergut"] } }, "text": "Der Köhler legte eine Münze für die Milch neben seinen Becher und stapfte davon, zurück zu seinem Hang. Dort passte so lange der Hirtenjunge auf." },
+        { "wenn": { "eins": ["lockfeuer", "wiedergut"] }, "text": "Als der Köhler aufstand, ging Kunibert mit ihm bis zur Tür. „Morgen“, sagte er leise. Der Köhler sah ihn lange an. „Dann brennt am anderen Hang mein Holz, sobald es dämmert“, brummte er. „Da sieht er hin und nicht zu dir.“ Dann nickte er einmal und stapfte davon, zurück zu seinem Hang. Dort hatte so lange ein Hirtenjunge aufgepasst.", "stimmen": ["kunibert", "koehler", "koehler"] },
+        { "wenn": { "nicht": { "eins": ["lockfeuer", "wiedergut"] } }, "text": "Der Köhler legte eine Münze für die Milch neben seinen Becher und stapfte davon, zurück zu seinem Hang. Dort hatte so lange ein Hirtenjunge aufgepasst." },
         { "wenn": { "alle": ["schuld", { "nicht": { "eins": ["wiedergut", "lockfeuer"] } }] }, "text": "Kunibert hätte ihm gern noch etwas gesagt, wegen des eingefallenen Meilers. Aber da war die Tür schon zu." }
       ],
       "weiter": "m_staub"
@@ -170,7 +170,7 @@
     "ms_bart": {
       "text": [
         "Kunibert tunkte den Finger in den Staub und malte sich einen Schnurrbart unter die Nase, dick und schwarz, mit einem Kringel an jedem Ende. Dann drehte er sich zur Wirtin um.",
-        { "text": "„Nanu“, sagte die Wirtin. „Wo ist denn unser Ritter hin? Und wer ist der fremde Herr mit dem Bart?“ Da musste Kunibert so lachen, dass ein Kringel verwischte. Den Rest wischte er wieder ab.", "stimmen": ["wirtin", "wirtin"] }
+        { "text": "„Nanu“, sagte die Wirtin. „Unser Ritter ist fort. Und an seinem Tisch sitzt ein fremder Herr mit Bart.“ Da musste Kunibert so lachen, dass ein Kringel verwischte. Den Rest wischte er wieder ab.", "stimmen": ["wirtin", "wirtin"] }
       ],
       "weiter": "probe"
     },

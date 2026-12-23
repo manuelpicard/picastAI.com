@@ -34,7 +34,13 @@
     "hilfe_tragen": {
       "text": [
         "Ein Stück abseits stand der Köhler. Der kam sonst nur ins Dorf, wenn er Salz brauchte. Er zog etwas unter dem Arm hervor: ein Paar Handschuhe, dick und steif und schwarz vom Ruß.",
-        { "text": "„Für Glut“, brummte er. „Die halten was aus. Und dann schnell in den Bach damit, oben unter den zwei krummen Kiefern, wo er aus dem Fels kommt. Da ist er am kältesten.“", "stimmen": ["koehler", "koehler"] },
+        { "wenn": { "nicht": "bach" }, "text": "„Für Glut“, brummte er. „Die halten was aus. Und dann schnell in den Bach damit, oben unter den zwei krummen Kiefern, wo er aus dem Fels kommt. Da ist er am kältesten.“", "stimmen": ["koehler", "koehler"] },
+        { "wenn": "bach", "text": "„Für Glut“, brummte er. „Die halten was aus. Damit kommst du bis zum Bach.“", "stimmen": ["koehler", "koehler"] }
+      ],
+      "weiter": "hilfe_tragen_danke"
+    },
+    "hilfe_tragen_danke": {
+      "text": [
         { "text": "Kunibert probierte sie gleich an. Sie gingen ihm bis zu den Ellbogen. „Danke“, sagte er. Der Köhler nickte nur.", "stimmen": ["kunibert"] }
       ],
       "merkt": ["handschuhe", "bach"],
@@ -526,7 +532,7 @@
       "text": [
         "Kunibert stieg hinauf zu den zwei krummen Kiefern. Zwischen den Wurzeln der größeren lag das Loch im Fels, nicht höher als ein Hund, der Rand schwarz von Ruß.",
         { "wenn": "seitengang", "text": "Wohin es führte, wusste Kunibert." },
-        { "wenn": { "nicht": "seitengang" }, "text": "Wohin es genau führte, wusste Kunibert nicht. Aber der Rauch kam aus dem Berg. Also führte es hinein." },
+        { "wenn": { "nicht": "seitengang" }, "text": "Wo Rauch herauskommt, kommt auch ein Ritter hinein, dachte Kunibert." },
         "Er schob Schild und Bündel vor sich her und kroch hinterher. Es war eng, und es roch nach kaltem Rauch. Dann lag vor ihm der Gang des Drachen, hoch und breit. Ein Stück weiter rechts schimmerte es hell. Dort war der Spalt.",
         "Am Ende des Lochs blieb Kunibert liegen, wie ein Dachs in seinem Bau, Stunde um Stunde.",
         "Draußen wurde es grau, und drinnen wurde es still. Schwere Schritte kamen den Gang herauf. Der Drache schob sich an dem Loch vorbei, Schuppe um Schuppe, so nah, dass Kunibert sie hätte zählen können. Er zählte sie nicht. Dann zwängte sich der Drache hinaus in die Dämmerung.",
@@ -571,7 +577,7 @@
     },
     "hinunter": {
       "text": [
-        { "wenn": "kreide", "text": "An der Biegung im Gang bückte sich Kunibert. Drei Striche mit der Kreide, und ein weißer Pfeil zeigte nach draußen." },
+        { "wenn": "kreide", "text": "An der Biegung im Gang bückte sich Kunibert. Drei frische Striche mit der Kreide, und ein weißer Pfeil zeigte nach draußen." },
         "Dann stand Kunibert vorn auf dem Felsvorsprung. Unter ihm lag die Höhle, groß wie eine Kirche und leer. Nur der Stein lag da, tief unten in seiner Mulde.",
         "Der Stein glühte mal heller und mal dunkler, und die ganze Höhle leuchtete mit, bis hinauf zur Decke."
       ],
@@ -590,7 +596,7 @@
     "c2": {
       "text": [
         { "wenn": "abstieg", "text": "Die Rampe hinunter ging es schnell, halb gelaufen, halb gerutscht." },
-        { "wenn": { "alle": ["seil", { "nicht": "abstieg" }] }, "text": "Kunibert schlang das Seil um einen spitzen Felsen und ließ sich hinunter, Hand über Hand, so wie er es geübt hatte. Von hier aus sah er auch eine Rampe aus Geröll, links am Vorsprung. Hinauf würde er die nehmen." },
+        { "wenn": { "alle": ["seil", { "nicht": "abstieg" }] }, "text": "Kunibert schlang das Seil um einen spitzen Felsen und ließ sich hinunter, Hand über Hand, so wie er es geübt hatte. Links vom Vorsprung lief eine Rampe aus Geröll hinunter. Hinauf würde er die nehmen." },
         "Unten war es heiß wie vor einem Backofen, und alte Schuppen knirschten unter den Stiefeln wie Eierschalen.",
         { "wenn": "sproede", "text": "Kalt taugen sie nichts, hatte der Schmied gesagt." },
         "Da lag der Stein. Klein war er, man hätte ihn unter den Arm nehmen können. Aber er glühte so weiß, dass Kunibert die Augen zukneifen musste.",
@@ -599,7 +605,7 @@
         { "wenn": { "alle": ["flasche", { "eins": ["trank", "zuheiss", "bezahlt"] }] }, "text": "In Kuniberts Tasche lag das Fläschchen, eiskalt. Er spürte es bis auf die Haut." },
         { "wenn": { "alle": ["kasten", { "eins": ["luft", "dicht"] }, { "eins": ["feuer", "schuld", "wiedergut", "lockfeuer"] }] }, "text": "Heller und dunkler. Wie ein Meiler, der Luft holt, dachte Kunibert." },
         { "wenn": { "alle": ["kasten", { "eins": ["luft", "dicht"] }, { "nicht": { "eins": ["feuer", "schuld", "wiedergut", "lockfeuer"] } }] }, "text": "Heller und dunkler. Wie Glut, die Luft holt, dachte Kunibert." },
-        "Lange blieb der Drache nie fort. Jetzt musste es schnell gehen."
+        "Gleich konnte der Drache wieder da sein. Jetzt musste es schnell gehen."
       ],
       "frage": "Wie nimmt Kunibert den Stein?",
       "nachfrage": "Na? Wie nimmt Kunibert den Stein?",
@@ -652,7 +658,7 @@
     },
     "einpacken_umhang": {
       "text": [
-        { "wenn": "handschuhe", "text": "In den Köhlerhandschuhen konnte er ihn halten. Nur leuchtete er dann wie eine Laterne. Also breitete Kunibert den Umhang aus, hob den Stein darauf und schlug die Zipfel darüber. Einen Atemzug lang war es dunkel. Dann stieg Rauch auf, und es roch nach verbrannter Wolle. Der Stein kullerte zurück in seine Mulde. Im Umhang war jetzt ein Loch, durch das eine Katze gepasst hätte." },
+        { "wenn": "handschuhe", "text": "In den Köhlerhandschuhen konnte er ihn halten. Nur leuchtete er dann wie eine Laterne. Dass Wolle qualmt, wusste Kunibert. Aber für das kurze Stück bis nach draußen? Er legte den Umhang dreifach, hob den Stein darauf und schlug die Zipfel darüber. Einen Atemzug lang war es dunkel. Dann stieg Rauch auf, und es roch nach verbrannter Wolle. Der Stein kullerte zurück in seine Mulde. Im Umhang war jetzt ein Loch, durch das eine Katze gepasst hätte." },
         { "wenn": { "nicht": "handschuhe" }, "text": "Er nahm den Umhang ab und legte ihn dreifach. Dass Wolle qualmt, wusste er. Aber so dick? Mit dem Rand seines Schilds schob er den Stein darauf und schlug die Zipfel darüber. Einen Atemzug lang ging es gut. Dann stieg Rauch auf, und es roch nach verbrannter Wolle. Der Stein kullerte zurück in seine Mulde. Im Umhang war jetzt ein Loch, durch das eine Katze gepasst hätte." }
       ],
       "weiter": "u_umhang"
@@ -727,7 +733,7 @@
     },
     "u_nichts_kuehl": {
       "text": [
-        "Bloß womit? Kunibert klopfte seine Taschen ab. Nichts als Brotkrümel. Wasser hatte er keins. Also nahm er den Schild in beide Hände und wedelte dem Stein Luft zu, kräftig, wie man eine heiße Suppe kühlt.",
+        "Bloß womit? Kunibert klopfte seine Taschen ab. Er fand Brotkrümel, aber nichts Kaltes. Wasser hatte er keins. Aber ein Sturm bläst jede Kerze aus, dachte er. Also nahm er den Schild in beide Hände und wedelte, so kräftig er konnte.",
         { "wenn": "wasser", "text": "Ein Krug Wasser hätte hier auch nichts geholfen. Dafür bräuchte es einen ganzen Bach, hatte der Schmied gesagt." },
         "Dem Stein gefiel das. Er glühte auf, heller als zuvor, und spuckte Funken. Kunibert sprang zurück.",
         { "wenn": { "alle": ["luft", { "eins": ["feuer", "schuld", "wiedergut", "lockfeuer"] }, { "nicht": { "alle": ["kasten", { "nicht": { "eins": ["sproede", "feuer"] } }] } }] }, "text": "Zu viel Luft, und ein Feuer brennt durch. Das hatte der Köhler gesagt, und er hatte recht." },
@@ -742,7 +748,17 @@
         "Am Abend in der Gaststube saß der Köhler am Herd. Kunibert setzte sich dazu und erzählte vom Stein und vom Wedeln. Der Köhler hörte zu und kratzte sich den Bart.",
         { "wenn": { "nicht": "handschuhe" }, "text": "Er griff hinter sich auf die Bank und legte ein Paar Handschuhe auf den Tisch, dick und steif und schwarz vom Ruß." }
       ],
-      "weiter": "u_nichts_kuehl_abend"
+      "weiche": [
+        { "wenn": "bach", "ziel": "u_nichts_kuehl_abend_bach" },
+        { "ziel": "u_nichts_kuehl_abend" }
+      ]
+    },
+    "u_nichts_kuehl_abend_bach": {
+      "text": [
+        { "text": "„Mit Luft mache ich morgens mein Feuer an“, brummte er. „Und was zu heiß ist, gehört in den Bach“, sagte Kunibert. Der Köhler nickte.", "stimmen": ["koehler", "kunibert"] }
+      ],
+      "merkt": ["handschuhe", "bach"],
+      "weiter": "e_stube"
     },
     "u_nichts_kuehl_abend": {
       "text": [
@@ -763,7 +779,17 @@
         "Am Abend in der Gaststube saß der Köhler am Herd, als hätte er auf Kunibert gewartet. Kunibert setzte sich dazu und hielt die Fingerspitzen an den kalten Milchbecher. Der Köhler sah die Finger an. Dann sah er Kunibert an.",
         { "wenn": { "nicht": "handschuhe" }, "text": "Er griff hinter sich auf die Bank und legte ein Paar Handschuhe auf den Tisch, dick und steif und schwarz vom Ruß." }
       ],
-      "weiter": "u_zu_heiss_abend"
+      "weiche": [
+        { "wenn": "bach", "ziel": "u_zu_heiss_abend_bach" },
+        { "ziel": "u_zu_heiss_abend" }
+      ]
+    },
+    "u_zu_heiss_abend_bach": {
+      "text": [
+        { "text": "„Heißes fasst man mit Leder an“, brummte er. „Und dann schnell in den Bach damit“, sagte Kunibert. Der Köhler nickte.", "stimmen": ["koehler", "kunibert"] }
+      ],
+      "merkt": ["handschuhe", "bach"],
+      "weiter": "e_stube"
     },
     "u_zu_heiss_abend": {
       "text": [
@@ -784,7 +810,17 @@
         "Am Abend in der Gaststube saß der Köhler am Herd, als hätte er auf Kunibert gewartet. Kunibert setzte sich dazu und legte den Umhang neben sich auf die Bank. Der Köhler hob ihn hoch und steckte einen Finger durch das Loch.",
         { "wenn": { "nicht": "handschuhe" }, "text": "Dann griff er hinter sich und legte ein Paar Handschuhe auf den Tisch, dick und steif und schwarz vom Ruß." }
       ],
-      "weiter": "u_umhang_abend"
+      "weiche": [
+        { "wenn": "bach", "ziel": "u_umhang_abend_bach" },
+        { "ziel": "u_umhang_abend" }
+      ]
+    },
+    "u_umhang_abend_bach": {
+      "text": [
+        { "text": "„Wolle brennt“, brummte er. „Leder nicht.“ „Und danach in den Bach“, sagte Kunibert. Der Köhler nickte.", "stimmen": ["koehler", "koehler", "kunibert"] }
+      ],
+      "merkt": ["handschuhe", "bach"],
+      "weiter": "e_stube"
     },
     "u_umhang_abend": {
       "text": [
@@ -803,14 +839,25 @@
         "Als sein Atem wieder ruhig ging, stieg Kunibert hinunter, im letzten Licht.",
         { "wenn": { "eins": ["mut", "pferd"] }, "text": "Am Waldrand stand die Kutsche, wie versprochen. Der Kutscher rückte ein Stück zur Seite und hielt Kunibert die Decke hin." },
         "Am Abend in der Gaststube saß der Köhler am Herd. Kunibert setzte sich dazu und erzählte vom Stein und vom Zusehen. Der Köhler hörte zu und stocherte mit dem Schürhaken in der Glut.",
-        { "wenn": { "nicht": "handschuhe" }, "text": "Er griff hinter sich auf die Bank und legte ein Paar Handschuhe auf den Tisch, dick und steif und schwarz vom Ruß." }
+        { "wenn": { "nicht": "handschuhe" }, "text": "Er griff hinter sich auf die Bank und legte ein Paar Handschuhe auf den Tisch, dick und steif und schwarz vom Ruß." },
+        { "wenn": { "nicht": "handschuhe" }, "text": "„Vom Ansehen ist noch keine Glut ausgegangen“, brummte er. „Die nimmt man mit dicken Handschuhen.“", "stimmen": ["koehler", "koehler"] },
+        { "wenn": "handschuhe", "text": "„Vom Ansehen ist noch keine Glut ausgegangen“, brummte er. Dann zeigte er auf die Handschuhe in Kuniberts Gürtel.", "stimmen": ["koehler"] }
       ],
-      "weiter": "u_abgewartet_abend"
+      "weiche": [
+        { "wenn": "bach", "ziel": "u_abgewartet_abend_bach" },
+        { "ziel": "u_abgewartet_abend" }
+      ]
+    },
+    "u_abgewartet_abend_bach": {
+      "text": [
+        { "text": "„Und danach in den Bach“, sagte Kunibert. Der Köhler nickte.", "stimmen": ["kunibert"] }
+      ],
+      "merkt": ["handschuhe", "bach"],
+      "weiter": "e_stube"
     },
     "u_abgewartet_abend": {
       "text": [
-        { "wenn": { "nicht": "handschuhe" }, "text": "„Vom Ansehen ist noch keine Glut ausgegangen“, brummte er. „Die nimmt man mit dicken Handschuhen. Und was zu heiß ist, gehört in den Bach, oben bei den krummen Kiefern.“", "stimmen": ["koehler", "koehler"] },
-        { "wenn": "handschuhe", "text": "„Vom Ansehen ist noch keine Glut ausgegangen“, brummte er. Er sah die Handschuhe in Kuniberts Gürtel und nickte. „Und was zu heiß ist, gehört in den Bach, oben bei den krummen Kiefern.“", "stimmen": ["koehler", "koehler"] }
+        { "text": "„Und was zu heiß ist, gehört in den Bach, oben bei den krummen Kiefern.“", "stimmen": ["koehler"] }
       ],
       "merkt": ["handschuhe", "bach"],
       "weiter": "e_stube"
