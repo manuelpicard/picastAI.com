@@ -148,6 +148,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-3.md` überarbeitet und mit Station 2 freigegeben sind, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle.
 - Angelegt (22.12.2026, 09:50, Chat, vorläufig): damit die Werkstatt im höheren Takt nicht auf die nächste Planung warten muss.
 - Dazu (22.12.2026, 22:30, Chat, vorläufig): Das Gerüst (Station 4) ist schon da, im Chat gebaut und gegengelesen (Auftrag, Fassung 20). Es fehlen die Folgen. Vor Tag 6 und 7 das Gerüst dieser Tage noch einmal gegenlesen.
+- Dazu (23.12.2026, 07:50, Lauf „Prüfen“, vorläufig): Das Gegenlesen ist erledigt, das Gerüst ist danach überarbeitet (PR #368). Tag 1 kann als Entwurf geschrieben werden, sobald Staffel 2 fertig ist.
 
 ### N1222-0950-b · Staffel 4: Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1222-0950-a · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
