@@ -37,7 +37,7 @@
       "text": [
         "Kunibert hüpfte. Klack machte der Stiefel. Tapp machte die Socke. Klack, tapp, bis ans kleine Fenster.",
         { "wenn": "schuppe", "text": "Dort stand der andere Stiefel, mitten auf der grauen Schuppe. Der hatte Wache." },
-        "Vom Bach kroch Nebel zwischen die Häuser, weiß wie Milch. Sonst rührte sich nichts. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
+        "Vom Bach kroch Nebel zwischen die Häuser, weiß wie Milch. Im Hof stand der Hahn, den Hals ganz lang, und sah zum Bach hinunter. Dann sah er zu Kunibert herauf, als wäre jetzt Kunibert dran."
       ],
       "weiter": "topf"
     },
@@ -67,7 +67,7 @@
         { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder. Da war es wieder ein ganz gewöhnliches Haus, und Kunibert schlief ein, so wie er war.", "stimmen": ["wirtin"] },
         "Als er zum zweiten Mal aufwachte, schien die Sonne, und er hatte immer noch einen Stiefel an.",
         { "text": "Er machte das kleine Fenster auf und gähnte. Beim Gähnen gehen die Augen zu, da kann man nichts machen. Als er sie wieder aufmachte, saß draußen die Dohle, und auf dem Fensterbrett lag ein Hölzchen, schwarz und angekohlt. Sonst holte sie immer etwas. Heute brachte sie etwas. Das war fast noch verdächtiger.", "klang": "dohle" },
-        { "wenn": "schuppe", "text": "Dabei sah sie auf den anderen Stiefel und auf die graue Schuppe darunter. Das sollte wohl ein Tausch sein. Kunibert steckte die Schuppe schnell ein." },
+        { "wenn": "schuppe", "text": "Die wollte tauschen! Kunibert steckte schnell die graue Schuppe ein, die unter dem anderen Stiefel lag." },
         "Unten war der Herd warm, und es gab Brei. Dafür war die Glut im Waschhaus fort, drüben am Bach, unter dem großen Kessel. Drei Waschfrauen wärmten sich die blauen Finger.",
         "Der Hahn hatte das halbe Dorf geweckt. Eine Waschfrau gähnte, dann gähnte der Schmied, und dann hatte Kunibert es wieder. Ein Gähnen bleibt nie allein.",
         "Da stand der Müller auf. Gestern hatte er noch nichts gesagt, er wollte erst darüber schlafen. Aber schlafen konnte ja keiner. In der Nacht, als dem Köhler die Glut fortkam, da habe ich jemanden gesehen, sagte er. Oben am Meiler. Der Mond schien noch.",
@@ -168,8 +168,9 @@
     "baeckerin": {
       "text": [
         { "text": "In der Backstube war es so warm, dass Kunibert gleich den Umhang aufmachte. Es roch nach frischem Brot. „Guten Morgen“, sagte er. Gute Nacht, sagte die Bäckerin.", "stimmen": ["kunibert"] },
-        "Für sie war jetzt Abend. Wenn die anderen aufstehen, geht eine Bäckerin ins Bett. Nur den einen Teig wollte sie noch kneten. Sie gähnte, und weil sie beide Hände im Teig hatte, konnte sie keine davorhalten. Kunibert sah alle ihre Zähne. Dann gähnte er auch. Es half nichts, er musste.",
-        "Er fing vom Müller an und von dem Topf. Die Bäckerin sah nicht auf. Sie sagte nicht ja, und sie sagte nicht nein. Aber sie knetete auf einmal doppelt so schnell. Auf dem Brett über dem Ofen stand ein Glas, darin rieselte Sand."
+        "Für sie war jetzt Abend. Wenn die anderen aufstehen, geht eine Bäckerin ins Bett. Nur den einen Teig wollte sie noch kneten. Sie gähnte, und weil sie beide Hände im Teig hatte, konnte sie keine davorhalten. Kunibert sah alle ihre Zähne. Dann gähnte er auch.",
+        { "text": "„Du hast vorhin nichts gesagt, als der Müller erzählt hat“, sagte Kunibert. Und jetzt sage ich auch nichts, sagte die Bäckerin. Sie knetete auf einmal doppelt so schnell. Wenn der Müller nachts etwas sieht, dann nicken alle. Wenn ich etwas sehe, dann heißt es: Die hat zu lange in den Ofen geguckt.", "stimmen": ["kunibert"] },
+        "Auf dem Brett über dem Ofen stand ihr Stundenglas. Darin rieselte der Sand, ganz leise, von oben nach unten."
       ],
       "frage": "Was tut Kunibert bei der Bäckerin?",
       "nachfrage": "Na? Was tut Kunibert bei der Bäckerin?",
@@ -184,7 +185,7 @@
           "ziel": "b_zeuge"
         },
         "laterne": {
-          "sagt": "Sich das Glas mit dem Sand zeigen lassen.",
+          "sagt": "Sich zeigen lassen, was sie mit dem Stundenglas macht.",
           "ziel": "b_glas"
         }
       },
@@ -196,10 +197,10 @@
       "text": [
         { "text": "„Was hast du heute Nacht gesehen?“, fragte Kunibert. Die Hände der Bäckerin blieben stehen. Sie ging zur Tür und machte sie zu. Dann erzählte sie es. Aber sie erzählte es dem Teig, nicht ihm.", "stimmen": ["kunibert"] },
         "Etwas Graues, sagte sie. Lang und grau, man hat es im Dunkeln kaum gesehen. Es ist ins Waschhaus hinein. Dann kam es wieder heraus und flog fort, ganz tief über dem Bach. Und da hat es geglimmt, mitten im Bauch, ganz rot. Wie eine Laterne mit rotem Glas. Nur dass keiner sie getragen hat.",
-        { "wenn": "glutbauch", "text": "Rot von innen. Das hatte Kunibert schon einmal gesehen, gestern, am Rand einer grauen Schuppe. Also hatte er sich nicht getäuscht." },
-        { "text": "Kunibert dachte nach. Hinein war es grau. Im Waschhaus lag die Glut. Und heraus kam es mit einem roten Licht im Bauch. „Das war keine Laterne“, sagte er. „Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": { "nicht": "glutbauch" }, "text": "Kunibert dachte nach. Hinein war es grau. Im Waschhaus lag die Glut. Und heraus kam es mit einem roten Licht im Bauch. „Das war keine Laterne“, sagte er. „Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": "glutbauch", "text": "Rot von innen! Kunibert musste nicht lange nachdenken. Genau so hatte gestern der Rand der grauen Schuppe geleuchtet. „Das war keine Laterne“, sagte er. „Der hat die Glut in sich, und sie scheint ihm durch die Haut. Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
         "Jetzt sah die Bäckerin doch auf. Die Alte im Wald war das jedenfalls nicht, sagte sie. Die hat keine rote Laterne. Und fliegen kann sie auch nicht. Sie überlegte. Glaube ich, sagte sie.",
-        "Ob sie das auch den anderen erzählen wollte? Nein, das wollte sie nicht. Wer glaubt schon einer Bäckerin, die nachts Gespenster sieht. Dann zog sie am hellen Vormittag die Vorhänge zu und wünschte Kunibert noch einmal eine gute Nacht."
+        "Ob sie das auch den anderen erzählen wollte? Da zeigte sie mit dem Daumen auf den Ofen und schüttelte den Kopf. Dann zog sie am hellen Vormittag die Vorhänge zu und wünschte Kunibert noch einmal eine gute Nacht."
       ],
       "merkt": "glutbauch",
       "weiter": "abend"
@@ -209,7 +210,7 @@
         "Kunibert krempelte die Ärmel hoch und griff in den Teig. Der Teig griff zurück. Er hielt beide Hände fest, und als Kunibert eine herauszog, kam der halbe Teig mit.",
         "Kunibert knetete, bis ihm die Arme zitterten. Dann schleppte er noch drei Säcke Mehl aus dem Keller herauf. Die Bäckerin sah ihm zu und wartete auf die Frage. Aber Kunibert fragte nicht, was sie gesehen hatte. Er fragte etwas anderes.",
         { "text": "„Würdest du es auch den anderen sagen?“, fragte er. „Vor dem ganzen Dorf?“", "stimmen": ["kunibert", "kunibert"] },
-        "Die Bäckerin klopfte den Teig rund, dreimal, viermal, fünfmal. Etwas Graues war es, sagte sie dann. Und die Alte war es nicht. Ich dränge mich nicht vor. Aber wenn du mich aufrufst, vor allen, dann stehe ich auf und sage, was ich gesehen habe.",
+        "Die Bäckerin klopfte den Teig rund, dreimal, viermal, fünfmal. Etwas Graues war es, sagte sie dann. Und die Alte war es nicht. Ich dränge mich nicht vor. Aber wenn du mich aufrufst, vor allen, dann stehe ich auf und sage, was ich gesehen habe. Und wer dann etwas vom Ofen sagt, der backt sich sein Brot selber.",
         "Darauf gab sie ihm die Hand, und die war voll Mehl. Mit der anderen klopfte sie ihm auf den Rücken, und die war auch voll Mehl. Auf Kuniberts Umhang konnte man danach jeden Finger zählen.",
         "Dann zog sie am hellen Vormittag die Vorhänge zu. Gute Nacht, Ritter, sagte sie."
       ],
@@ -218,11 +219,11 @@
     },
     "b_glas": {
       "text": [
-        "Die Bäckerin drehte das Glas um, und der Sand rieselte von vorn. Immer wenn er unten ist, sagte sie, kommt das nächste Blech in den Ofen. So geht die ganze Nacht. Und sie zählte es ihm auf. Erst die Brötchen. Dann das dunkle Brot. Dann der Hahn. Dann die Brezeln.",
-        { "text": "„Der Hahn?“, fragte Kunibert. Natürlich nicht in den Ofen, sagte die Bäckerin. Der kräht dann. Jedes Mal im selben Glas, gleich wenn der Mond untergegangen ist. Kälter wird es in der ganzen Nacht nicht. Da mache ich schnell die Ofentür zu, sagte sie, damit mir die Hitze nicht davonläuft.", "stimmen": ["kunibert"] },
-        { "wenn": { "nicht": "stunde" }, "text": "„Und das macht er jede Nacht?“, fragte Kunibert. Die Bäckerin schüttelte den Kopf. Wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln. Und am Morgen darauf fehlt im ganzen Dorf keine Glut.", "stimmen": ["kunibert"] },
+        "Die Bäckerin drehte das Stundenglas um, und der Sand rieselte von vorn. Immer wenn er unten ist, sagte sie, kommt das nächste Blech in den Ofen. So geht die ganze Nacht. Und sie zählte es ihm auf. Erst die Brötchen. Dann das dunkle Brot. Dann der Hahn. Dann die Brezeln.",
+        { "text": "„Der Hahn?“, fragte Kunibert. Natürlich nicht in den Ofen, sagte die Bäckerin. Sie tippte an das Glas. Da war ein Strich aus Ruß. Steht der Sand hier, sagte sie, dann kräht er. Immer genau hier.", "stimmen": ["kunibert"] },
+        { "wenn": { "nicht": "stunde" }, "text": "„Und das macht er jede Nacht?“, fragte Kunibert. Jede klare Nacht, sagte die Bäckerin. Dann ist gerade der Mond untergegangen, und es wird so kalt, dass ich sogar die Ofentür zumache. Aber wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln. Und am Morgen darauf fehlt im ganzen Dorf keine Glut.", "stimmen": ["kunibert"] },
         { "wenn": { "nicht": "stunde" }, "text": "Kunibert sah dem Sand zu. In einer klaren Nacht geht der Mond unter, und dann kommt der Dieb. Dann kräht der Hahn. Und bei Regen bleiben alle beide daheim." },
-        { "wenn": "stunde", "text": "Das mit dem Mond wusste Kunibert schon. „Der Hahn kräht, weil dann der Dieb da ist“, sagte er. „Und der kommt nur in klaren Nächten.“ Die Bäckerin hob die Augenbrauen. Stimmt, sagte sie. Wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln.", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": "stunde", "text": "„Dann ist nämlich gerade der Mond untergegangen“, sagte Kunibert, „und der Dieb ist da. Aber nur in klaren Nächten.“ Die Bäckerin hob die Augenbrauen. Stimmt, sagte sie. Wenn es regnet, fällt der Hahn aus. Dann gibt es nach dem dunklen Brot gleich die Brezeln.", "stimmen": ["kunibert", "kunibert"] },
         "So pünktlich war im ganzen Tal nur noch die Suppe der Wirtin. Auf diesen Dieb konnte man sich fast verlassen.",
         "Oben im Glas war kein Sand mehr. Die Bäckerin schob ihm noch eine Brezel hin. Dann zog sie am hellen Vormittag die Vorhänge zu und wünschte ihm eine gute Nacht."
       ],
@@ -231,7 +232,7 @@
     },
     "b_abwarten": {
       "text": [
-        "Kunibert wartete ab, ob sie von selbst anfing. Das tat sie auch. Sie fing vom Wetter an. Dann kam der Preis für das Mehl, und dann kam wieder das Wetter. Sie schob ihm ein warmes Brötchen hin, und Kunibert kaute und wartete.",
+        "Kunibert wartete ab, ob sie nicht doch von selbst anfing. Das tat sie auch. Sie fing vom Wetter an. Dann kam der Preis für das Mehl, und dann kam wieder das Wetter. Sie schob ihm ein warmes Brötchen hin, und Kunibert kaute und wartete.",
         "Die Sätze der Bäckerin wurden immer langsamer. Mitten im Mehlpreis sank ihr der Kopf auf die Brust. Da stand sie, beide Hände im Teig, und schlief.",
         "Das war nie im Leben die Alte, murmelte sie. Dann schnarchte sie.",
         "Kunibert hätte gern gewusst, wer es dann war. Aber wer die ganze Nacht für andere Brot backt, den weckt man nicht. Er schlich auf Zehenspitzen hinaus und machte die Tür so leise zu, wie ein Ritter das kann."
@@ -241,7 +242,7 @@
     "hirte": {
       "text": [
         "Auf der Bachwiese hing noch der Nebel von der Nacht, den ganzen Bach entlang, bis zur alten Weide. Die Schafe fraßen, und die Lämmer sprangen. Der Hund lag im Gras, mit dem Rücken zum Bach.",
-        { "text": "Der Hirtenjunge saß auf einem Stein und schnitzte an einem Stock. „Guten Morgen“, sagte Kunibert. Der Junge nickte. „Schöne Lämmer“, sagte Kunibert. Der Junge nickte. Dann gähnte er. Der Hund gähnte mit, und zwei Schafe gähnten auch, und Kunibert sowieso. Das war das ganze Gespräch.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "Der Hirtenjunge saß auf einem Stein und schnitzte an einem Stock. „Guten Morgen“, sagte Kunibert. Der Junge nickte. „Schöne Lämmer“, sagte Kunibert. Der Junge nickte. Dann gähnte er, und zwei Schafe gähnten mit, und Kunibert sowieso. Das war das ganze Gespräch.", "stimmen": ["kunibert", "kunibert"] },
         "Unten am Ufer blökte es. Dort steckte ein Lamm im Schlamm, bis zum Bauch. Es sah aus, als hätte einer die untere Hälfte vergessen."
       ],
       "frage": "Was tut Kunibert auf der Bachwiese?",
@@ -269,7 +270,7 @@
     "h_weide": {
       "text": [
         "Das Lamm hatte der Junge mit einem Griff heraus. Dafür brauchte er keinen Ritter. Also ging Kunibert am Bach entlang, in den Nebel hinein.",
-        { "text": "Zuerst sah er noch seine Stiefel. Dann sah er sie nicht mehr. Klong! Sein Helm war gegen einen Baum gestoßen. Es war die alte Weide.", "klang": "bach" }
+        "Zuerst sah er noch seine Stiefel. Dann sah er sie nicht mehr. Dong! Sein Helm war gegen einen Baum gestoßen. Es war die alte Weide."
       ],
       "weiche": [
         {
@@ -297,7 +298,7 @@
         { "text": "„Da bist du ja“, sagte Kunibert und rückte den Helm gerade. Es regnete Weidenkätzchen. Die Weide kannte er. Suchen musste er hier nichts mehr. Er musste nur vergleichen.", "stimmen": ["kunibert"] },
         "Oben hing ein Ast herunter, der war gestern noch heil gewesen. Unten hatte der Regen den Schlamm glatt gewaschen wie einen Teller. Jetzt standen neue Tritte darin, tief wie Suppenschüsseln. Und wieder lief ein breiter Streifen plattes Gras auf das Dorf zu.",
         { "text": "„Schon wieder derselbe Baum“, sagte Kunibert. So wie der Schmied im Gasthaus immer auf derselben Bank sitzt. Gestern hatte er es sich gedacht. Heute wusste er es.", "stimmen": ["kunibert"] },
-        "Und warum keiner den Dieb kommen sah, das wusste er jetzt auch. In so einem Nebel sieht ein Ritter ja nicht einmal einen Baum, den er kennt.",
+        "Dass man im Nebel nichts sieht, hatte er gestern schon gesagt. Heute hatte er es am eigenen Helm gemerkt.",
         "Als er wieder zu den Schafen kam, war sein Helm voller Weidenkätzchen, silbern und weich, bis über die Ohren. Der Junge sah ihn an. Er sah seine Lämmer an. Dann musste er sich ganz schnell umdrehen, und seine Schultern wackelten."
       ],
       "weiter": "abend"
@@ -309,7 +310,7 @@
         { "wenn": { "nicht": "abdruck" }, "text": "So etwas überlässt man nicht dem nächsten Regen. Kunibert stach mit dem Rand von seinem Schild rundherum in den Lehm. Dann hob er den ganzen Tritt heraus und trug ihn auf dem Schild davon wie einen Kuchen. Einen sehr schweren Kuchen." },
         { "wenn": "abdruck", "text": "Den Fuß kannte Kunibert. Er legte die Hand hinein, wie gestern bei der Schindel auf dem Dach. Drei Zehen, eine Ferse, es war derselbe. Mitnehmen musste er ihn nicht. So einen hatte er schon daheim, neben dem Bett. Also klopfte er sich den Schlamm von der Hose und ging." },
         "Der Junge sah ihm nach. Er machte den Mund auf, als wollte er etwas sagen. Aber da war Kunibert schon auf dem Weg.",
-        { "wenn": { "nicht": "abdruck" }, "text": "Im Gasthaus machte ihm die Wirtin einen Platz neben dem Herd frei, gleich neben dem Brot. „In zwei Tagen ist er hart wie ein Ziegel“, sagte sie. „Vorher zerläuft er jedem in der Hand.“ Kunibert deckte ein Tuch darüber. Sonst schnitt sich noch einer ein Stück ab.", "stimmen": ["wirtin", "wirtin"] }
+        { "wenn": { "nicht": "abdruck" }, "text": "Im Gasthaus holte die Wirtin schon ein Messer. Dann sah sie genauer hin und legte es wieder weg. „Den trägst du besser nach oben“, sagte sie. „Neben den Schornstein, da ist es warm. In ein paar Tagen ist er hart wie ein Ziegel.“", "stimmen": ["wirtin", "wirtin"] }
       ],
       "merkt": "abdruck",
       "weiter": "abend"
@@ -330,8 +331,8 @@
     "h_warten": {
       "text": [
         "Kunibert setzte sich neben den Jungen ins Gras und wartete. Er fragte nichts. Der Junge stand einmal auf, zog das Lamm aus dem Schlamm wie eine Rübe und schnitzte weiter.",
-        "Die Schafe fraßen sich von links nach rechts über die Wiese. Dann fraßen sie sich von rechts nach links. Der Junge gähnte. Kunibert gähnte zurück. So verging der Vormittag.",
-        "Dann war der Stock fertig, und er war ein Hahn geworden. Der Schnabel stand weit offen, und wo die Augen hingehörten, waren zwei Striche. So hat es ausgesehen, sagte der Junge. Kunibert hatte sofort zehn Fragen im Kopf. Er nickte nur.",
+        "Die Schafe fraßen sich von links nach rechts über die Wiese. Dann fraßen sie sich von rechts nach links. So verging der Vormittag.",
+        "Dann war der Stock fertig, und er war ein Hahn geworden. Der Schnabel stand weit offen, und wo die Augen hingehörten, waren zwei Striche. Solche Augen hat es gemacht, sagte der Junge. Kunibert hatte sofort zehn Fragen im Kopf. Er nickte nur.",
         "Da redete der Junge weiter. In der Nacht war ihm ein Lamm davongelaufen. Er trug es heim, und im Waschhaus stand etwas Graues, lang wie ein Heuwagen. Es hatte die Schnauze in der Glut und schlürfte, und dabei kniff es die Augen fest zu. Wie der Hahn, wenn er kräht. Der Junge ging auf Zehenspitzen vorbei, und es merkte nichts.",
         "Erst als es wieder herumschnupperte, gingen die Augen auf. Gelb waren die. Da bin ich gerannt, sagte der Junge.",
         "So viel hatte er den ganzen Winter nicht geredet. Er steckte den hölzernen Hahn in die Tasche. Wenn du mich fragst, sagte er, vor allen, dann sage ich es auch den Großen. Kunibert nickte. Das konnte er jetzt richtig gut."
@@ -347,7 +348,8 @@
       "text": [
         "Am Brunnen war die halbe Mauer bemalt. Etwas Langes, Graues zog sich über die Steine, und sein Bauch war rot. Die Waschfrauen holten Wasser und lachten. Kinder malen viel, sagten sie.",
         { "text": "Vor dem Bild standen die drei Kinder. „Habt ihr gut geschlafen?“, fragte Kunibert. Ganz fest, sagte das Große und gähnte. Die ganze Nacht, sagte das Mittlere und gähnte auch. Das Kleinste wollte nicht gähnen. Es verschränkte die Arme und kniff den Mund zu, bis ihm die Backen wackelten. Da quakte es in seiner Hosentasche.", "stimmen": ["kunibert"] },
-        { "text": "Also gut, flüsterte das Große. Sie waren in der Nacht draußen gewesen, Frösche fangen. Aber das soll keiner wissen. „Das sagt ihr daheim am besten selber“, sagte Kunibert. „Frösche gibt es übrigens auch am Tag.“ Die drei sahen auf ihre Füße. Dann sahen sie auf ihr Bild.", "stimmen": ["kunibert", "kunibert"] }
+        { "text": "Also gut, flüsterte das Große. Sie waren in der Nacht draußen gewesen, Frösche fangen. Aber das soll keiner wissen. „Das sagt ihr daheim am besten selber“, sagte Kunibert. „Frösche gibt es übrigens auch am Tag.“ Die drei sahen auf ihre Füße.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Und was habt ihr da gemalt?“, fragte er. Das Große sah sich nach allen Seiten um. Das sagen wir nicht, flüsterte es. Das Wort hat der Schmied verboten.", "stimmen": ["kunibert"] }
       ],
       "frage": "Was tut Kunibert bei den Kindern?",
       "nachfrage": "Na? Was tut Kunibert bei den Kindern?",
@@ -372,7 +374,7 @@
     },
     "ki_bach": {
       "text": [
-        { "text": "Sie zogen Kunibert an beiden Händen zur steinernen Brücke. Im Vorbeilaufen nahm das Große ein nasses Betttuch von der Leine, und die Waschfrauen riefen ihm etwas hinterher. Auf der Brücke zeigten alle drei den Bach hinauf. Dort hing immer noch Nebel über dem Wasser.", "klang": "bach" }
+        "Sie zogen Kunibert an beiden Händen zur steinernen Brücke. Im Vorbeilaufen nahm das Große ein nasses Betttuch von der Leine, und die Waschfrauen riefen ihm etwas hinterher. Auf der Brücke zeigten alle drei den Bach hinauf. Dort hing immer noch Nebel über dem Wasser."
       ],
       "weiche": [
         {
@@ -416,10 +418,11 @@
     },
     "ki_bild": {
       "text": [
-        { "text": "Kunibert ging so nah an die Mauer, dass er Kreide an die Nase bekam. Außen war alles grau, Strich neben Strich. Aber zwischen den Strichen war es rot, vom Bauch bis hinauf zum Hals. „Warum ist es innen rot?“, fragte er.", "stimmen": ["kunibert"] },
-        "Weil es geleuchtet hat, sagte das Kleinste. Es sagte das so, wie man sagt, dass Schnee kalt ist. Erst war es nur grau, da hat man es kaum gesehen. Dann hat es im Waschhaus die ganze Glut ausgeschlürft. Und dann hat es innen drin geleuchtet, wie eine Laterne.",
+        "Kunibert ging so nah an die Mauer, dass er Kreide an die Nase bekam. Außen war alles grau, Strich neben Strich. Aber zwischen den Strichen war es rot, vom Bauch bis hinauf zum Hals.",
+        { "wenn": { "nicht": "glutbauch" }, "text": "„Warum ist es innen rot?“, fragte er. Weil es geleuchtet hat, sagte das Kleinste. Es sagte das so, wie man sagt, dass Schnee kalt ist.", "stimmen": ["kunibert"] },
+        { "wenn": "glutbauch", "text": "Dieses Rot kannte Kunibert, vom Rand der grauen Schuppe gestern in der Schmiede. „Das Rot kommt von innen“, sagte er. Das Kleinste nickte. Für das Kleinste war das so klar, wie dass Schnee kalt ist.", "stimmen": ["kunibert"] },
+        "Erst war es nur grau, sagte es, da hat man es kaum gesehen. Dann hat es im Waschhaus die ganze Glut ausgeschlürft. Und dann hat es innen drin geleuchtet, wie eine Laterne.",
         "Die Waschfrauen lachten schon wieder. Kunibert lachte nicht. Das Kleinste hielt ihm die Hand hin. Darin lag ein Krümel rote Kreide, klein wie eine Erbse. Das ganze Stück ist draufgegangen, sagte es. Und das war neu.",
-        { "wenn": "glutbauch", "text": "Dieses Rot kannte Kunibert. Gestern hatte er es am Rand einer grauen Schuppe gesehen, und da kam es auch von innen." },
         { "text": "„Ich glaube dir“, sagte er. Denn keiner verbraucht sein ganzes Stück rote Kreide für etwas, das es nicht gibt.", "stimmen": ["kunibert"] }
       ],
       "merkt": "glutbauch",
@@ -429,7 +432,9 @@
       "text": [
         "Kunibert wartete ab. Erst sollten die Waschfrauen gehen, dann wollte er in Ruhe fragen. Die Waschfrauen hatten Zeit. Der Frosch hatte keine. Er sprang aus der Hosentasche, das Kleinste sprang hinterher, die zwei anderen auch, und weg waren sie, alle vier, den Bach hinunter.",
         "Dann nahm eine Waschfrau ihren nassen Lappen und wischte über die Mauer, einmal hin und einmal her. Von dem langen Grauen blieb nur ein Schmierfleck.",
-        "Auf der Stufe lag noch ein Krümel Kreide. Kunibert hob ihn auf. Er war rot. Etwas Graues hatten sie gemalt, und dafür war die ganze rote Kreide draufgegangen. Darüber dachte Kunibert nach, bis es Abend wurde. Und dann immer noch."
+        "Auf der Stufe lag noch ein Krümel Kreide. Er war rot, und mehr war von dem Stück nicht übrig. Kunibert legte ihn oben auf die Mauer, damit das Kleinste ihn wiederfand.",
+        { "wenn": { "nicht": "glutbauch" }, "text": "Für einen einzigen Bauch war das sehr viel Rot. Darüber dachte er nach, bis es Abend wurde. Und dann immer noch." },
+        { "wenn": "glutbauch", "text": "Wozu man für einen einzigen Bauch so viel Rot braucht, das wusste er. Rot von innen. Also hatten die drei es wirklich gesehen. Und er hatte sie nicht gefragt." }
       ],
       "weiter": "abend"
     },
@@ -439,7 +444,8 @@
         "Der Müller erzählte schon wieder, und jetzt hörten alle zu. Der Topf war seit dem Morgen gewachsen. Die alte Frau konnte ihn nur noch rollen.",
         { "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }] }, "text": "Die Bäckerin saß nicht dabei. Die schlief jetzt, damit sie nachts wach sein konnte. Aber auf Kuniberts Umhang war noch ihre Hand aus Mehl. Er klopfte sie nicht ab." },
         { "wenn": "z_hirte", "text": "Der Hirtenjunge saß nicht dabei. Der war draußen bei seinen Lämmern. Aufrufen kann man nur einen, der da ist. Kunibert aß seine Suppe und konnte warten." },
-        { "wenn": { "alle": [{ "nicht": "zeuge" }, { "eins": ["stunde", "anflug", "scheu", "augenzu", "glutbauch", "schuppe", "abdruck"] }] }, "text": "Kunibert wusste etwas, das nicht in die Geschichte vom Müller passte. Noch war es nur ein kleines Stück. Er behielt es für sich und aß seine Suppe." },
+        { "wenn": { "alle": [{ "nicht": "zeuge" }, { "eins": ["schuppe", "abdruck"] }] }, "text": "Kunibert hätte ja etwas zum Zeigen gehabt. Aber zeigen kann man nur, wenn einer hinsieht. Und alle sahen auf die Hände vom Müller, die immer weiter auseinandergingen." },
+        { "wenn": { "alle": [{ "nicht": { "eins": ["zeuge", "schuppe", "abdruck"] } }, { "eins": ["stunde", "anflug", "scheu", "augenzu", "glutbauch"] }] }, "text": "Kunibert wusste etwas, das nicht in die Geschichte vom Müller passte. Aber gegen so einen großen Topf kam er damit heute nicht an." },
         { "text": "Morgen gehen wir hin, sagte einer, alle zusammen. „Morgen regnet es“, sagte die Wirtin. Es klang, als hätte sie den Regen bestellt. Alle sahen zum Fenster, und auf einmal war es ganz still.", "stimmen": ["wirtin"] },
         "Da spürte Kunibert etwas kommen. Es fing ganz unten im Bauch an und stieg höher und höher."
       ],
