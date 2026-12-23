@@ -9,7 +9,8 @@
    "text": [
     "In der Nacht hat der Hahn gekräht, im Dunkeln. Am Morgen ist der Backofen der Bäckerin kalt: Zum ersten Mal gibt es im Dorf kein Brot. Wo ein Topf über der Glut stand, ist sie noch da; der Dieb ist einfach zum Nächsten gegangen.",
     "Der Hahn kräht am Morgen noch einmal, heiser, mit zugekniffenen Augen, wie er es immer tut. Die Dohle zieht ihm dabei eine Schwanzfeder aus. Er merkt es erst, als er die Augen wieder aufmacht. Der Kutscher lacht: Wer den Schnabel voll hat, sieht nichts. (Für alle; der Satz ist ein Witz über den Hahn und wird nirgends erklärt.)",
-    "Mittags unter der Linde. Der Schmied führt das Wort, der Müller erzählt seine Geschichte. Es wird beschlossen: Noch eine Nacht ohne Glut, und der Kutscher spannt an und fährt die Alte über die Brücke, mit allem, was ihr gehört. Keiner will ihr etwas tun. Sie wollen nur wieder warm essen. Die Bäckerin: Dann packe ich ihr Brot ein, wenn ich wieder welches habe. Kunibert sagt: Heute Nacht wache ich an der Esse. Der Schmied: Gut. Dann siehst du sie ja."
+    "Mittags unter der Linde. Der Schmied führt das Wort, der Müller erzählt seine Geschichte. Einer fragt nach Töpfen für alle. Der Schmied: Über einen Backofen und einen Meiler passt kein Topf. Und soll ich jede Nacht alles zudecken, wegen der da?",
+    "Es wird beschlossen: Noch eine Nacht ohne Glut, und der Kutscher spannt an und fährt die Alte über die Brücke, mit allem, was ihr gehört. Keiner will ihr etwas tun. Sie wollen nur wieder warm essen. Die Bäckerin: Dann packe ich ihr Brot ein, wenn ich wieder welches habe. Kunibert sagt: Heute Nacht wache ich an der Esse. Der Schmied: Gut. Dann siehst du sie ja."
    ],
    "frage": "Wie bereitet Kunibert sich auf die Nacht vor?",
    "ohne_wahl": "schild",
@@ -62,7 +63,7 @@
   },
   "v_streuen": {
    "text": [
-    "Die Bäckerin hat kein Brot, aber Mehl hat sie. Kunibert streut es dünn auf den Boden der Schmiede, rund um die Esse, bis zur Tür. Der Schmied schüttelt den Kopf: Die Alte geht barfuß, das weiß jeder."
+    "Die Bäckerin hat kein Brot, aber Mehl hat sie. Kunibert streut es dünn auf den Boden der Schmiede, rund um die Esse, bis zur Tür. Vor die Esse legt er ein Brett und bestreut es auch. Der Schmied schüttelt den Kopf: Die Alte geht barfuß, das weiß jeder."
    ],
    "weiter": "wache"
   },
@@ -82,6 +83,10 @@
    "text": [
     "Nacht in der Schmiede. Die Esse ist zugedeckt wie jede Nacht: Die Glut liegt dunkel und still unter der Asche. Kunibert sitzt hinter dem Amboss, die Laterne neben sich, die Klappe zu. Die Läden sind zu; vom Himmel sieht er nichts. Es wird so kalt, dass der Atem dampft.",
     {
+     "wenn": "v_glas",
+     "text": "Mit v_glas: Das Stundenglas steht neben ihm. Den Sand darin sieht er im Dunkeln nicht."
+    },
+    {
      "wenn": "stunde",
      "text": "Mit stunde: Kunibert weiß, wann es kommt: wenn der Mond unter ist. Bis dahin hat er gedöst. Jetzt ist er hellwach und zählt seine Atemzüge. Dann kräht im Dorf der Hahn, mitten im Dunkeln."
     },
@@ -96,7 +101,7 @@
    "takt": {
     "frage": "Wann deckt Kunibert die Laterne auf? Drück eine Taste, wenn es so weit ist.",
     "vorher": {
-     "text": "Es schnuppert. Lange. Die Luft zieht durch die Schmiede, hin und her, hin und her. Zwei gelbe Augen wandern über den Amboss, über die Zangen, über die Wand.",
+     "text": "Es schnuppert. Lange. Die Luft zieht durch die Schmiede, hin und her, hin und her. Zwei gelbe Augen wandern über die Zangen, über die Wand, über die Decke.",
      "klang": "schnuppern"
     },
     "fenster": {
@@ -110,7 +115,7 @@
   },
   "na_frueh": {
    "text": [
-    "Zu früh: Kunibert reißt die Klappe auf, während es noch schnuppert. Die gelben Augen sehen das Licht sofort. Ein heiseres Fauchen, ohne Feuer, und das Tor ist leer. Kunibert hat nur einen grauen Schwanz gesehen. Er läuft hinaus: Nebel am Bach, sonst nichts. Als er zurückkommt, ist die Esse leer. Es war noch einmal da, im Dunkeln, hinter seinem Rücken. Kunibert weiß jetzt: Vor dem Licht läuft es davon. Im Dunkeln kommt es wieder."
+    "Zu früh: Kunibert reißt die Klappe auf, während es noch schnuppert. Die gelben Augen sehen das Licht sofort. Ein heiseres Fauchen, ohne Feuer, und das Tor ist leer. Kunibert hat nur einen grauen Schwanz gesehen. Er läuft hinaus: Nebel am Bach, sonst nichts. Als er zurückkommt, ist die Esse leer. Es war noch einmal da, im Dunkeln. Kunibert weiß jetzt: Vor dem Licht läuft es davon. Es will nur Glut, die still und dunkel glimmt."
    ],
    "merkt": "scheu",
    "weiter": "na_morgen"
@@ -130,7 +135,25 @@
   },
   "na_morgen": {
    "text": [
-    "Der Himmel wird grau."
+    "Der Himmel wird grau.",
+    {
+     "wenn": {
+      "alle": [
+       "v_mehl",
+       "abdruck"
+      ]
+     },
+     "text": "Mit v_mehl und abdruck (er kennt den Tritt schon): Kunibert weiß, wonach er im Mehl sucht: drei Zehen und eine Ferse."
+    },
+    {
+     "wenn": {
+      "alle": [
+       "v_glas",
+       "stunde"
+      ]
+     },
+     "text": "Mit v_glas und stunde (er kennt die Stunde schon): Kunibert weiß, wo der Sand stehen muss: am Strich."
+    }
    ],
    "weiche": [
     {
@@ -148,14 +171,14 @@
   },
   "e_mehl": {
    "text": [
-    "Im Mehl stehen Tritte: drei Zehen und eine Ferse, so lang wie Kuniberts Unterarm, und dazwischen ein breiter Strich wie von einem Schwanz. Kunibert hebt das Dielenbrett mit dem schönsten Tritt heraus. Der Schmied sieht es sich lange an. Dann: Mehl. Da kann jeder etwas hineindrücken. Aber er sagt es leiser als sonst."
+    "Im Mehl stehen Tritte: drei Zehen und eine Ferse, so lang wie Kuniberts Unterarm, und dazwischen ein breiter Strich wie von einem Schwanz. Der schönste Tritt steht mitten auf dem Brett. Kunibert hebt es auf, ganz vorsichtig."
    ],
    "merkt": "abdruck",
    "weiter": "abend"
   },
   "e_glas": {
    "text": [
-    "Kunibert sieht auf das Stundenglas. Der Sand stand genau am Strich, als der Hahn krähte und das Graue kam: gleich nach dem Untergang des Mondes, in der kältesten Stunde. Davor war die ganze Nacht nichts, und danach kommt auch nichts mehr. Er hätte bis dahin schlafen können."
+    "Kunibert sieht auf das Stundenglas. Als er Licht hatte, stand der Sand am Strich. Der Hahn hat also gleich nach dem Untergang des Mondes gekräht, in der kältesten Stunde, und da kam auch das Graue. Davor war die ganze Nacht nichts, und danach kommt auch nichts mehr. Wer das weiß, kann bis dahin schlafen."
    ],
    "merkt": "stunde",
    "weiter": "abend"
@@ -163,6 +186,10 @@
   "abend": {
    "text": [
     "Morgengrauen. Die Esse ist leer, auf jedem Weg. Der Schmied kommt mit der Schaufel: Und? Hast du sie gesehen? Kunibert: Sie war es nicht. Der Schmied: Hast du sie gesehen oder nicht? Was Kunibert allein im Dunkeln gesehen hat, zählt im Dorf nicht. Der Müller wird sagen: Ein Ritter, der nachts allein in der Schmiede sitzt, sieht viel.",
+    {
+     "wenn": "v_mehl",
+     "text": "Mit v_mehl: Kunibert hält dem Schmied das Brett mit dem Tritt hin. Der sieht es sich lange an. Dann: Mehl. Da kann jeder etwas hineindrücken. Aber er sagt es leiser als sonst."
+    },
     "Kunibert geht heim. Die Wirtin stellt ihm die Suppe hin, obwohl es früh am Morgen ist, und fragt nichts. Dachzimmer, schiefer Balken. Er schläft ein, als draußen der Hahn zum zweiten Mal kräht, diesmal zur rechten Zeit. Ruhiges Ende, keine Frage."
    ],
    "ende": true
