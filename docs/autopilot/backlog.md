@@ -156,6 +156,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: Nach der Spielprobe von Staffel 3 geht die Werkstatt ohne Pause weiter: Station 4 (Gerüst Staffel 4 nach dem Bogen, mit Lektorat), dann jeder Tag mit Station 1 und 2, dann Station 3 (Spielprobe). Jede Station ist ein eigener PR mit dieser ID und „(ändert, was Kinder hören)“ im Titel. Es gilt „Oft wählen“ (Messlatte, Abschnitt 2).
 - Fertig, wenn: alle Tage in `docs/Abenteuer-Staffel-4.md` überarbeitet und mit Station 2 freigegeben sind, je mit Rückblick; „Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“ steht unter der Tabelle.
 - Angelegt (22.12.2026, 09:50, Chat, vorläufig): damit die Werkstatt im höheren Takt nicht auf die nächste Planung warten muss.
+- Dazu (23.12.2026, 13:00, Chat, vorläufig): Das Gerüst (Station 4) ist schon da, im Chat gebaut, gegengelesen und danach überarbeitet. Es fehlen die Folgen. Vor Tag 6 und 7 das Gerüst dieser Tage noch einmal gegenlesen.
 
 ### N1222-0950-c · Staffel 5 (Epilog, drei Tage): Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1222-0950-b · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
