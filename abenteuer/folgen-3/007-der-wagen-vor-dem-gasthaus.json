@@ -18,9 +18,44 @@
      "ziel": "nachher"
     },
     {
+     "wenn": {
+      "alle": [
+       "g_dieb",
+       {
+        "nicht": {
+         "eins": [
+          "schuppe",
+          "abdruck"
+         ]
+        }
+       }
+      ]
+     },
+     "ziel": "kalb"
+    },
+    {
      "ziel": "noch_einmal"
     }
    ]
+  },
+  "kalb": {
+   "text": [
+    "Heute sollte er fahren. Kunibert sprang in die Stiefel und rannte los. Auf der Treppe überholte er den Faden.",
+    {
+     "text": "Oben auf dem Wagen saß schon die alte Frau, auf ihrem umgedrehten Topf. „Ihr wolltet fahren“, sagte sie. „Ich bin da.“ Rundherum stand das ganze Dorf und sah auf seine Schuhe, denn allen genau vor der Nase baumelten zwei bloße Füße.",
+     "stimmen": [
+      "alte_frau",
+      "alte_frau"
+     ]
+    },
+    {
+     "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller zu seinen Schuhen. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied zu seinen. Und Kunibert konnte ihnen nichts vorzeigen. Aber diesmal sollte hinterher keiner Kalb sagen.",
+     "stimmen": [
+      "schmied"
+     ]
+    }
+   ],
+   "weiter": "laden"
   },
   "noch_einmal": {
    "text": [
@@ -109,7 +144,17 @@
     },
     {
      "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied. Heute Nacht sollte keiner mehr Kalb sagen können.",
-     "wenn": "g_dieb",
+     "wenn": {
+      "alle": [
+       "g_dieb",
+       {
+        "eins": [
+         "schuppe",
+         "abdruck"
+        ]
+       }
+      ]
+     },
      "stimmen": [
       "schmied"
      ]
@@ -143,7 +188,7 @@
      "wenn": "g_glut"
     },
     {
-     "text": "In der langen Nacht war der Dieb schon beinahe da gewesen und dann umgedreht. Heute durfte ihn nichts verjagen.",
+     "text": "In der langen Nacht war der Dieb kurz vorher umgedreht. Heute durfte ihn nichts verjagen.",
      "wenn": "g_frau"
     }
    ],
@@ -405,7 +450,7 @@
      "wenn": "abdruck"
     },
     {
-     "text": "„Unter der Linde wart ihr euch schon einmal nicht mehr so sicher“, sagte Kunibert.",
+     "text": "„Unter der Linde wart ihr euch auch nicht mehr so sicher“, sagte Kunibert.",
      "wenn": "zweifel",
      "stimmen": [
       "kunibert"
@@ -878,7 +923,7 @@
      "wenn": "glutkasten"
     },
     {
-     "text": "Unten am Bach grasten die Schafe, überall am Ufer, nur unter der alten Weide nicht.",
+     "text": "Unten am Bach grasten die Schafe, nur unter der alten Weide nicht.",
      "wenn": "anflug"
     }
    ],
@@ -1275,12 +1320,7 @@
     },
     {
      "text": "Einmal hatten sie ihn schon verjagt. Das hatte er sich gemerkt.",
-     "wenn": {
-      "eins": [
-       "g_frau",
-       "g_dieb"
-      ]
-     }
+     "wenn": "g_dieb"
     },
     "Rund um den Wagen hielt ein ganzes Dorf die Luft an. Da bekam der Müller Schluckauf. Hick. Die Alte gibt ihm Zeichen, flüsterte er und zeigte nach oben. Dabei saß sie nur da.",
     {
@@ -1976,7 +2016,7 @@
      ]
     },
     "Es war derselbe wie im Herbst, nur ohne Feuer. Für den weiten Weg nach Süden war er zu schwach gewesen. Also war er umgekehrt und hatte sich genommen, was hier glühte, und wer davon fror, das war ihm gleich.",
-    "Er fauchte, so böse er konnte. Aber keiner rannte weg. Da rannte er selbst, und dann flog er, schwer wie ein nasser Sack, den Bach hinauf und über den Grat. Keiner lief ihm nach. Nur die alte Frau sah ihm lange nach. Was sie dabei dachte, sagte sie nicht.",
+    "Er fauchte, so böse er konnte. Aber keiner rannte weg. Da rannte er selbst, und dann flog er, schwer wie ein nasser Sack, den Bach hinauf und über den Grat. Keiner lief ihm nach. Nur die alte Frau sah ihm lange nach.",
     {
      "text": "Ganz oben leuchtete es noch einmal rot, klein wie ein Funke. „Wer Glut frisst, dem scheint sie durch die Rippen“, sagte sie.",
      "klang": "fluegel",
@@ -2096,7 +2136,7 @@
   "heim": {
    "text": [
     {
-     "text": "Vor dem Gasthaus zog der Kutscher ein Hufeisen aus der Hosentasche. „Na so was“, sagte er und nagelte es dem Braunen in aller Ruhe wieder an.",
+     "text": "Vor dem Gasthaus zog der Kutscher ein Hufeisen aus der Hosentasche. „Na so was“, sagte er und nagelte es dem Braunen wieder an.",
      "stimmen": [
       "kutscher"
      ]
