@@ -124,7 +124,7 @@
   "linde": {
    "text": [
     {
-     "text": "Am späten Nachmittag saß das ganze Dorf unter der Linde, auch der Müller. Oben auf der Mauer saßen die Kinder. „Deine Nacht hast du, Ritter“, sagte der Schmied. „So lange steht der Wagen. Aber jetzt sag uns, warum wir alle mit dir frieren sollen.“",
+     "text": "Am späten Nachmittag saß das ganze Dorf unter der Linde, auch der Müller. Oben auf der Mauer saßen die Kinder. „Deine Nacht hast du, Ritter“, sagte der Schmied. „So lange steht der Wagen. Aber sag uns, warum wir alle mit dir frieren sollen.“",
      "stimmen": [
       "schmied",
       "schmied"
@@ -633,7 +633,7 @@
   },
   "glut": {
    "text": [
-    "Kunibert gab dem Schmied das Ende vom Faden. Der gab ihn dem Müller, und der Müller gab ihn der Bäckerin. Als die Sonne unterging, hing das ganze Dorf an einem roten Faden.",
+    "Kunibert gab dem Schmied das Ende vom Faden. Der gab ihn dem Müller und der Müller der Bäckerin. Als die Sonne unterging, hing das ganze Dorf an einem roten Faden.",
     "Nun brauchte die Glut einen Platz. Auf dem Dorfplatz hatten die Kinder Holz für ein großes Feuer aufgeschichtet. Um den Hof der Schmiede lief eine hohe Mauer. Unten rauschte der Bach, heute besonders laut.",
     {
      "text": "Kunibert sah sich das Holz an. Noch brannte es nicht. Er kannte einen, der um jede Flamme einen großen Bogen machte.",
@@ -725,7 +725,7 @@
   },
   "c2_kasten": {
    "text": [
-    "Mitten im Hof stellte Kunibert den Kasten hin und schüttete die Glut hinein. Der Deckel hing an seiner Kette über dem Rand, offen wie ein Maul. Alle Lichter gingen aus. Das ganze Dorf hockte im Schatten der Mauer, einer neben dem anderen, wie Hühner auf der Stange. Die Großen mit den Kindern saßen ganz hinten in der Schmiede."
+    "Mitten im Hof stellte Kunibert den Kasten hin und schüttete die Glut hinein. Der Deckel hing an seiner Kette über dem Rand, offen wie ein Maul. Alle Lichter gingen aus. Das ganze Dorf hockte im Schatten der Mauer wie Hühner auf der Stange. Die Großen mit den Kindern saßen ganz hinten in der Schmiede."
    ],
    "merkt": "k_kasten",
    "weiter": "nacht"
@@ -998,7 +998,7 @@
   "nacht": {
    "text": [
     {
-     "text": "Es wurde dunkel. Hoch über dem Grat stand der Mond, und vom Berg herunter kam die Kälte.",
+     "text": "Es wurde dunkel. Hoch über dem Grat stand der Mond, und vom Berg kam die Kälte.",
      "klang": "aufbruch"
     }
    ],
@@ -1025,7 +1025,7 @@
       "kunibert"
      ]
     },
-    "Als der Mond den Grat berührte, zupfte Kunibert. Einmal. Der Schmied schlug die Augen auf und zupfte. Der Müller zupfte, die Bäckerin zupfte, und so lief es von Hand zu Hand, bis ganz nach hinten. Ein ganzes Dorf wachte auf, und zu hören war nicht das Geringste."
+    "Als der Mond den Grat berührte, zupfte Kunibert. Einmal. Der Schmied schlug die Augen auf und zupfte. Der Müller zupfte, die Bäckerin zupfte, und so lief es von Hand zu Hand, bis ganz nach hinten. Ein ganzes Dorf wachte auf, und zu hören war nichts."
    ],
    "weiter": "frau"
   },
@@ -1112,7 +1112,7 @@
      "text": "Dann war der Mond fort. Im Dorf krähte der Hahn, mitten im Dunkeln. Neben Kunibert stand seine Laterne, die Klappe zu.",
      "klang": "hahn"
     },
-    "Da kamen Schritte, aber nicht vom Bach, sondern vom Wald. Es war die alte Frau, und unter dem Arm trug sie einen Topf. Zupf-zupf, ging es durch den Faden, von allen Seiten. Da ist sie! Mit dem Topf!",
+    "Da kamen Schritte, aber nicht vom Bach, sondern vom Wald. Es war die alte Frau, und unter dem Arm trug sie einen Topf. Zupf-zupf, ging es durch den Faden. Da ist sie! Mit dem Topf!",
     {
      "text": "Der Schmied stemmte sich hoch, aber langsamer als sonst, und sah sich nach den anderen um.",
      "wenn": "zweifel"
@@ -1660,7 +1660,7 @@
   "flucht": {
    "text": [
     {
-     "text": "Lange sagte keiner ein Wort. Dann hatte der Schmied auf einmal sein Flüstern wieder. Keine einzige Taube flog auf. „Der Drache“, flüsterte er. „Und ich habe gesagt, der ist im Süden.“",
+     "text": "Lange sagte keiner ein Wort. Dann hatte der Schmied auf einmal sein Flüstern wieder. Keine Taube flog auf. „Der Drache“, flüsterte er. „Und ich habe gesagt, der ist im Süden.“",
      "stimmen": [
       "schmied",
       "schmied"
@@ -1735,7 +1735,7 @@
       "alte_frau"
      ]
     },
-    "Kunibert trug ihr den Topf heim, durch den Wald. Groß wie ein Eimer war der, mehr nicht. Baden hätte darin keiner können. Sie trug den Faden. Er lief hinter ihnen her, rot zwischen den Tannen, bis in ihr Haus.",
+    "Kunibert trug ihr den Topf heim, durch den Wald. Groß wie ein Eimer war der. Baden hätte darin keiner können. Sie trug den Faden. Er lief hinter ihnen her, rot zwischen den Tannen, bis in ihr Haus.",
     {
      "text": "Auf dem Regal lag der kalte Stein. „Warum wolltest du ihn so sehr?“, fragte Kunibert.",
      "stimmen": [
@@ -1772,7 +1772,7 @@
    "text": [
     "Nach Hause fand er leicht, immer am Faden entlang. Über dem Grat kam gerade die Sonne herauf. Im Hof stand der Wagen, und keiner spannte an.",
     {
-     "text": "Die Wirtin stellte ihm die Suppe hin. Dann sah sie aus dem Fenster, auf den langen roten Strich in der Wiese. „Den wickle ich morgen auf“, sagte sie.",
+     "text": "Die Wirtin stellte ihm die Suppe hin und sah aus dem Fenster, auf den langen roten Strich in der Wiese. „Den wickle ich morgen auf“, sagte sie.",
      "stimmen": [
       "wirtin"
      ]
