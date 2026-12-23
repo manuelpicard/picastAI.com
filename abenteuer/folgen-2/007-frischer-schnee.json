@@ -328,7 +328,7 @@
     "dorf": {
       "text": [
         "Im Hühnerstall saßen die Hühner schon auf ihrer Stange. Sie rückten zusammen. Der Hahn stieg in die Mitte und fing an zu erzählen. Es dauerte lange, und Kunibert kam nicht darin vor.",
-        "Draußen leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und in jedem stand ein Kerzenrest von gestern Nacht. Kunibert blieb stehen und staunte.",
+        "Draußen leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und die Wirtin hatte in jedes ein Licht gestellt, lauter Kerzenreste aus der längsten Nacht. Kunibert blieb stehen und staunte.",
         "Da traf ihn etwas am Helm. Klatsch. Links kicherte es. Kunibert drehte sich nach links. Klatsch, kam der nächste. Jetzt kicherte es rechts."
       ],
       "frage": "Kunibert wird mit Schneebällen beworfen. Was tut er?",
@@ -368,7 +368,7 @@
     "dorf_abend": {
       "text": [
         "In der Gaststube roch es nach Suppe. Die Wirtin stellte Kunibert einen Teller hin und fragte nichts. Er erzählte es trotzdem, vom Schlitten, vom Hahn und von den sieben Schneehaufen, die niesen konnten. Da legten sich alle Kinder auf den Boden und waren Schneehaufen. Der Müller stieg vorsichtig über sie hinweg. Einer nieste.",
-        "Kunibert sah noch einmal aus dem Fenster. Der Berg hatte sich heute verkleidet, ganz in Weiß. Aber die Wölfe waren dieselben, und der Wind war derselbe. Und das Wasser saß immer noch dort drinnen und gluckerte."
+        "Kunibert sah noch einmal aus dem Fenster. Der Berg hatte sich heute verkleidet, ganz in Weiß. Aber die Wölfe waren dieselben, und der Wind war derselbe. Und das Wasser saß immer noch dort drinnen und gluckerte. Es hatte Geduld. Kunibert hatte auch welche."
       ],
       "weiche": [
         { "wenn": "schleppe", "ziel": "stall" },
@@ -522,7 +522,7 @@
     },
     "socken": {
       "text": [
-        "Im Dorf leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und in jedem stand ein Kerzenrest von gestern Nacht. Aber Kunibert wollte jetzt nur noch an den Herd.",
+        "Im Dorf leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und die Wirtin hatte in jedes ein Licht gestellt, lauter Kerzenreste aus der längsten Nacht. Aber Kunibert wollte jetzt nur noch an den Herd.",
         "Die Wirtin gab ihm die Suppe und ein Paar Socken von ihrem Großvater, dick wie zwei Schafe. Neben seinen Stiefeln trockneten zwanzig kleine Stiefel, denn alle Kinder hatten den ganzen Tag im Schnee gegraben. Nun waren sie auch auf Socken. Der alte Holzboden war blank. Eins nahm Anlauf und rutschte bis zum Tisch. Das nächste rutschte bis zur Bank. Dann sahen alle Kunibert an."
       ],
       "frage": "Wie rutscht Kunibert durch die Gaststube?",
@@ -603,8 +603,8 @@
     "u_was_gewartet": {
       "text": [
         "Der Wind fror ihn einfach wieder zu, von links nach rechts, und dann war er weg. Da war es spät. Bevor das Rudel zum Trinken kam, ging Kunibert hinaus und fuhr durch die helle Nacht nach Hause.",
-        "Im Dorf fuhr der Wind durch die Gänge im Schnee und zerrte an seinem Umhang. In die weißen Wände hatten die Kinder kleine Löcher gegraben, und in jedem stand ein Kerzenrest von gestern Nacht. Kunibert blieb stehen. So ein Wind, und keine einzige Flamme wackelte.",
-        { "text": "Er steckte die Hand in ein Loch. Dort war es still und beinahe warm. Durch Schnee kommt kein Wind! Und im Berg hatte ein ganzer Haufen davon neben seinen Stiefeln gelegen.", "wenn": { "nicht": "schneewarm" } },
+        "Im Dorf fuhr der Wind durch die Gänge im Schnee und zerrte an seinem Umhang. In die weißen Wände hatten die Kinder kleine Löcher gegraben, und die Wirtin hatte in jedes ein Licht gestellt, lauter Kerzenreste aus der längsten Nacht. Kunibert blieb stehen. So ein Wind, und keine einzige Flamme wackelte.",
+        { "text": "Er bohrte sich ein eigenes Loch und steckte die Hand hinein. Drinnen war es still und beinahe warm. Durch Schnee kommt kein Wind! Und im Berg hatte ein ganzer Haufen davon neben seinen Stiefeln gelegen.", "wenn": { "nicht": "schneewarm" } },
         { "text": "Durch Schnee kommt kein Wind, das wusste er doch. Und im Berg hatte ein ganzer Haufen davon neben seinen Stiefeln gelegen!", "wenn": "schneewarm" }
       ],
       "weiter": "wg_abend"
@@ -762,7 +762,7 @@
     },
     "c4_baum": {
       "text": [
-        "Heute war Kunibert ein Baum. Er stand mit den Füßen. Er stand mit den Händen. Sogar mit der Nase stand er still. Der große Wolf schnupperte an seinem Stiefel, an seinem Knie und zuletzt, mit langem Hals, an der grauen Feder. Die Feder zitterte. Kunibert nicht.",
+        "Heute war Kunibert ein Baum. Er stand mit den Füßen. Er stand mit den Händen. Sogar mit der Nase stand er still. Der große Wolf schnupperte an seinem Stiefel, an seinem Knie und zuletzt, ganz auf Zehenspitzen, an der grauen Feder. Die Feder zitterte. Kunibert nicht.",
         "Da ging der Wolf vorbei und trank, und die anderen tranken auch. Nur der junge lief noch einmal um Kunibert herum und schnupperte unten am Stiefel. Und dann hob er das Bein.",
         "Ein Baum sagt dazu nichts. Kunibert sagte auch nichts. Aber sein linker Stiefel wurde schön warm. Erst als die letzte Pfote fort war, machte er sich wieder an die Arbeit."
       ],
@@ -851,8 +851,8 @@
     },
     "abend_spaet": {
       "text": [
-        "Im Dorf leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und in jedem stand ein Kerzenrest von gestern Nacht. Am letzten Licht wartete die Wirtin mit der Suppe und fragte nichts.",
-        "Kunibert hielt die kalten Hände um den Teller. Heute hatte der Bach schon mit einem Finger herausgeguckt. Ein Finger war nicht viel. Aber wo ein Finger ist, dachte Kunibert, da ist auch eine Hand."
+        "Im Dorf leuchtete der Schnee. In die weißen Wände der Gänge hatten die Kinder kleine Löcher gegraben, und die Wirtin hatte in jedes ein Licht gestellt, lauter Kerzenreste aus der längsten Nacht. Am letzten Licht wartete die Wirtin mit der Suppe und fragte nichts.",
+        "Kunibert hielt die kalten Hände um den Teller. Heute hatte der Bach schon einen Finger herausgestreckt. Ein Finger war nicht viel. Aber wo ein Finger ist, dachte Kunibert, da ist auch eine Hand."
       ],
       "weiter": "nacht"
     },
@@ -860,6 +860,9 @@
       "text": [
         "Vor der Tür stand noch das kleinste Kind. Es sah sich seinen Schlitten an, von oben und von unten. Er war ganz geblieben. Da schob es ihn wieder zu Kunibert hin. Der Ritter durfte ihn behalten, bis er ihn nicht mehr brauchte.",
         "Oben im Dachzimmer hängte Kunibert den Helm an den Haken. Draußen auf dem Fensterbrett landete die Dohle. Sie sah durch die Scheibe nach ihrer grauen Feder. Die steckte noch am Helm. Das schien ihr zu genügen.",
+        { "text": "Eins ging Kunibert nicht aus dem Kopf. Im Wald hatten die Wölfe doch so viel Platz. Warum wohnten sie ausgerechnet im Berg?", "wenn": { "nicht": "durst" } },
+        { "text": "Eins ging Kunibert nicht aus dem Kopf. Der will bloß gucken, wer da kommt. Das hatte die Wirtin einmal von dem jungen Wolf gesagt. Ob das bei den großen auch so war?", "wenn": { "alle": ["durst", { "nicht": "baum" }] } },
+        { "text": "Eins ging Kunibert nicht aus dem Kopf. Beim Spalt blies der Wind in den Berg hinein, und bei den Kiefern pfiff er wieder heraus. Was machte er da drinnen eigentlich die ganze Nacht?", "wenn": { "alle": ["durst", "baum"] } },
         { "text": "Hinter den Dächern stand der Berg im Mondlicht, dick zugedeckt. Der lief nicht weg. Und Kunibert auch nicht. Er zog die Decke bis zur Nase, und unter dem schiefen Balken schlief er ein.", "klang": "abendlied" }
       ],
       "ende": true
@@ -900,8 +903,8 @@
     },
     "heim_berg": {
       "text": [
-        { "text": "In das schwarze Loch lief kein Tropfen mehr. „Hallo, Bach!“, rief Kunibert. Er hörte es selbst nicht. So laut war der Bach.", "klang": "berg_kalt", "stimmen": ["kunibert"] },
-        "Draußen schien der Mond. Unter den zwei krummen Kiefern kam der Bach heraus und fand sofort sein altes Bett wieder. Kunibert holte den Schlitten, setzte sich darauf und ließ los. Der Bach lief links, und der Ritter fuhr rechts. Bis zum Wald lag der Ritter vorn.",
+        { "text": "In das schwarze Loch lief kein Tropfen mehr. „Hallo, Bach!“, rief Kunibert. Er hörte es selbst nicht, so laut war der Bach.", "klang": "berg_kalt", "stimmen": ["kunibert"] },
+        "Draußen schien der Mond. Unter den zwei krummen Kiefern sprang der Bach in sein altes Bett. Kunibert setzte sich auf den Schlitten und ließ los. Der Bach lief links, und der Ritter fuhr rechts. Bis zum Wald lag der Ritter vorn.",
         "Dort standen sieben Wölfe am Ufer und tranken. In den Berg mussten sie nun nicht mehr. Kunibert drehte sich so lange nach ihnen um, dass der Bach als Erster an der Brücke war.",
         { "text": "An der Brücke stand die alte Frau. „Im Berg sind rote Linien im Fels“, sagte Kunibert. „Wie in deinem Stein.“ Sie nickte, nur einmal, und ging.", "stimmen": ["kunibert", "kunibert"] },
         { "text": "Nach drei Schritten drehte sie sich noch einmal um. Das tat sie sonst nie.", "wenn": "bezahlt" }
@@ -910,14 +913,15 @@
     },
     "rinne": {
       "text": [
-        "Die Wirtin kochte schon mit großen Töpfen. Rund um den heißen Schornstein taute der Schnee, und die Dachrinne lief über. Platsch, genau auf Kuniberts Helm. Und dann kam noch mehr. Kling, ein Fingerhut. Klock, eine Eichel. Ein Löffel, der eigentlich in Kuniberts Stiefel gehörte. Und sogar der krumme Nagel, den die Dohle ihm selbst geschenkt hatte.",
-        "Zuletzt kam die Dohle, nass und beleidigt, mit einem Knopf im Schnabel. Den legte sie Kunibert vor die Stiefel. Dann zog sie ihre graue Feder aus seinem Helm und flog davon. Ach so! Die Feder war gar kein Geschenk gewesen. Die war nur geliehen, bis er seinen Knopf wiederbekam."
+        "Die Wirtin kochte schon mit großen Töpfen. Am heißen Schornstein taute der Schnee, und die Dachrinne lief über. Platsch, genau auf Kuniberts Helm. Kling, ein Fingerhut. Klock, eine Eichel. Ein Löffel, der eigentlich in Kuniberts Stiefel gehörte. Und sogar der krumme Nagel, den die Dohle ihm selbst geschenkt hatte.",
+        "Zuletzt kam die Dohle, nass und beleidigt, mit einem Knopf im Schnabel. Den legte sie Kunibert vor die Stiefel. Dann zog sie ihre graue Feder aus seinem Helm und flog davon. Ach so! Geschenkt war die gar nicht gewesen. Nur geliehen, bis er seinen Knopf wiederbekam."
       ],
       "weiter": "abend_sieg"
     },
     "abend_sieg": {
       "text": [
-        { "text": "Im Brunnen stieg das Wasser. Jeder bekam zwei Teller Suppe und danach einen Becher Wasser, voll bis an den Rand. „Morgen stopfen wir alle Löcher im Berg zu, mit Stroh und Schnee“, sagte die Wirtin. „Dann bleibt der Bach offen.“", "stimmen": ["wirtin", "wirtin"] },
+        { "text": "Den Fingerhut trug Kunibert in die Küche. „Erst das Wasser“, sagte er. „Und jetzt der.“ Die Wirtin lachte, ganz kurz. Dann bekam jeder zwei Teller Suppe und einen Becher Wasser, voll bis an den Rand.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Morgen stopfen wir alle Löcher im Berg zu, mit Stroh und Schnee“, sagte sie. „Wie früher mein Großvater. Dann friert uns der Wind nichts mehr zu.“", "stimmen": ["wirtin", "wirtin"] },
         { "text": "Der Köhler stieß mit Kunibert an. Pling. Das war bei ihm eine lange Rede.", "wenn": "wiedergut" },
         "Das kleinste Kind holte seinen Schlitten ab. Und als alle gegangen waren, schob die Wirtin die Glut im Herd unter die Asche, damit sie bis zum Morgen hielt."
       ],
@@ -926,7 +930,7 @@
     "nacht_bach": {
       "text": [
         "Oben im Dachzimmer sah Kunibert noch einmal aus dem kleinen Fenster. In der Schmiede glomm die Esse, klein und rot. Am Hang glomm der Meiler. Sonst war alles weiß. Nur der Bach redete unter dem Eis vor sich hin.",
-        "An der Scheibe wuchsen neue Eisblumen. Ihre Linien liefen auseinander, genau wie die im Berg. Kunibert sah sie lange an. Nur rot waren sie nicht.",
+        "An der Scheibe wuchsen neue Eisblumen. Ihre Linien liefen auseinander, genau wie die im Berg. Nur rot waren sie nicht.",
         { "text": "Dann zog er die Decke bis zur Nase. Der Bach hatte eine Woche lang geschwiegen und nun viel zu erzählen. Kunibert wollte sich alles anhören. Aber da war er unter dem schiefen Balken schon eingeschlafen.", "klang": "abendlied" }
       ],
       "ende": true
