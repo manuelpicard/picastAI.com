@@ -600,8 +600,8 @@ export async function haupt(argv, { umgebung = process.env, holen = fetch, ordne
   }
   const { staffel, folgen: alle, fehler, orte } = geladen;
   if (fehler.length) { warne(fehler.join("\n")); return 1; }
-  // Die Karte nimmt ohne --staffel Staffel 1 (karte.mjs, seit 18.12.2026); für spätere Staffeln den Schalter nennen.
-  const aufDieKarte = `npm run abenteuer:karte${orte.nummer > 1 ? ` -- --staffel ${orte.nummer}` : ""}`;
+  // Die Karte nimmt ohne Angabe Staffel 1 (karte.mjs); eine spätere Staffel kommt mit allen davor auf die Karte.
+  const aufDieKarte = `npm run abenteuer:karte${orte.nummer > 1 ? ` -- --bis-staffel ${orte.nummer}` : ""}`;
   const folgenFuer = fuerKarte(staffel, alle, { mitEntwuerfen: sch.an.has("mit-entwuerfen") });
   const nurFeste = sch.an.has("feste");
   const folgen = nurFeste ? [] : tag ? folgenFuer.filter((f) => f.id === staffel.folgen[tag - 1]) : folgenFuer;

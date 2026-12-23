@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Saat für fuzz.sh: ein paar gültige Eingaben, von denen der Fuzzer ausgeht.
-// Aufruf: node saat.mjs <Arbeitsordner>   (erwartet dort karte/ von abenteuer/karte.mjs)
+// Aufruf: node saat.mjs <Arbeitsordner>   (erwartet dort karte/ und karte-2/ von abenteuer/karte.mjs, wie fuzz.sh sie baut)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
-const { packe } = await import(join(REPO, "abenteuer", "karte.mjs"));
+const { packe, packeStaffeln } = await import(join(REPO, "abenteuer", "karte.mjs"));
 const klein = await import(join(REPO, "abenteuer", "test-folge-format-5.mjs"));
+const zwei = await import(join(REPO, "abenteuer", "test-staffeln.mjs"));
 
 const ordner = process.argv[2];
 if (!ordner) {
@@ -19,7 +20,8 @@ const stand = join(ordner, "korpus-stand");
 mkdirSync(abenteuer, { recursive: true });
 mkdirSync(stand, { recursive: true });
 
-// Karten: die kleine Test-Folge (wenige hundert Byte, gut zum Verändern), die echte Staffel und zwei kleine Karten
+// Karten: die kleine Test-Folge (wenige hundert Byte, gut zum Verändern), zwei kleine Test-Staffeln auf einer Karte
+// (Wissen geht mit, der letzte Tag kommt wieder, bis Kunibert gewinnt), die echte Staffel 1 und zwei kleine Karten
 // mit einem Takt („im richtigen Moment drücken“; den gibt es in den echten Folgen noch nicht). Die Takt-Karten
 // schreibt test/takt-karte.mjs nach <Arbeitsordner>/takt (fuzz.sh ruft es vorher auf).
 // Dazu zwei Karten mit einem Kreis, wie ihn nur eine beschädigte Karte hat (pruefen.mjs lässt ihn nicht zu, packe
@@ -31,6 +33,10 @@ const kreis = (name, b) => packe(
 ).daten;
 const karten = {
   klein: packe(klein.staffel, [klein.folge]).daten,
+  staffeln: packeStaffeln([
+    { staffel: zwei.staffel1, folgen: zwei.folgen1 },
+    { staffel: zwei.staffel2, folgen: zwei.folgen2, mitgenommen: zwei.staffel1.mitnehmen, versuch: zwei.staffel2.folgen.at(-1) },
+  ]).daten,
   staffel: readFileSync(join(ordner, "karte", "KUNIBERT", "STAFFEL.KB")),
   takt: readFileSync(join(ordner, "takt", "KUNIBERT", "STAFFEL.KB")),
   "takt-ende": readFileSync(join(ordner, "takt", "takt-ende", "KUNIBERT", "STAFFEL.KB")),
@@ -58,8 +64,9 @@ for (const name of ["takt", "takt-ende"]) {
   for (let i = 0; i < 8; i++) saat(`${name}-druck-${i}`, 0, [...Array(i).fill(0x30), 0x10 + (i % 3)], karten[name]);
 }
 
-// Stand: so, wie das Gerät ihn schreibt (je Tag eine Zeile mit den Wörtern), dazu der Kopf einer Tondatei.
-const inhalt = JSON.parse(readFileSync(join(ordner, "karte", "inhalt.json"), "utf8"));
+// Stand: so, wie das Gerät ihn schreibt (je Tag eine Zeile mit den Wörtern), dazu der Kopf einer Tondatei. Zur Karte mit
+// zwei Staffeln: Dort rechnet das Gerät auch aus, was Kunibert mitbringt.
+const inhalt = JSON.parse(readFileSync(join(ordner, "karte-2", "inhalt.json"), "utf8"));
 const zeilen = inhalt.folgen.map((f, i) => `${f.id}: ${inhalt.woerter.slice(i * 3, i * 3 + 4).join(" ")}\n`);
 writeFileSync(join(stand, "leer"), "#ENDE\n");
 writeFileSync(join(stand, "ein-tag"), `${zeilen[0]}#ENDE\n`);

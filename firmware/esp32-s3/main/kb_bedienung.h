@@ -19,7 +19,8 @@
 //     Loslassen der Erzähltaste nicht. Geht immer, auch während erzählt wird.
 //   - Im Bereitschaftszustand (seit Karte Format 6, kb_bed_bereit): Schild halten (KB_BED_LANG_MS) = Rückblick auf den
 //     zuletzt gespielten Tag, dann beginnt der nächste. Laterne = einen alten Tag wählen (der Erzähler nennt ihn; jeder
-//     weitere Druck einen Tag früher), Erzähltaste spielt ihn, der Stand bleibt. Schwert = zurück zum neuen Tag.
+//     weitere Druck einen Tag früher), Erzähltaste spielt ihn, der Stand bleibt. Schwert = zurück zum neuen Tag. Ist
+//     der gewählte Tag zugleich der nächste neue (letzter Tag einer Staffel, verloren), zählt er wie ein neuer.
 //   - Im Bereitschaftszustand (seit Karte Format 7, kb_bed_bereit_buecher): Erzähltaste halten und dabei Schild drücken
 //     = das nächste Buch (rot → blau → gelb → rot). Ein Buch ist ein eigener Spielstand, zum Beispiel für Geschwister.
 //     Der Erzähler sagt „Das blaue Buch.“ und den Titel des nächsten Tages in diesem Buch; die Taste in der Farbe des
@@ -308,7 +309,8 @@ kb_bed_start_t kb_bed_warte_auf_start(kb_bed_t *b, kb_licht_art_t art, uint32_t 
 typedef enum {
     KB_BED_NEU = 0,      /**< Erzähltaste: der nächste neue Tag (folge = -1, wenn es keinen gibt: Karte neu lesen) */
     KB_BED_RUECKBLICK,   /**< Schild gehalten: erst der Rückblick auf den zuletzt gespielten Tag, dann der neue Tag */
-    KB_BED_ALT,          /**< Erzähltaste, während ein alter Tag gewählt ist: diesen Tag noch einmal, Stand bleibt */
+    KB_BED_ALT,          /**< Erzähltaste, während ein alter Tag gewählt ist: diesen Tag noch einmal, Stand bleibt. Ist er
+                              zugleich der nächste neue Tag (letzter Tag einer Staffel, verloren): KB_BED_NEU */
     KB_BED_BEREIT_ZEIT,  /**< max_ms ist um */
     KB_BED_NAECHSTES_BUCH /**< Erzähltaste gehalten, Schild gedrückt: das nächste Buch soll gelten (folge = -1) */
 } kb_bed_bereit_t;
@@ -359,13 +361,14 @@ unsigned kb_bed_spiele_stuecke(kb_bed_t *b, const char *wurzel, const uint16_t *
  */
 void kb_bed_spiele_tag(kb_bed_t *b, const char *wurzel, kb_abt_lauf_t *l, kb_karte_tag_t *aus);
 
-/** Nach so vielen ersten Tagen der Staffel kommt der Hinweis auf das Menü (wie MENUE_HINWEIS_TAGE in abenteuer/ton.mjs). */
+/** Nach so vielen Tagen am Anfang der Karte kommt der Hinweis auf das Menü (wie MENUE_HINWEIS_TAGE in abenteuer/ton.mjs). */
 #define KB_BED_MENUE_HINWEIS_TAGE 2
 
 /**
- * Das Menü auffindbar machen (seit 14.12.2026, Karte Format 8): Nach dem letzten Stück von Tag 1 und Tag 2 der Staffel
- * sagt der Erzähler „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ Nur, wenn der Tag zählt
- * (kb_karte_tag_zaehlt), an diesem Tag gedrückt wurde und es die Tasten-Platine gibt; nie bei „alte Tage noch einmal“
+ * Das Menü auffindbar machen (seit 14.12.2026, Karte Format 8): Nach dem letzten Stück der ersten beiden Tage der Karte
+ * (Staffel 1, Tag 1 und 2; in Staffel 2 nicht noch einmal) sagt der Erzähler „Wenn du die Erzähltaste lange drückst,
+ * hörst du, was du noch tun kannst.“ Nur, wenn der Tag zählt (kb_karte_tag_zaehlt), an diesem Tag gedrückt wurde und es
+ * die Tasten-Platine gibt; nie bei „alte Tage noch einmal“
  * (alt). Aufrufen direkt nach kb_bed_spiele_tag mit demselben Lauf. Die Erzähltaste beendet den Satz.
  * Rückgabe: true, wenn der Satz zu hören war.
  */

@@ -50,10 +50,10 @@ python3 -m unittest discover -s docs/autopilot -p "test_*.py"   # Werkzeuge des 
 # -v "$PIP_CERT":/ca.crt:ro einfügen (PIP_CERT als absoluter Pfad; hinten angehängt gingen die Schalter ans Testskript).
 docker run --rm -e KUNIBERT_INSTALLER_TEST=1 -v "$PWD":/src:ro debian:trixie bash /src/pi-client/install_raspberry_pi.test.sh
 # Prüfstand von Prototyp 2 (seit 17.12.2026): die echte RP2040-Firmware auf dem Rechner, ein simuliertes Kind drückt die
-# Tasten (knapp 2 Minuten; Szenarien und Protokolle: firmware/rp2040/README.md, Abschnitt „Prüfstand“; CI: Job pruefstand-rp2040):
+# Tasten (1 bis 3 Minuten, je nach Rechner; Szenarien und Protokolle: firmware/rp2040/README.md, Abschnitt „Prüfstand“; CI: Job pruefstand-rp2040):
 bash firmware/rp2040/test/pruefstand.sh
 # Emulator von Prototyp 2 (seit 22.12.2026): dieselbe UF2-Datei, die aufs Gerät kommt, auf einem nachgebildeten RP2040 mit
-# nachgebildeter Speicherkarte (rund 3 Minuten; braucht arm-none-eabi-gcc, cmake, mtools, dosfstools und das Pico-SDK,
+# nachgebildeter Speicherkarte (rund 5 Minuten; braucht arm-none-eabi-gcc, cmake, mtools, dosfstools und das Pico-SDK,
 # sonst mit --kann vorher fragen; firmware/rp2040/README.md, Abschnitt „Emulator“; CI: Job build-rp2040):
 bash firmware/rp2040/test/emulator/emulator.sh
 # Speichern des Spielstands auf 4.000 fast kaputten Karten, mit dem echten FatFs (seit 23.12.2026, rund 30 s; braucht FatFs in
@@ -88,7 +88,7 @@ node ../../abenteuer/karte.mjs --mit-entwuerfen --nur-daten --ziel /tmp/kb_karte
 - Attrappen für Bibliotheken (zum Beispiel `sounddevice`) mit `spec` bauen und, wo es geht, zusätzlich gegen die echte Bibliothek testen: Die Wiedergabe am Pi war bis zum 12.11.2026 kaputt, und nur die Attrappe merkte es nicht.
 - Kunibert spricht nie nach, was das Kind gesagt hat, ohne Ausgabe-Check (`screenOutput`).
 - Änderungen an `safety.ts` immer mit Sätzen in beiden Listen von `safety.test.ts` (muss anschlagen, darf nicht anschlagen). Lieber ein Fehlalarm als eine Lücke.
-- `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c` sind dieselbe Logik: Wer das eine ändert, ändert das andere (`abenteuer/karte.test.mjs` vergleicht beide). Ändert sich das Format der Karte oder der Ort der Dateien darauf, steigt die Formatnummer in `abenteuer/karte.mjs` und `kb_abenteuer.h` (seit 22.12.2026: Format 10, Tondateien in Unterordnern, Stand im Ordner `KUNIBERT/STAND/`); dann `bash firmware/rp2040/test/emulator/emulator.sh` laufen lassen.
+- `abenteuer/folge.mjs` und `firmware/esp32-s3/main/kb_abenteuer.c` sind dieselbe Logik: Wer das eine ändert, ändert das andere (`abenteuer/karte.test.mjs` vergleicht beide). Ändert sich das Format der Karte oder der Ort der Dateien darauf, steigt die Formatnummer in `abenteuer/karte.mjs` und `kb_abenteuer.h` (seit 23.12.2026: Format 11, alle Staffeln auf einer Karte mit einem Spielstand; der letzte Tag einer Staffel kommt wieder, bis Kunibert gewinnt); dann `bash firmware/rp2040/test/emulator/emulator.sh` laufen lassen.
 - Server, Pi-Client und Firmware müssen zur Schnittstellen-Doku passen; Zeitkette Server 120 s, Caddy 130 s, Gerät 140 s.
 - Was auf Pi oder Server läuft oder dort gelesen wird (Skripte, Python, systemd, Umgebungsvorlagen, HTML), hat LF. Neue Dateiarten in `.gitattributes` eintragen; `server-api/zeilenenden.test.ts` prüft es.
 - Keine Schlüssel, Tokens oder Passwörter in Code, Tests, Doku oder Commits. Nie danach fragen. `pruefungen/geheimnisse.test.mjs` (in `npm test`, seit 05.12.2026) sucht in allen verfolgten Dateien nach Schlüsseln, Tokens und Passwörtern und meldet nur Datei und Zeile, nie den Wert. Die CI findet einen Schlüssel erst nach dem Push; darum vor dem Commit von Hand `node pruefungen/geheimnisse.mjs` (prüft auch neue, noch nicht aufgenommene Dateien). Attrappen in fester Form (Google-Schlüssel, PEM-Kopfzeile, JWT) erst zur Laufzeit zusammensetzen, in Doku mit „…“ abkürzen; andere Attrappen so schreiben, dass sie nicht zufällig aussehen (zum Beispiel `test-admin-token-1234`). Schlägt der Test bei einem echten Schlüssel an: Wert nirgends hinkopieren, der Betreiber sperrt ihn beim Anbieter.

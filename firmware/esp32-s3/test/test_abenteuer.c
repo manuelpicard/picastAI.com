@@ -5,13 +5,15 @@
 // Prüft vor allem, dass eine beschädigte Karte nie zu einem Lesen außerhalb der Datei führt: Jede Kürzung und
 // jedes verfälschte Byte wird entweder abgelehnt, oder die Karte lässt sich danach gefahrlos durchspielen.
 // Dazu eine kleine Karte, im Test von Hand gebaut (karte_format5.h): die Nachfrage je Wahl und Gute Nacht als
-// Bedingung eines Absatzes (Format 5), auch beschädigt.
+// Bedingung eines Absatzes (Format 5), auch beschädigt. Und eine zweite mit mehreren Staffeln (karte_staffeln.h): was
+// Kunibert mitbringt, was er dabeihat, und dass der letzte Tag wiederkommt, bis er gewinnt (Format 11).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "kb_abenteuer.h"
 #include "karte_format5.h"
+#include "karte_staffeln.h"
 
 static int fails;
 #define CHECK(cond)                                                    \
@@ -48,7 +50,7 @@ static unsigned spiele_alles(const kb_abt_karte_t *k, unsigned muster)
     kb_abt_stand_leer(&stand);
     for (uint16_t f = 0; f < k->n_folgen; f++) {
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&stand, f, &vorher);
+        kb_abt_wissen_vor(&stand, k, f, &vorher);
         if (!kb_abt_beginne(&lauf, k, f, &vorher, (uint8_t)(1 + muster % 3), muster % 7 == 6)) {
             return 0;
         }
@@ -219,7 +221,7 @@ static void teste_format5(void)
     static uint8_t kopie[sizeof(f5.d)];
     f5_baue(&f5);
     CHECK(kb_abt_oeffne(&k, f5.d, f5.len) == KB_ABT_OK);
-    CHECK(k.n_folgen == 1 && k.n_woerter == 1 && k.n_stuecke == F5_STUECKE && k.n_klaenge == 1 && k.n_dabei == 1);
+    CHECK(k.n_folgen == 1 && k.n_woerter == 1 && k.n_stuecke == F5_STUECKE && k.n_klaenge == 1 && k.n_staffeln == 1);
     // Seit Format 7: die Sätze der drei Bücher als feste Sätze 7 bis 9. Ein Buch, das es nicht gibt: KEIN.
     CHECK(kb_abt_buch_satz(&k, 1) == F5_BUCH_ROT && kb_abt_buch_satz(&k, 2) == F5_BUCH_BLAU &&
           kb_abt_buch_satz(&k, 3) == F5_BUCH_GELB);
@@ -353,9 +355,9 @@ static void teste_format5(void)
     // Ein Code, den es nicht gibt, ist auch in einem Absatz ein Fehler.
     const uint8_t fremd[] = { 7 };
     CHECK(oeffne_mit(&f5, f5.nacht_bed, fremd, 1, &v, kopie) == KB_ABT_KAPUTT);
-    // Eine Karte im alten Format 9 oder in einem neueren lehnt diese Firmware ab.
-    const uint8_t format_alt[] = { 9, 0 };
-    const uint8_t format_neu[] = { 11, 0 };
+    // Eine Karte im alten Format 10 oder in einem neueren lehnt diese Firmware ab.
+    const uint8_t format_alt[] = { KB_ABT_FORMAT - 1, 0 };
+    const uint8_t format_neu[] = { KB_ABT_FORMAT + 1, 0 };
     CHECK(oeffne_mit(&f5, 4, format_alt, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
     CHECK(oeffne_mit(&f5, 4, format_neu, 2, &v, kopie) == KB_ABT_FORMAT_NEU);
 
@@ -368,6 +370,228 @@ static void teste_format5(void)
     for (unsigned muster = 0; muster < 28; muster++) {
         CHECK(spiele_alles(&k, muster) > 0);
     }
+}
+
+// --- Format 11: mehrere Staffeln auf einer Karte, mit einer von Hand gebauten Karte ---
+
+#define B(wort) (1u << (wort)) /**< ein Wort in einer Maske */
+
+/** Was Kunibert am Morgen von folge weiß, als Maske seiner Wörter. */
+static unsigned ms_morgen(const kb_abt_karte_t *k, const kb_abt_stand_t *stand, uint16_t folge)
+{
+    kb_abt_wissen_t w;
+    memset(&w, 0xFF, sizeof(w)); // kb_abt_wissen_vor räumt selbst auf
+    kb_abt_wissen_vor(stand, k, folge, &w);
+    unsigned maske = 0;
+    for (uint16_t i = 0; i < KB_ABT_MAX_WOERTER; i++) {
+        if (kb_abt_weiss(&w, i)) {
+            CHECK(i < k->n_woerter);
+            maske |= B(i % 32u);
+        }
+    }
+    return maske;
+}
+
+/**
+ * Spielt einen Tag wie das Gerät, mit zweimal derselben Taste (ab KB_ABT_TASTEN: niemand drückt), und beendet ihn.
+ * dinge: was Kunibert an der Wahl laut „Was Kunibert dabeihat“ dabeihat, als Maske der Tonstücke. Rückgabe: der nächste Tag.
+ */
+static int ms_spiele(const kb_abt_karte_t *k, kb_abt_stand_t *stand, uint16_t folge, uint8_t taste, unsigned *dinge)
+{
+    static kb_abt_lauf_t l;
+    kb_abt_wissen_t vorher;
+    kb_abt_wissen_vor(stand, k, folge, &vorher);
+    CHECK(kb_abt_beginne(&l, k, folge, &vorher, 1, false));
+    bool gefragt = false;
+    *dinge = 0;
+    for (unsigned i = 0; i < 100; i++) {
+        kb_abt_schritt_t s = kb_abt_naechstes(&l);
+        if (s.art == KB_ABT_ENDE) {
+            break;
+        }
+        if (s.art != KB_ABT_WARTE) {
+            *dinge |= B(s.nummer);
+            continue;
+        }
+        if (!gefragt) {
+            gefragt = true;
+            *dinge = 0;
+            CHECK(kb_abt_dabei(&l));
+            CHECK(kb_abt_naechstes(&l).nummer == MS_DABEI);
+            kb_abt_schritt_t d = kb_abt_naechstes(&l);
+            while (d.nummer != MS_FRAGE && d.art == KB_ABT_TON) {
+                *dinge |= B(d.nummer);
+                d = kb_abt_naechstes(&l);
+            }
+            CHECK(kb_abt_naechstes(&l).art == KB_ABT_WARTE);
+            unsigned hier = *dinge;
+            if (taste < KB_ABT_TASTEN) {
+                CHECK(kb_abt_taste(&l, taste) == KB_ABT_ANSAGE && kb_abt_taste(&l, taste) == KB_ABT_ENTSCHIEDEN);
+            } else {
+                kb_abt_niemand(&l); // erst die Nachfrage, dann wartet er ab
+                CHECK(kb_abt_naechstes(&l).nummer == MS_FRAGE && kb_abt_naechstes(&l).art == KB_ABT_WARTE);
+                kb_abt_niemand(&l);
+            }
+            CHECK(kb_abt_naechstes(&l).nummer == MS_ABEND && kb_abt_naechstes(&l).art == KB_ABT_ENDE);
+            *dinge = hier;
+            break;
+        }
+    }
+    CHECK(gefragt);
+    kb_abt_tag_beenden(stand, &l);
+    CHECK(stand_haelt(stand, k));
+    return kb_abt_naechste_folge(stand, k);
+}
+
+static void teste_staffeln(void)
+{
+    static ms_karte_t m;
+    static kb_abt_karte_t k;
+    static kb_abt_stand_t stand;
+    unsigned dinge = 0;
+    ms_baue(&m, MS_STAFFELN, 3);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK);
+    CHECK(k.n_staffeln == 3 && k.n_folgen == MS_N_TAGE && k.n_woerter == MS_WOERTER && k.n_stuecke == MS_STUECKE);
+
+    // Staffel 1, ohne Sieg: Der letzte Tag kommt wieder, und Kunibert weiß dann genau so viel wie beim ersten Versuch.
+    kb_abt_stand_leer(&stand);
+    CHECK(kb_abt_naechste_folge(&stand, &k) == 0 && ms_morgen(&k, &stand, 0) == 0);
+    CHECK(ms_spiele(&k, &stand, 0, KB_ABT_SCHWERT, &dinge) == 1 && dinge == 0);             // pferd
+    CHECK(ms_spiele(&k, &stand, 1, KB_ABT_SCHILD, &dinge) == 2 && dinge == 0);              // seil
+    CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL)));
+    for (uint8_t taste = KB_ABT_SCHILD; taste <= KB_ABT_TASTEN; taste++) {
+        CHECK(ms_spiele(&k, &stand, 2, taste, &dinge) == 2 && dinge == B(MS_DING_SEIL_1)); // kein Sieg: noch einmal
+        CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL)));
+        CHECK(kb_abt_zuletzt_gespielt(&stand, &k) == 2);
+    }
+    CHECK(ms_spiele(&k, &stand, 2, KB_ABT_SCHWERT, &dinge) == 3);                           // sieg
+
+    // Staffel 2: Nur "pferd" kommt mit ("mut" hatte er nicht). Das Seil und der Sieg bleiben zurück.
+    CHECK(ms_morgen(&k, &stand, 3) == B(MS_PFERD));
+    CHECK(ms_spiele(&k, &stand, 3, KB_ABT_LATERNE, &dinge) == 4 && dinge == B(MS_DING_PFERD_2));
+    CHECK(ms_morgen(&k, &stand, 4) == B(MS_PFERD));
+    // Diesen Tag noch einmal, mit dem Seil dieser Staffel: Es hat hier seinen eigenen Satz.
+    CHECK(ms_spiele(&k, &stand, 3, KB_ABT_SCHWERT, &dinge) == 4);
+    CHECK(ms_spiele(&k, &stand, 4, KB_ABT_LATERNE, &dinge) == 4);                           // kein Sieg: noch einmal
+    CHECK(dinge == (B(MS_DING_SEIL_2) | B(MS_DING_PFERD_2)));
+    CHECK(ms_spiele(&k, &stand, 4, KB_ABT_SCHWERT, &dinge) == 5);                           // sieg
+
+    // Staffel 3 ist nicht ganz da: nach ihrem letzten Tag kommt nichts mehr, auch ohne Sieg. Dinge hat sie keine.
+    CHECK(ms_morgen(&k, &stand, 5) == B(MS_PFERD));
+    CHECK(ms_spiele(&k, &stand, 5, KB_ABT_SCHWERT, &dinge) == -1 && dinge == 0);
+
+    // Der Sieg am vorletzten Tag zählt auch: Der letzte Tag kommt einmal, dann beginnt die nächste Staffel. "mut" geht
+    // aus Staffel 1 in Staffel 2 mit, aber nicht in Staffel 3; "pferd" fehlt dann überall.
+    kb_abt_stand_leer(&stand);
+    CHECK(ms_spiele(&k, &stand, 0, KB_ABT_SCHILD, &dinge) == 1);   // mut
+    CHECK(ms_spiele(&k, &stand, 1, KB_ABT_SCHWERT, &dinge) == 2);  // sieg
+    CHECK(ms_spiele(&k, &stand, 2, KB_ABT_LATERNE, &dinge) == 3);
+    CHECK(ms_morgen(&k, &stand, 3) == B(MS_MUT));
+    CHECK(ms_spiele(&k, &stand, 3, KB_ABT_LATERNE, &dinge) == 4 && dinge == 0);
+    CHECK(ms_spiele(&k, &stand, 4, KB_ABT_SCHWERT, &dinge) == 5);
+    CHECK(ms_morgen(&k, &stand, 5) == 0);
+    // Alle Tage gespielt, dann Tag 3 noch einmal ohne Sieg und ohne den Sieg von Tag 2: Spätere Tage verfallen, die
+    // Geschichte wartet wieder an Tag 3.
+    CHECK(ms_spiele(&k, &stand, 5, KB_ABT_LATERNE, &dinge) == -1);
+    CHECK(ms_spiele(&k, &stand, 1, KB_ABT_SCHILD, &dinge) == 2);
+    CHECK(ms_spiele(&k, &stand, 2, KB_ABT_LATERNE, &dinge) == 2 && stand.gespielt == 7u);
+
+    // Ein Stand mit Lücken (von Hand geändert): der erste Tag, der fehlt. Und was ein nicht gespielter Tag brächte,
+    // weiß Kunibert nicht.
+    kb_abt_stand_leer(&stand);
+    stand.gespielt = B(0) | B(2) | B(3) | B(4) | B(5);
+    kb_abt_merke(&stand.tage[1], MS_SEIL);
+    kb_abt_merke(&stand.tage[2], MS_SIEG);
+    kb_abt_merke(&stand.tage[2], MS_MUT);
+    CHECK(kb_abt_naechste_folge(&stand, &k) == 1);
+    CHECK(ms_morgen(&k, &stand, 2) == 0 && ms_morgen(&k, &stand, 3) == B(MS_MUT));
+    // Ohne Karte weiß er nichts, und es gibt keinen Tag.
+    kb_abt_wissen_t w;
+    memset(&w, 0xFF, sizeof(w));
+    kb_abt_wissen_vor(&stand, NULL, 3, &w);
+    CHECK(!kb_abt_weiss(&w, MS_MUT) && kb_abt_naechste_folge(&stand, NULL) == -1);
+
+    // --- Dieselbe Karte, beschädigt: Die Tabelle der Staffeln passt nicht ---
+    static uint8_t kopie[sizeof(m.k.d)];
+    static kb_abt_karte_t v;
+    const uint8_t null[] = { 0, 0 };
+    const uint8_t vier[] = { 4, 0 };
+    const uint8_t zwei[] = { 2, 0 };
+    const uint8_t fremdes_wort[] = { MS_WOERTER, 0 };
+    const uint8_t fast_kein[] = { 0xFE, 0xFF };
+    const uint8_t fremdes_stueck[] = { MS_STUECKE, 0 };
+    CHECK(oeffne_mit(&m.k, m.anzahl, null, 2, &v, kopie) == KB_ABT_KAPUTT);          // keine Staffel
+    CHECK(oeffne_mit(&m.k, m.anzahl, zwei, 2, &v, kopie) == KB_ABT_KAPUTT);          // Tag 6 gehört zu keiner
+    CHECK(oeffne_mit(&m.k, m.anzahl, vier, 2, &v, kopie) == KB_ABT_KAPUTT);          // eine mehr, als dasteht
+    CHECK(oeffne_mit(&m.k, m.staffel[0], vier, 2, &v, kopie) == KB_ABT_KAPUTT);      // ein Tag zu viel
+    CHECK(oeffne_mit(&m.k, m.staffel[0], zwei, 2, &v, kopie) == KB_ABT_KAPUTT);      // ein Tag zu wenig
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 2, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 2, fast_kein, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&m.k, m.staffel[1] + 6, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&m.k, m.staffel[1] + 8, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 12, fremdes_stueck, 2, &v, kopie) == KB_ABT_KAPUTT);
+    // Ohne das Wort des Siegs kommt der letzte Tag nie wieder: Nach Tag 3 geht es ohne Sieg weiter.
+    const uint8_t kein[] = { 0xFF, 0xFF };
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 2, kein, 2, &v, kopie) == KB_ABT_OK);
+    kb_abt_stand_leer(&stand);
+    stand.gespielt = 7u;
+    CHECK(kb_abt_naechste_folge(&stand, &v) == 3 && kb_abt_naechste_folge(&stand, &k) == 2);
+
+    unsigned abgelehnt = 0;
+    unsigned angenommen = 0;
+    beschaedige(m.k.d, m.k.len, &abgelehnt, &angenommen);
+    CHECK(abgelehnt > m.k.len);
+    for (unsigned muster = 0; muster < 28; muster++) {
+        CHECK(spiele_alles(&k, muster) > 0);
+    }
+
+    // Eine Staffel ohne Tag: Nach ihr hinge das Gerät am letzten Tag der Staffel davor.
+    static ms_staffel_t eigene[KB_ABT_MAX_FOLGEN];
+    eigene[0] = eigene[1] = eigene[2] = MS_STAFFELN[0];
+    ms_baue(&m, eigene, 3);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK);
+    eigene[1].tage = 0;
+    ms_baue(&m, eigene, 3);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_KAPUTT);
+
+    // So viele Dinge, wie erlaubt sind, nennt der Erzähler alle. Eins mehr passte nicht in seine Schlange.
+    eigene[0].n_dinge = KB_ABT_MAX_DABEI + 1;
+    unsigned alle_dinge = 0;
+    for (uint16_t i = 0; i <= KB_ABT_MAX_DABEI; i++) {
+        eigene[0].dinge[i][0] = MS_PFERD;
+        eigene[0].dinge[i][1] = MS_FRAGE + 1 + i;
+        alle_dinge |= i < KB_ABT_MAX_DABEI ? B(MS_FRAGE + 1 + i) : 0;
+    }
+    ms_baue(&m, eigene, 1);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_KAPUTT);
+    eigene[0].n_dinge = KB_ABT_MAX_DABEI;
+    ms_baue(&m, eigene, 1);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK);
+    kb_abt_stand_leer(&stand);
+    CHECK(ms_spiele(&k, &stand, 0, KB_ABT_SCHWERT, &dinge) == 1 && dinge == 0);
+    CHECK(ms_spiele(&k, &stand, 1, KB_ABT_LATERNE, &dinge) == 2 && dinge == alle_dinge);
+
+    // Die größte Karte: 32 Tage, in acht Staffeln zu vier Tagen (jede bringt "pferd" mit) und in 32 Staffeln.
+    for (unsigned i = 0; i < KB_ABT_MAX_FOLGEN; i++) {
+        eigene[i] = MS_STAFFELN[1];
+        eigene[i].tage = 1;
+    }
+    ms_baue(&m, eigene, KB_ABT_MAX_FOLGEN);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK && k.n_folgen == KB_ABT_MAX_FOLGEN && k.n_staffeln == KB_ABT_MAX_FOLGEN);
+    for (unsigned i = 0; i < 8; i++) {
+        eigene[i].tage = 4;
+    }
+    ms_baue(&m, eigene, 8);
+    CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK && k.n_folgen == KB_ABT_MAX_FOLGEN && k.n_staffeln == 8);
+    kb_abt_stand_leer(&stand);
+    for (uint16_t f = 0; f < k.n_folgen; f++) {
+        CHECK(kb_abt_naechste_folge(&stand, &k) == f);
+        stand.gespielt |= B(f);
+        kb_abt_merke(&stand.tage[f], f % 4 == 1 ? MS_SIEG : MS_PFERD);
+        kb_abt_merke(&stand.tage[f], MS_SEIL);
+        CHECK(ms_morgen(&k, &stand, f) == ((f > 0 ? B(MS_PFERD) : 0) | (f % 4 > 0 ? B(MS_SEIL) : 0) | (f % 4 > 1 ? B(MS_SIEG) : 0)));
+    }
+    CHECK(kb_abt_naechste_folge(&stand, &k) == -1);
 }
 
 int main(int argc, char **argv)
@@ -443,6 +667,7 @@ int main(int argc, char **argv)
 
     // Format 5 mit einer Karte, die es in den echten Folgen noch nicht gibt: Nachfrage und Gute Nacht.
     teste_format5();
+    teste_staffeln();
 
     // Stand: schreiben, lesen, zu kleiner Puffer, Unsinn
     CHECK(kb_abt_oeffne(&karte, gut, len) == KB_ABT_OK);

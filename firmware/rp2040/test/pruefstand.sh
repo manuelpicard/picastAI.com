@@ -3,10 +3,11 @@
 # simuliertes Kind spielen. Erklärung: firmware/rp2040/README.md, Abschnitt „Prüfstand“.
 #
 # Aufruf (aus dem Hauptordner des Repos):
-#   bash firmware/rp2040/test/pruefstand.sh [Szenario ...]     ohne Szenario: alle, vier Gruppen nebeneinander
-#                                                              (knapp 2 Minuten mit vier Kernen)
+#   bash firmware/rp2040/test/pruefstand.sh [Szenario ...]     ohne Szenario: alle, fünf Gruppen nebeneinander
+#                                                              (1 bis 3 Minuten mit vier Kernen)
 # Protokolle: $KB_PRUEFSTAND (Vorgabe /tmp/kb_pruefstand), je Szenario <Name>.log. Lesbar machen:
 #   node firmware/rp2040/test/protokoll.mjs /tmp/kb_pruefstand/brav.log /tmp/kb_pruefstand/karte/inhalt.json
+# (für winter.log die andere Karte: karte-2/inhalt.json)
 set -euo pipefail
 
 cd "$(dirname "$0")/../../.."
@@ -41,24 +42,37 @@ cc "${CF[@]}" -o "$ORDNER/test_hoch" "$F/rp2040/test/test_hoch.c" "$F/rp2040/mai
 cc "${CF[@]}" -o "$ORDNER/test_platz" "$F/rp2040/test/test_platz.c" "$F/rp2040/main/kb_rp_platz.c"
 "$ORDNER/test_platz"
 
-rm -rf "$ORDNER/karte"
-node abenteuer/karte.mjs --nur-daten --ziel "$ORDNER/karte" > /dev/null
-node "$F/rp2040/test/dauern.mjs" "$ORDNER/karte/inhalt.json" > "$ORDNER/tonlaengen.txt"
-spiele() { # Szenarien; ohne Namen alle
-  "$ORDNER/pruefstand" "$ORDNER/karte" "$ORDNER/tonlaengen.txt" "$ORDNER" "$@" | grep -v -e '^Karte gelesen' -e '^Buch ' -e '^Bereit' -e '^Ritter'
+# Zwei Karten: die der ersten Staffel für fast alles, und eine mit zwei Staffeln für das Szenario "winter".
+baue_karte() { # Ordner, dann Schalter für abenteuer/karte.mjs
+  rm -rf "${ORDNER:?}/$1"
+  node abenteuer/karte.mjs --nur-daten --ziel "$ORDNER/$1" "${@:2}" > /dev/null
+  node "$F/rp2040/test/dauern.mjs" "$ORDNER/$1/inhalt.json" > "$ORDNER/$1.txt"
+}
+baue_karte karte
+if [ "$#" -eq 0 ] || [[ " $* " == *" winter "* ]]; then baue_karte karte-2 --bis-staffel 2; fi
+spiele() { # Szenarien. "winter" steht für sich, wegen der anderen Karte.
+  local k=karte
+  if [ "$1" = winter ]; then k=karte-2; fi
+  "$ORDNER/pruefstand" "$ORDNER/$k" "$ORDNER/$k.txt" "$ORDNER" "$@" | grep -v -e '^Karte gelesen' -e '^Buch ' -e '^Bereit' -e '^Ritter'
 }
 if [ "$#" -gt 0 ]; then
-  spiele "$@"
-  exit
+  schlecht=0
+  andere=()
+  for s in "$@"; do
+    if [ "$s" = winter ]; then spiele winter || schlecht=1; else andere+=("$s"); fi
+  done
+  if [ "${#andere[@]}" -gt 0 ]; then spiele "${andere[@]}" || schlecht=1; fi
+  exit "$schlecht"
 fi
 
-# Alle Szenarien: vier Gruppen, die etwa gleich lange brauchen. Jedes Szenario hat seine eigene Karte und sein eigenes
-# Protokoll, keins braucht ein anderes.
+# Alle Szenarien: fünf Gruppen, die ersten vier brauchen etwa gleich lange. Jedes Szenario hat seine eigene Karte und
+# sein eigenes Protokoll, keins braucht ein anderes.
 GRUPPEN=(
   "brav mutig vorsichtig neugierig ungeduldig gruebler still klein"
   "strom abendlied geschwister hand hand-oft entdecker festhalten ende vergessen uhr"
   "zufall"
   "zufall-2"
+  "winter"
 )
 # Steht ein Szenario im Prüfstand, aber in keiner Gruppe (oder umgekehrt), liefe es hier still nicht mit.
 alle="$(grep -o 'WENN("[^"]*")' "$F/rp2040/test/pruefstand.c" | cut -d '"' -f 2 | sort)"

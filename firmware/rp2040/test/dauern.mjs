@@ -7,6 +7,8 @@
 // Ausgabe: je Zeile "T <Nummer> <Sekunden>" oder "K <Nummer> <Sekunden>"; für das Stück mit dem Abendlied zusätzlich
 // "A <Nummer> <Sekunden>": so lange, bis die Stimme fertig ist und nur noch Musik spielt. Dazu Marken für feste Sätze
 // des Geräts, damit der Prüfstand mitzählt, was das Kind hört: "M <Nummer> buch|titel|menue|zweiter|hinweis|keinneu".
+// Für den Spielstand: je Tag der Karte "F <Nummer ab 0> <Kennung>", je Staffel "S <Zahl der Tage> <0 oder 1>" (1: Der
+// letzte Tag kommt wieder, bis Kunibert gewinnt).
 //
 // Die Länge der Stimme ist geschätzt, nach den echten Aufnahmen der Karte vom 11.12.2026 (Tag 1 bis 4, 1466 Stücke,
 // künstliche Stimme): Sekunden = a + b · Zeichen + c · Satzenden + d · Kommas und Striche. Mittlerer Fehler je
@@ -14,7 +16,7 @@
 // Gemischte Klänge (abenteuer/mischen.mjs) stecken im Tonstück: "unter" fängt 1,2 s vor der Stimme an, "ausklang"
 // (Abendlied) 1,5 s vorher und spielt danach zu Ende.
 import { readFileSync } from "node:fs";
-import { alleFolgen, ladeFolge, ladeStaffel, titelSatz } from "../../../abenteuer/folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffelOrte, titelSatz } from "../../../abenteuer/folge.mjs";
 import { BUCH_SAETZE, KEIN_NEUER_TAG_SATZ, MENUE_HINWEIS_SATZ, MENUE_SATZ, ZWEITER_DRUCK_SATZ } from "../../../abenteuer/ton.mjs";
 
 const ERZAEHLER = [-0.28, 0.0562, 0.7025, 0.3049];
@@ -58,12 +60,17 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
     if (s.mischung === "ausklang") zeilen.push(`A ${s.nummer} ${(1.5 + stimmeSekunden(s.stimme, s.text)).toFixed(3)}`);
   }
   for (const k of inhalt.klaenge ?? []) zeilen.push(`K ${k.nummer} ${klangSekunden(k.name).toFixed(3)}`);
-  const staffel = ladeStaffel();
+  inhalt.folgen.forEach((f, i) => zeilen.push(`F ${i} ${f.id}`));
+  for (const s of inhalt.staffeln) zeilen.push(`S ${s.tage} ${s.versuch === null ? 0 : 1}`);
   const marken = new Map([[MENUE_SATZ, "menue"], [ZWEITER_DRUCK_SATZ, "zweiter"], [MENUE_HINWEIS_SATZ, "hinweis"], [KEIN_NEUER_TAG_SATZ, "keinneu"]]);
   for (const b of BUCH_SAETZE) marken.set(b, "buch");
-  for (const datei of alleFolgen()) {
-    const t = titelSatz(staffel, ladeFolge(datei));
-    if (t) marken.set(t, "titel");
+  for (const { nummer } of inhalt.staffeln) {
+    const orte = staffelOrte(nummer);
+    const staffel = ladeStaffel(orte.staffel);
+    for (const datei of alleFolgen(orte.folgen)) {
+      const t = titelSatz(staffel, ladeFolge(datei));
+      if (t) marken.set(t, "titel");
+    }
   }
   for (const s of inhalt.stuecke) {
     if (marken.has(s.text)) zeilen.push(`M ${s.nummer} ${marken.get(s.text)}`);

@@ -195,7 +195,7 @@ jobs:
       - name: Speichern auf 4.000 fast kaputten Karten, mit dem echten FatFs (rund 30 s)
         run: bash firmware/rp2040/test/speichern.sh
       # Genau die Datei, die unten hochgeladen wird, auf einem nachgebildeten RP2040 mit nachgebildeter Speicherkarte.
-      - name: Die fertige Firmware im Emulator (fünfzehn Szenarien, rund 3 Minuten)
+      - name: Die fertige Firmware im Emulator (sechzehn Szenarien, rund 5 Minuten)
         run: |
           sudo apt-get install -y -q dosfstools mtools
           KB_FIRMWARE_UF2=firmware/rp2040/build/kunibert.uf2 KB_FIRMWARE_ELF=firmware/rp2040/build/kunibert.elf \

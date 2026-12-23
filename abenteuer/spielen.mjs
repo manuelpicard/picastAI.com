@@ -19,6 +19,8 @@
 // das Menü: „Wenn du die Erzähltaste lange drückst, hörst du, was du noch tun kannst.“ (wie am Gerät, Karte Format 8).
 // Gibt es im Stand keinen neuen Tag mehr, sagt der Erzähler wie am Gerät nach der Erzähltaste (Karte Format 9): „In diesem
 // Buch ist kein neuer Tag da.“ und danach den Hinweis auf das Menü.
+// Gewinnt Kunibert am letzten Tag einer Staffel nicht, ist dieser Tag wieder der nächste, bis er gewinnt (wie am Gerät,
+// Karte Format 11; letzterVersuch in folge.mjs).
 // --neu fängt von vorn an.
 // --buch <1|2|3>: eigene Spielstände wie am Gerät (das rote, blaue, gelbe Buch; zum Beispiel für Geschwister). Buch 1
 // ist der bisherige Stand (ohne Schalter), Buch 2 und 3 haben eigene Dateien: stand-buch2.json, stand-<n>-buch2.json.
@@ -38,7 +40,7 @@ import { sprecher, abspieler, klangWahl, tonName, werEntscheidet, KUNIBERT_ENTSC
 import { mische, mischungVon } from "./mischen.mjs";
 import { tastenklangName } from "./tastenklang.mjs";
 import { ganzeZahl, leseSchalter } from "./schalter.mjs";
-import { alleFolgen, ladeFolge, ladeStaffel, liesJson, staffelAus, staffelOrte, standName, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, liesJson, staffelAus, staffelOrte, standName, tageGeplant, letzterVersuch, mitnehmenVor, startwissenAusDateien, pruefeStaffel, absaetzeMitTonImLauf, titelSatz, ERZAEHLER, beginne, schritt, druecke, nochmal, nachfrage, dabei, mitTon as absatzMitTon, TAKT, wissenVor, tagBeenden, naechsteFolge, leererStand, werIstDran, TASTEN, WARTEN, ohneDruck } from "./folge.mjs";
 
 const ende = (meldung) => { console.error(meldung); process.exit(1); };
 let sch, spieler;
@@ -76,7 +78,10 @@ if (fehler.length) ende(fehler.join("\n"));
 const wunsch = wert("--tag");
 const tag = wunsch === undefined ? 0 : Number(wunsch);
 if (wunsch !== undefined && !staffel.folgen[tag - 1]) ende(`Tag ${wunsch} gibt es nicht (Tage 1 bis ${staffel.folgen.length}).`);
-const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand);
+// Der letzte Tag der Staffel kommt wieder, bis Kunibert gewinnt. Eine Test-Staffel aus Dateien gilt immer als ganz.
+const ausDateien = wert("--staffel-datei") !== undefined || wert("--folgen") !== undefined;
+const versuch = letzterVersuch(staffel, folgen, ausDateien ? 0 : tageGeplant(orte.nummer, wurzel));
+const id = tag ? staffel.folgen[tag - 1] : naechsteFolge(staffel, stand, { versuch });
 const folge = folgen.find((f) => f.id === id); // ohne neuen Tag undefined: Der Erzähler sagt es unten (sag)
 
 // Mit --ton: Welche Stimme zu welcher Figur gehört, hat vertonen.mjs neben die Tondateien geschrieben.
@@ -220,10 +225,12 @@ for (;;) {
   console.log("");
 }
 rl.close();
-// Der Hinweis auf das Menü nach Tag 1 und 2 (Karte Format 8), wie am Gerät nur an einem neuen Tag, an dem gedrückt wurde.
-if (gedrueckt && !schonGespielt && staffel.folgen.indexOf(id) < MENUE_HINWEIS_TAGE) sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
+// Der Hinweis auf das Menü nach Tag 1 und 2 (Karte Format 8), wie am Gerät nur an einem neuen Tag, an dem gedrückt wurde,
+// und nur ganz am Anfang: Wer in Staffel 2 ist, hat ihn schon zweimal gehört.
+if (gedrueckt && !schonGespielt && (ausDateien || orte.nummer === 1) && staffel.folgen.indexOf(id) < MENUE_HINWEIS_TAGE) sag(MENUE_HINWEIS_SATZ, `${MENUE_HINWEIS_SATZ}\n`);
 stand = tagBeenden(stand, lauf);
 writeFileSync(standDatei, `${JSON.stringify(stand, null, 2)}\n`);
 const alles = [...mitgebracht, ...wissenVor(stand, "999"), ...lauf.heute];
 console.log("Was Kunibert jetzt weiß:");
 for (const w of new Set(alles)) console.log(`  - ${staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w}`);
+if (id === versuch && naechsteFolge(staffel, stand, { versuch }) === id) console.log("(Kunibert hat noch nicht gewonnen. Dieser Tag kommt beim nächsten Mal wieder, bis er gewinnt.)");

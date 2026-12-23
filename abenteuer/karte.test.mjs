@@ -7,9 +7,9 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, kiHinweis, titelSatz, rueckblick, zuletztGespielt } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, naechsteFolge, startwissen, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, titelSatz, rueckblick, staffeln, tageGeplant } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, FESTE_SAETZE, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
-import { packe, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER, TASTEN_ORDNER } from "./karte.mjs";
+import { packe, packeStaffeln, staffelnFuerKarte, vergesseneTage, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER, TASTEN_ORDNER, MAX_DATEN } from "./karte.mjs";
 import { machLauter } from "./lauter.mjs";
 import { alleTastenklaenge } from "./tastenklang.mjs";
 import { mischungVon } from "./mischen.mjs";
@@ -71,8 +71,11 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   assert.deepEqual(karte.stuecke[d.readUInt16LE(40)], { stimme: ERZAEHLER, text: MENUE_HINWEIS_SATZ });
   // Seit Format 9: der Satz, wenn es im Buch keinen neuen Tag gibt, als fester Satz 13.
   assert.deepEqual(karte.stuecke[d.readUInt16LE(42)], { stimme: ERZAEHLER, text: KEIN_NEUER_TAG_SATZ });
-  // Hinter den Wörtern: die Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
-  const dabeiOrt = 44 + 4 * folgen.length + 24 * karte.woerter.length;
+  // Hinter den Wörtern die Tabelle der Staffeln (Format 11): eine Staffel mit allen Tagen, hier ohne letzten Versuch und
+  // ohne Mitgebrachtes. Dann ihre Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
+  const tabelleOrt = 44 + 4 * folgen.length + 24 * karte.woerter.length;
+  assert.deepEqual([0, 2, 4, 6].map((o) => d.readUInt16LE(tabelleOrt + o)), [1, folgen.length, KEIN, 0]);
+  const dabeiOrt = tabelleOrt + 8;
   const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
   assert.ok(dinge.length >= 4, "mindestens vier Dinge auf der Karte");
   assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
@@ -82,7 +85,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   const bisTag3 = folgen.slice(0, 3);
   const k3 = packe(ohneSeil, bisTag3);
   assert.ok(!k3.woerter.includes("seil") && staffel.dabei.some((x) => x.wenn === "seil"));
-  assert.equal(k3.daten.readUInt16LE(44 + 4 * bisTag3.length + 24 * k3.woerter.length), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
+  assert.equal(k3.daten.readUInt16LE(44 + 4 * bisTag3.length + 24 * k3.woerter.length + 8), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
@@ -101,7 +104,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
 });
 
 test("Format 7: Die Sätze der Bücher sind feste Sätze, kommen nach allen anderen Stücken und werden vertont", () => {
-  assert.equal(FORMAT, 10);
+  assert.equal(FORMAT, 11);
   const kopf = readFileSync(join(FIRMWARE, "main", "kb_abenteuer.h"), "utf8");
   assert.match(kopf, new RegExp(`#define KB_ABT_FORMAT\\s+${FORMAT}\\b`), "karte.mjs und kb_abenteuer.h haben dieselbe Formatnummer");
   assert.match(kopf, new RegExp(`#define KB_ABT_BUECHER\\s+${BUCH_SAETZE.length}\\b`));
@@ -300,23 +303,65 @@ test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
 // --- Vergleich mit der Firmware-Logik ---
 
 /**
+ * Ein Buch: der Spielstand über alle Staffeln einer Karte, gerechnet mit folge.mjs. Dort hat jede Staffel ihren eigenen
+ * Stand (spielen.mjs: stand.json, stand-2.json …), das Gerät hat einen einzigen für alle. auswahl: je Staffel
+ * { staffel, folgen, versuch } wie von staffelnFuerKarte; staende: je Staffel ein Stand.
+ */
+const buch = (auswahl, staende = auswahl.map(() => leererStand())) => {
+  const tage = auswahl.flatMap((s, i) => s.folgen.map(({ id }) => ({ id, i })));
+  const staffelNr = (id) => tage.find((t) => t.id === id).i;
+  return {
+    auswahl,
+    staende,
+    staffelVon: (id) => auswahl[staffelNr(id)].staffel,
+    /** Die Dinge für „Was Kunibert dabeihat“ (folge.mjs), mit den Wörtern aus der Staffel davor. */
+    dabei: (lauf) => dabei(lauf, auswahl[staffelNr(lauf.folge.id)].staffel, { mitgenommen: auswahl[staffelNr(lauf.folge.id)].mitgenommen }),
+    /** Was Kunibert am Morgen dieses Tages weiß: was er in die Staffel mitbringt, und ihre Tage davor. */
+    morgen(id) {
+      const i = staffelNr(id);
+      const mitgebracht = startwissen(i + 1, { staffelVon: (n) => auswahl[n - 1].staffel, standVon: (n) => staende[n - 1] });
+      return new Set([...mitgebracht, ...wissenVor(staende[i], id)]);
+    },
+    zuletzt: () => tage.filter(({ id, i }) => id in staende[i].tage).at(-1)?.id ?? null,
+    /** Der nächste Tag, gezählt über alle Staffeln der Karte ab 0, oder -1. */
+    naechster() {
+      const ids = auswahl.map((s, i) => naechsteFolge({ folgen: s.folgen.map((f) => f.id) }, staende[i], { versuch: s.versuch ?? null }));
+      return tage.findIndex((t) => t.id === ids.find((id) => id !== null));
+    },
+    /** Ein Tag ist zu Ende. Alle späteren Tage verfallen, auch die in späteren Staffeln. */
+    beende(lauf) {
+      const i = staffelNr(lauf.folge.id);
+      return buch(auswahl, staende.map((st, n) => (n < i ? st : n === i ? tagBeenden(st, lauf) : leererStand())));
+    },
+    /** Der Stand, wie das Gerät ihn auf die Karte schreibt: je gespieltem Tag "<Folge>: wort wort". */
+    text: (woerter) => tage.filter(({ id, i }) => id in staende[i].tage)
+      .map(({ id, i }) => `${[`${id}:`, ...woerter.filter((w) => staende[i].tage[id].includes(w))].join(" ")}\n`).join(""),
+  };
+};
+/** Ein Buch mit einer einzigen Staffel, ohne letzten Versuch (wie packe ohne versuch). */
+const einBuch = (staffel, stand = leererStand()) => buch([{ staffel, folgen: staffel.folgen.map((id) => ({ id })) }], [stand]);
+
+/**
  * Was nach folge.mjs zu hören ist, im Ablauf von spielen.mjs. Eingaben: "1" bis "3" = Taste, "0" = niemand drückt,
- * "4" = Erzähltaste kurz („Noch einmal“), "5" = Erzähltaste lang („Was Kunibert dabeihat“).
+ * "4" = Erzähltaste kurz („Noch einmal“), "5" = Erzähltaste lang („Was Kunibert dabeihat“). stand: ein Stand der Staffel
+ * s, oder ein Buch (Karte mit mehreren Staffeln).
  */
 function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false, k: kt = karte, s: st = staffel } = {}) {
   const ton = tonVon(kt);
   const karte = kt;
-  const staffel = st;
-  const standText = standTextVon(karte, staffel);
+  const dasBuch = stand.staende ? stand : einBuch(st, stand);
+  const staffel = dasBuch.staffelVon(folge.id);
   const aus = [];
   // Format 6: zuerst Titel dieser Folge und Rückblick des zuletzt gespielten Tages (wie abenteuer_spur.c). Der KI-Hinweis
   // steht auf der Karte, wird aber nicht gesprochen (Wort des Betreibers, 07.12.2026, 17:44).
   const nr = (t) => ton(ERZAEHLER, t).slice(2);
-  const zuletzt = zuletztGespielt(staffel, stand);
-  const rueck = zuletzt === null ? [] : rueckblick(staffel, zuletzt);
+  const zuletzt = dasBuch.zuletzt();
+  const rueck = zuletzt === null ? [] : rueckblick(dasBuch.staffelVon(zuletzt), zuletzt);
   const titel = titelSatz(staffel, folge);
   aus.push(`A ${titel ? nr(titel) : KEIN} R ${rueck.length ? rueck.map(nr).join(" ") : "-"}`);
-  const lauf = beginne(folge, wissenVor(stand, folge.id), { guteNacht });
+  const morgen = dasBuch.morgen(folge.id);
+  aus.push(["M", ...karte.woerter.filter((w) => morgen.has(w))].join(" "));
+  const lauf = beginne(folge, morgen, { guteNacht });
   let i = 0;
   for (;;) {
     const k = folge.knoten[lauf.name];
@@ -358,7 +403,7 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
         frage();
       } else if (eingabe === "5") {
         aus.push(ton(ERZAEHLER, DABEI_ANFANG));
-        for (const t of dabei(lauf, staffel)) aus.push(ton(ERZAEHLER, t));
+        for (const t of dasBuch.dabei(lauf)) aus.push(ton(ERZAEHLER, t));
         frage();
       } else if (eingabe === "0") {
         // Beim ersten Mal die Nachfrage der Wahl; hat sie keine, die Frage noch einmal.
@@ -376,17 +421,22 @@ function spurNachFolge(folge, stand, eingaben, { spieler = 1, guteNacht = false,
       }
     }
   }
-  aus.push("E", ["H", ...karte.woerter.filter((w) => lauf.heute.has(w))].join(" "));
-  return { text: `${aus.join("\n")}\n${standText(tagBeenden(stand, lauf))}`, lauf };
+  const danach = dasBuch.beende(lauf);
+  aus.push("E", `N ${danach.naechster()}`, ["H", ...karte.woerter.filter((w) => lauf.heute.has(w))].join(" "));
+  return { text: `${aus.join("\n")}\n${danach.text(karte.woerter)}`, lauf, buch: danach };
 }
-
-/** Der Stand, wie das Gerät ihn auf die Karte schreibt: je gespieltem Tag "<Folge>: wort wort". */
-const standTextVon = (karte, staffel) => (stand) => staffel.folgen.filter((id) => id in stand.tage)
-  .map((id) => `${[`${id}:`, ...karte.woerter.filter((w) => stand.tage[id].includes(w))].join(" ")}\n`).join("");
-const standText = standTextVon(karte, staffel);
+const standText = (stand, st = staffel, kt = karte) => einBuch(st, stand).text(kt.woerter);
 
 const cc = spawnSync("cc", ["--version"], { stdio: "ignore" });
 const ohneCompiler = cc.error || cc.status !== 0 ? "kein C-Compiler auf diesem Rechner; die CI prüft es" : false;
+
+/** Übersetzt die Firmware-Logik mit abenteuer_spur.c nach "ordner". Rückgabe: das Programm. */
+function baueSpur(ordner) {
+  const programm = join(ordner, "kb_spur");
+  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
+  assert.equal(bau.status, 0, bau.stderr);
+  return programm;
+}
 
 /**
  * Vergleicht viele Läufe der Firmware-Logik in wenigen Programmstarts (abenteuer_spur.c --viele): Jeder Start kostet mit den
@@ -426,9 +476,7 @@ test("Firmware-Logik erzählt dasselbe wie folge.mjs: alle Wege, zufällige Tast
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-spur-"));
   const datei = join(ordner, "STAFFEL.KB");
   writeFileSync(datei, karte.daten);
-  const programm = join(ordner, "kb_spur");
-  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
-  assert.equal(bau.status, 0, bau.stderr);
+  const programm = baueSpur(ordner);
   // Ein einzelner Lauf wie früher (Stand aus einer Datei), damit auch dieser Aufruf geprüft bleibt.
   const standDatei = join(ordner, "stand.txt");
   writeFileSync(standDatei, "");
@@ -493,9 +541,7 @@ test("Im Takt drücken: Firmware-Logik und folge.mjs gehen bei jedem Druckzeitpu
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-takt-"));
   const datei = join(ordner, "STAFFEL.KB");
   writeFileSync(datei, kt.daten);
-  const programm = join(ordner, "kb_spur");
-  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
-  assert.equal(bau.status, 0, bau.stderr);
+  const programm = baueSpur(ordner);
   const gesehen = new Set();
   // Frage, Klang vorher, zwei Stücke vorher (Erzähler und Kunibert), Klang Fenster, ein Stück Fenster: sechs Zeitpunkte.
   for (const eingaben of ["t", ".t", "..t", "...t", "....t", ".....t", "......", "", "0123t", "11"]) {
@@ -534,9 +580,7 @@ test("Abwarten: Firmware-Logik und folge.mjs gehen denselben Weg, auch im Gute-N
   delete ohne.knoten.a.warten;
   delete ohne.knoten.gewartet;
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-warten-"));
-  const programm = join(ordner, "kb_spur");
-  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
-  assert.equal(bau.status, 0, bau.stderr);
+  const programm = baueSpur(ordner);
   const wege = new Set();
   for (const [name, f] of [["mit", folge], ["ohne", ohne]]) {
     const kt = packe(st, [f]);
@@ -595,7 +639,6 @@ test("Format 10: Tondateien liegen zu je 100 in Unterordnern, der Stand hat eine
 });
 
 test("Format 5: Die Nachfrage ist ein Tonstück der Karte und steht in inhalt.json; Folgen ohne Nachfrage behalten ihre Stücke", () => {
-  assert.equal(FORMAT, 10);
   assert.deepEqual(pruefeStaffel(staffel5, [folge5]), []);
   const kt = packe(staffel5, [folge5]);
   assert.equal(kt.daten.readUInt16LE(4), FORMAT);
@@ -652,9 +695,9 @@ test("Format 5: Gute Nacht hat einen eigenen Code in der Bedingung eines Absatze
   const st = { wissen: { a: "x" }, klaenge: {}, dabei: [] };
   const mini = (knoten, staffelDazu = {}) => packe({ ...st, ...staffelDazu }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
   // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (28, seit Format 9), einem Folgen-Ort (4), einem Wort (24),
-  // "dabei" (2), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge hier hat keinen Rückblick. Dann: Art, Absätze,
-  // Wörter, Wege; je Absatz zuerst Länge und Bedingung.
-  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(139, 139 + d[138])]; };
+  // der Tabelle mit einer Staffel ohne Dinge (10, seit Format 11), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge
+  // hier hat keinen Rückblick. Dann: Art, Absätze, Wörter, Wege; je Absatz zuerst Länge und Bedingung.
+  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(147, 147 + d[146])]; };
   assert.deepEqual(bedingung("gute_nacht"), [6]);
   assert.deepEqual(bedingung({ nicht: "gute_nacht" }), [2, 6]);
   assert.deepEqual(bedingung({ alle: ["a", "gute_nacht"] }), [3, 2, 1, 0, 0, 6]);
@@ -677,9 +720,7 @@ test("Format 5: Firmware-Logik und folge.mjs sagen dieselbe Nachfrage und wähle
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-format5-"));
   const datei = join(ordner, "STAFFEL.KB");
   writeFileSync(datei, kt.daten);
-  const programm = join(ordner, "kb_spur");
-  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
-  assert.equal(bau.status, 0, bau.stderr);
+  const programm = baueSpur(ordner);
   const gesehen = new Set();
   let laeufe = 0;
   const vergleiche = (eingaben, spieler, guteNacht) => {
@@ -757,10 +798,8 @@ test("Format 5: verschachtelte Bedingungen mit Gute Nacht und Wissen gelten in F
   const ordner = mkdtempSync(join(tmpdir(), "kunibert-format5b-"));
   const datei = join(ordner, "STAFFEL.KB");
   writeFileSync(datei, kt.daten);
-  const programm = join(ordner, "kb_spur");
-  const bau = spawnSync("cc", ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsanitize=address,undefined", "-I", join(FIRMWARE, "main"), "-o", programm, join(FIRMWARE, "test", "abenteuer_spur.c"), join(FIRMWARE, "main", "kb_abenteuer.c")], { encoding: "utf8" });
-  assert.equal(bau.status, 0, bau.stderr);
-  const standText2 = standTextVon(kt, st);
+  const programm = baueSpur(ordner);
+  const standText2 = (stand) => standText(stand, st, kt);
   const erzaehlt = new Map();
   for (const ersterTag of ["11", "22", "00", ""]) {
     for (const nachtAmErstenTag of [false, true]) {
@@ -882,43 +921,252 @@ test("KI-Hinweis: Textdatei auf der Karte, Wortlaut kurz und ohne Ich-Form (Vers
   for (const t of [KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG, KI_HINWEIS_DATEI]) assert.doesNotMatch(t, /Manuel|Klon|freigegeben|Mensch hat/i);
 });
 
-// Mehrere Staffeln (N1205-1300-a, Teil 3): --staffel <n> wählt nur, welche Staffel auf die Karte kommt. Das Format
-// bleibt; Wissen aus der Staffel davor kann die Karte nicht tragen. Fragt eine Folge danach, baut karte.mjs nichts.
-test("Karte --staffel: wählt die Staffel; Entwürfe nur mit --mit-entwuerfen; ohne Startwissen im Format keine Karte", async (t) => {
-  const { startwissenFehlt } = await import("./karte.mjs");
+// --- Mehrere Staffeln auf einer Karte (Format 11) ---
+
+/** Drei kleine Staffeln: die zwei aus test-staffeln.mjs, und die zweite noch einmal als dritte (mit eigenen Dingen). */
+async function dreiStaffeln() {
   const zwei = await import("./test-staffeln.mjs");
-  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2, ["mut", "pferd"]), ["mut", "pferd"]);
-  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2.slice(1), ["mut", "pferd"]), ["pferd"]);
-  assert.deepEqual(startwissenFehlt(zwei.staffel2, zwei.folgen2, []), []);
-  assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { alle: ["pferd"] }, text: "Ein Sattel." }] }, [], ["pferd"]), ["pferd"], "auch ein Ding in staffel.dabei");
-  // Nur die Wörter der Bedingung zählen, nicht ihre Form (alle, eins, nicht …).
-  assert.deepEqual(startwissenFehlt({ dabei: [{ wenn: { nicht: { alle: ["sattel"] } }, text: "Kein Sattel." }] }, [], ["alle", "nicht"]), []);
-  assert.deepEqual(startwissenFehlt(staffel, folgen, []), [], "Staffel 1: nichts aus einer Staffel davor");
+  const drei = (id) => id.replace("-zwei-", "-drei-");
+  const staffel3 = {
+    ...zwei.staffel2, id: "test-staffel-drei", titel: "Test: die dritte", folgen: zwei.staffel2.folgen.map(drei),
+    tagesansage: "Es ist Frühling.", dabei: [{ wenn: "pferd", text: "Das Pferd, wieder dabei." }], rueckblick: { [drei(zwei.staffel2.folgen[0])]: ["Was der Weg brachte."] },
+  };
+  const staffel2 = { ...zwei.staffel2, dabei: [{ wenn: "mut", text: "Ein mutiges Herz." }, { wenn: "pferd", text: "Das Pferd aus dem Stall." }] };
+  return [
+    { nummer: 1, staffel: zwei.staffel1, folgen: zwei.folgen1 },
+    { nummer: 2, staffel: staffel2, folgen: zwei.folgen2, mitgenommen: ["mut", "pferd"], versuch: "002-test-zwei-berg" },
+    { nummer: 3, staffel: staffel3, folgen: zwei.folgen2.map((f) => ({ ...f, id: drei(f.id) })), mitgenommen: ["pferd"], versuch: "002-test-drei-berg" },
+  ];
+}
+
+test("Format 11: Mehrere Staffeln stehen auf einer Karte; Wörter und Klänge mit demselben Namen nur einmal", async () => {
+  const auswahl = await dreiStaffeln();
+  const kt = packeStaffeln(auswahl);
+  assert.equal(kt.daten.readUInt16LE(6), 5, "fünf Tage");
+  assert.deepEqual(kt.woerter, ["pferd", "mut", "stroh", "freund", "sieg"]);
+  // Die Tabelle: je Staffel Tage, Wort des Siegs, Mitgebrachtes, dann die Dinge (je 6 Byte: Länge, ein Wort, ein Stück).
+  const d = kt.daten;
+  let p = 44 + 4 * 5 + 24 * 5;
+  const u16 = () => { p += 2; return d.readUInt16LE(p - 2); };
+  assert.equal(u16(), 3);
+  const tabelle = auswahl.map(() => {
+    const [tage, sieg] = [u16(), u16()];
+    const mit = Array.from({ length: u16() }, () => kt.woerter[u16()]);
+    const dinge = Array.from({ length: u16() }, () => { p += 2; const wort = kt.woerter[u16()]; return [wort, kt.stuecke[u16()].text]; });
+    return { tage, sieg: sieg === KEIN ? null : kt.woerter[sieg], mit, dinge };
+  });
+  assert.deepEqual(tabelle, [
+    { tage: 1, sieg: null, mit: [], dinge: [] },
+    { tage: 2, sieg: "sieg", mit: ["mut", "pferd"], dinge: [["mut", "Ein mutiges Herz."], ["pferd", "Das Pferd aus dem Stall."]] },
+    { tage: 2, sieg: "sieg", mit: ["pferd"], dinge: [["pferd", "Das Pferd, wieder dabei."]] },
+  ]);
+  assert.equal(p, d.readUInt32LE(44), "danach kommt der erste Tag");
+  assert.deepEqual(kt.staffeln, [
+    { nummer: 1, tage: 1, mitgebracht: [], versuch: null },
+    { nummer: 2, tage: 2, mitgebracht: ["mut", "pferd"], versuch: "002-test-zwei-berg" },
+    { nummer: 3, tage: 2, mitgebracht: ["pferd"], versuch: "002-test-drei-berg" },
+  ]);
+  // Jeder Tag heißt wie in seiner Staffel, und die Tagesansage ist ihre.
+  assert.deepEqual(kt.titel.map((n) => kt.stuecke[n].text), ["Tag eins: Im Stall.", "Tag eins: Der Weg.", "Tag zwei: Der Berg.", "Es ist Frühling. Tag eins: Der Weg.", "Es ist Frühling. Tag zwei: Der Berg."]);
+  // Was schiefgehen kann, sagt die Karte beim Bauen.
+  assert.throws(() => packeStaffeln([auswahl[0], auswahl[0]]), /kommt auf der Karte zweimal vor/);
+  assert.throws(() => packeStaffeln([auswahl[0], { ...auswahl[1], folgen: [] }]), /ohne Folgen/);
+  assert.throws(() => packeStaffeln([{ ...auswahl[1], versuch: "001-test-zwei-weg" }]), /immer der letzte Tag/);
+  // Klänge mit demselben Namen sind derselbe Klang.
+  const mitKlang = (s, klaenge) => ({ ...s, staffel: { ...s.staffel, klaenge } });
+  assert.deepEqual(packeStaffeln([mitKlang(auswahl[0], { wind: "x", hahn: "x" }), mitKlang(auswahl[1], { glocke: "x", wind: "y" })]).klaenge, ["wind", "hahn", "glocke"]);
+});
+
+test("Format 11: STAFFEL.KB bleibt so klein, dass sie in den Arbeitsspeicher von Prototyp 2 passt", () => {
+  // Alle Staffeln, die es gibt, mit Entwürfen. Wird die Karte zu groß, sagt karte.mjs es beim Bauen, nicht das Gerät.
+  const { auswahl } = staffelnFuerKarte({ bis: Math.max(...staffeln()), mitEntwuerfen: true });
+  const kt = packeStaffeln(auswahl);
+  assert.ok(kt.daten.length < MAX_DATEN, `${kt.daten.length} Byte`);
+  const lang = Object.fromEntries(Array.from({ length: 900 }, (_, i) => [`k${i}`, { text: Array.from({ length: 50 }, () => "Kurz."), weiter: `k${i + 1}` }]));
+  const riese = { id: "001-riese", titel: "Riese", freigabe: "entwurf", start: "k0", knoten: { ...lang, k900: { text: ["Ende."], ende: true } } };
+  assert.throws(() => packe({ folgen: ["001-riese"], wissen: {}, klaenge: {} }, [riese]), /passen nicht in den Arbeitsspeicher/);
+});
+
+test("Format 11: Firmware-Logik und folge.mjs spielen mehrere Staffeln gleich, von jedem Stand aus", { skip: ohneCompiler }, async () => {
+  const ordner = mkdtempSync(join(tmpdir(), "kunibert-staffeln-"));
+  const programm = baueSpur(ordner);
+  const auswahl = await dreiStaffeln();
+  const kt = packeStaffeln(auswahl);
+  const datei = join(ordner, "klein.KB");
+  writeFileSync(datei, kt.daten);
+  const tage = auswahl.flatMap((s) => s.folgen);
+  const sammel = sammelVergleich(programm, datei);
+  // Vom leeren Buch aus jeden Tag mit jeder Taste, mit Abwarten und mit „Was Kunibert dabeihat“ davor, bis nichts Neues kommt.
+  const offen = [buch(auswahl)];
+  const bekannt = new Set([offen[0].text(kt.woerter)]);
+  const gesehen = new Set();
+  let laeufe = 0;
+  while (offen.length) {
+    const b = offen.pop();
+    const n = b.naechster();
+    if (n < 0) { gesehen.add("zu Ende"); continue; }
+    if (tage[n].id in b.staende.at(-1).tage || tage[n].id in b.staende[1].tage) gesehen.add(`noch einmal ${tage[n].id}`);
+    gesehen.add(`${tage[n].id} mit ${[...b.morgen(tage[n].id)].sort().join("+") || "nichts"}`);
+    for (const eingaben of ["511", "522", "533", "500"]) {
+      const soll = spurNachFolge(tage[n], b, eingaben, { k: kt });
+      sammel.lauf(n, 1, false, b.text(kt.woerter), eingaben, soll.text, `${tage[n].id} mit „${eingaben}“ nach „${b.text(kt.woerter)}“`);
+      laeufe++;
+      const text = soll.buch.text(kt.woerter);
+      if (!bekannt.has(text)) { bekannt.add(text); offen.push(soll.buch); }
+    }
+  }
+  assert.equal(sammel.fertig(), laeufe);
+  // Von Hand nachgerechnet: "stroh" und "sieg" gehen nie mit, "mut" nur in die zweite Staffel, "freund" nie in die dritte.
+  assert.deepEqual([...gesehen].filter((x) => x.startsWith("001-")).sort(), [
+    "001-test-drei-weg mit nichts", "001-test-drei-weg mit pferd", "001-test-eins-stall mit nichts",
+    "001-test-zwei-weg mit mut", "001-test-zwei-weg mit nichts", "001-test-zwei-weg mit pferd",
+  ]);
+  for (const x of ["noch einmal 002-test-zwei-berg", "noch einmal 002-test-drei-berg", "zu Ende"]) assert.ok(gesehen.has(x), x);
+
+  // Die echten Staffeln, die ganz oder zum Teil da sind: zufällig gespielt, mit festem Anfangswert. Ist das Buch zu Ende,
+  // beginnt es von vorn.
+  const echt = staffelnFuerKarte({ bis: Math.max(...staffeln()), mitEntwuerfen: true }).auswahl;
+  const alleTage = echt.flatMap((s) => s.folgen);
+  const alle = packeStaffeln(echt);
+  const echteDatei = join(ordner, "echt.KB");
+  writeFileSync(echteDatei, alle.daten);
+  const sammelEcht = sammelVergleich(programm, echteDatei);
+  let zufall = 20261223;
+  const wuerfel = (n) => { zufall = (Math.imul(zufall, 1103515245) + 12345) >>> 0; return (zufall >>> 16) % n; };
+  let b = buch(echt);
+  for (let i = 0; i < 1500; i++) {
+    let n = b.naechster();
+    if (n < 0) { b = buch(echt); n = 0; }
+    const eingaben = Array.from({ length: 4 + wuerfel(40) }, () => "112233011223345"[wuerfel(15)]).join("");
+    const soll = spurNachFolge(alleTage[n], b, eingaben, { k: alle });
+    sammelEcht.lauf(n, 1, false, b.text(alle.woerter), eingaben, soll.text, `Lauf ${i}: ${alleTage[n].id} mit „${eingaben}“`);
+    b = soll.buch;
+  }
+  assert.equal(sammelEcht.fertig(), 1500);
+  rmSync(ordner, { recursive: true, force: true });
+});
+
+test("Karte: Die Geschichte springt nie; die nächste Staffel kommt erst dazu, wenn die davor ganz da ist", async (t) => {
+  const zwei = await import("./test-staffeln.mjs");
   const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-staffeln-")));
   t.after(() => rmSync(wurzel, { recursive: true, force: true }));
-  const baue = (...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", ...args], { encoding: "utf8" });
-  const eins = baue("--staffel", "1", "--ziel", join(wurzel, "k1"));
+  // Staffel 1 hat einen Tag und kein Gerüst: Sie ist ganz da. Ihr einziger Tag kennt keinen Sieg, also auch keinen
+  // letzten Versuch. Staffel 2 hat nur Entwürfe.
+  assert.equal(tageGeplant(1, wurzel), 1);
+  const nur1 = staffelnFuerKarte({ bis: 2, wurzel });
+  assert.deepEqual(nur1.auswahl.map((s) => [s.nummer, s.folgen.length, s.versuch]), [[1, 1, null]]);
+  assert.equal(nur1.fehlt, "Die Karte endet mit Staffel 1: Von Staffel 2 ist noch kein Tag freigegeben.");
+  const beide = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
+  assert.deepEqual(beide.auswahl.map((s) => [s.nummer, s.folgen.length, s.mitgenommen, s.versuch]), [[1, 1, [], null], [2, 2, ["mut", "pferd"], "002-test-zwei-berg"]]);
+  assert.equal(beide.fehlt, null);
+  // Nur Staffel 2, zum Probehören. --bis-tag schneidet die letzte Staffel ab; dann gibt es keinen letzten Versuch.
+  assert.deepEqual(staffelnFuerKarte({ von: 2, bis: 2, wurzel, mitEntwuerfen: true }).auswahl.map((s) => s.nummer), [2]);
+  assert.deepEqual(staffelnFuerKarte({ von: 2, bis: 2, wurzel }), { auswahl: [], fehlt: "Von Staffel 2 ist noch kein Tag freigegeben." });
+  const kurz = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true, bisTag: 1 });
+  assert.deepEqual(kurz.auswahl.map((s) => [s.folgen.length, s.versuch]), [[1, null], [1, null]]);
+  assert.equal(kurz.fehlt, null, "so gewünscht: kein Hinweis");
+  assert.throws(() => staffelnFuerKarte({ bis: 3, wurzel, mitEntwuerfen: true }), /Staffel 3 gibt es nicht/);
+  // Das Gerüst plant einen Tag mehr, als geschrieben ist. In der letzten Staffel: Ihr letzter Tag ist noch nicht der
+  // letzte Versuch (nach einer Umkehr wartet das Gerät auf den Tag, der noch kommt), und die Karte sagt, was fehlt.
+  const plane = (ordner, datei) => { mkdirSync(join(wurzel, ordner), { recursive: true }); writeFileSync(join(wurzel, ordner, datei), "{}"); };
+  plane("geruest-2", "003-spaeter.json");
+  const offen = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
+  assert.deepEqual(offen.auswahl.map((s) => [s.nummer, s.folgen.length, s.versuch]), [[1, 1, null], [2, 2, null]]);
+  assert.equal(offen.fehlt, "Die Karte endet mit Staffel 2: Von ihr sind erst 2 von 3 Tagen da.");
+  // In einer Staffel davor: Schon ein einziger fehlender Tag hält die nächste Staffel fort.
+  for (const [datei, geplant] of [["002-spaeter.json", 2], ["003-spaeter.json", 3]]) {
+    plane("geruest", datei);
+    assert.equal(tageGeplant(1, wurzel), geplant);
+    const luecke = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen: true });
+    assert.deepEqual(luecke.auswahl.map((s) => s.nummer), [1]);
+    assert.equal(luecke.fehlt, `Die Karte endet mit Staffel 1: Von ihr ist erst 1 von ${geplant} Tagen da.`);
+  }
+});
+
+test("Karte: --staffel und --bis-staffel am Rechner; ohne beide Staffel 1, Entwürfe nur mit --mit-entwuerfen", async (t) => {
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-schalter-")));
+  t.after(() => rmSync(wurzel, { recursive: true, force: true }));
+  const baue = (ziel, ...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", "--ziel", join(wurzel, ziel), ...args], { encoding: "utf8" });
+  const auf = (ziel) => JSON.parse(readFileSync(join(wurzel, ziel, "inhalt.json"), "utf8"));
+  const da = (ziel) => existsSync(join(wurzel, ziel, "KUNIBERT", "STAFFEL.KB"));
+  const eins = baue("k1", "--staffel", "1");
   assert.equal(eins.status, 0, eins.stderr);
   assert.match(eins.stdout, /Staffel 1, 1 Folgen/);
-  assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "k1", "inhalt.json"), "utf8")).folgen.map((f) => f.id), zwei.staffel1.folgen);
-  // Staffel 2 hat nur Entwürfe: ohne --mit-entwuerfen keine Karte.
-  const entwurf = baue("--staffel", "2", "--ziel", join(wurzel, "k2"));
-  assert.equal(entwurf.status, 1);
-  assert.match(entwurf.stderr, /Keine Folge ist freigegeben/);
-  assert.ok(!existsSync(join(wurzel, "k2", "KUNIBERT", "STAFFEL.KB")));
-  // Mit Entwürfen: Die Folgen fragen nach pferd und mut aus Staffel 1, das kann das Format nicht.
-  const davor = baue("--staffel", "2", "--mit-entwuerfen", "--ziel", join(wurzel, "k3"));
-  assert.equal(davor.status, 1);
-  assert.match(davor.stderr, /Staffel 2 fragt nach Wissen aus der Staffel davor \(mut, pferd\)\. Das kann die Karte noch nicht \(Format 10\)/);
-  assert.ok(!existsSync(join(wurzel, "k3", "KUNIBERT", "STAFFEL.KB")));
-  // --staffel=2 (mit Gleichheitszeichen) wählt Staffel 2 wie --staffel 2.
-  assert.match(baue("--staffel=2", "--ziel", join(wurzel, "k6")).stderr, /Keine Folge ist freigegeben/);
-  // Ohne --staffel: Staffel 1, auch wenn Staffel 2 schon Folgen hat (seit 18.12.2026). Sonst bräche die Karte ab,
-  // sobald Tag 1 der nächsten Staffel als Entwurf dasteht, und mit ihr der Prüfstand und die Firmware-Tests der CI.
-  for (const [n, extra] of [["k4", []], ["k5", ["--mit-entwuerfen"]]]) {
-    const ohne = baue(...extra, "--ziel", join(wurzel, n));
+  assert.deepEqual(auf("k1").folgen.map((f) => f.id), zwei.staffel1.folgen);
+  // Staffel 2 hat nur Entwürfe: ohne --mit-entwuerfen keine Karte. --staffel=2 (mit Gleichheitszeichen) geht auch.
+  for (const schalter of [["--staffel", "2"], ["--staffel=2"]]) {
+    const entwurf = baue("k2", ...schalter);
+    assert.equal(entwurf.status, 1);
+    assert.match(entwurf.stderr, /Keine Folge ist freigegeben/);
+    assert.ok(!da("k2"));
+  }
+  const nur = baue("k3", "--staffel", "2", "--mit-entwuerfen");
+  assert.equal(nur.status, 0, nur.stderr);
+  assert.match(nur.stdout, /Staffel 2, 2 Folgen \(2 Entwürfe/);
+  assert.match(nur.stdout, /Kunibert bringt nichts aus der Staffel davor mit/);
+  assert.deepEqual(auf("k3").staffeln, [{ nummer: 2, tage: 2, mitgebracht: [], versuch: "002-test-zwei-berg" }]);
+  const alle = baue("k4", "--bis-staffel", "2", "--mit-entwuerfen");
+  assert.equal(alle.status, 0, alle.stderr);
+  assert.match(alle.stdout, /Staffel 1 bis 2, 3 Folgen/);
+  assert.deepEqual(auf("k4").folgen.map((f) => f.id), [...zwei.staffel1.folgen, ...zwei.staffel2.folgen]);
+  assert.deepEqual(auf("k4").staffeln.map((s) => s.mitgebracht), [[], ["mut", "pferd"]]);
+  // Ohne beide: Staffel 1, auch wenn Staffel 2 schon Folgen hat (seit 18.12.2026). Sonst wechselten Karte, Prüfstand und
+  // die Firmware-Tests der CI still, sobald Tag 1 der nächsten Staffel als Entwurf dasteht. Ein Hinweis nennt den Schalter.
+  for (const [ziel, args] of [["k5", []], ["k6", ["--mit-entwuerfen"]]]) {
+    const ohne = baue(ziel, ...args);
     assert.equal(ohne.status, 0, ohne.stderr);
     assert.match(ohne.stdout, /Staffel 1, 1 Folgen/);
-    assert.deepEqual(JSON.parse(readFileSync(join(wurzel, n, "inhalt.json"), "utf8")).folgen.map((f) => f.id), zwei.staffel1.folgen);
+    assert.deepEqual(auf(ziel).folgen.map((f) => f.id), zwei.staffel1.folgen);
+    assert.equal(/--bis-staffel 2/.test(ohne.stdout), ziel === "k6", "der Hinweis kommt nur, wenn Tage da sind, die auf die Karte dürfen");
   }
+  // Falsche Angaben: sagen und enden, ohne eine Karte. Auch ein Schalter, den es nicht gibt (--bistag): Sonst käme still
+  // die falsche Karte heraus.
+  for (const [args, meldung] of [[["--staffel", "1", "--bis-staffel", "2"], /gehen nicht zusammen/], [["--bis-staffel"], /fehlt der Wert/], [["--bis-staffel", "0"], /braucht eine ganze Zahl/], [["--bis-staffel=9"], /Staffel \d gibt es nicht/], [["--bis-tag", "x"], /braucht eine ganze Zahl/], [["--bistag", "1"], /Den Schalter --bistag gibt es nicht/], [["2"], /kann das Werkzeug nichts anfangen/]]) {
+    const falsch = baue("k7", ...args);
+    assert.equal(falsch.status, 1, args.join(" "));
+    assert.match(falsch.stderr, meldung);
+    assert.match(falsch.stderr, /Keine Karte gebaut/);
+    assert.ok(!da("k7"));
+  }
+  // Mit Gleichheitszeichen ist es derselbe Schalter, auch beim Ziel.
+  const gleich = spawnSync(process.execPath, [join(HIER, "karte.mjs"), `--wurzel=${wurzel}`, "--nur-daten", `--ziel=${join(wurzel, "k8")}`, "--bis-staffel=2"], { encoding: "utf8" });
+  assert.equal(gleich.status, 0, gleich.stderr);
+  assert.match(gleich.stdout, /Die Karte endet mit Staffel 1: Von Staffel 2 ist noch kein Tag freigegeben\./);
+  assert.ok(da("k8"));
+  // Der Hinweis auf Staffel 2 ist nur ein Hinweis: Wer weniger Tage wünscht, bekommt ihn nicht, und ein Fehler in einem
+  // Entwurf von Staffel 2 hält die Karte mit Staffel 1 nicht auf.
+  assert.doesNotMatch(baue("k9", "--mit-entwuerfen", "--bis-tag", "1").stdout, /Staffel 2/);
+  const datei = join(wurzel, "folgen-2", readdirSync(join(wurzel, "folgen-2"))[0]);
+  writeFileSync(datei, readFileSync(datei, "utf8").replace(/"start": ?"[^"]*"/, '"start": "nirgends"'));
+  assert.equal(baue("k10", "--mit-entwuerfen", "--bis-staffel", "2").status, 1, "Staffel 2 hat jetzt einen Fehler");
+  const trotzdem = baue("k11", "--mit-entwuerfen");
+  assert.equal(trotzdem.status, 0, trotzdem.stderr);
+  assert.ok(da("k11"));
+});
+
+test("Karte: warnt, wenn der Spielstand auf der Karte Tage hat, die es auf der neuen nicht gibt", async (t) => {
+  const zwei = await import("./test-staffeln.mjs");
+  const wurzel = zwei.legeAn(mkdtempSync(join(tmpdir(), "karte-vergessen-")));
+  t.after(() => rmSync(wurzel, { recursive: true, force: true }));
+  const ziel = join(wurzel, "karte");
+  assert.deepEqual(vergesseneTage(ziel, []), [], "eine neue Karte hat keinen Stand");
+  mkdirSync(join(ziel, "KUNIBERT", STAND_ORDNER), { recursive: true });
+  const stand = (name, text) => writeFileSync(join(ziel, "KUNIBERT", STAND_ORDNER, name), text);
+  stand("STAND.TXT", "001-test-eins-stall: pferd\n001-test-zwei-weg:\n#ENDE\n");
+  stand("STAND3.TXT", "001-test-eins-stall:\r\n002-test-zwei-berg: sieg\r\n#ENDE\r\n");
+  stand("BUCH.TXT", "3\n");
+  assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall"]), ["001-test-zwei-weg", "002-test-zwei-berg"]);
+  // Ging beim Speichern der Strom weg, liest das Gerät STAND2.NEU: Auch die Tage darin zählen.
+  stand("STAND2.NEU", "001-test-drei-weg:\n#ENDE\n");
+  assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall"]), ["001-test-drei-weg", "001-test-zwei-weg", "002-test-zwei-berg"]);
+  rmSync(join(ziel, "KUNIBERT", STAND_ORDNER, "STAND2.NEU"));
+  assert.deepEqual(vergesseneTage(ziel, ["001-test-eins-stall", "001-test-zwei-weg", "002-test-zwei-berg"]), []);
+  // Am Rechner: Die Karte wird gebaut, der Stand bleibt liegen, und die Meldung nennt die Tage und den Ausweg.
+  const baue = (...args) => spawnSync(process.execPath, [join(HIER, "karte.mjs"), "--wurzel", wurzel, "--nur-daten", "--ziel", ziel, ...args], { encoding: "utf8" });
+  const eins = baue();
+  assert.equal(eins.status, 0, eins.stderr);
+  assert.match(eins.stdout + eins.stderr, /001-test-zwei-weg, 002-test-zwei-berg/);
+  assert.ok(existsSync(join(ziel, "KUNIBERT", STAND_ORDNER, "STAND3.TXT")));
+  assert.doesNotMatch(baue("--bis-staffel", "2", "--mit-entwuerfen").stdout, /002-test-zwei-berg/);
 });

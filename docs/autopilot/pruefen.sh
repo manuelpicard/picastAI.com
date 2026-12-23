@@ -108,14 +108,14 @@ if [ "$modus" != "--schnell" ] && [ "$modus" != "--folgen" ]; then
   fi
   if command -v cc >/dev/null 2>&1; then
     pruefe firmware-logik firmware_logik
-    # Prüfstand von Prototyp 2: echte RP2040-Firmware, simuliertes Kind (firmware/rp2040/README.md), knapp 2 Minuten.
+    # Prüfstand von Prototyp 2: echte RP2040-Firmware, simuliertes Kind (firmware/rp2040/README.md), 1 bis 3 Minuten.
     pruefe pruefstand bash firmware/rp2040/test/pruefstand.sh
   else
     echo "OFFEN   firmware-logik   (kein C-Compiler; die CI prüft die Firmware)"
     echo "OFFEN   pruefstand       (kein C-Compiler; die CI prüft ihn, Job pruefstand-rp2040)"
   fi
   # Die fertig gebaute RP2040-Firmware im Emulator, mit nachgebildeter Speicherkarte (firmware/rp2040/README.md,
-  # Abschnitt „Emulator“), rund 3 Minuten. Nur, wo ARM-Compiler, Pico-SDK, FatFs, dosfstools und mtools da sind.
+  # Abschnitt „Emulator“), rund 5 Minuten. Nur, wo ARM-Compiler, Pico-SDK, FatFs, dosfstools und mtools da sind.
   if bash firmware/rp2040/test/emulator/emulator.sh --kann >/dev/null 2>&1; then
     pruefe emulator bash firmware/rp2040/test/emulator/emulator.sh
   else

@@ -1726,6 +1726,23 @@ static void buecher_aufraeumen(const char *wurzel)
     }
 }
 
+/** Alle Tage der Karte sind gespielt. gewonnen: am letzten Tag kam der Sieg; ohne ihn kommt dieser Tag wieder (Format 11). */
+static void alles_gespielt(kb_abt_stand_t *s, const kb_abt_karte_t *k, bool gewonnen)
+{
+    kb_abt_stand_leer(s);
+    s->gespielt = (1u << k->n_folgen) - 1u;
+    bool gefunden = false;
+    for (uint16_t w = 0; w < k->n_woerter; w++) {
+        if (strcmp(kb_abt_wort(k, w), "sieg") == 0) {
+            gefunden = true;
+            if (gewonnen) {
+                kb_abt_merke(&s->tage[k->n_folgen - 1], w);
+            }
+        }
+    }
+    PRUEFE(gefunden && kb_abt_naechste_folge(s, k) == (gewonnen ? -1 : k->n_folgen - 1));
+}
+
 /**
  * Bücher: eigene Spielstände für Geschwister (Karte Format 7). Erzähltaste halten und Schild drücken wechselt im
  * Bereitschaftszustand das Buch. Die Tondateien hat teste_tage schon geschrieben. Wie kb_stufe1.c es tut, wird danach
@@ -1783,7 +1800,7 @@ static void teste_buecher(const char *wurzel)
 
     // Wie kb_stufe1.c: den Tag spielen (ohne Tasten-Platine entscheidet Kunibert selbst) und im gewählten Buch speichern.
     kb_abt_wissen_t vorher;
-    kb_abt_wissen_vor(&stand, (uint16_t)folge, &vorher);
+    kb_abt_wissen_vor(&stand, &k, (uint16_t)folge, &vorher);
     static kb_bed_t ohne;
     fx_neu(SPIELER_KEINER, "");
     kb_bed_init(&ohne, &GERAET, LAUT_VOLL, 3000, 1000, false);
@@ -1869,8 +1886,7 @@ static void teste_buecher(const char *wurzel)
     // Alles gespielt im roten Buch: Nach dem Wechsel dorthin sagt der Erzähler nur das Buch (kein neuer Tag), und die
     // Erzähltaste liefert folge = -1 (Karte neu lesen). Mit Entwürfen: Licht zum Probehören.
     static kb_abt_stand_t alle;
-    kb_abt_stand_leer(&alle);
-    alle.gespielt = (1u << k.n_folgen) - 1u;
+    alles_gespielt(&alle, &k, true);
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 1, &alle) == KB_KARTE_OK);
     PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 3, &alle) == KB_KARTE_OK);
     fx_neu(SPIELER_SKRIPT, "");
@@ -1882,6 +1898,49 @@ static void teste_buecher(const char *wurzel)
     PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
     PRUEFE(buch == 1 && folge == -1);
     PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_buch_satz(&k, 3) + 1 && fx.spur[1] == kb_abt_buch_satz(&k, 1) + 1);
+    // Dasselbe, aber im roten Buch hat Kunibert am letzten Tag verloren: Dieser Tag ist wieder der nächste. Der Erzähler
+    // nennt ihn nach dem Buch, und die Erzähltaste startet ihn als neuen Tag (nicht als alten: Der Stand zählt).
+    alles_gespielt(&alle, &k, false);
+    PRUEFE(kb_karte_schreibe_stand_buch(wurzel, &k, 1, &alle) == KB_KARTE_OK);
+    buch = 3;
+    PRUEFE(kb_karte_lies_stand_buch(wurzel, &k, buch, &stand) == KB_KARTE_OK && kb_abt_naechste_folge(&stand, &k) == -1);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1500, KB_BED_ERZAEHL);
+    skript(t, 300, 400, KB_BED_SCHILD); // rot
+    skript(t, 5000, 5150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
+    PRUEFE(buch == 1 && folge == k.n_folgen - 1);
+    PRUEFE(fx.n_spur == 2 && fx.spur[0] == kb_abt_buch_satz(&k, 1) + 1 && fx.spur[1] == kb_abt_titel(&k, (uint16_t)folge) + 1);
+    // Dieser Tag ist zugleich der letzte, den das Kind gehört hat. Er zählt auch, wenn es ihn über die Laterne oder über
+    // „gestern noch einmal“ im Menü startet: Sonst hörte es den Sieg, und danach wäre derselbe Tag wieder dran.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
+    PRUEFE(folge == k.n_folgen - 1 && fx.n_spur == 1 && fx.spur[0] == kb_abt_titel(&k, (uint16_t)folge) + 1);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 1300, KB_BED_ERZAEHL);
+    skript(t, 2500, 2600, KB_BED_LATERNE);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_NEU);
+    PRUEFE(folge == k.n_folgen - 1);
+    // Der Tag davor bleibt ein alter Tag. Und ist am letzten Tag gewonnen, ist auch er nur noch ein alter Tag.
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 1000, 1150, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_ALT);
+    PRUEFE(folge == k.n_folgen - 2);
+    alles_gespielt(&stand, &k, true);
+    fx_neu(SPIELER_SKRIPT, "");
+    t = fx_jetzt(NULL);
+    skript(t, 100, 250, KB_BED_LATERNE);
+    skript(t, 2000, 2150, KB_BED_ERZAEHL);
+    PRUEFE(kb_bed_bereit_buecher(&bed, wurzel, &k, &buch, &stand, true, 0, &folge) == KB_BED_ALT);
+    PRUEFE(folge == k.n_folgen - 1);
 
     // Außerhalb der Bereitschaft bewirkt Erzähltaste + Schild nichts: Beim Warten auf den Start nicht, und während eines
     // Tages auch nicht (es zählt nur als Zeichen, dass jemand da ist).

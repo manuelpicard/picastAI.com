@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 // Baut den Inhalt der Speicherkarte für das Grundgerät (Richtung C, Stufe 1): die Folgen als eine kleine
 // Datei, die die Firmware ohne JSON liest (firmware/esp32-s3/main/kb_abenteuer.c), und die Tondateien dazu.
-// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--bis-tag <n>] [--nur-daten] [--luecken-erlaubt] [--ohne-lauter]
+// Aufruf im Repo-Ordner:  npm run abenteuer:karte -- --mit-entwuerfen [--ziel <Ordner>] [--bis-staffel <n>] [--bis-tag <n>] [--nur-daten] [--luecken-erlaubt] [--ohne-lauter]
 //   --ohne-lauter      Tondateien unverändert (sonst: lauter für den kleinen Lautsprecher, abenteuer/lauter.mjs)
 //   --mit-entwuerfen   auch Folgen mit "freigabe": "entwurf" (nur für Tests durch Erwachsene)
 //   --nur-daten        nur STAFFEL.KB und inhalt.json, keine Tondateien
 //   --luecken-erlaubt  kein Fehler, wenn Tondateien fehlen (das Gerät überspringt, was fehlt)
 //   --eigene-stimme    eigene Aufnahmen (abenteuer/ton-eigen/, npm run abenteuer:aufnehmen) vor der künstlichen Stimme
 //   --bis-tag <n>      nur Tag 1 bis n (zum Beispiel, solange ein freigegebener Tag noch nicht vertont ist)
-//   --staffel <n>      diese Staffel auf die Karte (ohne: Staffel 1, seit 18.12.2026; die Karte hält eine Staffel, und
-//                      sobald die nächste Staffel einen Entwurf hat, sollen Karte, Prüfstand und CI nicht still
-//                      wechseln). Das Format der Karte bleibt dasselbe: Es kennt kein Wissen aus der
-//                      Staffel davor. Fragt eine Folge der Staffel nach einem solchen Wort (mitnehmen der Staffel davor),
-//                      baut karte.mjs die Karte nicht (startwissenFehlt; offen, abenteuer/README.md „Mehrere Staffeln“).
+//   --bis-staffel <n>  Staffel 1 bis n auf eine Karte (seit 23.12.2026, Format 11): Der Spielstand geht durch, und
+//                      Kunibert bringt mit, was er in der Staffel davor gewonnen hat. Die nächste Staffel kommt erst
+//                      dazu, wenn die davor ganz da ist. --bis-tag gilt dann für die letzte Staffel.
+//   --staffel <n>      nur diese Staffel (zum Probehören). Ab Staffel 2 bringt Kunibert dann nichts mit.
+//                      Ohne --staffel und --bis-staffel: Staffel 1 (seit 18.12.2026), damit Karte, Prüfstand und CI
+//                      nicht still wechseln, sobald die nächste Staffel einen Entwurf hat.
 //   --wurzel <Ordner>  Staffeln aus einem anderen Ordner (für die Tests)
 // Ohne --mit-entwuerfen kommen nur freigegebene Folgen auf die Karte, vom ersten Tag an ohne Lücke.
 // Ergebnis (nie im Repo): <Ziel>/KUNIBERT/STAFFEL.KB, <Ziel>/KUNIBERT/T/000/00000.WAV …, <Ziel>/KUNIBERT/K/000/00000.WAV …
@@ -28,12 +29,13 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, ladeStaffelAus, gefragt, woerterIn, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, SIEG, staffeln, ladeStaffelAus, tageGeplant, letzterVersuch, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
 import { gewinnFuerKarte, lautheitDb, machLauter } from "./lauter.mjs";
 import { alleTastenklaenge } from "./tastenklang.mjs";
+import { ganzeZahl, leseSchalter } from "./schalter.mjs";
 
 // Format 5 (01.12.2026): Eine Wahl kann eine eigene Nachfrage haben (im Eintrag des Abwartens, wo bisher immer KEIN
 // stand), und die Bedingung eines Absatzes kann nach dem Gute-Nacht-Modus fragen (BED.gute_nacht, ohne weitere Bytes).
@@ -55,7 +57,11 @@ import { alleTastenklaenge } from "./tastenklang.mjs";
 // nach rund 10 gelesenen Sektoren statt nach bis zu 270, und zwischen den Sätzen entsteht auch am Ende der Staffel
 // keine Pause. Der Stand des Geräts liegt im eigenen Ordner STAND (STAND/STAND.TXT, STAND/BUCH.TXT): Das Gerät
 // schreibt nie mehr in den Ordner, in dem die Geschichte eingetragen ist (firmware/esp32-s3/main/kb_karte.h).
-export const FORMAT = 10;
+// Format 11 (23.12.2026): mehrere Staffeln auf einer Karte. Hinter den Wörtern steht statt der einen Liste „Was
+// Kunibert dabeihat“ eine Tabelle der Staffeln: je Staffel die Zahl ihrer Tage, das Wort des Siegs (ohne ihn kommt der
+// letzte Tag wieder, bis Kunibert gewinnt), die Wörter, die er aus der Staffel davor mitbringen kann, und ihre Dinge.
+// Wörter und Klänge der Staffeln stehen zusammen in einer Liste (gleicher Name: dasselbe Wort, derselbe Klang).
+export const FORMAT = 11;
 /** So viele Tondateien liegen in einem Unterordner (wie KB_KARTE_TON_JE_ORDNER in kb_karte.h). */
 export const TON_JE_ORDNER = 100;
 /** Der Ordner für den Stand des Geräts (wie KB_KARTE_STAND_ORDNER in kb_karte.h). */
@@ -69,6 +75,11 @@ export const WORT_LAENGE = 24;
 export const ID_LAENGE = 48;
 export const MAX_WOERTER = 256;
 export const MAX_FOLGEN = 32;
+/**
+ * So groß darf STAFFEL.KB werden (Byte). Das Gerät hält die ganze Datei im Arbeitsspeicher; auf dem RP2040 (Prototyp 2)
+ * sind dafür rund 240 000 Byte frei (firmware/rp2040/README.md). Der Rest ist Reserve.
+ */
+export const MAX_DATEN = 220000;
 export const ART = { weiter: 0, wahl: 1, weiche: 2, ende: 3, takt: 4 };
 export const BED = { wort: 1, nicht: 2, alle: 3, eins: 4, anzahl: 5, gute_nacht: 6 };
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -86,17 +97,6 @@ const fest = (text, laenge, was) => {
 };
 const klein = (n, was) => { if (n > 255) throw new Error(`${was}: mehr als 255`); return n; };
 
-/**
- * Die Wörter aus der Staffel davor (mitgenommen), nach denen eine Folge dieser Karte oder ein Ding in staffel.dabei
- * fragt (sortiert). Die Karte (Format 6) beginnt jede Staffel ohne Wissen; mit solchen Wörtern spielte das Gerät
- * anders als folge.mjs. Dann baut karte.mjs die Karte nicht.
- */
-export function startwissenFehlt(staffel, folgen, mitgenommen = []) {
-  const fragt = new Set(folgen.flatMap((f) => [...gefragt(f)]));
-  for (const d of staffel?.dabei ?? []) for (const w of woerterIn(d?.wenn) ?? []) fragt.add(w);
-  return [...new Set(mitgenommen)].filter((w) => fragt.has(w)).sort();
-}
-
 /** Welche Folgen auf die Karte kommen: mit Entwürfen alle, sonst die freigegebenen vom ersten Tag an ohne Lücke. */
 export function fuerKarte(staffel, folgen, { mitEntwuerfen = false, bisTag } = {}) {
   const nachId = new Map(folgen.map((f) => [f.id, f]));
@@ -109,18 +109,61 @@ export function fuerKarte(staffel, folgen, { mitEntwuerfen = false, bisTag } = {
 }
 
 /**
- * Packt die Folgen in die Datei für die Firmware. Rückgabe: { daten, stuecke, klaenge, woerter, knoten, klangFolge }.
+ * Die Staffeln "von" bis "bis" für eine Karte, je Staffel { nummer, staffel, folgen, mitgenommen, versuch }: ihre Folgen
+ * (fuerKarte; bisTag gilt für die letzte), die Wörter, die Kunibert aus der Staffel davor mitbringen kann, und ihr
+ * letzter Versuch (letzterVersuch in folge.mjs). Die Geschichte springt nie: Ist eine Staffel nicht ganz da, endet die
+ * Karte mit ihr. Kommt weniger auf die Karte als gewünscht, sagt "fehlt" es in einem Satz (sonst null). Fehler, wenn es
+ * eine Staffel nicht gibt oder sie die Prüfung nicht besteht.
+ */
+export function staffelnFuerKarte({ von = 1, bis = von, wurzel, mitEntwuerfen = false, bisTag } = {}) {
+  const alleNummern = staffeln(wurzel);
+  if (!alleNummern.includes(bis)) throw new Error(`Staffel ${bis} gibt es nicht (es gibt: ${alleNummern.join(", ")})`);
+  const auswahl = [];
+  let fehlt = null;
+  for (let nummer = von; nummer <= bis && !fehlt; nummer++) {
+    const { staffel, folgen: alle, mitgenommen, fehler } = ladeStaffelAus(["--staffel", String(nummer)], wurzel);
+    if (fehler.length) throw new Error(fehler.join("\n"));
+    const folgen = fuerKarte(staffel, alle, { mitEntwuerfen, bisTag: nummer === bis ? bisTag : undefined });
+    const geplant = tageGeplant(nummer, wurzel);
+    const versuch = letzterVersuch({ folgen: folgen.map((f) => f.id) }, folgen, geplant);
+    if (folgen.length) auswahl.push({ nummer, staffel, folgen, mitgenommen, versuch });
+    const gewuenscht = nummer === bis ? Math.min(bisTag ?? geplant, geplant) : geplant;
+    if (folgen.length < gewuenscht) {
+      const n = folgen.length;
+      const erst = `${n === 0 ? "ist noch kein Tag" : `${n === 1 ? "ist" : "sind"} erst ${n} von ${gewuenscht} Tagen`} ${mitEntwuerfen ? "da" : "freigegeben"}.`;
+      fehlt = auswahl.length ? `Die Karte endet mit Staffel ${auswahl.at(-1).nummer}: Von ${n ? "ihr" : `Staffel ${nummer}`} ${erst}` : `Von Staffel ${nummer} ${erst}`;
+    }
+  }
+  return { auswahl, fehlt };
+}
+
+/**
+ * Packt eine Staffel in die Datei für die Firmware: packeStaffeln mit einer einzigen Staffel. mitgenommen und versuch wie dort.
+ */
+export const packe = (staffel, folgen, { varianten, mitgenommen, versuch } = {}) => packeStaffeln([{ staffel, folgen, mitgenommen, versuch }], { varianten });
+
+/**
+ * Packt Staffeln in die Datei für die Firmware. auswahl: je Staffel { staffel, folgen, mitgenommen, versuch }, in ihrer
+ * Reihenfolge (staffelnFuerKarte). mitgenommen: die Wörter, die Kunibert aus der Staffel davor mitbringen kann; steht
+ * die Staffel davor nicht auf der Karte, bringt er nichts mit. versuch: die Kennung des letzten Tages, wenn er
+ * wiederkommt, bis Kunibert gewinnt (letzterVersuch), sonst null.
+ * Rückgabe: { daten, stuecke, klaenge, woerter, knoten, klangFolge, titel, rueckblick, staffeln }.
  * klangFolge: jedes Vorkommen eines Klangs in der gepackten Reihenfolge mit der Nummer, die es bekam (für Tests und Bericht).
  * titel[i] und rueckblick[i] sind die Nummern des Titel-Satzes und der Rückblick-Sätze der Folge i (Format 6).
  * stuecke[n] = { stimme, text } ist das Tonstück Nummer n (mit gemischtem Klang dazu { klang, mischung }, siehe unten), klaenge[n] der Name des Klangs Nummer n,
  * woerter[n] das Wort Nummer n, knoten[folgeId] die Namen der Knoten in der Reihenfolge ihrer Nummern.
  */
-export function packe(staffel, folgen, { varianten = {} } = {}) {
+export function packeStaffeln(auswahl, { varianten = {} } = {}) {
+  const folgen = auswahl.flatMap((s) => s.folgen);
   if (folgen.length === 0 || folgen.length > MAX_FOLGEN) throw new Error(`Eine Karte braucht 1 bis ${MAX_FOLGEN} Folgen`);
-  const woerter = Object.keys(staffel.wissen ?? {});
+  const staffelVon = new Map(auswahl.flatMap((s) => s.folgen.map((f) => [f.id, s.staffel])));
+  if (staffelVon.size !== folgen.length) throw new Error("Eine Kennung kommt auf der Karte zweimal vor");
+  // Ein Wort heißt in jeder Staffel gleich und steht einmal auf der Karte. Am Anfang einer Staffel vergisst Kunibert alles
+  // außer dem Mitgebrachten (kb_abt_wissen_vor); darum darf jede Staffel zum Beispiel ihr eigenes "seil" haben.
+  const woerter = [...new Set(auswahl.flatMap((s) => [...Object.keys(s.staffel.wissen ?? {}), ...(s.mitgenommen ?? [])]))];
   if (woerter.length > MAX_WOERTER) throw new Error(`Mehr als ${MAX_WOERTER} Wörter in staffel.wissen`);
   const wortNr = (w) => { const i = woerter.indexOf(w); if (i < 0) throw new Error(`Wort „${w}“ fehlt in staffel.wissen`); return i; };
-  const klaenge = Object.keys(staffel.klaenge ?? {});
+  const klaenge = [...new Set(auswahl.flatMap((s) => Object.keys(s.staffel.klaenge ?? {})))];
   // Varianten (seit 07.12.2026; Musik hat nur Variante 1, gespielteVarianten in ton.mjs): Variante 1 behält die Nummer des Klangs, Variante 2 bis n kommen ans Ende der Liste
   // als "<name>.<v>". Jedes Vorkommen eines Klangs (in der Reihenfolge Folge, Knoten, Absatz) bekommt die nächste
   // Variante. Die Firmware merkt davon nichts: Sie spielt nur die Nummer, die im Absatz steht.
@@ -227,15 +270,26 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   // Seit Format 6 dazu die beiden KI-Hinweise (Nummer 5: Tag 1, Nummer 6: jeder andere Tag), seit Format 7 die Bücher (unten).
   const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET), stueckNr(ERZAEHLER, DABEI_ANFANG),
     stueckNr(ERZAEHLER, KI_HINWEIS_TAG_1), stueckNr(ERZAEHLER, KI_HINWEIS_JEDER_TAG)];
-  // Was Kunibert dabeihat: je Ding die Bedingung und das Tonstück. Steht hinter den Wörtern (Format 2).
-  const dinge = dabeiAufKarte(staffel);
-  if (dinge.length > MAX_DABEI) throw new Error(`Höchstens ${MAX_DABEI} Dinge in staffel.dabei`);
-  const dabei = Buffer.concat([u16(dinge.length), ...dinge.map((d) => Buffer.concat([mitLaenge(d.wenn), u16(stueckNr(ERZAEHLER, d.text))]))]);
+  // Die Tabelle der Staffeln steht hinter den Wörtern (Format 11). Je Staffel: Zahl ihrer Tage, Wort des Siegs, was
+  // Kunibert aus der Staffel davor mitbringen kann, und was er dabeihat (je Ding die Bedingung und das Tonstück).
+  const staffelnInfo = [];
+  const tabelle = Buffer.concat([u16(auswahl.length), ...auswahl.map(({ nummer, staffel, folgen: tage, mitgenommen = [], versuch = null }, i) => {
+    if (!tage.length) throw new Error("Eine Staffel ohne Folgen gehört nicht auf die Karte");
+    if (versuch !== null && versuch !== tage.at(-1).id) throw new Error(`Der letzte Versuch ist immer der letzte Tag einer Staffel, nicht ${versuch}`);
+    const mitgebracht = i === 0 ? [] : mitgenommen;
+    const dinge = dabeiAufKarte(staffel, mitgenommen);
+    if (dinge.length > MAX_DABEI) throw new Error(`Höchstens ${MAX_DABEI} Dinge in staffel.dabei`);
+    staffelnInfo.push({ ...(nummer === undefined ? {} : { nummer }), tage: tage.length, mitgebracht, versuch });
+    return Buffer.concat([
+      u16(tage.length), u16(versuch === null ? KEIN : wortNr(SIEG)), u16(mitgebracht.length), ...mitgebracht.map((w) => u16(wortNr(w))),
+      u16(dinge.length), ...dinge.map((d) => Buffer.concat([mitLaenge(d.wenn), u16(stueckNr(ERZAEHLER, d.text))])),
+    ]);
+  })]);
   // Format 6: je Folge der Titel-Satz und der Rückblick. Ihre Nummern kommen nach allem anderen: So behalten alle
   // bisherigen Stücke ihre Nummern.
-  const titelNr = folgen.map((f) => { const t = titelSatz(staffel, f); return t ? stueckNr(ERZAEHLER, t) : KEIN; });
+  const titelNr = folgen.map((f) => { const t = titelSatz(staffelVon.get(f.id), f); return t ? stueckNr(ERZAEHLER, t) : KEIN; });
   const rueckNr = folgen.map((f) => {
-    const saetze = rueckblick(staffel, f.id);
+    const saetze = rueckblick(staffelVon.get(f.id), f.id);
     if (saetze.length > MAX_RUECKBLICK) throw new Error(`${f.id}: höchstens ${MAX_RUECKBLICK} Sätze im Rückblick`);
     return saetze.map((t) => stueckNr(ERZAEHLER, t));
   });
@@ -249,15 +303,14 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   feste.push(stueckNr(ERZAEHLER, KEIN_NEUER_TAG_SATZ));
   if (stuecke.length >= KEIN) throw new Error("Zu viele Tonstücke für eine Karte");
 
-  const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + dabei.length;
+  const kopfLaenge = 16 + 2 * feste.length + 4 * folgen.length + WORT_LAENGE * woerter.length + tabelle.length;
   let ort = kopfLaenge;
   const folgenOrte = [];
   const koerper = [];
   for (const [i, { folge, namen, knoten }] of folgenTeile.entries()) {
     folgenOrte.push(ort);
-    const tabelle = ort + ID_LAENGE + 8;
     const rueck = rueckNr[i];
-    let knotenOrt = tabelle + 4 * knoten.length + 2 * rueck.length;
+    let knotenOrt = ort + ID_LAENGE + 8 + 4 * knoten.length + 2 * rueck.length;
     const orte = knoten.map((b) => { const o = knotenOrt; knotenOrt += b.length; return o; });
     // Kopf der Folge: Kennung, Zahl der Knoten, Start, freigegeben, Zahl der Rückblick-Sätze, Titel-Satz (Format 6).
     koerper.push(fest(folge.id, ID_LAENGE, "Folge"), u16(knoten.length), u16(namen.indexOf(folge.start)), u8(folge.freigabe === "freigegeben" ? 1 : 0), u8(rueck.length), u16(titelNr[i]), ...orte.map(u32), ...rueck.map(u16), ...knoten);
@@ -265,9 +318,10 @@ export function packe(staffel, folgen, { varianten = {} } = {}) {
   }
   const daten = Buffer.concat([
     Buffer.from("KBA1", "latin1"), u16(FORMAT), u16(folgen.length), u16(woerter.length), u16(stuecke.length), u16(klaenge.length), u16(feste.length),
-    ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), dabei, ...koerper,
+    ...feste.map(u16), ...folgenOrte.map(u32), ...woerter.map((w) => fest(w, WORT_LAENGE, "Wort")), tabelle, ...koerper,
   ]);
-  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge, titel: titelNr, rueckblick: rueckNr };
+  if (daten.length > MAX_DATEN) throw new Error(`STAFFEL.KB wird ${daten.length} Byte groß. Mehr als ${MAX_DATEN} passen nicht in den Arbeitsspeicher von Prototyp 2.`);
+  return { daten, stuecke, klaenge, woerter, knoten: knotenNamen, klangFolge, titel: titelNr, rueckblick: rueckNr, staffeln: staffelnInfo };
 }
 
 /** Der Ort einer Tondatei im Ordner T oder K: Unterordner und Name, zum Beispiel "042/04217.WAV". */
@@ -284,13 +338,15 @@ export function passtZumGeraet(wav) {
 }
 
 /**
- * Schreibt die Karte nach "ziel". "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
+ * Schreibt die Karte nach "ziel": eine Staffel (staffel, folgen) oder mehrere (auswahl wie in packeStaffeln).
+ * "kennungen" ordnet jeder Figur die Kennung ihrer Stimme zu (abenteuer/ton/stimmen.json,
  * geschrieben von vertonen.mjs). Rückgabe: { stuecke, mitTon, fehlen, klaenge, mitKlang, falschesFormat, gemischt }.
  */
-export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null, lauter = false }) {
+export function schreibeKarte({ staffel, folgen, auswahl = [{ staffel, folgen }], ziel = KARTE_ORDNER, kennungen = {}, tonOrdner = TON_ORDNER, klangOrdner = KLANG_ORDNER, nurDaten = false, eigen = null, lauter = false }) {
   // Varianten nur, wenn es die Dateien gibt (klang/<name>.2.wav …); ohne Ton (nurDaten) bleibt die Karte wie bisher.
-  const varianten = nurDaten ? {} : Object.fromEntries(Object.keys(staffel.klaenge ?? {}).map((n) => [n, gespielteVarianten(n, { ordner: klangOrdner })]));
-  const karte = packe(staffel, folgen, { varianten });
+  const klangNamen = nurDaten ? [] : [...new Set(auswahl.flatMap((s) => Object.keys(s.staffel.klaenge ?? {})))];
+  const varianten = Object.fromEntries(klangNamen.map((n) => [n, gespielteVarianten(n, { ordner: klangOrdner })]));
+  const karte = packeStaffeln(auswahl, { varianten });
   const wurzel = join(ziel, "KUNIBERT");
   // Keine Stücke einer älteren Fassung unter einer neuen Nummer. Der Stand (Ordner STAND) bleibt.
   for (const alt of ["T", "K", TASTEN_ORDNER, "STAFFEL.KB"]) rmSync(join(wurzel, alt), { recursive: true, force: true });
@@ -352,45 +408,67 @@ export function schreibeKarte({ staffel, folgen, ziel = KARTE_ORDNER, kennungen 
       for (const d of alle) writeFileSync(d, machLauter(readFileSync(d), ergebnis.gewinnDb));
     }
   }
-  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ format: FORMAT, folgen: folgen.map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt, tasten }, null, 1)}\n`);
+  writeFileSync(join(ziel, "inhalt.json"), `${JSON.stringify({ format: FORMAT, staffeln: karte.staffeln, folgen: auswahl.flatMap((s) => s.folgen).map((f) => ({ id: f.id, freigabe: f.freigabe })), woerter: karte.woerter, stuecke: inhalt, klaenge: klangInhalt, tasten }, null, 1)}\n`);
   return ergebnis;
 }
 
+/**
+ * Tage, die im Spielstand auf der Karte "ziel" stehen (KUNIBERT/STAND/STAND.TXT, STAND2.TXT, STAND3.TXT; ging beim
+ * Speichern der Strom weg, stehen sie noch in STAND.NEU und so weiter) und die es auf der neuen Karte nicht gibt.
+ * Spielt ein Kind mit ihr weiter, vergisst das Gerät diese Tage beim nächsten Speichern.
+ */
+export function vergesseneTage(ziel, kennungen) {
+  const da = new Set(kennungen);
+  const ordner = join(ziel, "KUNIBERT", STAND_ORDNER);
+  const namen = ["STAND", "STAND2", "STAND3"].flatMap((n) => [`${n}.TXT`, `${n}.NEU`]);
+  const texte = namen.map((n) => join(ordner, n)).filter((d) => existsSync(d)).map((d) => readFileSync(d, "utf8"));
+  const tage = texte.flatMap((text) => [...text.matchAll(/^(\d{3}-[^\s:]+):/gm)].map((m) => m[1]));
+  return [...new Set(tage)].filter((id) => !da.has(id)).sort();
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const wert = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  let geladen;
-  // Ohne --staffel: Staffel 1, nicht die höchste mit Folgen. Sonst bräche die Karte (und mit ihr der Prüfstand und die
+  const ende = (meldung, danach = "Keine Karte gebaut.") => { console.error(`${meldung}\n${danach}`); process.exit(1); };
+  // Streng (schalter.mjs): Ein vertippter Schalter wie --bistag 3 brächte sonst still die falsche Karte.
+  let sch, nur, bis, bisTag;
+  try {
+    sch = leseSchalter(process.argv.slice(2), { mitWert: ["ziel", "staffel", "bis-staffel", "bis-tag", "wurzel"], ohneWert: ["mit-entwuerfen", "nur-daten", "luecken-erlaubt", "eigene-stimme", "ohne-lauter"], skript: "abenteuer/karte.mjs" });
+    [nur, bis, bisTag] = ["staffel", "bis-staffel", "bis-tag"].map((n) => ganzeZahl(sch.werte[n], n));
+  } catch (e) { ende(e.message); }
+  if (nur !== undefined && bis !== undefined) ende("--staffel (nur diese) und --bis-staffel (alle bis dahin) gehen nicht zusammen.");
+  const wurzel = sch.werte.wurzel;
+  const mitEntwuerfen = sch.an.has("mit-entwuerfen");
+  // Ohne Angabe: Staffel 1, nicht die höchste mit Folgen. Sonst bräche die Karte (und mit ihr der Prüfstand und die
   // Firmware-Tests der CI) ab, sobald Tag 1 der nächsten Staffel als Entwurf dasteht (Prüfung von PR #294, 18.12.2026).
-  const mitStaffel = args.some((a) => a === "--staffel" || a.startsWith("--staffel=")) ? args : [...args, "--staffel", "1"];
-  try { geladen = ladeStaffelAus(mitStaffel, wert("--wurzel")); } catch (e) { console.error(e.message); process.exit(1); }
-  const { orte, staffel, folgen: alle, mitgenommen, fehler } = geladen;
-  if (fehler.length) { console.error(fehler.join("\n")); process.exit(1); }
-  const mitEntwuerfen = args.includes("--mit-entwuerfen");
-  const bisTag = wert("--bis-tag") === undefined ? undefined : Number(wert("--bis-tag"));
-  if (bisTag !== undefined && !(Number.isInteger(bisTag) && bisTag >= 1)) { console.error("--bis-tag braucht eine Zahl ab 1"); process.exit(1); }
-  const folgen = fuerKarte(staffel, alle, { mitEntwuerfen, bisTag });
-  const fehlt = startwissenFehlt(staffel, folgen, mitgenommen);
-  if (fehlt.length) {
-    console.error(`Staffel ${orte.nummer} fragt nach Wissen aus der Staffel davor (${fehlt.join(", ")}). Das kann die Karte noch nicht (Format ${FORMAT}). Keine Karte gebaut.`);
-    process.exit(1);
-  }
-  if (!folgen.length) {
-    console.error("Keine Folge ist freigegeben. Freigegeben wird mit Station 2 der Werkstatt. Für Tests durch Erwachsene: --mit-entwuerfen");
-    process.exit(1);
-  }
-  const nurDaten = args.includes("--nur-daten");
+  let geladen;
+  try { geladen = staffelnFuerKarte({ von: nur ?? 1, bis: nur ?? bis ?? 1, wurzel, mitEntwuerfen, bisTag }); } catch (e) { ende(e.message); }
+  const { auswahl, fehlt } = geladen;
+  if (!auswahl.length) ende("Keine Folge ist freigegeben. Freigegeben wird mit Station 2 der Werkstatt. Für Tests durch Erwachsene: --mit-entwuerfen");
+  const folgen = auswahl.flatMap((s) => s.folgen);
+  const nurDaten = sch.an.has("nur-daten");
   const stimmenDatei = join(TON_ORDNER, "stimmen.json");
   const kennungen = existsSync(stimmenDatei) ? JSON.parse(readFileSync(stimmenDatei, "utf8")) : {};
-  const ziel = wert("--ziel") ?? KARTE_ORDNER;
-  const eigen = args.includes("--eigene-stimme") ? { ordner: join(HIER, "ton-eigen"), kennung: "eigene-stimme" } : null;
-  const e = schreibeKarte({ staffel, folgen, ziel, kennungen, nurDaten, eigen, lauter: !args.includes("--ohne-lauter") });
+  const ziel = sch.werte.ziel ?? KARTE_ORDNER;
+  const eigen = sch.an.has("eigene-stimme") ? { ordner: join(HIER, "ton-eigen"), kennung: "eigene-stimme" } : null;
+  const vergessen = vergesseneTage(ziel, folgen.map((f) => f.id));
+  let e;
+  try { e = schreibeKarte({ auswahl, ziel, kennungen, nurDaten, eigen, lauter: !sch.an.has("ohne-lauter") }); } catch (fehler) { ende(fehler.message, "Die Karte ist nicht fertig."); }
   if (eigen) console.log(`Eigene Aufnahmen auf der Karte: ${e.eigen} von ${e.stuecke}`);
   const entwuerfe = folgen.filter((f) => f.freigabe !== "freigegeben").length;
-  console.log(`Karte in ${ziel}: Staffel ${orte.nummer}, ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  const nummern = auswahl.map((s) => s.nummer);
+  console.log(`Karte in ${ziel}: Staffel ${nummern.length > 1 ? `${nummern[0]} bis ${nummern.at(-1)}` : nummern[0]}, ${folgen.length} Folgen${entwuerfe ? ` (${entwuerfe} Entwürfe: nur für Erwachsene, nicht für Kinder)` : ""} · Tonstücke: ${e.stuecke}, mit Ton: ${e.mitTon}, fehlen: ${e.fehlen} · Klänge: ${e.klaenge}, mit Ton: ${e.mitKlang}, in die Stimme gemischt: ${e.gemischt}${e.falschesFormat ? ` · ${e.falschesFormat} Dateien im falschen Format (erwartet: WAV, mono, 16 Bit, ${ZIEL_RATE} Hz)` : ""}`);
+  if (fehlt) console.log(fehlt);
+  if (nur > 1) console.log(`Nur Staffel ${nur}: Kunibert bringt nichts aus der Staffel davor mit. Alle Staffeln auf einer Karte: --bis-staffel ${nur}`);
+  // Ohne Angabe nie still weniger auf die Karte nehmen, als fertig ist. Nur ein Hinweis: Hat ein Entwurf von Staffel 2
+  // gerade einen Fehler, hält das die Karte mit Staffel 1 nicht auf (den Fehler zeigt abenteuer/pruefen.mjs).
+  if (nur === undefined && bis === undefined && bisTag === undefined && staffeln(wurzel).includes(2)) {
+    let mehr = 0;
+    try { mehr = staffelnFuerKarte({ bis: 2, wurzel, mitEntwuerfen }).auswahl[1]?.folgen.length ?? 0; } catch { /* siehe oben */ }
+    if (mehr) console.log(`Von Staffel 2 ${mehr === 1 ? "ist 1 Tag" : `sind ${mehr} Tage`} da, auf dieser Karte nicht. Mit Staffel 2: --bis-staffel 2`);
+  }
+  if (vergessen.length) console.log(`Achtung: Im Spielstand auf dieser Karte stehen Tage, die es auf ihr nicht mehr gibt (${vergessen.join(", ")}). Spielt jemand weiter, vergisst das Gerät sie.`);
   if (e.gewinnDb > 0) console.log(`Lauter für den kleinen Lautsprecher: +${e.gewinnDb.toFixed(1)} dB, Spitzen weich begrenzt (ohne: --ohne-lauter)`);
   if (nurDaten) process.exit(0);
   if (e.fehlen && !existsSync(stimmenDatei)) console.log("Noch keine Tondateien. Erst: npm run abenteuer:vertonen");
   console.log("Den Ordner KUNIBERT auf eine microSD-Karte kopieren (FAT32), oberste Ebene.");
-  process.exit(e.fehlen && !args.includes("--luecken-erlaubt") ? 1 : 0);
+  process.exit(e.fehlen && !sch.an.has("luecken-erlaubt") ? 1 : 0);
 }

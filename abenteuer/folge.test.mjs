@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
+  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, letzterVersuch, tageGeplant, SIEG, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
   MUSIK, istMusik, MAX_KLAENGE_JE_WEG,
 } from "./folge.mjs";
@@ -414,6 +414,30 @@ test("schonGewusst: gefragt wird nur, was Kunibert hier noch nicht sicher weiß"
   assert.deepEqual(schonGewusst(folge({ a: { text: ["Los."], merkt: "wort", weiche: [{ wenn: { nicht: "wort" }, ziel: "b" }, { ziel: "c" }] }, b: { text: ["Nein."], ende: true }, c: { text: ["Ja."], ende: true } })), [{ knoten: "a", wort: "wort" }]);
   // Erst fragen, dann merken: richtig.
   assert.deepEqual(schonGewusst(folge({ a: { text: [{ wenn: "wort", text: "Das kannte er." }, "Los."], weiter: "b" }, b: { text: ["Aus."], merkt: "wort", ende: true } })), []);
+});
+
+test("Letzter Versuch: Der letzte Tag der Staffel kommt wieder, bis Kunibert gewinnt (wie kb_abt_naechste_folge)", () => {
+  const st = { folgen: ["001-a", "002-b", "003-c"] };
+  const stand = (...tage) => ({ tage: Object.fromEntries(tage.map((w, i) => [st.folgen[i], w])) });
+  const versuch = "003-c";
+  assert.equal(naechsteFolge(st, stand([], []), { versuch }), "003-c");
+  assert.equal(naechsteFolge(st, stand([], [], ["seil"]), { versuch }), "003-c", "alle gespielt, kein Sieg");
+  assert.equal(naechsteFolge(st, stand([], [], [SIEG]), { versuch }), null, "gewonnen am letzten Tag");
+  assert.equal(naechsteFolge(st, stand([], [SIEG], []), { versuch }), null, "gewonnen am Tag davor");
+  assert.equal(naechsteFolge(st, stand([], [SIEG]), { versuch }), "003-c", "auch nach dem Sieg fehlt der letzte Tag noch");
+  assert.equal(naechsteFolge(st, stand([], [], [])), null, "ohne letzten Versuch wie bisher");
+  // Welcher Tag das ist: der letzte, wenn alle geplanten Tage da sind und er den Sieg bringen kann.
+  const tag = (id, merkt) => ({ id, start: "a", knoten: { a: { text: ["Hier."], ende: true, ...(merkt ? { merkt } : {}) } } });
+  const mit = [tag("001-a"), tag("002-b", SIEG), tag("003-c", SIEG)];
+  assert.equal(letzterVersuch(st, mit, 3), "003-c");
+  assert.equal(letzterVersuch(st, mit), "003-c", "ohne Zahl der geplanten Tage gilt die Staffel als ganz");
+  assert.equal(letzterVersuch(st, mit, 4), null, "ein Tag fehlt noch: Der bringt den nächsten Versuch");
+  assert.equal(letzterVersuch(st, [mit[0], mit[1], tag("003-c")], 3), null, "ein Tag ohne Sieg kommt nie wieder");
+  assert.equal(letzterVersuch({ folgen: [] }, [], 0), null);
+  // In den echten Staffeln plant das Gerüst sieben Tage, und in jeder ganzen bringt der letzte Tag den Sieg.
+  assert.equal(tageGeplant(1), 7);
+  const eins = ladeStaffel();
+  assert.equal(letzterVersuch(eins, folgen(), tageGeplant(1)), eins.folgen.at(-1));
 });
 
 test("die Prüfung findet kaputte Folgen", () => {

@@ -160,6 +160,7 @@ typedef struct {
                                drückte und nichts spielte */
     int geweckt;          /**< so oft ging danach wieder ein Licht an */
     int licht_zu_lang;    /**< Proben mit Licht, obwohl schon über KB_DUNKEL_S + 2 s niemand drückt und nichts spielt */
+    int falscher_tag;     /**< so oft bot das Gerät einen anderen Tag an, als nach dem Stand auf der Karte dran ist */
     char letzte[200];
 } ergebnis_t;
 
@@ -174,6 +175,14 @@ static const char *const M_NAME[] = { "", "buch", "titel", "menue", "zweiter", "
  * 4096; Nummern darüber fielen still heraus, und der Prüfstand hörte die festen Sätze nicht mehr. */
 #define PS_MAX_STUECKE 65536u
 static uint8_t g_marke[PS_MAX_STUECKE]; /**< je Tonstück: fester Satz des Geräts (M_...) */
+// Die Tage und Staffeln der Karte (dauern.mjs, Zeilen F und S), damit der Prüfstand den Stand ohne die Firmware versteht.
+static char g_folge_id[KB_ABT_MAX_FOLGEN][80];
+static int g_n_folgen;
+static struct {
+    int tage;
+    bool bis_zum_sieg; /**< der letzte Tag kommt wieder, bis Kunibert gewinnt */
+} g_staffel[KB_ABT_MAX_FOLGEN];
+static int g_n_staffeln;
 static int g_ampl_stufe[KB_TON_LAUT_STUFEN];
 static int g_ampl_pieps[KB_TON_LAUT_STUFEN];
 static uint16_t g_pwm[256];
@@ -243,6 +252,18 @@ static bool g_fertig; /**< das Kind hat genug gespielt */
 static int g_wahlen_heute;
 static void kind_tag_beginnt(void);
 static void kind_tag_endet(void);
+static int naechster_tag(int buch);
+
+/** Das Gerät ist bereit und sagt, welcher Tag dran ist (-1: keiner). Stimmt das mit dem Stand auf der Karte? */
+static void tag_angeboten(int buch, int tag)
+{
+    int soll = naechster_tag(buch);
+    g_erg.bereit++;
+    if (tag != soll) {
+        g_erg.falscher_tag++;
+        logz("PRUEFUNG-FEHLER Buch %d: Das Gerät bietet Tag %d an, nach dem Stand ist Tag %d dran", buch, tag, soll);
+    }
+}
 
 int sim_printf(const char *fmt, ...)
 {
@@ -257,6 +278,7 @@ int sim_printf(const char *fmt, ...)
     }
     logz("LOG %s", b);
     snprintf(g_erg.letzte, sizeof(g_erg.letzte), "%.199s", b);
+    int buch = 0, tag = 0;
     if (strncmp(b, "Karte gelesen", 13) == 0) {
         g_karte_gelesen_us = g_us; // gleich danach weckt die Firmware das Licht (kb_bed_wecken)
     }
@@ -267,8 +289,10 @@ int sim_printf(const char *fmt, ...)
         g_erg.tage_ende++;
         g_abend_us = g_us;
         kind_tag_endet();
-    } else if (strncmp(b, "Bereit.", 7) == 0 || strstr(b, "sind gespielt") != NULL || strstr(b, "Entwurf.") != NULL) {
-        g_erg.bereit++;
+    } else if (sscanf(b, "Bereit. Buch %d, die Erzähltaste startet Tag %d", &buch, &tag) == 2) {
+        tag_angeboten(buch, tag);
+    } else if (strstr(b, "sind gespielt") != NULL && sscanf(b, "Buch %d:", &buch) == 1) {
+        tag_angeboten(buch, -1);
     } else if (strstr(b, "zählt nicht") != NULL) {
         g_erg.zaehlt_nicht++;
     } else if (strstr(b, "nicht sauber") != NULL || strstr(b, "lässt sich nicht") != NULL || strstr(b, "passt nicht") != NULL
@@ -1644,39 +1668,109 @@ static ergebnis_t einschalten(const auftrag_t *a, int nr)
 // Stand auf der Karte (im Prüfstand selbst gelesen, ohne die Firmware)
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Wie viele Tage stehen im Stand eines Buchs (Zeilen "<Folge>: ...")? -1: Datei kaputt (keine Ende-Zeile). */
-static int stand_tage(int buch, unsigned *maske, bool *neu_da)
+static void stand_pfad(char *p, size_t n, int buch, const char *endung)
 {
-    static const char *const TXT[3] = { "STAND.TXT", "STAND2.TXT", "STAND3.TXT" };
-    static const char *const NEU[3] = { "STAND.NEU", "STAND2.NEU", "STAND3.NEU" };
-    char p[1200];
-    struct stat st;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, NEU[buch - 1]);
-    *neu_da = stat(p, &st) == 0;
-    snprintf(p, sizeof(p), "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/%s", g_karte, TXT[buch - 1]);
-    *maske = 0;
+    snprintf(p, n, "%s/KUNIBERT/" KB_KARTE_STAND_ORDNER "/STAND%s.%s", g_karte, buch == 2 ? "2" : buch == 3 ? "3" : "",
+             endung);
+}
+
+/** Welcher Tag der Karte (ab 0) steht in dieser Zeile ("<Folge>: wort wort")? -1: keiner. */
+static int tag_der_zeile(const char *z)
+{
+    const char *doppelpunkt = strchr(z, ':');
+    for (int i = 0; doppelpunkt != NULL && i < g_n_folgen; i++) {
+        size_t l = strlen(g_folge_id[i]);
+        if (l == (size_t)(doppelpunkt - z) && memcmp(z, g_folge_id[i], l) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/**
+ * Wie viele Tage stehen im Stand eines Buchs? -1: Datei kaputt (keine Ende-Zeile). maske: welche; sieg: an welchen
+ * Tagen Kunibert gewonnen hat (beides ein Bit je Tag der Karte).
+ */
+static int stand_lesen(int buch, unsigned *maske, unsigned *sieg)
+{
+    char p[1200], z[4096];
+    int tage = 0;
+    bool ende = false;
+    *maske = *sieg = 0;
+    stand_pfad(p, sizeof(p), buch, "TXT");
     FILE *f = fopen(p, "rb");
     if (f == NULL) {
         return 0;
     }
-    char z[4096];
-    int tage = 0;
-    bool ende = false;
     while (fgets(z, sizeof(z), f) != NULL) {
-        if (strncmp(z, "#ENDE", 5) == 0) {
-            ende = true;
+        z[strcspn(z, "\n")] = 0;
+        ende = ende || strcmp(z, "#ENDE") == 0;
+        int tag = tag_der_zeile(z);
+        if (tag < 0) {
             continue;
         }
-        int folge = 0;
-        if (sscanf(z, "%3d-", &folge) == 1 && strchr(z, ':') != NULL) {
-            tage++;
-            if (folge >= 1 && folge <= 32) {
-                *maske |= 1u << (folge - 1);
-            }
+        tage++;
+        *maske |= 1u << tag;
+        for (char *w = strtok(z, " "); w != NULL; w = strtok(NULL, " ")) {
+            *sieg |= strcmp(w, "sieg") == 0 ? 1u << tag : 0u;
         }
     }
     fclose(f);
     return ende ? tage : -1;
+}
+
+/** stand_lesen ohne die Siege. neu_da: Es liegt auch ein STAND.NEU da (der Strom ging beim Umbenennen weg). */
+static int stand_tage(int buch, unsigned *maske, bool *neu_da)
+{
+    char p[1200];
+    struct stat st;
+    unsigned sieg;
+    stand_pfad(p, sizeof(p), buch, "NEU");
+    *neu_da = stat(p, &st) == 0;
+    return stand_lesen(buch, maske, &sieg);
+}
+
+/**
+ * Welcher Tag ist in diesem Buch dran (ab 1), -1: keiner. Hier noch einmal für sich gerechnet, nur aus der Datei auf
+ * der Karte: der erste Tag, der fehlt. Fehlt in einer Staffel keiner und hat Kunibert in ihr nicht gewonnen, noch
+ * einmal ihr letzter; erst nach dem Sieg geht es in die nächste.
+ */
+static int naechster_tag(int buch)
+{
+    unsigned maske, sieg;
+    stand_lesen(buch, &maske, &sieg);
+    for (int s = 0, erster = 0; s < g_n_staffeln; erster += g_staffel[s].tage, s++) {
+        unsigned alle = ((1u << g_staffel[s].tage) - 1u) << erster;
+        for (int i = 0; i < g_staffel[s].tage; i++) {
+            if ((maske >> (erster + i) & 1u) == 0) {
+                return erster + i + 1;
+            }
+        }
+        if (g_staffel[s].bis_zum_sieg && (sieg & alle) == 0) {
+            return erster + g_staffel[s].tage;
+        }
+    }
+    return -1;
+}
+
+/**
+ * Schreibt einen Stand für das rote Buch, wie von Hand am PC: Die ersten "tage" Tage sind gespielt. Gewonnen hat Kunibert
+ * am letzten davon oder gar nicht; sonst hat er nichts gemerkt.
+ */
+static void stand_schreiben(int tage, bool gewonnen)
+{
+    char p[1200];
+    stand_pfad(p, sizeof(p), 1, "TXT");
+    FILE *f = fopen(p, "wb");
+    if (f == NULL) {
+        perror(p);
+        exit(2);
+    }
+    for (int i = 0; i < tage; i++) {
+        fprintf(f, "%s:%s\n", g_folge_id[i], gewonnen && i == tage - 1 ? " sieg" : "");
+    }
+    fprintf(f, "#ENDE\n");
+    fclose(f);
 }
 
 static int buch_auf_karte(void)
@@ -1792,6 +1886,8 @@ static ergebnis_t start(const auftrag_t *a, int nr, uint64_t pause_s)
     PRUEFE(e.fehler_zeilen == 0, "Einschalten %d: Fehler im Protokoll der Firmware (zuletzt „%s“)", nr, e.letzte);
     PRUEFE(e.licht_zu_lang == 0, "Einschalten %d: Licht noch an, obwohl über %d s niemand drückt und nichts spielt "
            "(%d Proben)", nr, KB_DUNKEL_S, e.licht_zu_lang);
+    PRUEFE(e.falscher_tag == 0, "Einschalten %d: Das Gerät bot %d Mal einen anderen Tag an, als nach dem Stand dran ist", nr,
+           e.falscher_tag);
     g_welt_us += e.zeit_us + pause_s * 1000000u;
     return e;
 }
@@ -2320,6 +2416,30 @@ static const schritt_t ABLAUF_ENDE[] = {
     { S_AUS, 0, 0, 0, NULL },
 };
 
+/** Zwei andere Wege zum letzten Tag, den das Kind schon gehört hat: über die Laterne und über das Menü. */
+static const schritt_t ABLAUF_LATERNE[] = {
+    { S_MARKE, 0, 0, 0, "Verloren: Die Laterne nennt den letzten Tag, die Erzähltaste startet ihn" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 1500, 0, 0, NULL },
+    { S_DRUECK, E, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+static const schritt_t ABLAUF_GESTERN[] = {
+    { S_MARKE, 0, 0, 0, "Verloren: Erzähltaste lang, dann im Menü die Laterne (gestern noch einmal)" },
+    { S_BEREIT, 0, 0, 0, NULL },
+    { S_DRUECK, E, 1400, 0, NULL },
+    { S_TON, 0, 0, 0, NULL },
+    { S_STILL, 800, 0, 0, NULL },
+    { S_DRUECK, LA, 150, 0, NULL },
+    { S_TAG, P_BRAV, 0, 0, NULL },
+    { S_STILL, 3000, 0, 0, NULL },
+    { S_AUS, 0, 0, 0, NULL },
+};
+
 static void sz_ende(void)
 {
     neue_karte("ende");
@@ -2329,8 +2449,43 @@ static void sz_ende(void)
         start(&a, tag, 600);
     }
     stand_pruefen(1, g_tage, "ende, nach allen Tagen");
-    ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 1, 1008);
-    printf("  sechs Minuten nichts: Licht %s, ein Druck macht es %s; Erzähltaste zweimal und Menü „weiter“: „kein "
+
+    // Verloren: Hat Kunibert auch am letzten Tag nicht gewonnen, kommt dieser Tag wieder, als neuer Tag und nicht nur zum
+    // Nachhören (Karte Format 11, seit 23.12.2026). Davor hieß es hier „kein neuer Tag“, und der Drache blieb für immer.
+    if (g_staffel[0].bis_zum_sieg) {
+        stand_schreiben(g_tage, false);
+        auftrag_t a = auftrag(P_BRAV, 1, 1100u);
+        ergebnis_t v = start(&a, g_tage + 1, 600);
+        printf("  verloren: Die Erzähltaste sagt Tag %d noch einmal an (%d) und spielt ihn als neuen Tag (gespeichert %d)\n",
+               g_tage, v.satz[M_TITEL], v.gespeichert);
+        PRUEFE(v.satz[M_TITEL] == 1 && v.tag_beginn == 1 && v.tage_ende == 1 && v.gespeichert == 1 && v.satz[M_KEIN_NEU] == 0,
+               "ende, verloren: Titel %d Mal, %d Tage begonnen, %d zu Ende, %d gespeichert, „kein neuer Tag“ %d Mal",
+               v.satz[M_TITEL], v.tag_beginn, v.tage_ende, v.gespeichert, v.satz[M_KEIN_NEU]);
+        stand_pruefen(1, g_tage, "ende, letzter Tag noch einmal");
+        // Egal, womit das Kind diesen Tag startet: Er zählt. (Über die Laterne kommt der Titel zweimal: Erst nennt der
+        // Erzähler den Tag, dann beginnt er damit.)
+        const struct {
+            const schritt_t *weg;
+            const char *name;
+            int titel;
+        } WEGE[] = { { ABLAUF_LATERNE, "Laterne", 2 }, { ABLAUF_GESTERN, "Menü, gestern noch einmal", 1 } };
+        for (int i = 0; i < 2; i++) {
+            stand_schreiben(g_tage, false);
+            v = ablauf(WEGE[i].weg, g_tage + 2 + i, 1101u + (uint64_t)i);
+            PRUEFE(v.tag_beginn == 1 && v.tage_ende == 1 && v.gespeichert == 1 && v.satz[M_TITEL] == WEGE[i].titel,
+                   "ende, verloren, %s: %d Tage begonnen, %d zu Ende, %d gespeichert, Titel %d Mal", WEGE[i].name,
+                   v.tag_beginn, v.tage_ende, v.gespeichert, v.satz[M_TITEL]);
+            stand_pruefen(1, g_tage, "ende, letzter Tag auf einem anderen Weg");
+        }
+        printf("  verloren, dann über die Laterne oder das Menü gestartet: Der Tag zählt auch\n");
+    } else {
+        printf("  Der letzte Tag dieser Karte bringt keinen Sieg oder es fehlen noch Tage: „verloren“ ausgelassen\n");
+    }
+
+    // Gewonnen: Erst jetzt gibt es keinen neuen Tag mehr.
+    stand_schreiben(g_tage, true);
+    ergebnis_t e = ablauf(ABLAUF_ENDE, g_tage + 4, 1008);
+    printf("  gewonnen: sechs Minuten nichts: Licht %s, ein Druck macht es %s; Erzähltaste zweimal und Menü „weiter“: „kein "
            "neuer Tag“ %d Mal gehört, Hinweis auf das Menü %d Mal; Laterne nennt Tag %d (%d), Erzähltaste spielt ihn "
            "noch einmal (%d)\n",
            e.dunkel_von_selbst > 0 ? "ging aus" : "blieb an", e.geweckt > 0 ? "wieder an" : "nicht an",
@@ -2460,13 +2615,28 @@ static void sz_uhr(void)
 }
 
 // --- 12. Zufall: viele Kinder, viele Abende. In zwei Hälften mit eigener Saat, damit beide nebeneinander laufen können ---
-static void sz_zufall(const char *name, int laeufe, uint64_t saat)
+/**
+ * schon: Im roten Buch sind am Anfang so viele Tage gespielt, ohne Sieg. Rückgabe: So oft hat ein Kind im roten Buch den
+ * ersten Tag der zweiten Staffel zu Ende gehört.
+ */
+static int sz_zufall(const char *name, int laeufe, uint64_t saat, int schon)
 {
     neue_karte(name);
+    stand_schreiben(schon, false);
     g_zufall = saat * 2654435761ull + 88172645463325252ull; // gleich, welche Szenarien davor liefen
     printf("%s: %d Mal ein Kind mit zufälliger Art, Ausschalten zu zufälligen Zeiten\n", name, laeufe);
-    int vorher[4] = { 0, 0, 0, 0 }, abstuerze = 0, tage = 0, umbenennen_offen = 0;
+    int vorher[4] = { 0, schon, 0, 0 }, abstuerze = 0, tage = 0, umbenennen_offen = 0, verloren = 0, gewonnen = 0, neue_staffel = 0;
     for (int i = 1; i <= laeufe; i++) {
+        // Steht im roten Buch die ganze erste Staffel, aber kein Sieg, ist ihr letzter Tag wieder dran (das prüft start()
+        // bei jedem „Bereit“). Zufällig drückende Kinder gewinnen fast nie: Jedes zweite Mal trägt der Prüfstand den Sieg ein.
+        unsigned gespielt, sieg;
+        if (stand_lesen(1, &gespielt, &sieg) == g_staffel[0].tage && sieg == 0) {
+            verloren++;
+            if (prozent(50)) {
+                stand_schreiben(g_staffel[0].tage, true);
+                gewonnen++;
+            }
+        }
         auftrag_t a = auftrag((int)(zufall() % P_ANZAHL), zwischen(1, 3), saat + (uint64_t)i);
         if (prozent(50)) {
             a.aus_bei_us = (uint64_t)zwischen(1, 50 * 60) * 1000000u;
@@ -2489,15 +2659,36 @@ static void sz_zufall(const char *name, int laeufe, uint64_t saat)
                 continue;
             }
             PRUEFE(t >= vorher[b], "%s %d: Buch %d hat Tage verloren (%d nach %d)", name, i, b, t, vorher[b]);
+            neue_staffel += b == 1 && t > g_staffel[0].tage && vorher[b] <= g_staffel[0].tage;
             vorher[b] = t > vorher[b] ? t : vorher[b];
         }
-        if (vorher[buch_auf_karte()] >= g_tage) {
+        if (naechster_tag(buch_auf_karte()) < 0) {
             neue_karte(name); // das Buch ist durch: neue Karte, weiter
+            stand_schreiben(schon, false);
             memset(vorher, 0, sizeof(vorher));
+            vorher[1] = schon;
         }
     }
-    printf("  %d Läufe, %d Tage gespeichert, %d Abstürze; %d Mal ging der Strom mitten im Umbenennen des Stands weg\n", laeufe,
-           tage, abstuerze, umbenennen_offen);
+    printf("  %d Läufe, %d Tage gespeichert, %d Abstürze; %d Mal ging der Strom mitten im Umbenennen des Stands weg; %d Mal "
+           "war Staffel 1 gespielt und verloren, %d Mal davon mit Sieg nachgeholt, danach %d Mal ein Tag der nächsten Staffel\n",
+           laeufe, tage, abstuerze, umbenennen_offen, verloren, gewonnen, neue_staffel);
+    return neue_staffel;
+}
+
+// --- 13. Zwei Staffeln auf einer Karte: vom letzten Tag der ersten in die zweite (Karte Format 11) ---
+static void sz_winter(void)
+{
+    if (g_n_staffeln < 2) {
+        printf("winter: übersprungen, die Karte hat nur eine Staffel\n");
+        return;
+    }
+    // Der Wechsel soll wirklich vorkommen, auch wenn sich die Folgen ändern und der Zufall damit anders fällt: notfalls
+    // kommen noch einmal 20 Kinder dran.
+    int gewechselt = 0;
+    for (int i = 0; i < 4 && gewechselt == 0; i++) {
+        gewechselt = sz_zufall("winter", 20, 40000 + 1000 * (uint64_t)i, g_staffel[0].tage - 1);
+    }
+    PRUEFE(gewechselt > 0, "winter: Kein Kind kam in die zweite Staffel, das Szenario prüft den Wechsel nicht");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -2542,7 +2733,7 @@ static void lies_dauern(const char *datei)
         char art = 0;
         unsigned nr = 0;
         float s = 0;
-        char name[32] = "";
+        char name[32] = "", name_f[80] = "";
         if (sscanf(z, " M %u %31s", &nr, name) == 2) {
             if (nr >= PS_MAX_STUECKE) {
                 fprintf(stderr, "%s: Tonstück %u liegt über %u\n", datei, nr, PS_MAX_STUECKE);
@@ -2553,6 +2744,22 @@ static void lies_dauern(const char *datei)
                     g_marke[nr] = (uint8_t)m;
                 }
             }
+            continue;
+        }
+        int tage = 0, bis_zum_sieg = 0;
+        if (sscanf(z, " F %u %79s", &nr, name_f) == 2) {
+            if (nr >= KB_ABT_MAX_FOLGEN) {
+                fprintf(stderr, "%s: Tag %u liegt über der Grenze des Prüfstands\n", datei, nr);
+                exit(2);
+            }
+            strcpy(g_folge_id[nr], name_f);
+            g_n_folgen = (int)nr + 1;
+            continue;
+        }
+        if (sscanf(z, " S %d %d", &tage, &bis_zum_sieg) == 2 && g_n_staffeln < (int)KB_ABT_MAX_FOLGEN) {
+            g_staffel[g_n_staffeln].tage = tage;
+            g_staffel[g_n_staffeln].bis_zum_sieg = bis_zum_sieg != 0;
+            g_n_staffeln++;
             continue;
         }
         if (sscanf(z, " %c %u %f", &art, &nr, &s) != 3) {
@@ -2590,6 +2797,10 @@ int main(int argc, char **argv)
         return 2;
     }
     lies_dauern(argv[2]);
+    if (g_n_folgen != g_tage || g_n_staffeln < 1) {
+        fprintf(stderr, "%s: %d Tage in %d Staffeln, die Karte hat %d Tage\n", argv[2], g_n_folgen, g_n_staffeln, g_tage);
+        return 2;
+    }
     snprintf(g_ordner, sizeof(g_ordner), "%s", argv[3]);
     mkdir(g_ordner, 0755);
     for (int s = 0; s < KB_TON_LAUT_STUFEN; s++) {
@@ -2629,8 +2840,9 @@ int main(int argc, char **argv)
     if (WENN("ende")) sz_ende();
     if (WENN("vergessen")) sz_vergessen();
     if (WENN("uhr")) sz_uhr();
-    if (WENN("zufall")) sz_zufall("zufall", 30, 20000);
-    if (WENN("zufall-2")) sz_zufall("zufall-2", 30, 30000);
+    if (WENN("zufall")) sz_zufall("zufall", 30, 20000, 0);
+    if (WENN("zufall-2")) sz_zufall("zufall-2", 30, 30000, 0);
+    if (WENN("winter")) sz_winter();
     printf("%s: %d Fehler\n", g_fehler ? "NICHT BESTANDEN" : "BESTANDEN", g_fehler);
     return g_fehler ? 1 : 0;
 }

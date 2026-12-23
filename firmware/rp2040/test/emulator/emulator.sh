@@ -6,7 +6,7 @@
 #
 # Aufruf (aus dem Hauptordner des Repos):
 #   bash firmware/rp2040/test/emulator/emulator.sh [Szenario ...]     ohne Szenario: alle, vier Gruppen nebeneinander
-#                                                                     (rund 3 Minuten mit vier Kernen)
+#                                                                     (rund 5 Minuten mit vier Kernen)
 #   bash firmware/rp2040/test/emulator/emulator.sh --kann             sagt nur, ob hier alles Nötige da ist (Ende 0)
 #
 # Braucht: node, curl, sha256sum, mkfs.vfat und fsck.fat (Paket dosfstools), mcopy (Paket mtools).

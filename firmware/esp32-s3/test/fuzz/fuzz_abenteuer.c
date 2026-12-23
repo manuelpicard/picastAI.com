@@ -77,7 +77,15 @@ int LLVMFuzzerTestOneInput(const uint8_t *eingabe, size_t groesse)
         }
 
         kb_abt_wissen_t vorher;
-        kb_abt_wissen_vor(&stand, f, &vorher);
+        kb_abt_wissen_vor(&stand, &k, f, &vorher);
+        // Kunibert weiß am Morgen nur, was ein Tag davor gebracht hat. Am ersten Tag der Karte weiß er nichts.
+        for (uint16_t w = 0; w < KB_ABT_MAX_WOERTER; w++) {
+            bool gebracht = false;
+            for (uint16_t d2 = 0; d2 < f; d2++) {
+                gebracht = gebracht || (((stand.gespielt >> d2) & 1u) && kb_abt_weiss(&stand.tage[d2], w));
+            }
+            VERLANGE(!kb_abt_weiss(&vorher, w) || gebracht);
+        }
         VERLANGE(kb_abt_beginne(&lauf, &k, f, &vorher, (uint8_t)(1 + art % 3), (art & 0x80) != 0));
         unsigned schritte = 0;
         bool zu_ende = false;
@@ -148,8 +156,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *eingabe, size_t groesse)
             }
         }
     }
+    // Der nächste Tag: der erste, der fehlt, oder der letzte Tag einer Staffel, die noch nicht gewonnen ist.
     int naechste = kb_abt_naechste_folge(&stand, &k);
     VERLANGE(naechste >= -1 && naechste < (int)k.n_folgen);
+    for (int f = 0; f < (naechste < 0 ? (int)k.n_folgen : naechste); f++) {
+        VERLANGE((stand.gespielt >> f) & 1u);
+    }
     int zuletzt = kb_abt_zuletzt_gespielt(&stand, &k);
     VERLANGE(zuletzt >= -1 && zuletzt < (int)k.n_folgen);
     int frueher = kb_abt_frueherer_tag(&stand, &k, zuletzt);

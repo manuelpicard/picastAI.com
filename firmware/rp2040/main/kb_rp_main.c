@@ -388,7 +388,7 @@ static bool spiele_tag(uint16_t folge, bool alt)
 {
     kb_abt_wissen_t vorher;
     kb_karte_tag_t tag;
-    kb_abt_wissen_vor(&s_stand, folge, &vorher);
+    kb_abt_wissen_vor(&s_stand, &s_karte, folge, &vorher);
     if (!kb_abt_beginne(&s_lauf, &s_karte, folge, &vorher, 1, false)) {
         printf("Tag %u lässt sich nicht beginnen: Folge %u fehlt, die Karte hat %u Folgen.\n", (unsigned)folge + 1u,
                (unsigned)folge, (unsigned)s_karte.n_folgen);
