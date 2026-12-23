@@ -10,8 +10,8 @@
         "Er sah unter das Bett. Fiep. Da war keine Maus. Er sah hinter die Tür. Fiep. Da war auch keine. Wohin Kunibert ging, die Maus war schon da.",
         "Auf der Schwelle saß die Katze, die sonst den ganzen Tag in ihrer Ecke am Herd lag. Sie sah nicht unter das Bett und nicht hinter die Tür. Sie sah auf Kuniberts Knie.",
         "Kunibert bog das linke Knie. Fiep. Das war keine Maus. Das war Rost. So viel Regen verträgt kein Ritter. Der Katze war das gleich. Für sie saß da drin eine Maus, und irgendwann kommt jede heraus. Also ging sie mit.",
-        {"text": "Unten standen Butter und Honig auf dem Tisch, und nichts war da, worauf man sie streichen konnte. „Heute gibt es im ganzen Dorf kein Brot“, sagte die Wirtin. „In der Nacht hat der Hahn gekräht. Die Bäckerin war nur kurz im Keller, da war ihr Ofen leer.“ Unter den Töpfen der Wirtin glühte es noch. Der Dieb war einfach eine Tür weitergegangen.", "stimmen": ["wirtin", "wirtin"]},
-        {"text": "Da strich sie die Butter eben auf Kuniberts Knie. Nun war Ruhe, bis die Katze alles abgeleckt hatte. „Da hilft nur Öl“, sagte die Wirtin. „Und das hat der Schmied.“ Aber mit dem war heute nicht zu reden. Der übte seine Rede.", "stimmen": ["wirtin", "wirtin"]}
+        {"text": "Unten gab es zum ersten Mal kein Brot. „Heute hat keiner welches“, sagte die Wirtin. „In der Nacht hat der Hahn gekräht. Die Bäckerin war nur kurz im Keller, da war ihr Ofen leer.“ Unter den Töpfen der Wirtin glühte es noch. Der Dieb war einfach eine Tür weitergegangen.", "stimmen": ["wirtin", "wirtin"]},
+        {"text": "Auf dem Tisch standen Butter und Honig, und nichts war da, worauf man sie streichen konnte. Fiep. Da strich die Wirtin die Butter eben auf Kuniberts Knie. Nun war Ruhe, bis die Katze alles abgeleckt hatte. „Da hilft nur Öl“, sagte die Wirtin. „Und das hat der Schmied.“ Aber mit dem war heute nicht zu reden. Der übte seine Rede.", "stimmen": ["wirtin", "wirtin"]}
       ],
       "frage": "Kuniberts Knie fiept wie eine Maus, und davor sitzt die Katze. Was tut er?",
       "nachfrage": "Na? Was tut Kunibert mit seinem Knie?",
@@ -488,9 +488,32 @@
     },
     "schmied": {
       "text": [
-        {"text": "Da kam der Schmied mit der Schaufel und sah in die leere Esse. „Und?“, fragte er. „Hast du sie gesehen?“", "stimmen": ["schmied", "schmied"]},
-        {"wenn": "v_drache", "text": "„Sie war es nicht“, sagte Kunibert. „Es war der Drache.“ Der Schmied schüttelte langsam den Kopf. „Der ist im Süden, Ritter“, sagte er. „Den haben alle fliegen sehen.“", "stimmen": ["kunibert", "kunibert", "schmied", "schmied"]},
-        {"wenn": {"nicht": "v_drache"}, "text": "„Sie war es nicht“, sagte Kunibert. „Es war grau und leise und hatte gelbe Augen.“ Der Schmied sah auf die Katze. Die war grau und leise und hatte gelbe Augen. „Viel länger war es“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]},
+        {"text": "Da kam der Schmied mit der Schaufel und sah in die leere Esse. „Und?“, fragte er. „Hast du sie gesehen?“", "stimmen": ["schmied", "schmied"]}
+      ],
+      "weiche": [
+        {
+          "wenn": "v_drache",
+          "ziel": "schmied_drache"
+        },
+        {
+          "ziel": "schmied_katze"
+        }
+      ]
+    },
+    "schmied_drache": {
+      "text": [
+        {"text": "„Sie war es nicht“, sagte Kunibert. „Es war der Drache.“ Der Schmied schüttelte langsam den Kopf. „Der ist im Süden, Ritter“, sagte er. „Den haben alle fliegen sehen.“", "stimmen": ["kunibert", "kunibert", "schmied", "schmied"]}
+      ],
+      "weiter": "schmied_wer"
+    },
+    "schmied_katze": {
+      "text": [
+        {"text": "„Sie war es nicht“, sagte Kunibert. „Es war grau und leise und hatte gelbe Augen.“ Der Schmied sah auf die Katze. Die war grau und leise und hatte gelbe Augen. „Viel länger war es“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]}
+      ],
+      "weiter": "schmied_wer"
+    },
+    "schmied_wer": {
+      "text": [
         {"text": "Der Schmied kratzte sich am Bart. „Und wer war noch dabei?“", "stimmen": ["schmied"]}
       ],
       "frage": "Der Schmied will wissen, wer es noch gesehen hat. Was tut Kunibert?",
@@ -540,7 +563,7 @@
     },
     "abend": {
       "text": [
-        {"wenn": "v_mehl", "text": "Kunibert hielt ihm das Brett hin. „Zähl die Zehen“, sagte er. Der Schmied zählte sie, zweimal. „Mehl“, sagte er. „Da kann jeder etwas hineindrücken.“ Aber er sagte es leiser als sonst.", "stimmen": ["kunibert", "schmied", "schmied"]},
+        {"wenn": "v_mehl", "text": "Kunibert hielt dem Schmied das Brett hin. „Zähl die Zehen“, sagte er. Der Schmied zählte sie, zweimal. „Mehl“, sagte er. „Da kann jeder etwas hineindrücken.“ Aber er sagte es leiser als sonst.", "stimmen": ["kunibert", "schmied", "schmied"]},
         {"wenn": {"alle": ["schuppe", {"nicht": "v_mehl"}]}, "text": "Da holte Kunibert die graue Schuppe aus der Tasche. „Schlacke“, brummte der Schmied. Aber anfassen wollte er sie nicht.", "stimmen": ["schmied"]},
         {"text": "„Weißt du, was der Müller dazu sagt?“, fragte der Schmied. „Wer nachts allein im Dunkeln sitzt, der sieht viel.“ So war das im Dorf. Was einer allein gesehen hatte, zählte nicht.", "stimmen": ["schmied", "schmied"]},
         {"text": "„Noch eine Nacht ohne Glut, so war es ausgemacht“, sagte der Schmied. „Nun fährt der Wagen.“ Froh sah er dabei nicht aus.", "stimmen": ["schmied", "schmied"]},
