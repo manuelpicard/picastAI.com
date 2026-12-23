@@ -69,7 +69,7 @@
   "mo_handschuh": {
    "text": [
     {
-     "text": "Fünf Finger, fünf Zehen, das ging genau auf. Die alte Frau wackelte mit den Füßen, und jetzt winkte sie dem ganzen Dorf zu. Der Müller winkte aus Versehen zurück. „Zum Laufen taugen sie nicht“, sagte sie und gab sie Kunibert wieder.",
+     "text": "Fünf Finger, fünf Zehen, das ging genau auf. Die alte Frau wackelte mit den Füßen, und jetzt winkte sie dem ganzen Dorf zu. Der Müller winkte aus Versehen zurück. „Zum Laufen taugen sie nicht“, sagte sie und gab sie zurück.",
      "stimmen": [
       "alte_frau"
      ]
@@ -108,7 +108,7 @@
      ]
     },
     {
-     "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied. Heute darf keiner mehr Kalb sagen können, dachte Kunibert.",
+     "text": "Das Graue in der langen Nacht war ein Kalb, sagte der Müller. „Wegen einem Kalb bleibt kein Wagen stehen“, sagte der Schmied. Heute sollte keiner mehr Kalb sagen können.",
      "wenn": "g_dieb",
      "stimmen": [
       "schmied"
@@ -122,7 +122,7 @@
      ]
     },
     {
-     "text": "Kunibert dachte an das Licht im Stall. Ach so! Verloren hatte das keiner. Aber der Schmied drehte sich schon um. „Da oben!“, rief Kunibert und zeigte in den Himmel. Da war gar nichts. „Wo?“, fragte der Schmied. „Weiter links“, sagte Kunibert. Jetzt sah das ganze Dorf nach links oben. Ach, das, sagte der Müller. Ja, das sehe ich auch. Und dann war der Eimer leer, und der Kutscher hatte etwas Schweres in der Hosentasche.",
+     "text": "Kunibert dachte an das Licht im Stall. Ach so! Verloren hatte das keiner. Aber der Schmied drehte sich schon um. „Da oben!“, rief Kunibert und zeigte in den Himmel. Da war gar nichts. „Wo?“, fragte der Schmied. „Weiter links“, sagte Kunibert. Jetzt sah das ganze Dorf nach links oben. Ach, das, sagte der Müller. Das sehe ich auch. Und dann war der Eimer leer, und der Kutscher hatte etwas Schweres in der Hosentasche.",
      "stimmen": [
       "kunibert",
       "schmied",
@@ -274,7 +274,7 @@
   "c1_zeuge": {
    "text": [
     {
-     "text": "„Unter der Linde wart ihr euch auch schon nicht mehr so sicher“, sagte er noch.",
+     "text": "„Unter der Linde wart ihr euch auch nicht mehr so sicher“, sagte er noch.",
      "wenn": "zweifel",
      "stimmen": [
       "kunibert"
@@ -819,7 +819,7 @@
   },
   "hilfe_stunde_frage": {
    "text": [
-    "Den ganzen Tag wickelte die Wirtin ihren Faden auf. Wer herumstand, der musste die Wolle halten, erst der Müller und zuletzt sogar der Schmied. Mit roter Wolle um die Hände sah er beinahe zahm aus."
+    "Den ganzen Tag wickelte die Wirtin ihren Faden auf. Wer herumstand, musste die Wolle halten, erst der Müller und zuletzt sogar der Schmied. Mit roter Wolle um die Hände sah er beinahe zahm aus."
    ],
    "weiche": [
     {
@@ -857,7 +857,7 @@
      "text": "An den Wagen hängte der Kutscher seine zwei großen Laternen, die Klappen zu.",
      "wenn": "laternen"
     },
-    "Dann stand die Sonne tief, und der Himmel war blank. Der Köhler brachte einen Korb Glut."
+    "Am Abend brachte der Köhler einen Korb Glut. Der Himmel war blank."
    ],
    "weiter": "wohin"
   },
@@ -1612,7 +1612,7 @@
      }
     },
     {
-     "text": "Am Wagen hingen die zwei großen Laternen. Die Schnur dazu lag in Kuniberts Hand.",
+     "text": "Am Wagen hingen die zwei großen Laternen. Die Schnur lag in Kuniberts Hand.",
      "wenn": "laternen"
     },
     {
@@ -2102,7 +2102,7 @@
      ]
     },
     {
-     "text": "Auf dem leeren Wagen saß die Dohle, und vor ihr lag eine ganze Handvoll grauer Schuppen. „Du hast es die ganze Zeit gewusst, du Diebin“, sagte die Wirtin. „Dich jagt keiner fort.“ Dann stellte sie Kunibert die Suppe hin, obwohl es Morgen war, und fragte nichts.",
+     "text": "Auf dem leeren Wagen saß die Dohle, vor sich eine ganze Handvoll grauer Schuppen. „Du hast es die ganze Zeit gewusst, du Diebin“, sagte die Wirtin. „Dich jagt keiner fort.“ Dann stellte sie Kunibert die Suppe hin, obwohl es Morgen war, und fragte nichts.",
      "stimmen": [
       "wirtin",
       "wirtin"
