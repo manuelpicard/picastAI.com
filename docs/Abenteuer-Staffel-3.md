@@ -59,7 +59,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 22.12.2026; das Gerüst steht und ist nach dem Gegenlesen überarbeitet, noch kein Tag ist geschrieben. Erst wenn Staffel 2 fertig ist: Tag 1 als Entwurf.)
+**Werkstatt:** offen (seit 22.12.2026; das Gerüst steht und ist nach dem Gegenlesen überarbeitet, noch kein Tag ist geschrieben. Seit 23.12.2026 dürfen die Tage schon entstehen, während Staffel 2 ihre Hörproben hat; erst was in Staffel 2 frei ist, dann hier.)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -82,4 +82,4 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (der Drache im Frühling, die alte Frau und die Wende, der zweite Versuch am Wagen, Stimmen für Bäckerin und Kind).
 - **Claude:** Tag 7 und die Nachtszene an Tag 6 noch einmal von einem unabhängigen Leser lesen lassen; beide sind neu.
-- **Claude (Wochen-Autopilot):** erst Staffel 2 fertig schreiben. Dann hier Tag 1 als Entwurf (Station 1).
+- **Claude (Wochen-Autopilot):** Ist in Staffel 2 keine Station frei, hier der nächste freie Tag als Entwurf (Station 1), beginnend mit Tag 1.

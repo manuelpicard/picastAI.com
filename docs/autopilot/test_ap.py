@@ -740,6 +740,30 @@ class FolgenTest(unittest.TestCase):
                             ("Gerüst Staffel 2", set()), (None, set())):
             self.assertEqual(ap.belegte_tage(titel, 2), tage, titel)
 
+    def test_vorziehen(self):
+        """Ist in der aktuellen Staffel nichts frei, nennt `lage` den ersten freien Tag der nächsten Staffel."""
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+
+            def plan(nummer, *staende):
+                (wurzel / f"Abenteuer-Staffel-{nummer}.md").write_text(
+                    "| Tag | Folge | Stand |\n| --- | --- | --- |\n"
+                    + "".join(f"| {i} | A | {stand} |\n" for i, stand in enumerate(staende, 1)), encoding="utf-8")
+
+            def vor(*titel):
+                treffer = ap.naechste_mit_freiem_tag(ap.staffel_plaene(wurzel), 2, list(titel))
+                return treffer and treffer[0]
+
+            plan(2, "überarbeitet (PR #1)", "offen (im Chat in Arbeit)", "Entwurf (PR #2)")
+            self.assertIsNone(vor(), "Staffel 3 hat noch keinen Plan")
+            plan(3, "offen", "offen")
+            self.assertIsNone(vor(), "Tag 3 von Staffel 2 ist frei: Hörprobe")
+            self.assertEqual(vor("Staffel 2, Tag 3: überarbeitet"), 3)
+            self.assertEqual(vor("Staffel 2, Tag 3", "Staffel 3, Tag 1: Entwurf"), 3, "Tag 2 ist noch frei")
+            self.assertIsNone(vor("Staffel 2, Tag 3", "Staffel 3, Tag 1 und 2"))
+            plan(2, "überarbeitet (PR #1)", "überarbeitet (PR #2)")
+            self.assertIsNone(vor(), "Staffel 2 braucht jetzt ihre Spielprobe, nicht Staffel 3")
+
     def test_aktuelle_staffel(self):
         """Das Gerüst der nächsten Staffel darf schon dastehen: Die Werkstatt bleibt bei der ersten unfertigen."""
         fertig = self.PLAN.replace("Entwurf (PR #162)", "überarbeitet (PR #171)").replace("| offen |", "| überarbeitet (PR #172) |")

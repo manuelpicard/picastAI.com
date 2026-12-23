@@ -429,7 +429,8 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     frei = [(tag, stand) for tag, stand in offen if tag not in belegt and "in arbeit" not in stand]
     if offen and not frei:
         return ("keine frei: " + ", ".join(f"Tag {tag}" for tag, _ in offen)
-                + " in Arbeit (offener PR oder im Chat). Keine Station, der Lauf endet")
+                + " in Arbeit (offener PR oder im Chat). Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, "
+                "nimmt der Lauf jene, sonst endet er")
     for tag, stand in frei:
         if stand.startswith("entwurf"):
             return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
@@ -452,6 +453,28 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
             f"neu: docs/Abenteuer-Staffel-{neu}.md, docs/Abenteuer-Staffel-{neu}-Geruest.md, "
             f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; Tests: node --test abenteuer/geruest.test.mjs, "
             f"Zahlen: node abenteuer/geruest.mjs --staffel {neu})")
+
+
+def naechste_mit_freiem_tag(plaene: list[tuple[int, Path]], staffel: int, titel: list[str]) -> tuple[int, Path] | None:
+    """Ist in der aktuellen Staffel nichts frei, zieht ein Lauf einen Tag der nächsten Staffel vor (seit 23.12.2026).
+
+    Nur, wenn deren Gerüst schon steht (es gibt ihren Plan) und dort ein Tag frei ist. Gibt (Nummer, Plan) zurück.
+    """
+    def belegt(nummer: int) -> set[int]:
+        return set().union(*(belegte_tage(t, nummer) for t in titel))
+
+    def frei(nummer: int, plan: Path) -> bool:
+        tage = lies_tage(plan.read_text(encoding="utf-8"))
+        offen = any(stand.lower().startswith(("offen", "entwurf")) for _, _, stand in tage)
+        return offen and not naechste_station(tage, nummer, belegt=belegt(nummer)).startswith("keine frei")
+
+    alle = dict(plaene)
+    if staffel not in alle or frei(staffel, alle[staffel]):
+        return None
+    if not any(stand.lower().startswith(("offen", "entwurf"))
+               for _, _, stand in lies_tage(alle[staffel].read_text(encoding="utf-8"))):
+        return None   # alle Tage überarbeitet: Station 3 dieser Staffel ist dran, nicht die nächste Staffel
+    return next(((n, plan) for n, plan in plaene if n > staffel and frei(n, plan)), None)
 
 
 def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
@@ -1161,6 +1184,11 @@ def befehl_lage() -> int:
                      if ruht_hier), None)
         print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht,
                            set().union(*(belegte_tage(t, staffel_nr) for t in titel_belegt))))
+        vor = None if ruht else naechste_mit_freiem_tag(plaene, staffel_nr, titel_belegt)
+        if vor:
+            print("VORZIEHEN (in der aktuellen Staffel ist nichts frei, das hier ist die Station dieses Laufs): "
+                  + folgen_zeile(vor[1].read_text(encoding="utf-8"), vor[0], werkzeuge_fertig(), None,
+                                 set().union(*(belegte_tage(t, vor[0]) for t in titel_belegt))))
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
