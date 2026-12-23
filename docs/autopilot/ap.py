@@ -195,16 +195,25 @@ def ist_autopilot_titel(titel: str | None) -> bool:
     return "[autopilot" in (titel or "").lower()
 
 
+def ist_aus_dem_repo(pr: dict) -> bool:
+    """Branch in diesem Repo (kein Fork), angelegt vom Eigentümer: ein Lauf des Autopiloten oder Claude im Chat."""
+    repo = ((pr.get("head") or {}).get("repo") or {}).get("full_name") or ""
+    return repo.lower() == REPO.lower() and ((pr.get("user") or {}).get("login") or "") == EIGENTUEMER
+
+
 def ist_eigen(pr: dict) -> bool:
     """Nur PRs aus diesem Repo, Branch claude/autopilot-…, angelegt vom Eigentümer."""
-    kopf = pr.get("head") or {}
-    repo = (kopf.get("repo") or {}).get("full_name") or ""
     return (
         ist_autopilot_titel(pr.get("title"))
-        and repo.lower() == REPO.lower()
-        and (kopf.get("ref") or "").startswith(BRANCH_PRAEFIX)
-        and ((pr.get("user") or {}).get("login") or "") == EIGENTUEMER
+        and ist_aus_dem_repo(pr)
+        and ((pr.get("head") or {}).get("ref") or "").startswith(BRANCH_PRAEFIX)
     )
+
+
+def belegt_station(pr: dict, kategorie: str) -> bool:
+    """Belegt der Titel dieses offenen PRs Tage und Stationen der Werkstatt? Auch ein PR aus dem Chat („andere“) tut es,
+    ein PR aus einem Fork nie (das Repo ist öffentlich), ein verwaister nicht: Den übernimmt der nächste Lauf."""
+    return ist_aus_dem_repo(pr) and kategorie not in ("fremd", "verwaist")
 
 
 def belegte_ids(titel: str | None) -> list[str]:
@@ -358,6 +367,12 @@ def lies_tage(text: str) -> list[tuple[int, str, str]]:
     return [(int(m.group(1)), m.group(2), m.group(3)) for m in TAG_ZEILE_RE.finditer(text)]
 
 
+def tag_fertig(stand: str) -> bool:
+    """Fertig ist ein Tag nur mit „überarbeitet“. Jeder andere Stand (offen, Entwurf) ist es nicht, und einer mit
+    „in Arbeit“ auch nicht: An dem Tag schreibt gerade Claude im Chat (Auftrag, Abschnitt 6)."""
+    return stand.lower().startswith("überarbeitet") and "in arbeit" not in stand.lower()
+
+
 WERKSTATT_RE = re.compile(r"^[ \t>*_-]*Werkstatt:[ \t*_]*(offen|ruht)\b[ \t]*(?:\((.*)\))?", re.IGNORECASE | re.MULTILINE)
 
 
@@ -395,42 +410,63 @@ def aktuelle_staffel(plaene: list[tuple[int, Path]]) -> tuple[int, Path]:
     for nummer, plan in plaene:
         text = plan.read_text(encoding="utf-8")
         tage = lies_tage(text)
-        if not tage or not lies_spielprobe(text) or any(
-                stand.lower().startswith(("offen", "entwurf")) for _, _, stand in tage):
+        if not tage or not lies_spielprobe(text) or not all(tag_fertig(stand) for _, _, stand in tage):
             return nummer, plan
     return plaene[-1]
 
 
-TAG_IM_TITEL_RE = re.compile(r"Staffel\s+(\d+),\s*(Tage?\s+\d+(?:(?:\s*,\s*|\s+und\s+|\s+bis\s+)\d+)*)")
+TAG_IM_TITEL_RE = re.compile(
+    r"Staffel\s+(\d+)\s*[,:]\s*(Tage?\s+\d+(?:(?:\s*,\s*|\s+und\s+|\s+bis\s+|[-–])(?:Tage?\s+)?\d+)*)")
 
 
 def belegte_tage(titel: str | None, staffel: int) -> set[int]:
     """Welche Tage einer Staffel nennt der Titel eines PR? „Staffel 2, Tag 4: Entwurf“, „Staffel 2, Tag 5 und 6“,
-    „Staffel 2, Tag 4 bis 7“."""
+    „Staffel 2, Tag 4 bis 7“; auch „Staffel 2: Tag 4“, „Tag 5 und Tag 6“ und „Tag 4-7“."""
     tage: set[int] = set()
     for nummer, teil in TAG_IM_TITEL_RE.findall(titel or ""):
         if int(nummer) != staffel:
             continue
-        for von, bis in re.findall(r"(\d+)(?:\s+bis\s+(\d+))?", teil):
-            tage.update(range(int(von), int(bis or von) + 1))
+        for von, bis in re.findall(r"(\d+)(?:(?:\s+bis\s+|[-–])(?:Tage?\s+)?(\d+))?", teil):
+            tage.update({int(von), *range(int(von), int(bis or von) + 1)})
     return tage
 
 
+def belegte_stationen(titel: str | None, staffel: int) -> set[int]:
+    """Belegt der Titel eines PR Station 3 oder 4 dieser Staffel? Station 3: „Staffel 2: Schlusslesung und Spielprobe“.
+    Station 4 ist das Gerüst der nächsten Staffel: „Gerüst Staffel 3“, „Staffel 3: Gerüst …“ („Gerüst-Werkzeug“ zählt nicht)."""
+    titel = titel or ""
+    staffeln = {int(n) for n in re.findall(r"\bStaffel\s+(\d+)\b", titel)}
+    stationen = set()
+    if staffel in staffeln and re.search(r"\b(?:Spielprobe|Schlusslesung)\b", titel):
+        stationen.add(3)
+    if staffel + 1 in staffeln and re.search(r"\bGerüst\b(?!-)", titel):
+        stationen.add(4)
+    return stationen
+
+
+def belegt_in(titel: list[str], staffel: int) -> tuple[set[int], set[int]]:
+    """(belegte Tage, belegte Stationen 3 und 4) dieser Staffel laut den Titeln der offenen PRs."""
+    return (set().union(*(belegte_tage(t, staffel) for t in titel)),
+            set().union(*(belegte_stationen(t, staffel) for t in titel)))
+
+
 def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielprobe: bool = False,
-                     werkzeuge: bool = False, belegt: frozenset[int] | set[int] = frozenset()) -> str:
+                     werkzeuge: bool = False, belegt: frozenset[int] | set[int] = frozenset(),
+                     stationen: frozenset[int] | set[int] = frozenset()) -> str:
     """Die nächste freie Station: erst jeden Entwurf überarbeiten, dann den nächsten Tag schreiben.
 
     Seit 22.12.2026 (Fassung 20) dürfen Tage nebeneinander entstehen. Ein Tag ist belegt, wenn ein offener PR ihn im
     Titel nennt (`belegt`) oder seine Spalte „Stand“ „in Arbeit“ enthält (dann schreibt ihn Claude im Chat).
     Sind alle Tage überarbeitet: Station 3 (Spielprobe der ganzen Staffel), dann Station 4 (Gerüst der nächsten
     Staffel, erst wenn die Werkzeuge mehrere Staffeln kennen), bis Staffel 5 (Epilog) fertig ist (Auftrag, Abschnitt 6).
+    Auch Station 3 und 4 belegt ein offener PR über seinen Titel (`stationen`, seit 23.12.2026).
     """
-    offen = [(tag, stand.lower()) for tag, _, stand in tage if stand.lower().startswith(("offen", "entwurf"))]
+    sonst = "Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, nimmt der Lauf jene, sonst endet er"
+    offen = [(tag, stand.lower()) for tag, _, stand in tage if not tag_fertig(stand)]
     frei = [(tag, stand) for tag, stand in offen if tag not in belegt and "in arbeit" not in stand]
     if offen and not frei:
         return ("keine frei: " + ", ".join(f"Tag {tag}" for tag, _ in offen)
-                + " in Arbeit (offener PR oder im Chat). Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, "
-                "nimmt der Lauf jene, sonst endet er")
+                + f" in Arbeit (offener PR oder im Chat). {sonst}")
     for tag, stand in frei:
         if stand.startswith("entwurf"):
             return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
@@ -438,10 +474,16 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     for tag, stand in frei:
         if stand.startswith("offen"):
             return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
+    if frei:
+        return (f"keine frei: Den Stand von Tag {frei[0][0]} („{kurz(frei[0][1], 40)}“) kennt ap.py nicht; in der Tabelle "
+                f"„Die Tage“ steht nur offen, Entwurf oder überarbeitet. {sonst}")
     if not spielprobe:
+        if 3 in stationen:
+            return f"keine frei: Station 3 (Schlusslesung und Spielprobe) ist in Arbeit (offener PR). {sonst}"
         return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf mit Fable, Bauen oder Prüfen; "
                 "ihr PR, auch wenn sich an den Folgen nichts ändert, setzt unter der Tabelle die Zeile "
-                "„Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“)")
+                "„Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“; zuerst den PR anlegen, mit "
+                f"„Staffel {staffel}: Schlusslesung und Spielprobe“ im Titel: Das belegt die Station)")
     if staffel >= LETZTE_STAFFEL:
         return (f"keine: Staffel {staffel} ist fertig geschrieben, die Werkstatt endet "
                 "(eine weitere Staffel nur auf das Wort des Betreibers)")
@@ -449,38 +491,41 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     if not werkzeuge:
         return (f"Station 4: Gerüst Staffel {neu}, aber erst wenn die Werkzeuge mehrere Staffeln kennen "
                 f"(Punkt {WERKZEUGE_PUNKT} ist nicht erledigt): keine Station, im Bericht nennen")
+    if 4 in stationen:
+        return f"keine frei: Station 4 (Gerüst Staffel {neu}) ist in Arbeit (offener PR). {sonst}"
     return (f"Station 4: Gerüst Staffel {neu} (ein Lauf mit Fable: Bauen; Grundlage docs/Kunibert-Bogen.md; "
             f"neu: docs/Abenteuer-Staffel-{neu}.md, docs/Abenteuer-Staffel-{neu}-Geruest.md, "
             f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; Tests: node --test abenteuer/geruest.test.mjs, "
-            f"Zahlen: node abenteuer/geruest.mjs --staffel {neu})")
+            f"Zahlen: node abenteuer/geruest.mjs --staffel {neu}; zuerst den PR anlegen, mit „Gerüst Staffel {neu}“ im "
+            "Titel: Das belegt die Station)")
 
 
 def naechste_mit_freiem_tag(plaene: list[tuple[int, Path]], staffel: int, titel: list[str]) -> tuple[int, Path] | None:
     """Ist in der aktuellen Staffel nichts frei, zieht ein Lauf einen Tag der nächsten Staffel vor (seit 23.12.2026).
 
     Nur, wenn deren Gerüst schon steht (es gibt ihren Plan) und dort ein Tag frei ist. Gibt (Nummer, Plan) zurück.
+    Sind alle Tage der aktuellen Staffel überarbeitet, geht ihre Station 3 vor; erst wenn ein PR sie belegt, wird vorgezogen.
     """
-    def belegt(nummer: int) -> set[int]:
-        return set().union(*(belegte_tage(t, nummer) for t in titel))
+    def offene_tage(plan: Path) -> bool:
+        return any(not tag_fertig(stand) for _, _, stand in lies_tage(plan.read_text(encoding="utf-8")))
 
     def frei(nummer: int, plan: Path) -> bool:
         tage = lies_tage(plan.read_text(encoding="utf-8"))
-        offen = any(stand.lower().startswith(("offen", "entwurf")) for _, _, stand in tage)
-        return offen and not naechste_station(tage, nummer, belegt=belegt(nummer)).startswith("keine frei")
+        return offene_tage(plan) and not naechste_station(
+            tage, nummer, belegt=belegt_in(titel, nummer)[0]).startswith("keine frei")
 
     alle = dict(plaene)
     if staffel not in alle or frei(staffel, alle[staffel]):
         return None
-    if not any(stand.lower().startswith(("offen", "entwurf"))
-               for _, _, stand in lies_tage(alle[staffel].read_text(encoding="utf-8"))):
+    if not offene_tage(alle[staffel]) and 3 not in belegt_in(titel, staffel)[1]:
         return None   # alle Tage überarbeitet: Station 3 dieser Staffel ist dran, nicht die nächste Staffel
     return next(((n, plan) for n, plan in plaene if n > staffel and frei(n, plan)), None)
 
 
 def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
-                 ruht_anderswo: tuple[bool, str] | None = None, belegt: frozenset[int] | set[int] = frozenset()) -> str:
+                 ruht_anderswo: tuple[bool, str] | None = None, titel: list[str] | None = None) -> str:
     """Die Zeile „Folgen“ für `lage`. ruht_anderswo: ruht die Werkstatt laut dem Plan einer anderen Staffel?
-    belegt: Tage, die ein offener PR im Titel nennt."""
+    titel: die Titel der offenen PRs, die Tage und Stationen belegen."""
     tage = lies_tage(text)
     if not tage:
         return f"Folgen: Tabelle „Die Tage“ nicht gefunden (docs/Abenteuer-Staffel-{staffel}.md lesen)."
@@ -491,7 +536,7 @@ def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
     if ruht:
         return (f"Folgen (Staffel {staffel}): {stand}. WERKSTATT RUHT ({kurz(grund, 160) or 'ohne Grund'}): keine "
                 "Station, kein Lauf ändert eine Folge; Befunde zu Folgen nur in den Prüf-Kommentar.")
-    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, belegt)
+    station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, *belegt_in(titel or [], staffel))
     return f"Folgen (Staffel {staffel}): {stand}. Nächste Station: {station}."
 
 
@@ -554,7 +599,10 @@ def entscheide_fahrplan(zeilen, rolle: str, zeitpunkt: datetime) -> tuple[bool, 
 # ---------------------------------------------------------------- Wochenbudget
 
 WOCHENBUDGET_RE = re.compile(r"^[ \t>*_-]*Wochenbudget\b[^:\n]*:[ \t*_]*(\d+)\s*Minuten", re.IGNORECASE | re.MULTILINE)
-LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·")
+LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·([^·\n]*)")
+GENANNTER_START_RE = re.compile(r"\(Start ((?:Mo|Di|Mi|Do|Fr|Sa|So) \d{2}\.\d{2}\. \d{2}:\d{2})\)")
+# `lauf … start` merkt sich hier die Uhrzeit seiner Zeile, `lauf … ende` nennt sie. Jeder Lauf hat seinen eigenen Container.
+START_MERKER = Path(tempfile.gettempdir()) / "kunibert-autopilot-start.json"
 # Diese Rollen zählen zum Verbrauch, je Minute mit dem Gewicht ihres Modells (Fassung 9, 04.12.2026):
 # Bauen und Prüfen laufen mit Fable und zählen doppelt (Schätzwert), Recherche läuft mit Opus und zählt
 # einfach. Planen & Bericht zählt nicht mit. main() liest die Zeile „Gewichte im Wochenbudget: Bauen 2 ·
@@ -565,8 +613,9 @@ GEWICHT = {"bauen": 2.0, "prüfen": 2.0, "recherche": 1.0}
 GEBREMST = {"bauen", "prüfen"}
 ABGEBROCHEN_MIN = 45       # ein Start ohne Ende zählt so viele Minuten
 LAUF_HOECHSTENS_MIN = 240  # mehr zählt ein einzelner Lauf nicht
-# Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen (der längste Lauf bisher: 159 Minuten,
-# Mi 16.12.2026). Seit 22.12.2026 175 statt 150 Minuten: knapp unter dem Abstand von drei Stunden zwischen zwei Terminen.
+# Notbremse: Ein Lauf ohne Ende-Zeile gilt nach dieser Zeit als abgebrochen, bis er doch noch ein Ende meldet. Seit
+# 22.12.2026 175 statt 150 Minuten: knapp unter dem Abstand von drei Stunden zwischen zwei Terminen. Wartet ein Lauf auf
+# das 5-Stunden-Fenster, dauert er länger (22. und 23.12.2026: 381 und 351 Minuten).
 ABBRUCH_NACH = timedelta(minutes=175)
 WERKSTATT_ZUGLEICH = 3   # so viele Läufe „Bauen“ und „Prüfen“ dürfen zugleich arbeiten (Fassung 20)
 NOTBREMSE_GELOEST_RE = re.compile(r"^\s*Notbremse\s*·\s*gelöst\b", re.IGNORECASE)
@@ -664,6 +713,62 @@ def ohne_bremse_bis(text: str, zeitpunkt: datetime) -> datetime | None:
     return None
 
 
+@dataclass
+class Lauf:
+    """Ein Lauf laut Laufprotokoll. `ende` ist None, solange er keine Ende-Zeile hat (er arbeitet noch oder brach ab).
+    `uhrzeit` steht so in der Start-Zeile („Mi 23.12. 12:21“)."""
+    start: datetime
+    name: str
+    uhrzeit: str = ""
+    ende: datetime | None = None
+
+    @property
+    def rolle(self) -> str:
+        return normale_rolle(self.name)
+
+
+def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
+    """Ordnet im Laufprotokoll jedes „Ende · Rolle · …“ einem „Start · Rolle · …“ zu; der älteste Lauf zuerst.
+
+    Seit Fassung 20 (22.12.2026) laufen mehrere Läufe derselben Rolle zugleich. Seit 23.12.2026 nennt das Ende darum
+    seinen Start: „Ende · Bauen · Mi 23.12. 14:32 (Start Mi 23.12. 12:21) · …“. Liegt der vor den Einträgen (Neustart
+    der Woche), zählt das Ende nicht. Nennt ein Ende keinen Start (ältere Einträge, neuer Container), gilt die beste
+    Vermutung: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
+    das 5-Stunden-Fenster wartet, endet auch nach sechs Stunden noch). Starts vor „Notbremse · gelöst“ kommen zuletzt.
+    """
+    laeufe: list[Lauf] = []
+    enden: list[tuple[datetime, str, str]] = []   # (Zeit, Rolle, genannter Start oder „“)
+    geloest: list[datetime] = []
+    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
+        erste = (eintrag.get("body") or "").split("\n", 1)[0]
+        zeit = iso(eintrag.get("created_at"))
+        treffer = LAUF_ZEILE_RE.match(erste)
+        if zeit and NOTBREMSE_GELOEST_RE.match(erste):
+            geloest.append(zeit)
+        if not treffer or not zeit:
+            continue
+        art, name, uhrzeit = treffer.group(1).lower(), treffer.group(2).strip(), treffer.group(3).strip()
+        if art == "start":
+            laeufe.append(Lauf(zeit, name, uhrzeit))
+        else:
+            genannt = GENANNTER_START_RE.search(uhrzeit)
+            enden.append((zeit, normale_rolle(name), genannt.group(1) if genannt else ""))
+    for zeit, rolle, genannt in enden:
+        lauf = next((l for l in laeufe if genannt and l.rolle == rolle and l.uhrzeit == genannt and l.ende is None), None)
+        if lauf:
+            lauf.ende = zeit
+    for zeit, rolle, genannt in enden:
+        if genannt:
+            continue
+        offen = [l for l in laeufe if l.ende is None and l.rolle == rolle and l.start <= zeit]
+        zuletzt_geloest = max((g for g in geloest if g <= zeit), default=None)
+        offen = [l for l in offen if zuletzt_geloest is None or l.start >= zuletzt_geloest] or offen
+        frisch = [l for l in offen if zeit - l.start <= ABBRUCH_NACH]
+        if offen:
+            (frisch[0] if frisch else offen[-1]).ende = zeit
+    return laeufe
+
+
 def wochenverbrauch(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt: datetime) -> float:
     """Gewichtete Minuten der Läufe, die zwischen `beginn` und `bis` gestartet sind.
 
@@ -672,33 +777,13 @@ def wochenverbrauch(eintraege: list[dict], beginn: datetime, bis: datetime, zeit
     seit dem Start, höchstens ABGEBROCHEN_MIN). In einer Aktion (AKTIONEN) zählt der Lauf mit deren Faktor;
     es gilt die Zeit des Starts.
     """
-    zeilen = []
-    for eintrag in eintraege:
-        treffer = LAUF_ZEILE_RE.match((eintrag.get("body") or "").split("\n", 1)[0])
-        zeit = iso(eintrag.get("created_at"))
-        if treffer and zeit:
-            zeilen.append((zeit, treffer.group(1).lower(), normale_rolle(treffer.group(2))))
-    zeilen.sort(key=lambda z: z[0])
-    offen: dict[str, datetime] = {}
     summe = 0.0
-
-    def anrechnen(rolle: str, start: datetime, minuten: float) -> None:
-        nonlocal summe
-        summe += aktionsfaktor(start) * GEWICHT[rolle] * max(0.0, min(minuten, LAUF_HOECHSTENS_MIN))
-
-    for zeit, art, rolle in zeilen:
-        if rolle not in GEWICHT:
+    for lauf in lies_laeufe(eintraege):
+        if lauf.rolle not in GEWICHT or not beginn <= lauf.start < bis:
             continue
-        if art == "start":
-            if rolle in offen:
-                anrechnen(rolle, offen.pop(rolle), ABGEBROCHEN_MIN)
-            if beginn <= zeit < bis:
-                offen[rolle] = zeit
-        elif rolle in offen:
-            start = offen.pop(rolle)
-            anrechnen(rolle, start, (zeit - start).total_seconds() / 60)
-    for rolle, start in offen.items():
-        anrechnen(rolle, start, min(ABGEBROCHEN_MIN, (zeitpunkt - start).total_seconds() / 60))
+        minuten = ((lauf.ende or zeitpunkt) - lauf.start).total_seconds() / 60
+        hoechstens = LAUF_HOECHSTENS_MIN if lauf.ende else ABGEBROCHEN_MIN
+        summe += aktionsfaktor(lauf.start) * GEWICHT[lauf.rolle] * max(0.0, min(minuten, hoechstens))
     return summe
 
 
@@ -717,69 +802,34 @@ def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt:
     """Läufe, die zwischen `beginn` und `bis` gestartet sind und kein Ende gemeldet haben:
     (Startzeit, Rolle), der älteste zuerst. Meist hat das Nutzungslimit sie abgebrochen.
 
-    Ein Start gilt als abgebrochen, wenn dieselbe Rolle danach neu startet oder wenn er älter als
-    ABBRUCH_NACH ist. Ein Eintrag „Notbremse · gelöst“ (nur Claude im Chat) hebt alle Abbrüche davor auf.
+    Ein Start ohne Ende gilt als abgebrochen, wenn er älter als ABBRUCH_NACH ist. Startet dieselbe Rolle danach neu,
+    heißt das seit Fassung 20 nichts mehr: Es dürfen mehrere zugleich arbeiten. Meldet der Lauf doch noch ein Ende,
+    gilt er nicht mehr als abgebrochen. Ein Eintrag „Notbremse · gelöst“ (nur Claude im Chat) hebt alle Abbrüche davor auf.
     """
-    zeilen = []
-    for eintrag in eintraege:
-        erste = (eintrag.get("body") or "").split("\n", 1)[0]
-        zeit = iso(eintrag.get("created_at"))
-        if not zeit:
-            continue
-        if NOTBREMSE_GELOEST_RE.match(erste):
-            zeilen.append((zeit, "gelöst", "", ""))
-            continue
-        treffer = LAUF_ZEILE_RE.match(erste)
-        if treffer:
-            zeilen.append((zeit, treffer.group(1).lower(), normale_rolle(treffer.group(2)), treffer.group(2).strip()))
-    zeilen.sort(key=lambda z: z[0])
-    offen: dict[str, tuple[datetime, str]] = {}
-    gefunden: list[tuple[datetime, str]] = []
-    for zeit, art, rolle, name in zeilen:
-        if art == "gelöst":
-            gefunden.clear()
-            offen.clear()
-        elif art == "start":
-            if rolle in offen:
-                gefunden.append(offen.pop(rolle))
-            if beginn <= zeit < bis:
-                offen[rolle] = (zeit, name)
-        else:
-            offen.pop(rolle, None)
-    gefunden += [eintrag for eintrag in offen.values() if zeitpunkt - eintrag[0] > ABBRUCH_NACH]
-    return sorted(gefunden, key=lambda e: e[0])
+    geloest = [zeit for eintrag in eintraege if (zeit := iso(eintrag.get("created_at")))
+               and NOTBREMSE_GELOEST_RE.match((eintrag.get("body") or "").split("\n", 1)[0])]
+    ab = max(geloest, default=beginn)
+    return [(lauf.start, lauf.name) for lauf in lies_laeufe(eintraege)
+            if lauf.ende is None and beginn <= lauf.start < bis and lauf.start >= ab
+            and zeitpunkt - lauf.start > ABBRUCH_NACH]
 
 
 def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> list[tuple[datetime, str]]:
     """Die Läufe „Bauen“ und „Prüfen“, die gestartet sind, noch kein Ende gemeldet haben und nicht als abgebrochen
-    gelten, der älteste zuerst. Ein Ende gehört zum ältesten offenen Start derselben Rolle.
+    gelten, der älteste zuerst. Welches Ende zu welchem Start gehört, sagt `lies_laeufe`.
 
     Seit 22.12.2026 (Fassung 20) dürfen mehrere Läufe zugleich arbeiten, jeder an einem anderen Tag (den Tag belegt
     der offene PR). Mehr als WERKSTATT_ZUGLEICH lässt `lauf … start` nicht zu.
     """
-    offen: list[tuple[datetime, str]] = []
-    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
-        treffer = LAUF_ZEILE_RE.match((eintrag.get("body") or "").split("\n", 1)[0])
-        zeit = iso(eintrag.get("created_at"))
-        if not treffer or not zeit:
-            continue
-        rolle = normale_rolle(treffer.group(2))
-        if rolle not in GEBREMST:
-            continue
-        if treffer.group(1).lower() == "start":
-            offen.append((zeit, treffer.group(2).strip()))
-        else:
-            erster = next((e for e in offen if normale_rolle(e[1]) == rolle), None)
-            if erster:
-                offen.remove(erster)
-    return [e for e in offen if zeitpunkt - e[0] <= ABBRUCH_NACH]
+    return [(lauf.start, lauf.name) for lauf in lies_laeufe(eintraege)
+            if lauf.ende is None and lauf.rolle in GEBREMST and zeitpunkt - lauf.start <= ABBRUCH_NACH]
 
 
 def notbremse_text(gefunden: list[tuple[datetime, str]], rolle: str) -> tuple[bool, str]:
     """(arbeiten, Meldung) für `fahrplan`, wenn die Notbremse greift."""
     zeit, name = gefunden[0]
     kopf = (f"NOTBREMSE: Der Lauf „{name}“ von {berlin(zeit)} hat kein Ende gemeldet (meist: Nutzungslimit). "
-            "Bis zum Neustart des Wochenlimits arbeitet nur noch die Folgen-Werkstatt.")
+            "Bis zum Neustart des Wochenlimits (oder bis er doch noch ein Ende meldet) arbeitet nur noch die Folgen-Werkstatt.")
     r = normale_rolle(rolle)
     if r == "recherche":
         return False, kopf + " Recherche: Pause. Lauf beenden."
@@ -907,8 +957,21 @@ def schalter_sicher() -> Schalter:
         return Schalter()
 
 
+def stand_ist_alt(sha: str) -> bool:
+    """Fehlt dem Stand auf der Platte der neueste Commit von main (`sha`)? Dann ist die Tabelle „Die Tage“ vielleicht
+    veraltet, und `lage` nennt einen Tag, den ein anderer Lauf schon fertig hat. Ohne sha oder ohne das Programm Git: nein."""
+    if not sha:
+        return False
+    try:
+        return subprocess.run(["git", "-C", str(ORDNER), "merge-base", "--is-ancestor", sha, "HEAD"],
+                              capture_output=True, timeout=30).returncode != 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def main_ci() -> tuple[str, str, str]:
-    lauf = ((gh(f"repos/{REPO}/actions/workflows/tests.yml/runs?branch=main&per_page=1") or {})
+    # event=push: Auch ein PR aus einem Fork, dessen Branch „main“ heißt, hat Läufe mit branch=main.
+    lauf = ((gh(f"repos/{REPO}/actions/workflows/tests.yml/runs?branch=main&event=push&per_page=1") or {})
             .get("workflow_runs") or [{}])[0]
     zustand = lauf.get("conclusion") or lauf.get("status") or "?"
     return (lauf.get("head_sha") or "")[:7], zustand, lauf.get("updated_at") or ""
@@ -1129,6 +1192,9 @@ def befehl_lage() -> int:
     sha, zustand, zeit = main_ci()
     hinweis = "  ROT: Reparatur zuerst (Lauf mit Opus)" if zustand not in ("success", "in_progress", "queued") else ""
     print(f"main {sha} · CI „Tests“: {zustand}" + (f" ({berlin(iso(zeit))})" if zeit else "") + hinweis)
+    if stand_ist_alt(sha):
+        print("ALTER STAND: Dieser Ordner kennt den neuesten Commit von main nicht. Stand der Folgen und Arbeitsliste unten "
+              "können veraltet sein: erst `git fetch origin main` und `git merge origin/main`, dann `lage` noch einmal.")
 
     offene = gh(f"repos/{REPO}/pulls?state=open&per_page=100") or []
     belegt: set[str] = set()
@@ -1146,8 +1212,7 @@ def befehl_lage() -> int:
             belegt.update(belegte_ids(pr.get("title")))
             if kategorie != "blockiert":
                 eigene_offen += 1
-        # Auch ein PR aus dem Chat („andere“) belegt seinen Tag; nur Fremde und Verwaiste zählen nicht.
-        if kategorie not in ("fremd", "verwaist"):
+        if belegt_station(pr, kategorie):
             titel_belegt.append(pr.get("title") or "")
         print(f"  #{pr['number']} [{kategorie}] {text} · {kurz(pr.get('title'))}")
     grenze = 6 if name == "Endspurt" else 3
@@ -1182,13 +1247,11 @@ def befehl_lage() -> int:
         ruht = next(((True, f"Plan Staffel {n}: {grund}" if n != staffel_nr else grund)
                      for n, p in plaene for ruht_hier, grund in [lies_werkstatt(p.read_text(encoding="utf-8"))]
                      if ruht_hier), None)
-        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht,
-                           set().union(*(belegte_tage(t, staffel_nr) for t in titel_belegt))))
+        print(folgen_zeile(plan.read_text(encoding="utf-8"), staffel_nr, werkzeuge_fertig(), ruht, titel_belegt))
         vor = None if ruht else naechste_mit_freiem_tag(plaene, staffel_nr, titel_belegt)
         if vor:
             print("VORZIEHEN (in der aktuellen Staffel ist nichts frei, das hier ist die Station dieses Laufs): "
-                  + folgen_zeile(vor[1].read_text(encoding="utf-8"), vor[0], werkzeuge_fertig(), None,
-                                 set().union(*(belegte_tage(t, vor[0]) for t in titel_belegt))))
+                  + folgen_zeile(vor[1].read_text(encoding="utf-8"), vor[0], werkzeuge_fertig(), None, titel_belegt))
 
     if ARBEITSLISTE.exists():
         punkte = lies_arbeitsliste(ARBEITSLISTE.read_text(encoding="utf-8"))
@@ -1241,7 +1304,7 @@ def notbremse_zeile(gefunden: list[tuple[datetime, str]]) -> str:
     if not gefunden:
         return "Notbremse: frei (kein Lauf dieser Woche ohne Ende-Zeile)."
     liste = ", ".join(f"{name} {berlin(zeit)}" for zeit, name in gefunden)
-    return (f"NOTBREMSE: Läufe ohne Ende-Zeile: {liste}. Bis zum Neustart nur die Folgen-Werkstatt: keine "
+    return (f"NOTBREMSE: Läufe ohne Ende-Zeile: {liste}. Bis zum Neustart oder bis das Ende doch kommt nur die Folgen-Werkstatt: keine "
             "anderen Punkte, keine Prüfung gemergter PRs, Recherche hat Pause. Lösen kann sie nur Claude im Chat.")
 
 
@@ -1379,6 +1442,27 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = 
     return 0
 
 
+def merke_start(rolle: str, uhrzeit: str) -> None:
+    """Ohne Uhrzeit: einen alten Merker löschen (vor dem Eintragen, falls das Eintragen scheitert)."""
+    try:
+        if not uhrzeit:
+            START_MERKER.unlink(missing_ok=True)
+            return
+        START_MERKER.write_text(json.dumps({"rolle": normale_rolle(rolle), "uhrzeit": uhrzeit}), encoding="utf-8")
+    except OSError:
+        pass   # dann nennt das Ende keinen Start, und lies_laeufe vermutet ihn
+
+
+def gemerkter_start(rolle: str) -> str:
+    """Die Uhrzeit aus der Start-Zeile dieses Laufs („Mi 23.12. 12:21“), sonst „“. Der Merker bleibt liegen: Meldet ein
+    Lauf sein Ende zweimal, nennt auch das zweite seinen Start und nimmt keinem anderen Lauf das Ende weg."""
+    try:
+        merker = json.loads(START_MERKER.read_text(encoding="utf-8"))
+        return str(merker["uhrzeit"]) if merker["rolle"] == normale_rolle(rolle) else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
 def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
     zeitpunkt = jetzt()
     nummer = finde_issue(
@@ -1398,8 +1482,14 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             print(f"Pause: Es arbeiten schon {len(laufend)} Läufe an der Werkstatt ({wer}). "
                   "Nichts eingetragen. Lauf sofort beenden, ohne Ende-Zeile.")
             return 10
-    zeile = f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
+    if art == "start":
+        merke_start(rolle, "")
+    start = gemerkter_start(rolle) if art == "ende" else ""
+    zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" (Start {start})" if start else "")
+             + (f" · {kurz(ergebnis, 200)}" if ergebnis else ""))
     gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    if art == "start":
+        merke_start(rolle, berlin(zeitpunkt))
     print(zeile)
     return 0
 
