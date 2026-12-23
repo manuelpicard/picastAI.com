@@ -446,14 +446,12 @@ test("Nach einer Umkehr am ersten Versuch ist der Sieg am Tag danach immer mögl
 
 // Am Gerät kommt der letzte Tag wieder, bis Kunibert gewinnt, jedes Mal mit demselben Wissen (Karte Format 11, seit
 // 23.12.2026). Gewinnt dort nur, wer an einer Stelle nicht drückt, kommt ein Kind, das immer drückt, nie in die nächste
-// Staffel. In Staffel 2 war es so (Frage 4, die Wölfe; behoben am 23.12.2026). In Staffel 3 ist es noch so (Frage 4, der
-// Dieb: heute 9,3 % der Wege; Punkt N1222-0950-a in der Arbeitsliste). Die Grenze lässt dort etwas Luft, damit eine
-// andere Änderung an der Staffel nicht daran hängen bleibt. Ist Tag 7 geändert, nimmt Claude im Chat den Eintrag heraus.
-const NUR_ABWARTEN_HOECHSTENS = { 3: 0.15 };
-test(`Am letzten Tag gewinnt in ${NUR_ABWARTEN_HOECHSTENS[nummer] ? "fast " : ""}jedem Stand auch ein Weg, auf dem immer eine Taste gedrückt wird`, () => {
+// Staffel. So war es in Staffel 2 (Frage 4, die Wölfe) und in Staffel 3 (Frage 4, der Dieb); beides ist seit dem
+// 23.12.2026 behoben.
+test("Am letzten Tag gewinnt in jedem Stand auch ein Weg, auf dem immer eine Taste gedrückt wird", () => {
   const { ohneSieg, nurAbwarten, beispiel } = z.letzterTag;
   assert.ok(ohneSieg > 0);
-  assert.ok(nurAbwarten / ohneSieg <= (NUR_ABWARTEN_HOECHSTENS[nummer] ?? 0), `In ${(100 * nurAbwarten / ohneSieg).toFixed(1)} % der Wege gewinnt am letzten Tag nur, wer nicht drückt. Wissen am Morgen zum Beispiel: ${beispiel?.join(" ")}`);
+  assert.equal(nurAbwarten, 0, `In ${(100 * nurAbwarten / ohneSieg).toFixed(1)} % der Wege gewinnt am letzten Tag nur, wer nicht drückt. Wissen am Morgen zum Beispiel: ${beispiel?.join(" ")}`);
 });
 
 test("Der erste Versuch ist eine echte Probe: nicht immer gewinnbar, aber oft", () => {

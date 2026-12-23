@@ -55,7 +55,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 | 4 | Die Wache an der Esse: Das Dorf setzt eine Frist. Kunibert wacht allein in der Schmiede (Takt, für alle). Gerüst: `abenteuer/geruest-3/004-die-wache-an-der-esse.json` | Entwurf (PR #380) |
 | 5 | Ein Korb voll Glut: Kunibert bekommt eine Nacht; die Leute dafür muss er morgen selbst gewinnen. Der Köhler bringt Glut, das Dorf hilft; Kunibert packt an einer Stelle mit an. Gerüst: `abenteuer/geruest-3/005-ein-korb-voll-glut.json` | Entwurf (PR #383) |
 | 6 | Die lange Nacht: der erste Versuch. Vier Fragen: das Dorf, der Platz, die alte Frau, der Dieb. Wer das Dorf nicht gewinnt, wacht allein. Jede Umkehr endet in derselben Nacht. Gerüst: `abenteuer/geruest-3/006-die-lange-nacht.json` | Entwurf (PR #383) |
-| 7 | Der Wagen vor dem Gasthaus: nach einer Umkehr der zweite Versuch als eigener Tag am Wagen (vier Fragen in neuer Form, die dritte neu: Der Dieb zögert am Rand); nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-3/007-der-wagen-vor-dem-gasthaus.json` | offen (im Chat in Arbeit seit 23.12.2026, 14:00) |
+| 7 | Der Wagen vor dem Gasthaus: nach einer Umkehr der zweite Versuch als eigener Tag am Wagen (vier Fragen in neuer Form, die dritte neu: Der Dieb zögert am Rand); nach dem Sieg der Morgen danach. Gerüst: `abenteuer/geruest-3/007-der-wagen-vor-dem-gasthaus.json` | Entwurf (PR #384) |
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
@@ -82,4 +82,4 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (der Drache im Frühling, die alte Frau und die Wende, der zweite Versuch am Wagen, Stimmen für Bäckerin und Kind).
 - **Claude:** Das zweite Gegenlesen ist erledigt (23.12.2026); die Befunde sind eingearbeitet. Was offen bleibt, steht im Gerüst unter „Offen“.
-- **Claude (Wochen-Autopilot):** Ist in Staffel 2 keine Station frei, hier der nächste freie Tag: Tag 1 als Hörprobe und Überarbeitung (Station 2), Tag 2 bis 7 als Entwurf (Station 1).
+- **Claude (Wochen-Autopilot):** Ist in Staffel 2 keine Station frei, hier der nächste freie Tag: Tag 1, dann der Reihe nach Tag 2 bis 7 als Hörprobe und Überarbeitung (Station 2). Alle sieben Tage sind als Entwurf geschrieben.
