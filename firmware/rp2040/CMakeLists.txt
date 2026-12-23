@@ -27,6 +27,8 @@ set(KB_GEMEINSAM ${CMAKE_CURRENT_LIST_DIR}/../esp32-s3/main)
 add_executable(kunibert
     main/kb_rp_main.c
     main/kb_rp_datei.c
+    main/kb_rp_platz.c
+    main/kb_rp_absturz.c
     main/hw_config.c
     main/kb_rp_sd.c
     main/kb_rp_hoch.c
@@ -48,6 +50,9 @@ target_compile_definitions(kunibert PRIVATE PICO_STACK_SIZE=0x1000)
 # schwingen langsamer an. Das SDK wartet sonst 6 ms; mit 64 wartet es rund 64 ms, wie andere Platinen mit eigenem
 # Quarz (zum Beispiel boards/adafruit_feather_rp2040.h). Kostet beim Einschalten eine Zwanzigstelsekunde.
 target_compile_definitions(kunibert PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
+# Reicht der Arbeitsspeicher nicht (zum Beispiel für eine viel zu große STAFFEL.KB), liefert malloc NULL, und die Firmware
+# meldet den Fehler und blinkt. Sonst bräche das SDK mit panic() ab, und das Gerät startete immer wieder neu.
+target_compile_definitions(kunibert PRIVATE PICO_MALLOC_PANIC=0)
 target_compile_options(kunibert PRIVATE $<$<COMPILE_LANGUAGE:C>:-Wall -Wextra>)
 # kb_karte.c liest und schreibt mit fopen, remove und rename: auf dem RP2040 über FatFs (kb_rp_datei.h).
 set_source_files_properties(${KB_GEMEINSAM}/kb_karte.c PROPERTIES
@@ -58,6 +63,7 @@ target_link_libraries(kunibert
     hardware_dma
     hardware_pio
     hardware_pwm
+    hardware_watchdog
     no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
 )
 # Protokoll über USB und über UART0 (GP0, GP1). USB ist nur Kabel, kein Funk.

@@ -1,5 +1,5 @@
 // Dateien auf der Speicherkarte für kb_karte.c (siehe kb_rp_datei.h). Nur lesen ("rb") und neu schreiben ("wb");
-// mehr braucht kb_karte.c nicht.
+// mehr braucht kb_karte.c nicht. Was es schreibt, kommt an eine Stelle weitab von der Geschichte (kb_rp_platz.h).
 #define _GNU_SOURCE // fopencookie
 #include <errno.h>
 #include <stdio.h>
@@ -8,6 +8,8 @@
 #include <sys/types.h>
 
 #include "ff.h"
+
+#include "kb_rp_platz.h"
 
 int kb_rp_umbenennen(const char *alt, const char *neu);
 int kb_rp_remove(const char *name);
@@ -47,7 +49,9 @@ static ssize_t lies(void *c, char *puffer, size_t n)
 static ssize_t schreibe(void *c, const char *puffer, size_t n)
 {
     UINT geschrieben = 0;
+    DWORD sonst = kb_rp_platz_vor();
     FRESULT fr = f_write((FIL *)c, puffer, (UINT)n, &geschrieben);
+    kb_rp_platz_zurueck(sonst);
     if (fr != FR_OK) {
         errno = fehler_nach_errno(fr);
         return -1;
@@ -112,7 +116,9 @@ FILE *kb_rp_fopen(const char *name, const char *art)
         errno = ENOMEM;
         return NULL;
     }
+    DWORD sonst = kb_rp_platz_vor(); // auch beim Lesen harmlos: Dabei sucht FatFs keinen Platz
     FRESULT fr = f_open(f, name, modus);
+    kb_rp_platz_zurueck(sonst);
     if (fr != FR_OK) {
         free(f);
         errno = fehler_nach_errno(fr);

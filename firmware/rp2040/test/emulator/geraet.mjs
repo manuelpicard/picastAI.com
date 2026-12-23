@@ -13,6 +13,8 @@ const PIN_I2S_LRCLK = 12;
 const PIN_VERSTAERKER = 13;
 const PIN_SD_CS = 17;
 const PWM = 0x40050000;
+const WACHHUND = 0x40058; // der Watchdog: Er startet den Chip neu (Nummer des Bausteins in rp2040js)
+const HARDFAULT = 3; // die Ausnahme, die der Prozessor bei einem schweren Fehler auslöst
 const TAKT_NS = 8; // 125 MHz
 const STAPEL_OBEN = 0x20042000; // __StackTop: Hier beginnt der Stapel und wächst nach unten.
 const RAM_ENDE = 0x20040000; // __StackLimit: Darunter liegt der Speicher für malloc.
@@ -163,12 +165,42 @@ export class Geraet {
 
   /** Strom an. */
   an() {
+    this.#starte();
+  }
+
+  /**
+   * Der Watchdog hat den Chip neu gestartet (neustart ist gesetzt). Der Chip beginnt von vorn und vergisst alles außer
+   * acht Speicherstellen des Watchdogs. Die Karte hatte die ganze Zeit Strom: Sie steht noch so da wie eben.
+   */
+  starteNeu() {
+    const merker = this.mcu.peripherals[WACHHUND].scratchData.slice();
+    const { sd } = this;
+    if (this.hoerer) this.hoerer.schluss(this.ms);
+    this.#starte(sd);
+    this.mcu.peripherals[WACHHUND].scratchData.set(merker);
+  }
+
+  /** Ein schwerer Fehler im Programm, genau jetzt: Der Prozessor springt dorthin, wo die Firmware Abstürze behandelt. */
+  stuerzeAb() {
+    this.mcu.core.waiting = false;
+    this.mcu.core.exceptionEntry(HARDFAULT);
+  }
+
+  #starte(sd = null) {
     const sim = new Simulator();
     const mcu = sim.rp2040;
     this.sim = sim;
     this.mcu = mcu;
     this.starts++;
     this.halt = false;
+    /** Wahr, sobald der Watchdog auslöst: Dann hält laufe() an, und starteNeu() geht weiter. */
+    this.neustart = false;
+    mcu.peripherals[WACHHUND].onWatchdogTrigger = () => {
+      this.neustart = true;
+      this.halt = true;
+    };
+    // Ein Haltepunkt (BKPT) ohne Debugger ist auf dem echten Chip ein schwerer Fehler; rp2040js liefe einfach weiter.
+    mcu.onBreak = () => this.stuerzeAb();
     mcu.logger = new ConsoleLogger(LogLevel.Error);
     mcu.loadBootrom(this.bootrom);
     mcu.flash.set(this.firmware, 0);
@@ -195,7 +227,8 @@ export class Geraet {
     for (const pin of Object.values(TASTE)) mcu.gpio[pin].setInputValue(true);
 
     // Speicherkarte am SPI-Bus: Jedes Byte braucht acht Takte der Leitung.
-    this.sd = this.abbild ? new SdKarte(this.abbild, () => sim.clock.nanos, this.optionen.sd) : null;
+    this.sd = sd ?? (this.abbild ? new SdKarte(this.abbild, () => sim.clock.nanos, this.optionen.sd) : null);
+    if (sd) sd.neueUhr(() => sim.clock.nanos);
     const spi = mcu.spi[0];
     let rx = 0xff;
     const fertig = sim.clock.createAlarm(() => spi.completeTransmit(rx));

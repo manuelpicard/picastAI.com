@@ -27,9 +27,11 @@
 #include "kb_abenteuer.h"
 #include "kb_bedienung.h"
 #include "kb_karte.h"
+#include "kb_rp_absturz.h"
 #include "kb_rp_config.h"
 #include "kb_rp_hoch.h"
 #include "kb_rp_i2s.pio.h"
+#include "kb_rp_platz.h"
 #include "kb_seesaw.h" // nur kb_seesaw_pwm: dieselbe Helligkeitskurve wie mit der Tasten-Platine
 
 #define KB_WURZEL         "" /**< FatFs: "/KUNIBERT/…" liegt auf der einzigen Karte */
@@ -297,6 +299,7 @@ static void karte_auswerfen(void)
     s_staffel = NULL;
     s_karte = (kb_abt_karte_t){ 0 };
     if (s_eingebunden) {
+        kb_rp_platz_karte(NULL);
         f_unmount("");
         s_eingebunden = false;
     }
@@ -313,6 +316,7 @@ static bool karte_einlegen(void)
         return false;
     }
     s_eingebunden = true;
+    kb_rp_platz_karte(&s_fs); // sucht eine Stelle für den Stand, weitab von der Geschichte (kb_rp_platz.h)
     size_t len = 0;
     kb_karte_fehler_t fehler = kb_karte_lies_staffel(KB_WURZEL, &s_staffel, &len);
     if (fehler != KB_KARTE_OK) {
@@ -323,7 +327,8 @@ static bool karte_einlegen(void)
     }
     kb_abt_fehler_t geprueft = kb_abt_oeffne(&s_karte, s_staffel, len);
     if (geprueft != KB_ABT_OK) {
-        printf("STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 neueres Format, 3 beschädigt).\n", (int)geprueft);
+        printf("STAFFEL.KB passt nicht (Fehler %d: 1 keine Karte, 2 anderes Format, 3 beschädigt). Karte neu bauen.\n",
+               (int)geprueft);
         karte_auswerfen();
         return false;
     }
@@ -331,7 +336,9 @@ static bool karte_einlegen(void)
     // Gerät einmal an. Klappt das nicht (Karte gesperrt), läuft der Tag, nur das Speichern meldet später den Fehler.
     char ordner[KB_KARTE_WURZEL_MAX + 32];
     if (kb_karte_stand_ordner(KB_WURZEL, ordner, sizeof(ordner))) {
+        DWORD sonst = kb_rp_platz_vor();
         (void)f_mkdir(ordner);
+        kb_rp_platz_zurueck(sonst);
     }
     s_buch = kb_karte_lies_buch(KB_WURZEL);
     fehler = kb_karte_lies_stand_buch(KB_WURZEL, &s_karte, s_buch, &s_stand);
@@ -425,9 +432,11 @@ static bool spiele_tag(uint16_t folge, bool alt)
 
 int main(void)
 {
+    kb_rp_absturz_start();
     stdio_init_all();
     sleep_ms(KB_START_PAUSE_MS);
     printf("Ritter Kunibert, Grundgerät auf dem RP2040: ohne Funk, ohne Mikrofon\n");
+    kb_rp_absturz_melden();
     if (KB_ENTWUERFE) {
         printf("Diese Firmware spielt auch Entwürfe. Sie ist nur für Tests durch Erwachsene, nie für Kinder.\n");
     }
