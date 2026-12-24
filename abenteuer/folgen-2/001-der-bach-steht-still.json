@@ -72,7 +72,7 @@
         { "text": "Kunibert sah in seinen halben Becher. „Ist das Wasser knapp?“, fragte er. Die Wirtin nickte. „Der Bach unter der Brücke steht still. Kein Tropfen kommt mehr vom Berg. Und im Brunnen steht das Wasser nur noch eine Handbreit hoch.“ Sie legte die Hand quer an seinen Becher. So hoch stand das Wasser im Brunnen noch. Nicht höher.", "stimmen": ["kunibert", "wirtin"] },
         { "text": "„Der Kutscher sägt Eis aus dem Teich an der Brücke, und sein Pferd zieht es auf dem Schlitten ins Dorf“, sagte sie. „Wir tauen es in den Töpfen auf, und Schnee dazu. Wenn alle sparen, reicht es noch eine Woche.“", "stimmen": ["wirtin", "wirtin"] },
         { "text": "Die Wirtin wischte über den Tisch, obwohl er sauber war. „Und im Berg wohnen jetzt Wölfe. Der Köhler sagt es, und der sitzt oben am Hang bei seinen Kohlen und sieht den Berg jeden Tag. Am Dorfrand sind Spuren im Schnee. Große Pfoten. Sie führen in den Wald.“", "stimmen": ["wirtin"] },
-        { "wenn": "wiedergut", "text": "Neben der Tür lehnte ein Sack Holzkohle. „Vom Köhler“, sagte die Wirtin. „Für dein Zimmer.“", "stimmen": ["wirtin", "wirtin"] },
+        { "wenn": "wiedergut", "text": "Am Herd lehnte ein Sack Holzkohle, schon halb leer. „Vom Köhler, zum Schneeschmelzen“, sagte die Wirtin. „Und er lässt dich grüßen.“", "stimmen": ["wirtin", "wirtin"] },
         "Kunibert setzte den Helm auf. Wo blieb nur das Wasser? Der Teich, der Brunnen, die Spuren im Schnee. Irgendwo musste er anfangen."
       ],
       "frage": "Wohin geht Kunibert?",
@@ -272,7 +272,7 @@
         "Kunibert hielt einen Finger hinein. Warm war das Wasser nicht. Aber es war viel wärmer als die Luft oben im Dorf. Und nirgends hier unten war Eis darauf.",
         { "text": "„Merkwürdig“, murmelte Kunibert. „Oben friert alles. Und was von ganz tief unten kommt, das dampft.“", "stimmen": ["kunibert", "kunibert"] },
         "Er zog zweimal am Seil. Der Schmied kurbelte. Es ging hinauf und hinauf, und dann ging es nicht mehr weiter. Kuniberts Helm steckte fest, genau dort, wo der Brunnen am engsten war.",
-        "Der Schmied zog. Der Müller zog mit. Die Bäckerin zog auch. Plopp! Kunibert kam aus dem Brunnen wie ein Korken aus der Flasche. Das halbe Dorf lachte, und Kunibert lachte mit, sobald er wieder Luft bekam. Der Helm hatte eine Beule, und der halbe Tag war fort. Den Rest des Tages trug Kunibert Eimer, bis es Abend wurde."
+        "Der Schmied zog. Der Müller zog mit. Die Bäckerin zog auch. Plopp! Da war Kunibert draußen, wie ein Wackelzahn. Das halbe Dorf lachte, und Kunibert lachte mit, sobald er wieder Luft bekam. Der Helm hatte eine Beule, und der halbe Tag war fort. Den Rest des Tages trug Kunibert Eimer, bis es Abend wurde."
       ],
       "merkt": "tiefwarm",
       "weiter": "rodeln"
@@ -295,7 +295,7 @@
         "Ein Hund war das nicht. So große Pfoten hatte im Dorf kein Hund. In der Nacht waren Wölfe hier gewesen. Leise waren sie gekommen, und leise waren sie wieder gegangen.",
         "Der Hühnerstall der Bäckerin stand nur ein paar Schritte weiter. Dorthin führte keine einzige Spur. Kein Huhn fehlte. Die Pfoten führten nur zum Trog und wieder fort.",
         "Kunibert sah in den Trog. Das Wasser darin war schon seit Tagen gefroren. Aber das Eis war blank wie ein Teller, den einer sauber geleckt hat. Am Rand waren lauter kleine Dellen darin. So sieht Eis aus, an dem viele Zungen lange geleckt haben.",
-        { "text": "„Die wollten keine Hühner“, sagte Kunibert leise. „Die hatten Durst.“ Im Wald war wohl jeder Tümpel und jede Pfütze hart gefroren. Die Wölfe hatten Durst, genau wie das Dorf.", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Die wollten keine Hühner“, sagte Kunibert leise. „Die hatten Durst.“ Ein Wolf läuft weit, wenn er jagt, und hier unten war jeder Tümpel und jede Pfütze hart gefroren. Die Wölfe hatten Durst, genau wie das Dorf.", "stimmen": ["kunibert", "kunibert"] },
         "Er ging den Spuren nach, Zaun um Zaun, einmal um das ganze Dorf. Hinter dem letzten Zaun liefen sie über die Wiese davon, zum Wald und zum Berg hin. Gab es dort oben etwa noch Wasser?",
         "Als er zurückkam, war es Abend. Die zwei Kinder auf der Stufe sahen ihn schief an. Da trug Kunibert die letzten zwei Eimer des Tages."
       ],
@@ -317,7 +317,7 @@
         "Kunibert ging ihnen nach, über die Wiese und in den Wald. Dort war es still. Manchmal rutschte Schnee von einem Ast und fiel leise herunter. Die Spuren machten einen weiten Bogen um ein kleines Haus und liefen dahinter weiter, auf den Berg zu.",
         { "text": "Es war das Haus der alten Frau. Aus dem Schornstein stieg Rauch, und vor der Tür lag ein Haufen Holz, halb zugeschneit. Ob sie die Wölfe wohl gesehen hatte? Kunibert wollte es wissen." },
         { "text": "Er hob die Hand und klopfte. Dann drückte er die Klinke hinunter. Er hatte die Tür erst einen Spalt offen, da rief es von drinnen: „Tür zu, es zieht.“ Also ging er hinein und machte die Tür hinter sich zu. Die alte Frau stand am Feuer und rührte in ihrem Topf. Darin schmolz Schnee.", "stimmen": ["alte_frau"], "klang": "topf" },
-        { "text": "Auf dem Regal, zwischen den Gläsern, lag ein Stein, kalt und still. Er lag genau auf einem runden Fleck aus Ruß, der schon lange dort im Holz war. Kunibert kannte den Stein. Im Herbst hatte er ihn selbst aus dem Berg geholt. Die alte Frau schob ihn mit dem Löffelstiel beiseite, und dabei drehte er sich ein wenig. Da knisterte es in dem Stein, ganz leise. Sie schob ihn zurück, und er war still.", "klang": "knistern" },
+        { "text": "Auf dem Regal, zwischen den Gläsern, lag ein Stein, kalt und still, mit feinen roten Linien darin. Er lag genau auf einem runden Fleck aus Ruß, der schon lange dort im Holz war. Kunibert kannte den Stein. Im Herbst hatte er ihn selbst aus dem Berg geholt. Die alte Frau schob ihn mit dem Löffelstiel beiseite, und dabei drehte er sich ein wenig. Da knisterte es in dem Stein, ganz leise. Sie schob ihn zurück, und er war still.", "klang": "knistern" },
         { "wenn": "bezahlt", "text": "Dann schob sie Kunibert einen Becher hin, ungefragt. Heißes Wasser, sonst nichts. „Geschenkt“, sagte sie. „Das eine Mal.“", "stimmen": ["alte_frau", "alte_frau"] },
         { "wenn": { "nicht": "bezahlt" }, "text": "Dann nickte sie Kunibert zu, kurz, und rührte weiter. Einen Becher bot sie ihm nicht an. Böse war sie nicht." }
       ],
@@ -377,7 +377,7 @@
     },
     "af_stein": {
       "text": [
-        "Kunibert trat an das Regal und sah sich den Stein an, ohne ihn anzufassen. Kalt sah er aus und stumpf. Aber im Licht vom Feuer sah Kunibert feine rote Linien darin. Sie liefen auseinander wie die Adern in einem Blatt, wenn man es gegen die Sonne hält.",
+        "Kunibert trat an das Regal und sah sich den Stein an, ohne ihn anzufassen. Kalt sah er aus und stumpf. Aber im Licht vom Feuer sah Kunibert, wohin die roten Linien liefen. Von der Mitte gingen sie auseinander, immer feiner, wie die Adern in einem Blatt, wenn man es gegen die Sonne hält.",
         { "text": "Die alte Frau hörte auf zu rühren. „Du guckst lange“, sagte sie. „Was sind das für Linien?“, fragte Kunibert.", "stimmen": ["alte_frau", "kunibert"] },
         { "text": "Sie rührte dreimal um, bevor sie antwortete. „Adern“, sagte sie. „Der Berg hat auch welche. Oben ist er jetzt kalt. Ganz unten nicht. Was von ganz unten kommt, friert nicht so schnell.“", "stimmen": ["alte_frau", "alte_frau"] },
         "Kunibert horchte, ob noch etwas kam. Es kam nichts mehr. Sie wusste mehr, das sah er ihr an. Aber sie sagte immer nur die Hälfte. Nach den Wölfen fragte er an diesem Tag nicht mehr. Sie hatte ihm schon den Rücken zugedreht.",
@@ -451,7 +451,7 @@
     },
     "abend": {
       "text": [
-        "Da rief die Wirtin zum Essen, und die Kinder liefen heim. In der Gaststube war es warm. Die Wirtin stellte Kunibert die Suppe hin und fragte nichts. Der Teller war nur halb voll, wie am Morgen der Becher.",
+        "Da rief die Wirtin zum Essen, und die Kinder liefen heim. In der Gaststube war es warm. Die Wirtin stellte Kunibert die Suppe hin. Der Teller war nur halb voll, wie am Morgen der Becher. Dafür schnitt sie ihm das Brot doppelt so dick.",
         { "wenn": { "nicht": "jagdzeit" }, "text": "Kunibert löffelte langsam. Draußen heulten die Wölfe, weit weg, drüben am Waldrand. Man hörte sie durch das geschlossene Fenster. Seit die Sonne hinter dem Berg war, heulten sie.", "klang": "wolfsheulen" },
         { "wenn": "jagdzeit", "text": "Kunibert löffelte langsam. Draußen heulten die Wölfe wieder, noch weiter weg als vorhin. Durch das geschlossene Fenster hörte man sie kaum." },
         "Die Wirtin legte ein Stück Holz ins Feuer. Der Schmied am Nebentisch aß einfach weiter. Die Wölfe waren weit fort, und die Stube war warm. Kunibert aß seinen Teller leer, bis auf den letzten Tropfen.",
