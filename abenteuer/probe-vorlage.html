@@ -451,9 +451,13 @@ function zeigeWahl(k, neu) {
 function zeigeEnde() {
   el("wahl").hidden = true; el("ende").hidden = false;
   el("weg").replaceChildren(...weg.map((t) => { const s = document.createElement("span"); s.className = t; s.textContent = GROSS[t]; return s; }));
-  // Der Tag ersetzt sein altes Wissen; spätere Tage verfallen.
+  // Der Tag ersetzt sein altes Wissen; spätere Tage verfallen. Ging der letzte Tag der Staffel ohne Sieg aus, weiß
+  // Kunibert beim nächsten Mal noch, was er dort gelernt hat (wie tagBeenden in abenteuer/folge.mjs, Karte Format 12).
   const tage = {};
   for (const [k, v] of Object.entries(stand.tage)) if (k < folge.id) tage[k] = v;
+  const davor = Object.keys(tage).sort().at(-1);
+  const gewonnen = heute.has("sieg") || Object.values(tage).some((v) => v.includes("sieg"));
+  if (folge.id === STAFFEL.versuch && davor && !gewonnen) tage[davor] = [...new Set([...tage[davor], ...[...heute].filter((w) => STAFFEL.behalten.includes(w))])].sort();
   tage[folge.id] = [...heute];
   stand = { tage };
   merkeStand();

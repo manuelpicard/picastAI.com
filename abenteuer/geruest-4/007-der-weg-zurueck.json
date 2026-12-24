@@ -595,7 +595,7 @@
     "Mit glocken: Da läuten sie alle, dass die Dächer summen. Die gelben Augen fahren herum. Der Drache will hinunter und nachsehen. Aber dann wäre der Rand leer. Also bleibt er und schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
    ],
    "weiter": "gabelung",
-   "merkt": "k_ohren"
+   "merkt": "k_ohren2"
   },
   "gabelung": {
    "text": [
@@ -616,7 +616,7 @@
       "alle": [
        "atem",
        {
-        "nicht": "k_ziege"
+        "nicht": "k_ziege2"
        }
       ]
      },
@@ -627,7 +627,7 @@
       "alle": [
        "linien",
        {
-        "nicht": "k_beschlagen"
+        "nicht": "k_beschlagen2"
        },
        {
         "nicht": {
@@ -640,7 +640,7 @@
            "alle": [
             "atem",
             {
-             "nicht": "k_ziege"
+             "nicht": "k_ziege2"
             }
            ]
           }
@@ -652,11 +652,11 @@
      "text": "Erinnerung an linien, als Sinnesreiz: An der Wand laufen rote Linien. Im schmalen Gang ist auf Kniehöhe ein schwarzer Fleck, rund wie ein Topfboden."
     },
     {
-     "wenn": "k_ziege",
+     "wenn": "k_ziege2",
      "text": "Wenn er mit der Herde ging: Die kleine Ziege ist mitgekommen. Wo er auch steht, schnauft sie ihm warm ins Gesicht. Geh heim, sagt Kunibert. Die Ziege geht nicht heim."
     },
     {
-     "wenn": "k_beschlagen",
+     "wenn": "k_beschlagen2",
      "text": "Wenn er durch den Dampf kam: Das Glas seiner Laterne ist beschlagen, innen und außen. Sie leuchtet wie der Mond im Nebel. Etwas Feines sieht man damit nicht."
     },
     {
@@ -728,7 +728,7 @@
       "alle": [
        "nass",
        {
-        "nicht": "k_ziege"
+        "nicht": "k_ziege2"
        },
        {
         "nicht": {
@@ -750,7 +750,7 @@
      "wenn": {
       "alle": [
        "nass",
-       "k_ziege"
+       "k_ziege2"
       ]
      },
      "text": "Mit nass, wenn die Ziege dabei ist: Hinter ihm kaut es. Aus dem Maul der Ziege hängt ein nasser Zipfel. Er wird kürzer."
@@ -799,7 +799,7 @@
   "fenster": {
    "text": [
     {
-     "wenn": "k_ziege",
+     "wenn": "k_ziege2",
      "text": "Wenn die Ziege dabei ist: Wo es wärmer wird, bleibt die Ziege stehen. Dumm ist sie nicht."
     },
     "Dann bläst ihm Luft ins Gesicht. Da ist das Guckloch. Der Fels steht Kunibert davor bis an die Brust. Für einen Drachen ist es ein Mauseloch. Tief unten liegt die Glut. Hoch oben, genau darüber, liegt der Drache auf dem Rand und sieht hinaus auf den Hang. Nur sein langer roter Schwanz hängt herunter. (Das Loch heißt nie Fenster: Ein Fenster hat jedes Kind neben dem Bett. Kunibert steht immer hinter dem Fels und beugt sich nie hinaus.)",
@@ -817,7 +817,7 @@
       "alle": [
        "echo",
        {
-        "nicht": "k_ohren"
+        "nicht": "k_ohren2"
        },
        {
         "nicht": {
@@ -848,7 +848,7 @@
          "alle": [
           "echo",
           {
-           "nicht": "k_ohren"
+           "nicht": "k_ohren2"
           }
          ]
         }
@@ -861,7 +861,7 @@
      "wenn": {
       "alle": [
        "echo",
-       "k_ohren"
+       "k_ohren2"
       ]
      },
      "text": "Mit echo, aber nach den Glocken: Ein Steinchen fällt, und klick, sagen alle Wände. Oben rührt sich nichts. Dem Drachen läutet es noch in den Ohren."
@@ -898,7 +898,7 @@
       "alle": [
        "echo",
        {
-        "nicht": "k_ohren"
+        "nicht": "k_ohren2"
        }
       ]
      },
@@ -932,7 +932,7 @@
    "text": [
     "Als Kunibert aus dem Berg kriecht, ist es heller Tag. Im Dorf stehen alle vor den Türen. Keiner fragt etwas. Kunibert nickt. Da fängt eine Glocke an zu läuten, dann noch eine, einfach so, weil man es jetzt darf. An der letzten Tür hing eine ganz winzige. Jetzt hängt da nur der Faden. Die Dohle sieht zum Himmel. (Kein Fest, keine Rede. Der Diebstahl der Dohle löst sich im letzten Absatz der Staffel.)",
     {
-     "wenn": "k_ziege",
+     "wenn": "k_ziege2",
      "text": "Wenn die Ziege dabei war: Hinter ihm geht die kleine weiße Ziege und kaut an etwas. Kunibert fragt lieber nicht."
     }
    ],
@@ -1056,7 +1056,7 @@
       "alle": [
        "nass",
        {
-        "nicht": "k_ziege"
+        "nicht": "k_ziege2"
        }
       ]
      },
@@ -1148,7 +1148,7 @@
       "alle": [
        "atem",
        {
-        "nicht": "k_ziege"
+        "nicht": "k_ziege2"
        }
       ]
      },
@@ -1192,7 +1192,7 @@
       "alle": [
        "linien",
        {
-        "nicht": "k_beschlagen"
+        "nicht": "k_beschlagen2"
        }
       ]
      },
@@ -1257,7 +1257,7 @@
     "Mit pferd: Tiere mögen keine Eile. Er geht, wenn sie gehen, und bleibt stehen, wenn sie stehen bleiben. Die gelben Augen wandern über die Herde. Ziegen. Jeden Morgen Ziegen. Bei der Quelle bleiben zwei zurück: eine große mit einem Helm und die kleine weiße. Sie kaut immer noch. (Kostet: Sie frisst auch nasse Tücher.)"
    ],
    "weiter": "gabelung",
-   "merkt": "k_ziege"
+   "merkt": "k_ziege2"
   },
   "u7_ziegen": {
    "text": [
@@ -1284,7 +1284,7 @@
     "Mit atem: Zischen: gehen, denn dann steht die weiße Wand vor den gelben Augen. Stille: flach liegen und ein Stein sein. Dann hat er die Quelle unter den Händen. Alles an ihm ist nass, und das Glas seiner Laterne ist weiß. (Kostet: Die Laterne zeigt nichts Feines mehr.)"
    ],
    "weiter": "gabelung",
-   "merkt": "k_beschlagen"
+   "merkt": "k_beschlagen2"
   },
   "u7_klar": {
    "text": [
@@ -1483,9 +1483,9 @@
     {
      "wenn": {
       "eins": [
-       "k_ohren",
-       "k_ziege",
-       "k_beschlagen",
+       "k_ohren2",
+       "k_ziege2",
+       "k_beschlagen2",
        "spaet2"
       ]
      },
@@ -1634,7 +1634,7 @@
         "alle": [
          "atem",
          {
-          "nicht": "k_ziege"
+          "nicht": "k_ziege2"
          }
         ]
        },
@@ -1659,7 +1659,7 @@
         "alle": [
          "linien",
          {
-          "nicht": "k_beschlagen"
+          "nicht": "k_beschlagen2"
          }
         ]
        },
@@ -1678,7 +1678,7 @@
          "alle": [
           "atem",
           {
-           "nicht": "k_ziege"
+           "nicht": "k_ziege2"
           }
          ]
         }
@@ -1690,7 +1690,7 @@
     {
      "wenn": {
       "alle": [
-       "k_ziege",
+       "k_ziege2",
        {
         "nicht": {
          "alle": [
@@ -1706,7 +1706,7 @@
          "alle": [
           "linien",
           {
-           "nicht": "k_beschlagen"
+           "nicht": "k_beschlagen2"
           }
          ]
         }
@@ -1725,7 +1725,7 @@
          "alle": [
           "atem",
           {
-           "nicht": "k_ziege"
+           "nicht": "k_ziege2"
           }
          ]
         }
@@ -1735,7 +1735,7 @@
          "alle": [
           "linien",
           {
-           "nicht": "k_beschlagen"
+           "nicht": "k_beschlagen2"
           }
          ]
         }
@@ -1776,7 +1776,7 @@
         "nicht": "zange"
        },
        {
-        "nicht": "k_ziege"
+        "nicht": "k_ziege2"
        }
       ]
      },
@@ -1786,7 +1786,7 @@
      "wenn": {
       "alle": [
        "nass",
-       "k_ziege",
+       "k_ziege2",
        {
         "nicht": "glut"
        },

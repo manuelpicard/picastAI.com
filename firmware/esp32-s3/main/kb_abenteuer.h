@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define KB_ABT_FORMAT      11
+#define KB_ABT_FORMAT      12
 #define KB_ABT_MAX_WOERTER 256
 #define KB_ABT_MAX_FOLGEN  32
 #define KB_ABT_WORT_LAENGE 24
@@ -252,7 +252,12 @@ void kb_abt_stand_leer(kb_abt_stand_t *s);
  * auf der Karte beginnt er ohne Wissen.
  */
 void kb_abt_wissen_vor(const kb_abt_stand_t *s, const kb_abt_karte_t *k, uint16_t folge, kb_abt_wissen_t *aus);
-/** Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. */
+/**
+ * Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. War es der letzte
+ * Tag einer Staffel und fehlt ihr noch der Sieg, kommt dieser Tag wieder (kb_abt_naechste_folge). Was Kunibert dort
+ * gelernt hat, kommt dann zum Tag davor: So weiß er es am Morgen jedes weiteren Versuchs (seit Format 12;
+ * behaltenWoerter und tagBeenden in abenteuer/folge.mjs).
+ */
 void kb_abt_tag_beenden(kb_abt_stand_t *s, const kb_abt_lauf_t *l);
 /**
  * Die nächste Folge, die noch nicht gespielt ist; -1, wenn alle gespielt sind. Seit Format 11 (naechsteFolge in

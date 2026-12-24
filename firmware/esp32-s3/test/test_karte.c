@@ -242,7 +242,7 @@ static uint8_t *baue_karte(uint16_t n_folgen, uint16_t n_woerter, const bool *fr
     const size_t knoten = kreis ? 12 : 4;
     size_t woerter = 16 + 28 + 4u * n_folgen; // seit Format 9 vierzehn feste Sätze
     size_t staffeln = woerter + 24u * n_woerter; // dahinter die Tabelle der Staffeln: eine einzige, ohne letzten Versuch,
-    size_t anfang = staffeln + 2 + 8;            // ohne Mitgebrachtes und ohne Dinge für „dabei“ (Format 11)
+    size_t anfang = staffeln + 2 + 10;           // ohne Mitgebrachtes, ohne Behaltenes und ohne Dinge für „dabei“ (Format 12)
     size_t je_folge = 56 + 4 + knoten;
     *len = anfang + je_folge * n_folgen;
     uint8_t *d = calloc(1, *len);

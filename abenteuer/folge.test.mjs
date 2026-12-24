@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, wege, beginne, schritt, druecke, wissen, absaetze, gilt,
-  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, letzterVersuch, tageGeplant, SIEG, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
+  merkbar, gefragt, ohneWirkung, schonGewusst, leererStand, wissenVor, tagBeenden, naechsteFolge, letzterVersuch, behaltenWoerter, tageGeplant, SIEG, werIstDran, TASTEN, nochmal, dabei, ERZAEHLER, TAKT, WARTEN, ohneDruck,
   nachfrage, GUTE_NACHT, MAX_NACHFRAGE, MAX_DABEI, absaetzeMitTon, absaetzeImLauf, absaetzeMitTonImLauf, fragtNachModus,
   MUSIK, istMusik, MAX_KLAENGE_JE_WEG,
 } from "./folge.mjs";
 import { staffel as staffel5, folge as folge5, NACHFRAGE, NUR_NACHT, NICHT_NACHT } from "./test-folge-format-5.mjs";
-import { STAFFEL_DATEI as STAFFEL_DATEI_ECHT, FOLGEN_ORDNER as FOLGEN_ORDNER_ECHT } from "./folge.mjs";
+import { STAFFEL_DATEI as STAFFEL_DATEI_ECHT, FOLGEN_ORDNER as FOLGEN_ORDNER_ECHT, staffeln, ladeStaffelAus } from "./folge.mjs";
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const folgen = () => alleFolgen().map(ladeFolge);
@@ -438,6 +438,44 @@ test("Letzter Versuch: Der letzte Tag der Staffel kommt wieder, bis Kunibert gew
   assert.equal(tageGeplant(1), 7);
   const eins = ladeStaffel();
   assert.equal(letzterVersuch(eins, folgen(), tageGeplant(1)), eins.folgen.at(-1));
+});
+
+// Kommt der letzte Tag wieder, weiß Kunibert noch, was er dort gelernt hat (seit 24.12.2026, Karte Format 12). Ein Spieler
+// der Spielprobe von Staffel 2 verlor dreimal: Abends erklärte ihm der Kutscher das Eis, am Morgen war es vergessen.
+test("Der letzte Tag kommt wieder, und Kunibert behält, was er dort gelernt hat", () => {
+  const tag = (id, ...merkt) => ({ id, start: "a", knoten: { a: { text: ["Hier."], ende: true, merkt } } });
+  const tage = [tag("001-a", "eis", "seil"), tag("002-b", "wind", SIEG), tag("003-c", "eis", "wind", "spaet2", SIEG)];
+  const nochEinmal = { versuch: "003-c", behalten: behaltenWoerter(tage, "003-c") };
+  assert.deepEqual(nochEinmal.behalten, ["eis", "wind"], "nur, was auch ein Tag davor bringen kann, und nie der Sieg");
+  assert.deepEqual(behaltenWoerter(tage, null), []);
+  const nach = (stand, i, ...heute) => tagBeenden(stand, { folge: tage[i], heute: new Set(heute) }, nochEinmal);
+  const morgen = (stand, i) => [...wissenVor(stand, tage[i].id)].sort();
+  let stand = nach(nach(leererStand(), 0, "seil"), 1);
+  assert.deepEqual(morgen(stand, 2), ["seil"], "beim ersten Versuch: die Tage davor");
+  stand = nach(stand, 2, "eis", "spaet2");
+  assert.deepEqual(stand.tage, { "001-a": ["seil"], "002-b": ["eis"], "003-c": ["eis", "spaet2"] }, "das Gelernte kommt zum Tag davor");
+  assert.deepEqual(morgen(stand, 2), ["eis", "seil"], "das Eis kennt er jetzt, spät ist es an einem neuen Tag nicht");
+  stand = nach(stand, 2, "wind");
+  assert.deepEqual(morgen(stand, 2), ["eis", "seil", "wind"], "auch das Gelernte des vorletzten Versuchs bleibt");
+  assert.deepEqual(morgen(stand, 1), ["seil"], "ein anderer Tag noch einmal: nur die Tage davor");
+  assert.deepEqual(tagBeenden(nach(leererStand(), 0), { folge: tage[2], heute: new Set(["eis"]) }).tage["001-a"], [], "ohne letzten Versuch wie bisher");
+  // Nach dem Sieg ist es ein alter Tag. Wer ihn noch einmal hört, beginnt mit demselben Wissen wie am Morgen des Siegs.
+  stand = nach(stand, 2, SIEG);
+  assert.deepEqual(stand.tage["003-c"], [SIEG]);
+  assert.deepEqual(morgen(stand, 2), ["eis", "seil", "wind"]);
+  const schon = nach({ tage: { "001-a": [], "002-b": [SIEG] } }, 2, "eis");
+  assert.deepEqual(morgen(schon, 2), [SIEG], "nach einem Sieg am Tag davor kommt der letzte Tag nicht wieder: Es bleibt, wie es war");
+  // Wer einen früheren Tag noch einmal spielt, fängt von dort neu an.
+  assert.deepEqual(nach(stand, 0, "eis"), { tage: { "001-a": ["eis"] } });
+  // In den echten Staffeln verfällt nur, was am Ende auf 2 heißt: Diese Wörter gelten nur an diesem Tag.
+  for (const nummer of staffeln()) {
+    const { staffel, folgen: alle } = ladeStaffelAus(["--staffel", String(nummer)]);
+    const versuch = letzterVersuch(staffel, alle, tageGeplant(nummer));
+    if (versuch === null) continue;
+    const bleibt = behaltenWoerter(alle, versuch);
+    for (const w of merkbar(alle.at(-1))) if (w !== SIEG) assert.equal(bleibt.includes(w), !/2$/.test(w), `Staffel ${nummer}: ${w}`);
+    assert.ok(bleibt.length > 0, `Staffel ${nummer}`);
+  }
 });
 
 test("die Prüfung findet kaputte Folgen", () => {

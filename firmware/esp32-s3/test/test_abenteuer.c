@@ -6,7 +6,8 @@
 // jedes verfälschte Byte wird entweder abgelehnt, oder die Karte lässt sich danach gefahrlos durchspielen.
 // Dazu eine kleine Karte, im Test von Hand gebaut (karte_format5.h): die Nachfrage je Wahl und Gute Nacht als
 // Bedingung eines Absatzes (Format 5), auch beschädigt. Und eine zweite mit mehreren Staffeln (karte_staffeln.h): was
-// Kunibert mitbringt, was er dabeihat, und dass der letzte Tag wiederkommt, bis er gewinnt (Format 11).
+// Kunibert mitbringt, was er dabeihat, und dass der letzte Tag wiederkommt, bis er gewinnt (Format 11), mit
+// dem, was er dort gelernt hat (Format 12).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -453,7 +454,8 @@ static void teste_staffeln(void)
     CHECK(kb_abt_oeffne(&k, m.k.d, m.k.len) == KB_ABT_OK);
     CHECK(k.n_staffeln == 3 && k.n_folgen == MS_N_TAGE && k.n_woerter == MS_WOERTER && k.n_stuecke == MS_STUECKE);
 
-    // Staffel 1, ohne Sieg: Der letzte Tag kommt wieder, und Kunibert weiß dann genau so viel wie beim ersten Versuch.
+    // Staffel 1, ohne Sieg: Der letzte Tag kommt wieder. "mut" lernt er dort mit dem Schild und behält es, auch wenn er bei
+    // den Versuchen danach nichts Neues lernt (Format 12).
     kb_abt_stand_leer(&stand);
     CHECK(kb_abt_naechste_folge(&stand, &k) == 0 && ms_morgen(&k, &stand, 0) == 0);
     CHECK(ms_spiele(&k, &stand, 0, KB_ABT_SCHWERT, &dinge) == 1 && dinge == 0);             // pferd
@@ -461,15 +463,21 @@ static void teste_staffeln(void)
     CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL)));
     for (uint8_t taste = KB_ABT_SCHILD; taste <= KB_ABT_TASTEN; taste++) {
         CHECK(ms_spiele(&k, &stand, 2, taste, &dinge) == 2 && dinge == B(MS_DING_SEIL_1)); // kein Sieg: noch einmal
-        CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL)));
+        CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL) | B(MS_MUT)));
         CHECK(kb_abt_zuletzt_gespielt(&stand, &k) == 2);
     }
     CHECK(ms_spiele(&k, &stand, 2, KB_ABT_SCHWERT, &dinge) == 3);                           // sieg
+    // Gewonnen: Tag 3 noch einmal gehört ist jetzt ein alter Tag. Er beginnt mit demselben Wissen wie am Morgen des Siegs.
+    CHECK(ms_morgen(&k, &stand, 2) == (B(MS_PFERD) | B(MS_SEIL) | B(MS_MUT)));
+    CHECK(kb_abt_weiss(&stand.tage[1], MS_MUT) && !kb_abt_weiss(&stand.tage[2], MS_MUT));
 
-    // Staffel 2: Nur "pferd" kommt mit ("mut" hatte er nicht). Das Seil und der Sieg bleiben zurück.
-    CHECK(ms_morgen(&k, &stand, 3) == B(MS_PFERD));
+    // Staffel 2: "pferd" kommt mit, und "mut" aus dem ersten Versuch an Tag 3. Das Seil und der Sieg bleiben zurück.
+    CHECK(ms_morgen(&k, &stand, 3) == (B(MS_PFERD) | B(MS_MUT)));
     CHECK(ms_spiele(&k, &stand, 3, KB_ABT_LATERNE, &dinge) == 4 && dinge == B(MS_DING_PFERD_2));
-    CHECK(ms_morgen(&k, &stand, 4) == B(MS_PFERD));
+    // Tag 5 kommt wieder, aber das Seil von dort verfällt: Die Karte sagt nicht, dass er es behält.
+    CHECK(ms_spiele(&k, &stand, 4, KB_ABT_SCHILD, &dinge) == 4 && kb_abt_weiss(&stand.tage[4], MS_SEIL));
+    CHECK(ms_morgen(&k, &stand, 4) == (B(MS_PFERD) | B(MS_MUT)));
+    CHECK(ms_spiele(&k, &stand, 4, KB_ABT_LATERNE, &dinge) == 4 && !kb_abt_weiss(&stand.tage[4], MS_SEIL));
     // Diesen Tag noch einmal, mit dem Seil dieser Staffel: Es hat hier seinen eigenen Satz.
     CHECK(ms_spiele(&k, &stand, 3, KB_ABT_SCHWERT, &dinge) == 4);
     CHECK(ms_spiele(&k, &stand, 4, KB_ABT_LATERNE, &dinge) == 4);                           // kein Sieg: noch einmal
@@ -529,7 +537,9 @@ static void teste_staffeln(void)
     CHECK(oeffne_mit(&m.k, m.staffel[0] + 2, fast_kein, 2, &v, kopie) == KB_ABT_KAPUTT);
     CHECK(oeffne_mit(&m.k, m.staffel[1] + 6, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT);
     CHECK(oeffne_mit(&m.k, m.staffel[1] + 8, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT);
-    CHECK(oeffne_mit(&m.k, m.staffel[0] + 12, fremdes_stueck, 2, &v, kopie) == KB_ABT_KAPUTT);
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 6, fast_kein, 2, &v, kopie) == KB_ABT_KAPUTT);    // behält mehr, als dasteht
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 8, fremdes_wort, 2, &v, kopie) == KB_ABT_KAPUTT); // behält ein Wort, das es nicht gibt
+    CHECK(oeffne_mit(&m.k, m.staffel[0] + 16, fremdes_stueck, 2, &v, kopie) == KB_ABT_KAPUTT);
     // Ohne das Wort des Siegs kommt der letzte Tag nie wieder: Nach Tag 3 geht es ohne Sieg weiter.
     const uint8_t kein[] = { 0xFF, 0xFF };
     CHECK(oeffne_mit(&m.k, m.staffel[0] + 2, kein, 2, &v, kopie) == KB_ABT_OK);

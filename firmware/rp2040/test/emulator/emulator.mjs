@@ -11,7 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SIEG, TAKT, WARTEN, leererStand, mitnehmenAus, titelSatz, wege, wissenNach, wissenVor } from "../../../../abenteuer/folge.mjs";
+import { SIEG, TAKT, WARTEN, behaltenWoerter, leererStand, mitnehmenAus, tagBeenden, titelSatz, wege, wissenNach, wissenVor } from "../../../../abenteuer/folge.mjs";
 import { staffelnFuerKarte } from "../../../../abenteuer/karte.mjs";
 import { Geraet, HOCH_FAKTOR } from "./geraet.mjs";
 import { ERSTER_SEKTOR, baueKarte, liesAusAbbild, pruefeDateisystem, zeitstempel } from "./karte-bauen.mjs";
@@ -164,10 +164,13 @@ const gedrueckt = (folge, wissen) => wege(folge, [...wissen]).filter((w) => !w.t
 const nurTasten = (weg) => weg.tasten.filter((t) => WAHL.includes(t));
 
 /**
- * Sucht einen Spielstand vor dem letzten Tag einer Staffel, von dem aus dieser Tag beides sein kann: verloren und
- * gewonnen. Die Tage davor sind gewürfelt, immer gleich (feste Saat). Liefert { stand, verliert, gewinnt } oder null.
+ * Sucht einen Spielstand vor dem letzten Tag einer Staffel, von dem aus dieser Tag erst verloren und beim zweiten Mal
+ * gewonnen sein kann. Beim ersten Mal lernt Kunibert dort etwas, das er behält (Karte Format 12). Die Tage davor sind
+ * gewürfelt, immer gleich (feste Saat). Liefert { stand, verliert, gewinnt, danach } oder null; danach: der Spielstand
+ * nach dem Sieg, gerechnet mit folge.mjs.
  */
-function vorDemLetztenTag(folgen) {
+function vorDemLetztenTag({ folgen, versuch: letzterVersuch }) {
+  const nochEinmal = { versuch: letzterVersuch, behalten: behaltenWoerter(folgen, letzterVersuch) };
   let saat = 1;
   const wuerfel = (n) => {
     saat = (saat * 1103515245 + 12345) % 2147483648;
@@ -181,10 +184,12 @@ function vorDemLetztenTag(folgen) {
       stand.tage[f.id] = moeglich[wuerfel(moeglich.length)].heute;
     }
     if (Object.values(stand.tage).some((woerter) => woerter.includes(SIEG))) continue;
-    const moeglich = gedrueckt(letzter, wissenVor(stand, letzter.id));
-    const gewinnt = moeglich.find((w) => w.heute.includes(SIEG));
-    const verliert = moeglich.find((w) => !w.heute.includes(SIEG));
-    if (gewinnt && verliert) return { stand, gewinnt, verliert };
+    const morgen = wissenVor(stand, letzter.id);
+    const verliert = gedrueckt(letzter, morgen).find((w) => !w.heute.includes(SIEG) && w.heute.some((x) => nochEinmal.behalten.includes(x) && !morgen.has(x)));
+    if (!verliert) continue;
+    const verloren = tagBeenden(stand, { folge: letzter, heute: new Set(verliert.heute) }, nochEinmal);
+    const gewinnt = gedrueckt(letzter, wissenVor(verloren, letzter.id)).find((w) => w.heute.includes(SIEG));
+    if (gewinnt) return { stand, verliert, gewinnt, danach: tagBeenden(verloren, { folge: letzter, heute: new Set(gewinnt.heute) }, nochEinmal) };
   }
   return null;
 }
@@ -1102,7 +1107,7 @@ const szenarien = {
       }
       const [eins, zwei] = auswahl;
       const n = eins.folgen.length;
-      const plan = vorDemLetztenTag(eins.folgen);
+      const plan = vorDemLetztenTag(eins);
       if (!pruefe(eins.versuch !== null && plan !== null, "kein Spielstand gefunden, von dem aus der letzte Tag verloren und gewonnen sein kann")) return;
       // Dreimal so schnell wie sonst: Hier geht es um die Reihenfolge der Tage, nicht um den Ton.
       const k = baueKarte({ ziel: join(wahl.ordner, "karte-staffeln"), tempo: 3 * Number(wahl.tempo), bisStaffel: 2, stand: standAlsText(plan.stand.tage) });
@@ -1133,10 +1138,11 @@ const szenarien = {
       pruefeImmer(g, "staffelwechsel");
       g.aus();
 
-      // Der Spielstand auf der Karte, nachgerechnet mit folge.mjs: In den Winter geht nur mit, was Staffel 1 mitgibt.
+      // Der Spielstand auf der Karte, nachgerechnet mit folge.mjs: Was Kunibert beim verlorenen Versuch gelernt hat, steht
+      // beim Tag davor (Format 12). In den Winter geht nur mit, was Staffel 1 mitgibt.
       const bild = join(wahl.ordner, "nach-staffelwechsel.img");
       abbild.speichere(bild);
-      const tage = { ...plan.stand.tage, [eins.folgen.at(-1).id]: plan.gewinnt.heute };
+      const { tage } = plan.danach;
       const mitgebracht = mitnehmenAus(eins.staffel, wissenNach({ tage }));
       const gespielt = gedrueckt(zwei.folgen[0], mitgebracht).find((w) => nurTasten(w).join() === winter.tasten.join());
       const soll = standAlsText({ ...tage, [zwei.folgen[0].id]: gespielt?.heute ?? ["(kein solcher Weg)"] });

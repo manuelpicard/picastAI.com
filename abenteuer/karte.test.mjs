@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, leererStand, naechsteFolge, startwissen, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, titelSatz, rueckblick, staffeln, tageGeplant } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeFolge, pruefeStaffel, absaetzeMitTon, mitTon, beginne, schritt, druecke, nochmal, nachfrage, dabei, TAKT, wissen, wissenVor, tagBeenden, behaltenWoerter, leererStand, naechsteFolge, startwissen, werIstDran, wege, TASTEN, ERZAEHLER, WARTEN, ohneDruck, titelSatz, rueckblick, staffeln, tageGeplant } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, MENUE_HINWEIS_TAGE, KEIN_NEUER_TAG_SATZ, FESTE_SAETZE, tonName, alleTeile, ZIEL_RATE } from "./ton.mjs";
 import { packe, packeStaffeln, staffelnFuerKarte, vergesseneTage, fuerKarte, schreibeKarte, passtZumGeraet, dateiName, FORMAT, KEIN, BED, TON_JE_ORDNER, STAND_ORDNER, TASTEN_ORDNER, MAX_DATEN } from "./karte.mjs";
 import { machLauter } from "./lauter.mjs";
@@ -72,10 +72,10 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   // Seit Format 9: der Satz, wenn es im Buch keinen neuen Tag gibt, als fester Satz 13.
   assert.deepEqual(karte.stuecke[d.readUInt16LE(42)], { stimme: ERZAEHLER, text: KEIN_NEUER_TAG_SATZ });
   // Hinter den Wörtern die Tabelle der Staffeln (Format 11): eine Staffel mit allen Tagen, hier ohne letzten Versuch und
-  // ohne Mitgebrachtes. Dann ihre Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
+  // ohne Mitgebrachtes und (seit Format 12) ohne Behaltenes. Dann ihre Dinge für „Was Kunibert dabeihat“, nur solche, deren Wörter es auf der Karte gibt.
   const tabelleOrt = 44 + 4 * folgen.length + 24 * karte.woerter.length;
-  assert.deepEqual([0, 2, 4, 6].map((o) => d.readUInt16LE(tabelleOrt + o)), [1, folgen.length, KEIN, 0]);
-  const dabeiOrt = tabelleOrt + 8;
+  assert.deepEqual([0, 2, 4, 6, 8].map((o) => d.readUInt16LE(tabelleOrt + o)), [1, folgen.length, KEIN, 0, 0]);
+  const dabeiOrt = tabelleOrt + 10;
   const dinge = staffel.dabei.filter((x) => karte.woerter.includes(x.wenn));
   assert.ok(dinge.length >= 4, "mindestens vier Dinge auf der Karte");
   assert.equal(d.readUInt16LE(dabeiOrt), dinge.length);
@@ -85,7 +85,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
   const bisTag3 = folgen.slice(0, 3);
   const k3 = packe(ohneSeil, bisTag3);
   assert.ok(!k3.woerter.includes("seil") && staffel.dabei.some((x) => x.wenn === "seil"));
-  assert.equal(k3.daten.readUInt16LE(44 + 4 * bisTag3.length + 24 * k3.woerter.length + 8), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
+  assert.equal(k3.daten.readUInt16LE(44 + 4 * bisTag3.length + 24 * k3.woerter.length + 10), staffel.dabei.length - 1, "ohne das Wort „seil“ fehlt das Seil auf der Karte");
   assert.ok(karte.stuecke.length < KEIN);
   // Jede Folge steht mit ihrer Kennung an ihrem Ort.
   for (const [i, f] of folgen.entries()) {
@@ -104,7 +104,7 @@ test("Karte: Kopf, Nummern und feste Sätze", () => {
 });
 
 test("Format 7: Die Sätze der Bücher sind feste Sätze, kommen nach allen anderen Stücken und werden vertont", () => {
-  assert.equal(FORMAT, 11);
+  assert.equal(FORMAT, 12);
   const kopf = readFileSync(join(FIRMWARE, "main", "kb_abenteuer.h"), "utf8");
   assert.match(kopf, new RegExp(`#define KB_ABT_FORMAT\\s+${FORMAT}\\b`), "karte.mjs und kb_abenteuer.h haben dieselbe Formatnummer");
   assert.match(kopf, new RegExp(`#define KB_ABT_BUECHER\\s+${BUCH_SAETZE.length}\\b`));
@@ -310,6 +310,8 @@ test("Karte: ein neuer Bau lässt den Stand des Geräts liegen", () => {
 const buch = (auswahl, staende = auswahl.map(() => leererStand())) => {
   const tage = auswahl.flatMap((s, i) => s.folgen.map(({ id }) => ({ id, i })));
   const staffelNr = (id) => tage.find((t) => t.id === id).i;
+  // Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt hat (Format 12).
+  const nochEinmal = auswahl.map((s) => ({ versuch: s.versuch ?? null, behalten: behaltenWoerter(s.folgen, s.versuch) }));
   return {
     auswahl,
     staende,
@@ -331,7 +333,7 @@ const buch = (auswahl, staende = auswahl.map(() => leererStand())) => {
     /** Ein Tag ist zu Ende. Alle späteren Tage verfallen, auch die in späteren Staffeln. */
     beende(lauf) {
       const i = staffelNr(lauf.folge.id);
-      return buch(auswahl, staende.map((st, n) => (n < i ? st : n === i ? tagBeenden(st, lauf) : leererStand())));
+      return buch(auswahl, staende.map((st, n) => (n < i ? st : n === i ? tagBeenden(st, lauf, nochEinmal[i]) : leererStand())));
     },
     /** Der Stand, wie das Gerät ihn auf die Karte schreibt: je gespieltem Tag "<Folge>: wort wort". */
     text: (woerter) => tage.filter(({ id, i }) => id in staende[i].tage)
@@ -695,9 +697,9 @@ test("Format 5: Gute Nacht hat einen eigenen Code in der Bedingung eines Absatze
   const st = { wissen: { a: "x" }, klaenge: {}, dabei: [] };
   const mini = (knoten, staffelDazu = {}) => packe({ ...st, ...staffelDazu }, [{ id: "001-x", freigabe: "entwurf", start: "s", knoten }]);
   // Der erste Knoten beginnt hinter Kopf (16), festen Sätzen (28, seit Format 9), einem Folgen-Ort (4), einem Wort (24),
-  // der Tabelle mit einer Staffel ohne Dinge (10, seit Format 11), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge
+  // der Tabelle mit einer Staffel ohne Dinge (12, seit Format 12), Kopf der Folge (56) und einem Knoten-Ort (4); die Folge
   // hier hat keinen Rückblick. Dann: Art, Absätze, Wörter, Wege; je Absatz zuerst Länge und Bedingung.
-  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(147, 147 + d[146])]; };
+  const bedingung = (wenn) => { const d = mini({ s: { text: [{ text: "Hallo.", wenn }], ende: true } }).daten; return [...d.subarray(149, 149 + d[148])]; };
   assert.deepEqual(bedingung("gute_nacht"), [6]);
   assert.deepEqual(bedingung({ nicht: "gute_nacht" }), [2, 6]);
   assert.deepEqual(bedingung({ alle: ["a", "gute_nacht"] }), [3, 2, 1, 0, 0, 6]);
@@ -923,7 +925,11 @@ test("KI-Hinweis: Textdatei auf der Karte, Wortlaut kurz und ohne Ich-Form (Vers
 
 // --- Mehrere Staffeln auf einer Karte (Format 11) ---
 
-/** Drei kleine Staffeln: die zwei aus test-staffeln.mjs, und die zweite noch einmal als dritte (mit eigenen Dingen). */
+/**
+ * Drei kleine Staffeln: die zwei aus test-staffeln.mjs, und die zweite noch einmal als dritte (mit eigenen Dingen). Wer
+ * dort am letzten Tag unten bleibt, lernt "freund" (das kann auch Tag 1: Er behält es) und merkt "stroh" (nur an diesem
+ * Tag: Es verfällt), wenn der Tag wiederkommt.
+ */
 async function dreiStaffeln() {
   const zwei = await import("./test-staffeln.mjs");
   const drei = (id) => id.replace("-zwei-", "-drei-");
@@ -931,11 +937,14 @@ async function dreiStaffeln() {
     ...zwei.staffel2, id: "test-staffel-drei", titel: "Test: die dritte", folgen: zwei.staffel2.folgen.map(drei),
     tagesansage: "Es ist Frühling.", dabei: [{ wenn: "pferd", text: "Das Pferd, wieder dabei." }], rueckblick: { [drei(zwei.staffel2.folgen[0])]: ["Was der Weg brachte."] },
   };
+  staffel3.wissen = { ...staffel3.wissen, stroh: "Kunibert hat Stroh in den Haaren." };
+  const folgen3 = structuredClone(zwei.folgen2).map((f) => ({ ...f, id: drei(f.id) }));
+  folgen3[1].knoten.unten.merkt = ["freund", "stroh"];
   const staffel2 = { ...zwei.staffel2, dabei: [{ wenn: "mut", text: "Ein mutiges Herz." }, { wenn: "pferd", text: "Das Pferd aus dem Stall." }] };
   return [
     { nummer: 1, staffel: zwei.staffel1, folgen: zwei.folgen1 },
     { nummer: 2, staffel: staffel2, folgen: zwei.folgen2, mitgenommen: ["mut", "pferd"], versuch: "002-test-zwei-berg" },
-    { nummer: 3, staffel: staffel3, folgen: zwei.folgen2.map((f) => ({ ...f, id: drei(f.id) })), mitgenommen: ["pferd"], versuch: "002-test-drei-berg" },
+    { nummer: 3, staffel: staffel3, folgen: folgen3, mitgenommen: ["pferd"], versuch: "002-test-drei-berg" },
   ];
 }
 
@@ -952,19 +961,20 @@ test("Format 11: Mehrere Staffeln stehen auf einer Karte; Wörter und Klänge mi
   const tabelle = auswahl.map(() => {
     const [tage, sieg] = [u16(), u16()];
     const mit = Array.from({ length: u16() }, () => kt.woerter[u16()]);
+    const behalten = Array.from({ length: u16() }, () => kt.woerter[u16()]);
     const dinge = Array.from({ length: u16() }, () => { p += 2; const wort = kt.woerter[u16()]; return [wort, kt.stuecke[u16()].text]; });
-    return { tage, sieg: sieg === KEIN ? null : kt.woerter[sieg], mit, dinge };
+    return { tage, sieg: sieg === KEIN ? null : kt.woerter[sieg], mit, behalten, dinge };
   });
   assert.deepEqual(tabelle, [
-    { tage: 1, sieg: null, mit: [], dinge: [] },
-    { tage: 2, sieg: "sieg", mit: ["mut", "pferd"], dinge: [["mut", "Ein mutiges Herz."], ["pferd", "Das Pferd aus dem Stall."]] },
-    { tage: 2, sieg: "sieg", mit: ["pferd"], dinge: [["pferd", "Das Pferd, wieder dabei."]] },
+    { tage: 1, sieg: null, mit: [], behalten: [], dinge: [] },
+    { tage: 2, sieg: "sieg", mit: ["mut", "pferd"], behalten: [], dinge: [["mut", "Ein mutiges Herz."], ["pferd", "Das Pferd aus dem Stall."]] },
+    { tage: 2, sieg: "sieg", mit: ["pferd"], behalten: ["freund"], dinge: [["pferd", "Das Pferd, wieder dabei."]] },
   ]);
   assert.equal(p, d.readUInt32LE(44), "danach kommt der erste Tag");
   assert.deepEqual(kt.staffeln, [
-    { nummer: 1, tage: 1, mitgebracht: [], versuch: null },
-    { nummer: 2, tage: 2, mitgebracht: ["mut", "pferd"], versuch: "002-test-zwei-berg" },
-    { nummer: 3, tage: 2, mitgebracht: ["pferd"], versuch: "002-test-drei-berg" },
+    { nummer: 1, tage: 1, mitgebracht: [], versuch: null, behalten: [] },
+    { nummer: 2, tage: 2, mitgebracht: ["mut", "pferd"], versuch: "002-test-zwei-berg", behalten: [] },
+    { nummer: 3, tage: 2, mitgebracht: ["pferd"], versuch: "002-test-drei-berg", behalten: ["freund"] },
   ]);
   // Jeder Tag heißt wie in seiner Staffel, und die Tagesansage ist ihre.
   assert.deepEqual(kt.titel.map((n) => kt.stuecke[n].text), ["Tag eins: Im Stall.", "Tag eins: Der Weg.", "Tag zwei: Der Berg.", "Es ist Frühling. Tag eins: Der Weg.", "Es ist Frühling. Tag zwei: Der Berg."]);
@@ -1022,6 +1032,11 @@ test("Format 11: Firmware-Logik und folge.mjs spielen mehrere Staffeln gleich, v
     "001-test-zwei-weg mit mut", "001-test-zwei-weg mit nichts", "001-test-zwei-weg mit pferd",
   ]);
   for (const x of ["noch einmal 002-test-zwei-berg", "noch einmal 002-test-drei-berg", "zu Ende"]) assert.ok(gesehen.has(x), x);
+  // Format 12: Ohne Pferd und ohne Freund ist der Berg beim ersten Versuch versperrt. Wer dort den Freund findet, hat ihn
+  // beim nächsten Mal; "stroh" kennt nur dieser Tag, und es verfällt.
+  assert.deepEqual([...gesehen].filter((x) => x.startsWith("002-test-drei-")).sort(), [
+    "002-test-drei-berg mit freund", "002-test-drei-berg mit freund+pferd", "002-test-drei-berg mit nichts", "002-test-drei-berg mit pferd",
+  ]);
 
   // Die echten Staffeln, die ganz oder zum Teil da sind: zufällig gespielt, mit festem Anfangswert. Ist das Buch zu Ende,
   // beginnt es von vorn.
@@ -1105,7 +1120,7 @@ test("Karte: --staffel und --bis-staffel am Rechner; ohne beide Staffel 1, Entw�
   assert.equal(nur.status, 0, nur.stderr);
   assert.match(nur.stdout, /Staffel 2, 2 Folgen \(2 Entwürfe/);
   assert.match(nur.stdout, /Kunibert bringt nichts aus der Staffel davor mit/);
-  assert.deepEqual(auf("k3").staffeln, [{ nummer: 2, tage: 2, mitgebracht: [], versuch: "002-test-zwei-berg" }]);
+  assert.deepEqual(auf("k3").staffeln, [{ nummer: 2, tage: 2, mitgebracht: [], versuch: "002-test-zwei-berg", behalten: [] }]);
   const alle = baue("k4", "--bis-staffel", "2", "--mit-entwuerfen");
   assert.equal(alle.status, 0, alle.stderr);
   assert.match(alle.stdout, /Staffel 1 bis 2, 3 Folgen/);

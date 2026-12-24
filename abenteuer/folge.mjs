@@ -832,10 +832,21 @@ export function wissenVor(stand, folgeId) {
   return w;
 }
 
-/** Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. */
-export function tagBeenden(stand, lauf) {
+/**
+ * Ein Tag ist zu Ende: Sein Wissen ersetzt, was dieser Tag früher gebracht hat. Spätere Tage verfallen. Hat Kunibert am
+ * letzten Tag einer Staffel nicht gewonnen, kommt dieser Tag wieder, und er weiß noch, was er dort gelernt hat (seit
+ * 24.12.2026, Karte Format 12): mit { versuch, behalten } (letzterVersuch, behaltenWoerter) kommen diese Wörter zum Tag
+ * davor. So weiß er sie am Morgen jedes Versuchs, und wer den Tag nach dem Sieg noch einmal hört, beginnt mit demselben
+ * Wissen wie am Morgen des Siegs. Wie kb_abt_tag_beenden.
+ */
+export function tagBeenden(stand, lauf, { versuch = null, behalten = [] } = {}) {
   const tage = {};
   for (const [id, woerter] of Object.entries(stand?.tage ?? {})) if (id < lauf.folge.id) tage[id] = woerter;
+  const davor = Object.keys(tage).sort().at(-1);
+  const gewonnen = [...Object.values(tage), [...lauf.heute]].some((woerter) => woerter.includes(SIEG));
+  if (lauf.folge.id === versuch && davor !== undefined && !gewonnen) {
+    tage[davor] = [...new Set([...tage[davor], ...[...lauf.heute].filter((x) => behalten.includes(x))])].sort();
+  }
   tage[lauf.folge.id] = [...lauf.heute].sort();
   return { tage };
 }
@@ -850,6 +861,18 @@ export function letzterVersuch(staffel, folgen, geplant = 0) {
   const ids = staffel?.folgen ?? [];
   const letzte = folgen.find((f) => f.id === ids.at(-1));
   return letzte && ids.length >= geplant && merkbar(letzte).has(SIEG) ? letzte.id : null;
+}
+
+/**
+ * Was Kunibert behält, wenn der letzte Tag einer Staffel wiederkommt: die Wörter, die dieser Tag bringt und die auch ein
+ * Tag davor bringen kann (gelernt oder bekommen: wie das Eis trägt, die Nägel an den Stiefeln). Wörter, die nur dieser
+ * Tag kennt (in Staffel 2 zum Beispiel "spaet2"), gelten nur heute und verfallen. Der Sieg gehört nicht dazu.
+ */
+export function behaltenWoerter(folgen, versuch) {
+  const letzte = folgen.find((f) => f.id === versuch);
+  if (!letzte) return [];
+  const davor = new Set(folgen.filter((f) => f.id < versuch).flatMap((f) => [...merkbar(f)]));
+  return [...merkbar(letzte)].filter((w) => w !== SIEG && davor.has(w)).sort();
 }
 
 /**

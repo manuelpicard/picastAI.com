@@ -22,7 +22,7 @@ Dasselbe wie das Grundgerät auf dem ESP32-S3 (`../esp32-s3/README.md`, Abschnit
 
 Unterschiede zum ESP32-S3: keine Tasten-Platine (die Tasten gibt es also immer); Protokoll über USB und UART0 (GP0, GP1); keine Kopfhörerbuchse (`KB_PIN_KOPFHOERER=-1`).
 
-**Die Speicherkarte:** microSD mit 4 bis 32 GB (SDHC), FAT32, gebaut von `abenteuer/karte.mjs` (Karte Format 11). Ältere kleine Karten bis 2 GB (SDSC) kann der Treiber der Karte nicht (gefunden am 22.12.2026 im Emulator; am ESP32-S3 gehen sie). Das Gerät meldet dann im Protokoll „Keine Speicherkarte … microSD mit 4 bis 32 GB, FAT32“. Die Karte lässt sich im Betrieb ziehen und wieder einstecken. Karten, die keine Prüfsummen können (den Befehl CMD59 lehnen sie ab, wie die Intenso mit 16 GB in Prototyp 1), gehen auch.
+**Die Speicherkarte:** microSD mit 4 bis 32 GB (SDHC), FAT32, gebaut von `abenteuer/karte.mjs` (Karte Format 12). Ältere kleine Karten bis 2 GB (SDSC) kann der Treiber der Karte nicht (gefunden am 22.12.2026 im Emulator; am ESP32-S3 gehen sie). Das Gerät meldet dann im Protokoll „Keine Speicherkarte … microSD mit 4 bis 32 GB, FAT32“. Die Karte lässt sich im Betrieb ziehen und wieder einstecken. Karten, die keine Prüfsummen können (den Befehl CMD59 lehnen sie ab, wie die Intenso mit 16 GB in Prototyp 1), gehen auch.
 
 **Speicher:** Der Stapel hat 4 KB (`PICO_STACK_SIZE=0x1000` in `CMakeLists.txt`; gemessen werden rund 2,7 KB, die Vorgabe des SDK von 2 KB reichte nicht). Der Quarz der Platine bekommt beim Einschalten 64 ms zum Anschwingen (`PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64`; die Vorgabe des SDK sind rund 6 ms; für den Quarz ABLS in der Bauform HC-49 ist das knapp, andere Platinen mit eigenem Quarz nehmen ebenfalls 64).
 
@@ -168,7 +168,7 @@ Braucht `cc`, `node` und FatFs in `/tmp/fatfs` (oder `KB_FATFS_PATH`). Jede Kart
 ## Abnahme am Gerät (offen)
 
 1. Spricht das Protokoll (USB-Konsole, 115200 Baud) beim Start „ohne Funk, ohne Mikrofon“? Steht dort irgendwann „Das Gerät ist abgestürzt und hat neu gestartet“, diese Zeile aufheben: Mit ihr findet Claude die Stelle im Programm (`arm-none-eabi-addr2line -e kunibert.elf <Stelle>`; `kunibert.elf` aus demselben CI-Lauf, Artefakt `kunibert-rp2040-elf`).
-2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 11, microSD mit 4 bis 32 GB)?
+2. Liest es eine Karte von `abenteuer/karte.mjs` (Format 12, microSD mit 4 bis 32 GB)?
 3. Klingt der Ton sauber, ohne Knacken zwischen den Stücken und beim Lesen der Karte, auch mit offener USB-Konsole? Ist das erste Wort nach einer Stille ganz da? (Der Verstärker bekommt 48 kHz, seit 22.12.2026.)
 4. Leuchten die vier LEDs wie mit der Tasten-Platine (`../esp32-s3/README.md`, „Die Tasten“)?
 5. Wird `KUNIBERT/STAND/STAND.TXT` nach einem Tag geschrieben, und bleibt der Stand nach dem Ausschalten?

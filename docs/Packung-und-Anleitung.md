@@ -138,7 +138,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > **Wann ein Tag zählt:** Hören Sie das Abendlied, ist der Tag gespeichert, und es geht beim nächsten Mal mit dem neuen Tag weiter. Nur wenn den ganzen Tag niemand eine Taste gedrückt hat, zählt er nicht. Ein einziger Druck genügt, auch eine Pause.
 >
-> **Wenn der Drache an Tag sieben, dem letzten Tag der Geschichte, noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Der Tag beginnt jedes Mal gleich, und Ihr Kind kann anders entscheiden. Es ist egal, mit welcher Taste Sie ihn starten.
+> **Wenn der Drache an Tag sieben, dem letzten Tag der Geschichte, noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Der Tag beginnt wieder am Morgen. Was Kunibert dabei gelernt hat, weiß er noch, und Ihr Kind kann anders entscheiden. Es ist egal, mit welcher Taste Sie ihn starten.
 >
 > **Wenn alle Tage gehört sind und der Drache besiegt ist:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören.
 >
@@ -232,7 +232,7 @@ Jede Aussage oben und wo sie belegt ist. „Prüfstand“ heißt: die echte Firm
 | Tasten klingen beim ersten und beim zweiten Druck; der Ton zur Lautstärke | `kb_bedienung.c` (`spiele_tastenklang`, `kb_bed_pieps`), `abenteuer/tastenklang.mjs`; Tastenklänge: Prüfstand, Szenarien der Kinder-Arten; Ton zur Lautstärke: Szenario `entdecker` und `test_bedienung.c` |
 | Tag zählt ab dem letzten Satz mit Abendlied; ohne einen Druck zählt er nicht | `kb_bed_vor_letztem`, `kb_karte_tag_zaehlt`; Prüfstand, Szenarien `abendlied` und `still` |
 | „In diesem Buch ist kein neuer Tag da.“ | `kb_bed_kein_neuer_tag` (Karte Format 9); Prüfstand, Szenario `ende`; Satz nicht vertont |
-| Der letzte Tag kommt wieder, bis der Drache besiegt ist, egal mit welcher Taste er beginnt (seit 23.12.2026) | `kb_abenteuer.c` (`kb_abt_naechste_folge`, `kb_abt_wissen_vor`), `kb_bedienung.c` (`gehoerter_tag`), Karte Format 11; Prüfstand, Szenarien `ende` und `winter`; Emulator, Szenario `staffelwechsel` |
+| Der letzte Tag kommt wieder, bis der Drache besiegt ist, egal mit welcher Taste er beginnt (seit 23.12.2026) | `kb_abenteuer.c` (`kb_abt_naechste_folge`, `kb_abt_wissen_vor`), `kb_bedienung.c` (`gehoerter_tag`), Karte Format 11; dass er Gelerntes behält: Karte Format 12, `test_abenteuer.c` (`teste_staffeln`); Prüfstand, Szenarien `ende` und `winter`; Emulator, Szenario `staffelwechsel` |
 | Tabelle „Die Erzähltaste“; der richtige Moment | `kb_bedienung.c` (`ereignis_im_tag`, `pausiere`, `bereit`), `kb_abenteuer.c`; Satz: Folgen 6 und 7 |
 | ab drei Tasten zugleich zählt nichts | `KB_BED_HAND_TASTEN`; Prüfstand, Szenarien `hand` und `hand-oft` |
 | Bücher, Menü, Rückblick, alte Tage | `firmware/esp32-s3/README.md`, „Die Tasten“; Prüfstand, Szenarien `geschwister` und `entdecker` |
@@ -279,6 +279,10 @@ Anlass: Auftrag des Betreibers, das ganze Gerät zu testen und zu verbessern (22
 - **Neu in „Wenn etwas nicht geht“:** eine beschädigte Stelle der Speicherkarte (früher endete der Tag dort, jeden Abend an derselben Stelle; jetzt überspringt das Gerät sie), und eine Karte, die nichts mehr annimmt.
 - **Nachgerechnet:** Ein Tag dauert im Prüfstand so lange wie vorher (9:28 bis 16:09 Minuten).
 - **Der letzte Tag kommt wieder (selber Tag, später, Karte Format 11):** Wer den Drachen am letzten Tag nicht besiegte, konnte es bis dahin nur in einem anderen Buch ganz von vorn versuchen. Jetzt ist der letzte Tag wieder dran, bis Kunibert es schafft. Geändert sind „Am Ende eines Tages“, der Tipp zu den Büchern, der Rückblick („am zuletzt gehörten Tag“) und zwei Zeilen in „Wenn etwas nicht geht“. Ein Leser, der nur das Repo kannte (Claude), hat die Sätze gegen den Code gehalten; danach steht dort „Tag sieben“ statt „letzter Tag“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-letzter-tag-2026-12-23.md`.
+
+## Nachtrag 24.12.2026: Kunibert behält, was er gelernt hat (Claude, vorläufig)
+
+- **Karte Format 12:** Kommt der letzte Tag wieder, weiß Kunibert noch, was er dort gelernt hat. Geändert ist ein Satz in „Am Ende eines Tages“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-gelernt-2026-12-24.md`.
 
 ## Nicht geprüft
 
