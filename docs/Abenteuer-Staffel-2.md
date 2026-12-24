@@ -56,7 +56,7 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 **Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet; Tag 4 überarbeitet und freigegeben seit 23.12.2026, PR #373, mit Claude Opus; Tag 5 ebenso, PR #375. Tag 6 als Entwurf seit 23.12.2026, PR #372, ebenso aus zwei Fassungen, zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist; überarbeitet und freigegeben seit 23.12.2026, PR #382, mit Claude Opus. Tag 7 als Entwurf seit 23.12.2026, PR #374, ebenso, mit Claude Opus; überarbeitet und freigegeben seit 23.12.2026, PR #388, mit Claude Opus. Damit stehen alle sieben Tage; es fehlen die Schlusslesung und die Spielprobe, Station 3.)
 
-**Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
+**Spielprobe:** offen (Schlusslesung in Arbeit seit 24.12.2026, 13:25, im Chat; die Spielprobe folgt im selben PR)
 
 ## Regeln für neue Folgen dieser Staffel
 
