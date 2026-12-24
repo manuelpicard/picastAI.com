@@ -38,7 +38,7 @@
     "hof_schwert": {
       "text": [
         "Kunibert ging drei Schritte zurück in den Flur. Dann nahm er Anlauf, sprang ab und landete mit dem Bauch voran mitten im Hof. Pflumpf. Der Schnee flog nach allen Seiten. Jetzt war er gewaschen, von der Nase bis zu den Knien.",
-        "Als er aufstand, lag im Schnee ein zweiter Ritter, mit Helm und Armen und Beinen. Der Hahn kam heran, ging einmal um den Schneeritter herum und pickte ihn prüfend in den Bauch."
+        "Als er aufstand, lag im Schnee ein zweiter Ritter, mit Kopf und Armen und Beinen. Der Hahn kam heran, ging einmal um den Schneeritter herum und pickte ihn prüfend in den Bauch."
       ],
       "weiter": "stube"
     },
@@ -130,7 +130,7 @@
     "hahn_schild": {
       "text": [
         "Kunibert schippte einen Bogen um den Hahn, erst links herum, dann rechts herum. Zum Schluss war alles frei. Nur vor dem Stall stand noch ein kleiner runder Turm aus Schnee, und obendrauf stand der Hahn.",
-        "Von dort besah er sich den ganzen Hof, erst mit dem linken Auge, dann mit dem rechten. Kunibert ließ ihm den Turm. Die Hühner steckten die Köpfe aus dem Stall und sahen zu ihm hinauf."
+        "Von dort besah er sich in aller Ruhe den ganzen Hof. Kunibert ließ ihm den Turm. Die Hühner steckten die Köpfe aus dem Stall und sahen zu ihm hinauf."
       ],
       "weiter": "m_abend"
     },
@@ -290,7 +290,7 @@
         "Der Köhler sagte nichts dazu. Aber als die Tür wieder ganz aufging, verschwand er in der Hütte und kam mit zwei Bechern zurück. Darin war etwas Heißes, das nach Honig und nach Rauch schmeckte. Kunibert trank und schaufelte weiter, bis in den Nachmittag. An seinen Händen wuchsen Blasen.",
         { "text": "Dann rutschte die Sonne hinter den Berg, und der Schnee wurde blau. Der Köhler tippte Kunibert auf die Schulter und zeigte mit dem Becher hinüber zum Berg. „Da“, sagte er. „Jetzt gehen sie jagen.“", "stimmen": ["koehler", "koehler"] },
         "Hinten um den Berg kam eine Reihe grauer Punkte hervor, einer hinter dem anderen. Sie liefen den weißen Hang hinunter und verschwanden im Wald. Das waren die Wölfe, alle miteinander. Im Spalt lag jetzt keiner mehr.",
-        { "text": "„Jeden Abend“, sagte der Köhler. „Sonne weg, Wölfe weg.“ Er zeigte mit dem Becher über den Wald, wo der Himmel noch leer war. „Mond da, Wölfe da.“ Für den Köhler war das eine lange Rede.", "stimmen": ["koehler", "koehler", "koehler"] },
+        { "text": "„Jeden Abend“, sagte der Köhler. „Sonne weg, Wölfe weg.“ Er nickte zum Wald hinüber. Dort war der Himmel noch leer. „Mond da, Wölfe daheim.“ Für den Köhler war das eine lange Rede.", "stimmen": ["koehler", "koehler", "koehler"] },
         { "text": "Kunibert lehnte die Schaufel an die Wand. Gefragt hatte er den ganzen Tag nichts. Dazu war er gar nicht gekommen. Der Köhler sah seine Hütte an, dann den Ritter. Er brummte: „Wenn du in den Berg gehst, dann bin ich da.“ Mehr sagte er nicht. Aber Kunibert verstand ihn schon.", "stimmen": ["koehler"] }
       ],
       "merkt": [

@@ -70,7 +70,7 @@
         { "wenn": { "alle": ["innen", { "nicht": "halle" }] }, "text": "„Das Wasser ist nicht fort“, sagte Kunibert. „Gestern war ich im Berg, und ganz hinten hat es getropft. Es steckt nur fest, hinter dem dicken Eis bei den zwei Kiefern. Morgen gehe ich noch einmal durch den Spalt und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": "halle", "text": "„Das Wasser ist nicht fort“, sagte Kunibert. „Ich habe es gesehen. Es dampft ganz tief im Berg, in einer Halle aus Eis. Nur bei den zwei Kiefern steckt das dicke Eis davor. Morgen gehe ich noch einmal durch den Spalt und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Das hacken wir von außen auf!“, rief der Schmied. „Ein Schlag, und du rutschst bis ins Dorf“, sagte der Kutscher. „Und der Wind friert dir jedes Loch gleich wieder zu.“", "stimmen": ["schmied", "kutscher", "kutscher"] },
-        { "text": "Und vorn, durch das große Drachenloch, fragte ein Kind. „Da ist hinten nur eine Ritze“, sagte Kunibert. „Und dahinter schnarchen die Wölfe.“", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "Ein Kind fragte, warum er nicht vorn hineinging, durch das große Drachenloch. „Da kommt man nur in die vordere Halle“, sagte Kunibert. „Hinten ist bloß eine Ritze, und hinter der Ritze schnarchen die Wölfe.“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Dann kommen wir alle mit durch den Spalt!“, rief der Schmied. „Und weckt alle sieben“, brummte der Köhler. „Da geht nur einer.“", "stimmen": ["schmied", "koehler", "koehler"] }
       ],
       "weiche": [
@@ -158,7 +158,7 @@
     "nach_berg": {
       "text": [
         "Dann sahen alle Kunibert an und wurden still. Sieben Wölfe, und er war nur einer.",
-        { "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] }, "text": "„Wenn die Sonne hinter den Berg rutscht, gehen sie jagen“, sagte Kunibert. Der Köhler nickte. „Aber nicht lange“, brummte er. „Für einen reicht es.“", "stimmen": ["kunibert", "koehler", "koehler"] },
+        { "text": "„Wenn die Sonne hinter den Berg rutscht, gehen sie jagen“, sagte Kunibert. Der Köhler nickte. „Aber sie bleiben nicht lange fort“, brummte er. „Trödeln darfst du nicht.“", "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] }, "stimmen": ["kunibert", "koehler", "koehler"] },
         { "wenn": "schleppe", "text": "Nur der Kutscher zwinkerte Kunibert zu und hob kurz den Arm. „Das haben wir zwei längst ausgemacht“, sagte er. „Morgen trittst du hinter dem Felsen hervor und hebst den Arm. Dann fahre ich los, und alle sieben laufen meinem Schlitten nach.“", "stimmen": ["kutscher", "kutscher"] }
       ],
       "weiche": [
@@ -195,7 +195,7 @@
     },
     "g_alte": {
       "text": [
-        { "text": "Der Köhler räusperte sich. „Das soll ich dir von der alten Frau sagen“, brummte er. Die wohnte allein im Wald und verlangte für alles etwas, sogar für einen Satz. „Bezahlt hast du schon.“ Kunibert nickte. „Wer rennt, ist Beute. Wer steht, ist ein Baum.“", "stimmen": ["koehler", "koehler", "koehler"] },
+        { "text": "Der Köhler räusperte sich. „Das soll ich dir von der alten Frau sagen“, brummte er. Die wohnte allein im Wald, und bei ihr kostete alles etwas, sogar ein Satz. „Bezahlt hast du schon“, sagte der Köhler. „Wer rennt, ist Beute. Wer steht, ist ein Baum.“", "stimmen": ["koehler", "koehler", "koehler"] },
         "Nicht rennen, gut. Aber ein Baum? Die Kinder probierten es gleich aus. Wer zuerst wackelte, hatte verloren."
       ],
       "merkt": "baum",
@@ -203,7 +203,7 @@
     },
     "wobei": {
       "text": [
-        { "text": "Da stand der Schmied auf. „Mitgehen können wir nicht“, sagte er. „Aber helfen. Komm in die Schmiede, Ritter. Dann sehen wir nach, ob dir für das Eis noch etwas fehlt.“ Kunibert dachte an seine drei Finger.", "stimmen": ["schmied", "schmied"] },
+        { "text": "Da stand der Schmied auf. „Mitgehen können wir nicht“, sagte er. „Aber helfen. Komm in die Schmiede, Ritter. Dann sehen wir nach, ob dir für das Eis noch etwas fehlt.“ Kunibert zählte an den Fingern mit. Das Rutschen, der Klumpen, das Licht.", "stimmen": ["schmied", "schmied"] },
         { "text": "„Und wir stampfen dir einen Weg, fast bis zum Felsen“, sagte der Kutscher. „Ganz leise.“ Wie man leise stampft, wusste noch keiner. „Ich seh nach den Wölfen“, brummte der Köhler. „Vom Waldrand aus.“", "stimmen": ["kutscher", "kutscher", "koehler", "koehler"] },
         "Die Bäckerin heizte den Ofen. Zum Schneeschmelzen reichte das Holz nicht mehr, aber für Brot schon. Jeder gab etwas dazu, der Müller sogar ein Stuhlbein. Kunibert wäre am liebsten vier Ritter gewesen."
       ],
@@ -741,7 +741,7 @@
     "nacht": {
       "text": [
         { "text": "Es wurde spät. Die Wirtin kam aus dem Keller. „Das Fass reicht noch zwei Tage“, sagte sie, ganz ruhig. Neben dem Herd stand ein Korb aus der Schmiede, voll kleiner Kerzenhalter. „Für morgen“, sagte sie und deckte schnell ein Tuch darüber.", "stimmen": ["wirtin", "wirtin"] },
-        { "text": "Die Kinder fragten den Köhler nach den Wölfen. „Sieben“, brummte er. „Einer gähnt immer wie der Müller.“ Dann nahm er seinen Hut. „Morgen ist der kürzeste Tag im Jahr. Da rutscht die Sonne früh hinter den Berg. Schlaf gut, Ritter.“", "stimmen": ["koehler", "koehler", "koehler"] },
+        { "text": "Die Kinder wollten vom Köhler noch wissen, wie die sieben Wölfe so sind. „Einer gähnt immer wie der Müller“, brummte er. Dann nahm er seinen Hut. „Morgen ist der kürzeste Tag im Jahr. Da rutscht die Sonne früh hinter den Berg. Schlaf gut, Ritter.“", "stimmen": ["koehler", "koehler"] },
         "Im Gehen klopfte er einmal auf den Tisch. Tock. Der Schmied klopfte auch, als er ging. Tock. Dann der Kutscher, dann die Bäckerin, dann der Müller, dann die Kinder, eins nach dem anderen. Tock, tock, tock. Keiner sagte, was das heißen sollte. Kunibert klopfte zurück.",
         { "text": "Zuletzt war nur noch die Wirtin da. Sie packte ihm ein Bündel für morgen, mit Brot und Käse und warmen Socken. Beim Zunähen stach sie sich in den Daumen. „Den Fingerhut kriegen wir auch wieder“, sagte Kunibert. Die Wirtin lächelte. „Erst das Wasser“, sagte sie.", "stimmen": ["kunibert", "wirtin"] },
         "Oben im Dachzimmer fehlte der Löffel. Den hatte sich die Dohle heute auch noch geholt. Bald konnte sie ein Gasthaus aufmachen. Durch den Fußboden hörte Kunibert, wie die Wirtin unten die Stühle an die Tische schob. Einen und noch einen und noch einen.",

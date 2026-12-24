@@ -157,7 +157,7 @@
     "wohin": {
       "text": [
         "Kunibert sah auf seine drei Finger. Etwas gegen das Rutschen, etwas gegen den Klumpen Eis und ein Licht, das der Wind nicht ausbläst. Und im Berg wohnten immer noch die Wölfe. Allein schaffte das keiner. Wer im Dorf konnte ihm helfen?",
-        "In der Schmiede schob der Schmied schon das nächste Eisen ins Feuer. Aus Eisen machte er alles, was einer brauchte. Im Stall gleich daneben spannte der Kutscher den Braunen vor den Schlitten. Die zwei kamen überall hin, zum Teich und bis an den Waldrand. Und über den Hof kam die Wirtin mit dem großen Schlüsselbund. Sie wollte auf den Dachboden des Gasthauses, zu den Sachen aus den alten Wintern."
+        "In der Schmiede schob der Schmied schon das nächste Eisen ins Feuer. Aus Eisen machte er alles, was einer brauchte. Im Stall spannte der Kutscher den Braunen vor den Schlitten. Die zwei kamen überall hin, zum Teich und bis an den Waldrand. Und über den Hof kam die Wirtin mit dem großen Schlüsselbund. Sie wollte auf den Dachboden des Gasthauses, zu den Sachen aus den alten Wintern."
       ],
       "frage": "Zu wem geht Kunibert?",
       "nachfrage": "Na? Zu wem geht Kunibert?",
@@ -460,7 +460,7 @@
     "d_truhe": {
       "text": [
         "Kunibert stieg über Körbe und Kisten bis ganz nach hinten. Der Deckel der Truhe klemmte. Er zog. Er stemmte beide Füße dagegen und zog noch einmal. Da flog der Deckel auf, und Kunibert flog auch, rückwärts in einen Korb voll alter Federbetten. Staub stieg auf wie eine Wolke. Er nieste, dass der Helm wackelte.",
-        "In der Truhe lag ein Strumpf. Nur einer. Aber wer auf dem Rücken liegt, der sieht nach oben. Dort steckte quer unter dem Dach eine Stange aus hellem Holz, ein einziges Stück, von einer Seite bis zur anderen. Kunibert hob sie herunter, und die Wirtin musste das andere Ende nehmen.",
+        "In der Truhe lag ein Strumpf. Nur einer. Aber wer auf dem Rücken liegt, der sieht nach oben. Dort steckte quer unter dem Dach eine lange Stange aus hellem Holz, von einer Seite bis zur anderen. Kunibert hob sie herunter, und die Wirtin musste das andere Ende nehmen.",
         { "wenn": { "nicht": "stange" }, "text": "„Die Eisstange von meinem Großvater“, sagte die Wirtin. „Die trug er quer, wenn er über den Teich ging. Brach das Eis, dann lag sie über dem Loch, und er hielt sich daran fest.“", "stimmen": ["wirtin", "wirtin"] },
         { "wenn": "stange", "text": "„Die Eisstange von meinem Großvater“, sagte die Wirtin. „Die trug er quer, wenn er über den Teich ging.“ Kunibert nickte. So eine hatte er schon, vom Kutscher. „Dann habe ich jetzt eine für den Hinweg und eine für den Rückweg“, sagte er.", "stimmen": ["wirtin", "wirtin", "kunibert"] }
       ],
