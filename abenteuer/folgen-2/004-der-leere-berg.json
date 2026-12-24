@@ -70,7 +70,7 @@
         { "wenn": {"alle": ["seil", "riss"]}, "text": "Das lange Seil blieb neben dem Bett liegen. In den tiefen Riss wollte Kunibert erst hinunter, wenn es keinen leichteren Weg gab." },
         { "wenn": {"alle": ["seil", {"nicht": "riss"}]}, "text": "Das lange Seil blieb neben dem Bett liegen. Kunibert wollte das Wasser ja finden und nicht festbinden." },
         { "wenn": "stange", "text": "Die lange Stange blieb heute daheim. Mit der kann man vieles, aber nicht schleichen." },
-        "Er setzte den Helm auf und trat vor die Tür. Der Kutscher fuhr gerade zum Teich, das letzte Eis holen. Kunibert sah zum Berg hinauf. Hinten war der Spalt. Da schliefen am Tag die Wölfe. Vorn war das große Drachenloch und dahinter die leere Halle. Und an der Seite standen zwei krumme Kiefern. Dort steckte der Klumpen Eis, und dahinter gluckerte es."
+        "Er setzte den Helm auf und trat vor die Tür. Der Kutscher fuhr gerade zum Teich, das letzte Eis holen. Kunibert sah zum Berg hinauf. Hinten war der Spalt. Da schliefen am Tag die Wölfe. Vorn war das Drachenloch und dahinter die große, leere Halle. Und an der Seite standen zwei krumme Kiefern. Dort steckte der Klumpen Eis, und dahinter gluckerte es."
       ],
       "frage": "Wo sieht sich Kunibert am Berg um?",
       "nachfrage": "Na? Wo sieht sich Kunibert am Berg um?",
@@ -297,7 +297,7 @@
     },
     "wache_heim": {
       "text": [
-        "Hinein kam er trotzdem nicht. Die Wache lag mitten im Spalt, und es war schon dunkel.",
+        "Hinein kam er trotzdem nicht. Die Wache lag mitten im Spalt, und es war schon dunkel. Aber eins hatte er ganz allein herausgefunden.",
         { "text": "Im Gasthaus klopfte ihm die Wirtin den Schnee vom Umhang. Es war sehr viel Schnee. „Weit bin ich nicht gekommen“, erzählte Kunibert. „Da sitzt eine Wache. Aber wenn mir der Wind ins Gesicht bläst, riecht sie mich nicht.“", "stimmen": ["kunibert", "kunibert"] }
       ],
       "merkt": "wind",
@@ -767,7 +767,7 @@
         "Aus dem Wasser wurde Suppe. Sie war so dünn, dass man den Boden vom Teller sah. Aber sie war heiß, und Kunibert aß sie mit seinem eigenen Löffel.",
         { "wenn": "eisfeuer", "text": "Auf dem Herd stand sein Helm und taute." },
         "Schnee lag draußen genug. Aber zum Schmelzen braucht man ein Feuer, und der Holzstapel am Herd war nur noch so hoch wie die Katze. Und das Holz im Wald war nass.",
-        { "text": "Die Holzkohle vom Köhler war auch schon verheizt.", "wenn": "wiedergut" },
+        { "text": "Der Köhler hatte dem Gasthaus Holzkohle geschenkt. Aber die war auch schon verheizt.", "wenn": "wiedergut" },
         { "text": "Der Kutscher wischte seinen Teller mit Brot aus. „Drei Tage sind eine Menge“, sagte er. „In drei Tagen habe ich einmal einen ganzen Schlitten gebaut. Und der fährt heute noch.“ Da musste die Wirtin lächeln.", "stimmen": ["kutscher", "kutscher"] },
         "Oben im Dachzimmer lag nur noch der krumme Nagel auf dem Fensterbrett. Kunibert steckte den Löffel in den Stiefel. Dann holte er ihn wieder heraus und legte ihn unters Kopfkissen. Bei dieser Dohle wusste man nie.",
         "Durch das kleine Fenster sah er den Berg. Der leere Berg, sagten alle. Aber im Spalt wohnten die Wölfe, mittendurch zog der Wind, und tief drinnen steckte das Wasser. Für einen leeren Berg war da ganz schön viel los.",

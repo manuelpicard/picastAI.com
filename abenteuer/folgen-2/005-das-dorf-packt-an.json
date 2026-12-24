@@ -70,7 +70,7 @@
         { "wenn": { "alle": ["innen", { "nicht": "halle" }] }, "text": "„Das Wasser ist nicht fort“, sagte Kunibert. „Gestern war ich im Berg, und ganz hinten hat es getropft. Es steckt nur fest, hinter dem dicken Eis bei den zwei Kiefern. Morgen gehe ich noch einmal durch den Spalt und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": "halle", "text": "„Das Wasser ist nicht fort“, sagte Kunibert. „Ich habe es gesehen. Es dampft ganz tief im Berg, in einer Halle aus Eis. Nur bei den zwei Kiefern steckt das dicke Eis davor. Morgen gehe ich noch einmal durch den Spalt und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Das hacken wir von außen auf!“, rief der Schmied. „Ein Schlag, und du rutschst bis ins Dorf“, sagte der Kutscher. „Und der Wind friert dir jedes Loch gleich wieder zu.“", "stimmen": ["schmied", "kutscher", "kutscher"] },
-        { "text": "Ein Kind fragte, warum er nicht vorn hineinging, durch das große Drachenloch. „Da kommt man nur in die vordere Halle“, sagte Kunibert. „Hinten ist bloß eine Ritze, und hinter der Ritze schnarchen die Wölfe.“", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "Ein Kind fragte, warum Kunibert nicht einfach vorn hineinging, durch das große Drachenloch. „Da kommt man nur in die vordere Halle“, sagte Kunibert. „Hinten ist bloß eine Ritze, und hinter der Ritze schnarchen die Wölfe.“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Dann kommen wir alle mit durch den Spalt!“, rief der Schmied. „Und weckt alle sieben“, brummte der Köhler. „Da geht nur einer.“", "stimmen": ["schmied", "koehler", "koehler"] }
       ],
       "weiche": [
@@ -203,7 +203,7 @@
     },
     "wobei": {
       "text": [
-        { "text": "Da stand der Schmied auf. „Mitgehen können wir nicht“, sagte er. „Aber helfen. Komm in die Schmiede, Ritter. Dann sehen wir nach, ob dir für das Eis noch etwas fehlt.“ Kunibert zählte an den Fingern mit. Das Rutschen, der Klumpen, das Licht.", "stimmen": ["schmied", "schmied"] },
+        { "text": "Da stand der Schmied auf. „Mitgehen können wir nicht“, sagte er. „Aber helfen. Komm in die Schmiede, Ritter. Dann sehen wir nach, ob dir für das Eis noch etwas fehlt.“ Kunibert zählte an den Fingern nach. Das Rutschen, der Klumpen, das Licht.", "stimmen": ["schmied", "schmied"] },
         { "text": "„Und wir stampfen dir einen Weg, fast bis zum Felsen“, sagte der Kutscher. „Ganz leise.“ Wie man leise stampft, wusste noch keiner. „Ich seh nach den Wölfen“, brummte der Köhler. „Vom Waldrand aus.“", "stimmen": ["kutscher", "kutscher", "koehler", "koehler"] },
         "Die Bäckerin heizte den Ofen. Zum Schneeschmelzen reichte das Holz nicht mehr, aber für Brot schon. Jeder gab etwas dazu, der Müller sogar ein Stuhlbein. Kunibert wäre am liebsten vier Ritter gewesen."
       ],
@@ -216,7 +216,7 @@
           "ziel": "w_weg"
         },
         "schild": {
-          "sagt": "Mit dem Schmied und der Wirtin alles für das Eis richten.",
+          "sagt": "Mit dem Schmied und der Wirtin etwas für das Eis richten.",
           "ziel": "w_eis"
         },
         "laterne": {
@@ -483,7 +483,7 @@
         { "wenn": { "nicht": "meissel" }, "text": "Dann verschränkte er die Arme. „Und wenn du morgen vor dem dicken Eis stehst?“, fragte er. „Wie machst du es auf?“", "stimmen": ["schmied", "schmied"] },
         { "wenn": { "alle": ["tiefwarm", { "nicht": "meissel" }] }, "text": "„Das sehe ich morgen“, sagte Kunibert. „Aber eins weiß ich schon: Wasser von ganz tief unten ist wärmer als der Winter. Wo es dampft, ist kein Eis.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": { "alle": ["schneewarm", { "nicht": { "eins": ["tiefwarm", "meissel"] } }] }, "text": "„Das sehe ich morgen“, sagte Kunibert. „Aber eins weiß ich schon: Schnee hält den Wind ab, und darunter friert es nicht weiter.“", "stimmen": ["kunibert", "kunibert"] },
-        { "wenn": { "nicht": "meissel" }, "text": "Der Schmied zog die Augenbrauen hoch. „Sieh an“, sagte er. „Dann kann ich dir nichts mehr beibringen.“", "stimmen": ["schmied", "schmied"] },
+        { "text": "Der Schmied zog die Augenbrauen hoch. „Sieh an“, sagte er. „Dann brauchst du gar kein Eisen von mir.“", "wenn": { "nicht": "meissel" }, "stimmen": ["schmied", "schmied"] },
         "Dann machte er sich an den Haufen. Kunibert trat den Blasebalg, und der Schmied klopfte aus dem alten Eisen lauter kleine Sachen. Wozu, das verriet er nicht. Nur die Pfanne gab er zurück, sogar ohne Loch.",
         "Zum Schluss ließ sich die Wirtin Kuniberts Stiefel geben und nähte Lappen hinein, dick und weich, aus einer alten roten Decke. Kunibert saß in Socken am Feuer und sah ihr zu. Dann zog er die Stiefel an und wackelte mit den Zehen. So warme Füße hatte im ganzen Dorf keiner."
       ],
@@ -491,7 +491,8 @@
     },
     "abend_eis": {
       "text": [
-        { "text": "Am Abend kam der Kutscher mit den Großen in die Gaststube, voll Schnee bis zum Bauch. „Dein Weg ist fest, fast bis zum Felsen“, flüsterte er immer noch. Und zwischen den Tellern tanzte der Kreisel.", "stimmen": ["kutscher"] }
+        { "text": "Am Abend kam der Kutscher mit den Großen in die Gaststube, voll Schnee bis zum Bauch. „Dein Weg ist fest, fast bis zum Felsen“, flüsterte er immer noch. Und zwischen den Tellern tanzte der Kreisel.", "stimmen": ["kutscher"] },
+        { "text": "Nur für das Licht war keine Zeit mehr geblieben. Da musste morgen eben der Schild davor.", "wenn": { "nicht": { "eins": ["windlicht", "weg"] } } }
       ],
       "weiter": "abend"
     },

@@ -174,7 +174,7 @@
           "ziel": "sp_wind"
         },
         "laterne": {
-          "sagt": "Sich hinter dem Felsen in den Schnee ducken und den Wolf genau ansehen.",
+          "sagt": "Hinter dem Felsen ganz stillhalten und den Wolf genau ansehen.",
           "ziel": "sp_durst"
         }
       },
