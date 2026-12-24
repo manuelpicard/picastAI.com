@@ -85,7 +85,7 @@ Was die Spielprobe fand, und was daraus wurde:
 5. **„Spät“ drohte und kostete nichts:** Jetzt brennt in der Laterne am Ende nur noch ein winziges Flämmchen, und auf der Lauer frieren ihm die Füße fest.
 6. **Nicht geändert (bewusst):** die Spaßfragen ohne Folge (Suppe, Krug, Mittag) und die Witze im Berg. Beides mochten die Hörer; der Autor fand es an Tag 6 zu viel. „Abwarten“ an Tag 6 bleibt ein Rückschlag.
 
-**Zahlen** (`node abenteuer/geruest.mjs --staffel 2`): RATEN
+**Zahlen** (`node abenteuer/geruest.mjs --staffel 2`): Wer nur rät, gewinnt in 12,8 % der Fälle (allein an Tag 6 im Mittel 5,2 %). Wer an Tag 6 immer dieselbe Taste drückt: Schwert 2,6 %, Schild 9,2 %, Laterne 3,2 %. Zum Sieg führen 6,2 % aller Wege und 15,7 % der Wege ohne Abwarten. Keine Sackgasse. Der längste Weg an Tag 6 hat rund 1.980 Wörter, das ist mehr als an jedem anderen Tag; er ist selten (Lauer, Seil im Riss, Eisbruch und spätes Hämmern zusammen).
 
 ## Regeln für neue Folgen dieser Staffel
 

@@ -483,7 +483,7 @@
         { "wenn": { "nicht": "meissel" }, "text": "Dann verschränkte er die Arme. „Und wenn du morgen vor dem dicken Eis stehst?“, fragte er. „Wie machst du es auf?“", "stimmen": ["schmied", "schmied"] },
         { "wenn": { "alle": ["tiefwarm", { "nicht": "meissel" }] }, "text": "„Das sehe ich morgen“, sagte Kunibert. „Aber eins weiß ich schon: Wasser von ganz tief unten ist wärmer als der Winter. Wo es dampft, ist kein Eis.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": { "alle": ["schneewarm", { "nicht": { "eins": ["tiefwarm", "meissel"] } }] }, "text": "„Das sehe ich morgen“, sagte Kunibert. „Aber eins weiß ich schon: Schnee hält den Wind ab, und darunter friert es nicht weiter.“", "stimmen": ["kunibert", "kunibert"] },
-        { "text": "Der Schmied zog die Augenbrauen hoch. „Sieh an“, sagte er. „Dann brauchst du gar kein Eisen von mir.“", "wenn": { "nicht": "meissel" }, "stimmen": ["schmied", "schmied"] },
+        { "text": "Der Schmied zog die Augenbrauen hoch. „Sieh an“, sagte er. „Dann brauchst du dafür gar kein Eisen.“", "wenn": { "nicht": "meissel" }, "stimmen": ["schmied", "schmied"] },
         "Dann machte er sich an den Haufen. Kunibert trat den Blasebalg, und der Schmied klopfte aus dem alten Eisen lauter kleine Sachen. Wozu, das verriet er nicht. Nur die Pfanne gab er zurück, sogar ohne Loch.",
         "Zum Schluss ließ sich die Wirtin Kuniberts Stiefel geben und nähte Lappen hinein, dick und weich, aus einer alten roten Decke. Kunibert saß in Socken am Feuer und sah ihr zu. Dann zog er die Stiefel an und wackelte mit den Zehen. So warme Füße hatte im ganzen Dorf keiner."
       ],
@@ -492,7 +492,7 @@
     "abend_eis": {
       "text": [
         { "text": "Am Abend kam der Kutscher mit den Großen in die Gaststube, voll Schnee bis zum Bauch. „Dein Weg ist fest, fast bis zum Felsen“, flüsterte er immer noch. Und zwischen den Tellern tanzte der Kreisel.", "stimmen": ["kutscher"] },
-        { "text": "Nur für das Licht war keine Zeit mehr geblieben. Da musste morgen eben der Schild davor.", "wenn": { "nicht": { "eins": ["windlicht", "weg"] } } }
+        { "text": "Für eine bessere Laterne war keine Zeit mehr geblieben. Da musste morgen eben der Schild davor.", "wenn": { "nicht": { "eins": ["windlicht", "weg"] } } }
       ],
       "weiter": "abend"
     },
