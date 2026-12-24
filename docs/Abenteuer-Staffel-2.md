@@ -1,6 +1,6 @@
 # Staffel 2: Der Bach steht still (Plan)
 
-**Stand:** 14.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, Punkte N1209-1807-b und N1214-1252-b). Es ist durchgerechnet, am 14.12.2026 von einem unabhängigen Leser gegengelesen und danach überarbeitet (Gerüst, Abschnitt „Lektorat“). Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
+**Stand:** 14.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, Claude Fable, Punkte N1209-1807-b und N1214-1252-b). Es ist durchgerechnet, am 14.12.2026 von einem unabhängigen Leser gegengelesen und danach überarbeitet (Gerüst, Abschnitt „Lektorat“). **Nachtrag 24.12.2026:** Alle sieben Tage sind geschrieben, überarbeitet und freigegeben; Schlusslesung und Spielprobe sind gemacht (Abschnitt „Schlusslesung und Spielprobe“). Alles hier ist vorläufig, bis der Betreiber es ändert.
 
 Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 2, Winter: Der Bach steht still“. Das Gerüst mit allen Wahlen, Wörtern und Zahlen: [`Abenteuer-Staffel-2-Geruest.md`](Abenteuer-Staffel-2-Geruest.md) und `abenteuer/geruest-2/`. Maß für jede Folge: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Muster: [`Abenteuer-Staffel-1.md`](Abenteuer-Staffel-1.md).
 
@@ -54,9 +54,38 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst.
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet; Tag 4 überarbeitet und freigegeben seit 23.12.2026, PR #373, mit Claude Opus; Tag 5 ebenso, PR #375. Tag 6 als Entwurf seit 23.12.2026, PR #372, ebenso aus zwei Fassungen, zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist; überarbeitet und freigegeben seit 23.12.2026, PR #382, mit Claude Opus. Tag 7 als Entwurf seit 23.12.2026, PR #374, ebenso, mit Claude Opus; überarbeitet und freigegeben seit 23.12.2026, PR #388, mit Claude Opus. Damit stehen alle sieben Tage; es fehlen die Schlusslesung und die Spielprobe, Station 3.)
+**Werkstatt:** offen (seit 14.12.2026; Tag 1 als Entwurf seit 19.12.2026, PR #349; überarbeitet und freigegeben seit 20.12.2026, PR #350. Tag 2 als Entwurf seit 21.12.2026, PR #351; überarbeitet und freigegeben seit 22.12.2026, PR #353. Tag 3 als Entwurf seit 22.12.2026, PR #354; überarbeitet und freigegeben seit 22.12.2026, PR #356. Tag 4 und 5 als Entwurf seit 23.12.2026, PR #371, je aus zwei Fassungen blind gewählt und von Claude Fable überarbeitet; Tag 4 überarbeitet und freigegeben seit 23.12.2026, PR #373, mit Claude Opus; Tag 5 ebenso, PR #375. Tag 6 als Entwurf seit 23.12.2026, PR #372, ebenso aus zwei Fassungen, zuletzt mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer ist; überarbeitet und freigegeben seit 23.12.2026, PR #382, mit Claude Opus. Tag 7 als Entwurf seit 23.12.2026, PR #374, ebenso, mit Claude Opus; überarbeitet und freigegeben seit 23.12.2026, PR #388, mit Claude Opus. Schlusslesung und Spielprobe, Station 3: 24.12.2026, PR #391, im Chat mit Claude Opus. Damit ist die Staffel fertig zum Lesen.)
 
-**Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
+**Spielprobe:** erledigt (PR #391, 24.12.2026)
+
+## Schlusslesung und Spielprobe (24.12.2026, Station 3, PR #391)
+
+Alles mit Claude Opus, weil das Fable-Limit bis 25.12.2026, 08:00 leer war. Kein Mensch und kein Kind hat dabei etwas gehört.
+
+**Schlusslesung.** Sechs Hörer haben je einen anderen Weg durch alle sieben Abende am Stück gelesen, dazu zwei Lektoren (einer für die Anschlüsse, einer für das Rätsel). Vier Schreiber haben die Tage geändert, dann haben zwei Lektoren und vier neue Hörer noch einmal gelesen. Vor jeder Änderung liegt eine Kopie in `abenteuer/freigaben/` (`….vor-schlusslesung-2026-12-24.json`). Was sich geändert hat:
+
+- **Anschlüsse:** Wer was von wem weiß (Quelle, Wind, Jagdzeit der Wölfe, Eis), wo Meißel, Stange, Laterne, Löffel und Handschuh sind, was „gestern“ war. Jeder Rückbezug stimmt jetzt für jeden Weg, den wir geprüft haben.
+- **Wiederholungen:** Dieselbe Entdeckung, derselbe Vergleich und derselbe Trost stehen nicht mehr an zwei Tagen.
+- **Gefahr:** Wo Kunibert auf Eis geht, sagt ein Satz der Geschichte, warum das hier geht und sonst nicht (der See im Berg reicht nur bis zum Knie; allein auf einen tiefen ginge er nie).
+
+**Spielprobe.** Zwei Spieler (ein mutiger, ein vorsichtiger) haben alle Abende blind gespielt, ohne eine Datei zu lesen. Ein Autor von Spielbüchern hat drei Wege im Wortlaut gelesen.
+
+| | Abend 1 | 2 | 3 | 4 | 5 | 6 | 7 nach Umkehr | 7 nach Sieg | 7 wiederholt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Note des Autors (von 10, vor den Änderungen) | 8 | 8 | 7 | 9 | 9 | 7 | 8 | 7 | 5 |
+
+Der mutige Spieler verlor an Tag 6 im weißen Eis und gewann an Tag 7. Der vorsichtige verlor an Tag 6 und dreimal an Tag 7. Beide mochten die Wölfe, weil sie echte Regeln haben, und die Dohle.
+
+Was die Spielprobe fand, und was daraus wurde:
+
+1. **Der letzte Tag kommt wieder, aber Kunibert vergisst, was er dort gelernt hat (offen).** Am Abend erklärt der Kutscher das schwarze Eis, am nächsten Morgen macht Kunibert denselben Fehler. Das liegt am Gerät, nicht am Text: Punkt N1224-1500-a in der Arbeitsliste, Prio 1.
+2. **Auf der Lauer verlor, wer richtig geschlossen hatte.** Jetzt gelingt die Lauer auch ohne das Merkwort, nur später (Tag 6 und 7).
+3. **Eis:** Vor der Frage hört man jetzt zu jeder Taste einen Hinweis (die Flecken, den schrägen Rand, die Nägel oder die Stange).
+4. **Tag 7 klang wie Tag 6:** eigene Fragen und eigene Ansagen an allen vier Stellen, Kunibert denkt an gestern.
+5. **„Spät“ drohte und kostete nichts:** Jetzt brennt in der Laterne am Ende nur noch ein winziges Flämmchen, und auf der Lauer frieren ihm die Füße fest.
+6. **Nicht geändert (bewusst):** die Spaßfragen ohne Folge (Suppe, Krug, Mittag) und die Witze im Berg. Beides mochten die Hörer; der Autor fand es an Tag 6 zu viel. „Abwarten“ an Tag 6 bleibt ein Rückschlag.
+
+**Zahlen** (`node abenteuer/geruest.mjs --staffel 2`): Wer nur rät, gewinnt in 12,8 % der Fälle (allein an Tag 6 im Mittel 5,2 %). Wer an Tag 6 immer dieselbe Taste drückt: Schwert 2,6 %, Schild 9,2 %, Laterne 3,2 %. Zum Sieg führen 6,2 % aller Wege und 15,7 % der Wege ohne Abwarten. Keine Sackgasse. Der längste Weg an Tag 6 hat rund 1.980 Wörter, das ist mehr als an jedem anderen Tag; er ist selten (Lauer, Seil im Riss, Eisbruch und spätes Hämmern zusammen).
 
 ## Regeln für neue Folgen dieser Staffel
 
@@ -68,12 +97,15 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat das Gerüst gelesen oder gehört. Gegengelesen hat ein Claude-Leser; die Überarbeitung danach hat niemand ein zweites Mal gelesen.
+- Kein Mensch und kein Kind hat das Gerüst oder eine Folge gelesen oder gehört. Alle Leser, Hörer und Spieler waren Claude.
+- Wie die Folgen mit Ton klingen. Noch ist kein Tag dieser Staffel vertont.
+- Der Takt beim Schmied (Tag 3): Am Rechner drückten beide Spieler daneben, weil das Werkzeug den Hammer nicht hören lässt. Am Gerät ist er offen.
 - Ob Wölfe für einen Sechsjährigen, der allein hört, gut sind. Das Gerüst hält sie leise; geprüft ist es nicht.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
 - Bis zur Rechtsprüfung testen nur Erwachsene.
 
 ## Nächste Schritte
 
-- **Claude (Wochen-Autopilot):** Schlusslesung der ganzen Staffel, dann die Spielprobe (Station 3). Worauf die Schlusslesung achten soll, steht in `docs/autopilot/backlog.md` unter N1209-1807-b.
+- **Claude:** N1224-1500-a (Kunibert behält, was er am letzten Tag gelernt hat), dann die Hörproben von Staffel 3.
+- **Betreiber:** Die Staffel ist fertig zum Lesen, wenn du magst. Sag im Chat, was anders sein soll.
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.

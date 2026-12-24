@@ -76,6 +76,14 @@ Sechs Hörer (Claude Opus) haben alle sieben Abende von Staffel 1 am Stück geh�
 10. **Ein Ende nach einem Fehlschlag ist warm und öffnet etwas.** Ein Satz sagt, dass es weitergeht oder was bleibt. Kein Abend endet, als sei nichts gewesen.
 11. **Wer hütet was, wer hat wann was verabredet:** ein Satz genügt, aber er muss da sein.
 
+**Dazu aus der Spielprobe von Staffel 2 (Nachtrag 24.12.2026, vorläufig):**
+
+12. **Was jedes Kind gehört hat, weiß auch Kunibert.** Kein fehlendes Merkwort bestraft einen richtigen Schluss. Hört jedes Kind abends das Heulen am Wald, dann darf „auf die Lauer legen“ nicht scheitern, nur weil ein Wort fehlt.
+13. **Vor jeder großen Frage gibt es zu jeder Taste einen Hinweis, den man im Raum hört oder sieht.** Eine angedrohte Gefahr wird mindestens einmal fällig; „es wird spät“, das nie etwas kostet, glaubt beim dritten Mal niemand.
+14. **Der zweite Versuch hat eigene Fragen und eigene Ansagen,** auch wenn die Wege dieselben sind. Kommt der letzte Tag wieder, wird das im Gerüst mitgeplant.
+15. **Eine Ansage verspricht nicht mehr, als sie hält.** Wählt das Kind „erst genau hinsehen“, darf Kunibert danach nicht achtlos das Falsche nehmen, ohne dass man hört, warum.
+16. **Wo die Gefahr beginnt, macht der Witz Pause.** Je Abend reicht eine Frage, die nur Spaß macht.
+
 ## Nicht geprüft
 
 - Ob diese Fragen die richtigen sind. Ein Mensch mit Blick für Kinder hat sie nicht gelesen.
