@@ -654,6 +654,7 @@
       "text": [
         { "text": "Dann wurde der Gang weit. Hinter einem dicken Eiszapfen war es windstill, und dort bekam Kunibert die Laterne wieder an.", "wenn": { "nicht": "windlicht" } },
         { "text": "Dann wurde der Gang weit, und Kunibert hob die Laterne.", "wenn": "windlicht" },
+        { "text": "Da war sie wieder, die Halle aus Eis.", "wenn": "halle" },
         "Hier war alles aus Eis, und der Boden war ein zugefrorener See. Ganz drüben lief sonst der Bach hinaus, zu den zwei krummen Kiefern. Jetzt steckte dort ein riesiger Klumpen Eis, und der Bach gluckerte nur noch darin. Da musste Kunibert hin.",
         { "text": "Gleich links daneben dampfte eine Quelle. Die kam von ganz tief unten.", "wenn": "tiefwarm" },
         "Das Eis auf dem See war gefleckt. An einer Stelle war es dunkel und klar, und man sah bis auf den Grund. Gleich daneben war es weiß wie Schnee. Der See ging einem nur bis zum Knie.",

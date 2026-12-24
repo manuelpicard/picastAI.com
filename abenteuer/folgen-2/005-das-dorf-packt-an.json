@@ -66,7 +66,8 @@
     "stube": {
       "text": [
         "Dann gingen alle hinein. In der Gaststube saßen die Großen dicht an dicht. Auf der Treppe hockten die Kinder, auf jeder Stufe eins.",
-        { "text": "Kunibert erzählte alles, was er wusste. „Das Wasser ist nicht fort“, sagte er. „Es steckt im Berg fest, hinter dem dicken Eis bei den zwei Kiefern. Aber beim großen Felsen ist ein Spalt. Da gehe ich morgen hinein und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": { "nicht": "innen" }, "text": "Kunibert erzählte alles, was er wusste. „Das Wasser ist nicht fort“, sagte er. „Es steckt im Berg fest, hinter dem dicken Eis bei den zwei Kiefern. Aber beim großen Felsen ist ein Spalt. Da gehe ich morgen hinein und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": "innen", "text": "Kunibert erzählte alles, was er wusste. „Das Wasser ist nicht fort“, sagte er. „Es steckt im Berg fest, hinter dem dicken Eis bei den zwei Kiefern. Gestern war ich drin, durch den Spalt beim großen Felsen. Morgen gehe ich noch einmal hinein und mache ihm von innen den Weg frei.“", "stimmen": ["kunibert", "kunibert"] },
         { "text": "„Da kommen wir alle mit!“, rief der Schmied. Der Köhler schüttelte den Kopf. „Vorn im Spalt liegen die Wölfe“, brummte er. „Sieben Stück. Kommen wir alle, wachen sie auf. Da geht nur einer.“", "stimmen": ["schmied", "koehler", "koehler"] }
       ],
       "weiche": [

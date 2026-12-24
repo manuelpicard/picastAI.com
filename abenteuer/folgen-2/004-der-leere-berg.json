@@ -312,6 +312,7 @@
         { "text": "Ganz hinten führte ein niedriger Gang noch tiefer in den Berg. Darin tropfte es.", "klang": "tropfen" },
         "Aber irgendwann kamen die Wölfe heim. Für alles reichte die Zeit nicht."
       ],
+      "merkt": "innen",
       "frage": "Was tut Kunibert im leeren Berg?",
       "nachfrage": "Na? Was tut Kunibert im leeren Berg?",
       "ohne_wahl": "schild",
@@ -399,7 +400,7 @@
         "Endlich roch er den Schnee. Kaum war er wieder hinter dem großen Felsen, da schob sich der Mond über den Wald, und der erste Wolf trabte den Hang herauf. Geht die Sonne schlafen, dann gehen die Wölfe jagen. Kommt der Mond, dann kommen sie heim.",
         { "text": "Im Gasthaus war Kunibert kaum zur Tür herein, da sagte er es schon. „Ich habe das Wasser gesehen! Ganz tief im Berg kommt es heraus, und es dampft wie deine Suppe.“ Der Wirtin blieb der Besen stehen.", "stimmen": ["kunibert"] }
       ],
-      "merkt": "tiefwarm",
+      "merkt": ["tiefwarm", "halle"],
       "weiter": "abend"
     },
     "sp_zeichen": {
