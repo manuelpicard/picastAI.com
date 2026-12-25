@@ -35,7 +35,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gilt, pruefeFolge, merkbar, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, SIEG, TAKT, WARTEN, ohneDruck, staffelAus, mitnehmenVor } from "./folge.mjs";
+import { gilt, pruefeFolge, merkbar, behaltenWoerter, gefragt, ladeFolge, ladeStaffel, FOLGEN_ORDNER, SIEG, TAKT, WARTEN, ohneDruck, staffelAus, mitnehmenVor } from "./folge.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const GERUEST_ORDNER = join(HIER, "geruest");
@@ -280,6 +280,32 @@ export function gewinntMitTasten(folge, wissen) {
   return geh(folge.start, new Set());
 }
 
+/**
+ * Was von den Wegen ohne Sieg an diesem Tag bleibt: je verschiedenem Ausgang die Wörter von heute aus "behalten", als
+ * Liste (ohne doppelte). Jeder Weg zählt: jede Taste, Abwarten und jeder Ausgang im Takt.
+ */
+export function verlorenMit(folge, wissen, behalten) {
+  const gesehen = new Set();
+  const aus = new Map();
+  const geh = (name, davor) => {
+    const k = folge.knoten[name];
+    const heute = new Set([...davor, ...liste(k.merkt)]);
+    const hier = JSON.stringify([name, ...[...heute].sort()]);
+    if (gesehen.has(hier)) return;
+    gesehen.add(hier);
+    if (k.ende) {
+      if (heute.has(SIEG)) return;
+      const bleibt = [...heute].filter((x) => behalten.has(x) && !wissen.has(x)).sort();
+      aus.set(bleibt.join(" "), bleibt);
+    } else if (k.takt) for (const z of [k.takt.frueh, k.takt.ziel, k.weiter]) geh(z, heute);
+    else if (k.wahl) for (const w of [...Object.values(k.wahl), ...(k.warten ? [k.warten] : [])]) geh(w.ziel, new Set([...heute, ...liste(w.merkt)]));
+    else if (k.weiche) geh(k.weiche.find((w) => w.wenn === undefined || gilt(w.wenn, { has: (x) => wissen.has(x) || heute.has(x) })).ziel, heute);
+    else geh(k.weiter, heute);
+  };
+  geh(folge.start, new Set());
+  return [...aus.values()];
+}
+
 const ENDE = 0, WEITER = 1, WEICHE = 2, WAHL = 3;
 const vorbereitetCache = new WeakMap();
 /** Eine Folge für tagWege vorbereitet: Wörter als Nummern, je Knoten Art und Wege. */
@@ -352,8 +378,9 @@ export function teilmengen(woerter) {
  * mitgenommen (Staffel n ≥ 2: mitnehmenVor(n)): Tag 1 beginnt mit jeder Teilmenge dieser Wörter, je als eigener
  * Anfang mit einem Weg (Raten: jeder Anfang gleich wahrscheinlich). Ohne (Staffel 1): nur ohne Wissen, wie bisher.
  * klein: false rechnet jede Taste kleiner Wahlen einzeln (tagWege; nur für den Test, der beides vergleicht).
+ * mitWieder: false lässt „Kommt der letzte Tag wieder“ weg (nur für den Lasttest).
  */
-export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
+export function rechne(tage, { plan, mitgenommen = [], klein = true, mitWieder = true } = {}) {
   if (typeof plan !== "function") throw new Error("rechne: plan fehlt (planFuer(<Nummer der Staffel>))");
   const anfaenge = teilmengen(mitgenommen);
   const letzter = tage.length - 1;
@@ -462,8 +489,8 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
   const scheinwahl = new Map();
   const verschenkt = new Map();
   const warten = { orte: new Set(), bringt: new Map(), sieg: new Map() };
-  // Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt (Karte Format 11, seit 23.12.2026), jedes Mal mit
-  // demselben Wissen vom Morgen. Gewinnt dort nur das Abwarten, kommt ein Kind, das immer eine Taste drückt, nie weiter.
+  // Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt (Karte Format 11, seit 23.12.2026; was er dort lernt,
+  // behält er: "wieder" weiter unten). Gewinnt dort nur das Abwarten, kommt ein Kind, das immer eine Taste drückt, nie weiter.
   // ohneSieg: Wege, auf denen am Morgen des letzten Tags der Sieg noch fehlt; nurAbwarten: die davon, auf denen heute nur
   // gewinnt, wer an einer Stelle nicht drückt. …Tasten: nur Wege, auf denen auch davor immer eine Taste gedrückt wurde.
   const letzterTag = { ohneSieg: 0, nurAbwarten: 0, ohneSiegTasten: 0, nurAbwartenTasten: 0, beispiel: null };
@@ -621,6 +648,35 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
     }
   }
 
+  // Der letzte Tag kommt wieder, und Kunibert behält, was er dort gelernt hat (Karte Format 12, behaltenWoerter): Von
+  // jedem Stand am Morgen des letzten Tags aus jede Umkehr weiter, bis nichts Neues mehr kommt. Aus jedem dieser Stände
+  // muss der Sieg möglich sein, auch für ein Kind, das immer eine Taste drückt. null heißt: nicht gerechnet (mitWieder: false, oder erst der
+  // letzte Tag kann gewinnen; das gibt es in keiner Staffel, dann fehlten hier die Stände vor ihm).
+  const wieder = mitWieder && versuch < letzter ? { staende: 0, ohneSieg: 0, nurAbwarten: 0, beispiel: null } : null;
+  if (wieder) {
+    const behalten = new Set(behaltenWoerter(tage.map((t) => t.folge), tage[letzter].folge.id));
+    // Je Stand nur sein Schlüssel (tagSchluessel): Er enthält jedes Wort, nach dem eine Weiche des letzten Tags fragt (nur
+    // die ändern seine Wege), und braucht wenig Speicher. Die Liste wächst, während sie durchgegangen wird.
+    const staende = new Set();
+    for (const s of nachTag.at(-1).values()) {
+      const wissen = vereint(s);
+      if (!wissen.has(SIEG)) staende.add(tagSchluessel(letzter, wissen));
+    }
+    const anfang = staende.size;
+    let n = 0;
+    for (const k of staende) {
+      const wissen = new Set(Array.from(k.slice(k.indexOf("|") + 1), (c) => wortVon.get(c)));
+      if (n++ >= anfang) { // Der Morgen des ersten Versuchs steht schon oben in letzterTag und in umkehrDannSieg.
+        wieder.staende++;
+        if (!gewinntMitTasten(tage[letzter].folge, wissen)) {
+          if (heuteGewinnbar(letzter, wissen)) wieder.nurAbwarten++; else wieder.ohneSieg++;
+          wieder.beispiel ??= [...wissen].sort();
+        }
+      }
+      for (const heute of verlorenMit(tage[letzter].folge, wissen, behalten)) staende.add(tagSchluessel(letzter, new Set([...wissen, ...heute])));
+    }
+  }
+
   // Vor dem ersten Versuch: Ab welchem Tag muss man spielen, um noch zu gewinnen? (Wiederholen ersetzt das Wissen
   // dieses Tages, die Tage danach sind wieder offen; so führt es das Gerät.) Das Wissen aus der Staffel davor bleibt
   // beim Wiederholen: Es kommt von keinem Tag dieser Staffel.
@@ -657,6 +713,7 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true } = {}) {
     wiederholen: Object.fromEntries([...wiederholen.entries()].sort()),
     umkehr, umkehrDannSieg,
     letzterTag,
+    wieder,
     ratenVersuchstag: { mittel: ratenGewicht ? ratenSumme / ratenGewicht : 0, bester: besteRaten, schlechtester: ratenGewicht ? schlechtesteRaten : 0 },
     woerter: wirkung(tage),
     gleicheZiele: gleicheZiele(tage),
@@ -952,6 +1009,8 @@ function bericht(z) {
   z1.push(`Nach einer Umkehr an Tag ${z.versuchTag}: Sieg am Tag danach möglich in ${zahl(z.umkehrDannSieg)} von ${zahl(z.umkehr)} Fällen (${pz(z.umkehrDannSieg / (z.umkehr || 1))}).`);
   const lt = z.letzterTag;
   z1.push(`Am letzten Tag (am Gerät kommt er wieder, bis Kunibert gewinnt) gewinnt nur, wer an einer Stelle nicht drückt: ${lt.nurAbwarten ? `in ${pz(lt.nurAbwarten / lt.ohneSieg)} der Wege, auf denen der Sieg noch fehlt (wer auch davor immer gedrückt hat: ${pz(lt.nurAbwartenTasten / (lt.ohneSiegTasten || 1))}) · Beispiel (Wissen am Morgen): ${lt.beispiel.join(" ") || "–"}` : "nie"}.`);
+  const wd = z.wieder;
+  z1.push(!wd ? "Kommt der letzte Tag wieder: nicht gerechnet." : `Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt hat: ${wd.staende} neue Stände am Morgen, ohne möglichen Sieg ${wd.ohneSieg}, nur mit Abwarten ${wd.nurAbwarten}${wd.beispiel ? ` · Beispiel (Wissen am Morgen): ${wd.beispiel.join(" ") || "–"}` : ""}.`);
   z1.push("Ab welchem Tag man spielen muss, um noch zu gewinnen (Stand vor dem ersten Versuch, Wege):");
   for (const [k, n] of Object.entries(z.wiederholen)) z1.push(`  ab Tag ${k}: ${zahl(n)} (${pz(n / z.wegeVorVersuch)})`);
   z1.push("", "Wirkung jedes Worts (an welchen späteren Tagen eine Weiche oder nur ein Satz danach fragt):");

@@ -178,7 +178,7 @@
     "c1_jetzt": {
       "text": [
         "Kunibert trat hinter dem Felsen hervor. Alles glitzerte, und der Ritter glitzerte mit.",
-        { "text": "Auf den Schatten wollte er nicht warten. Unter so viel Schnee hörten die Wölfe bestimmt nichts.", "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] } }
+        { "text": "Auf den Schatten wollte er nicht warten. Vielleicht schliefen die Wölfe unter so viel Schnee ja fest.", "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] } }
       ],
       "weiche": [
         { "wenn": "schleppe", "ziel": "c1_schleppe" },
@@ -820,7 +820,7 @@
         "Da schob sich eine graue Schulter an ihm vorbei. Dann noch eine. Die Wölfe wollten ans Wasser, und sie schoben ihn einfach zur Seite wie einen Stuhl. Auf einmal stand er fünf Schritte weiter links und kam an das Eis nicht mehr heran.",
         "Kunibert wartete. Aber sieben Wölfe trinken lange. Bald fielen ihm im Stehen die Augen zu. Da ging er hinaus, langsam, an sieben schlabbernden Schnauzen vorbei. Keine hob sich.",
         { "text": "Erst draußen im Mondlicht fiel es ihm auf. Er war nicht gerannt, und er hatte nicht gezappelt. Und für die Wölfe war er nicht mehr gewesen als ein Baum, der gerade spazieren geht.", "wenn": { "nicht": "baum" } },
-        { "text": "Wer nicht rennt, der ist für einen Wolf ein Baum. Das hatte Kunibert gewusst. Aber dass Wölfe Bäume verrücken, das war ihm neu.", "wenn": "baum" }
+        { "text": "Wer nicht rennt, der ist für einen Wolf ein Baum. Das wusste Kunibert. Aber einen Baum schiebt sonst keiner beiseite. Wölfe schon.", "wenn": "baum" }
       ],
       "weiter": "kp_heim"
     },

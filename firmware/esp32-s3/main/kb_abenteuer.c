@@ -19,6 +19,7 @@ enum { DANACH_WARTE = 0, DANACH_OHNE_WAHL, DANACH_NACH_TEXT };
 // Format 10: STAFFEL.KB wie in Format 9; neu ist, wo Tondateien und Stand auf der Karte liegen (kb_karte.h).
 // Format 11: mehrere Staffeln auf einer Karte. Wo bisher die Liste „Was Kunibert dabeihat“ stand, steht jetzt eine
 // Tabelle der Staffeln (staffel_t unten); jede hat ihre eigene Liste.
+// Format 12: In dieser Tabelle steht je Staffel dazu, welche Wörter Kunibert behält, wenn ihr letzter Tag wiederkommt.
 enum { FEST_KUNIBERT = 3, FEST_DABEI = 4, FEST_BUCH = 7, FEST_MENUE = 10, FEST_ZWEITER_DRUCK = 11, FEST_MENUE_HINWEIS = 12, FEST_KEIN_NEUER_TAG = 13, N_FEST = 14 };
 
 #define KOPF        16u
@@ -222,6 +223,8 @@ typedef struct {
     uint16_t sieg;    /**< Das Wort des Siegs: Ohne es kommt der letzte Tag wieder. KB_ABT_KEIN: Er kommt nie wieder. */
     uint16_t n_mit;   /**< so viele Wörter kann Kunibert aus der Staffel davor mitbringen */
     size_t mit;       /**< Ort dieser Wörter, je 2 Byte */
+    uint16_t n_behalten; /**< so viele Wörter behält Kunibert, wenn der letzte Tag wiederkommt (Format 12) */
+    size_t behalten;  /**< Ort dieser Wörter, je 2 Byte */
     uint16_t n_dabei; /**< Dinge für „Was Kunibert dabeihat“ */
     size_t dabei;     /**< Ort der Dinge: je Ding eine Bedingung mit Länge und 2 Byte Tonstück */
 } staffel_t;
@@ -239,6 +242,9 @@ static size_t staffel_lesen(const kb_abt_karte_t *k, size_t o, uint16_t von, sta
     st->n_mit = rd16(d, o + 4);
     st->mit = o + 6;
     o = st->mit + 2u * st->n_mit;
+    st->n_behalten = rd16(d, o);
+    st->behalten = o + 2;
+    o = st->behalten + 2u * st->n_behalten;
     st->n_dabei = rd16(d, o);
     st->dabei = o + 2;
     o = st->dabei;
@@ -333,6 +339,7 @@ kb_abt_fehler_t kb_abt_oeffne(kb_abt_karte_t *k, const uint8_t *d, size_t len)
             verlange(&r, n_tage >= 1 && (sieg == KB_ABT_KEIN || sieg < k->n_woerter));
             tage += n_tage;
             pruefe_woerter(&r, n_mit, k->n_woerter);
+            pruefe_woerter(&r, lies(&r, 2), k->n_woerter); // seit Format 12: was er behält
             uint32_t n_dabei = lies(&r, 2);
             verlange(&r, n_dabei <= KB_ABT_MAX_DABEI);
             for (uint32_t j = 0; j < n_dabei && r.ok; j++) {
@@ -861,11 +868,44 @@ void kb_abt_wissen_vor(const kb_abt_stand_t *s, const kb_abt_karte_t *k, uint16_
     }
 }
 
+/**
+ * Der letzte Tag einer Staffel ist ohne Sieg zu Ende und kommt darum wieder: Was Kunibert dort gelernt hat (Format 12;
+ * behaltenWoerter in folge.mjs), kommt zum Tag davor. So weiß er es am Morgen jedes Versuchs, und nach dem Sieg beginnt
+ * derselbe Tag noch einmal mit demselben Wissen wie am Morgen des Siegs.
+ */
+static void gelerntes_behalten(kb_abt_stand_t *s, const kb_abt_lauf_t *l)
+{
+    staffel_t st;
+    size_t o = staffel_lesen(l->k, staffeln_ort(l->k) + 2, 0, &st);
+    while (l->folge >= st.bis) {
+        o = staffel_lesen(l->k, o, st.bis, &st);
+    }
+    if (st.sieg == KB_ABT_KEIN || l->folge != st.bis - 1 || kb_abt_weiss(&l->heute, st.sieg)) {
+        return;
+    }
+    int davor = -1;
+    for (uint16_t f = st.von; f < l->folge; f++) {
+        if (gespielt(s, f)) {
+            if (kb_abt_weiss(&s->tage[f], st.sieg)) {
+                return; // Schon an einem Tag davor gewonnen: Der letzte Tag kommt nicht wieder.
+            }
+            davor = f;
+        }
+    }
+    for (uint16_t w = 0; w < st.n_behalten && davor >= 0; w++) {
+        uint16_t wort = rd16(l->k->d, st.behalten + 2u * w);
+        if (kb_abt_weiss(&l->heute, wort)) {
+            kb_abt_merke(&s->tage[davor], wort);
+        }
+    }
+}
+
 void kb_abt_tag_beenden(kb_abt_stand_t *s, const kb_abt_lauf_t *l)
 {
     if (l->folge >= KB_ABT_MAX_FOLGEN) {
         return;
     }
+    gelerntes_behalten(s, l);
     for (uint16_t f = (uint16_t)(l->folge + 1); f < KB_ABT_MAX_FOLGEN; f++) {
         memset(&s->tage[f], 0, sizeof(s->tage[f]));
     }

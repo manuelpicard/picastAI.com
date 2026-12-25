@@ -78,7 +78,7 @@ Der mutige Spieler verlor an Tag 6 im weißen Eis und gewann an Tag 7. Der vorsi
 
 Was die Spielprobe fand, und was daraus wurde:
 
-1. **Der letzte Tag kommt wieder, aber Kunibert vergisst, was er dort gelernt hat (offen).** Am Abend erklärt der Kutscher das schwarze Eis, am nächsten Morgen macht Kunibert denselben Fehler. Das liegt am Gerät, nicht am Text: Punkt N1224-1500-a in der Arbeitsliste, Prio 1.
+1. **Der letzte Tag kommt wieder, aber Kunibert vergisst, was er dort gelernt hat (behoben).** Am Abend erklärt der Kutscher das schwarze Eis, am nächsten Morgen macht Kunibert denselben Fehler. Das lag am Gerät, nicht am Text. Seit Karte Format 12 behält er es (Punkt N1224-1500-a, eigener PR am selben Tag; [`abenteuer/README.md`](../abenteuer/README.md)). Offen: Der Morgen klingt beim Wiederkommen noch Wort für Wort gleich.
 2. **Auf der Lauer verlor, wer richtig geschlossen hatte.** Jetzt gelingt die Lauer auch ohne das Merkwort, nur später (Tag 6 und 7).
 3. **Eis:** Vor der Frage hört man jetzt zu jeder Taste einen Hinweis (die Flecken, den schrägen Rand, die Nägel oder die Stange).
 4. **Tag 7 klang wie Tag 6:** eigene Fragen und eigene Ansagen an allen vier Stellen, Kunibert denkt an gestern.
@@ -106,6 +106,6 @@ Was die Spielprobe fand, und was daraus wurde:
 
 ## Nächste Schritte
 
-- **Claude:** N1224-1500-a (Kunibert behält, was er am letzten Tag gelernt hat), dann die Hörproben von Staffel 3.
+- **Claude:** die Hörproben von Staffel 3.
 - **Betreiber:** Die Staffel ist fertig zum Lesen, wenn du magst. Sag im Chat, was anders sein soll.
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (die Welt im Berg, die Wölfe, die Dohle, der Übungskampf). Sonst geht es mit dem Gerüst so weiter.

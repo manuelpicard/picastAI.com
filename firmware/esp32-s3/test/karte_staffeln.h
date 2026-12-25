@@ -1,12 +1,13 @@
 #pragma once
 
-// Eine kleine Karte mit mehreren Staffeln (Format 11), im Test Byte für Byte von Hand gebaut (ohne abenteuer/karte.mjs).
+// Eine kleine Karte mit mehreren Staffeln (Format 11 und 12), im Test Byte für Byte von Hand gebaut (ohne abenteuer/karte.mjs).
 // Für test_abenteuer.c. Den Vergleich mit folge.mjs macht abenteuer/karte.test.mjs mit gepackten Karten.
 //
 // Jeder Tag ist gleich gebaut: ein Satz, eine Wahl, ein Schlusssatz. Schwert und Schild merken je ein Wort oder keins
 // (MS_TAGE), Laterne und Abwarten merken nichts. Die drei Staffeln in MS_STAFFELN:
-//   Staffel 1, Tag 1 bis 3   Den Sieg gibt es an Tag 2 und Tag 3. Ein Ding: das Seil.
-//   Staffel 2, Tag 4 und 5   Kunibert kann "pferd" und "mut" mitbringen. Den Sieg gibt es an Tag 5. Zwei Dinge.
+//   Staffel 1, Tag 1 bis 3   Den Sieg gibt es an Tag 2 und Tag 3. Ein Ding: das Seil. Kommt Tag 3 wieder, behält er "mut".
+//   Staffel 2, Tag 4 und 5   Kunibert kann "pferd" und "mut" mitbringen. Den Sieg gibt es an Tag 5. Zwei Dinge. Kommt Tag 5
+//                            wieder, verfällt das "seil" von dort: Die Karte nennt es nicht.
 //   Staffel 3, Tag 6         Er kann "pferd" mitbringen. Sie ist noch nicht ganz da: kein letzter Versuch, keine Dinge.
 
 #include <stdint.h>
@@ -39,9 +40,9 @@ typedef struct {
 } ms_tag_t;
 
 static const ms_tag_t MS_TAGE[] = {
-    { MS_PFERD, MS_MUT }, { MS_SIEG, MS_SEIL }, { MS_SIEG, KB_ABT_KEIN }, // Staffel 1
-    { MS_SEIL, MS_MUT },  { MS_SIEG, KB_ABT_KEIN },                       // Staffel 2
-    { MS_MUT, MS_SEIL },                                                  // Staffel 3
+    { MS_PFERD, MS_MUT }, { MS_SIEG, MS_SEIL }, { MS_SIEG, MS_MUT }, // Staffel 1
+    { MS_SEIL, MS_MUT },  { MS_SIEG, MS_SEIL },                      // Staffel 2
+    { MS_MUT, MS_SEIL },                                             // Staffel 3
 };
 #define MS_N_TAGE (sizeof(MS_TAGE) / sizeof(MS_TAGE[0]))
 
@@ -50,14 +51,16 @@ typedef struct {
     uint16_t sieg;    /**< Wort des Siegs oder KB_ABT_KEIN */
     uint16_t n_mit;   /**< so viele Wörter aus der Staffel davor */
     uint16_t mit[2];
+    uint16_t n_behalten; /**< so viele Wörter behält er, wenn der letzte Tag wiederkommt (Format 12) */
+    uint16_t behalten[2];
     uint16_t n_dinge; /**< Dinge: Wort und Tonstück */
     uint16_t dinge[KB_ABT_MAX_DABEI + 1][2];
 } ms_staffel_t;
 
 static const ms_staffel_t MS_STAFFELN[] = {
-    { 3, MS_SIEG, 0, { 0, 0 }, 1, { { MS_SEIL, MS_DING_SEIL_1 } } },
-    { 2, MS_SIEG, 2, { MS_PFERD, MS_MUT }, 2, { { MS_SEIL, MS_DING_SEIL_2 }, { MS_PFERD, MS_DING_PFERD_2 } } },
-    { 1, KB_ABT_KEIN, 1, { MS_PFERD, 0 }, 0, { { 0, 0 } } },
+    { 3, MS_SIEG, 0, { 0, 0 }, 1, { MS_MUT, 0 }, 1, { { MS_SEIL, MS_DING_SEIL_1 } } },
+    { 2, MS_SIEG, 2, { MS_PFERD, MS_MUT }, 0, { 0, 0 }, 2, { { MS_SEIL, MS_DING_SEIL_2 }, { MS_PFERD, MS_DING_PFERD_2 } } },
+    { 1, KB_ABT_KEIN, 1, { MS_PFERD, 0 }, 0, { 0, 0 }, 0, { { 0, 0 } } },
 };
 
 typedef struct {
@@ -123,6 +126,10 @@ static void ms_baue(ms_karte_t *m, const ms_staffel_t *staffeln, unsigned n_staf
         f5_16(k, st->n_mit);
         for (unsigned w = 0; w < st->n_mit; w++) {
             f5_16(k, st->mit[w]);
+        }
+        f5_16(k, st->n_behalten);
+        for (unsigned w = 0; w < st->n_behalten; w++) {
+            f5_16(k, st->behalten[w]);
         }
         f5_16(k, st->n_dinge);
         for (unsigned d = 0; d < st->n_dinge; d++) {

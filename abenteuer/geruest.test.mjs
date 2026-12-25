@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ladeTage, pruefeTage, rechne, tagWege, gewinntMitTasten, planFuer, planNachKnoten, ersteFragen, teilmengen, kleineWahl, SIEG, SPEICHER_MB } from "./geruest.mjs";
-import { ladeStaffel, merkbar, staffeln, staffelOrte, mitnehmenVor, woerterIn, TAKT, WARTEN } from "./folge.mjs";
+import { ladeStaffel, merkbar, behaltenWoerter, staffeln, staffelOrte, mitnehmenVor, woerterIn, TAKT, WARTEN } from "./folge.mjs";
 
 /** Die letzte Staffel des großen Bogens (docs/Kunibert-Bogen.md, seit 11.12.2026 der Epilog): Danach geht nichts mehr in eine nächste mit. */
 const LETZTE_STAFFEL = 5;
@@ -21,12 +21,14 @@ const ALLE = staffeln();
 // Lasttest (N1205-1300-a, Teil 4): Die Tage von Staffel 1, als brächte Kunibert drei Wörter aus einer Staffel davor
 // mit, nach denen die Tage fragen (das mitnehmen von Staffel 1). Jeder der acht Anfänge rechnet bis zum Versuchstag für
 // sich; so muss es mit der Speichergrenze fertig werden. Vorher (PR #294): nach 19 Minuten über 8,7 GB, nicht fertig.
+// Ohne „Kommt der letzte Tag wieder“ (mitWieder: false): Bei diesen erdachten Anfängen sind das über 600.000 Stände am
+// Morgen, zu viele für die Zeitgrenze. Für jede echte Staffel rechnet es der Test weiter unten.
 if (LAST) testeStaffel("Last: Staffel 1 mit drei mitgebrachten Wörtern, unter der Speichergrenze und in wenigen Minuten", () => {
   const skript = `
     import { ladeTage, rechne, planFuer } from ${JSON.stringify(new URL("./geruest.mjs", import.meta.url).href)};
     import { ladeStaffel } from ${JSON.stringify(new URL("./folge.mjs", import.meta.url).href)};
     const start = Date.now();
-    const z = rechne(ladeTage(), { plan: planFuer(1), mitgenommen: ladeStaffel().mitnehmen });
+    const z = rechne(ladeTage(), { plan: planFuer(1), mitgenommen: ladeStaffel().mitnehmen, mitWieder: false });
     console.log(JSON.stringify({ mitgenommen: z.mitgenommen, siegWege: z.siegWege, alleWege: z.alleWege, tote: z.sackgassen.map((s) => s.staendeTot),
       sekunden: (Date.now() - start) / 1000, mb: process.resourceUsage().maxRSS / 1024 }));`;
   const r = spawnSync(process.execPath, [`--max-old-space-size=${SPEICHER_MB}`, "--input-type=module", "-e", skript], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
@@ -44,6 +46,28 @@ if (LAST) testeStaffel("Last: Staffel 1 mit drei mitgebrachten Wörtern, unter d
 if (NUR === undefined && !LAST) testeStaffel("Es gibt Staffel 1, und die Staffeln sind lückenlos nummeriert", () => {
   assert.equal(ALLE[0], 1);
   assert.deepEqual(ALLE, ALLE.map((_, i) => i + 1));
+});
+
+// Kommt der letzte Tag wieder (Karte Format 12), mit drei kleinen Tagen von Hand nachgerechnet: Tag 1 gibt den Freund, das
+// Eis oder nichts. An Tag 3 lernt, wer ohne Freund kommt, den Freund, und wer mit ihm verliert, das Eis. Beides zusammen
+// gibt es nur nach einem verlorenen Tag 3: ein neuer Stand.
+if (NUR === undefined && !LAST) testeStaffel("Kommt der letzte Tag wieder: neue Stände aus dem Gelernten, von Hand nachgerechnet", () => {
+  const ende = (merkt) => ({ text: ["Aus."], ende: true, ...(merkt ? { merkt } : {}) });
+  const wahl = (schwert, schild, warten) => ({ text: ["x"], frage: "Was tut Kunibert?", ohne_wahl: "schild", wahl: { schwert: { sagt: "a", ziel: schwert }, schild: { sagt: "b", ziel: schild } }, ...(warten ? { warten: { ziel: warten } } : {}) });
+  const weiche = (...wege) => ({ text: ["x"], weiche: wege });
+  const drei = (beides) => [
+    { nr: 1, folge: { id: "001-a", start: "s", knoten: { s: { ...wahl("f", "e"), warten: { ziel: "n" } }, f: ende("freund"), e: ende("eis"), n: ende() } } },
+    { nr: 2, folge: { id: "002-b", start: "s", knoten: { s: weiche({ wenn: { alle: ["freund", { nicht: "eis" }] }, ziel: "w" }, { ziel: "n" }), w: wahl("sieg", "n"), sieg: ende(SIEG), n: ende() } } },
+    { nr: 3, folge: { id: "003-c", start: "s", knoten: {
+      s: weiche({ wenn: { alle: ["freund", "eis"] }, ziel: "beides" }, { wenn: "freund", ziel: "w" }, { ziel: "f" }),
+      beides, w: wahl("sieg", "e"), f: ende("freund"), e: ende("eis"), sieg: ende(SIEG), n: ende(), spaet: ende("spaet2"),
+    } } },
+  ];
+  const wieder = (beides) => { const { staende, ohneSieg, nurAbwarten, beispiel } = rechne(drei(beides), { plan: planNachKnoten }).wieder; return [staende, ohneSieg, nurAbwarten, beispiel]; };
+  assert.deepEqual(wieder(wahl("sieg", "n")), [1, 0, 0, null]);
+  assert.deepEqual(wieder(wahl("n", "spaet")), [1, 1, 0, ["eis", "freund"]], "mit beidem gibt es keinen Sieg mehr");
+  assert.deepEqual(wieder(wahl("n", "spaet", "sieg")), [1, 0, 1, ["eis", "freund"]], "mit beidem gewinnt nur, wer nicht drückt");
+  assert.equal(rechne(drei(wahl("sieg", "n")), { plan: planNachKnoten, mitWieder: false }).wieder, null);
 });
 
 // Wissen über Staffeln (N1205-1300-a, Teil 3): Tag 1 einer Staffel n ≥ 2 beginnt mit jeder Auswahl aus mitnehmen der
@@ -444,14 +468,28 @@ test("Nach einer Umkehr am ersten Versuch ist der Sieg am Tag danach immer mögl
   assert.equal(z.umkehrDannSieg, z.umkehr);
 });
 
-// Am Gerät kommt der letzte Tag wieder, bis Kunibert gewinnt, jedes Mal mit demselben Wissen (Karte Format 11, seit
-// 23.12.2026). Gewinnt dort nur, wer an einer Stelle nicht drückt, kommt ein Kind, das immer drückt, nie in die nächste
-// Staffel. So war es in Staffel 2 (Frage 4, die Wölfe) und in Staffel 3 (Frage 4, der Dieb); beides ist seit dem
+// Am Gerät kommt der letzte Tag wieder, bis Kunibert gewinnt (Karte Format 11, seit 23.12.2026). Gewinnt dort nur, wer an
+// einer Stelle nicht drückt, kommt ein Kind, das immer drückt, nie in die nächste Staffel. So war es in Staffel 2 (Frage 4, die Wölfe) und in Staffel 3 (Frage 4, der Dieb); beides ist seit dem
 // 23.12.2026 behoben.
 test("Am letzten Tag gewinnt in jedem Stand auch ein Weg, auf dem immer eine Taste gedrückt wird", () => {
   const { ohneSieg, nurAbwarten, beispiel } = z.letzterTag;
   assert.ok(ohneSieg > 0);
   assert.equal(nurAbwarten, 0, `In ${(100 * nurAbwarten / ohneSieg).toFixed(1)} % der Wege gewinnt am letzten Tag nur, wer nicht drückt. Wissen am Morgen zum Beispiel: ${beispiel?.join(" ")}`);
+});
+
+// Seit Karte Format 12 (24.12.2026) behält Kunibert dabei, was er am letzten Tag gelernt hat: So entstehen am Morgen
+// Stände, die es beim ersten Versuch nicht gab. Auch aus ihnen muss der Sieg mit Tasten möglich sein.
+test("Kommt der letzte Tag wieder, ist der Sieg auch mit dem neu Gelernten immer möglich", () => {
+  const { ohneSieg, nurAbwarten, beispiel } = z.wieder;
+  assert.deepEqual([ohneSieg, nurAbwarten], [0, 0], `Wissen am Morgen zum Beispiel: ${beispiel?.join(" ")}`);
+});
+
+// Was nur am letzten Tag gilt (es ist spät, die Laterne ist beschlagen), verfällt, wenn er wiederkommt. Damit man es beim
+// Schreiben sieht, endet es auf „2“, und nichts anderes. Gilt auch, solange es den Tag nur als Gerüst gibt.
+test("Wörter, die nur der letzte Tag kennt, enden auf 2; alles andere behält Kunibert", () => {
+  const folgen = tage.map((t) => t.folge);
+  const bleibt = behaltenWoerter(folgen, folgen.at(-1).id);
+  for (const w of merkbar(folgen.at(-1))) if (w !== SIEG) assert.equal(/2$/.test(w), !bleibt.includes(w), w);
 });
 
 test("Der erste Versuch ist eine echte Probe: nicht immer gewinnbar, aber oft", () => {

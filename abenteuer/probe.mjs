@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, staffelAus, staffelOrte, mitnehmenVor, titelSatz } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, pruefeStaffel, staffelAus, staffelOrte, mitnehmenVor, titelSatz, tageGeplant, letzterVersuch, behaltenWoerter } from "./folge.mjs";
 import { leseSchalter, SchalterFehler } from "./schalter.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -20,14 +20,17 @@ export const fuerScript = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
  * Baut die Seite. davor: die Staffel davor (Staffel n ≥ 2). Dann stehen in den Daten der Seite die Wörter aus ihrem
  * mitnehmen mit ihrem Satz (aus_staffel_davor), und die Prüfung kennt sie vom ersten Tag an. Ohne: wie bisher.
  * nummer: die Nummer der Staffel für die Kopfzeile. Dazu kommt je Folge ihre Tagesansage (ansagen, titelSatz).
+ * geplant: so viele Tage bekommt die Staffel (tageGeplant). Ist sie ganz da, steht dazu in den Daten, welcher Tag
+ * wiederkommt, bis Kunibert gewinnt, und was er dabei behält (versuch und behalten, wie auf der Karte, Format 12).
  */
-export function baueProbe({ vorlage, staffel, folgen, fassung, davor, nummer = 1 }) {
+export function baueProbe({ vorlage, staffel, folgen, fassung, davor, nummer = 1, geplant = 0 }) {
   const mitgenommen = [...new Set(davor?.mitnehmen ?? [])].sort();
   const fehler = pruefeStaffel(staffel, folgen, { mitgenommen });
   if (fehler.length) throw new Error(`Die Staffel besteht die Prüfung nicht:\n${fehler.join("\n")}`);
   const nachId = new Map(folgen.map((f) => [f.id, f]));
   const reihe = staffel.folgen.map((id) => nachId.get(id));
-  const teile = { __FASSUNG__: fuerScript(String(fassung)).slice(1, -1), __STAFFEL__: fuerScript({ ...staffel, nummer, ansagen: Object.fromEntries(reihe.map((f) => [f.id, titelSatz(staffel, f)])), ...(mitgenommen.length ? { aus_staffel_davor: Object.fromEntries(mitgenommen.map((w) => [w, staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w])) } : {}) }), __FOLGEN__: fuerScript(reihe) };
+  const versuch = letzterVersuch(staffel, reihe, geplant);
+  const teile = { __FASSUNG__: fuerScript(String(fassung)).slice(1, -1), __STAFFEL__: fuerScript({ ...staffel, nummer, versuch, behalten: behaltenWoerter(reihe, versuch), ansagen: Object.fromEntries(reihe.map((f) => [f.id, titelSatz(staffel, f)])), ...(mitgenommen.length ? { aus_staffel_davor: Object.fromEntries(mitgenommen.map((w) => [w, staffel.wissen?.[w] ?? davor.wissen?.[w] ?? w])) } : {}) }), __FOLGEN__: fuerScript(reihe) };
   let seite = vorlage;
   for (const [marke, wert] of Object.entries(teile)) {
     if (seite.split(marke).length !== 2) throw new Error(`Die Vorlage braucht ${marke} genau einmal`);
@@ -49,6 +52,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       folgen: alleFolgen(orte.folgen).map(ladeFolge),
       fassung,
       nummer: orte.nummer,
+      geplant: tageGeplant(orte.nummer),
       davor: orte.nummer > 1 && mitnehmenVor(orte.nummer).length ? ladeStaffel(staffelOrte(orte.nummer - 1).staffel) : undefined,
     });
     writeFileSync(ziel, seite);

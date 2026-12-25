@@ -29,7 +29,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, SIEG, staffeln, ladeStaffelAus, tageGeplant, letzterVersuch, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
+import { TASTEN, teile, ERZAEHLER, GUTE_NACHT, SIEG, staffeln, ladeStaffelAus, tageGeplant, letzterVersuch, behaltenWoerter, dabeiAufKarte, MAX_DABEI, titelSatz, rueckblick, MAX_RUECKBLICK } from "./folge.mjs";
 import { werEntscheidet, KUNIBERT_ENTSCHEIDET, DABEI_ANFANG, BUCH_SAETZE, MENUE_SATZ, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ, tonName, TON_ORDNER, KLANG_ORDNER, ZIEL_RATE, gespielteVarianten } from "./ton.mjs";
 import { mische, mischungVon } from "./mischen.mjs";
 import { KI_HINWEIS_DATEI, KI_HINWEIS_DATEINAME, KI_HINWEIS_TAG_1, KI_HINWEIS_JEDER_TAG } from "./ki-hinweis.mjs";
@@ -61,7 +61,9 @@ import { ganzeZahl, leseSchalter } from "./schalter.mjs";
 // Kunibert dabeihat“ eine Tabelle der Staffeln: je Staffel die Zahl ihrer Tage, das Wort des Siegs (ohne ihn kommt der
 // letzte Tag wieder, bis Kunibert gewinnt), die Wörter, die er aus der Staffel davor mitbringen kann, und ihre Dinge.
 // Wörter und Klänge der Staffeln stehen zusammen in einer Liste (gleicher Name: dasselbe Wort, derselbe Klang).
-export const FORMAT = 11;
+// Format 12 (24.12.2026): Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt hat. In der Tabelle der
+// Staffeln steht dafür hinter dem Mitgebrachten je Staffel, welche Wörter er behält (behaltenWoerter in folge.mjs).
+export const FORMAT = 12;
 /** So viele Tondateien liegen in einem Unterordner (wie KB_KARTE_TON_JE_ORDNER in kb_karte.h). */
 export const TON_JE_ORDNER = 100;
 /** Der Ordner für den Stand des Geräts (wie KB_KARTE_STAND_ORDNER in kb_karte.h). */
@@ -271,7 +273,8 @@ export function packeStaffeln(auswahl, { varianten = {} } = {}) {
   const feste = [...TASTEN.map((t) => stueckNr(ERZAEHLER, werEntscheidet(t))), stueckNr(ERZAEHLER, KUNIBERT_ENTSCHEIDET), stueckNr(ERZAEHLER, DABEI_ANFANG),
     stueckNr(ERZAEHLER, KI_HINWEIS_TAG_1), stueckNr(ERZAEHLER, KI_HINWEIS_JEDER_TAG)];
   // Die Tabelle der Staffeln steht hinter den Wörtern (Format 11). Je Staffel: Zahl ihrer Tage, Wort des Siegs, was
-  // Kunibert aus der Staffel davor mitbringen kann, und was er dabeihat (je Ding die Bedingung und das Tonstück).
+  // Kunibert aus der Staffel davor mitbringen kann, was er behält, wenn der letzte Tag wiederkommt (Format 12), und was
+  // er dabeihat (je Ding die Bedingung und das Tonstück).
   const staffelnInfo = [];
   const tabelle = Buffer.concat([u16(auswahl.length), ...auswahl.map(({ nummer, staffel, folgen: tage, mitgenommen = [], versuch = null }, i) => {
     if (!tage.length) throw new Error("Eine Staffel ohne Folgen gehört nicht auf die Karte");
@@ -279,9 +282,11 @@ export function packeStaffeln(auswahl, { varianten = {} } = {}) {
     const mitgebracht = i === 0 ? [] : mitgenommen;
     const dinge = dabeiAufKarte(staffel, mitgenommen);
     if (dinge.length > MAX_DABEI) throw new Error(`Höchstens ${MAX_DABEI} Dinge in staffel.dabei`);
-    staffelnInfo.push({ ...(nummer === undefined ? {} : { nummer }), tage: tage.length, mitgebracht, versuch });
+    const behalten = behaltenWoerter(tage, versuch);
+    staffelnInfo.push({ ...(nummer === undefined ? {} : { nummer }), tage: tage.length, mitgebracht, versuch, behalten });
     return Buffer.concat([
       u16(tage.length), u16(versuch === null ? KEIN : wortNr(SIEG)), u16(mitgebracht.length), ...mitgebracht.map((w) => u16(wortNr(w))),
+      u16(behalten.length), ...behalten.map((w) => u16(wortNr(w))),
       u16(dinge.length), ...dinge.map((d) => Buffer.concat([mitLaenge(d.wenn), u16(stueckNr(ERZAEHLER, d.text))])),
     ]);
   })]);

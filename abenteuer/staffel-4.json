@@ -95,9 +95,9 @@
     "o_kante": "Beim ersten Versuch lag der Stein auf der Kante, und der Drache hat ihn selbst hinuntergestupst.",
     "o_sturz": "Beim ersten Versuch hat Kunibert den Stein losgelassen, als der Drache nicht mehr abbiegen konnte.",
     "spaet2": "Beim zweiten Versuch ist Kunibert erst nach Sonnenaufgang in den Berg gegangen.",
-    "k_ohren": "Beim zweiten Versuch haben alle Glocken geläutet. Dem Drachen summt es noch in den Ohren.",
-    "k_ziege": "Beim zweiten Versuch ist eine kleine weiße Ziege mit in den Berg gekommen.",
-    "k_beschlagen": "Beim zweiten Versuch war Kuniberts Laterne vom Dampf beschlagen.",
+    "k_ohren2": "Beim zweiten Versuch haben alle Glocken geläutet. Dem Drachen summt es noch in den Ohren.",
+    "k_ziege2": "Beim zweiten Versuch ist eine kleine weiße Ziege mit in den Berg gekommen.",
+    "k_beschlagen2": "Beim zweiten Versuch war Kuniberts Laterne vom Dampf beschlagen.",
     "sieg": "Der Stein liegt in der Glut der Feuerberge und der Drache auch. Er will dort nicht mehr weg."
   },
   "rueckblick": {}

@@ -11,7 +11,7 @@ import { chmodSync, cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync,
 import { tmpdir } from "node:os";
 import { basename, delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alleFolgen, ladeFolge, ladeStaffel, staffeln, staffelOrte, mitnehmenVor, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, TASTEN, TAKT, WARTEN } from "./folge.mjs";
+import { alleFolgen, ladeFolge, ladeStaffel, staffeln, staffelOrte, mitnehmenVor, letzterVersuch, behaltenWoerter, tageGeplant, STAFFEL_DATEI, FOLGEN_ORDNER, pruefeStaffel, wege, merkbar, beginne, schritt, wissenVor, tagBeenden, titelSatz, leererStand, werIstDran, SIEG, TASTEN, TAKT, WARTEN } from "./folge.mjs";
 import { vorlese } from "./vorlesen.mjs";
 import { spielBefehl, DABEI_ANFANG, werEntscheidet, ZWEITER_DRUCK_SATZ, MENUE_HINWEIS_SATZ, KEIN_NEUER_TAG_SATZ } from "./ton.mjs";
 import { alleTastenklaenge } from "./tastenklang.mjs";
@@ -29,7 +29,7 @@ test.after(() => rmSync(ordner, { recursive: true, force: true }));
 const echt = (() => {
   const staffel = ladeStaffel();
   const alle = alleFolgen().map(ladeFolge);
-  return { staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: ["--staffel", "1"] };
+  return { nummer: 1, staffel, folgen: staffel.folgen.map((id) => alle.find((f) => f.id === id)), schalter: ["--staffel", "1"] };
 })();
 
 /**
@@ -208,9 +208,17 @@ async function vergleiche(quelle, tag, tasten, davor, { guteNacht = false, mehr 
   assert.equal(gelesen.kopf, kopfzeile(tag, folge), wo);
   assert.equal(gelesen.tagesansage, titelSatz(quelle.staffel, folge), `${wo}: Tagesansage`);
   assert.deepEqual(ohne(gelesen.spur, "K"), spurVon(weg.zeilen), wo);
-  // Der Stand: die Tage davor wie vorher, dieser Tag mit dem, was Kunibert heute gemerkt hat. Nichts sonst.
+  // Der Stand: die Tage davor wie vorher, dieser Tag mit dem, was Kunibert heute gemerkt hat. Nichts sonst. Nur wenn der
+  // letzte Tag der Staffel ohne Sieg endet, steht das Gelernte auch beim Tag davor (Karte Format 12).
+  const versuch = letzterVersuch(quelle.staffel, quelle.folgen, quelle.nummer ? tageGeplant(quelle.nummer) : 0);
+  const soll = { tage: { ...davor.tage, [folge.id]: weg.heute } };
+  const gestern = quelle.folgen[tag - 2]?.id;
+  if (folge.id === versuch && gestern && !Object.values(soll.tage).flat().includes(SIEG)) {
+    const behalten = behaltenWoerter(quelle.folgen, versuch);
+    soll.tage[gestern] = [...new Set([...davor.tage[gestern], ...weg.heute.filter((w) => behalten.includes(w))])].sort();
+  }
   const stand = JSON.parse(readFileSync(datei, "utf8"));
-  assert.deepEqual(stand, { tage: { ...davor.tage, [folge.id]: weg.heute } }, wo);
+  assert.deepEqual(stand, soll, wo);
   assert.deepEqual([...gelesen.weiss].sort(), [...new Set([...vorher, ...weg.heute])].map((w) => quelle.staffel.wissen[w]).sort(), wo);
   return { gelesen, weg };
 }
@@ -563,7 +571,7 @@ test("spielen.mjs Staffel 2: Wissen aus dem Stand der Staffel davor, nur die Wö
 test("spielen.mjs: Der letzte Tag der Staffel ist wieder der nächste, bis Kunibert gewinnt", async () => {
   const zwei = await import("./test-staffeln.mjs");
   const wurzel = zwei.legeAn(mkdtempSync(join(ordner, "versuch-")));
-  const wieder = /\(Kunibert hat noch nicht gewonnen\. Dieser Tag kommt beim nächsten Mal wieder, bis er gewinnt\.\)/;
+  const wieder = /\(Kunibert hat noch nicht gewonnen\. Dieser Tag kommt beim nächsten Mal wieder, bis er gewinnt\. Was er gelernt hat, behält er\.\)/;
   const spiele = (eingabe) => starte(["--wurzel", wurzel, "--staffel", "2"], eingabe);
   const tag1 = await spiele(DRUCK.schwert);
   assert.match(tag1.stdout, /^Tag 1: /m);
@@ -580,6 +588,21 @@ test("spielen.mjs: Der letzte Tag der Staffel ist wieder der nächste, bis Kunib
   assert.match(gewonnen.stdout, /^Tag 2: /m);
   assert.doesNotMatch(gewonnen.stdout, wieder);
   assert.match((await spiele("")).stdout, /Alle Folgen sind gespielt/);
+  // Was er am letzten Tag lernt und auch ein Tag davor bringen kann, behält er (Karte Format 12): Ohne Freund ist der Berg
+  // versperrt. Findet er ihn dort, ist der Weg beim nächsten Mal frei. "stroh" kennt nur dieser Tag, und es verfällt.
+  const berg = structuredClone(zwei.folgen2[1]);
+  berg.knoten.unten.merkt = ["freund", "stroh"];
+  writeFileSync(join(wurzel, "folgen-2", `${berg.id}.json`), JSON.stringify(berg));
+  writeFileSync(join(wurzel, "staffel-2.json"), JSON.stringify({ ...zwei.staffel2, wissen: { ...zwei.staffel2.wissen, stroh: "Kunibert hat Stroh in den Haaren." } }));
+  writeFileSync(join(wurzel, "stand-2.json"), JSON.stringify({ tage: { "001-test-zwei-weg": [] } }));
+  const versperrt = await spiele("");
+  assert.match(versperrt.stdout, wieder);
+  assert.ok(!versperrt.stdout.includes("Der Weg hinauf war frei."));
+  assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "stand-2.json"), "utf8")), { tage: { "001-test-zwei-weg": ["freund"], "002-test-zwei-berg": ["freund", "stroh"] } });
+  const frei = await spiele(DRUCK.schwert);
+  assert.ok(frei.stdout.includes("Der Weg hinauf war frei."));
+  assert.doesNotMatch(frei.stdout, wieder);
+  assert.deepEqual(JSON.parse(readFileSync(join(wurzel, "stand-2.json"), "utf8")), { tage: { "001-test-zwei-weg": ["freund"], "002-test-zwei-berg": ["sieg"] } });
   // Ist die Staffel noch nicht ganz da (das Gerüst plant einen dritten Tag), kommt Tag 2 nicht wieder: Dann wartet Tag 3.
   writeFileSync(join(wurzel, "stand-2.json"), JSON.stringify({ tage: { "001-test-zwei-weg": ["freund"], "002-test-zwei-berg": [] } }));
   mkdirSync(join(wurzel, "geruest-2"));

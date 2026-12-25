@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { baueProbe } from "./probe.mjs";
-import { absaetzeMitTonImLauf, alleFolgen, beginne, ladeFolge, ladeStaffel, mitnehmenVor, nachfrage, schritt, staffeln, staffelOrte, TAKT, titelSatz, WARTEN } from "./folge.mjs";
+import { absaetzeMitTonImLauf, alleFolgen, beginne, behaltenWoerter, ladeFolge, ladeStaffel, leererStand, letzterVersuch, mitnehmenVor, nachfrage, schritt, SIEG, staffeln, staffelOrte, tagBeenden, TAKT, titelSatz, WARTEN } from "./folge.mjs";
 
 const vorlage = readFileSync(new URL("./probe-vorlage.html", import.meta.url), "utf8");
 const KNOPF = { [TAKT.frueh]: "takt-frueh", [TAKT.ziel]: "takt-ziel", [TAKT.weiter]: "takt-weiter" };
@@ -74,8 +74,12 @@ test("Kopf, Tagesansage und Freigabe stehen auf der Seite, wie sie in den Daten 
 test("jede Staffel lässt sich auf der Seite durchspielen und erzählt dasselbe wie folge.mjs", () => {
   let z = 7;
   const wuerfel = (n) => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return Math.floor((z / 2 ** 32) * n); };
+  let gelernt = 0;
   for (const s of mitFolgen()) for (let runde = 0; runde < 4; runde++) {
     const seite = oeffne(baue(s));
+    const versuch = letzterVersuch(s.staffel, s.folgen);
+    const behalten = behaltenWoerter(s.folgen, versuch);
+    let stand = leererStand();
     const weiss = new Set();
     const moegliches = [...mitnehmenVor(s.n)].sort(); // in dieser Reihenfolge stehen die Kästchen da
     for (const w of moegliches) if (wuerfel(2)) weiss.add(w);
@@ -116,9 +120,14 @@ test("jede Staffel lässt sich auf der Seite durchspielen und erzählt dasselbe 
       assert.deepEqual(erzaehlt(seite), soll, `${id}: ${lauf.tasten.join(",")}`);
       assert.ok(!seite.el("ende").hidden && seite.el("wahl").hidden);
       for (const w of lauf.heute) weiss.add(w);
+      if (id === versuch && ![...lauf.heute, ...Object.values(stand.tage).flat()].includes(SIEG) && behalten.some((w) => lauf.heute.has(w))) gelernt++;
+      stand = tagBeenden(stand, lauf, { versuch, behalten });
+      const [roh] = seite.merker.values();
+      assert.deepEqual(Object.fromEntries(Object.entries(JSON.parse(roh).tage).map(([k, v]) => [k, [...v].sort()])), stand.tage, `Stand nach ${id}`);
       if (i + 1 < s.staffel.folgen.length) seite.el("weiter-tag").klick();
     });
   }
+  assert.ok(gelernt > 0, "mindestens einmal endet der letzte Tag ohne Sieg, und Kunibert behält etwas (Karte Format 12)");
 });
 
 test("beginnt ein Tag mitten im Takt neu, ist die nächste Wahl wieder vollständig", () => {

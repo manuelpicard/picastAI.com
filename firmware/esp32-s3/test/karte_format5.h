@@ -135,6 +135,7 @@ static void f5_baue(f5_karte_t *k)
     f5_16(k, 1);
     f5_16(k, KB_ABT_KEIN);
     f5_16(k, 0);
+    f5_16(k, 0); // seit Format 12: Er behält nichts
     // Was Kunibert in dieser Staffel dabeihat: ein Ding
     f5_16(k, 1);
     f5_8(k, sizeof(wort));
