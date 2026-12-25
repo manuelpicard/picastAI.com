@@ -540,7 +540,7 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat dieses Gerüst gelesen. Ein unabhängiger Leser (Claude Opus) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Ein dritter (Claude Fable) hat am 25.12.2026 Tag 1, 6 und 7 gelesen; Tag 3 und 4 hat seit dem ersten Lesen niemand mehr ganz gelesen.
+- Kein Mensch und kein Kind hat dieses Gerüst gelesen. Ein unabhängiger Leser (Claude Opus) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Ein dritter (Claude Fable) hat am 25.12.2026 Tag 1, 6 und 7 gelesen; Tag 2 bis 5 hat seit dem ersten Lesen niemand mehr ganz gelesen.
 - Geprüft ist es mit dem Skript und den Tests. Dazu hat Claude Opus nach der ersten Überarbeitung jeden Knoten im Wortlaut gelesen und rund zehn Wege durch Tag 6 oder 7 am Stück, einige davon erst ab der Mitte. Das ist ein kleiner Teil aller Wege. Ein kleines Skript außerhalb des Repos hat 40 000 Zufallswochen durchgespielt: Jeder Knoten kam vor, keiner blieb ohne Text, und nur zwei Sätze ab fünf Wörtern konnte ein Kind an zwei Tagen gleich hören (das Erwachen unter dem schiefen Balken an Tag 6 und 7, und den Schluss des Rätselsatzes; beides mit Absicht). Nach dem zweiten Gegenlesen sind mehr als zehn Wege durch Tag 6 und 7 am Stück gelesen, auch mehrere, bei denen Tag 7 zwei- oder dreimal hintereinander kommt. Die Zufallswochen sind danach nicht noch einmal gelaufen.
 - Ob die Kosten zwischen den Fragen für ein Kind hörbar und gerecht sind.
 - Ob ein Sechsjähriger die Reise allein gut hört: allein in der Schlucht, das Feuer auf dem Fluss, die Nacht im Berg, die Nase im Guckloch.
@@ -552,4 +552,4 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, ob die Welt so stimmt (das Ende im Schlund, der Weg innen durch den Berg, das Lied, der Wortlaut am letzten Abend, Stimmen für Fährfrau und Alte).
-- **Folgen-Werkstatt:** Tag 1 als Entwurf, sobald in Staffel 2 und 3 keine Station mehr frei ist.
+- **Folgen-Werkstatt:** Tag 1 Hörprobe, dann Tag 2 als Entwurf, sobald in Staffel 3 keine Station mehr frei ist.

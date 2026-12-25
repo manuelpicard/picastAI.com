@@ -125,7 +125,7 @@
       "wahl": {
         "schwert": {"sagt": "Mitten über die Lichtung laufen, offen und schnell, bis zur Tür.", "ziel": "fr_laufen"},
         "schild": {"sagt": "Am Bach entlang schleichen und ihr etwas für das Regal suchen.", "ziel": "fr_kiesel"},
-        "laterne": {"sagt": "Sich in den Farn legen und zusehen, was der Drache da oben sucht.", "ziel": "fr_sehen"}
+        "laterne": {"sagt": "Sich in den Farn legen und zusehen, was der Drache als Nächstes tut.", "ziel": "fr_sehen"}
       },
       "warten": {"ziel": "fr_abwarten"}
     },
