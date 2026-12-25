@@ -609,6 +609,17 @@ class AktionTest(unittest.TestCase):
         self.assertIsNone(ap.ohne_bremse_bis(text, b(2026, 12, 22, 8, 59)))
         self.assertIsNone(ap.ohne_bremse_bis("", b(2026, 12, 22, 12)))
 
+    def test_wochenbudget_befristet(self):
+        text = ("Wochenbudget befristet: 25.12.2026 08:00 bis 01.01.2027 08:00 · 2400 Minuten\n\n"
+                "Wochenbudget für die ganze Woche: 1750 Minuten\n")
+        self.assertEqual(ap.lies_wochenbudget(text, b(2026, 12, 25, 8, 0)), 2400)
+        self.assertEqual(ap.lies_wochenbudget(text, b(2027, 1, 1, 7, 59)), 2400)
+        self.assertEqual(ap.lies_wochenbudget(text, b(2027, 1, 1, 8, 0)), 1750, "danach gilt von selbst das alte Budget")
+        self.assertEqual(ap.lies_wochenbudget(text, b(2026, 12, 25, 7, 59)), 1750)
+        self.assertEqual(ap.lies_wochenbudget(text), 1750, "ohne Zeitpunkt zählt nur die feste Zeile")
+        for kaputt in (text.replace("25.12.", "45.12."), text.replace("2400", "0"), text.replace("01.01.2027", "01.01.2026")):
+            self.assertEqual(ap.lies_wochenbudget(kaputt, b(2026, 12, 28, 12)), 1750, kaputt)
+
     def test_nur_ein_lauf_an_der_werkstatt(self):
         start = eintrag(b(2026, 12, 22, 6, 37), "Start · Bauen · Di 22.12. 06:37")
         ende = eintrag(b(2026, 12, 22, 9, 0), "Ende · Bauen · Di 22.12. 09:00 · fertig")
@@ -781,6 +792,14 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 6, 40), verbrauch=5000), 10, "danach bremst das Budget wieder")
         aus = ap.Schalter(an=False, seit=b(2026, 11, 29, 10, 15), nummer=160)
         self.assertEqual(self.rufe("Bauen", b(2026, 11, 30, 6, 40), schalter=aus), 10, "aus bleibt aus")
+
+    def test_befristetes_wochenbudget_im_fahrplan(self):
+        self.datei.write_text(self.datei.read_text(encoding="utf-8")
+                              + "\nWochenbudget befristet: 27.11.2026 08:00 bis 04.12.2026 08:00 · 9000 Minuten\n", encoding="utf-8")
+        ausgabe = io.StringIO()
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 1, 6, 40), verbrauch=2000, ausgabe=ausgabe), 0)
+        self.assertIn("von 9000", ausgabe.getvalue())
+        self.assertEqual(self.rufe("Bauen", b(2026, 12, 8, 6, 40), verbrauch=2000), 10, "eine Woche später gilt das alte Budget")
 
     def test_notbremse_gilt_auch_im_endspurt(self):
         eintraege = [eintrag(b(2026, 11, 30, 23, 23), "Start · Prüfen · Mo 30.11. 23:23")]

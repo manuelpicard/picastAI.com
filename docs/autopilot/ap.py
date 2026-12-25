@@ -692,8 +692,16 @@ def lies_gewichte(text: str) -> dict[str, float] | None:
     return gewichte
 
 
-def lies_wochenbudget(text: str) -> int | None:
-    """Minuten aus der Zeile „Wochenbudget für die ganze Woche: <n> Minuten“ in fahrplan.md, sonst None."""
+def lies_wochenbudget(text: str, zeitpunkt: datetime | None = None) -> int | None:
+    """Minuten aus der Zeile „Wochenbudget für die ganze Woche: <n> Minuten“ in fahrplan.md, sonst None.
+
+    Liegt `zeitpunkt` in einer Zeile „Wochenbudget befristet: <von> bis <bis> · <n> Minuten“, gilt deren Zahl. Nach dem
+    Ende gilt von selbst wieder die erste Zeile."""
+    if zeitpunkt:
+        for von, bis, minuten in BEFRISTET_RE.findall(text or ""):
+            raum = _zeitraum(von, bis)
+            if raum and raum[0] <= zeitpunkt < raum[1] and int(minuten):
+                return int(minuten)
     treffer = WOCHENBUDGET_RE.search(text or "")
     return int(treffer.group(1)) if treffer else None
 
@@ -730,6 +738,7 @@ def endspurt_beginn(beginn: datetime) -> datetime:
 ZEITRAUM = r"(\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}) bis (\d{2}\.\d{2}\.\d{4} \d{2}:\d{2})"
 AKTION_RE = re.compile(r"^Nutzung zählt anders: " + ZEITRAUM + r" · mal (\d+(?:[.,]\d+)?)[ \t]*$", re.MULTILINE)
 OHNE_BREMSE_RE = re.compile(r"^Ohne Bremse: " + ZEITRAUM + r"[ \t]*$", re.MULTILINE)
+BEFRISTET_RE = re.compile(r"^Wochenbudget befristet: " + ZEITRAUM + r" · (\d+) Minuten[ \t]*$", re.MULTILINE)
 # Zeiträume, in denen eine Minute anders zählt (Aktionen von Anthropic): (von, bis, Faktor). main() liest sie aus fahrplan.md.
 AKTIONEN: list[tuple[datetime, datetime, float]] = []
 
@@ -1119,7 +1128,7 @@ def befehl_fahrplan(rolle: str) -> int:
             print(meldung)
             if not arbeiten:
                 return 10
-    budget = lies_wochenbudget(text)
+    budget = lies_wochenbudget(text, zeitpunkt)
     if arbeiten and budget and normale_rolle(rolle) in GEBREMST:
         try:
             arbeiten, zeile = wochenbudget_zeile(budget, zeitpunkt)
@@ -1355,7 +1364,7 @@ def befehl_lage() -> int:
         print("Wochenbericht fällig: " + ("nein (seit dem Neustart lief „Planen & Bericht“ schon)" if wochenbericht_da(seit_neustart)
                                           else "ja (erster Lauf „Planen & Bericht“ seit dem Neustart)"))
     fahrplan_text = FAHRPLAN.read_text(encoding="utf-8") if FAHRPLAN.exists() else ""
-    budget = lies_wochenbudget(fahrplan_text)
+    budget = lies_wochenbudget(fahrplan_text, zeitpunkt)
     if bis := ohne_bremse_bis(fahrplan_text, zeitpunkt):
         print(f"Ohne Bremse bis {berlin(bis)}: Wochenbudget und Notbremse gelten bis dahin nicht.")
     if budget:

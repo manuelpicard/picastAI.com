@@ -168,7 +168,7 @@ Solange der Autopilot aus ist, starten die geplanten Aufgaben weiter, enden aber
 
 Stand ansehen: `python3 docs/autopilot/ap.py schalter`. Jedes Umschalten steht als Kommentar im Issue. War der Autopilot in einer Woche zusammen länger als sechs Stunden aus, stellt „Planen & Bericht“ das Wochenbudget für diese Woche nicht nach (siehe [Fahrplan](fahrplan.md)).
 
-Ganz ohne Starts: in der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern oder Termine auf „Pause“ oder „arbeiten“ setzen.
+Ganz ohne Starts: in der Claude-App unter „Geplante Aufgaben“ (oder auf claude.ai/code/routines) die Aufgaben „Kunibert Autopilot · …“ ausschalten. Ausschalten löscht nichts. Langsamer oder schneller: im [Fahrplan](fahrplan.md) das Wochenbudget ändern (nur für eine Zeit: Zeile „Wochenbudget befristet: … bis … · … Minuten“, danach gilt von selbst wieder das alte) oder Termine auf „Pause“ oder „arbeiten“ setzen.
 
 ## Verlauf des Auftrags (seit 11.12.2026 hier statt in `auftrag.md`)
 
