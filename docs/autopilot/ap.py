@@ -16,14 +16,17 @@ Aufrufe im Repo-Ordner:
   python3 docs/autopilot/ap.py notbremse [stand|loesen]    Notbremse ansehen oder lösen (lösen nur im Chat mit dem Betreiber)
 
 Rückgabe von `fahrplan`: 0 arbeiten, 10 Pause (auch wenn der Autopilot aus ist).
-Rückgabe von `lauf … start`: 0 eingetragen, 10 Pause (ein anderer Lauf arbeitet noch an der Werkstatt).
+Rückgabe von `lauf … start`: 0 eingetragen, 10 Pause (ein anderer Lauf arbeitet noch an der Werkstatt, oder der Lauf
+gehört in die alte Woche).
 Rückgabe von `mergen`: 0 gemergt, 1 rot, 2 läuft noch, 3 erst main einmergen,
 4 nicht erlaubt, 5 gemergt, aber main danach rot. Sonst: 0 gut, 1 Fehler.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -56,6 +59,9 @@ ENDSPURT_DAUER = timedelta(hours=25)
 # Seit 18.12.2026 (Wort des Betreibers: „das wochenlimit sollte immer aufgebraucht werden“) zehn Stunden statt zwei
 # (Do 22:00 bis Fr 07:59): Prüfen 23:23, Bauen 01:37, 04:37 und 06:37 verbrauchen, was übrig ist.
 SCHLUSSRUNDE_DAUER = timedelta(hours=10)
+# Läufe, die in der Schlussrunde am Wochenlimit hängen bleiben, wachen beim Neustart von selbst wieder auf (Fr 25.12.2026,
+# 08:02 bis 08:06: vier Läufe). So lange nach dem Neustart gilt ein Lauf ohne eigenen Start als einer von ihnen.
+NACH_DEM_NEUSTART = timedelta(hours=2)
 # Ziel für die Arbeitsliste: Darüber entstehen neue Punkte nur noch für Prio 1 und 2 (Regeln in backlog.md).
 LISTE_ZIEL = 80
 ISSUE_BERICHTE = "Wochen-Autopilot: Berichte"
@@ -609,11 +615,48 @@ def entscheide_fahrplan(zeilen, rolle: str, zeitpunkt: datetime) -> tuple[bool, 
     return True, f"Fahrplan: {termin} im {name}: arbeiten ({phase(zeitpunkt)[1]})."
 
 
+def termin_seit_neustart(zeilen, rolle: str, zeitpunkt: datetime) -> bool:
+    """Lag seit dem Neustart des Wochenlimits schon ein Termin dieser Rolle? Rollen ohne Termin in der Tabelle: ja."""
+    b = zeitpunkt.astimezone(BERLIN)
+    minuten = [minute for r, minute, _, _ in zeilen if normale_rolle(r) == normale_rolle(rolle)]
+    for minute in minuten:
+        termin = b.replace(hour=minute // 60, minute=minute % 60, second=0, microsecond=0)
+        if termin > b:
+            termin -= timedelta(days=1)
+        if termin >= wochenbeginn(b):
+            return True
+    return not minuten
+
+
+def aus_alter_woche(zeilen, rolle: str, zeitpunkt: datetime, eigener_start: datetime | None = None) -> str:
+    """Warum dieser Lauf nach dem Neustart des Wochenlimits nichts Neues beginnt, sonst „“ (Auftrag, Abschnitt 2,
+    Schlussrunde: „Nach dem Neustart (Fr 08:00) beginnst du keinen neuen Punkt mehr, machst nur den laufenden fertig“).
+
+    Bis zum ersten Termin der Rolle in der neuen Woche gehört ein Lauf in die alte, wenn sein Eintrag „Start“ vor dem
+    Neustart liegt oder wenn er keinen hat und der Neustart höchstens NACH_DEM_NEUSTART her ist.
+    """
+    if termin_seit_neustart(zeilen, rolle, zeitpunkt):
+        return ""
+    beginn = wochenbeginn(zeitpunkt)
+    if eigener_start:
+        return (f"Dieser Lauf begann {berlin(eigener_start)}, vor dem Neustart des Wochenlimits ({berlin(beginn)}). Er macht "
+                "nur fertig, was er schon angefangen hat, trägt sein Ende ein und beginnt nichts Neues"
+                ) if eigener_start < beginn else ""
+    if zeitpunkt - beginn < NACH_DEM_NEUSTART:
+        return (f"Der Neustart des Wochenlimits war {berlin(beginn)}, und „{rolle}“ hatte seither keinen Termin: Dieser Lauf "
+                "gehört in die alte Woche und beginnt nichts Neues")
+    return ""
+
+
 # ---------------------------------------------------------------- Wochenbudget
 
 WOCHENBUDGET_RE = re.compile(r"^[ \t>*_-]*Wochenbudget\b[^:\n]*:[ \t*_]*(\d+)\s*Minuten", re.IGNORECASE | re.MULTILINE)
 LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·([^·\n]*)")
 GENANNTER_START_RE = re.compile(r"\(Start ((?:Mo|Di|Mi|Do|Fr|Sa|So) \d{2}\.\d{2}\. \d{2}:\d{2})\)")
+# So kennzeichnet `lauf … ende` ein Ende, zu dem dieser Lauf nie einen Start eingetragen hat. Es zählt für keinen Lauf.
+OHNE_START = "(ohne Start)"
+# Steht seit 25.12.2026 am Ende jeder Start-Zeile: Daran findet ein Lauf seinen Start auch in einem neuen Container wieder.
+KENNUNG_RE = re.compile(r"·\s*Kennung ([0-9a-f]{8})\s*$")
 # `lauf … start` merkt sich hier die Uhrzeit seiner Zeile, `lauf … ende` nennt sie. Jeder Lauf hat seinen eigenen Container.
 START_MERKER = Path(tempfile.gettempdir()) / "kunibert-autopilot-start.json"
 # Diese Rollen zählen zum Verbrauch, je Minute mit ihrem Gewicht (Fassung 9, 04.12.2026): Bauen und Prüfen
@@ -745,8 +788,8 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
 
     Seit Fassung 20 (22.12.2026) laufen mehrere Läufe derselben Rolle zugleich. Seit 23.12.2026 nennt das Ende darum
     seinen Start: „Ende · Bauen · Mi 23.12. 14:32 (Start Mi 23.12. 12:21) · …“. Liegt der vor den Einträgen (Neustart
-    der Woche), zählt das Ende nicht. Nennt ein Ende keinen Start (ältere Einträge, neuer Container), gilt die beste
-    Vermutung: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
+    der Woche), zählt das Ende nicht; „(ohne Start)“ (seit 25.12.2026) zählt auch nicht. Fehlt die Angabe (ältere
+    Einträge, von Hand geschrieben), gilt die beste Vermutung: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
     das 5-Stunden-Fenster wartet, endet auch nach sechs Stunden noch). Starts vor „Notbremse · gelöst“ kommen zuletzt.
     """
     laeufe: list[Lauf] = []
@@ -763,7 +806,7 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
         art, name, uhrzeit = treffer.group(1).lower(), treffer.group(2).strip(), treffer.group(3).strip()
         if art == "start":
             laeufe.append(Lauf(zeit, name, uhrzeit))
-        else:
+        elif OHNE_START not in uhrzeit:
             genannt = GENANNTER_START_RE.search(uhrzeit)
             enden.append((zeit, normale_rolle(name), genannt.group(1) if genannt else ""))
     for zeit, rolle, genannt in enden:
@@ -1038,6 +1081,9 @@ def befehl_fahrplan(rolle: str) -> int:
         return 0
     text = FAHRPLAN.read_text(encoding="utf-8")
     zeitpunkt = jetzt()
+    if grund := nach_dem_neustart(lies_fahrplan(text), rolle, zeitpunkt):
+        print(f"Fahrplan: {grund}. Pause. Lauf beenden.")
+        return 10
     arbeiten, meldung = entscheide_fahrplan(lies_fahrplan(text), rolle, zeitpunkt)
     print(meldung)
     if arbeiten and in_schlussrunde(zeitpunkt):
@@ -1463,7 +1509,7 @@ def merke_start(rolle: str, uhrzeit: str) -> None:
             return
         START_MERKER.write_text(json.dumps({"rolle": normale_rolle(rolle), "uhrzeit": uhrzeit}), encoding="utf-8")
     except OSError:
-        pass   # dann nennt das Ende keinen Start, und lies_laeufe vermutet ihn
+        pass   # dann sucht das Ende seinen Start im Laufprotokoll (eigener_start)
 
 
 def gemerkter_start(rolle: str) -> str:
@@ -1476,6 +1522,47 @@ def gemerkter_start(rolle: str) -> str:
         return ""
 
 
+def kennung() -> str:
+    """Acht Zeichen, die in allen Containern desselben Laufs gleich sind (Prüfsumme seiner Sitzung), sonst „“.
+    Das Laufprotokoll ist öffentlich: Die Sitzung selbst steht dort nicht."""
+    sitzung = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "")
+    return hashlib.sha256(sitzung.encode("utf-8")).hexdigest()[:8] if sitzung else ""
+
+
+def start_im_protokoll(eintraege: list[dict], rolle: str, kennzeichen: str) -> str:
+    """Die Uhrzeit aus der jüngsten Start-Zeile dieser Rolle mit dieser Kennung, sonst „“."""
+    gefunden = ""
+    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
+        erste = (eintrag.get("body") or "").split("\n", 1)[0]
+        zeile, marke = LAUF_ZEILE_RE.match(erste), KENNUNG_RE.search(erste)
+        if (zeile and marke and kennzeichen and marke.group(1) == kennzeichen and zeile.group(1).lower() == "start"
+                and normale_rolle(zeile.group(2)) == normale_rolle(rolle)):
+            gefunden = zeile.group(3).strip()
+    return gefunden
+
+
+def eigener_start(rolle: str, zeitpunkt: datetime, nummern: list[int] | None = None) -> str | None:
+    """Die Uhrzeit aus der Start-Zeile dieses Laufs: aus dem Merker, sonst über die Kennung aus dem Laufprotokoll der
+    letzten sieben Tage. „“: Er hat keinen Start eingetragen. None: nicht zu klären (keine Kennung, Protokoll nicht lesbar)."""
+    if uhrzeit := gemerkter_start(rolle):
+        return uhrzeit
+    if not kennung():
+        return None
+    try:
+        eintraege = [k for n in (nummern or finde_issues(ISSUE_LAEUFE))
+                     for k in eigene_kommentare(n, seit=zeitpunkt - timedelta(days=7), seiten=5)]
+    except (GhFehler, OSError, ValueError, KeyError, TypeError):
+        return None
+    return start_im_protokoll(eintraege, rolle, kennung())
+
+
+def nach_dem_neustart(zeilen, rolle: str, zeitpunkt: datetime) -> str:
+    """`aus_alter_woche` mit dem eigenen Start dieses Laufs. Das Laufprotokoll liest er nur, wenn es darauf ankommt."""
+    if termin_seit_neustart(zeilen, rolle, zeitpunkt):
+        return ""
+    return aus_alter_woche(zeilen, rolle, zeitpunkt, zeit_aus(eigener_start(rolle, zeitpunkt) or "", zeitpunkt))
+
+
 def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
     zeitpunkt = jetzt()
     nummer = finde_issue(
@@ -1484,6 +1571,10 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
                       "Fehlt die Ende-Zeile, hat meist das Nutzungslimit den Lauf abgebrochen. "
                       "Siehe `docs/autopilot/README.md`."),
     )
+    if art == "start" and FAHRPLAN.exists():
+        if grund := nach_dem_neustart(lies_fahrplan(FAHRPLAN.read_text(encoding="utf-8")), rolle, zeitpunkt):
+            print(f"Pause: {grund}. Nichts eingetragen. Lauf beenden, ohne neue Zeile „Start“.")
+            return 10
     if art == "start" and normale_rolle(rolle) in GEBREMST:
         try:
             laufend = laufende_werkstatt(eigene_kommentare(nummer, seit=zeitpunkt - ABBRUCH_NACH, seiten=3), zeitpunkt)
@@ -1497,9 +1588,12 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
             return 10
     if art == "start":
         merke_start(rolle, "")
-    start = gemerkter_start(rolle) if art == "ende" else ""
-    zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}" + (f" (Start {start})" if start else "")
-             + (f" · {kurz(ergebnis, 200)}" if ergebnis else ""))
+    angabe = ""
+    if art == "ende":
+        start = eigener_start(rolle, zeitpunkt, [nummer])
+        angabe = f" (Start {start})" if start else f" {OHNE_START}" if start == "" else ""
+    zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}{angabe}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
+             + (f" · Kennung {kennung()}" if art == "start" and kennung() else ""))
     gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
     if art == "start":
         merke_start(rolle, berlin(zeitpunkt))

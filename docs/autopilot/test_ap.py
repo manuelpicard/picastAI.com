@@ -406,7 +406,8 @@ class ZugleichTest(unittest.TestCase):
             with mock.patch.object(ap, "START_MERKER", Path(ordner) / "a"):
                 self.assertEqual(ap.gemerkter_start("Prüfen"), "", "gehört einer anderen Rolle")
                 self.assertEqual(ap.gemerkter_start("Bauen"), "Mi 23.12. 07:22")
-                with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), self.assertRaises(ap.GhFehler):
+                with mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), \
+                        mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 23, 15, 38)), self.assertRaises(ap.GhFehler):
                     ap.befehl_lauf("Bauen", "start", "")
                 self.assertEqual(ap.gemerkter_start("Bauen"), "", "ein gescheiterter Start lässt keinen alten Merker liegen")
             (Path(ordner) / "a").write_text("[]", encoding="utf-8")
@@ -430,6 +431,54 @@ class ZugleichTest(unittest.TestCase):
                     eintrag(b(2026, 12, 19, 11, 0), "Ende · Bauen · Sa 19.12. 11:00 · ohne Angabe"),
                     eintrag(b(2026, 12, 19, 12, 0), "Ende · Bauen · Sa 19.12. 12:00 (Start Sa 19.12. 09:37) · fertig")]
         self.assertEqual([l.ende for l in ap.lies_laeufe(gemischt)], [b(2026, 12, 19, 12, 0), b(2026, 12, 19, 11, 0)])
+
+    def test_ende_ohne_eigenen_start(self):
+        """25.12.2026: Ein Lauf, der nie einen Start eingetragen hat, meldete ein Ende. Es traf den Lauf, der gerade arbeitete."""
+        protokoll = []
+
+        def posten(pfad, methode="GET", daten=None):
+            protokoll.append(eintrag(uhr, daten["body"]))
+
+        def melde(sitzung, container, zeit, art, fehler=None):
+            nonlocal uhr
+            uhr = zeit
+            with mock.patch.dict(ap.os.environ, {"CLAUDE_CODE_REMOTE_SESSION_ID": sitzung}), \
+                    mock.patch.object(ap, "START_MERKER", Path(ordner) / container), mock.patch.object(ap, "jetzt", return_value=zeit), \
+                    mock.patch.object(ap, "eigene_kommentare", side_effect=fehler or (lambda *a, **k: list(protokoll))), \
+                    mock.patch.object(ap, "finde_issue", return_value=1), mock.patch.object(ap, "gh", side_effect=posten), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                return ap.befehl_lauf("Bauen", art, "Tag 1" if art == "ende" else "")
+
+        uhr = None
+        with tempfile.TemporaryDirectory() as ordner:
+            self.assertEqual(melde("cse_a", "a", b(2026, 12, 23, 15, 38), "start"), 0)
+            self.assertEqual(melde("cse_b", "b", b(2026, 12, 23, 16, 0), "start"), 10, "es arbeitet schon jemand")
+            self.assertEqual(melde("cse_b", "b", b(2026, 12, 23, 16, 1), "ende"), 0)
+            self.assertEqual(protokoll[1]["body"], "Ende · Bauen · Mi 23.12. 16:01 (ohne Start) · Tag 1")
+            self.assertEqual(ap.laufende_werkstatt(protokoll, b(2026, 12, 23, 16, 2)), [(b(2026, 12, 23, 15, 38), "Bauen")])
+            # Neuer Container, der Merker ist weg: Die Kennung führt zum eigenen Start.
+            self.assertRegex(protokoll[0]["body"], r"^Start · Bauen · Mi 23\.12\. 15:38 · Kennung [0-9a-f]{8}$")
+            self.assertNotIn("cse_a", protokoll[0]["body"], "das Protokoll ist öffentlich")
+            self.assertEqual(melde("cse_a", "neu", b(2026, 12, 23, 19, 33), "ende"), 0)
+            self.assertEqual(protokoll[2]["body"], "Ende · Bauen · Mi 23.12. 19:33 (Start Mi 23.12. 15:38) · Tag 1")
+            self.assertEqual([l.ende for l in ap.lies_laeufe(protokoll)], [b(2026, 12, 23, 19, 33)])
+            # Nicht zu klären (keine Kennung oder Protokoll nicht lesbar): keine Angabe, es gilt die Vermutung.
+            self.assertEqual(melde("", "c", b(2026, 12, 23, 20, 0), "ende"), 0)
+            self.assertEqual(melde("cse_c", "c", b(2026, 12, 23, 20, 1), "ende", fehler=ap.GhFehler("500")), 0)
+            self.assertEqual([e["body"] for e in protokoll[3:]],
+                             ["Ende · Bauen · Mi 23.12. 20:00 · Tag 1", "Ende · Bauen · Mi 23.12. 20:01 · Tag 1"])
+            self.assertEqual(melde("", "c", b(2026, 12, 23, 20, 2), "start"), 0)
+            self.assertEqual(protokoll[-1]["body"], "Start · Bauen · Mi 23.12. 20:02", "ohne Sitzung keine Kennung")
+
+    def test_start_im_protokoll(self):
+        eintraege = [eintrag(b(2026, 12, 24, 9, 0), "Start · Prüfen · Do 24.12. 09:00 · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 24, 8, 0), "Start · Bauen (Nacht) · Do 24.12. 08:00 · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 24, 7, 0), "Start · Bauen · Do 24.12. 07:00 · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 24, 9, 30), "Ende · Bauen · Do 24.12. 09:30 (Start Do 24.12. 08:00) · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 24, 10, 0), "Start · Bauen · Do 24.12. 10:00")]
+        self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", "0123abcd"), "Do 24.12. 08:00", "der jüngste eigene")
+        self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", "ffffffff"), "")
+        self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", ""), "")
 
     def test_kein_fehlalarm_nach_dem_loesen(self):
         eintraege = [
@@ -678,6 +727,60 @@ class FahrplanMitBudgetTest(unittest.TestCase):
         for rolle, zeit in (("Bauen", b(2026, 11, 30, 6, 40)), ("Prüfen", b(2026, 11, 30, 23, 25)),
                             ("Planen & Bericht", b(2026, 11, 30, 18, 10)), ("Bauen", b(2026, 12, 4, 0, 40))):
             self.assertEqual(self.rufe(rolle, zeit, schalter=aus), 10, rolle)   # auch im Endspurt
+
+
+class NachDemNeustartTest(unittest.TestCase):
+    """Fr 25.12.2026: Vier Läufe der Schlussrunde hingen am Wochenlimit, wachten um 08:00 auf und sollten laut Fahrplan arbeiten."""
+    tabelle = """| Rolle | Zeit | Wochenmodus | Endspurt |
+|---|---|---|---|
+| Prüfen | 23:23 | arbeiten | arbeiten |
+| Bauen | 01:37 | Pause | arbeiten Fr |
+| Bauen | 04:37 | Pause | arbeiten Fr |
+| Bauen | 06:37 | arbeiten | arbeiten |
+| Bauen | 15:37 | arbeiten | arbeiten |
+| Planen & Bericht | 18:07 | arbeiten Mo Mi Fr | arbeiten Mo Mi Fr |
+"""
+    zeilen = ap.lies_fahrplan(tabelle)
+
+    def test_ohne_eigenen_start(self):
+        for rolle, zeit in (("Bauen", b(2026, 12, 25, 8, 2)), ("Prüfen", b(2026, 12, 25, 8, 4)), ("Bauen", b(2026, 12, 25, 9, 59)),
+                            ("Planen & Bericht", b(2026, 12, 25, 8, 0))):
+            self.assertIn("nichts Neues", ap.aus_alter_woche(self.zeilen, rolle, zeit), rolle)
+        for rolle, zeit in (("Bauen", b(2026, 12, 25, 7, 59)), ("Bauen", b(2026, 12, 25, 6, 38)), ("Prüfen", b(2026, 12, 24, 23, 24)),
+                            ("Bauen", b(2026, 12, 25, 10, 0)), ("Bauen", b(2026, 12, 25, 15, 38)), ("Bauen", b(2026, 12, 26, 8, 2)),
+                            ("Planen & Bericht", b(2026, 12, 25, 18, 8)), ("Prüfen", b(2026, 12, 25, 23, 24)),
+                            ("Unbekannt", b(2026, 12, 25, 8, 2))):
+            self.assertEqual(ap.aus_alter_woche(self.zeilen, rolle, zeit), "", f"{rolle} {zeit}")
+
+    def test_mit_eigenem_start(self):
+        davor, danach = b(2026, 12, 24, 23, 24), b(2026, 12, 25, 8, 30)
+        meldung = ap.aus_alter_woche(self.zeilen, "Prüfen", b(2026, 12, 25, 11, 30), davor)
+        self.assertIn("begann Do 24.12. 23:24", meldung)
+        self.assertIn("macht nur fertig", meldung)
+        self.assertEqual(ap.aus_alter_woche(self.zeilen, "Bauen", b(2026, 12, 25, 9, 0), danach), "", "in der neuen Woche begonnen")
+        self.assertEqual(ap.aus_alter_woche(self.zeilen, "Bauen", b(2026, 12, 25, 15, 38), davor), "", "ab dem ersten Termin")
+        self.assertEqual(ap.aus_alter_woche(self.zeilen, "Bauen", b(2026, 12, 25, 7, 30), davor), "", "Schlussrunde")
+
+    def test_befehle(self):
+        """`fahrplan` und `lauf … start` geben 10 zurück, ein Start wird nicht eingetragen."""
+        alt = [eintrag(b(2026, 12, 24, 23, 24), "Start · Prüfen · Do 24.12. 23:24 · Kennung 0123abcd")]
+        for rolle, zeit, protokoll, erwartet in (
+                ("Bauen", b(2026, 12, 25, 8, 2), alt, 10), ("Bauen", b(2026, 12, 25, 15, 38), alt, 0),
+                ("Prüfen", b(2026, 12, 25, 11, 30), alt, 10), ("Prüfen", b(2026, 12, 25, 11, 30), [], 0),
+                ("Prüfen", b(2026, 12, 25, 8, 4), ap.GhFehler("500"), 10)):
+            ausgabe = io.StringIO()
+            lesen = {"side_effect": protokoll} if isinstance(protokoll, Exception) else {"return_value": protokoll}
+            with tempfile.TemporaryDirectory() as ordner, mock.patch.object(ap, "FAHRPLAN", Path(ordner) / "fahrplan.md"), \
+                    mock.patch.object(ap, "jetzt", return_value=zeit), mock.patch.object(ap, "kennung", return_value="0123abcd"), \
+                    mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
+                    mock.patch.object(ap, "schalter_stand", return_value=ap.Schalter()), \
+                    mock.patch.object(ap, "finde_issues", return_value=[86]), mock.patch.object(ap, "finde_issue", return_value=86), \
+                    mock.patch.object(ap, "eigene_kommentare", **lesen), mock.patch.object(ap, "gh") as gh, \
+                    mock.patch.object(ap, "merke_start"), contextlib.redirect_stdout(ausgabe):
+                ap.FAHRPLAN.write_text(self.tabelle, encoding="utf-8")
+                self.assertEqual(ap.befehl_fahrplan(rolle), erwartet, f"{rolle} {zeit}: {ausgabe.getvalue()}")
+                self.assertEqual(ap.befehl_lauf(rolle, "start", ""), erwartet, f"{rolle} {zeit}")
+                self.assertEqual(gh.call_count, 0 if erwartet else 1)
 
 
 class PrueflisteTest(unittest.TestCase):
