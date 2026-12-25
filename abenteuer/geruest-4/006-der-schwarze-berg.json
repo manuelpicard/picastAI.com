@@ -394,7 +394,7 @@
   },
   "sieg_wurf": {
    "text": [
-    "Mit zange: Er schwingt die lange Zange, wie man Heu auf einen Wagen wirft, und lässt los. Der Stein fliegt, ein roter Strich, weit über das Sims hinaus, weit über alles hinaus, bis in die Mitte, und fällt. Der Drache sieht ihn fallen. Er denkt nicht nach. Er wirft sich herum, saust an Kunibert vorbei, dass es ihm den Helm vom Kopf reißt, und stürzt hinterher. (Der Helm liegt drei Schritte weiter und hat jetzt auch eine Beule. Geworfen wird drei Schritte vom Rand, ohne Drehung: Die Zange ist lang genug.)"
+    "Mit zange: Er packt den Stein mit der langen Zange, schwingt sie, wie man Heu auf einen Wagen wirft, und lässt los. Der Stein fliegt, ein roter Strich, weit über das Sims hinaus, weit über alles hinaus, bis in die Mitte, und fällt. Der Drache sieht ihn fallen. Er denkt nicht nach. Er wirft sich herum, saust an Kunibert vorbei, dass es ihm den Helm vom Kopf reißt, und stürzt hinterher. (Der Helm liegt drei Schritte weiter und hat jetzt auch eine Beule. Geworfen wird drei Schritte vom Rand, ohne Drehung: Die Zange ist lang genug.)"
    ],
    "merkt": [
     "sieg",
@@ -432,7 +432,7 @@
    "merkt": "kam_rand",
    "weiter": "u_abend",
    "text": [
-    "Mit zange, aber sie war im Spalt: Er schwingt die lange Zange. Aber vorn ist das Eisen noch rot, und rotes Eisen ist weich. Sie biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims und kollert in eine Ritze, tief unter den Fels. Da leuchtet er für sich allein. Der Drache sieht nur noch schwarze Steine, einen neben dem anderen.",
+    "Mit zange, aber sie war im Spalt: Er packt den Stein mit der langen Zange und schwingt sie. Aber vorn ist das Eisen noch rot, und rotes Eisen ist weich. Sie biegt sich, ganz langsam, wie ein müder Grashalm, und lässt los, wo sie will. Der Stein plumpst auf das Sims und kollert in eine Ritze, tief unter den Fels. Da leuchtet er für sich allein. Der Drache sieht nur noch schwarze Steine, einen neben dem anderen.",
     "Kunibert liegt flach hinter dem Felsen, bis das Brüllen weit weg ist. Dann angelt er sich den Stein mit Seil und Kessel zurück. Am Abend klopft der Glockengießer die Zange wieder gerade. Heiß machen kann sie, ruft er. Werfen kann sie auch. Aber nicht beides hintereinander!"
    ]
   },
@@ -595,7 +595,7 @@
   },
   "f_abwarten": {
    "text": [
-    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Er steht mitten im Wind, und er steht dort lange. Da wird sogar kalt, was durch und durch glüht: erst die Ränder, dann die Mitte, dann die Linien."
+    "Abwarten: Kunibert steht da und kann sich nicht entscheiden. Werfen, halten, hinlegen. Er steht mitten im Wind, und er steht dort lange. Da wird auch der heißeste Stein kalt: erst die Ränder, dann die Mitte, dann die Linien."
    ],
    "weiter": "u_dunkel"
   },

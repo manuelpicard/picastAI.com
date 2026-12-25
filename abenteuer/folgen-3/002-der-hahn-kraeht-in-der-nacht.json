@@ -8,8 +8,8 @@
       "text": [
         { "text": "Der Hahn krähte, und Ritter Kunibert machte die Augen auf. So geht das jeden Morgen im Gasthaus. Kräht der Hahn, ist der Tag da.", "klang": "morgenlied" },
         { "text": "Er setzte sich auf die Bettkante und zog den linken Stiefel an. Draußen krähte es noch einmal. Kunibert tastete nach dem rechten Stiefel. Er sah ihn nicht. Er sah überhaupt nichts.", "klang": "hahn" },
-        "Es war stockdunkel. Im kleinen Fenster standen noch alle Sterne, nur der Mond war weg. Das war kein Morgen. Das war mitten in der Nacht. Und so kalt war es, dass Kunibert den einen Stiefel gleich anließ.",
-        { "wenn": "stunde", "text": "Der Mond weg, und der Hahn kräht. Kunibert wusste, was das hieß. Irgendwo im Dorf war jetzt der Dieb. Und der Ritter hatte erst einen Stiefel an." },
+        "Es war stockdunkel. Das war kein Morgen. Das war mitten in der Nacht. Und so kalt war es, dass Kunibert den einen Stiefel gleich anließ.",
+        { "wenn": "stunde", "text": "Im kleinen Fenster standen noch alle Sterne, nur der Mond war weg. Der Mond weg, und der Hahn kräht. Kunibert wusste, was das hieß. Irgendwo im Dorf war jetzt der Dieb. Und der Ritter hatte erst einen Stiefel an." },
         { "wenn": { "nicht": "stunde" }, "text": "Vielleicht hatte der Hahn sich geirrt. Aber er krähte nicht wie einer, der sich irrt. Er krähte wie einer, der etwas zu melden hat." }
       ],
       "frage": "Mitten in der Nacht kräht der Hahn. Was tut Kunibert?",
@@ -64,7 +64,9 @@
     },
     "topf": {
       "text": [
-        { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder. Da war es wieder ein ganz gewöhnliches Haus, und Kunibert schlief ein, so wie er war.", "stimmen": ["wirtin"] },
+        { "text": "Da klirrte es unten. Klong. Die Wirtin sah unter ihren schweren Topf, ob die Glut noch lag. „Noch da“, hörte Kunibert sie sagen. Klong, der Topf saß wieder.", "stimmen": ["wirtin"] },
+        { "wenn": "stunde", "text": "Hier im Haus war der Dieb also nicht. Und draußen im Dunkeln holte ihn ein Ritter mit einem Stiefel auch nicht mehr ein." },
+        "Da war es wieder ein ganz gewöhnliches Haus, und Kunibert schlief ein, so wie er war.",
         "Als er zum zweiten Mal aufwachte, schien die Sonne, und er hatte immer noch einen Stiefel an.",
         { "text": "Er machte das kleine Fenster auf und gähnte. Beim Gähnen gehen die Augen zu, da kann man nichts machen. Als er sie wieder aufmachte, saß draußen die Dohle, und auf dem Fensterbrett lag ein Hölzchen, schwarz und angekohlt. Sonst holte sie immer etwas. Heute brachte sie etwas. Das war fast noch verdächtiger.", "klang": "dohle" },
         { "wenn": "schuppe", "text": "Die wollte tauschen! Kunibert steckte schnell die graue Schuppe ein, die unter dem anderen Stiefel lag." },
@@ -159,7 +161,7 @@
     "m_abwarten": {
       "text": [
         "Kunibert wartete erst einmal ab. Vielleicht kam ja einer von selbst vorbei, der etwas gesehen hatte. Es kam auch einer. Es war der Müller. Er setzte sich an den Tisch und erzählte seine Geschichte jedem, der zur Tür hereinkam.",
-        "Beim ersten Mal war der Topf so groß wie ein Eimer. Beim zweiten Mal war er so groß wie ein Fass. Beim dritten Mal war er so groß wie der Kessel im Waschhaus, und den tragen sonst drei Frauen. Nur eins kam nie vor: was in dem Topf drin war. Das fiel Kunibert auf.",
+        "Beim ersten Mal war der Topf so groß wie ein Eimer. Beim zweiten Mal war er so groß wie ein Fass. Beim dritten Mal war er so groß wie der Kessel im Waschhaus, und den tragen sonst drei Frauen. Nur eins kam nie vor: was in dem Topf drin war. Danach fragte auch keiner.",
         "Am Nachmittag half er den Waschfrauen, das Feuer unter ihrem Kessel wieder in Gang zu bringen. Er trug Holz, bis der Kessel dampfte. Neben der Tür stand ein Korb voll Wäsche, frisch und weich und noch warm von der Sonne. Kunibert setzte sich hinein, nur ganz kurz.",
         "Als er aufwachte, wurde es draußen schon dunkel. Eine Waschfrau hatte ihn zugedeckt, mit einem Tischtuch."
       ],
@@ -197,7 +199,7 @@
       "text": [
         { "text": "„Was hast du heute Nacht gesehen?“, fragte Kunibert. Die Hände der Bäckerin blieben stehen. Sie ging zur Tür und machte sie zu. Dann erzählte sie es. Aber sie erzählte es dem Teig, nicht ihm.", "stimmen": ["kunibert"] },
         "Etwas Graues, sagte sie. Lang und grau, man hat es im Dunkeln kaum gesehen. Es ist ins Waschhaus hinein. Dann kam es wieder heraus und flog fort, ganz tief über dem Bach. Und da hat es geglimmt, mitten im Bauch, ganz rot. Wie eine Laterne mit rotem Glas. Nur dass keiner sie getragen hat.",
-        { "wenn": { "nicht": "glutbauch" }, "text": "Kunibert dachte nach. Hinein war es grau. Im Waschhaus lag die Glut. Und heraus kam es mit einem roten Licht im Bauch. „Das war keine Laterne“, sagte er. „Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
+        { "wenn": { "nicht": "glutbauch" }, "text": "Kunibert dachte nach. Hinein ging es grau. Im Waschhaus lag die Glut. Und heraus kam es mit einem roten Licht im Bauch. „Das war keine Laterne“, sagte er. „Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
         { "wenn": "glutbauch", "text": "Rot von innen! Kunibert musste nicht lange nachdenken. Genau so hatte gestern der Rand der grauen Schuppe geleuchtet. „Das war keine Laterne“, sagte er. „Der hat die Glut in sich, und sie scheint ihm durch die Haut. Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] }
       ],
       "weiter": "b_glimmer_weg"
@@ -280,7 +282,7 @@
     "h_weide": {
       "text": [
         "Das Lamm hatte der Junge mit einem Griff heraus. Dafür brauchte er keinen Ritter. Also ging Kunibert am Bach entlang, in den Nebel hinein.",
-        "Zuerst sah er noch seine Stiefel. Dann sah er sie nicht mehr. Dong! Sein Helm war gegen einen Baum gestoßen. Es war die alte Weide."
+        "Zuerst sah er noch seine Stiefel. Dann sah er sie nicht mehr. Dong! Sein Helm war gegen einen Baum gestoßen. Es war die alte Weide. Unter ihren Zweigen war der Nebel dünner."
       ],
       "weiche": [
         {

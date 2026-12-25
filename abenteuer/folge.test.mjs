@@ -408,6 +408,8 @@ test("schonGewusst: gefragt wird nur, was Kunibert hier noch nicht sicher weiß"
   const ende = { text: [{ wenn: "wort", text: "Das kannte er." }, "Aus."], ende: true };
   // Nur ein Weg merkt es: Die Frage ist echt.
   assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b" }), w: { text: ["Hm."], weiter: "b" }, b: ende })), []);
+  // Beide Tasten merken es, das Abwarten nicht: Auch dann ist die Frage echt.
+  assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b", merkt: "wort" }), w: { text: ["Hm."], weiter: "b" }, b: ende })), []);
   // Alle Wege merken es, auch das Abwarten: Danach zu fragen, ist sinnlos.
   assert.deepEqual(schonGewusst(folge({ a: wahl({ ziel: "b", merkt: "wort" }, { ziel: "b", merkt: ["wort", "mehr"] }), w: { text: ["Hm."], merkt: "wort", weiter: "b" }, b: ende })), [{ knoten: "b", wort: "wort" }]);
   // Der Knoten merkt es selbst: auch in einer Weiche und unter „nicht“.
