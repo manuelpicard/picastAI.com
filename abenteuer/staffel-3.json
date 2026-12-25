@@ -46,7 +46,7 @@
   "dabei": [
     {
       "wenn": "glutkasten",
-      "text": "Ein Kasten aus Eisen mit einem Deckel an einer Kette."
+      "text": "Der Schmied hat einen Kasten aus Eisen gebaut, mit einem Deckel an einer Kette."
     },
     {
       "wenn": "laternen",
@@ -75,7 +75,7 @@
     "stunde": "Der Dieb kommt nur in klaren Nächten, gleich nachdem der Mond untergegangen ist. Dann kräht der Hahn.",
     "laternen": "Der Kutscher leiht seine zwei Kutschenlaternen. Ein Zug an der Schnur, und beide springen auf einmal auf.",
     "augenzu": "Beim Schnuppern hat der Dieb die Augen offen. Beim Schlürfen kneift er sie zu.",
-    "glutbauch": "Wenn der Dieb Glut gefressen hat, leuchtet er rot zwischen den Rippen.",
+    "glutbauch": "Der Dieb trägt Glut in sich. Hat er gefressen, leuchtet er rot von innen.",
     "v_daumen": "Die alte Frau hat gesagt: Du trägst einen Daumen auf der Stirn.",
     "v_mehl": "In der Nacht an der Esse lag Mehl auf dem Boden.",
     "v_glas": "In der Nacht an der Esse stand das Stundenglas der Bäckerin neben Kunibert.",
@@ -99,5 +99,11 @@
     "k_weide2": "Beim zweiten Versuch lag die Glut am Bach unter der alten Weide.",
     "o_glut2": "Beim zweiten Versuch hat Kunibert gewartet, bis der Drache von innen leuchtete."
   },
-  "rueckblick": {}
+  "rueckblick": {
+    "001-der-kalte-herd": [
+      "Beim letzten Mal war die Glut gestohlen, im Gasthaus, beim Schmied und beim Köhler.",
+      "Der Schmied glaubte, es war die alte Frau im Wald, aber Kunibert wollte erst Spuren suchen.",
+      "Am Abend saß ein schwerer Topf über der neuen Glut, denn der Dieb konnte wiederkommen."
+    ]
+  }
 }
