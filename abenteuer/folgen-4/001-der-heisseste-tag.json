@@ -125,7 +125,7 @@
       "wahl": {
         "schwert": {"sagt": "Mitten über die Lichtung laufen, offen und schnell, bis zur Tür.", "ziel": "fr_laufen"},
         "schild": {"sagt": "Am Bach entlang schleichen und ihr etwas für das Regal suchen.", "ziel": "fr_kiesel"},
-        "laterne": {"sagt": "Im Farn liegen bleiben und nachsehen, warum er gerade jetzt so tief kreist.", "ziel": "fr_sehen"}
+        "laterne": {"sagt": "Sich in den Farn legen und zusehen, was der Drache als Nächstes tut.", "ziel": "fr_sehen"}
       },
       "warten": {"ziel": "fr_abwarten"}
     },
@@ -182,13 +182,13 @@
     "fr_bleibt": {
       "text": [
         "Kunibert blieb, und der Drache blieb auch.",
-        {"klang": "knistern", "text": "Mittags fing es auf dem Regal an zu knistern. Gleich darauf fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen sie beide mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte die alte Frau. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]}
+        {"klang": "knistern", "text": "Mittags fing es auf dem Regal an zu knistern. Gleich darauf fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen Kunibert und die alte Frau mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte sie. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]}
       ],
       "weiter": "haus_regel"
     },
     "fr_bleibt_gesehen": {
       "text": [
-        {"text": "Kunibert blieb, und der Drache blieb auch. Am Nachmittag fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen sie beide mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte die alte Frau. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]},
+        {"text": "Kunibert blieb, und der Drache blieb auch. Am Nachmittag fauchte es oben, und durch alle Ritzen wurde es hell. Da liefen Kunibert und die alte Frau mit Eimern zum Bach und zurück, bis das Moosdach nur noch rauchte. „Im Frühling hat er da oben nur gesessen und gehorcht“, sagte sie. „Jetzt spuckt er.“ Erst am Abend flog der Drache heim zu seinen heißen Felsen.", "stimmen": ["alte_frau", "alte_frau"]},
         {"wenn": "nass", "text": "Drinnen blubberte ihr Topf wie immer, und auf dem Regal schlief der Stein in seinem nassen Moos."},
         {"wenn": {"nicht": "nass"}, "text": "Drinnen blubberte ihr Topf wie immer, und auf dem Regal lag der Stein, schwarz und still, mit feinen roten Linien."},
         {"text": "„Mittags scheint jetzt die Sonne auf den Stein“, sagte Kunibert. „Dann wird er wach, und der Drache hört es.“ „Jeden Mittag“, sagte die alte Frau, „wenn der Schatten am kleinsten ist. Wohin du auch gehst.“", "stimmen": ["kunibert", "kunibert", "alte_frau", "alte_frau"]}

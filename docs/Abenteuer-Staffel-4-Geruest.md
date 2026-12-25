@@ -1,6 +1,6 @@
 # Staffel 4: Gerüst für alle Tage
 
-**Stand:** 23.12.2026. Entwurf (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Am selben Tag hat ein unabhängiger Leser (Claude Opus) es gelesen und zehn Befunde aufgeschrieben. Danach hat Claude Opus es in zwei Läufen überarbeitet und neu gerechnet (Abschnitt „Lektorat“). Dann hat ein zweiter unabhängiger Leser (Claude Opus) Tag 6 und 7 gelesen und zwölf Befunde aufgeschrieben; auch die sind eingearbeitet (Abschnitt „Zweites Gegenlesen, 23.12.2026“). Diese letzte Überarbeitung hat noch kein unabhängiger Leser gelesen. Vorläufig, bis der Betreiber es ändert. Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 4, Sommer: Die Reise zu den Feuerbergen“, und das Gerüst von Staffel 3 als Anschluss und Muster ([`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md)).
+**Stand:** 23.12.2026. Entwurf (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Am selben Tag hat ein unabhängiger Leser (Claude Opus) es gelesen und zehn Befunde aufgeschrieben. Danach hat Claude Opus es in zwei Läufen überarbeitet und neu gerechnet (Abschnitt „Lektorat“). Dann hat ein zweiter unabhängiger Leser (Claude Opus) Tag 6 und 7 gelesen und zwölf Befunde aufgeschrieben; auch die sind eingearbeitet (Abschnitt „Zweites Gegenlesen, 23.12.2026“). Diese letzte Überarbeitung hat am 25.12.2026 ein dritter Leser (Claude Fable) gelesen; was er fand, steht unter „Offen“, erster Punkt. Vorläufig, bis der Betreiber es ändert. Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 4, Sommer: Die Reise zu den Feuerbergen“, und das Gerüst von Staffel 3 als Anschluss und Muster ([`Abenteuer-Staffel-3-Geruest.md`](Abenteuer-Staffel-3-Geruest.md)).
 
 Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und was kostet, und wo jedes Wort später wirkt. Den erzählten Text macht die Folgen-Werkstatt; das Gerüst sagt nur, was passiert. Plan der Staffel: [`Abenteuer-Staffel-4.md`](Abenteuer-Staffel-4.md).
 
@@ -21,7 +21,7 @@ Dieses Gerüst legt fest, was an jedem Tag geschieht, welche Wahl was bringt und
 ```bash
 node abenteuer/geruest.mjs --staffel 4      # rechnet alle Wege durch alle sieben Tage, wenige Sekunden
 node --test abenteuer/geruest.test.mjs      # dieselben Grenzen für alle Staffeln (mehrere Minuten)
-node abenteuer/pruefen.mjs                  # alle Staffeln; Staffel 4 hat noch keine Folge
+node abenteuer/pruefen.mjs                  # alle Staffeln; von Staffel 4 gibt es bisher nur Tag 1
 ```
 
 Die Gerüst-Dateien liegen in `abenteuer/geruest-4/`, im Format der Folgen, mit `"geruest": true`. Die Texte darin sind Notizen für die Werkstatt, keine Erzählung: ohne wörtliche Rede in Anführungszeichen, damit sie ohne Stimmen gültig sind. Sätze, die später wörtlich fallen sollen, stehen trotzdem im Wortlaut da.
@@ -30,7 +30,7 @@ Die Gerüst-Dateien liegen in `abenteuer/geruest-4/`, im Format der Folgen, mit 
 
 Zwei Regeln gelten für alle und fallen an Tag 1 hörbar:
 
-1. **Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach.** Dann knistert und leuchtet er, und der Drache kommt. Das geschieht an jedem Tag der Reise einmal. Kaltes Wasser macht ihn wieder still.
+1. **Mittags, wenn die Sonne ganz oben steht, wird der Stein von selbst wach.** Dann knistert und leuchtet er, und der Drache kommt. Das geschieht an jedem Tag der Reise einmal. Kaltes Wasser macht ihn wieder still (das hört an Tag 1 nur, wer das nasse Moos sieht; alle anderen an Tag 2 an der Tränke).
 2. **Der Stein knistert, wenn man ihn nach Süden dreht.** Das kennt das Kind seit dem Herbst. Jetzt ist es der Weg.
 
 Der Rest ist Wissen und Ausrüstung. Jedes Wort hat zwei bis vier Quellen an den Tagen 1 bis 5:
@@ -79,7 +79,7 @@ Das Muster heißt: hin (kühl und dunkel), hindurch, wach machen, hinein. Tag 6 
 
 **Der Ort der vierten Frage, Tag 6:** Unter der Kante steht ein breites Sims vor. Nur an einer Stelle ist die Kante schräg, und der Fels fällt glatt bis in die Glut. Dort liegt ein Buckel im Fels, hinter dem gerade ein Ritter knien kann. Schild und Laterne geschehen dort. Zum Ausholen ist dort kein Platz: Wer wirft, steht über dem Sims, drei Schritte vor dem Rand, und schwingt die Zange, wie man Heu auf einen Wagen wirft. Er dreht sich nicht.
 
-**Der Ort der vierten Frage, Tag 7:** Vor dem Guckloch steht der Fels Kunibert bis an die Brust. Er steht immer dahinter, nie darin, und beugt sich nie hinaus. „Für einen Drachen ist es ein Mauseloch.“ Der Stein kommt nass aus Rinne oder Tuch: Die Hitze aus dem Schlund macht ihn erst trocken, dann rot. Der Drache liegt genau darüber auf dem Rand, mit dem Rücken zum Schlund. Zwei der drei Gänge führen hin, der mit dem Schlamm nicht.
+**Der Ort der vierten Frage, Tag 7:** Vor dem Guckloch steht der Fels Kunibert bis an die Brust. Er steht immer dahinter, nie darin, und beugt sich nie hinaus. „Für einen Drachen ist es ein Mauseloch.“ Ob der Stein aus der Rinne kommt, aus dem nassen Tuch oder unter der Asche hervor: Die Hitze aus dem Schlund macht ihn rot, durch und durch. Der Drache liegt genau darüber auf dem Rand, mit dem Rücken zum Schlund. Zwei der drei Gänge führen hin, der mit dem Schlamm nicht.
 
 **Jede Folge ist zu hören, bevor sie zählt,** und sie kommt als Letztes vor der Frage. Davor stehen an Tag 6 bei Frage 3 und 4 und an Tag 7 bei jeder Frage höchstens zwei Erinnerungen, auch wenn Kunibert mehr weiß (an Tag 6 bei Frage 3 dazu ein Satz zum Stand der Sonne). Vor der dritten Frage tropft der Stein, oder der Schatten ist schon lang. Vor der vierten hängt die Zangenspitze herunter wie eine Kerze in der Sonne, der Stiel raucht, der Stein wird im Wind schwarz, oder der Drache kommt flach von der Seite. Kein Satz sagt, was das bedeutet.
 
@@ -208,7 +208,7 @@ Vier Fragen (Tabelle im Abschnitt „Der Berg“). Vor jeder Frage erinnert ein 
 | `u_zurueckgeholt` (`kam_rand`) | Er denkt, der Drache meint ihn | Ein Mann erzählt von seinem Eimer. `gier` |
 | `u_ausgekuehlt` (`kam_rand`) | Der Stein wird auf der Kante schwarz. Kunibert zieht ihn weg, bevor der Drache da ist | „Außen heiß ist schnell kalt“, sagt Kunibert selbst. Der Glockengießer: „So etwas nimmt man gleich!“ Kein Wort |
 | `u_zu_frueh` (`kam_rand`) | Er lässt los, als die Flügel noch schlagen | Ein Kind erzählt vom Misthaufen. `sturz` |
-| `u_stiel` (`kam_rand`) | Der Stiel bricht, der Stein liegt unter dem Kessel | Ein neuer Stiel. „So etwas Heißes hält keiner lange in die Luft.“ Kein Wort |
+| `u_stiel` (`kam_rand`) | Der Stiel bricht, der Stein liegt unter dem Kessel | Ein neuer Stiel. „Holz hält so etwas nicht lange aus“, sagt Kunibert. Kein Wort |
 | `u_flach` (`kam_rand`) | Der Drache kommt von der Seite und kann abbiegen | Der Türmer: „Wer unten fliegt, der stürzt nicht.“ Er zeigt auf die große Glocke. Kein Wort |
 | `u_dunkel` (`kam_rand`) | Er kann sich nicht entscheiden, der Stein wird dunkel | Zwei Kinder spielen Drache. „Du musst früher loslassen. Oder später. Aber irgendwann musst du.“ Kein Wort |
 
@@ -237,7 +237,7 @@ Darum ist der Tag immer zu gewinnen. **Bei diesen vier Knoten darf man Text kür
 
 Die vier Fragen stehen im Abschnitt „Der Berg“. Neu gegen Tag 6 sind Weg, Tageszeit, Figuren (eine Ziegenherde) und die Aufgabe, den Stein im Warmen dunkel zu halten. Ähnliche Bilder (das Schlammloch, der Umhang) trifft kein Kind zweimal: Wer sie an Tag 6 hatte, hat danach das Wort und kommt an Tag 7 dort nicht mehr hin. Vor jeder Frage stehen höchstens zwei Erinnerungen, und die Folge der letzten Antwort steht zuletzt.
 
-Drei Stellen, an denen man die Folge ahnen kann: Vor Frage 1 kaut die kleinste Ziege, eine weiße, schon an Kuniberts Umhang (für alle, die Folge `k_ziege2`). Läuten die Glocken, will der Drache hinunter und nachsehen, wie an Tag 5 gelernt. „Aber dann wäre der Rand leer. Also bleibt er.“ Und wer ohne `echo` in den Schlund ruft (`u7_stimme`), hört es von überall zurückrufen und fährt selbst herum. Dabei kollert der Stein nach innen. „Rufen kann da unten, wer will. Der Drache sucht etwas, das leuchtet.“
+Drei Stellen, an denen man die Folge ahnen kann: Vor Frage 1 kaut die kleinste Ziege, eine weiße, schon an Kuniberts Umhang (für alle, die Folge `k_ziege2`). Läuten die Glocken, will der Drache hinunter und nachsehen, wie an Tag 5 gelernt. „Aber dann wäre der Rand leer. Also bleibt er liegen, starrt nur auf das Dorf und schüttelt den Kopf.“ Und wer ohne `echo` in den Schlund ruft (`u7_stimme`), hört es von überall zurückrufen und fährt selbst herum. Dabei kollert der Stein nach innen. „Rufen kann da unten, wer will. Der Drache sucht etwas, das leuchtet.“
 
 **Umkehr an Tag 7:** Jede endet unten im Dorf, der Stein liegt wieder im Kasten. Niemand schenkt am Abend noch etwas, und niemand nennt eine Frist. Vorher kommt ein kleiner Nachmittag mit einer oder zwei kleinen Wahlen (unten), dann der Hinweis, dann der Abend. Der Grund war das Gerät: Bis Karte Format 12 (24.12.2026) vergaß Kunibert, was er am letzten Tag bekommen hatte. Heute behält er es; die Regel bleibt, denn er hat schon, was er braucht. „Gestern“ fällt nach einer Umkehr nicht. Dafür gibt es **genau einen Hinweis**, beiläufig und je nach Frage. Er zeigt auf etwas, das Kunibert schon hat und das an dieser Frage geht:
 
@@ -245,7 +245,7 @@ Drei Stellen, an denen man die Folge ahnen kann: Vor Frage 1 kaut die kleinste Z
 | --- | --- | --- |
 | Frage 1, Hang | `faden_weg` | `glocken`: Die Seile hängen noch neben jeder Tür, eins schaukelt. Sonst `atem`: Er zählt beim Essen mit, wie lange der Dampf am Hang steht |
 | Frage 2, Gabelung | `faden_gang` | `sohlen`: unten nur ein wenig schwarz. Sonst `atem`: Es zieht kühl durch die Kammer. Sonst `linien`: Er fährt mit dem Finger die dünnste nach. Sonst sagt ein Satz, was gestört hat (die Ziege oder die Sonne) |
-| Frage 3, der Stein wird wach | `faden_dunkel` | `glut`: „Unten vor der Tür steht der kleine Topf. Alle gehen daran vorbei. Keiner sieht, dass es darin glüht.“ Sonst `zange`: Die Kinder lassen sie in den Brunnen hinunter, sie reicht bis ins Wasser. Sonst `nass`: Das dicke Tuch hängt über dem Balken und tropft immer noch. War die Ziege dabei: „Nur an die Ziegen darfst du es nicht lassen.“ |
+| Frage 3, der Stein wird wach | `faden_dunkel` | `glut`: „Unten vor der Tür steht der kleine Topf. Alle gehen daran vorbei. Keiner sieht, dass es darin glüht.“ Sonst `zange`: Die Kinder stecken sie ins Regenfass, sie reicht durch das Wasser bis auf den Grund. Sonst `nass`: Das dicke Tuch hängt über dem Balken und tropft immer noch. War die Ziege dabei: „Nur an die Ziegen darfst du es nicht lassen.“ |
 | Frage 4, Guckloch | `faden_ende` | `gier`: Die Kinder spielen Drache mit einem Apfel; wer ihn hinlegt und weggeht, wird nicht gefangen. Sonst `zange`: Eine Katze tappt nach dem Lichtfleck, den sie an die Mauer wirft |
 
 Danach für alle: Die Kinder erklären, was sie anders gemacht hätten. „Es sind elf verschiedene Pläne. Einer ist ziemlich gut.“ Die Alte: „Der Gang läuft nicht weg.“
@@ -288,7 +288,7 @@ Die Messlatte erlaubt 1 800. **Wer auf dem Weg zum Sieg etwas dazuschreibt, stre
 
 Die Knoten von `reisefertig` bis `heim_bruecke` gehören nur zum Morgen danach. Nach einem Sieg an Tag 7 geht es kurz über `wagen` oder `karren` und `fahrt`.
 
-**Die Heimreise (für alle, die gewonnen haben):** Mit `pferd` kommt der Braune um die Ecke, und der Kutscher muss mit. Ohne `pferd` nimmt ihn ein Eselskarren mit bis zum Fluss, dort wartet der Kutscher. Unterwegs schläft Kunibert. Ob es ein Tag war oder viele, sagt niemand. Am Wald steht die alte Frau. „Er ist drin. Und er bleibt.“ Sie: „Dann ist das Brett jetzt frei.“ Ob ihr das gefällt, sagt sie nicht.
+**Die Heimreise (für alle, die gewonnen haben):** Mit `pferd` kommt der Braune um die Ecke, und der Kutscher muss mit. Ohne `pferd` nimmt ihn ein Eselskarren mit bis zum Fluss, dort wartet der Kutscher. Unterwegs schläft Kunibert. Ob es ein Tag war oder viele, sagt niemand. Am Wald steht die alte Frau. „Er ist drin. Und er bleibt.“ Sie: „Dann ist das Regal jetzt frei.“ Ob ihr das gefällt, sagt sie nicht.
 
 **Der letzte Abend:** Aus der Küche summt es: Kuniberts Lied. Als er die Tür aufmacht, hört es auf. Der Schmied bekommt den leeren Kasten zurück. Die Wirtin fährt mit dem Daumen über die Beule im Kessel und hängt ihn an seinen Haken. Niemand fragt etwas. Dann bleibt sie neben dem Tisch stehen und sagt etwas, das sie noch nie gesagt hat: „Und? War es weit?“ – „Hin schon.“ Sie gibt ihm noch eine Kelle. Im Dachzimmer ist der Balken schief, genau richtig schief. Vor dem kleinen Fenster steht der Himmel voller Sterne. „Nur ganz unten im Süden, wenn man es weiß, ist er ein klein wenig rot, wie unter einem Deckel.“
 
@@ -362,6 +362,8 @@ Stand 23.12.2026, in dieser Sitzung gerechnet: alle sieben Tage als Gerüst, ach
 | Wörter ohne Wirkung | keine | keine |
 | Zwei Tasten mit demselben Ziel | keine | keine |
 
+**Nachtrag 25.12.2026:** Seit Tag 1 als Folge da ist (PR #389), rechnet das Skript diesen Tag mit seinen kleinen Wahlen: 69 330 084 084 Wege mit Tasten, 9 705 786 765 312 mit dem Abwarten, an Tag 1 höchstens 6 Wahlen je Weg. Alle Anteile in der Tabelle sind gleich geblieben (31,6 %, 20,3 %, Raten 19,5 % und 6,2 %, 158 Pläne). Mit jeder weiteren Folge ändern sich die Wegezahlen wieder.
+
 **Warum sich nach dem zweiten Gegenlesen nur die ersten drei Zeilen und die Wahlen je Weg geändert haben:** Das Skript zählt Wege, und eine kleine Wahl macht aus einem Weg vier, ohne am Ausgang etwas zu ändern. Am Morgen danach kamen drei dazu (mal 64), nach einer Umkehr bei Frage 1 und 2 zwei (mal 16), bei Frage 3 und 4 eine (mal 4). Der Weg zum Sieg an Tag 7 bekam keine: Es sind wie vorher 9 551 854 016 Wege. Umkehren und Morgen danach werden also öfter gezählt, darum sinkt der Anteil der Siege. Leichter oder schwerer ist nichts geworden: Raten, erster Versuch, Pläne und die Fälle nach einer Umkehr sind genau gleich.
 
 Was die Zahlen sagen (Einschätzung): Der erste Versuch ist etwas schwerer als im Frühling und leichter als im Winter. Raten über beide Versuche liegt mit 19,5 % knapp unter der Grenze. Das kommt von der Hilfe am Morgen von Tag 7 und davon, dass `atem` und `glut` viele Quellen haben. **Wer noch eine Quelle für ein Wort dazunimmt, reißt die Grenze leicht.** Die 40,7 % (33 von 81 Tastenfolgen) gelten nur für Kinder, die fast alles gefunden haben.
@@ -401,7 +403,7 @@ Der Epilog (Staffel 5, drei Tage) erntet diese Dinge. Jedes steht im Gerüst ein
 | Tag | Spur | Wofür |
 | --- | --- | --- |
 | 1 | Der Topf der alten Frau wird hörbar still, als sie den Stein hergibt. Sie legt ein Scheit nach | Epilog, Tag 1: der kalte Topf |
-| 1, 7 | Der graue Kiesel aus dem Bach. Mit `bezahlt` liegt er schon auf dem Brett. Ohne `bezahlt` dreht sie am Waldrand einen in der Hand | Epilog, Tag 1: Auf dem Fleck aus Ruß liegt ein grauer Kiesel |
+| 1, 7 | Der graue Kiesel aus dem Bach. Am Waldrand hat die alte Frau einen in der Hand; mit `bezahlt` zeigt sie ihn Kunibert, ohne `bezahlt` steckt sie ihn ein. Beides stimmt auch, wenn Kunibert ihr an Tag 1 keinen gebracht hat (`bezahlt` kann aus Staffel 3 kommen) | Epilog, Tag 1: Auf dem Fleck aus Ruß liegt ein grauer Kiesel |
 | 7 | Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Ob ihr das gefällt, sagt sie nicht | Epilog, Tag 1: kein Rauch, und die Frage, ob sie es bereut |
 | 2, 7 | Der Kasten des Schmieds kommt leer zurück ins Dorf. „Hat gehalten.“ | Epilog, Tag 1: Glut darin tragen |
 | 1, 2, 4, 5 | Glut unter Asche: Sie lebt, und keiner sieht sie | Epilog, Tag 1: Glut durch den nassen Wald tragen |
@@ -496,7 +498,7 @@ Ein zweiter unabhängiger Leser (Claude Opus) hat Tag 6 und 7 gelesen und nachge
 | 6 | Die Umkehr an Tag 7 war sehr kurz | Erledigt: je Frage ein eigener Nachmittag mit kleiner Wahl, bei Frage 1 und 2 noch eine zweite. Bei Frage 1 sind es im Mittel 781 statt 521 Wörter |
 | 7 | `u_gewartet` passte nicht zum Folgenden | Erledigt: „Der Weg durch die Asche“ und der Traum von der Asche stimmen auch für den, der nicht losging |
 | 8 | Glocken wirkten an Tag 7 anders als gelernt | Erledigt: Er will hinunter und nachsehen, aber dann wäre der Rand leer |
-| 9 | Der nasse Stein glühte sofort | Erledigt: erst trocken, dann rot |
+| 9 | Der nasse Stein glühte sofort | Erledigt: erst trocken, dann rot (seit 25.12.2026 ohne „trocken“, weil er nicht auf jedem Weg nass ist) |
 | 10 | Der Mittagsstein war nicht „durch und durch“ heiß | Erledigt: erst die Linien, dann alles dazwischen |
 | 11 | Die Folge der Ziege war nicht zu ahnen | Erledigt, **etwas anders:** Die weiße Ziege kaut für alle schon am Umhang, nicht nur mit `pferd`. Die Erinnerung mit `pferd` fällt nämlich manchmal weg |
 | 12 | Kleinere Stellen | Erledigt: „Jetzt hält er sich selber fest“, die Kralle „ungeschickt wie ein Fäustling“, „Dort“ steht der Wagen |
@@ -518,7 +520,7 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 
 ## Offen
 
-- **Die Überarbeitung nach dem zweiten Gegenlesen** hat noch kein unabhängiger Leser gelesen, vor allem nicht die neuen kleinen Szenen an Tag 7.
+- **Die Überarbeitung nach dem zweiten Gegenlesen** hat am 25.12.2026 ein dritter unabhängiger Leser (Claude Fable) gelesen: Tag 1, 6 und 7 ganz, auch die neuen kleinen Szenen, Tag 2 bis 5 nur an den geänderten Stellen. Nichts Schweres. Die Fehler an Tag 2, 6 und 7 sind behoben (unter anderem: der Kiesel am Waldrand stimmt jetzt für jeden, der Drache sieht beim Läuten auf das Dorf, die Quelle ist unten kalt, das gefressene Tuch wird ersetzt).
 - **Der Morgen von Tag 7 klingt bei jeder Wiederholung gleich.** Er stimmt jedes Mal, aber wer den Tag zum vierten Mal spielt, hört dieselben Sätze noch einmal. Das Gerät weiß nicht, das wievielte Mal es ist. Die Umkehr bei Frage 1 ist mit im Mittel 781 Wörtern weiter die kürzeste.
 - **Frage 4 an Tag 6 kann ohne richtige Antwort bleiben.** Nachgerechnet am 23.12.2026 mit einem kleinen Skript außerhalb des Repos (60 000 Zufallswochen; an Tag 6 nimmt das Kind bei jeder Frage eine Antwort, die weiterführt): Von den Wochen, die bis Frage 4 kommen, hat dort jede fünfte (20 %) keine richtige Antwort mehr, mit Abwarten an den Tagen davor jede dritte (34 %). Danach kommt Tag 7, und der ist immer zu gewinnen. Ob ein Kind das als gerecht empfindet, muss die Hörprobe zeigen.
 - **Viele Folgen auf einmal:** An Tag 6 und 7 wirken zehn kleine Folgen zwischen den Fragen: je Weg höchstens drei an Tag 6 und eine an Tag 7. Ob ein Sechsjähriger sie hört, ist die größte offene Frage.
@@ -538,7 +540,7 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat dieses Gerüst gelesen. Ein unabhängiger Leser (Claude Opus) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Den Stand von jetzt hat noch niemand gelesen außer dem Lauf, der ihn geschrieben hat.
+- Kein Mensch und kein Kind hat dieses Gerüst gelesen. Ein unabhängiger Leser (Claude Opus) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Ein dritter (Claude Fable) hat am 25.12.2026 Tag 1, 6 und 7 gelesen; Tag 2 bis 5 hat seit dem ersten Lesen niemand mehr ganz gelesen.
 - Geprüft ist es mit dem Skript und den Tests. Dazu hat Claude Opus nach der ersten Überarbeitung jeden Knoten im Wortlaut gelesen und rund zehn Wege durch Tag 6 oder 7 am Stück, einige davon erst ab der Mitte. Das ist ein kleiner Teil aller Wege. Ein kleines Skript außerhalb des Repos hat 40 000 Zufallswochen durchgespielt: Jeder Knoten kam vor, keiner blieb ohne Text, und nur zwei Sätze ab fünf Wörtern konnte ein Kind an zwei Tagen gleich hören (das Erwachen unter dem schiefen Balken an Tag 6 und 7, und den Schluss des Rätselsatzes; beides mit Absicht). Nach dem zweiten Gegenlesen sind mehr als zehn Wege durch Tag 6 und 7 am Stück gelesen, auch mehrere, bei denen Tag 7 zwei- oder dreimal hintereinander kommt. Die Zufallswochen sind danach nicht noch einmal gelaufen.
 - Ob die Kosten zwischen den Fragen für ein Kind hörbar und gerecht sind.
 - Ob ein Sechsjähriger die Reise allein gut hört: allein in der Schlucht, das Feuer auf dem Fluss, die Nacht im Berg, die Nase im Guckloch.
@@ -550,5 +552,4 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, ob die Welt so stimmt (das Ende im Schlund, der Weg innen durch den Berg, das Lied, der Wortlaut am letzten Abend, Stimmen für Fährfrau und Alte).
-- **Claude:** vor dem Schreiben von Tag 7 die neuen kleinen Szenen kurz gegenlesen lassen (Nachmittage nach der Umkehr, Morgen danach), von einem Leser, der die Absichten nicht kennt.
-- **Folgen-Werkstatt:** Tag 1 als Entwurf, sobald in Staffel 2 und 3 keine Station mehr frei ist.
+- **Folgen-Werkstatt:** Tag 1 Hörprobe, dann Tag 2 als Entwurf, sobald in Staffel 3 keine Station mehr frei ist.

@@ -1,6 +1,6 @@
 # Staffel 4: Die Reise zu den Feuerbergen (Plan)
 
-**Stand:** 23.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Ein unabhängiger Leser hat es gelesen und zehn Befunde aufgeschrieben; danach hat Claude Opus es überarbeitet. Ein zweiter Leser hat Tag 6 und 7 gelesen und zwölf Befunde aufgeschrieben; auch die sind eingearbeitet (Gerüst, Abschnitt „Zweites Gegenlesen, 23.12.2026“). Noch keine Folge ist geschrieben. Alles hier ist vorläufig, bis der Betreiber es ändert.
+**Stand:** 23.12.2026. Das Gerüst für alle sieben Tage ist als Entwurf da (Station 4 der Folgen-Werkstatt, im Chat gebaut): angefangen von Claude Fable, fertig gebaut und durchgerechnet von Claude Opus. Ein unabhängiger Leser hat es gelesen und zehn Befunde aufgeschrieben; danach hat Claude Opus es überarbeitet. Ein zweiter Leser hat Tag 6 und 7 gelesen und zwölf Befunde aufgeschrieben; auch die sind eingearbeitet (Gerüst, Abschnitt „Zweites Gegenlesen, 23.12.2026“). Tag 1 ist als Entwurf geschrieben (PR #389), die anderen Tage noch nicht. Alles hier ist vorläufig, bis der Betreiber es ändert.
 
 Grundlage: [`Kunibert-Bogen.md`](Kunibert-Bogen.md), Abschnitt „Staffel 4, Sommer: Die Reise zu den Feuerbergen“. Das Gerüst mit allen Wahlen, Wörtern und Zahlen: [`Abenteuer-Staffel-4-Geruest.md`](Abenteuer-Staffel-4-Geruest.md) und `abenteuer/geruest-4/`. Maß für jede Folge: [`Abenteuer-Messlatte.md`](Abenteuer-Messlatte.md). Muster: [`Abenteuer-Staffel-3.md`](Abenteuer-Staffel-3.md).
 
@@ -60,7 +60,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 23.12.2026; das Gerüst ist gegengelesen, danach überarbeitet und durchgerechnet; Tag 6 und 7 sind ein zweites Mal gegengelesen, die zwölf Befunde eingearbeitet; noch kein Tag ist geschrieben)
+**Werkstatt:** offen (seit 23.12.2026; das Gerüst ist gegengelesen, danach überarbeitet und durchgerechnet; Tag 6 und 7 sind ein zweites Mal gegengelesen, die zwölf Befunde eingearbeitet; Tag 1 ist als Entwurf geschrieben)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
@@ -74,7 +74,7 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 
 ## Nicht geprüft
 
-- Kein Mensch und kein Kind hat das Gerüst gelesen oder gehört. Ein unabhängiger Leser (Claude) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Den Stand von jetzt hat noch niemand gelesen außer dem, der ihn gemacht hat. Durchgerechnet ist er mit dem Skript und den Tests.
+- Kein Mensch und kein Kind hat das Gerüst gelesen oder gehört. Ein unabhängiger Leser (Claude) hat den ersten Stand gelesen, ein zweiter Tag 6 und 7 nach der ersten Überarbeitung. Ein dritter (25.12.2026) Tag 1, 6 und 7. Durchgerechnet ist er mit dem Skript und den Tests.
 - Ob ein Sechsjähriger die Folgen zwischen den Fragen hört und als gerecht empfindet.
 - Ob die Schlucht, das Feuer auf dem Fluss, die Nacht im Berg und die große Nase am Guckloch für ein Kind gut sind, das allein hört.
 - Ob die Schwierigkeit stimmt. Das Skript zählt Wege, nicht Kinder.
@@ -83,7 +83,7 @@ Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit 
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, wenn an der Staffel etwas anders sein soll (das Ende im Schlund, der zweite Versuch innen durch den Berg, das Lied, die Frage der Wirtin, Stimmen für Fährfrau und Alte).
-- **Claude:** die neuen kleinen Szenen an Tag 7 von einem unabhängigen Leser gegenlesen lassen, spätestens bevor dieser Tag geschrieben wird. Was offen bleibt, steht im Gerüst unter „Offen“.
+- **Claude:** nichts vor dem nächsten Tag; die neuen kleinen Szenen an Tag 7 sind seit 25.12.2026 gegengelesen. Was offen bleibt, steht im Gerüst unter „Offen“.
 - **Claude (Wochen-Autopilot):** erst Staffel 2 und 3 mit Hörprobe und Überarbeitung. Dann hier Tag 2 als Entwurf (Station 1), danach die übrigen Tage der Reihe nach.
 - **Tag 2 nicht neu schreiben lassen:** Zwei unabhängige Rohfassungen (Claude Opus, 23.12.2026) liegen im Claude-Projekt unter `/mnt/project-files/geschichte-entwuerfe/staffel-4-tag-2/` (dort zuerst `LIES-MICH.md`). Es fehlen der blinde Vergleich, die Überarbeitung und der Anschluss an Tag 1.
 - **Tag 4 und Tag 6, Proben für die Überarbeitung:** Aus dem Blindtest der Modelle (25.12.2026) liegen im Claude-Projekt unter `/mnt/project-files/vergleich-opus56-fable-2026-12-25/texte/` je drei Fassungen einer langen Szene: `A-…` ist Tag 4 vom Erwachen bis zur Frage auf dem Fluss (Stand `zange`, `kreis`, `gier`), `B-…` ist Tag 6 mit Morgen, Asche und einer Umkehr (Stand `sohlen`, `nass`, `zange`, `atem`, `gier`). Das sind keine fertigen Tage: Station 1 schreibt beide wie immer neu, und die Schreiber bekommen die Proben nicht. Erst wer nach dem blinden Vergleich überarbeitet, darf gute Einfälle daraus nehmen (zum Beispiel das „Psst!“ der Kinder an Tag 6).

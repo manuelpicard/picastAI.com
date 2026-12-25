@@ -71,7 +71,7 @@
    "ohne_wahl": "schild",
    "wahl": {
     "schwert": {
-     "sagt": "Noch einmal auf den Kupferkessel schlagen, so laut er kann.",
+     "sagt": "Auf den Kupferkessel schlagen, so laut er kann.",
      "ziel": "re_kessel"
     },
     "schild": {
@@ -263,7 +263,7 @@
     "Im Tal sind alle Läden offen. Am Wald steht die alte Frau. Er ist drin, sagt Kunibert. Und er bleibt. Sie sieht lange nach Süden. Über dem Wald steigt dünner Rauch auf, wie von jedem anderen Haus. Dann ist das Regal jetzt frei, sagt sie. Ob ihr das gefällt, sagt sie nicht. (Ob sie es bereut, bleibt offen; der Epilog fragt danach.)",
     {
      "wenn": "bezahlt",
-     "text": "Mit bezahlt: Ganz frei ist es nicht, sagt sie dann. Da liegt ein grauer Stein aus dem Bach. Der kann nichts. Das habe ich gern."
+     "text": "Mit bezahlt: Dann macht sie die Hand auf. Darin liegt ein grauer Stein aus dem Bach. Der kann nichts, sagt sie. Das habe ich gern."
     },
     {
      "wenn": {
@@ -337,7 +337,7 @@
   },
   "na_glocke": {
    "text": [
-    "Der Glockengießer ruft: Links! und meint rechts. Kunibert zieht am Seil, bis er auf den Zehenspitzen steht und ihm der Helm über die Nase rutscht. Als die Glocke gerade ist, darf er sie einmal läuten, und zum ersten Mal seit dem Frühling hört der Alte wieder etwas. Er legt den Kopf schief. Ein bisschen tief, sagt er ganz leise. Aber schön. Dann ruft er wieder."
+    "Der Glockengießer ruft: Links! und meint rechts. Kunibert zieht am Seil, bis er auf den Zehenspitzen steht und ihm der Helm über die Nase rutscht. Als die Glocke gerade ist, darf er sie einmal läuten, und der Glockengießer, der sonst fast nichts hört, spürt sie bis in den Bauch. Er legt den Kopf schief. Ein bisschen tief, sagt er ganz leise. Aber schön. Dann ruft er wieder."
    ],
    "weiter": "reisefertig"
   },
@@ -592,14 +592,14 @@
   },
   "g_laeuten_gut": {
    "text": [
-    "Mit glocken: Da läuten sie alle, dass die Dächer summen. Die gelben Augen fahren herum. Der Drache will hinunter und nachsehen. Aber dann wäre der Rand leer. Also bleibt er und schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
+    "Mit glocken: Da läuten sie alle, dass die Dächer summen. Die gelben Augen fahren herum. Der Drache will hinunter und nachsehen. Aber dann wäre der Rand leer. Also bleibt er liegen, starrt nur auf das Dorf und schüttelt den Kopf, als hätte er Bienen im Ohr. Kunibert geht mitten auf dem Hang spazieren, die Schaufel über der Schulter. (Kostet: Der Drache hört nachher nichts.)"
    ],
    "weiter": "gabelung",
    "merkt": "k_ohren2"
   },
   "gabelung": {
    "text": [
-    "Bei der warmen Quelle ist ein Loch, so hoch wie Kunibert ohne Helm. Nach hundert Schritten teilt sich der Gang. Einer ist breit und glüht ganz hinten rot. Einer ist schmal. Einer riecht nach Schlamm. Nicht jeder führt zum Guckloch. Und lange suchen darf er nicht, denn die Wand ist warm wie eine Kuh.",
+    "Die Quelle ist oben warm und unten kalt. Daneben ist ein Loch, so hoch wie Kunibert ohne Helm. Drinnen teilt sich der Gang. Einer ist breit und glüht hinten rot. Einer ist schmal. Einer riecht nach Schlamm. Nicht jeder führt zum Guckloch. Lange suchen darf er nicht: Die Wand ist warm wie eine Kuh.",
     {
      "wenn": {
       "alle": [
@@ -803,7 +803,7 @@
      "text": "Wenn die Ziege dabei ist: Wo es wärmer wird, bleibt die Ziege stehen. Dumm ist sie nicht."
     },
     "Dann bläst ihm Luft ins Gesicht. Da ist das Guckloch. Der Fels steht Kunibert davor bis an die Brust. Für einen Drachen ist es ein Mauseloch. Tief unten liegt die Glut. Hoch oben, genau darüber, liegt der Drache auf dem Rand und sieht hinaus auf den Hang. Nur sein langer roter Schwanz hängt herunter. (Das Loch heißt nie Fenster: Ein Fenster hat jedes Kind neben dem Bett. Kunibert steht immer hinter dem Fels und beugt sich nie hinaus.)",
-    "Jetzt darf der Stein wach werden. Kunibert hält ihn auf der Schaufel ins Loch. Da ist es heißer als an jedem Mittag. Erst wird er trocken, dann rot. Oben schnuppert es. (Höchstens zwei Erinnerungen.)",
+    "Jetzt darf der Stein wach werden. Kunibert hält ihn auf der Schaufel ins Loch. Da ist es heißer als an jedem Mittag. Er wird rot, durch und durch. Oben schnuppert es. (Höchstens zwei Erinnerungen.)",
     {
      "wenn": "gier",
      "text": "Erinnerung an gier, als Sinnesreiz: Es sucht etwas, das leuchtet. Etwas, nicht jemanden."
@@ -1036,7 +1036,7 @@
   },
   "u7_zittern": {
    "text": [
-    "Ohne sturz: Aber worauf wartet er? Der Drache wirft sich in die Luft, die Flügel weit offen, und kommt näher, langsam, in großen Kreisen. Kuniberts Knie zittern. Er hält es nicht aus und springt mit dem Stein zurück in den Gang. Draußen rauscht es vorbei, einmal und noch einmal, und jemand schnauft enttäuscht."
+    "Ohne sturz: Aber worauf wartet er? Der Drache wirft sich in die Luft, die Flügel weit offen, und kommt näher, langsam, in großen Kreisen. Kuniberts Knie zittern. Er hält es nicht aus und springt mit dem Stein zurück in den Gang. Draußen rauscht es vorbei, einmal und noch einmal, und jemand schnauft enttäuscht. Da liegt der Stein schon in der Rinne. Es zischt."
    ],
    "weiter": "u7_erzaehlen"
   },
@@ -1080,7 +1080,16 @@
   "u7_zipfel": {
    "weiter": "u7_schlaf",
    "text": [
-    "Mit nass, aber die Ziege war dabei: Von dem guten Tuch ist ein Streifen übrig, so breit wie ein Schnürsenkel. Kunibert wickelt ihn um den Kasten, einmal, und macht eine Schleife. Es sieht hübsch aus. Es knistert. Es leuchtet. Die Ziege sieht zu und kaut. Da nimmt Kunibert den Kasten unter den einen Arm und die Ziege unter den anderen und rennt zur Quelle zurück."
+    "Mit nass, aber die Ziege war dabei: Von dem guten Tuch ist ein Streifen übrig, so breit wie ein Schnürsenkel. Kunibert wickelt ihn um den Kasten, einmal, und macht eine Schleife. Es sieht hübsch aus. Es knistert. Es leuchtet. Die Ziege sieht zu und kaut. Da nimmt Kunibert den Kasten unter den einen Arm und die Ziege unter den anderen und rennt zur Quelle zurück.",
+    {
+     "wenn": {
+      "eins": [
+       "glut",
+       "zange"
+      ]
+     },
+     "text": "Mit glut oder zange: Vor dem Turm nimmt ihm die Wäscherin den Streifen ab und legt ihm ein neues dickes Tuch über die Schulter. Sie sagt nichts dazu. (Ohne beide kommt das neue Tuch in faden_dunkel.)"
+    }
    ]
   },
   "u7_wach": {
@@ -1763,7 +1772,7 @@
        }
       ]
      },
-     "text": "Mit zange: Draußen lassen die Kinder die lange Zange in den Brunnen hinunter. Sie reicht bis ins Wasser, rufen sie. Ganz leicht!"
+     "text": "Mit zange: Draußen stecken die Kinder die lange Zange ins Regenfass. Sie reicht durch das Wasser bis auf den Grund, rufen sie. Ganz leicht!"
     },
     {
      "wenn": {
