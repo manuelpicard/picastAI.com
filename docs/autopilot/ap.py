@@ -277,7 +277,7 @@ def einstufen(pr: dict, zeitpunkt: datetime, checks=None, commit_zeit=None) -> t
         if zustand == "grün":
             return "fertig", "fertig, grün: mergen"
         if zustand == "rot":
-            return "fertig-rot", f"fertig, {text}: reparieren (Opus)"
+            return "fertig-rot", f"fertig, {text}: reparieren (Planen & Bericht)"
         return "fertig", f"fertig, {text}"
     if status.art == "blockiert":
         return "blockiert", f"blockiert ({status.grund or 'ohne Grund'}): nicht anfassen"
@@ -474,18 +474,18 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
                 + f" in Arbeit (offener PR oder im Chat). {sonst}")
     for tag, stand in frei:
         if stand.startswith("entwurf"):
-            return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf mit Fable, Bauen oder "
+            return (f"Tag {tag}: Hörprobe und Überarbeitung (Station 2: der nächste Lauf der Geschichte, Bauen oder "
                     "Prüfen, nie der Lauf, der ihn schrieb; Wartezeit nach dem Merge des Entwurfs: Auftrag, Abschnitt 6)")
     for tag, stand in frei:
         if stand.startswith("offen"):
-            return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf mit Fable, Bauen oder Prüfen)"
+            return f"Tag {tag}: Entwurf (Station 1: der nächste Lauf der Geschichte, Bauen oder Prüfen)"
     if frei:
         return (f"keine frei: Den Stand von Tag {frei[0][0]} („{kurz(frei[0][1], 40)}“) kennt ap.py nicht; in der Tabelle "
                 f"„Die Tage“ steht nur offen, Entwurf oder überarbeitet. {sonst}")
     if not spielprobe:
         if 3 in stationen:
             return f"keine frei: Station 3 (Schlusslesung und Spielprobe) ist in Arbeit (offener PR). {sonst}"
-        return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf mit Fable, Bauen oder Prüfen; "
+        return (f"Station 3: Spielprobe der ganzen Staffel {staffel} (ein Lauf der Geschichte, Bauen oder Prüfen; "
                 "ihr PR, auch wenn sich an den Folgen nichts ändert, setzt unter der Tabelle die Zeile "
                 "„Spielprobe: erledigt (PR #n, TT.MM.JJJJ)“; zuerst den PR anlegen, mit "
                 f"„Staffel {staffel}: Schlusslesung und Spielprobe“ im Titel: Das belegt die Station)")
@@ -498,7 +498,7 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
                 f"(Punkt {WERKZEUGE_PUNKT} ist nicht erledigt): keine Station, im Bericht nennen")
     if 4 in stationen:
         return f"keine frei: Station 4 (Gerüst Staffel {neu}) ist in Arbeit (offener PR). {sonst}"
-    return (f"Station 4: Gerüst Staffel {neu} (ein Lauf mit Fable: Bauen; Grundlage docs/Kunibert-Bogen.md; "
+    return (f"Station 4: Gerüst Staffel {neu} (ein Lauf der Geschichte: Bauen; Grundlage docs/Kunibert-Bogen.md; "
             f"neu: docs/Abenteuer-Staffel-{neu}.md, docs/Abenteuer-Staffel-{neu}-Geruest.md, "
             f"abenteuer/staffel-{neu}.json, abenteuer/geruest-{neu}/; Tests: node --test abenteuer/geruest.test.mjs, "
             f"Zahlen: node abenteuer/geruest.mjs --staffel {neu}; zuerst den PR anlegen, mit „Gerüst Staffel {neu}“ im "
@@ -616,11 +616,11 @@ LAUF_ZEILE_RE = re.compile(r"^\s*(Start|Ende)\s*·\s*([^·\n]+?)\s*·([^·\n]*)"
 GENANNTER_START_RE = re.compile(r"\(Start ((?:Mo|Di|Mi|Do|Fr|Sa|So) \d{2}\.\d{2}\. \d{2}:\d{2})\)")
 # `lauf … start` merkt sich hier die Uhrzeit seiner Zeile, `lauf … ende` nennt sie. Jeder Lauf hat seinen eigenen Container.
 START_MERKER = Path(tempfile.gettempdir()) / "kunibert-autopilot-start.json"
-# Diese Rollen zählen zum Verbrauch, je Minute mit dem Gewicht ihres Modells (Fassung 9, 04.12.2026):
-# Bauen und Prüfen laufen mit Fable und zählen doppelt (Schätzwert), Recherche läuft mit Opus und zählt
-# einfach. Planen & Bericht zählt nicht mit. main() liest die Zeile „Gewichte im Wochenbudget: Bauen 2 ·
-# Prüfen 2 · Recherche 1“ aus fahrplan.md; wechselt eine Rolle das Modell, ändert sich nur diese Zeile.
-# Gebremst werden Bauen und Prüfen (die Läufe mit Fable); Recherche und Planen & Bericht laufen, wenn die
+# Diese Rollen zählen zum Verbrauch, je Minute mit ihrem Gewicht (Fassung 9, 04.12.2026): Bauen und Prüfen
+# doppelt (Schätzwert aus der Zeit, als Fable schrieb; das Budget ist damit geeicht), Recherche einfach.
+# Planen & Bericht zählt nicht mit. main() liest die Zeile „Gewichte im Wochenbudget: Bauen 2 ·
+# Prüfen 2 · Recherche 1“ aus fahrplan.md; wer sie ändert, eicht das Budget neu.
+# Gebremst werden Bauen und Prüfen (die Läufe der Geschichte); Recherche und Planen & Bericht laufen, wenn die
 # Tabelle „arbeiten“ sagt.
 GEWICHT = {"bauen": 2.0, "prüfen": 2.0, "recherche": 1.0}
 GEBREMST = {"bauen", "prüfen"}
@@ -1131,7 +1131,7 @@ LOGIK_PFADE = ("firmware/esp32-s3/main/", "abenteuer/folge.mjs", "abenteuer/kart
                "docs/autopilot/ap.py", "docs/autopilot/pruefen.sh")
 STICHPROBE_JEDER = 5
 RISIKO_OFFEN = ("kinder", "logik", "stichprobe")   # diese Klassen brauchen eine „Autopilot-Prüfung“
-RISIKO_TEXT = ("kinder: Lauf „Prüfen“ mit Fable, höchstens einer je Lauf · logik und stichprobe: "
+RISIKO_TEXT = ("kinder: Lauf „Prüfen“, wenn möglich mit einem Unteragenten Fable, höchstens einer je Lauf · logik und stichprobe: "
                "„Planen & Bericht“ mit einem Unteragenten Opus je PR, höchstens zwei je Lauf, die ältesten zuerst")
 
 
@@ -1143,7 +1143,7 @@ def ist_test_datei(name: str) -> bool:
 def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
     """Wie ein gemergter PR nach dem Merge geprüft wird:
 
-    - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt nur Fable (Lauf „Prüfen“).
+    - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt wenn möglich Fable (Lauf „Prüfen“).
     - logik: Der PR ändert, was das Gerät spielt, einen Prüfer, die ruhenden Bausteine, die CI oder den
       Autopiloten selbst (ap.py, pruefen.sh, Auftrag, Kopf) (Opus).
     - werkstatt: eine Station der Folgen-Werkstatt. Lektorat, Hörprobe und die Freigabe des Betreibers
@@ -1203,7 +1203,7 @@ def befehl_lage() -> int:
     print("Autopilot: an" + (f" ({schalter_seit(stand)})" if stand.seit else "") if stand.an
           else f"Autopilot: AUS ({schalter_seit(stand)}). Läufe machen Pause und mergen nichts.")
     sha, zustand, zeit = main_ci()
-    hinweis = "  ROT: Reparatur zuerst (Lauf mit Opus)" if zustand not in ("success", "in_progress", "queued") else ""
+    hinweis = "  ROT: Reparatur zuerst (Planen & Bericht)" if zustand not in ("success", "in_progress", "queued") else ""
     print(f"main {sha} · CI „Tests“: {zustand}" + (f" ({berlin(iso(zeit))})" if zeit else "") + hinweis)
     if stand_ist_alt(sha):
         print("ALTER STAND: Dieser Ordner kennt den neuesten Commit von main nicht. Stand der Folgen und Arbeitsliste unten "
