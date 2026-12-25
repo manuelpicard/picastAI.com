@@ -277,7 +277,7 @@ def einstufen(pr: dict, zeitpunkt: datetime, checks=None, commit_zeit=None) -> t
         if zustand == "grün":
             return "fertig", "fertig, grün: mergen"
         if zustand == "rot":
-            return "fertig-rot", f"fertig, {text}: reparieren (Planen & Bericht)"
+            return "fertig-rot", f"fertig, {text}: reparieren (Folgen: Bauen oder Prüfen, sonst Planen & Bericht)"
         return "fertig", f"fertig, {text}"
     if status.art == "blockiert":
         return "blockiert", f"blockiert ({status.grund or 'ohne Grund'}): nicht anfassen"
@@ -466,7 +466,7 @@ def naechste_station(tage: list[tuple[int, str, str]], staffel: int = 1, spielpr
     Auch Station 3 und 4 belegt ein offener PR über seinen Titel (`stationen`, seit 23.12.2026).
     """
     sonst = ("Keine Station in dieser Staffel; steht darunter „VORZIEHEN“, nimmt der Lauf jene, sonst endet er" if NEBENEINANDER
-             else "Kein neuer Tag: Ist der PR verwaist, macht der Lauf ihn fertig, sonst endet er")
+             else "Kein neuer Tag: Ist der PR verwaist oder fertig und rot, macht der Lauf ihn fertig, sonst endet er")
     offen = [(tag, stand.lower()) for tag, _, stand in tage if not tag_fertig(stand)]
     frei = [(tag, stand) for tag, stand in offen if tag not in belegt and "in arbeit" not in stand]
     if offen and not frei:
@@ -546,7 +546,7 @@ def folgen_zeile(text: str, staffel: int = 1, werkzeuge: bool = False,
         tag for tag, _, s in tage if not tag_fertig(s) and (tag in belegt or "in arbeit" in s.lower())]
     if besetzt:
         station = ("keine frei: " + ", ".join(f"Tag {tag}" for tag in besetzt) + " in Arbeit (offener PR oder im Chat), "
-                   "und ein Tag entsteht nach dem anderen. Kein neuer Tag: Ist der PR verwaist, macht der Lauf ihn "
+                   "und ein Tag entsteht nach dem anderen. Kein neuer Tag: Ist der PR verwaist oder fertig und rot, macht der Lauf ihn "
                    "fertig, sonst endet er")
     else:
         station = naechste_station(tage, staffel, lies_spielprobe(text), werkzeuge, belegt, stationen)
