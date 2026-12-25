@@ -170,4 +170,10 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Vorgehen (vorläufig): Es braucht ein Wort, das nur beim Wiederkommen gilt (zum Beispiel `noch_einmal`), auf dem Gerät und in `folge.mjs` gleich. Dann in jeder Staffel am letzten Tag der Morgen in zwei Fassungen. Bei der Gelegenheit prüfen, ob „gestern“ dort noch stimmt (heute meint es immer Tag 6).
 - Fertig, wenn: ein Kind beim zweiten Versuch hört, dass es der zweite ist, und der Weg bis zur ersten Frage kürzer ist als beim ersten.
 - Angelegt (24.12.2026, 17:10, Chat, vorläufig).
-- Dazu (25.12.2026, Chat, vorläufig, Fund der Prüfung von PR #392): In Staffel 1, Tag 6 und 7 (`u_nichts_kuehl` und die gleiche Stelle an Tag 6) heißt es mit dem Wort `luft`: „Zu viel Luft, und ein Feuer brennt durch. Das hatte der Köhler gesagt.“ Kommt `luft` nur aus `u_vergraben`, hat er aber nur die andere Hälfte gesagt („Wo keine Luft hinkommt, da geht jede Glut aus“). Das war schon vor Karte Format 12 so. Vorschlag: In `u_vergraben` sagt der Köhler beide Hälften, dann stimmt der Rückbezug überall. Vor dem Vertonen von Staffel 1 (ab 06.01.2027), mit Kopie in `abenteuer/freigaben/`.
+
+### N1225-1440-a · Staffel 1: zwei kleine Widersprüche vor dem Vertonen (Kinder)
+- Rolle: Bauen · Prio: 2 · Status: offen · Bezug: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Wer hat was gesagt“ (Hörer, 25.12.2026)
+- Ziel: Zwei Stellen passen nicht zusammen. (1) Die Schuppe ist an Tag 1 „schwer wie ein Pflasterstein“ (`bruecke_schwert`), an Tag 2 sagt der Schmied „Leicht wie Horn“ (`schmiede_amboss`). Vorschlag: „Wie Horn“. (2) Der Felsvorsprung ist an Tag 3 und 5 „breit wie ein Tisch“ (`dohlen_rampe`, `pw_dohlen`), an Tag 6 und 7 landet dort der Drache, und Kunibert liegt daneben. Vorschlag: „breit wie die Dorfstraße“.
+- Vorgehen: eine Kopie je Tag nach `abenteuer/freigaben/`, dann nur diese Wörter ändern, ein unabhängiger Leser.
+- Fertig, wenn: beide Stellen auf jedem Weg zusammenpassen, vor dem Vertonen von Staffel 1 (ab 06.01.2027).
+- Angelegt (25.12.2026, 14:40, Chat, vorläufig).
