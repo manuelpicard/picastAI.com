@@ -98,7 +98,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (29.11.2026, 12:20, Chat): Der Abspieler mit Ton wartet an einer Wahl eine feste Zeit (Vorschlag 20 Sekunden), fragt einmal nach und nimmt dann `ohne_wahl`. Jede Taste bekommt einen eigenen kurzen Klang. Der Stand über Tage (`abenteuer/stand.json`) gilt auch mit Ton.
 
 ### N1129-1220-c · Zwei Tasten zugleich: Stellen zum Zusammenspielen (Kinder)
-- Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
+- Rolle: Bauen · Prio: 3 · Status: blockiert (macht ein Chat: braucht Code, 25.12.2026, Planung) · Bezug: Richtung C, Stufe 1 · Nach N1129-1150-b
 - Ziel: An manchen Stellen schafft Kunibert etwas nur, wenn zwei Tasten zugleich gedrückt werden (zum Beispiel Schwert und Schild). Format (`"wahl"` mit `"schwert+schild"`), Prüfung, Abspieler, Tests. Für ein Kind allein muss es mit zwei Händen gehen; `ohne_wahl` bleibt der ruhige Weg.
 - Fertig, wenn: gemergt; mindestens eine Stelle in einer Folge; `abenteuer/README.md` angepasst.
 - Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
@@ -167,17 +167,17 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (23.12.2026, 18:35, Planung, vorläufig): **Ausprobiert mit einer kleinen Probe-Staffel 5 (drei Tage, kein Sieg).** Es gehen ohne Änderung: `pruefen.mjs`, `vorlesen.mjs`, `spielen.mjs`, `karte.mjs`, `ap.py` und die Logik des Geräts (`kb_abenteuer.c` am Rechner: Nach dem letzten Tag ist die Geschichte zu Ende, nichts kommt wieder). **Vor dem Gerüst nötig,** sonst ist `npm test` rot, sobald `staffel-5.json` da ist: (1) `geruest.mjs`, `rechne`: Eine Staffel ohne Sieg bricht heute ab („Der erste Sieg muss an einem späteren Tag …“); ohne Sieg zählen alle Tage als „vor dem ersten Versuch“, und der Bericht lässt Sieg, Raten, Pläne, Sackgassen und Umkehr weg. (2) `geruest.test.mjs` (nur Claude im Chat auf das Wort des Betreibers): drei statt sieben Tage; die elf Prüfungen zum Sieg für Staffel 5 auslassen, die Grenzen für Staffel 1 bis 4 bleiben; neu als Schutz: In Staffel 5 merkt kein Tag `sieg` (ein einziges `sieg` an Tag 3 ließe den Tag am Gerät immer wiederkommen), in jeder anderen Staffel mindestens einer. (3) Im Gerüst von Tag 2 braucht das Krähen im Takt einen eigenen Klang von mindestens 6 Sekunden (`hahn` hat 2 bis 3). Nur (1) und (2) zusammen machen `npm test` grün. Das macht ein Chat, bevor Staffel 4 fertig ist; für (2) braucht er das Wort des Betreibers.
 
 ### N1224-1710-a · Letzter Tag kommt wieder: ein eigener kurzer Morgen (Kinder)
-- Rolle: Bauen · Prio: 3 · Status: offen · Bezug: Spielprobe Staffel 2 (`docs/Abenteuer-Staffel-2.md`, Abschnitt „Schlusslesung und Spielprobe“); N1224-1500-a (Archiv)
+- Rolle: Bauen · Prio: 3 · Status: blockiert (macht ein Chat: braucht Code, und die letzten Tage von Staffel 1 und 2 sind freigegeben, 25.12.2026, Planung) · Bezug: Spielprobe Staffel 2 (`docs/Abenteuer-Staffel-2.md`, Abschnitt „Schlusslesung und Spielprobe“); N1224-1500-a (Archiv)
 - Ziel: Verliert Kunibert am letzten Tag einer Staffel, kommt dieser Tag wieder, und der Morgen klingt Wort für Wort gleich. Seit Karte Format 12 behält er, was er gelernt hat; der Morgen sagt es nur nicht. Ein kurzer eigener Morgen („Noch einmal“) macht das hörbar und spart dem Kind Zeit.
 - Vorgehen (vorläufig): Es braucht ein Wort, das nur beim Wiederkommen gilt (zum Beispiel `noch_einmal`), auf dem Gerät und in `folge.mjs` gleich. Dann in jeder Staffel am letzten Tag der Morgen in zwei Fassungen. Bei der Gelegenheit prüfen, ob „gestern“ dort noch stimmt (heute meint es immer Tag 6).
 - Fertig, wenn: ein Kind beim zweiten Versuch hört, dass es der zweite ist, und der Weg bis zur ersten Frage kürzer ist als beim ersten.
 - Angelegt (24.12.2026, 17:10, Chat, vorläufig).
-- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat, kein Lauf. Das neue Wort braucht Code (`folge.mjs` und `kb_abenteuer.c`), und die letzten Tage von Staffel 1 und 2 sind freigegeben (Auftrag, Abschnitt 6: Ohne Rückmeldung des Betreibers ändert kein Lauf einen freigegebenen Tag).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat, kein Lauf. Das neue Wort braucht Code (`folge.mjs` und `kb_abenteuer.c`). Und die letzten Tage von Staffel 1 und 2 sind freigegeben: Ohne Rückmeldung des Betreibers ändert ein Lauf sie nur in Station 3 (Auftrag, Abschnitt 6), und die ist für beide Staffeln erledigt (PR #306, #391).
 
 ### N1225-1440-a · Staffel 1: zwei kleine Widersprüche vor dem Vertonen (Kinder)
-- Rolle: Bauen · Prio: 2 · Status: offen · Bezug: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Wer hat was gesagt“ (Hörer, 25.12.2026)
+- Rolle: Bauen · Prio: 2 · Status: blockiert (macht ein Chat vor dem 06.01.2027: Tag 2, 3 und 5 sind freigegeben, 25.12.2026, Planung) · Bezug: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Wer hat was gesagt“ (Hörer, 25.12.2026)
 - Ziel: Zwei Stellen passen nicht zusammen. (1) Die Schuppe ist an Tag 1 „schwer wie ein Pflasterstein“ (`bruecke_schwert`), an Tag 2 sagt der Schmied „Leicht wie Horn“ (`schmiede_amboss`). Vorschlag: „Wie Horn“. (2) Der Felsvorsprung ist an Tag 3 und 5 „breit wie ein Tisch“ (`dohlen_rampe`, `pw_dohlen`), an Tag 6 und 7 landet dort der Drache, und Kunibert liegt daneben. Vorschlag: „breit wie die Dorfstraße“.
 - Vorgehen: eine Kopie je Tag nach `abenteuer/freigaben/`, dann nur diese Wörter ändern, ein unabhängiger Leser.
 - Fertig, wenn: beide Stellen auf jedem Weg zusammenpassen, vor dem Vertonen von Staffel 1 (ab 06.01.2027).
 - Angelegt (25.12.2026, 14:40, Chat, vorläufig).
-- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat vor dem 06.01.2027, kein Lauf. Tag 2, 3 und 5 sind freigegeben, und ohne Rückmeldung des Betreibers ändert kein Lauf einen freigegebenen Tag (Auftrag, Abschnitt 6).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat vor dem 06.01.2027, kein Lauf. Tag 2, 3 und 5 sind freigegeben: Ohne Rückmeldung des Betreibers ändert ein Lauf sie nur in Station 3 (Auftrag, Abschnitt 6), und die ist für Staffel 1 erledigt (PR #306).
