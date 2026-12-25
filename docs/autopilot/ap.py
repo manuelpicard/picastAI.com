@@ -777,6 +777,7 @@ class Lauf:
     name: str
     uhrzeit: str = ""
     ende: datetime | None = None
+    kennung: str = ""
 
     @property
     def rolle(self) -> str:
@@ -789,7 +790,7 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
     Seit Fassung 20 (22.12.2026) laufen mehrere Läufe derselben Rolle zugleich. Seit 23.12.2026 nennt das Ende darum
     seinen Start: „Ende · Bauen · Mi 23.12. 14:32 (Start Mi 23.12. 12:21) · …“. Liegt der vor den Einträgen (Neustart
     der Woche), zählt das Ende nicht; „(ohne Start)“ (seit 25.12.2026) zählt auch nicht. Fehlt die Angabe (ältere
-    Einträge, von Hand geschrieben), gilt die beste Vermutung: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
+    Einträge, von Hand geschrieben), gilt die beste Vermutung, Starts ohne Kennung zuerst: der älteste offene Start, der noch keine ABBRUCH_NACH alt ist, sonst der jüngste ältere (ein Lauf, der auf
     das 5-Stunden-Fenster wartet, endet auch nach sechs Stunden noch). Starts vor „Notbremse · gelöst“ kommen zuletzt.
     """
     laeufe: list[Lauf] = []
@@ -805,7 +806,8 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
             continue
         art, name, uhrzeit = treffer.group(1).lower(), treffer.group(2).strip(), treffer.group(3).strip()
         if art == "start":
-            laeufe.append(Lauf(zeit, name, uhrzeit))
+            marke = KENNUNG_RE.search(erste)
+            laeufe.append(Lauf(zeit, name, uhrzeit, kennung=marke.group(1) if marke else ""))
         elif OHNE_START not in uhrzeit:
             genannt = GENANNTER_START_RE.search(uhrzeit)
             enden.append((zeit, normale_rolle(name), genannt.group(1) if genannt else ""))
@@ -819,7 +821,7 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
         offen = [l for l in laeufe if l.ende is None and l.rolle == rolle and l.start <= zeit]
         zuletzt_geloest = max((g for g in geloest if g <= zeit), default=None)
         offen = [l for l in offen if zuletzt_geloest is None or l.start >= zuletzt_geloest] or offen
-        frisch = [l for l in offen if zeit - l.start <= ABBRUCH_NACH]
+        frisch = sorted((l for l in offen if zeit - l.start <= ABBRUCH_NACH), key=lambda l: bool(l.kennung))
         if offen:
             (frisch[0] if frisch else offen[-1]).ende = zeit
     return laeufe
@@ -868,6 +870,12 @@ def abbrueche(eintraege: list[dict], beginn: datetime, bis: datetime, zeitpunkt:
     return [(lauf.start, lauf.name) for lauf in lies_laeufe(eintraege)
             if lauf.ende is None and beginn <= lauf.start < bis and lauf.start >= ab
             and zeitpunkt - lauf.start > ABBRUCH_NACH]
+
+
+def wochenbericht_da(seit_neustart: list[dict]) -> bool:
+    """Ist seit dem Neustart ein Lauf „Planen & Bericht“ gestartet und fertig geworden? Meldet ein Lauf der alten Woche
+    erst danach sein Ende, zählt er nicht: Er hat keinen Wochenbericht geschrieben."""
+    return any(lauf.rolle == "planen" and lauf.ende for lauf in lies_laeufe(seit_neustart))
 
 
 def laufende_werkstatt(eintraege: list[dict], zeitpunkt: datetime) -> list[tuple[datetime, str]]:
@@ -945,6 +953,8 @@ def gh(pfad: str, *, methode: str = "GET", daten: dict | None = None):
             datei.close()
             befehl += ["--input", datei.name]
         lauf = subprocess.run(befehl, capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        raise GhFehler(f"gh api {methode} {pfad}: keine Antwort nach 90 Sekunden") from None
     finally:
         if datei is not None:
             Path(datei.name).unlink(missing_ok=True)
@@ -1338,8 +1348,7 @@ def befehl_lage() -> int:
           f"nächster {berlin(beginn + timedelta(days=7))}).")
     if nummer and zeitpunkt - beginn < timedelta(hours=48):  # nur in den ersten zwei Tagen nach dem Neustart
         seit_neustart = [k for n in nummern for k in eigene_kommentare(n, seit=beginn, seiten=3)]
-        bericht_da = any((k.get("body") or "").startswith("Ende · Planen") for k in seit_neustart)
-        print("Wochenbericht fällig: " + ("nein (seit dem Neustart lief „Planen & Bericht“ schon)" if bericht_da
+        print("Wochenbericht fällig: " + ("nein (seit dem Neustart lief „Planen & Bericht“ schon)" if wochenbericht_da(seit_neustart)
                                           else "ja (erster Lauf „Planen & Bericht“ seit dem Neustart)"))
     fahrplan_text = FAHRPLAN.read_text(encoding="utf-8") if FAHRPLAN.exists() else ""
     budget = lies_wochenbudget(fahrplan_text)
@@ -1529,21 +1538,20 @@ def kennung() -> str:
     return hashlib.sha256(sitzung.encode("utf-8")).hexdigest()[:8] if sitzung else ""
 
 
-def start_im_protokoll(eintraege: list[dict], rolle: str, kennzeichen: str) -> str:
-    """Die Uhrzeit aus der jüngsten Start-Zeile dieser Rolle mit dieser Kennung, sonst „“."""
-    gefunden = ""
-    for eintrag in sorted(eintraege, key=lambda e: e.get("created_at") or ""):
-        erste = (eintrag.get("body") or "").split("\n", 1)[0]
-        zeile, marke = LAUF_ZEILE_RE.match(erste), KENNUNG_RE.search(erste)
-        if (zeile and marke and kennzeichen and marke.group(1) == kennzeichen and zeile.group(1).lower() == "start"
-                and normale_rolle(zeile.group(2)) == normale_rolle(rolle)):
-            gefunden = zeile.group(3).strip()
-    return gefunden
+def start_im_protokoll(eintraege: list[dict], rolle: str, kennzeichen: str) -> str | None:
+    """Die Uhrzeit aus der jüngsten Start-Zeile dieser Rolle mit dieser Kennung. Gibt es keine: None, wenn ein Start
+    ohne Kennung offen ist (von Hand eingetragen; es könnte der eigene sein), sonst „“."""
+    laeufe = [lauf for lauf in lies_laeufe(eintraege) if lauf.rolle == normale_rolle(rolle)]
+    eigene = [lauf.uhrzeit for lauf in laeufe if lauf.kennung and lauf.kennung == kennzeichen]
+    if eigene:
+        return eigene[-1]
+    return None if any(lauf.ende is None and not lauf.kennung for lauf in laeufe) else ""
 
 
 def eigener_start(rolle: str, zeitpunkt: datetime, nummern: list[int] | None = None) -> str | None:
     """Die Uhrzeit aus der Start-Zeile dieses Laufs: aus dem Merker, sonst über die Kennung aus dem Laufprotokoll der
-    letzten sieben Tage. „“: Er hat keinen Start eingetragen. None: nicht zu klären (keine Kennung, Protokoll nicht lesbar)."""
+    letzten sieben Tage. „“: Er hat keinen Start eingetragen. None: nicht zu klären (keine Kennung, Protokoll nicht lesbar,
+    ein offener Start ohne Kennung)."""
     if uhrzeit := gemerkter_start(rolle):
         return uhrzeit
     if not kennung():
@@ -1594,7 +1602,11 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
         angabe = f" (Start {start})" if start else f" {OHNE_START}" if start == "" else ""
     zeile = (f"{art.capitalize()} · {rolle} · {berlin(zeitpunkt)}{angabe}" + (f" · {kurz(ergebnis, 200)}" if ergebnis else "")
              + (f" · Kennung {kennung()}" if art == "start" and kennung() else ""))
-    gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    try:
+        gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
+    except GhFehler:
+        print(f"Nicht eingetragen. Diese Zeile genau so als Kommentar in Issue #{nummer} eintragen: {zeile}")
+        raise
     if art == "start":
         merke_start(rolle, berlin(zeitpunkt))
     print(zeile)

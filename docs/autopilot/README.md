@@ -80,7 +80,7 @@ Sie sparen den Läufen Schritte und Limit. Die Regeln stehen im Auftrag der Läu
 
 | Aufruf (im Repo-Ordner) | Was er tut |
 |---|---|
-| `python3 docs/autopilot/ap.py fahrplan <Rolle>` | sagt, ob der Lauf laut Fahrplan, Wochenbudget und Notbremse arbeitet (Rückgabe 0) oder Pause hat (10); kann das Programm das Laufprotokoll nicht lesen, arbeitet der Lauf; nach dem Neustart haben Läufe aus der alten Woche Pause (seit 25.12.2026, [Fahrplan](fahrplan.md), „Nach dem Neustart“) |
+| `python3 docs/autopilot/ap.py fahrplan <Rolle>` | sagt, ob der Lauf laut Fahrplan, Wochenbudget und Notbremse arbeitet (Rückgabe 0) oder Pause hat (10); kann das Programm das Laufprotokoll nicht lesen, arbeitet der Lauf (außer in den ersten zwei Stunden nach dem Neustart); nach dem Neustart haben Läufe aus der alten Woche Pause (seit 25.12.2026, [Fahrplan](fahrplan.md), „Nach dem Neustart“) |
 | `python3 docs/autopilot/ap.py notbremse` | zeigt, ob die Notbremse greift; `notbremse loesen "<Grund>"` löst sie (nur Claude im Chat mit dem Betreiber) |
 | `python3 docs/autopilot/ap.py lage` | Zeit und Phase, CI auf `main`, offene PRs mit Einstufung (eigen, fremd, verwaist, belegt, fertig), gemergte PRs ohne Prüfung, Überfälliges, Stand der Folgen und nächste Station der Werkstatt, freie Punkte je Rolle, Laufprotokoll der letzten 24 Stunden |
 | `python3 docs/autopilot/ap.py status <PR> in-arbeit` | setzt die Status-Zeile mit der aktuellen Uhrzeit (Lebenszeichen); auch `fertig` oder `"blockiert: <Grund>"` |

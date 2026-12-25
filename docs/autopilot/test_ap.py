@@ -477,8 +477,66 @@ class ZugleichTest(unittest.TestCase):
                      eintrag(b(2026, 12, 24, 9, 30), "Ende · Bauen · Do 24.12. 09:30 (Start Do 24.12. 08:00) · Kennung 0123abcd"),
                      eintrag(b(2026, 12, 24, 10, 0), "Start · Bauen · Do 24.12. 10:00")]
         self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", "0123abcd"), "Do 24.12. 08:00", "der jüngste eigene")
-        self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", "ffffffff"), "")
-        self.assertEqual(ap.start_im_protokoll(eintraege, "Bauen", ""), "")
+        self.assertEqual(ap.start_im_protokoll(eintraege[:4], "Bauen", "ffffffff"), "")
+        self.assertEqual(ap.start_im_protokoll(eintraege[:4], "Bauen", ""), "")
+        self.assertIsNone(ap.start_im_protokoll(eintraege, "Bauen", "ffffffff"), "Start 10:00 ohne Kennung ist offen")
+        self.assertEqual(ap.start_im_protokoll(eintraege, "Prüfen", "ffffffff"), "", "andere Rolle")
+
+    def test_start_von_hand(self):
+        """Scheitert `lauf … start`, trägt der Lauf den Start von Hand ein, ohne Kennung. Sein Ende findet ihn trotzdem."""
+        protokoll = [eintrag(b(2026, 12, 26, 15, 30), "Start · Bauen · Sa 26.12. 15:30 · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 26, 15, 38), "Start · Bauen · Sa 26.12. 15:38")]
+
+        def lesen(nummer, seit=None, seiten=1):
+            return [e for e in protokoll if ap.iso(e["created_at"]) >= seit]
+
+        def posten(pfad, methode="GET", daten=None):
+            protokoll.append(eintrag(b(2026, 12, 26, 17, 30), daten["body"]))
+
+        with mock.patch.object(ap, "kennung", return_value="ffffffff"), mock.patch.object(ap, "finde_issue", return_value=1), \
+                mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
+                mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 26, 17, 30)), mock.patch.object(ap, "gh", side_effect=posten), \
+                mock.patch.object(ap, "eigene_kommentare", side_effect=lesen), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ap.befehl_lauf("Bauen", "ende", "Tag 1"), 0)
+        self.assertEqual(protokoll[-1]["body"], "Ende · Bauen · Sa 26.12. 17:30 · Tag 1")
+        self.assertEqual([l.ende for l in ap.lies_laeufe(protokoll)], [None, b(2026, 12, 26, 17, 30)])
+
+    def test_eigener_start_reicht_eine_woche_zurueck(self):
+        """Ein Lauf vom Samstag hängt am Wochenlimit und wacht erst am Freitag wieder auf, hier über den Jahreswechsel."""
+        protokoll = [eintrag(b(2026, 12, 26, 15, 38), "Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd")]
+        with mock.patch.object(ap, "kennung", return_value="0123abcd"), mock.patch.object(ap, "finde_issues", return_value=[86]), \
+                mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
+                mock.patch.object(ap, "eigene_kommentare",
+                                  side_effect=lambda n, seit, seiten: [e for e in protokoll if ap.iso(e["created_at"]) >= seit]):
+            self.assertEqual(ap.eigener_start("Bauen", b(2027, 1, 1, 11, 0)), "Sa 26.12. 15:38")
+            self.assertIn("begann Sa 26.12. 15:38", ap.nach_dem_neustart(NachDemNeustartTest.zeilen, "Bauen", b(2027, 1, 1, 11, 0)))
+
+    def test_gescheiterter_eintrag_nennt_die_zeile(self):
+        ausgabe = io.StringIO()
+        with mock.patch.object(ap, "kennung", return_value="0123abcd"), mock.patch.object(ap, "finde_issue", return_value=86), \
+                mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")), \
+                mock.patch.object(ap, "jetzt", return_value=b(2026, 12, 26, 15, 38)), \
+                mock.patch.object(ap, "eigene_kommentare", return_value=[]), \
+                mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), contextlib.redirect_stdout(ausgabe):
+            with self.assertRaises(ap.GhFehler):
+                ap.befehl_lauf("Bauen", "start", "")
+        self.assertIn("Issue #86 eintragen: Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd\n", ausgabe.getvalue())
+
+    def test_wochenbericht(self):
+        alt = eintrag(b(2026, 12, 25, 8, 3), "Ende · Planen & Bericht · Fr 25.12. 08:03 (Start Mi 23.12. 18:08) · nur fertig gemacht")
+        ohne = eintrag(b(2026, 12, 25, 8, 4), "Ende · Planen & Bericht · Fr 25.12. 08:04 (ohne Start) · nichts")
+        start = eintrag(b(2026, 12, 25, 18, 8), "Start · Planen & Bericht · Fr 25.12. 18:08 · Kennung 0123abcd")
+        ende = eintrag(b(2026, 12, 25, 19, 0), "Ende · Planen & Bericht · Fr 25.12. 19:00 (Start Fr 25.12. 18:08) · Bericht")
+        self.assertFalse(ap.wochenbericht_da([alt, ohne, start]))
+        self.assertTrue(ap.wochenbericht_da([alt, ohne, start, ende]))
+
+    def test_keine_antwort_von_github(self):
+        with mock.patch.object(ap.subprocess, "run", side_effect=subprocess.TimeoutExpired("gh", 90)), \
+                mock.patch.object(ap, "kennung", return_value="0123abcd"), \
+                mock.patch.object(ap, "START_MERKER", Path("/gibt/es/nicht/start.json")):
+            with self.assertRaisesRegex(ap.GhFehler, "keine Antwort"):
+                ap.gh("repos/x")
+            self.assertIsNone(ap.eigener_start("Bauen", b(2026, 12, 25, 8, 2)))
 
     def test_kein_fehlalarm_nach_dem_loesen(self):
         eintraege = [
@@ -751,6 +809,12 @@ class NachDemNeustartTest(unittest.TestCase):
                             ("Planen & Bericht", b(2026, 12, 25, 18, 8)), ("Prüfen", b(2026, 12, 25, 23, 24)),
                             ("Unbekannt", b(2026, 12, 25, 8, 2))):
             self.assertEqual(ap.aus_alter_woche(self.zeilen, rolle, zeit), "", f"{rolle} {zeit}")
+
+    def test_anderer_neustart(self):
+        with mock.patch.object(ap, "NEUSTART", (6, 17, 30)):   # So 17:30
+            self.assertIn("nichts Neues", ap.aus_alter_woche(self.zeilen, "Bauen", b(2026, 12, 27, 17, 32)))
+            self.assertEqual(ap.aus_alter_woche(self.zeilen, "Planen & Bericht", b(2026, 12, 27, 18, 8)), "", "erster Termin danach")
+            self.assertEqual(ap.aus_alter_woche(self.zeilen, "Bauen", b(2026, 12, 25, 8, 2)), "", "Freitag ist kein Neustart mehr")
 
     def test_mit_eigenem_start(self):
         davor, danach = b(2026, 12, 24, 23, 24), b(2026, 12, 25, 8, 30)
