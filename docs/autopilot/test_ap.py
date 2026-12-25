@@ -520,7 +520,20 @@ class ZugleichTest(unittest.TestCase):
                 mock.patch.object(ap, "gh", side_effect=ap.GhFehler("500")), contextlib.redirect_stdout(ausgabe):
             with self.assertRaises(ap.GhFehler):
                 ap.befehl_lauf("Bauen", "start", "")
-        self.assertIn("Issue #86 eintragen: Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd\n", ausgabe.getvalue())
+        self.assertIn("Issue #86 nachsehen", ausgabe.getvalue())
+        self.assertIn("eintragen: Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd\n", ausgabe.getvalue())
+        # Kam der erste Eintrag doch an, steht der Start zweimal da und ist trotzdem ein Lauf.
+        zeile = "Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd"
+        doppelt = [eintrag(b(2026, 12, 26, 15, 38), zeile), eintrag(b(2026, 12, 26, 15, 41), zeile),
+                   eintrag(b(2026, 12, 26, 17, 30), "Ende · Bauen · Sa 26.12. 17:30 (Start Sa 26.12. 15:38) · Tag 1")]
+        self.assertEqual([(l.start, l.ende) for l in ap.lies_laeufe(doppelt)],
+                         [(b(2026, 12, 26, 15, 38), b(2026, 12, 26, 17, 30))])
+
+    def test_ende_ohne_angabe_zuerst_an_starts_ohne_kennung(self):
+        eintraege = [eintrag(b(2026, 12, 26, 6, 38), "Start · Bauen · Sa 26.12. 06:38"),   # von Hand, dann abgebrochen
+                     eintrag(b(2026, 12, 26, 15, 38), "Start · Bauen · Sa 26.12. 15:38 · Kennung 0123abcd"),
+                     eintrag(b(2026, 12, 26, 16, 0), "Ende · Bauen · Sa 26.12. 16:00 · nicht zu klären")]
+        self.assertEqual(ap.laufende_werkstatt(eintraege, b(2026, 12, 26, 16, 1)), [(b(2026, 12, 26, 15, 38), "Bauen")])
 
     def test_wochenbericht(self):
         alt = eintrag(b(2026, 12, 25, 8, 3), "Ende · Planen & Bericht · Fr 25.12. 08:03 (Start Mi 23.12. 18:08) · nur fertig gemacht")

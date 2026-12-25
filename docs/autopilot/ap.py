@@ -807,7 +807,10 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
         art, name, uhrzeit = treffer.group(1).lower(), treffer.group(2).strip(), treffer.group(3).strip()
         if art == "start":
             marke = KENNUNG_RE.search(erste)
-            laeufe.append(Lauf(zeit, name, uhrzeit, kennung=marke.group(1) if marke else ""))
+            lauf = Lauf(zeit, name, uhrzeit, kennung=marke.group(1) if marke else "")
+            doppelt = lauf.kennung and any((l.rolle, l.uhrzeit, l.kennung) == (lauf.rolle, uhrzeit, lauf.kennung) for l in laeufe)
+            if not doppelt:   # dieselbe Zeile noch einmal: Der erste Eintrag kam an, nur die Antwort von GitHub fehlte
+                laeufe.append(lauf)
         elif OHNE_START not in uhrzeit:
             genannt = GENANNTER_START_RE.search(uhrzeit)
             enden.append((zeit, normale_rolle(name), genannt.group(1) if genannt else ""))
@@ -819,9 +822,10 @@ def lies_laeufe(eintraege: list[dict]) -> list[Lauf]:
         if genannt:
             continue
         offen = [l for l in laeufe if l.ende is None and l.rolle == rolle and l.start <= zeit]
+        offen = [l for l in offen if not l.kennung] or offen
         zuletzt_geloest = max((g for g in geloest if g <= zeit), default=None)
         offen = [l for l in offen if zuletzt_geloest is None or l.start >= zuletzt_geloest] or offen
-        frisch = sorted((l for l in offen if zeit - l.start <= ABBRUCH_NACH), key=lambda l: bool(l.kennung))
+        frisch = [l for l in offen if zeit - l.start <= ABBRUCH_NACH]
         if offen:
             (frisch[0] if frisch else offen[-1]).ende = zeit
     return laeufe
@@ -1486,7 +1490,8 @@ def befehl_mergen(nummer: int, warten: int, warten_main: int, trotz_aus: bool = 
         ergebnis = gh(f"repos/{REPO}/pulls/{nummer}/merge", methode="PUT",
                       daten={"merge_method": "merge", "sha": sha}) or {}
     except GhFehler as fehler:
-        print(f"#{nummer}: Mergen abgelehnt ({fehler}). Stand von main prüfen, dann erneut.")
+        print(f"#{nummer}: Mergen abgelehnt oder nicht bestätigt ({fehler}). Nachsehen, ob der PR schon gemergt ist; "
+              "sonst Stand von main prüfen, dann erneut.")
         return 3
     merge_sha = ergebnis.get("sha") or ""
     print(f"#{nummer} gemergt: {merge_sha[:7]} ({text})")
@@ -1605,7 +1610,7 @@ def befehl_lauf(rolle: str, art: str, ergebnis: str) -> int:
     try:
         gh(f"repos/{REPO}/issues/{nummer}/comments", methode="POST", daten={"body": zeile})
     except GhFehler:
-        print(f"Nicht eingetragen. Diese Zeile genau so als Kommentar in Issue #{nummer} eintragen: {zeile}")
+        print(f"GitHub hat den Eintrag nicht bestätigt. Erst in Issue #{nummer} nachsehen; fehlt die Zeile, genau so eintragen: {zeile}")
         raise
     if art == "start":
         merke_start(rolle, berlin(zeitpunkt))
