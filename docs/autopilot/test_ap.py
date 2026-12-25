@@ -837,7 +837,7 @@ class FolgenTest(unittest.TestCase):
         self.assertEqual([t[0] for t in tage], [1, 2, 3])
         self.assertEqual(tage[1][2], "Entwurf (PR #162)")
         self.assertIn("Tag 2: Hörprobe", ap.naechste_station(tage))                # erst überarbeiten …
-        self.assertIn("der nächste Lauf mit Fable", ap.naechste_station(tage))     # Fassung 9: nicht nur „Prüfen“
+        self.assertIn("der nächste Lauf der Geschichte", ap.naechste_station(tage))     # Fassung 9: nicht nur „Prüfen“
         self.assertNotIn("zuerst der Lauf Prüfen", ap.naechste_station(tage))
         fertig = [(1, "a", "überarbeitet (PR #170)"), (2, "b", "überarbeitet (PR #171)"), (3, "c", "offen")]
         self.assertIn("Tag 3: Entwurf", ap.naechste_station(fertig))              # … dann der nächste Tag
@@ -846,7 +846,7 @@ class FolgenTest(unittest.TestCase):
         self.assertIn("Station 3: Spielprobe der ganzen Staffel 1", ap.naechste_station(alle))
         self.assertIn("Spielprobe: erledigt (PR #n", ap.naechste_station(alle))
         vier = ap.naechste_station(alle, 1, spielprobe=True, werkzeuge=True)
-        self.assertIn("Station 4: Gerüst Staffel 2 (ein Lauf mit Fable: Bauen;", vier)   # „Prüfen“ macht nur 1 bis 3
+        self.assertIn("Station 4: Gerüst Staffel 2 (ein Lauf der Geschichte: Bauen;", vier)   # „Prüfen“ macht nur 1 bis 3
         self.assertIn("node --test abenteuer/geruest.test.mjs", vier)
         self.assertIn("geruest.mjs --staffel 2", vier)
         # Ohne Angabe gelten die Werkzeuge als nicht fertig (die sichere Seite): keine Station 4.
