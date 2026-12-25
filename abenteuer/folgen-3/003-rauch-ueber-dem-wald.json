@@ -233,7 +233,7 @@
     },
     "haus": {
       "text": [
-        "Sie schob zwei Scheite ins Feuer. Auf dem Regal stand das Salzfass, umgedreht und leer. Seit einer Woche verkaufte ihr im Dorf keiner mehr etwas.",
+        "Sie schob zwei Scheite ins Feuer. Auf dem Regal stand das Salzfass, umgedreht und leer. Seit ein paar Tagen verkaufte ihr im Dorf keiner mehr etwas.",
         "Daneben lag der kalte Stein, von dem sie im Dorf redeten. Feine rote Linien liefen darüber, wie die Adern auf einem Blatt. Er lag genau auf einem alten Fleck aus Ruß, als gehörte er dorthin.",
         "Die alte Frau rührte wieder. Von selbst sagte sie nichts mehr."
       ],
@@ -476,7 +476,7 @@
       "text": [
         "Kunibert kniete sich hin und stellte die Laterne flach auf den Boden. Da bekam die Mulde auf einmal Ränder. Vorn waren drei lange Furchen. Hinten war eine Ferse. Kunibert stellte seinen Stiefel hinein. Der andere passte auch noch dazu.",
         {"wenn": {"nicht": "abdruck"}, "text": "„Wer tritt denn so tief?“, fragte er. Der Schmied brummte. Aber er legte den Hammer weg.", "stimmen": ["kunibert"]},
-        {"wenn": "abdruck", "text": "„Das ist ein Tritt“, sagte er. „So einen habe ich schon einmal.“ Der Schmied legte den Hammer weg. „Und wer tritt so tief?“, fragte er.", "stimmen": ["kunibert", "kunibert", "schmied"]},
+        {"wenn": "abdruck", "text": "„Das ist ein Tritt“, sagte er. „So einen habe ich schon.“ Der Schmied legte den Hammer weg. „Und wer tritt so tief?“, fragte er.", "stimmen": ["kunibert", "kunibert", "schmied"]},
         "Der Boden war hart wie altes Brot. Da tritt keiner so leicht ein Loch hinein. Jetzt wollte es der Schmied selbst wissen. Er schob Kunibert drei Schritte zurück, machte alte Zinnteller im Feuer flüssig und goss das Zinn in die Mulde.",
         "Als es kalt und fest war, hob er es heraus. Es war ein Tritt, blank wie ein Löffel. Drei Zehen und eine Ferse. Kunibert musste an den Zettel denken, draußen an der Linde. Da war fast so einer darauf, in Blau. Nur war der nicht größer als ein Daumen.",
         {"text": "„Das ist ein Fuß“, sagte Kunibert. Der Schmied drehte den Tritt hin und her. „Dann hat sie eben eine Harke“, sagte er. „Mit einer Ferse?“, fragte Kunibert. Darauf sagte der Schmied nichts.", "stimmen": ["kunibert", "schmied", "kunibert"]},
