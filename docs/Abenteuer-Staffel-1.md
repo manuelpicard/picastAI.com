@@ -267,6 +267,25 @@ Der Betreiber hat am 22.12.2026, 11:13 einen Gesamt-Test mit Verbesserungen best
 - **Die Wirtin fragt nie.** So steht es im Bogen; ihre erste Frage kommt am letzten Abend von Staffel 4. Fünf Fragen von ihr sind jetzt Aussagesätze, ein Test hält es fest.
 - **Neu zu sprechen:** rund 135 Sätze in Tag 2 bis 7 (Tag 7 allein rund 75). Tag 1 ist unverändert. Kopien der alten Fassungen liegen in `abenteuer/freigaben/` (`…vor-anschluesse-2026-12-23.json`).
 
+## Wer hat was gesagt (25.12.2026, Claude im Chat, vorläufig)
+
+Vor dem Vertonen (ab 06.01.2027) hat ein Skript die Sätze geprüft, in denen sich Kunibert an jemanden erinnert („… hatte der Köhler gesagt“): Hat er das auf diesem Weg wirklich gehört? Gerechnet sind alle Wege von Tag 1 bis 7, auch wenn Tag 7 wiederkommt. Von rund 40 solchen Stellen stimmten acht nicht auf jedem Weg:
+
+- **Zu viel Luft, ein Feuer brennt durch** (Tag 6 und 7, `u_nichts_kuehl`): Auf manchen Wegen hatte es der Schmied gesagt, nicht der Köhler. Auf anderen hatte der Köhler nur die andere Hälfte gesagt: ohne Luft geht Glut aus. An Tag 7 erinnert sich Kunibert jetzt an diese Hälfte; die hat er auf jedem Weg gehört.
+- **Gar keine Luft, und es geht aus** (Tag 7, `dunkel`): Der Köhler sagte an Tag 6 und 7 nur „Erde drauf, festgetreten“. Jetzt sagt er den Grund dazu.
+- **Für etwas, das zu heiß ist** (Tag 6 und 7, `kalt`): Wer das Fläschchen bezahlt und den Tropfen gesehen hat, hat diesen Satz der alten Frau nie gehört. An Tag 6 denkt er jetzt an den Tropfen, an Tag 7 „Alles oder nichts“. Das passt auch für den, der an Tag 6 nur einen Tropfen auf den Stein gegeben hat: Er kennt den Satz von der Wirtin.
+- **Die Handschuhe** (Tag 7, `n_helfer`): Manchmal gab der Schmied sie Kunibert. Vom Köhler sind sie immer; so sagt es Kunibert jetzt.
+
+Danach haben zweimal ein Lektor (Claude Fable) und ein Leser nur für die Logik (Claude Opus) die Änderungen geprüft, dazu haben sechs Hörer (Claude Opus) ganze Wochen gelesen. Die letzten Sätze hat noch einmal ein eigener Leser (Claude Fable) geprüft. Kein Zitat ist mehr falsch. Diese Funde an Tag 6 und 7 sind auch behoben:
+
+- **Was Kunibert weiß:** dass der Drache abends ausfliegt (Tag 6 und 7), die flackernde Flamme (Tag 6: das Loch kennt er da schon), „umgekehrt“ (Tag 7: manchmal wurde er verjagt), die Kratzer (Tag 7: erklärt sind sie seit Tag 1), das Wort des Schmieds über kalte Schuppen (Tag 7).
+- **Wo er ist:** Hinaus geht es an der Biegung rechts herum, nicht links; zwischen dem Loch zu den Kiefern und dem Spalt ist keine Biegung; der Bach springt unter den Kiefern aus dem Fels, nicht dahinter (alles Tag 7).
+- **Die Laterne:** Im Finstern klappt er sie erst auf, dann läuft er. Bevor er ins Freie kommt, klappt er sie zu, denn der Drache geht jedem Licht nach (Tag 6 und 7).
+
+Bewusst gelassen: Was das kleine Kind in der Faust und was die Leute auf dem Schoß haben (Tag 7), erfährt nur, wer die Laterne drückt. Wohin die warme Schuppe an Tag 6 kommt und wo der Helm beim Kriechen bleibt, sagt niemand. Zwei Widersprüche an Tag 1 bis 5 stehen in der Arbeitsliste (N1225-1440-a).
+
+Wahlen, Wissen und Weichen sind gleich geblieben, neu zu sprechen sind 28 Absätze (8 an Tag 6, 20 an Tag 7). Kopien der alten Fassungen: `abenteuer/freigaben/` (`…vor-zitate-2026-12-25.json`).
+
 ## Vorrang
 
 **Wort des Betreibers (29.11.2026, 13:01):** Das Wichtigste ist die Qualität der Abenteuer. Lieber wenige Folgen, die wirklich gut sind, als viele. Jede Folge wird nach dem Schreiben noch einmal laut gelesen und überarbeitet, bevor die nächste entsteht.
