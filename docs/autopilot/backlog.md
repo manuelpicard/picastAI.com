@@ -36,7 +36,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (PR #145, 27.11.2026): Dasselbe gilt für die Angst-Wörter ohne Claude (`fearComfortFor` in `server-api/brain.ts`). Sie setzen ebenfalls Umlaute voraus („fürchte“, „ängstlich“, „Albträume“). Beim Probelauf mitprüfen.
 
 ### N1120-2214-c · Dependabot-PRs sichten (wiederkehrend)
-- Rolle: Prüfen · Prio: 3 · Status: offen (wiederkehrend, bleibt „offen“; zuletzt 22.12.2026, PR #345 und #286, Chat)
+- Rolle: Prüfen · Prio: 3 · Status: offen (wiederkehrend, bleibt „offen“; zuletzt 25.12.2026, PR #394, Chat)
 - Ziel: Offene PRs von `dependabot[bot]` sichten, zum Beispiel PR #72 (firebase-admin 14.5.0 auf 14.5.1, seit 20.11.). Nur, wenn ein solcher PR offen ist; sonst überspringen. Die Änderungsliste des Pakets lesen (nur Originalquellen). Gemergt wird nach denselben Regeln wie jeder PR (`docs/autopilot/README.md`: Prüfung durch einen Unteragenten; alle Checks grün, mindestens die Pflicht-Jobs aus `PFLICHT_CHECKS` in `docs/autopilot/ap.py` gelaufen, heute `test`, `pi-audio`, `firestore-emulator` und `pi-installer`; Prüfung von PR #108, Befund 2). Patch- und Minor-Updates dürfen so gemergt werden. Major-Updates (für npm abgeschaltet mit PR #52, für GitHub Actions nicht) nicht mergen, sondern im Bericht für den Betreiber nennen. Nichts an den Einstellungen von Dependabot ändern. Andere PRs ohne „[Autopilot“ im Titel fasst dieser Punkt nicht an.
 - Fertig, wenn (je Lauf mit offenem Dependabot-PR): Dependabot-PRs gemergt oder mit Grund offen gelassen. Ein kleiner PR „[Autopilot N1120-2214-c] …“ ergänzt hier „zuletzt TT.MM.JJJJ, PR #n“ und nennt die Dependabot-PRs.
 - Dazu (24.11.2026, Planung): PR #72 ist offen und ohne Konflikt. Seine drei Checks (`test`, `pi-audio`, `firestore-emulator`) stammen vom 20.11.; `pi-installer` fehlt, weil der Job erst seit PR #108 besteht, und ohne ihn mergt kein Lauf. Der Zweig muss erst auf den heutigen `main` kommen (Einschätzung: Dependabot kann ihn auf Zuruf neu aufsetzen; wie, entscheidet der Lauf „Prüfen“; an den Einstellungen von Dependabot ändert sich nichts). Bisher ist er nicht gemergt: Dieser Punkt steht in Prio 3, und der Lauf „Prüfen“ prüft zuerst die gemergten PRs.
@@ -45,6 +45,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (22.12.2026, 10:30, Chat, vorläufig): PR #345 (firebase-admin 14.6.0, tsx 4.23.16, `@types/node`, `@types/react`) und PR #286 (`actions/upload-artifact` 4 auf 7) hat der Chat „Updates und ungeprüfte Änderungen aufräumen“ gesichtet. Zu #286: Die Änderungen der Hauptversionen 5 bis 7 (Node 24, ESM, neuer Schalter `archive`) betreffen uns nicht; beide Firmware-Jobs luden ihre Dateien damit hoch. Große Versionssprünge mergt weiter kein Lauf, nur ein Chat.
 - Dazu (04.12.2026, 18:40, Planung, vorläufig): Am 04.12. vormittags hat ein Chat die Dependabot-PRs #220 (websocket-driver 0.7.5 auf 0.8.2), #224 (fast-xml-parser 5.12.0 auf 5.12.1) und #225 (npm-Gruppe, zwei Updates) gemergt. Jetzt ist keiner offen. Seit Fassung 9 prüft kein Lauf mit Fable Code: Dependabot-PRs sichtet ein Lauf mit Opus oder ein Chat.
 - Dazu (21.12.2026, 18:40, Planung, vorläufig): Offen sind PR #286 (actions/upload-artifact 4 auf 7, seit 11.12.; ein Major-Update) und PR #345 (npm-Gruppe, vier Updates, seit 18.12.). Der Lauf „Prüfen“ arbeitet seit Fassung 9 nur an der Geschichte, „Recherche“ ruht, und „Planen & Bericht“ baut keinen Code. Darum sichtet sie ein Chat. Kein Lauf mergt sie.
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): PR #394 (firebase-admin 14.6.0 auf 14.7.0) hat ein Chat am 25.12. geprüft und gemergt. Jetzt ist kein Dependabot-PR offen.
 
 ### N1122-1825-c · Herkunft von `stuart_bell` bis zum Ursprung klären
 - Rolle: Recherche · Prio: 2 · Status: blockiert (Betreiber liest die Seite im Browser) · Bezug: H5 (Risiko R1)
@@ -101,6 +102,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Ziel: An manchen Stellen schafft Kunibert etwas nur, wenn zwei Tasten zugleich gedrückt werden (zum Beispiel Schwert und Schild). Format (`"wahl"` mit `"schwert+schild"`), Prüfung, Abspieler, Tests. Für ein Kind allein muss es mit zwei Händen gehen; `ohne_wahl` bleibt der ruhige Weg.
 - Fertig, wenn: gemergt; mindestens eine Stelle in einer Folge; `abenteuer/README.md` angepasst.
 - Angelegt (29.11.2026, 12:20, Chat, vorläufig): vom Betreiber gutgeheißen (29.11.2026, 12:04).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Braucht Code (Format, Prüfer, Abspieler, Geräte-Logik). Läufe der Geschichte schreiben keinen Code (Auftrag, Abschnitt 3). Das macht ein Chat.
 
 ### N1201-1130-a · Musik und Geräusche (Ton für Tag 1 bis 7) (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: blockiert (wartet auf den Betreiber: jede Musik an ihrer Stelle hören; Teil 1, 2 und 3 erledigt, PR #210, #244, #250, #251, #277; Tag 6 und 7 haben ihre Klänge, PR #285, #305) · Bezug: Plan vom 30.11.2026, 20:00 (`claude/nachtrag-2026-11-30-musik-flow-music.md`, im Claude-Projekt); `docs/Musik-Geraeusche-Stellen.md`; `docs/Abenteuer-Messlatte.md`; `docs/recherche/sprecher-und-geraeusche.md` · Nach N1130-1750-a
@@ -170,6 +172,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Vorgehen (vorläufig): Es braucht ein Wort, das nur beim Wiederkommen gilt (zum Beispiel `noch_einmal`), auf dem Gerät und in `folge.mjs` gleich. Dann in jeder Staffel am letzten Tag der Morgen in zwei Fassungen. Bei der Gelegenheit prüfen, ob „gestern“ dort noch stimmt (heute meint es immer Tag 6).
 - Fertig, wenn: ein Kind beim zweiten Versuch hört, dass es der zweite ist, und der Weg bis zur ersten Frage kürzer ist als beim ersten.
 - Angelegt (24.12.2026, 17:10, Chat, vorläufig).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat, kein Lauf. Das neue Wort braucht Code (`folge.mjs` und `kb_abenteuer.c`), und die letzten Tage von Staffel 1 und 2 sind freigegeben (Auftrag, Abschnitt 6: Ohne Rückmeldung des Betreibers ändert kein Lauf einen freigegebenen Tag).
 
 ### N1225-1440-a · Staffel 1: zwei kleine Widersprüche vor dem Vertonen (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: offen · Bezug: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Wer hat was gesagt“ (Hörer, 25.12.2026)
@@ -177,3 +180,4 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Vorgehen: eine Kopie je Tag nach `abenteuer/freigaben/`, dann nur diese Wörter ändern, ein unabhängiger Leser.
 - Fertig, wenn: beide Stellen auf jedem Weg zusammenpassen, vor dem Vertonen von Staffel 1 (ab 06.01.2027).
 - Angelegt (25.12.2026, 14:40, Chat, vorläufig).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat vor dem 06.01.2027, kein Lauf. Tag 2, 3 und 5 sind freigegeben, und ohne Rückmeldung des Betreibers ändert kein Lauf einen freigegebenen Tag (Auftrag, Abschnitt 6).
