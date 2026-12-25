@@ -138,7 +138,7 @@ Warum der KI-Satz vorn steht: Wer die Packung im Laden oder auf einem Bild im Ne
 >
 > **Wann ein Tag zählt:** Hören Sie das Abendlied, ist der Tag gespeichert, und es geht beim nächsten Mal mit dem neuen Tag weiter. Nur wenn den ganzen Tag niemand eine Taste gedrückt hat, zählt er nicht. Ein einziger Druck genügt, auch eine Pause.
 >
-> **Wenn der Drache an Tag sieben, dem letzten Tag der Geschichte, noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Der Tag beginnt wieder am Morgen. Was Kunibert dabei gelernt hat, weiß er noch, und Ihr Kind kann anders entscheiden. Es ist egal, mit welcher Taste Sie ihn starten.
+> **Wenn der Drache an Tag sieben, dem letzten Tag der Geschichte, noch nicht besiegt ist:** Dann ist dieser Tag beim nächsten Mal wieder dran, so oft, bis Kunibert es schafft. Der Tag beginnt wieder am Morgen. Was Kunibert beim letzten Mal gelernt oder bekommen hat, behält er. Und Ihr Kind kann anders entscheiden. Es ist egal, mit welcher Taste Sie ihn starten.
 >
 > **Wenn alle Tage gehört sind und der Drache besiegt ist:** Der Erzähler sagt auf die Erzähltaste: „In diesem Buch ist kein neuer Tag da.“ Die Erzähltaste leuchtet dann nur noch schwach. Alte Tage kann man weiter hören.
 >
@@ -282,7 +282,7 @@ Anlass: Auftrag des Betreibers, das ganze Gerät zu testen und zu verbessern (22
 
 ## Nachtrag 24.12.2026: Kunibert behält, was er gelernt hat (Claude, vorläufig)
 
-- **Karte Format 12:** Kommt der letzte Tag wieder, weiß Kunibert noch, was er dort gelernt hat. Geändert ist ein Satz in „Am Ende eines Tages“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-gelernt-2026-12-24.md`.
+- **Karte Format 12:** Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt oder bekommen hat. Geändert sind zwei Sätze in „Am Ende eines Tages“. Die Fassung davor: `claude/archiv/Packung-und-Anleitung-vor-gelernt-2026-12-24.md`.
 
 ## Nicht geprüft
 

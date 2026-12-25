@@ -650,12 +650,13 @@ export function rechne(tage, { plan, mitgenommen = [], klein = true, mitWieder =
 
   // Der letzte Tag kommt wieder, und Kunibert behält, was er dort gelernt hat (Karte Format 12, behaltenWoerter): Von
   // jedem Stand am Morgen des letzten Tags aus jede Umkehr weiter, bis nichts Neues mehr kommt. Aus jedem dieser Stände
-  // muss der Sieg möglich sein, auch für ein Kind, das immer eine Taste drückt. mitWieder: false lässt es weg (null).
-  const wieder = mitWieder ? { staende: 0, ohneSieg: 0, nurAbwarten: 0, beispiel: null } : null;
-  if (wieder && versuch < letzter) {
+  // muss der Sieg möglich sein, auch für ein Kind, das immer eine Taste drückt. null heißt: nicht gerechnet (mitWieder: false, oder erst der
+  // letzte Tag kann gewinnen; das gibt es in keiner Staffel, dann fehlten hier die Stände vor ihm).
+  const wieder = mitWieder && versuch < letzter ? { staende: 0, ohneSieg: 0, nurAbwarten: 0, beispiel: null } : null;
+  if (wieder) {
     const behalten = new Set(behaltenWoerter(tage.map((t) => t.folge), tage[letzter].folge.id));
-    // Je Stand nur sein Schlüssel (tagSchluessel): Er enthält jedes Wort, nach dem der letzte Tag fragt oder das er bringt,
-    // und braucht wenig Speicher. Die Liste wächst, während sie durchgegangen wird.
+    // Je Stand nur sein Schlüssel (tagSchluessel): Er enthält jedes Wort, nach dem eine Weiche des letzten Tags fragt (nur
+    // die ändern seine Wege), und braucht wenig Speicher. Die Liste wächst, während sie durchgegangen wird.
     const staende = new Set();
     for (const s of nachTag.at(-1).values()) {
       const wissen = vereint(s);
@@ -1009,7 +1010,7 @@ function bericht(z) {
   const lt = z.letzterTag;
   z1.push(`Am letzten Tag (am Gerät kommt er wieder, bis Kunibert gewinnt) gewinnt nur, wer an einer Stelle nicht drückt: ${lt.nurAbwarten ? `in ${pz(lt.nurAbwarten / lt.ohneSieg)} der Wege, auf denen der Sieg noch fehlt (wer auch davor immer gedrückt hat: ${pz(lt.nurAbwartenTasten / (lt.ohneSiegTasten || 1))}) · Beispiel (Wissen am Morgen): ${lt.beispiel.join(" ") || "–"}` : "nie"}.`);
   const wd = z.wieder;
-  z1.push(`Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt hat: ${wd.staende} neue Stände am Morgen, ohne möglichen Sieg ${wd.ohneSieg}, nur mit Abwarten ${wd.nurAbwarten}${wd.beispiel ? ` · Beispiel (Wissen am Morgen): ${wd.beispiel.join(" ") || "–"}` : ""}.`);
+  z1.push(!wd ? "Kommt der letzte Tag wieder: nicht gerechnet." : `Kommt der letzte Tag wieder, behält Kunibert, was er dort gelernt hat: ${wd.staende} neue Stände am Morgen, ohne möglichen Sieg ${wd.ohneSieg}, nur mit Abwarten ${wd.nurAbwarten}${wd.beispiel ? ` · Beispiel (Wissen am Morgen): ${wd.beispiel.join(" ") || "–"}` : ""}.`);
   z1.push("Ab welchem Tag man spielen muss, um noch zu gewinnen (Stand vor dem ersten Versuch, Wege):");
   for (const [k, n] of Object.entries(z.wiederholen)) z1.push(`  ab Tag ${k}: ${zahl(n)} (${pz(n / z.wegeVorVersuch)})`);
   z1.push("", "Wirkung jedes Worts (an welchen späteren Tagen eine Weiche oder nur ein Satz danach fragt):");

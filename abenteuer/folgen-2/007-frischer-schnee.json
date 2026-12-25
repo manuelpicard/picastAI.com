@@ -178,7 +178,7 @@
     "c1_jetzt": {
       "text": [
         "Kunibert trat hinter dem Felsen hervor. Alles glitzerte, und der Ritter glitzerte mit.",
-        { "text": "Auf den Schatten wollte er nicht warten. Unter so viel Schnee hörten die Wölfe bestimmt nichts.", "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] } }
+        { "text": "Auf den Schatten wollte er nicht warten. Vielleicht schliefen die Wölfe unter so viel Schnee ja fest.", "wenn": { "alle": ["jagdzeit", { "nicht": "schleppe" }] } }
       ],
       "weiche": [
         { "wenn": "schleppe", "ziel": "c1_schleppe" },
