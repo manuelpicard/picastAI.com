@@ -50,7 +50,7 @@
     },
     {
       "wenn": "laternen",
-      "text": "Die zwei großen Kutschenlaternen mit den Klappen."
+      "text": "Der Kutscher leiht ihm seine zwei Kutschenlaternen."
     },
     {
       "wenn": "schuppe",
@@ -109,6 +109,11 @@
       "Beim letzten Mal krähte der Hahn im Stockdunkeln, und wieder fehlte Glut, diesmal im Waschhaus.",
       "Der Müller hatte nachts die alte Frau mit einem Topf gesehen, aber gefragt hatte er nichts.",
       "Alle wollten zu ihr in den Wald, aber Kunibert gähnte das ganze Dorf erst einmal ins Bett."
+    ],
+    "003-rauch-ueber-dem-wald": [
+      "Beim letzten Mal saß ein blauer Daumen auf Kuniberts Helm, und keiner im Dorf sagte es ihm geradeheraus.",
+      "Am nächsten Mittag wollten alle unter der Linde darüber reden, ob die alte Frau fort musste.",
+      "Aber vorher kam eine klare Nacht, und kein Regen hielt den Dieb mehr daheim."
     ]
   }
 }
