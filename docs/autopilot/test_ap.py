@@ -1089,7 +1089,8 @@ class FolgenTest(unittest.TestCase):
                 ("[Autopilot N1] Gerüst Staffel 3 (ändert, was Kinder hören)", {4}), ("Staffel 3: Gerüst der sieben Tage", {4}),
                 ("Gerüst Staffel 2", set()), ("Gerüst-Werkzeug: Staffel 3 rechnet schneller", set()),
                 ("Staffel 2, Tag 7: Hörprobe", set()), (None, set()),
-                ("[Autopilot N1] Staffel 2, Tag 7: Hörprobe und Schlusslesung (ändert, was Kinder hören)", set())):
+                ("[Autopilot N1] Staffel 2, Tag 7: Hörprobe und Schlusslesung (ändert, was Kinder hören)", set()),
+                ("Staffel 2, Tag 1 bis 7: Schlusslesung und Spielprobe", {3})):
             self.assertEqual(ap.belegte_stationen(titel, 2), stationen, titel)
         alle = [(1, "a", "überarbeitet (PR #170)")]
         drei = ap.naechste_station(alle, 2, stationen={3})

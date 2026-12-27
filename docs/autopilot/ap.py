@@ -443,12 +443,12 @@ def belegte_tage(titel: str | None, staffel: int) -> set[int]:
 
 def belegte_stationen(titel: str | None, staffel: int) -> set[int]:
     """Belegt der Titel eines PR Station 3 oder 4 dieser Staffel? Station 3: „Staffel 2: Schlusslesung und Spielprobe“;
-    nennt der Titel einen Tag dieser Staffel, ist die Schlusslesung des Tages gemeint (Station 2, seit Fassung 23 so benannt).
+    nennt der Titel genau einen Tag dieser Staffel, ist die Schlusslesung des Tages gemeint (Station 2, seit Fassung 23 so benannt).
     Station 4 ist das Gerüst der nächsten Staffel: „Gerüst Staffel 3“, „Staffel 3: Gerüst …“ („Gerüst-Werkzeug“ zählt nicht)."""
     titel = titel or ""
     staffeln = {int(n) for n in re.findall(r"\bStaffel\s+(\d+)\b", titel)}
     stationen = set()
-    if staffel in staffeln and re.search(r"\b(?:Spielprobe|Schlusslesung)\b", titel) and not belegte_tage(titel, staffel):
+    if staffel in staffeln and re.search(r"\b(?:Spielprobe|Schlusslesung)\b", titel) and len(belegte_tage(titel, staffel)) != 1:
         stationen.add(3)
     if staffel + 1 in staffeln and re.search(r"\bGerüst\b(?!-)", titel):
         stationen.add(4)
