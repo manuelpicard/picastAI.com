@@ -442,12 +442,13 @@ def belegte_tage(titel: str | None, staffel: int) -> set[int]:
 
 
 def belegte_stationen(titel: str | None, staffel: int) -> set[int]:
-    """Belegt der Titel eines PR Station 3 oder 4 dieser Staffel? Station 3: „Staffel 2: Schlusslesung und Spielprobe“.
+    """Belegt der Titel eines PR Station 3 oder 4 dieser Staffel? Station 3: „Staffel 2: Schlusslesung und Spielprobe“;
+    nennt der Titel genau einen Tag dieser Staffel, ist die Schlusslesung des Tages gemeint (Station 2, seit Fassung 23 so benannt).
     Station 4 ist das Gerüst der nächsten Staffel: „Gerüst Staffel 3“, „Staffel 3: Gerüst …“ („Gerüst-Werkzeug“ zählt nicht)."""
     titel = titel or ""
     staffeln = {int(n) for n in re.findall(r"\bStaffel\s+(\d+)\b", titel)}
     stationen = set()
-    if staffel in staffeln and re.search(r"\b(?:Spielprobe|Schlusslesung)\b", titel):
+    if staffel in staffeln and re.search(r"\b(?:Spielprobe|Schlusslesung)\b", titel) and len(belegte_tage(titel, staffel)) != 1:
         stationen.add(3)
     if staffel + 1 in staffeln and re.search(r"\bGerüst\b(?!-)", titel):
         stationen.add(4)
@@ -1200,7 +1201,7 @@ LOGIK_PFADE = ("firmware/esp32-s3/main/", "abenteuer/folge.mjs", "abenteuer/kart
                "docs/autopilot/ap.py", "docs/autopilot/pruefen.sh")
 STICHPROBE_JEDER = 5
 RISIKO_OFFEN = ("kinder", "logik", "stichprobe")   # diese Klassen brauchen eine „Autopilot-Prüfung“
-RISIKO_TEXT = ("kinder: Lauf „Prüfen“, wenn möglich mit einem Unteragenten Fable, höchstens einer je Lauf · logik und stichprobe: "
+RISIKO_TEXT = ("kinder: Lauf „Prüfen“ mit einem Unteragenten Opus, höchstens einer je Lauf · logik und stichprobe: "
                "„Planen & Bericht“ mit einem Unteragenten Opus je PR, höchstens zwei je Lauf, die ältesten zuerst")
 
 
@@ -1212,7 +1213,7 @@ def ist_test_datei(name: str) -> bool:
 def risiko(titel: str | None, dateien: list[str], nummer: int) -> str:
     """Wie ein gemergter PR nach dem Merge geprüft wird:
 
-    - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt wenn möglich Fable (Lauf „Prüfen“).
+    - kinder: Ein PR aus einem Chat ändert, was Kinder hören. Das beurteilt der Lauf „Prüfen“ an der Messlatte (Opus).
     - logik: Der PR ändert, was das Gerät spielt, einen Prüfer, die ruhenden Bausteine, die CI oder den
       Autopiloten selbst (ap.py, pruefen.sh, Auftrag, Kopf) (Opus).
     - werkstatt: eine Station der Folgen-Werkstatt. Lektorat, Hörprobe und die Freigabe des Betreibers
