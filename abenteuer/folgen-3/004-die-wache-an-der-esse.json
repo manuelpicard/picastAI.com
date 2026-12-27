@@ -391,6 +391,10 @@
           "ziel": "schmied_drache"
         },
         {
+          "wenn": "v_schwanz",
+          "ziel": "schmied_schwanz"
+        },
+        {
           "ziel": "schmied_katze"
         }
       ]
@@ -401,10 +405,15 @@
       ],
       "weiter": "schmied_wer"
     },
+    "schmied_schwanz": {
+      "text": [
+        {"text": "„Sie war es nicht“, sagte Kunibert. „Es hatte gelbe Augen und einen Schwanz.“ Der Schmied sah auf die Katze. Die hatte gelbe Augen und einen Schwanz. „Viel länger“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]}
+      ],
+      "weiter": "schmied_wer"
+    },
     "schmied_katze": {
       "text": [
-        {"wenn": "v_schwanz", "text": "„Sie war es nicht“, sagte Kunibert. „Es hatte gelbe Augen und einen Schwanz.“ Der Schmied sah auf die Katze. Die hatte gelbe Augen und einen Schwanz. „Viel länger“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]},
-        {"wenn": {"nicht": "v_schwanz"}, "text": "„Sie war es nicht“, sagte Kunibert. „Es war leise und ging auf vier Füßen.“ Der Schmied sah auf die Katze. Die war leise und ging auf vier Füßen. „Viel größer war es“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]}
+        {"text": "„Sie war es nicht“, sagte Kunibert. „Es war leise und ging auf vier Füßen.“ Der Schmied sah auf die Katze. Die war leise und ging auf vier Füßen. „Viel größer war es“, sagte Kunibert schnell.", "stimmen": ["kunibert", "kunibert", "kunibert"]}
       ],
       "weiter": "schmied_wer"
     },
