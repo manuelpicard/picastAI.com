@@ -80,6 +80,7 @@
     "v_mehl": "In der Nacht an der Esse lag Mehl auf dem Boden.",
     "v_glas": "In der Nacht an der Esse stand das Stundenglas der Bäckerin neben Kunibert.",
     "v_drache": "In der Nacht an der Esse hat Kunibert den Drachen gesehen. Er war allein dabei.",
+    "v_schwanz": "In der Nacht an der Esse hat Kunibert einen langen grauen Schwanz gesehen.",
     "zweifel": "Beim ersten Versuch hat das Dorf an seinem Verdacht gezweifelt.",
     "k_platz": "Beim ersten Versuch lag die Glut auf dem Dorfplatz, still und zugedeckt.",
     "k_kasten": "Beim ersten Versuch lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
@@ -114,6 +115,11 @@
       "Beim letzten Mal saß ein blauer Daumen auf Kuniberts Helm, und keiner im Dorf sagte es ihm geradeheraus.",
       "Am nächsten Mittag wollten alle unter der Linde darüber reden, ob die alte Frau fort musste.",
       "Aber vorher kam eine klare Nacht, und kein Regen hielt den Dieb mehr daheim."
+    ],
+    "004-die-wache-an-der-esse": [
+      "Beim letzten Mal hielt Kunibert nachts Wache in der Schmiede, nur mit der Katze, und der Dieb kam wirklich.",
+      "Am Morgen war die Esse leer, aber der Schmied glaubte nicht, was Kunibert erzählte.",
+      "Zwei Nächte blieben noch, dann sollte der Wagen die alte Frau über die Brücke fahren."
     ]
   }
 }
