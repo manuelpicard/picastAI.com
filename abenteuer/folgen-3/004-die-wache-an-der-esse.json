@@ -1,7 +1,7 @@
 {
   "id": "004-die-wache-an-der-esse",
   "titel": "Die Wache an der Esse",
-  "freigabe": "entwurf",
+  "freigabe": "freigegeben",
   "start": "morgen",
   "knoten": {
     "morgen": {
@@ -213,7 +213,7 @@
       "text": [
         "Dann war es Nacht. Die Glut lag still unter ihrer Asche, und die Fensterläden waren zu. Kunibert saß hinter dem Amboss, neben sich die Laterne und die Katze. Sonst wollte keiner mitwachen. Die anderen wussten ja schon, wer es war.",
         {"wenn": "laternen", "text": "Mit den zwei Kutschenlaternen suchte der Kutscher noch das Fett für die Räder."},
-        "Fehlte am Morgen die Glut, dann musste die alte Frau fort. Kunibert wusste das. Aber einen Dieb, der nicht kommt, sieht keiner.",
+        "Fehlte morgen früh die Glut, dann musste die alte Frau fort. Kunibert wusste das. Aber wie sieht man einen Dieb, der nicht kommt?",
         {"wenn": {"alle": ["scheu", {"nicht": "glutkasten"}]}, "text": "Darum wollte Kunibert kein hohes Feuer."},
         {"wenn": {"alle": ["glutkasten", {"nicht": "scheu"}]}, "text": "Darum blieb der eiserne Kasten mit dem Deckel daheim."},
         {"wenn": {"alle": ["glutkasten", "scheu"]}, "text": "Darum wollte Kunibert kein hohes Feuer und auch nicht seinen Kasten mit dem Deckel."},
@@ -268,7 +268,7 @@
     "im_dunkeln": {
       "text": [
         "Die Katze sah Kunibert an, sehr lange. Da machte er schnell die Klappe an der Laterne zu. Jetzt war es stockdunkel und kalt. Nur im Türspalt standen ein paar Sterne.",
-        {"wenn": "v_glas", "text": "Neben ihm lief leise der Sand."},
+        {"wenn": "v_glas", "text": "Das Stundenglas sah er nicht mehr."},
         {"wenn": "augenzu", "text": "Kunibert wusste, wann dieser Dieb die Augen offen hat. Und wann nicht."},
         {"wenn": "stunde", "text": "Erst musste der Mond untergehen. Bis dahin hatte Kunibert Ruhe, die halbe Nacht lang."},
         {"wenn": {"nicht": "stunde"}, "text": "Es dauerte und dauerte. Wie spät es war, wusste er nicht."},
@@ -278,9 +278,9 @@
         "Die Tür ging weiter auf. Und die Sterne gingen aus, einer nach dem anderen. Da stand etwas davor.",
         "Etwas kam herein, leise wie eine Katze. Aber eine Katze ist irgendwann zu Ende. Das hier hörte gar nicht auf. Vorn klirrte es schon an der Esse, und hinten waren die Sterne immer noch weg.",
         "Die Katze wollte auf einmal keine Maus mehr. Sie wollte unter Kuniberts Umhang.",
-        {"wenn": "v_glas", "text": "Klack. Dabei hatte sie etwas umgeworfen. Das lange Ding hielt an. Dann kam es weiter."},
+        {"wenn": "v_glas", "text": "Klack. Dabei hatte sie etwas umgeworfen. Vorn wurde es still. Dann ging es weiter."},
         "Kunibert rührte kein Haar und hielt das Knie steif wie einen Besenstiel. Jetzt nur kein Fiep.",
-        "Er legte die Hand an die Klappe. Ein Griff zu früh, und es war fort wie die Maus."
+        "Seine Hand lag schon an der Klappe. Ein Griff zu früh, und es war fort wie die Maus."
       ],
       "takt": {
         "frage": "Wann deckt Kunibert die Laterne auf? Hör gut hin, und drück eine Taste, wenn es so weit ist.",
@@ -325,7 +325,7 @@
         "Zwei Atemzüge. Die Flügel hingen an ihm wie nasse Tücher, und die Schnauze steckte tief in der Glut.",
         "Drei. Kein Feuer, kein Brüllen. Er trank dem Schmied die Esse leer. Wer morgen davor fror, war ihm gleich.",
         "Das sah Kunibert nicht länger mit an. Ein Schritt. Fiep. Da gingen die gelben Augen auf.",
-        {"text": "Ein heiseres Fauchen. Die Flügel klatschten, die Zangen klirrten, und der Dieb war fort, und die Glut mit ihm. Als Kunibert zur Tür kam, hing über dem Bach nur noch Nebel.", "klang": "fauchen"},
+        {"text": "Ein heiseres Fauchen. Die Zangen klirrten, draußen klatschten Flügel, und der Dieb war fort, und die Glut mit ihm. Als Kunibert zur Tür kam, hing über dem Bach nur noch Nebel.", "klang": "fauchen"},
         "Vom Drachen wussten im Dorf nur drei Kinder, ein Ritter und eine Katze."
       ],
       "merkt": ["augenzu", "v_drache"],
@@ -368,7 +368,7 @@
     },
     "e_glas": {
       "text": [
-        "Das Stundenglas lag auf der Seite. Klack, hatte es gemacht, genau als der Dieb hereinkam. Seitdem stand der Sand still, genau am Strich. Und am Strich geht der Mond unter.",
+        "Das Stundenglas lag auf der Seite. Klack, hatte es gemacht, genau als der Dieb hereinkam. Seitdem stand der Sand am Strich. Und am Strich geht der Mond unter.",
         {"wenn": {"nicht": "stunde"}, "text": "Gleich danach kommt also der Dieb, in der kältesten Stunde. Vorher kann ein Wächter ruhig schlafen."},
         {"wenn": "stunde", "text": "Dann kommt der Dieb. Das wusste Kunibert schon. Jetzt war es sogar gemessen."}
       ],
