@@ -6,11 +6,12 @@
   "knoten": {
     "morgen": {
       "text": [
-        {"text": "Ritter Kunibert wachte auf, weil im Hof etwas quietschte. Quiek. Quiek. Dann eine Pause. Dann wieder quiek.", "klang": "morgenlied"},
+        {"text": "Ritter Kunibert wachte auf, weil im Hof etwas quietschte. Quiek. Quiek. Dann eine Pause. Quiek.", "klang": "morgenlied"},
         "Zuerst sah er unter der Decke nach seinem Knie. Das war es nicht.",
-        "Es war schon spät. Er hatte ja die ganze Nacht in der Schmiede auf den Dieb gewartet. Die Glut war trotzdem fort. Und dass es die alte Frau nicht war, glaubte ihm keiner. Außer ihm war nur die Katze dabei gewesen.",
-        "Er steckte den Kopf aus dem kleinen Fenster. Über dem Berg hingen dicke Wolken. Unten stand der große Wagen, und der Kutscher schmierte die Räder, sehr langsam und sehr gründlich. Beim ersten Rad quietschte es noch. Beim vierten quietschte gar nichts mehr.",
-        "Kunibert hätte es gern noch ein bisschen weiterquietschen hören, und der Kutscher wohl auch. Sie wussten ja beide, für wen der Wagen war."
+        "Es war schon spät. Er hatte ja die ganze Nacht in der Schmiede auf den Dieb gewartet. Die Glut war trotzdem fort. Die alte Frau war es nicht, das wusste er jetzt. Aber keiner glaubte ihm. Außer ihm war nur die Katze dabei gewesen.",
+        "Er steckte den Kopf aus dem kleinen Fenster. Über dem Berg hingen dicke Wolken. Unten stand der große Wagen, und der Kutscher schmierte die Räder, sehr langsam und sehr gründlich. Zwei am Tag, mehr schaffte er nicht.",
+        "Solange der Wagen quietschte, fuhr er nicht. Darum hörten Kunibert und der Kutscher das Quietschen gern. Sie wussten ja beide, für wen der Wagen war.",
+        "Dann zog Kunibert die Rüstung an und ging hinunter."
       ],
       "weiche": [
         {"wenn": {"alle": ["bezahlt", {"nicht": "glutbauch"}]}, "ziel": "h_alte_ja"},
@@ -19,16 +20,16 @@
     },
     "h_alte_ja": {
       "text": [
-        "Unten in der Tür stand ein Kind mit Holz aus dem Wald. Die alte Frau hatte ihm einen Satz für den Ritter mitgegeben. Den hatte es den ganzen Weg vor sich hin gesagt, damit kein Wort herausfiel. Wer Glut frisst, dem scheint sie durch die Rippen.",
-        {"text": "„Und was heißt das?“, fragte Kunibert. Das wusste das Kind nicht. Es wusste nur, dass der Satz schon bezahlt war. Kunibert sagte ihn zweimal nach, bis er festsaß.", "stimmen": ["kunibert"]}
+        "In der Tür stand ein Kind mit Holz aus dem Wald. Die alte Frau hatte ihm einen Satz für den Ritter mitgegeben. Den hatte es sich den ganzen Weg vorgesagt, damit kein Wort herausfiel. Wer Glut frisst, dem scheint sie durch die Rippen.",
+        {"text": "„Und was heißt das?“, fragte Kunibert. Das Kind wusste nur, dass der Satz schon bezahlt war. „Wer Glut frisst“, sagte Kunibert, „dem scheint sie durch die Rippen.“ Es fehlte kein Wort.", "stimmen": ["kunibert", "kunibert", "kunibert"]}
       ],
       "merkt": "glutbauch",
       "weiter": "laerm"
     },
     "laerm": {
       "text": [
-        "Vom Dorfplatz kam Lärm. Unter der Linde stand das halbe Dorf, und alle riefen durcheinander. Übermorgen, sobald es hell wird! Über die Brücke mit der Alten! Dann bleibt uns die Glut! Und ein Brot packen wir ihr auch ein! Böse meinten sie es nicht. Sie meinten es nur sehr laut.",
-        {"text": "Am lautesten rief der Schmied. Gleich danach kam der Hund vom Müller. „Hört ihr mir einmal zu?“, fragte Kunibert. Es hörte keiner. Er hörte es ja selbst kaum.", "stimmen": ["kunibert"]}
+        "Vom Dorfplatz kam Lärm. Unter der Linde stand das halbe Dorf, und alle riefen durcheinander. Übermorgen, sobald es hell wird! Über die Brücke mit der Alten! Und ein Brot packen wir ihr auch ein! Dann bleibt uns die Glut! Böse meinten sie es nicht. Sie meinten es nur sehr laut.",
+        {"text": "Am lautesten rief der Schmied, am zweitlautesten der Hund vom Müller. „Hört mir zu!“, rief Kunibert. „Ich war dabei, als der Dieb kam!“ Es hörte keiner. Er hörte es ja selbst kaum.", "stimmen": ["kunibert", "kunibert"]}
       ],
       "frage": "Alle rufen durcheinander. Was tut Kunibert, damit sie ihn hören?",
       "nachfrage": "Na? Was tut Kunibert, damit sie ihn hören?",
@@ -43,14 +44,14 @@
     "l_schwert": {
       "text": [
         {"text": "Kunibert holte so tief Luft, dass ihm der Gürtel knackte. „Ruhe!“, rief er.", "stimmen": ["kunibert"]},
-        "So laut ist das Wort Ruhe noch nie gewesen. Oben in der Linde fiel der Dohle ein Knopf aus dem Schnabel. Der Hund vom Müller setzte sich hin. Und das ganze Dorf sah Kunibert an und fand, dass er ziemlich viel Lärm machte."
+        "So laut ist das Wort Ruhe noch nie gewesen. Der Dohle fiel ein Knopf aus dem Schnabel. Der Hund vom Müller setzte sich hin. Und das ganze Dorf sah Kunibert an und fand, dass er ziemlich viel Lärm machte."
       ],
       "weiter": "linde"
     },
     "l_schild": {
       "text": [
         "Kunibert klopfte mit den Knöcheln an seinen Schild. Dong. Dong.",
-        "Genau so klopft die Wirtin mittags an den großen Topf. Sofort waren alle still und sahen zum Gasthaus. Der Schmied hatte auf einmal einen Löffel in der Hand, und keiner wusste, wo er den so schnell herhatte. Dann merkten sie, dass es nur Kunibert war."
+        "Genau so klopft die Wirtin mittags an den großen Topf. Sofort waren alle still und sahen zum Gasthaus. Der Schmied hatte auf einmal einen Löffel in der Hand. Dann merkten sie, dass es nur Kunibert war."
       ],
       "weiter": "linde"
     },
@@ -70,14 +71,17 @@
     },
     "linde": {
       "text": [
-        {"text": "„Gebt mir eine Nacht“, sagte Kunibert. „Ich zeige euch den Dieb, mit euren eigenen Augen.“", "stimmen": ["kunibert", "kunibert"]},
-        {"text": "Der Schmied sah in die Runde. „Eine Nacht“, sagte er. „So lange steht der Wagen. Wer mit dir friert, das frag die Leute morgen selbst.“", "stimmen": ["schmied", "schmied"]},
-        "Heute Nacht ging es nicht. Da sollte es regnen, und bei Regen kam der Dieb nie, das wusste inzwischen jedes Kind. Also morgen Nacht. Es war die letzte. Danach fuhr der Wagen.",
-        "Schon redeten wieder alle auf einmal. Nur der Köhler nicht. Der stapfte seinen Hang hinauf, und als er wiederkam, trug er einen Korb auf dem Rücken. Er ging so vorsichtig, als läge ein kleines Kind darin. Da wurde es von ganz allein still.",
-        {"text": "Er stellte den Korb vor Kunibert hin. Nasse Säcke lagen darüber, und es dampfte ein bisschen. „Glut“, sagte der Köhler. „Für deine Falle. Unter der Asche schläft sie. Bis morgen Nacht hält sie, wenn keiner darin herumstochert.“", "stimmen": ["koehler", "koehler"]},
-        {"text": "Alle beugten sich vor. Im Korb knisterte es, ganz leise. „Schnarcht sie?“, flüsterte der Schmied. Es klang wie sein Blasebalg, und der Müller hielt sich den Hut fest.", "stimmen": ["schmied"], "klang": "knistern"},
-        {"text": "Von da an flüsterten alle, so gut sie konnten. Nur die Dohle nicht. Die landete auf dem Korb, zog ein Stück Kohle heraus und ließ es gleich wieder fallen, so heiß war es. Tschack, schimpfte sie, tschack, tschack! Psst, machte das ganze Dorf.", "klang": "dohle"},
-        {"text": "„Die war es also wirklich nicht“, flüsterte die Wirtin. Dann zeigte sie zu den Wolken. Der Korb musste ins Trockene.", "stimmen": ["wirtin"]}
+        {"wenn": "v_drache", "text": "„Es war der Drache“, sagte Kunibert. „Ich habe ihn gesehen.“ Alle sahen nach Süden, denn dorthin war er geflogen. Nur drei Kinder sahen Kunibert an. Wer nachts allein im Dunkeln sitzt, der sieht viel, sagte der Müller.", "stimmen": ["kunibert", "kunibert"]},
+        {"wenn": "v_schwanz", "text": "„Der Dieb hat einen Schwanz“, sagte Kunibert. „So lang!“ Und er breitete die Arme aus. Morgen ist er noch länger, sagte der Müller.", "stimmen": ["kunibert", "kunibert"]},
+        {"wenn": {"nicht": {"eins": ["v_drache", "v_schwanz"]}}, "text": "„Der Dieb hat vier Füße“, sagte Kunibert. Alle sahen den Hund vom Müller an. Der konnte nichts dafür.", "stimmen": ["kunibert"]},
+        {"text": "„Gebt mir eine Nacht“, sagte Kunibert. „Ich zeige euch den Dieb. Dann seht ihr ihn mit euren eigenen Augen.“", "stimmen": ["kunibert", "kunibert"]},
+        {"text": "„Eine Nacht bekommst du“, sagte der Schmied. „Aber ob einer mit dir wach bleibt und friert, das frag die Leute morgen selbst.“", "stimmen": ["schmied", "schmied"]},
+        "Heute Nacht sollte es regnen, da kam der Dieb nie. Es blieb nur morgen Nacht. Wenn sie ihn da nicht sahen, fuhr der Wagen los, mit der alten Frau.",
+        "Schon redeten wieder alle, nur der Köhler nicht. Der stapfte seinen Hang hinauf und kam mit einem Korb wieder, so vorsichtig, als läge ein kleines Kind darin. Da wurde es von ganz allein still.",
+        {"text": "Der Köhler stellte den Korb vor Kunibert hin. Innen war er dick mit Lehm ausgestrichen, damit er nicht brannte, und oben dampften nasse Säcke. „Glut“, sagte er. „Damit dein Dieb auch kommt. Unter der Asche schläft sie. Bis morgen Nacht hält sie, wenn keiner darin herumstochert.“", "stimmen": ["koehler", "koehler"]},
+        {"text": "Im Korb knisterte es, ganz leise. „Schnarcht sie?“, fragte der Schmied. Er flüsterte wie ein Blasebalg, und der Müller hielt sich den Hut fest.", "stimmen": ["schmied"], "klang": "knistern"},
+        {"text": "Von da an flüsterten alle, nur die Dohle nicht. Die zog ein Stück Kohle aus dem Korb und ließ es sofort wieder fallen. Heiß! Tschack, schimpfte sie, tschack, tschack! Psst, machte das ganze Dorf.", "klang": "dohle"},
+        {"text": "„Die Dohle war es also nicht“, flüsterte die Wirtin. Dann sah sie zu den Wolken. Der Korb musste ins Trockene.", "stimmen": ["wirtin"]}
       ],
       "frage": "Die Glut schläft. Wie bringt Kunibert den Korb ins Gasthaus, ohne dass sie aufwacht?",
       "nachfrage": "Na? Wie kommt der Korb ins Gasthaus?",
@@ -99,15 +103,15 @@
     "k_schild": {
       "text": [
         "Der Köhler schob eine lange Stange durch die Henkel. Einer ging vorn, einer ging hinten, und in der Mitte schaukelte der Korb wie eine Wiege.",
-        "Hinter ihnen kam das halbe Dorf, einer nach dem anderen, alle auf Zehenspitzen. Sie sahen aus wie lauter Diebe, die etwas zurückbringen. Der dickste war der Schmied. Eine Gans sah ihnen nach und vergaß zu schnattern."
+        "Hinter ihnen kam das halbe Dorf, alle auf Zehenspitzen. Sie sahen aus wie lauter Diebe, die etwas zurückbringen. Eine Gans sah ihnen nach und vergaß zu schnattern."
       ],
       "weiter": "herd"
     },
     "k_laterne": {
       "text": [
-        {"text": "Kunibert hob einen Zipfel vom Sack. Tock! Schon hatte ihm der Köhler auf die Finger geklopft. „So weckt man sie“, brummte er.", "stimmen": ["koehler"]},
-        "Aber der Zipfel war noch ein kleines Stück offen. Ganz tief drinnen ging ein roter Punkt an und wieder aus. Da hatte sie geblinzelt.",
-        "Also trug der Köhler den Korb lieber selbst."
+        {"text": "Kunibert wollte einen Zipfel vom Sack heben. „Gucken ja“, brummte der Köhler. „Anfassen nein.“ Und er hob den Zipfel selbst ein kleines Stück an, mit seinem dicken Handschuh.", "stimmen": ["koehler", "koehler"]},
+        "Ganz tief drinnen ging ein roter Punkt an und wieder aus. Da hatte sie geblinzelt.",
+        "Dann deckte der Köhler sie zu und trug den Korb selbst."
       ],
       "weiter": "herd"
     },
@@ -120,9 +124,9 @@
     },
     "herd": {
       "text": [
-        {"text": "So kam der Korb neben den Herd, genau unter den Schornstein. „Hier darf sie schlafen“, sagte der Köhler. „Aber nie in einer Kammer, wo Leute schlafen.“", "stimmen": ["koehler", "koehler"]},
-        "Die Katze ging einmal um den Korb herum und legte sich davor, einen großen Schritt weit weg. Katzen wissen ganz genau, wo warm aufhört und heiß anfängt. Jetzt schliefen dort zwei.",
-        {"wenn": "glutkasten", "text": "Kunibert holte seinen Kasten aus Eisen herunter und stellte ihn dazu. „Morgen vielleicht“, sagte der Köhler. „Zum Schlafen braucht sie Asche.“", "stimmen": ["koehler", "koehler"]}
+        {"text": "So kam der Korb neben den Herd, genau unter den Schornstein. „Hier darf sie schlafen“, sagte der Köhler. „Aber nie in einer Kammer, wo Leute schlafen. Glut macht schlechte Luft, und das merkt man nicht.“", "stimmen": ["koehler", "koehler"]},
+        "Die Katze legte sich davor, einen großen Schritt weit weg. Katzen wissen ganz genau, wo warm aufhört und heiß anfängt. Jetzt schliefen dort zwei.",
+        {"wenn": "glutkasten", "text": "Kunibert stellte seinen Kasten aus Eisen daneben. „Den brauchen wir vielleicht morgen“, sagte der Köhler.", "stimmen": ["koehler"]}
       ],
       "weiche": [
         {"wenn": {"alle": ["wiedergut", {"nicht": "scheu"}]}, "ziel": "h_koehler_ja"},
@@ -131,16 +135,16 @@
     },
     "h_koehler_ja": {
       "text": [
-        {"text": "Der Köhler blieb noch stehen. „Lass sie zugedeckt“, brummte er. „Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei. Das habe ich an meinem Meiler gesehen.“ So etwas sagt der Köhler nur einem, der ihm schon einmal geholfen hat.", "stimmen": ["koehler", "koehler"]},
-        "Alle anderen sagten immer: die Alte. Der Köhler sagte: er."
+        {"text": "„Lass die Glut zugedeckt“, brummte der Köhler noch. „Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei. Das habe ich an meinem Kohlenhügel gesehen.“ So etwas sagt der Köhler nur einem, der ihm schon geholfen hat.", "stimmen": ["koehler", "koehler"]},
+        "Er, hatte der Köhler gesagt. Nicht: die Alte."
       ],
       "merkt": "scheu",
       "weiter": "hof"
     },
     "hof": {
       "text": [
-        {"text": "Draußen im Hof sah der Kutscher zu, wie das halbe Dorf aus dem Gasthaus schlich. „Wer ist denn krank?“, rief er. Psst, machten alle. „Die Glut schläft“, flüsterte der Schmied. „Der Hut läuft?“, fragte der Kutscher. „Wessen Hut?“", "stimmen": ["kutscher", "schmied", "kutscher", "kutscher"]},
-        "Dann verstand er es und musste lachen und durfte nicht. Er hielt sich am Wagen fest, und der ganze Wagen wackelte mit."
+        {"text": "Draußen sah der Kutscher das halbe Dorf aus dem Gasthaus schleichen. „Wer ist denn krank?“, rief er. Alle legten den Finger auf den Mund. „Die Glut schläft“, flüsterte der Schmied. „Der Hut läuft?“, fragte der Kutscher. „Wessen Hut?“", "stimmen": ["kutscher", "schmied", "kutscher", "kutscher"]},
+        "Dann verstand er es und musste lachen und durfte nicht. Er hielt sich am Wagen fest, und der wackelte mit."
       ],
       "weiche": [
         {"wenn": {"alle": ["pferd", {"nicht": "laternen"}]}, "ziel": "h_pferd_ja"},
@@ -149,15 +153,15 @@
     },
     "h_pferd_ja": {
       "text": [
-        {"text": "Da stupste etwas Warmes Kunibert in den Rücken. Das war der Braune. Er schob ihn in den Stall, bis vor die zwei großen Kutschenlaternen.", "klang": "pferd"},
-        {"text": "„Der Gaul hat recht“, flüsterte der Kutscher. „Nimm sie. Klappen zu, und keiner sieht sie brennen. Ein Zug an der Schnur, und beide springen auf einmal auf.“", "stimmen": ["kutscher", "kutscher"]}
+        {"text": "Da stupste etwas Warmes Kunibert in den Rücken. Der Braune! Er schob ihn in den Stall, bis vor die zwei großen Kutschenlaternen.", "klang": "pferd"},
+        {"text": "„Der Gaul hat recht“, sagte der Kutscher. „Nimm sie. Klappen zu, und keiner sieht sie brennen. Ein Zug an der Schnur, und beide springen auf.“", "stimmen": ["kutscher", "kutscher"]}
       ],
       "merkt": "laternen",
       "weiter": "arbeit"
     },
     "arbeit": {
       "text": [
-        "Der Köhler wollte jetzt einen Platz für die Glut suchen. Der Schmied wollte etwas bauen. Und im Dorf gab es bestimmt noch einen, der nachts etwas gesehen hatte. Für alles drei reichte der halbe Tag nicht mehr."
+        {"text": "„Wo soll die Glut morgen liegen?“, brummte der Köhler. Der Schmied suchte schon seinen Hammer. Und im Dorf wackelte ein Vorhang, als hätte dahinter einer etwas zu erzählen. Überall zugleich konnte Kunibert nicht sein.", "stimmen": ["koehler"]}
       ],
       "frage": "Wobei packt Kunibert heute an?",
       "nachfrage": "Na? Wobei packt Kunibert an?",
@@ -172,11 +176,11 @@
     "w_platz": {
       "text": [
         "Der Köhler ging voran, und Kunibert schlich hinterher, auf Zehenspitzen. Daran gewöhnt man sich schnell. Der Köhler sah ihn von der Seite an und sagte nichts.",
-        {"text": "Auf dem Dorfplatz blieb der Köhler stehen. „So einen Platz muss man ausprobieren“, brummte er. Dann setzte er sich mitten auf den leeren Platz, zog die Knie an und rührte sich nicht mehr. „Was machst du da?“, flüsterte Kunibert. „Ich bin die Glut“, sagte der Köhler.", "stimmen": ["koehler", "kunibert", "koehler"]},
+        {"text": "Mitten auf dem Dorfplatz blieb der Köhler stehen. „So einen Platz muss man ausprobieren“, brummte er. Dann setzte er sich hin, zog die Knie an und rührte sich nicht mehr. „Was machst du da?“, flüsterte Kunibert. „Ich bin die Glut“, sagte der Köhler.", "stimmen": ["koehler", "kunibert", "koehler"]},
         "Er war eine sehr gute Glut. Er war schwarz und still, und er roch sogar nach Rauch."
       ],
       "frage": "Der Köhler ist die Glut. Und wer ist Kunibert?",
-      "nachfrage": "Na? Wer will Kunibert sein?",
+      "nachfrage": "Na? Wen spielt Kunibert?",
       "ohne_wahl": "schild",
       "wahl": {
         "schwert": {"sagt": "Der Dieb. Er schleicht sich auf allen vieren an.", "ziel": "p_schwert"},
@@ -187,7 +191,7 @@
     },
     "p_schwert": {
       "text": [
-        "Kunibert ging auf alle viere und schlich über den Platz, den Bauch fast am Boden. Er schnupperte nach links. Er schnupperte nach rechts.",
+        "Kunibert schlich auf allen vieren über den Platz. Er schnupperte nach links. Er schnupperte nach rechts. Da roch er es. Rauch! So fand der Dieb also die Glut, auch im Dunkeln.",
         "Beim Müller ging ein Fenster auf. Der Müller sah Kunibert auf allen vieren. Er sah den Köhler mitten auf dem Platz. Dann machte er das Fenster ganz langsam wieder zu. Manches will man gar nicht so genau wissen."
       ],
       "weiter": "platz_weiter"
@@ -208,14 +212,15 @@
     },
     "p_warten": {
       "text": [
-        "Kunibert wartete erst einmal, was die Glut tat. Die Glut tat gar nichts. Das konnte der Köhler besser als jeder andere. Der sitzt sonst zehn Tage lang neben einem Meiler.",
+        "Kunibert wartete erst einmal, was die Glut tat. Die Glut tat gar nichts. Das konnte der Köhler besser als jeder andere. Der sitzt sonst zehn Tage lang neben seinem Kohlenhügel.",
         "Da hüpfte die Dohle über den Platz. Sie sah den Köhler. Sie legte den Kopf schief. Dann machte sie einen großen Bogen um ihn. Von Glut hatte sie heute genug."
       ],
       "weiter": "platz_weiter"
     },
     "platz_weiter": {
       "text": [
-        "Dann gingen sie weiter, durch den Hof der Schmiede mit seiner hohen Mauer und hinunter an den Bach. Dort hustete der Köhler. Man sah es, aber man hörte es nicht, so laut rauschte das Wasser."
+        "Dann gingen sie weiter. Im Hof der Schmiede hatte die Glut rundherum eine hohe Mauer. Unten am Bach musste die Glut husten. Man sah es, aber man hörte es nicht, so laut rauschte das Wasser.",
+        {"text": "„Und wo soll ich nun liegen?“, rief die Glut. „Das sage ich dir morgen!“, rief Kunibert.", "stimmen": ["koehler", "kunibert"]}
       ],
       "weiche": [
         {"wenn": {"nicht": "anflug"}, "ziel": "wp_bach"},
@@ -225,17 +230,17 @@
     },
     "wp_bach": {
       "text": [
-        "An der alten Weide blieb er stehen. Hoch oben waren Äste geknickt, so hoch reicht keine Leiter. Unten im Schlamm standen Tritte, groß und tief, und alle gingen zum Dorf hin. Den Bach hinauf war kein einziger.",
-        {"text": "Der Köhler zeigte mit dem Kinn über das Wasser, zum Berg. „Von da kommt er“, brummte er Kunibert ins Ohr. „Tief über dem Bach, wo der Nebel liegt. Hier landet er. Und das letzte Stück geht er zu Fuß.“", "stimmen": ["koehler", "koehler"]},
-        {"text": "„Tief im Nebel!“, rief Kunibert. Darum hatte auf der Straße nie einer etwas gesehen. Alle hatten in die falsche Richtung geguckt.", "stimmen": ["kunibert"]}
+        "An der alten Weide blieb der Köhler stehen. Hoch oben waren Äste geknickt, so hoch reicht keine Leiter. Unten im Schlamm standen Tritte, groß und tief, und alle gingen zum Dorf hin.",
+        {"text": "„Von dort oben kommt er herunter“, brummte er Kunibert ins Ohr und zeigte zum Berg. „Tief über dem Bach, wo der Nebel liegt. Hier in der Weide bremst er. Und das letzte Stück geht er zu Fuß.“", "stimmen": ["koehler", "koehler"]},
+        {"text": "„Er fliegt den Bach herunter!“, rief Kunibert. Darum hatte auf der Straße nie einer etwas gesehen.", "stimmen": ["kunibert"]}
       ],
       "merkt": "anflug",
       "weiter": "abend"
     },
     "wp_scheu": {
       "text": [
-        {"text": "„Hier landet er“, rief Kunibert ihm ins Ohr und zeigte auf die alte Weide. Der Köhler nickte. Das musste keiner dem anderen erklären.", "stimmen": ["kunibert"]},
-        {"text": "Als sie zurückkamen, schleppten die Kinder Holz auf den Dorfplatz. Für ein großes Feuer morgen Nacht, flüsterten sie, damit keiner friert. „Kein Feuer“, sagte der Köhler. „Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei. Das habe ich an meinem Meiler gesehen. Deck sie zu, dann kommt er.“", "stimmen": ["koehler", "koehler"]},
+        {"text": "Er zeigte auf die alte Weide. „Hier landet er!“ Der Köhler nickte. Das musste keiner dem anderen erklären.", "stimmen": ["kunibert"]},
+        {"text": "Als sie zurückkamen, schleppten die Kinder Holz auf den Dorfplatz. Das wird ein großes Feuer für morgen Nacht, damit keiner friert, flüsterten sie. „Kein Feuer“, sagte der Köhler. Den Rest brummte er Kunibert ins Ohr. „Er nimmt nur, was still glimmt. Wo es hell brennt, geht er vorbei. Das habe ich an meinem Kohlenhügel gesehen.“", "stimmen": ["koehler", "koehler"]},
         "Der Dieb mochte also kein Licht. Kunibert nickte langsam. Die Kinder sahen auf ihr Holz. Es war ein sehr schöner Haufen."
       ],
       "merkt": "scheu",
@@ -243,15 +248,15 @@
     },
     "wp_nichts": {
       "text": [
-        {"text": "„Hier landet er“, rief Kunibert ihm ins Ohr und zeigte auf die alte Weide. Der Köhler nickte. „Und Licht mag er nicht“, rief Kunibert. Der Köhler nickte noch einmal. Zweimal an einem Nachmittag, das hatte im Dorf noch keiner geschafft.", "stimmen": ["kunibert", "kunibert"]},
-        {"text": "Etwas Neues war das nicht. Aber nun hatte Kunibert alle drei Plätze einmal bei Tag gesehen. Und hier unten konnte ein ganzes Dorf husten, und keiner hörte es. „Du weißt ja schon, was du tust“, brummte der Köhler auf dem Heimweg. Lauter kann der Köhler einen nicht loben.", "stimmen": ["koehler"]}
+        {"text": "Er zeigte auf die alte Weide. „Hier landet er!“ Der Köhler nickte. „Und kein Feuer!“, rief Kunibert. Der Köhler nickte noch einmal. Zweimal hintereinander, das war beinahe schon ein Gespräch.", "stimmen": ["kunibert", "kunibert"]},
+        {"text": "Drei Plätze kannte Kunibert jetzt, und auf jedem hatte die Glut schon einmal Probe gesessen. „Du weißt ja schon, was du tust“, brummte der Köhler auf dem Heimweg. Lauter kann der Köhler einen nicht loben.", "stimmen": ["koehler"]}
       ],
       "weiter": "abend"
     },
     "w_schmied": {
       "text": [
         "In der Schmiede war der Schmied immer noch wütend, wegen der leeren Esse. Aber heute war er leise wütend. Das ist viel anstrengender.",
-        {"text": "„Ich helfe dir“, flüsterte er, und aus der leeren Esse flog die Asche auf. „Damit du siehst, dass sie es ist.“ Er krempelte die Ärmel hoch. „Gib mir die Zange.“ „Eine Schlange?“, flüsterte Kunibert und stand schon oben auf dem Hackklotz.", "stimmen": ["schmied", "schmied", "schmied", "kunibert"]},
+        {"text": "„Ich helfe dir“, flüsterte er, und an der Wand klirrten die Zangen. „Damit du siehst, dass es die Alte ist.“ Er krempelte die Ärmel hoch.", "stimmen": ["schmied", "schmied"]},
         "Dann hob der Schmied den Hammer, und dann ließ er ihn wieder sinken. Drüben im Gasthaus schlief die Glut. Und ein Hammer flüstert noch schlechter als ein Schmied."
       ],
       "frage": "Der Hammer ist zu laut. Was tut Kunibert?",
@@ -294,7 +299,8 @@
     },
     "schmied_weiter": {
       "text": [
-        {"text": "„So wird das nichts“, flüsterte der Schmied. Er holte aus und schlug einmal richtig zu. Peng! Dann standen sie beide ganz still und horchten zum Gasthaus hinüber. Nichts. „Die schläft fest“, flüsterte der Schmied. Und dann hämmerte er ganz schnell weiter, bevor sie es sich anders überlegte.", "stimmen": ["schmied", "schmied"], "klang": "hammer"}
+        {"text": "Der Schmied horchte zum Gasthaus hinüber. „Die Glut schläft noch“, flüsterte er. Da traute er sich.", "stimmen": ["schmied"]},
+        {"text": "Er schlug einmal richtig zu. Peng! Dann hielten sie beide die Luft an und horchten. Nichts. „Die schläft fest“, sagte der Schmied. Und dann hämmerte er ganz schnell weiter, bevor sie es sich anders überlegte.", "stimmen": ["schmied"], "klang": "hammer"}
       ],
       "weiche": [
         {"wenn": {"nicht": "glutkasten"}, "ziel": "ws_kasten"},
@@ -304,34 +310,34 @@
     },
     "ws_kasten": {
       "text": [
-        {"text": "Kunibert hielt die Bleche fest, und der Schmied schlug die Eisenstifte hinein. Es wurde ein Kasten, so groß wie ein Melkeimer, mit Löchern für die Luft, klein wie Nagelköpfe. „Glut legt man in Eisen“, flüsterte der Schmied. „Und so einen Kasten, der hält, was heiß ist, den kann ich jetzt.“", "stimmen": ["schmied", "schmied"]},
-        {"text": "Der Deckel hing an einer Kette. Der Schmied ließ sie los. Klapp! „Nimm ihn mit“, flüsterte er.", "stimmen": ["schmied"]},
-        "Kunibert trug den Kasten heim, mit beiden Armen. Heute schlief die Glut noch in der Asche. Aber morgen Nacht war das hier ihr Bett. Und für den Dieb war es ein Maul."
+        "Kunibert hielt die Bleche fest, und der Schmied schlug die Eisenstifte hinein. Es wurde ein Kasten, so groß wie ein Melkeimer, mit winzigen Löchern für die Luft. Der Deckel hing an einer Kette.",
+        {"text": "„Da kommt die Glut hinein“, sagte der Schmied. „Einer greift danach. Dann lässt man die Kette los.“ Klapp! „Und schon hat ihn der Kasten.“ Der Schmied dachte an eine Hand. Kunibert dachte an eine Schnauze.", "stimmen": ["schmied", "schmied", "schmied"]},
+        "Er trug den Kasten heim, mit beiden Armen. Heute schlief die Glut noch in der Asche. Aber das hier war auch ein Bett. Und für einen Dieb war es ein Maul."
       ],
       "merkt": "glutkasten",
       "weiter": "abend"
     },
     "ws_laternen": {
       "text": [
-        "Der Schmied holte die zwei großen Kutschenlaternen aus dem Stall und bog ihre Klappen zurecht. Dann zündete er sie an und machte die Klappen zu. Jetzt sahen sie aus, als ob sie schliefen.",
-        {"text": "„Zieh mal an der Schnur“, flüsterte er. Kunibert zog. Beide Klappen sprangen auf einmal auf, und es war hell wie von zwei Monden. Von wegen geschlafen!", "stimmen": ["schmied"]},
-        {"text": "„Eine nimmt der Kutscher, die andere nehme ich“, flüsterte der Schmied. „Wenn sie kommt, will ich ihr Gesicht sehen.“ Ein Gesicht wollte Kunibert ihm gern zeigen. Nur ein anderes.", "stimmen": ["schmied", "schmied"]}
+        "Der Schmied borgte beim Kutscher die zwei großen Kutschenlaternen und bog ihre Klappen zurecht. Dann zündete er sie an und machte die Klappen zu. Jetzt sahen sie aus, als ob sie schliefen.",
+        {"text": "„Zieh mal an der Schnur“, sagte er. Kunibert zog. Beide Klappen sprangen auf einmal auf, und es war hell wie von zwei Monden. Von wegen geschlafen!", "stimmen": ["schmied"]},
+        {"text": "„Eine muss links stehen und eine rechts“, sagte der Schmied. „Wenn ich mitfriere, dann nehme ich eine. Ich will der Alten ins Gesicht sehen.“ Ein Gesicht wollte Kunibert ihm gern zeigen. Nur ein anderes.", "stimmen": ["schmied", "schmied"]}
       ],
       "merkt": "laternen",
       "weiter": "abend"
     },
     "ws_nichts": {
       "text": [
-        "Nur gab es gar nicht viel zu hämmern. Einen Kasten hatte Kunibert schon, und die Laternen hatte er auch. Also ölten sie alles, was quietschte. Den Deckel vom Kasten. Die Klappen an den Laternen. Dann die Tür von der Schmiede. Dann die Tür vom Nachbarn.",
-        "Etwas Neues war das nicht. Aber am Ende quietschte in der ganzen Gasse nichts mehr. Nur der Schmied noch ein bisschen, wenn er sich bückte."
+        "Viel zu hämmern gab es zum Glück nicht. Einen Kasten hatte Kunibert schon, und die Laternen hatte er auch. Also ölten sie alles, was quietschte. Den Blasebalg. Die Zange. Dann die Tür von der Schmiede. Dann die Tür vom Nachbarn.",
+        "Morgen Nacht musste es ganz leise sein, und jetzt quietschte in der ganzen Gasse nichts mehr. Nur der Schmied noch ein bisschen, wenn er sich bückte."
       ],
       "weiter": "abend"
     },
     "w_dorf": {
       "text": [
-        {"wenn": "z_hirte", "text": "Der Hirtenjunge hatte etwas gesehen, das wusste Kunibert schon. Er stand mit seinen Lämmern am Brunnen und nickte einmal. Bei ihm hieß das: Es gilt noch. Aber zwei sind besser als einer."},
-        {"wenn": {"alle": ["zeuge", {"nicht": "z_hirte"}]}, "text": "Die Bäckerin hatte etwas gesehen, das wusste Kunibert schon. Auf seinem Umhang klebte immer noch ihre Hand aus Mehl. Aber zwei sind besser als eine."},
-        {"text": "Kunibert klopfte an die erste Tür, ganz leise, mit einem Finger. Eine Waschfrau machte auf. „Hast du in der Nacht etwas Graues gesehen?“, flüsterte Kunibert. Die Waschfrau dachte nach. Etwas Saures gegessen? Nein, flüsterte sie, aber ich habe noch was da. Und sie holte ihm eine Gurke.", "stimmen": ["kunibert"]},
+        {"wenn": "z_hirte", "text": "Der Hirtenjunge hatte etwas gesehen, das wusste Kunibert schon. Er stand mit seinen Lämmern am Brunnen und nickte einmal. Bei ihm hieß das: Es gilt noch. Aber vielleicht wusste ja einer noch etwas Neues."},
+        {"wenn": {"alle": ["zeuge", {"nicht": "z_hirte"}]}, "text": "Die Bäckerin hatte etwas gesehen, das wusste Kunibert schon. Ihre Mehlhand auf seinem Umhang hatte der Regen abgewaschen, ihr Wort nicht. Aber zwei sind besser als eine."},
+        {"text": "Kunibert klopfte an die erste Tür, ganz leise, mit einem Finger. Eine Waschfrau machte auf. „Hast du nachts etwas Graues gesehen?“, flüsterte Kunibert. Die Waschfrau fragte: Etwas Saures gegessen? Nein, aber ich habe noch was da! Und sie holte ihm eine Gurke.", "stimmen": ["kunibert"]},
         "Kunibert aß sie höflich auf. An der zweiten Tür bekam er wieder eine. An der dritten gab es Sauerkraut. Jetzt hatte er einen ganz spitzen Mund, und erfahren hatte er noch gar nichts."
       ],
       "frage": "Alle flüstern, und keiner versteht Kunibert. Wie fragt er weiter?",
@@ -347,7 +353,7 @@
     "d_schwert": {
       "text": [
         {"text": "„Etwas Graues!“, rief Kunibert. „In der Nacht!“", "stimmen": ["kunibert", "kunibert"]},
-        "Da gingen in der ganzen Gasse die Fenster auf. In jedem Fenster war ein Gesicht, und vor jedem Gesicht war ein Finger. Psst, machte die ganze Gasse. Verstanden hatten sie ihn jetzt alle. Dann gingen die Fenster wieder zu, eins nach dem anderen, sehr leise."
+        "Da gingen in der ganzen Gasse die Fenster auf. In jedem Fenster war ein Gesicht, und vor jedem Gesicht war ein Finger. Verstanden hatten sie ihn jetzt alle. Nur gesehen hatte hier keiner etwas. Eine Waschfrau winkte ihn heran und reichte ihm zum Trost etwas heraus. Es war eine Gurke."
       ],
       "weiter": "dorf_weiter"
     },
@@ -375,7 +381,7 @@
     "dorf_weiter": {
       "text": [
         "Eine Tür war noch übrig, die von der Bäckerin. Für sie war jetzt erst Morgen.",
-        {"wenn": {"alle": ["zeuge", {"nicht": "z_hirte"}]}, "text": "Zuerst sah sie nach, ob ihre Hand noch auf dem Umhang war. Dann nickte sie."}
+        {"wenn": {"alle": ["zeuge", {"nicht": "z_hirte"}]}, "text": "Zuerst suchte sie auf seinem Umhang ihre Hand aus Mehl. Dann klopfte sie ihm eine neue darauf."}
       ],
       "weiche": [
         {"wenn": {"nicht": "zeuge"}, "ziel": "wd_zeuge"},
@@ -386,18 +392,18 @@
     "wd_zeuge": {
       "text": [
         "Die Bäckerin zog ihn in die Backstube und machte die Tür fest zu. Dann redete sie, und sie flüsterte nicht.",
-        "Was ich in der Nacht gesehen habe, sagte sie, das habe ich im Dorf noch nie laut gesagt. Vordrängen werde ich mich damit auch nicht. Aber wenn du mich morgen aufrufst, vor allen, dann stehe ich auf und sage es. Und zwar laut.",
-        "Darauf gab sie ihm die Hand, und die war voll Mehl. Den ganzen Nachmittag hatte Kunibert nur Geflüster gehört. Das hier war das Lauteste. Und es war das Beste.",
-        "Auf dem Tisch lag schon das Brot für die Fahrt, in ein Tuch gewickelt. Sie strich das Tuch glatt. Vielleicht, sagte sie, kann die Alte es ja auch daheim essen."
+        "Sie sagte: Ich habe nachts etwas Graues gesehen, lang wie ein Heuwagen. Und die Alte war es nicht. Im Dorf habe ich das noch nie laut gesagt. Aber wenn du mich morgen aufrufst, vor allen, dann stehe ich auf und sage es. Und zwar laut.",
+        "Darauf gab sie ihm die Hand, und die war noch warm vom Kopfkissen. Den ganzen Nachmittag hatte Kunibert nur Geflüster gehört. Das hier war das Lauteste. Und es war das Beste.",
+        "Auf dem Tisch lag schon das Brot für die Fahrt, in ein Tuch gewickelt. Sie strich das Tuch glatt und sagte: Vielleicht kann die Alte es ja auch daheim essen."
       ],
       "merkt": "zeuge",
       "weiter": "abend"
     },
     "wd_stunde": {
       "text": [
-        "In der Backstube war es ganz still. Nur der Sand rieselte in ihrem Stundenglas. Der flüsterte auch.",
-        "Die Bäckerin zeigte auf einen Strich am Glas. Steht der Sand hier, flüsterte sie, dann ist gerade der Mond untergegangen. Kälter wird es die ganze Nacht nicht. Dann kräht der Hahn, jede klare Nacht, und am Morgen fehlt irgendwo die Glut.",
-        "Kunibert sah dem Sand zu, bis er am Strich war. Davor kommt nichts, flüsterte die Bäckerin, und danach kommt auch nichts. Wer vorher wacht, der friert umsonst. Kunibert dachte an letzte Nacht. Er hatte sehr viel umsonst gefroren."
+        "In der Backstube war es ganz still. Nur im kleinen Stundenglas rieselte der Sand. Der flüsterte auch.",
+        "Auf dem großen daneben war ein Strich aus Ruß. Die Bäckerin zeigte darauf und sagte: Wenn der Sand hier ist, dann geht der Mond unter. Das ist die kälteste Stunde. Dann kommt der Dieb. Und dann kräht der Hahn, jede klare Nacht.",
+        "Kunibert sah den Strich an, bis er ihn auswendig wusste. Wer vorher wacht, der friert umsonst, sagte die Bäckerin. Kunibert dachte an letzte Nacht. Er hatte sehr viel umsonst gefroren."
       ],
       "merkt": "stunde",
       "weiter": "abend"
@@ -405,14 +411,14 @@
     "wd_nichts": {
       "text": [
         "Was die Bäckerin wusste, das wusste Kunibert alles schon. Dafür gab sie ihm einen Löffel Honig, gegen die Gurken.",
-        "Etwas Neues hatte er heute nicht erfahren. Aber das halbe Dorf hatte mit ihm geflüstert, und keiner hatte ihm die Tür vor der Nase zugemacht. Nicht einmal leise."
+        "An jeder Tür hatte man ihm heute aufgemacht, und fast jeder hatte ihm etwas gegeben. Meistens Gurken. Genau diese Leute musste er morgen fragen, ob sie mit ihm frieren. Wer Gurken verschenkt, dachte Kunibert, der macht so etwas vielleicht."
       ],
       "weiter": "abend"
     },
     "w_abwarten": {
       "text": [
-        "Kunibert wartete ab, bis er wusste, was das Wichtigste war. Er setzte sich in die Gaststube, stützte den Kopf in die Hände und dachte nach. Neben ihm schlief die Glut, und vor der Glut schlief die Katze. Beim Denken half das nicht.",
-        "Da ging die Tür einen Spalt weit auf. Fünf Kinder schoben sich herein, leise wie Mäuse. Sie wollten den Korb sehen. Nur sehen, flüsterten sie. Aber die Finger hatten sie schon ausgestreckt."
+        "Kunibert wartete ab. Der Köhler ging seinen Platz suchen, und der Schmied ging leise hämmern. Kunibert setzte sich in die Gaststube, stützte den Kopf in die Hände und dachte nach, was jetzt das Wichtigste war. Am Herd schlief die Glut, und davor schlief die Katze, genau da, wo heiß anfängt. Beim Denken half das nicht.",
+        {"text": "Da ging die Tür einen Spalt weit auf. Fünf Kinder schoben sich herein, leise wie Mäuse. Sie wollten den Korb sehen. Nur sehen, flüsterten sie. Aber die Finger hatten sie schon ausgestreckt. „Heiß!“, sagte Kunibert. Da zogen sie die Finger wieder ein. Aber nur ein kleines Stück.", "stimmen": ["kunibert"]}
       ],
       "frage": "Die Kinder wollen ganz nah an den heißen Korb. Was tut Kunibert?",
       "nachfrage": "Na? Was tut Kunibert mit den Kindern?",
@@ -448,13 +454,13 @@
     "a_warten": {
       "text": [
         "Kunibert wartete, was die Katze dazu sagte. Die Katze machte ein Auge auf. Nur eins.",
-        "Die Kinder blieben stehen. Sie kannten die Katze. Dann setzten sie sich auf den Boden, da, wo sie gerade waren, und sahen den Korb von dort aus an. Die Katze machte das Auge wieder zu."
+        "An dieser Katze kommt keiner vorbei, das wussten die Kinder. Also setzten sie sich auf den Boden, einen großen Schritt vor ihr, und sahen den Korb von dort aus an. Die Katze machte das Auge wieder zu."
       ],
       "weiter": "abwarten_weiter"
     },
     "abwarten_weiter": {
       "text": [
-        "Eine ganze Stunde lang war kein Mucks zu hören. Von fünf Kindern! Da wusste Kunibert es auf einmal. Man muss den Leuten etwas zu sehen geben, dann werden sie von selbst still. Das war das Wichtigste! Gleich wollte er damit anfangen. Aber draußen wurde es gerade dunkel."
+        "Eine ganze Stunde lang war kein Mucks zu hören. Von fünf Kindern! Da wusste Kunibert es auf einmal. Man muss den Leuten etwas zu sehen geben, dann werden sie von selbst still. Das war das Wichtigste! Morgen Nacht musste ein ganzes Dorf so still sein. Und jetzt wusste er, wie das geht."
       ],
       "weiter": "abend"
     },
@@ -462,8 +468,8 @@
       "text": [
         {"text": "Dann fielen die ersten Tropfen, dick und schwer. Bald trommelte der Regen aufs Dach. Heute Nacht kam keiner, das wusste sogar der Hahn.", "klang": "regen"},
         "Die Gaststube war voll und trotzdem leise. Die Wirtin stellte Kunibert die Suppe so sacht hin, dass er sie erst bemerkte, als sein Ärmel darin hing.",
-        "Am langen Tisch war aus dem Flüstern ein Spiel geworden. Einer flüsterte dem Nächsten einen Satz ins Ohr, und der gab ihn weiter, einmal um den ganzen Tisch. Vorn hieß er: Die Suppe ist heiß. Hinten kam heraus: Die Puppe ist weiß.",
-        {"text": "„Jetzt du, Ritter“, flüsterte der Schmied und hielt ihm sein großes Ohr hin.", "stimmen": ["schmied"]}
+        "Am langen Tisch war aus dem Flüstern ein Spiel geworden. Einer sagte dem Nächsten einen Satz ins Ohr, und der sagte ihn weiter. Vorn hieß er: Die Suppe ist heiß. Hinten kam heraus: Die Puppe ist weiß.",
+        {"text": "„Jetzt du, Ritter“, sagte der Schmied und hielt ihm sein großes Ohr hin.", "stimmen": ["schmied"]}
       ],
       "frage": "Was flüstert Kunibert dem Schmied ins Ohr?",
       "nachfrage": "Na? Was flüstert Kunibert?",
@@ -479,14 +485,14 @@
       "text": [
         {"text": "„Ich fürchte mich nicht“, flüsterte Kunibert. Und der Satz lief los, von Ohr zu Ohr. Unterwegs wurde gekichert.", "stimmen": ["kunibert"]},
         "Ganz hinten stand der Müller auf und sagte, was bei ihm angekommen war. Ich bürste mich nicht.",
-        {"text": "Alle sahen auf Kuniberts Haare. „Das sieht man“, flüsterte der Kutscher.", "stimmen": ["kutscher"]}
+        {"text": "Alle sahen auf Kuniberts Haare. „Das sieht man“, sagte der Kutscher.", "stimmen": ["kutscher"]}
       ],
       "weiter": "koehler"
     },
     "f_schild": {
       "text": [
         {"text": "„Die alte Frau stiehlt nicht“, flüsterte Kunibert. Und der Satz lief los, von Ohr zu Ohr.", "stimmen": ["kunibert"]},
-        "Ganz hinten stand der Müller auf und sagte, was bei ihm angekommen war. Die alte Frau schielt nicht. Der ganze Tisch dachte nach. Das stimmt, flüsterte eine Waschfrau. Geschielt hat sie noch nie. Einer nach dem anderen nickte. Es war das erste Gute, das seit Tagen jemand über sie gesagt hatte."
+        "Ganz hinten stand der Müller auf und sagte, was bei ihm angekommen war. Die alte Frau schielt nicht. Der ganze Tisch dachte nach. Eine Waschfrau sagte: Das stimmt. Geschielt hat sie noch nie. Und wenn, dann könnte sie nichts dafür. So etwas Gutes hatte der Tisch seit Tagen nicht über sie gesagt."
       ],
       "weiter": "koehler"
     },
@@ -507,13 +513,13 @@
     },
     "koehler": {
       "text": [
-        {"text": "Rums, ging die Tür auf, und aus dem Regen kam der Köhler herein. „Abend“, sagte er, kein bisschen leise. Psst, machte die ganze Gaststube. „Sie schläft doch“, flüsterte der Schmied und zeigte auf den Korb.", "stimmen": ["koehler", "schmied"]},
+        {"text": "Rums, ging die Tür auf, und aus dem Regen kam der Köhler herein. „Abend“, sagte er, kein bisschen leise. Psst, machte die ganze Gaststube. „Sie schläft doch“, flüsterte der Schmied.", "stimmen": ["koehler", "schmied"]},
         {"text": "Der Köhler sah den Korb an. Dann sah er den Schmied an. „Das ist Glut“, sagte er. „Die hat keine Ohren.“", "stimmen": ["koehler", "koehler"]},
-        {"text": "Eine Weile hörte man nur den Regen. „Und das sagst du erst jetzt?“, rief der Schmied. Da war er schon wieder laut. Der Köhler hängte seinen nassen Hut an den Haken. „Es war so schön ruhig“, sagte er.", "stimmen": ["schmied", "koehler"]},
-        "Da lachten sie, und dann redeten wieder alle auf einmal, bis die Katze aufstand und ging. Aber Kunibert staunte. Beinahe einen halben Tag lang war dieses Dorf leise gewesen. Das konnten sie also! Nur der Schmied musste noch üben.",
-        "Als die Leute heimgingen, blieb das kleinste Kind vor ihm stehen. Du hast einen Korb voll Mut, sagte es. Glut, sagte sein großer Bruder. Das Kleinste schüttelte den Kopf. Bei ihm war Mut angekommen.",
-        "Dann war nur noch die Wirtin da, mit einem roten Strumpf auf den Stricknadeln. Die Glut hatte keine Ohren, das wusste sie jetzt auch. Trotzdem strich sie den Sack über dem Korb glatt wie eine Bettdecke. Und Kunibert ging auf Zehenspitzen zur Treppe.",
-        "Vom Dachzimmer aus sah er den Wagen im Regen stehen, noch ohne Pferd. Übermorgen früh sollte er fahren, ganz ohne Quietschen.",
+        {"text": "Eine Weile hörte man nur den Regen. „Und das sagst du erst jetzt?“, rief der Schmied. Der Köhler hängte seinen nassen Hut an den Haken. „Es war so schön ruhig“, sagte er.", "stimmen": ["schmied", "koehler"]},
+        "Da lachten alle. Aber Kunibert staunte. Einen halben Tag lang war dieses Dorf leise gewesen. Das konnten sie also! Nur der Schmied musste noch üben.",
+        "Beim Heimgehen blieb das kleinste Kind vor Kunibert stehen. Du hast einen Korb voll Mut, sagte es. Glut, sagte sein großer Bruder. Das Kleinste schüttelte den Kopf. Bei ihm war Mut angekommen.",
+        "Dann war nur noch die Wirtin da und strickte an einem roten Strumpf. Die Glut hatte keine Ohren. Die Wirtin sagte ihr trotzdem gute Nacht. Und Kunibert ging auf Zehenspitzen nach oben.",
+        "Unter seinem Fenster stand der Wagen im Regen. Übermorgen früh sollte die alte Frau darauf sitzen. Davor kam noch eine einzige klare Nacht.",
         "Ein ganzer Korb voll Mut war es wohl nicht, dachte Kunibert. Eine Handvoll vielleicht. Aber wenn keiner darin herumstochert, dann hält so etwas bis morgen Nacht.",
         {"text": "Man muss es nur gut zudecken. Also zog er die Decke hoch bis an die Nasenspitze, und unter dem schiefen Balken schlief Ritter Kunibert ein.", "klang": "abendlied"}
       ],
