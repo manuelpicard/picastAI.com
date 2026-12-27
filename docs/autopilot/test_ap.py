@@ -927,7 +927,7 @@ class PrueflisteTest(unittest.TestCase):
         self.assertEqual(ap.risiko("Staffeln", ["abenteuer/staffel-2.json.bak", "abenteuer/README.md"], 324), "ohne")
         self.assertEqual(ap.risiko("[Autopilot X] Format 6", ["abenteuer/folge.mjs", "abenteuer/folgen/001-a.json"], 302), "logik")
         self.assertEqual(ap.risiko("Format 6 (ändert, was Kinder hören)", ["abenteuer/folge.mjs"], 303), "kinder",
-                         "ein Chat-PR mit Text für Kinder geht an Fable, auch wenn er Logik ändert")
+                         "ein Chat-PR mit Text für Kinder geht an „Prüfen“, auch wenn er Logik ändert")
         self.assertEqual(ap.risiko("Firmware", ["firmware/esp32-s3/main/kb_bedienung.c"], 304), "logik")
         self.assertEqual(ap.risiko("CI", [".github/workflows/tests.yml"], 306), "logik")
         self.assertEqual(ap.risiko("Weiche", ["server-api/safety.ts", "server-api/safety.test.ts"], 307), "logik")
@@ -1088,7 +1088,8 @@ class FolgenTest(unittest.TestCase):
                 ("Schlusslesung Staffel 2", {3}), ("Staffel 1: Schlusslesung und Spielprobe", set()),
                 ("[Autopilot N1] Gerüst Staffel 3 (ändert, was Kinder hören)", {4}), ("Staffel 3: Gerüst der sieben Tage", {4}),
                 ("Gerüst Staffel 2", set()), ("Gerüst-Werkzeug: Staffel 3 rechnet schneller", set()),
-                ("Staffel 2, Tag 7: Hörprobe", set()), (None, set())):
+                ("Staffel 2, Tag 7: Hörprobe", set()), (None, set()),
+                ("[Autopilot N1] Staffel 2, Tag 7: Hörprobe und Schlusslesung (ändert, was Kinder hören)", set())):
             self.assertEqual(ap.belegte_stationen(titel, 2), stationen, titel)
         alle = [(1, "a", "überarbeitet (PR #170)")]
         drei = ap.naechste_station(alle, 2, stationen={3})
