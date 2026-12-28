@@ -308,7 +308,7 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 
 | Wort | Ab Tag | Wirkt |
 | --- | --- | --- |
-| `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne); `abdruck` auch an Tag 4 (ein Satz am Morgen nach dem Mehl) |
+| `zeuge`, `schuppe`, `abdruck` | 2, 1, 1 | Tag 6 und 7, Frage 1; `zeuge` auch an Tag 5 (Dorf); `schuppe` auch an Tag 4 (eigene Fassung in der Dachrinne); `abdruck` auch an Tag 4 (ein Satz am Morgen nach dem Mehl); beide auch an Tag 5 (ein Satz unter der Linde: Keiner will hinsehen) |
 | `z_hirte` | 2 | Nur für den Text an Tag 3 (ein Satz beim Mühlespielen und vor dem Einschlafen), 4 (unter der Linde), 5 (im Dorf), 6 und 7: Kuniberts Zeuge ist der Hirtenjunge, sonst die Bäckerin |
 | `scheu` | 1 | Tag 5 (Hilfe), Tag 6 und 7, Frage 2 (Dorfplatz) und Frage 3 (Laterne) |
 | `glutkasten` | 1 | Tag 2 (am Morgen bringt der Schmied ihn), Tag 3 (eigene Fassung), Tag 5, Tag 6 und 7, Frage 2 (Hof) und damit Frage 4 (Deckel); auf dem Platz und an der Weide ein Satz, warum er dort nicht zählt. An Tag 7 bringt der Schmied ihn am Mittag allen, die sonst mit keiner Taste gewinnen |
@@ -318,8 +318,8 @@ Was die Zahlen nicht sagen: ob es Kindern Spaß macht, ob sie die Hinweise finde
 | `pferd`, `wiedergut`, `bezahlt` | mitgebracht oder 3, 1, 3 | Tag 5 (Hilfe von selbst), Tag 6 und 7, Frage 1 und 3; `pferd` auch an Tag 3 |
 | `v_daumen` | 3 | Nur für den Schluss von Tag 3: Die alte Frau hat Kunibert gesagt, was er auf der Stirn trägt. Am Abend am Helm fällt darum ein anderer Satz. Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
 | `v_mehl`, `v_glas` | 4 | Nur für die Nacht an der Esse: Am Morgen bringen sie `abdruck` und `stunde`. Dazu je ein Satz in der Nacht und am Morgen |
-| `v_drache` | 4 | Nur für den Morgen von Tag 4: Wer im Takt aufdeckt, sagt dem Schmied „Es war der Drache“, und der tut es ab („Der ist im Süden, Ritter“). Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
-| `v_schwanz` | 4 | Nur für den Tag: Wer zu früh aufdeckt, hat gelbe Augen und einen langen grauen Schwanz gesehen und sagt das dem Schmied; dazu ein Satz am Morgen im Mehl. Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
+| `v_drache` | 4 | Nur für den Text an Tag 4 (am Morgen) und Tag 5 (unter der Linde): Wer im Takt aufdeckt, sagt dem Schmied „Es war der Drache“, und der tut es ab („Der ist im Süden, Ritter“). An Tag 5 sagt er es unter der Linde allen, und wieder glaubt es keiner. Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
+| `v_schwanz` | 4 | Nur für den Text an Tag 4 und Tag 5 (unter der Linde): Wer zu früh aufdeckt, hat gelbe Augen und einen langen grauen Schwanz gesehen und sagt das dem Schmied; dazu ein Satz am Morgen im Mehl. An Tag 5 sagt er es unter der Linde allen („Der Dieb hat einen Schwanz“). Das Wort steht nur in der Folge, nicht im Gerüst; keine Weiche des Gerüsts fragt danach |
 | `zweifel`, `k_platz`, `k_kasten`, `k_weide` | 6 | Nur für den Tag. `zweifel` dazu für einen Satz an Tag 7, Frage 1. An Tag 7 heißen sie `zweifel2` und so weiter |
 | `g_dorf`, `g_glut`, `g_frau`, `g_dieb` | 6 | Wie weit Kunibert beim ersten Versuch gekommen ist (Frage 1, 2, 3 oder 4). Nur für den Text an Tag 7: Er erinnert sich an die lange Nacht, und nach `g_dieb` redet das Dorf am Morgen anders. `g_glut` stellt an Tag 6 dazu eine Weiche (nach dem Streit um die Esse bringt der Schmied den Kasten) |
 | `o_kasten`, `o_licht`, `o_laterne`, `o_glut` | 6 | Wie Kunibert gewonnen hat; je ein Satz an Tag 7. `o_glut` dazu an Tag 6: Wer durch Abwarten gewonnen hat, hört das Rätsel bei der Flucht nicht ein zweites Mal |
