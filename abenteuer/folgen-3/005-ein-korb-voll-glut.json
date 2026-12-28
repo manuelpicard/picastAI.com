@@ -71,20 +71,19 @@
     },
     "linde": {
       "text": [
-        {"wenn": "v_drache", "text": "„Die alte Frau war es nicht“, sagte Kunibert. „Es war der Drache. Ich habe ihn gesehen.“ Alle sahen nach Süden. Dort saß er doch seit dem Herbst, dachten sie. Nur drei Kinder sahen Kunibert an. Wer nachts allein im Dunkeln sitzt, der sieht viel, sagte der Müller.", "stimmen": ["kunibert", "kunibert"]},
+        {"wenn": "v_drache", "text": "„Die alte Frau war es nicht“, sagte Kunibert. „Es war der Drache. Ich habe ihn gesehen.“ Alle sahen nach Süden. Dort saß er seit dem Herbst, dachten sie. Nur drei Kinder sahen Kunibert an. Wer nachts allein im Dunkeln sitzt, der sieht viel, sagte der Müller.", "stimmen": ["kunibert", "kunibert"]},
         {"wenn": "v_schwanz", "text": "„Die alte Frau war es nicht“, sagte Kunibert. „Der Dieb hat einen Schwanz. So lang!“ Und er breitete die Arme aus. Der Müller sagte: Bis heute Abend ist der Schwanz doppelt so lang.", "stimmen": ["kunibert", "kunibert"]},
         {"wenn": {"nicht": {"eins": ["v_drache", "v_schwanz"]}}, "text": "„Die alte Frau war es nicht“, sagte Kunibert. „Der Dieb hat vier Füße.“ Alle sahen den Hund vom Müller an. Der konnte nichts dafür.", "stimmen": ["kunibert", "kunibert"]},
         {"wenn": "abdruck", "text": "Den Tritt mit den drei Zehen wollte keiner sehen. Das war die Dohle, sagten sie."},
         {"wenn": {"alle": ["schuppe", {"nicht": "abdruck"}]}, "text": "Kunibert hielt die graue Schuppe hoch. „Dreck aus der Esse“, sagte der Schmied, ohne hinzusehen.", "stimmen": ["schmied"]},
         {"text": "„Gebt mir eine Nacht“, sagte Kunibert. „Dann seht ihr den Dieb mit eigenen Augen.“", "stimmen": ["kunibert", "kunibert"]},
-        {"text": "„Eine Nacht bekommst du“, sagte der Schmied. „Aber allein gilt nicht. Frag morgen, wer mitwacht. Heute kommt Regen, da sagt jeder Nein.“", "stimmen": ["schmied", "schmied"]},
-        "Bei Regen kam auch der Dieb nie. Es blieb nur morgen Nacht. Wenn sie ihn da nicht sahen, fuhr der Wagen mit der alten Frau.",
+        {"text": "„Eine Nacht bekommst du“, sagte der Schmied. „Aber allein gilt nicht. Wer wacht mit?“ Auf einmal guckten alle in die Luft, auch der Schmied. „Frag sie lieber morgen.“", "stimmen": ["schmied", "schmied", "schmied"]},
+        "Heute Nacht sollte es regnen, da kam der Dieb nie. Es blieb nur morgen Nacht. Wenn sie ihn da nicht sahen, fuhr der Wagen mit der alten Frau.",
         "Schon redeten wieder alle, nur der Köhler nicht. Der stapfte seinen Hang hinauf und kam mit einem Korb auf dem Rücken wieder, so vorsichtig, als schliefe darin jemand. Da wurde es still.",
         {"text": "Der Köhler stellte den Korb hin. Innen war dicker Lehm, und oben dampften nasse Säcke. „Glut“, sagte der Köhler. „Damit dein Dieb auch kommt. Unter der Asche schläft sie bis morgen Nacht, wenn keiner darin herumstochert.“", "stimmen": ["koehler", "koehler"]},
-        {"text": "Im Korb knisterte es, ganz leise. „Schnarcht sie?“, fragte der Schmied. Er flüsterte wie ein Blasebalg, und der Müller hielt sich den Hut fest.", "stimmen": ["schmied"], "klang": "knistern"},
-        {"text": "Von da an flüsterten alle, nur die Dohle nicht. Die zog ein Stück Kohle unter einem Sack hervor und ließ es sofort wieder fallen. Heiß! Tschack, schimpfte sie, tschack! Psst, machte das ganze Dorf.", "klang": "dohle"},
-        {"text": "„Die Dohle klaut ja alles“, flüsterte die Wirtin. „Nur Glut ist ihr zu heiß.“", "stimmen": ["wirtin", "wirtin"]},
-        "Jetzt musste der Korb ins Trockene."
+        {"text": "Im Korb knisterte es leise. „Schnarcht sie?“, fragte der Schmied. Er flüsterte wie ein Blasebalg, und der Müller hielt sich den Hut fest.", "stimmen": ["schmied"], "klang": "knistern"},
+        {"text": "Von da an flüsterten alle, nur die Dohle nicht. Die zog ein Stück Kohle unter einem Sack hervor und ließ es sofort fallen. Heiß! Tschack, schimpfte sie, tschack! Psst, machte das ganze Dorf.", "klang": "dohle"},
+        {"text": "„Die Dohle klaut ja alles“, flüsterte die Wirtin. „Nur Glut ist ihr zu heiß.“", "stimmen": ["wirtin", "wirtin"]}
       ],
       "frage": "Die Glut schläft. Wie bringt Kunibert den Korb ins Gasthaus, ohne dass sie aufwacht?",
       "nachfrage": "Na? Wie kommt der Korb ins Gasthaus?",
