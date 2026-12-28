@@ -1,7 +1,7 @@
 {
   "id": "006-die-lange-nacht",
   "titel": "Die lange Nacht",
-  "freigabe": "entwurf",
+  "freigabe": "freigegeben",
   "start": "morgen",
   "knoten": {
     "morgen": {
@@ -131,7 +131,7 @@
     },
     "c1_tisch": {
       "text": [
-        { "text": "Er legte die graue Schuppe hin. „Dreck aus der Esse“, sagte der Schmied. Die Bäckerin pustete, und die Schuppe flog dem Müller in den Bart. Dreck fliegt nicht, sagte die Bäckerin.", "wenn": "schuppe", "stimmen": ["schmied"] },
+        { "text": "Er legte die graue Schuppe hin. „Dreck aus der Esse“, sagte der Schmied. Die Bäckerin pustete, und die Schuppe flog dem Müller in den Bart. Dreck fliegt nicht, sagte sie.", "wenn": "schuppe", "stimmen": ["schmied"] },
         { "text": "Kunibert zog das Tuch vom Tritt. Drei lange Zehen und eine Ferse. Das war die Dohle, sagte einer. Da setzte sich die Dohle daneben, und der Tritt war größer als der ganze Vogel. „Dann eben eine Harke“, sagte der Schmied, beinahe leise.", "wenn": "abdruck", "stimmen": ["schmied"] },
         { "text": "Dann sagte die Bäckerin noch, ganz von selbst: Etwas Graues habe ich gesehen, lang wie ein Heuwagen.", "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }, "schuppe"] } },
         { "text": "Dann stand die Bäckerin auf, ganz von selbst. Sie sagte: Etwas Graues habe ich gesehen, lang wie ein Heuwagen.", "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }, { "nicht": "schuppe" }] } },
@@ -698,7 +698,7 @@
       "text": [
         { "text": "Sie sah den Faden an. Sie nahm ihn nicht. „Ich stehe, wo ich will, Ritter“, sagte sie. Und sie wollte genau neben der Glut stehen, den Topf unter dem Arm. Kunibert flüsterte auf sie ein. Sie rührte sich nicht. Über dem Bach rauschte etwas heran, hielt inne und drehte ab.", "stimmen": ["alte_frau"] },
         { "text": "Der Hahn krähte. „Da fliegt dein Dieb“, sagte die alte Frau. „Dem standen wir im Weg.“", "klang": "hahn", "stimmen": ["alte_frau", "alte_frau"] },
-        "Für das Dorf war nur eines klar: Gleich neben der Glut stand die alte Frau, mit einem Topf. Und der Ritter daneben. Sie ging heim in den Wald, allein. Keiner hielt sie auf, und keiner ging ihr nach. Nur Kunibert sagte laut Gute Nacht. Dann gab er dem Schmied das Ende vom Faden zurück.",
+        "Der Dieb kam in dieser Nacht nicht wieder. Für das Dorf war nur eines klar: Gleich neben der Glut stand die alte Frau, mit einem Topf. Und der Ritter daneben. Kunibert gab dem Schmied das Ende vom Faden zurück. Die alte Frau ging heim in den Wald, allein. Keiner hielt sie auf, keiner ging ihr nach. Nur Kunibert sagte laut Gute Nacht.",
         "Im Gasthaus gab es Suppe für alle, die mitgefroren hatten. Keiner sah hinaus, denn da stand der Wagen. An der Hintertür stand die Bäckerin, ein Brot von gestern unter dem Arm. Sie sagte: Dich hat die Alte nicht einmal angesehen, Ritter. Wer ihr noch etwas schuldig ist, mit dem geht sie keinen Schritt.",
         { "text": "Aber die anderen hätten auf dich gehört. Die waren sich schon nicht mehr so sicher.", "wenn": "zweifel" },
         { "text": "Und wenn du mich morgen am Wagen brauchst, sag es.", "wenn": { "alle": ["zweifel", "zeuge"] } },
@@ -894,7 +894,7 @@
         "Kunibert gab der Wirtin sein Ende vom Faden und trug der alten Frau den Topf heim. Ihr Ende nahm sie mit. Es reichte genau bis in ihr Haus.",
         { "text": "Auf dem Regal lag der Stein, den Kunibert im Herbst aus dem Berg geholt hatte. Jetzt war er kalt. „Warum wolltest du ihn so sehr?“, fragte Kunibert.", "stimmen": ["kunibert"] },
         { "text": "Sie sah Kunibert nicht an. „Vor vielen Jahren habe ich ihn aus den Feuerbergen geholt“, sagte sie. „Damit mein Topf nie kalt wird. Aber damals war er zu heiß. Also habe ich ihn im Berg versteckt. Da wurde der Berg warm, und weil er warm war, kam der Drache.“", "stimmen": ["alte_frau", "alte_frau"] },
-        { "text": "„Im Herbst hast du gesagt: Was der Drache verliert, das vermisst er nicht. Aber ich“, sagte Kunibert. „Du hast den Stein vermisst. Er war deiner, bevor der Drache kam.“", "stimmen": ["kunibert", "kunibert"] },
+        { "text": "„Im Herbst hast du gesagt: Was der Drache verliert, das vermisst er nicht. Aber ich.“ Kunibert verstand. „Du hast den Stein vermisst. Er war deiner, bevor der Drache kam.“", "stimmen": ["kunibert", "kunibert"] },
         "Ob es ihr leidtat, sagte sie nicht. Aber angefangen hatte alles mit ihr. Kunibert wusste nicht, ob er ihr böse sein sollte.",
         { "text": "„Gute Nacht“, sagte er. „Es ist Morgen, Ritter“, sagte die alte Frau. Den Faden ließ sie nicht los.", "stimmen": ["kunibert", "alte_frau"] }
       ],
