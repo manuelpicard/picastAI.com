@@ -1,7 +1,7 @@
 {
   "id": "005-ein-korb-voll-glut",
   "titel": "Ein Korb voll Glut",
-  "freigabe": "entwurf",
+  "freigabe": "freigegeben",
   "start": "morgen",
   "knoten": {
     "morgen": {
@@ -77,7 +77,7 @@
         {"wenn": "abdruck", "text": "Den Tritt mit den drei Zehen wollte keiner sehen. Das war die Dohle, sagten sie."},
         {"wenn": {"alle": ["schuppe", {"nicht": "abdruck"}]}, "text": "Kunibert hielt die graue Schuppe hoch. „Dreck aus der Esse“, sagte der Schmied, ohne hinzusehen.", "stimmen": ["schmied"]},
         {"text": "„Gebt mir eine Nacht“, sagte Kunibert. „Dann seht ihr den Dieb mit eigenen Augen.“", "stimmen": ["kunibert", "kunibert"]},
-        {"text": "„Eine Nacht bekommst du“, sagte der Schmied. „Aber allein gilt nicht. Wer wacht mit?“ Auf einmal guckten alle in die Luft, auch der Schmied. „Frag sie lieber morgen.“", "stimmen": ["schmied", "schmied", "schmied"]},
+        {"text": "„Eine Nacht bekommst du“, sagte der Schmied. „Aber allein gilt nicht. Wer wacht mit?“ Auf einmal guckten alle in die Luft, auch der Schmied. „Frag uns lieber morgen.“", "stimmen": ["schmied", "schmied", "schmied"]},
         "Heute Nacht sollte es regnen, da kam der Dieb nie. Es blieb nur morgen Nacht. Wenn sie ihn da nicht sahen, fuhr der Wagen mit der alten Frau.",
         "Schon redeten wieder alle, nur der Köhler nicht. Der stapfte seinen Hang hinauf und kam mit einem Korb auf dem Rücken wieder, so vorsichtig, als schliefe darin jemand. Da wurde es still.",
         {"text": "Der Köhler stellte den Korb hin. Innen war dicker Lehm, und oben dampften nasse Säcke. „Glut“, sagte der Köhler. „Damit dein Dieb auch kommt. Unter der Asche schläft sie bis morgen Nacht, wenn keiner darin herumstochert.“", "stimmen": ["koehler", "koehler"]},
