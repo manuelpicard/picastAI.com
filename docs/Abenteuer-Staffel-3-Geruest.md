@@ -244,6 +244,16 @@ Kleine Fäden an Tag 7: Wer das Dorf unter der Linde schon einmal unsicher gemac
 
 Kleine Wahlen: nach einer Umkehr höchstens eine (beim doppelten Frühstück: Wem dankt Kunibert zuerst?). Nach dem Sieg zwei bis drei: (a) Die Kinder wollen wissen, wie es war: vormachen, erzählen oder sie raten lassen. (b) Der Hahn und seine Körner: ihm zusehen, ihm die Feder der Dohle zurückbringen oder ihm einen Kranz umhängen lassen. (c) Am Abend auf der Bank: mit dem Kutscher, mit der Wirtin oder allein.
 
+**Nachtrag 29.12.2026 (Hörprobe von Tag 7, PR #410, vorläufig):** Bau und Schwierigkeit sind geblieben, der Wortlaut der Folge ist an vielen Stellen neu. Wo die Absätze darüber etwas anderes sagen, gilt die Folge (`abenteuer/folgen-3/007-der-wagen-vor-dem-gasthaus.json`):
+
+- **Kunibert lernt aus der Umkehr.** Kommt der Tag am nächsten Abend wieder, behält er, was er in der Nacht selbst gesehen hat: Nach dem hellen Dorfplatz (`u_hell`) und nach dem Lichtstreifen am Rand (`u_lampe`) kennt er `scheu`, nach der Furt (`u_furt`) `anflug`, nach den Augen, die aufgehen (`u_augen_auf`), `augenzu`. Vorher probierte ein Kind zweimal dasselbe und hörte zweimal dasselbe.
+- **Eine kleine Wahl, und zwar am Morgen** (die Schuhe des Dorfs). Nach dem Sieg gibt es an Tag 7 keine: Mehr als fünf Wahlen je Weg sind nicht erlaubt, und eine kleine Wahl darf an einem Versuchstag nur ganz am Anfang stehen (Test in `abenteuer/geruest.test.mjs`).
+- **Das Hufeisen** fällt dem Kutscher selbst aus der Hosentasche in den Eimer, nicht der Dohle aus dem Schnabel. Kunibert lenkt alle ab, damit er es wieder herausfischen kann. So sind die zwei Verbündete.
+- **Die Orte sprechen für sich.** Vor der zweiten Frage hört man zu jedem Ort, was er für die Falle taugt oder warum er heute nicht taugt. In der ersten Hörprobe hatten zwölf von siebzehn Hörern geraten.
+- **Kinderwörter:** „Wagenrad“ statt „Radnabe“, „Wagenstange“ statt „Deichsel“, „oben auf dem Wagen“ statt „Kutschbock“, „Kohlenhügel“ statt „Meiler“.
+- **Die Wende** nennt den Grund in vier kurzen Sätzen (geholt, damit ihr Topf nie kalt wird; zu heiß; im Berg versteckt; der Berg wurde warm), und Kunibert sagt, was der Satz aus dem Herbst hieß: Sie hat den Stein vermisst, nicht der Drache.
+- **Der Drache danach:** Ohne den warmen Berg war er für den Weg nach Süden zu schwach. Darum kam er zurück und stahl Glut. Jetzt ist er satt und schafft den Weg. Die Deckel sind dafür da, dass im Dorf keiner mehr Glut stiehlt.
+
 ## Dohle und Hahn
 
 Beide leben klein weiter und helfen nie beim Rätsel. Sie sprechen nicht und sind keine Freunde des Hörers.
