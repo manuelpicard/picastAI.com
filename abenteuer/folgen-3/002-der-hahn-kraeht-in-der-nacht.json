@@ -165,7 +165,7 @@
         "Etwas Graues, sagte sie, ganz lang. Es ist ins Waschhaus hinein. Dann kam es wieder heraus und flog fort, tief über dem Bach. Da hat es geglimmt, mitten im Bauch, ganz rot. Wie eine Laterne, die keiner trägt.",
         { "wenn": "schuppe", "text": "Grau! Kuniberts Hand ging von selbst zur Tasche. Da steckte auch etwas Graues." },
         { "wenn": { "nicht": "glutbauch" }, "text": "Hinein ging es grau, dachte Kunibert. Im Waschhaus lag die Glut. Heraus kam es mit einem roten Licht im Bauch. „Das war keine Laterne“, sagte er. „Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] },
-        { "wenn": "glutbauch", "text": "Rot von innen! Kunibert musste nicht lange nachdenken. Genau so hatte gestern der Rand der grauen Schuppe geleuchtet. „Das war keine Laterne“, sagte er. „Der hat die Glut in sich, und sie scheint ihm durch die Haut. Das war sein Abendessen.“", "stimmen": ["kunibert", "kunibert"] }
+        { "wenn": "glutbauch", "text": "Rot von innen! Kunibert dachte an gestern. Genau so hatte der Rand der grauen Schuppe geleuchtet, bis die Glut darin ausging. „Das war keine Laterne“, sagte er. „Ist der Dieb grau, dann hat er Hunger. Ist er rot, dann ist er satt.“", "stimmen": ["kunibert", "kunibert"] }
       ],
       "weiter": "b_glimmer_weg"
     },
@@ -220,7 +220,7 @@
     },
     "hirte": {
       "text": [
-        "Auf der Bachwiese hing noch der Nebel von der Nacht, den ganzen Bach entlang, bis zur alten Weide. Die Schafe fraßen, und die Lämmer sprangen. Der Hund lag im Gras, mit dem Rücken zum Bach.",
+        "Auf der Bachwiese fraßen die Schafe, und die Lämmer sprangen. Nur der Nebel lag noch im Bett. Sein Bett war der ganze Bach, bis zur alten Weide. Der Hund saß im Gras, mit dem Rücken zum Bach.",
         { "text": "Der Hirtenjunge saß auf einem Stein und schnitzte an einem Stock. „Guten Morgen“, sagte Kunibert. Der Junge nickte. „Schöne Lämmer“, sagte Kunibert. Der Junge nickte. Dann gähnte er, und zwei Schafe gähnten mit, und Kunibert sowieso. Das war das ganze Gespräch.", "stimmen": ["kunibert", "kunibert"] },
         "Unten am Ufer blökte es. Dort steckte ein Lamm im Schlamm, bis zum Bauch. Es sah aus, als hätte einer die untere Hälfte vergessen."
       ],
@@ -259,7 +259,7 @@
     "h_weide_kennt": {
       "text": [
         { "text": "„Da bist du ja“, sagte Kunibert und rückte den Helm gerade. Hier war der Nebel dünner. Weidenkätzchen rieselten herunter, grau und flauschig. Die Weide kannte er.", "stimmen": ["kunibert"] },
-        "Oben hing ein Ast herunter, der war gestern noch heil gewesen. Den Schlamm darunter hatte gestern der Regen glatt gewaschen wie einen Teller. Jetzt war alles wieder zertreten, ein Tritt im anderen. Und ein breiter Streifen plattes Gras lief von hier fort. Gestern den Hang hinauf, zum Köhler. Heute hinüber, bis hinten ans Waschhaus.",
+        "Oben hing ein Ast herunter, der war gestern noch heil gewesen. Den Schlamm darunter hatte gestern der Regen glatt gestrichen wie Butter. Jetzt war alles wieder zertreten, ein Tritt im anderen. Und ein breiter Streifen plattes Gras lief von hier fort. Gestern den Hang hinauf, zum Köhler. Heute hinüber, bis hinten ans Waschhaus.",
         { "text": "„Schon wieder derselbe Baum“, sagte Kunibert. Der Schmied hatte im Gasthaus seine Bank, und der Dieb hatte hier seine Weide.", "stimmen": ["kunibert"] },
         "Als Kunibert zurückkam, war sein Helm voller Weidenkätzchen, weich wie Wolle. Ein Lamm hielt ihn für seine Mutter. Da musste der Junge sich schnell umdrehen, und seine Schultern wackelten vor Lachen."
       ],
@@ -278,8 +278,10 @@
     "h_lamm_neu": {
       "text": [
         { "wenn": "anflug", "text": "Gestern unter der Weide hatte man die Füße nicht erkannt. Heute schon." },
-        "So etwas überlässt man nicht dem nächsten Regen. Kunibert stach mit dem Rand vom Schild rundherum in den Lehm. Dann trug er den Tritt auf dem Schild davon wie einen Kuchen. Einen sehr schweren Kuchen.",
-        "Der Junge machte den Mund auf, als wollte er etwas sagen. Aber da war Kunibert schon unterwegs.",
+        "So etwas überlässt man nicht dem nächsten Regen. Kunibert stach mit dem Rand vom Schild rundherum in den Lehm und hob den Tritt heraus, in einem Stück.",
+        "Da machte der Junge den Mund auf, als wollte er etwas sagen. Kunibert wartete. Und das nächste Lamm rutschte in das neue Loch. Kunibert zog es heraus, und der Junge trat das Loch zu. Da war auch sein Mund wieder zu.",
+        { "text": "„Was wolltest du sagen?“, fragte Kunibert. Mäh, sagte das Lamm.", "stimmen": ["kunibert"] },
+        "Also trug Kunibert den Tritt auf dem Schild davon wie einen Kuchen. Einen sehr schweren Kuchen.",
         { "text": "Im Gasthaus holte die Wirtin schon das Kuchenmesser. Dann sah sie genauer hin. „Neben den Schornstein damit“, sagte sie. „In ein paar Tagen ist er hart wie ein Ziegel.“", "stimmen": ["wirtin", "wirtin"] }
       ],
       "merkt": "abdruck",
@@ -288,8 +290,9 @@
     "h_lamm_kennt": {
       "text": [
         "Den Tritt kannte Kunibert. Er legte die Hand daneben, wie gestern auf dem Dach. Drei Zehen, eine Ferse, und viel größer als seine Hand. Es war derselbe. Erst auf dem Dach und jetzt am Bach. Der Dieb kam ganz schön herum.",
-        "Mitnehmen musste Kunibert den Tritt nicht. Die Schindel mit dem Tritt vom Dach stand ja schon neben seinem Bett. Aber so ein Loch wartet nur auf das nächste Lamm. Also ging er ein Brett holen.",
-        "Der Junge machte den Mund auf, als wollte er etwas sagen. Aber da war Kunibert schon unterwegs."
+        "Mitnehmen musste Kunibert den Tritt nicht. Die Schindel mit dem Tritt vom Dach stand ja schon neben seinem Bett. Aber so ein Loch wartet nur auf das nächste Lamm.",
+        "Da machte der Junge den Mund auf, als wollte er etwas sagen. Kunibert wartete. Und das nächste Lamm saß im Loch. Bis sie es heraushatten, war der Mund wieder zu.",
+        { "text": "„Was wolltest du sagen?“, fragte Kunibert. Mäh, sagte das Lamm. Also ging Kunibert ein Brett holen.", "stimmen": ["kunibert"] }
       ],
       "merkt": "abdruck",
       "weiter": "abend"
@@ -317,7 +320,7 @@
         "Kunibert setzte sich neben den Jungen ins Gras und wartete. Er fragte nichts. Der Junge zog das Lamm aus dem Schlamm wie eine Rübe und schnitzte weiter.",
         "Die Schafe fraßen sich von links nach rechts über die Wiese und wieder zurück.",
         "Dann war der Stock ein Hahn geworden. Der Schnabel stand offen, und die Augen waren zwei Striche. Solche Augen hat es gemacht, sagte der Junge. Kunibert hatte zehn Fragen im Kopf. Er nickte nur.",
-        "Der Junge erzählte. In der Nacht war ihm ein Lamm davongelaufen. Er holte es zurück, und durch das Waschhausfenster sah er etwas Graues, lang wie ein Heuwagen. Hinten ragte es noch zur Tür heraus. Es schlürfte die Glut, und solange es schlürfte, waren die Augen fest zu. Wie beim Hahn, wenn er kräht.",
+        "Der Junge erzählte. In der Nacht war ihm ein Lamm davongelaufen. Er holte es zurück. Da war das Waschhausfenster ein bisschen rot. Von der Glut, dachte er und sah hinein. Drinnen steckte etwas Graues, lang wie ein Heuwagen. Hinten ragte es noch zur Tür heraus. Es schlürfte die Glut, und solange es schlürfte, waren die Augen fest zu. Wie beim Hahn, wenn er kräht.",
         "Erst als es aufhörte und herumschnupperte, gingen die Augen auf. Gelb waren die. Da bin ich gerannt, sagte der Junge. Aber wenn du mich fragst, vor allen, dann sage ich es auch den Großen.",
         "Kunibert nickte. Das konnte er jetzt richtig gut."
       ],
@@ -423,7 +426,7 @@
         "Sie hätten auch genickt, wenn er Kikeriki gesagt hätte.",
         { "wenn": "schuppe", "text": "Kunibert legte die graue Schuppe auf den Tisch. Der Müller stellte seinen Becher darauf." },
         { "wenn": { "alle": ["zeuge", { "nicht": "z_hirte" }] }, "text": "Auf Kuniberts Umhang war noch die Hand aus Mehl. Er klopfte sie nicht ab." },
-        { "wenn": "z_hirte", "text": "Der Hirtenjunge hätte Kunibert jetzt geholfen." },
+        { "wenn": "z_hirte", "text": "Einer hatte den Dieb gesehen, der Hirtenjunge. Aber bei dem nickten jetzt nur die Schafe." },
         { "text": "„Wer so müde ist, der nickt zu allem“, sagte die Wirtin leise zu Kunibert. „Was du gesagt hast, ist morgen weg.“", "stimmen": ["wirtin", "wirtin"] },
         { "text": "„Morgen regnet es“, sagte sie laut. „Da geht keiner in den Wald.“ Es klang, als hätte sie den Regen bestellt.", "stimmen": ["wirtin", "wirtin"] },
         "Müde Leute gehören ins Bett. Wer schläft, der schimpft auf keinen."

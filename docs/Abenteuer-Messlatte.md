@@ -84,6 +84,17 @@ Sechs Hörer (Claude Opus) haben alle sieben Abende von Staffel 1 am Stück geh�
 15. **Eine Ansage verspricht nicht mehr, als sie hält.** Wählt das Kind „erst genau hinsehen“, darf Kunibert danach nicht achtlos das Falsche nehmen, ohne dass man hört, warum.
 16. **Wo die Gefahr beginnt, macht der Witz Pause.** Je Abend reicht eine Frage, die nur Spaß macht.
 
+**Dazu aus der Spielprobe von Staffel 3 (Nachtrag 30.12.2026, vorläufig):**
+
+17. **Die Taste sagt, was Kunibert tut.** Heißt „nachsehen“ in Wahrheit „mit der Laterne hinleuchten“, dann sagt es die Ansage oder der Satz davor. Sonst verliert ein Kind für etwas, das es nicht gewählt hat.
+18. **Kein Vorwurf für etwas, wofür es keine Taste gab.** „Das hätte er fragen sollen“ ärgert jedes Kind, das fragen wollte. Besser kommt Kunibert etwas dazwischen.
+19. **Wer einen Beweis in der Tasche hat, zeigt ihn, bevor die Geschichte danach fragt.** Fragt das Dorf nach Spuren und Kunibert schweigt, denkt das Kind, das Gerät habe seinen Fund vergessen.
+20. **Wer als Zeuge angekündigt wird, kommt auch dran.** Wollte einer etwas sagen und wurde unterbrochen, dann wird das bis zum Ende der Staffel eingelöst, und sei es mit einem Nicken.
+21. **Eine Regel gilt jeden Abend gleich.** Merkt der Dieb beim Schlürfen an einem Abend das Licht nicht, dann auch an keinem anderen. Geht es doch anders aus, hört man den Grund.
+22. **Nach dem Höhepunkt kurz.** Ist der Dieb fort, sind Kinder müde. Dann kommt nur noch, was offen war.
+23. **Wo Nichtdrücken richtig sein kann, drängt die Nachfrage nicht.** „Der Dieb schlürft noch“ statt „Na? Wie macht er es?“
+24. **Auch wer eine Lücke hat, hört einen Hinweis.** Ein Satz, der nur mit Wissen kommt („Beim Schlürfen waren die Augen zu“), hilft dem nicht, der es braucht. Der hört stattdessen, was ihm fehlt („Wohin die Augen sahen, wusste er nicht“).
+
 ## Nicht geprüft
 
 - Ob diese Fragen die richtigen sind. Ein Mensch mit Blick für Kinder hat sie nicht gelesen.
