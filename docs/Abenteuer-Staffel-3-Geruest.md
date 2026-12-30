@@ -424,6 +424,16 @@ Nicht übernommen: ein neues Textwort für „zu leise gesagt“ (mehr Stände; 
 
 **Nachtrag 23.12.2026, beim Überarbeiten der Folge von Tag 7:** Der letzte Tag kommt am Gerät wieder, bis Kunibert gewinnt. Ein blinder Vergleich fand Stände, in denen an Tag 7 nur das Abwarten gewann. Jetzt bringt der Schmied dort den Kasten, das Lamm ist entfallen, und Kasten und Stunde kommen am Mittag statt am Morgen (Abschnitt „Tag 7“). Der Hinweis am Abend auf die Weide (`h2_weide`) ist weg, weil ihn kein Weg mehr erreicht. Raten über alle Tage 18,2 % → 18,9 %, Tag 6 unverändert.
 
+**Nachtrag 30.12.2026 (Schlusslesung und Spielprobe der ganzen Staffel, PR #412, vorläufig):** Bau, Wahlen, Wörter und Zahlen sind gleich geblieben; geändert ist nur der Wortlaut der Folgen. Neu in der Welt:
+
+- **Der Drache im Winter:** Er war zu schwach für den Weg nach Süden, ist umgekehrt und hat den Winter verschlafen. Und er kommt nur in klaren Nächten, weil er da am meisten friert. Beides sagt die alte Frau am Tag des Siegs. An Tag 6 fragt der Müller, woher sie das weiß („Sieh an. Er kann ja fragen.“). Eine Antwort bekommt er nicht.
+- **Wie er in die Häuser kam:** Er ist so dünn geworden, dass sein langer Hals durch jeden Schornstein passt. Das löst das Rätsel vom ersten Abend; vorher blieb es liegen.
+- **Sein Nebel** ist rosa, wenn er Glut im Bauch hat, schon an Tag 4. Vorher hieß es an einer Stelle, rosa sei der Nebel nur am Morgen.
+- **Warum sie nachts am Kohlenhügel saß:** Ihr Feuer daheim reicht nur für den Topf; am Kohlenhügel werden auch die Füße warm.
+- **Was fehlt, sagt die Geschichte vorher:** An Tag 6 (`glut`) hört das Kind, dass Kunibert die Stunde nicht kennt und darum alle leise wach bleiben müssen. An Tag 7 (`rand`) hört es, dass Nachsehen Leuchten heißt. Vor den Fragen 3 und 4 an Tag 6 (`frau`, `dieb`) hört jetzt auch der etwas, dem Wissen oder Werkzeug fehlt.
+- **Beweise zuerst:** An Tag 4 zeigt Kunibert Schuppe und Mehltritt, bevor der Schmied nach Zeugen fragt.
+- **Der Hirtenjunge** wird eingelöst, auch wenn ihn an Tag 2 keiner gehört hat: Er nickt am Tag des Siegs.
+
 ## Offen
 
 - **Stimmen:** Die Staffel hat vier wichtige Nebenfiguren ohne Stimme: Bäckerin, Hirtenjunge, das kleinste Kind, Müller. Das Gerüst kommt mit den sechs alten Stimmen aus, wenn der Erzähler ihre Sätze wiedergibt. Schöner wäre eine Stimme für die Bäckerin und eine für das Kind. Das entscheidet der Betreiber.

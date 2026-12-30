@@ -86,7 +86,7 @@
     "k_kasten": "Beim ersten Versuch lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
     "k_weide": "Beim ersten Versuch lag die Glut am Bach unter der alten Weide.",
     "g_dorf": "Beim ersten Versuch kam das Dorf nicht mit. Kunibert hat allein gewacht.",
-    "g_glut": "Beim ersten Versuch stimmte der Platz für die Glut nicht.",
+    "g_glut": "Beim ersten Versuch lag die Glut am falschen Platz oder ging aus.",
     "g_frau": "Beim ersten Versuch war der Dieb schon im Anflug über dem Bach und drehte ab.",
     "g_dieb": "Beim ersten Versuch stand der Dieb an der Glut, und keiner hat ihn richtig gesehen.",
     "o_kasten": "Beim ersten Versuch fiel der Deckel zu, und das Dorf sah den Drachen mit dem Kasten auf der Nase.",
@@ -94,11 +94,11 @@
     "o_laterne": "Beim ersten Versuch hat Kunibert dem Drachen die eigene Laterne vor die Schnauze gehalten.",
     "o_glut": "Beim ersten Versuch hat Kunibert gewartet, bis der Drache von innen leuchtete.",
     "sieg": "Das ganze Dorf hat den Drachen gesehen. Er ist über den Grat geflohen. Die alte Frau war es nicht.",
-    "zweifel2": "Beim zweiten Versuch hat das Dorf an seinem Verdacht gezweifelt.",
-    "k_platz2": "Beim zweiten Versuch lag die Glut auf dem Dorfplatz, still und zugedeckt.",
-    "k_kasten2": "Beim zweiten Versuch lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
-    "k_weide2": "Beim zweiten Versuch lag die Glut am Bach unter der alten Weide.",
-    "o_glut2": "Beim zweiten Versuch hat Kunibert gewartet, bis der Drache von innen leuchtete."
+    "zweifel2": "Beim Versuch am Wagen hat das Dorf an seinem Verdacht gezweifelt.",
+    "k_platz2": "Beim Versuch am Wagen lag die Glut auf dem Dorfplatz, still und zugedeckt.",
+    "k_kasten2": "Beim Versuch am Wagen lag die Glut im Kasten aus Eisen, im Hof der Schmiede.",
+    "k_weide2": "Beim Versuch am Wagen lag die Glut am Bach unter der alten Weide.",
+    "o_glut2": "Beim Versuch am Wagen hat Kunibert gewartet, bis der Drache von innen leuchtete."
   },
   "rueckblick": {
     "001-der-kalte-herd": [
@@ -119,7 +119,7 @@
     "004-die-wache-an-der-esse": [
       "Beim letzten Mal hielt Kunibert nachts Wache in der Schmiede, nur mit der Katze, und der Dieb kam wirklich.",
       "Am Morgen war die Esse leer, aber der Schmied glaubte nicht, was Kunibert erzählte.",
-      "Zwei Nächte blieben noch, dann sollte der Wagen die alte Frau über die Brücke fahren."
+      "Zwei Nächte blieben noch, dann sollte der Wagen die alte Frau über die Brücke fahren, fort aus dem Tal."
     ],
     "005-ein-korb-voll-glut": [
       "Beim letzten Mal bekam Kunibert eine einzige Nacht, um allen den Dieb zu zeigen.",
@@ -128,8 +128,8 @@
     ],
     "006-die-lange-nacht": [
       "Beim letzten Mal kam die lange Nacht, und Kunibert wollte wach bleiben und allen zeigen, wer der Dieb war.",
-      "Der Schmied hatte kein Flüstern mehr übrig, darum lief ein roter Faden durchs Dorf.",
-      "Einmal am Faden zupfen hieß, dass man noch da war, und zweimal, dass der Dieb kam."
+      "Der Schmied hatte kein Flüstern mehr übrig, darum lief ein roter Faden durchs Dorf, und einmal zupfen hieß, dass man noch da war.",
+      "Und ob die alte Frau nun fort musste, das zeigte am Morgen der Wagen vor dem Gasthaus."
     ],
     "007-der-wagen-vor-dem-gasthaus": [
       "Beim letzten Mal stand vor dem Gasthaus der Wagen, der die alte Frau fortbringen sollte.",
