@@ -167,6 +167,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
   - **Der Stein im Berg:** Kunibert fragt „Wer legt denn so etwas in einen Berg?“, und sie sagt: „Ich.“ Das hört nur, wer sie danach fragt oder dabeisteht; das Dorf weiß es nicht. „Außer dir hat keiner gefragt“, sagt sie an Tag 7.
   - **Ihr Feuer daheim** reicht nur für den Topf. Am Kohlenhügel werden auch die Füße warm; darum saß sie dort. Das ist in Staffel 3 an allen Tagen gleich gesagt.
   - **Was Hörer und Spieler am Ende wissen wollten,** in dieser Reihenfolge: ob das Dorf je vom Stein erfährt; warum er nach Süden knistert; wer das Loch ins Moos gedrückt hat; warum sie nicht gleich gesagt hat, dass es der Drache ist. Eine dieser Fragen darf Tag 1 sofort beantworten.
+  - **Die Liste vom 30.12.2026, 18:30 (Planung) gilt weiter.** Nur im Wortlaut ist Staffel 3 seitdem anders: „Du hast ihn vermisst, nicht der Drache“ heißt jetzt „Es war dein Stein“ (`wende`, Tag 6 und 7).
 
 ### N1222-0950-c · Staffel 5 (Epilog, drei Tage): Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1222-0950-b · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
