@@ -1668,3 +1668,12 @@ Angelegt am 04.12.2026 von Claude (Chat), Fassung 9 (Wort des Betreibers, 04.12.
   - **Der „Knecht“** beginnt an Tag 6. An Tag 7 sagt der Schmied „einen Knecht“, damit es auch versteht, wer ihn zum ersten Mal hört.
   - **Wiederkommen von Tag 7:** Die Umkehren geben jetzt Wissen (`scheu`, `anflug`, `augenzu`). Am Gerät mit Karte Format 12 einmal zwei Abende hintereinander spielen.
   - **Der Stein:** Wer an Tag 6 gewinnt, hört die Wende dort, wer an Tag 7 gewinnt, hier. Beide müssen dasselbe erzählen (für den Topf geholt, zu heiß, im Berg versteckt).
+
+### N1225-1440-a · Staffel 1: zwei kleine Widersprüche vor dem Vertonen (Kinder)
+- Rolle: Bauen · Prio: 2 · Status: erledigt (PR #416, 01.01.2027) · Bezug: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Wer hat was gesagt“ (Hörer, 25.12.2026)
+- Ziel: Zwei Stellen passen nicht zusammen. (1) Die Schuppe ist an Tag 1 „schwer wie ein Pflasterstein“ (`bruecke_schwert`), an Tag 2 sagt der Schmied „Leicht wie Horn“ (`schmiede_amboss`). Vorschlag: „Wie Horn“. (2) Der Felsvorsprung ist an Tag 3 und 5 „breit wie ein Tisch“ (`dohlen_rampe`, `pw_dohlen`), an Tag 6 und 7 landet dort der Drache, und Kunibert liegt daneben. Vorschlag: „breit wie die Dorfstraße“.
+- Vorgehen: eine Kopie je Tag nach `abenteuer/freigaben/`, dann nur diese Wörter ändern, ein unabhängiger Leser.
+- Fertig, wenn: beide Stellen auf jedem Weg zusammenpassen, vor dem Vertonen von Staffel 1 (ab 06.01.2027).
+- Angelegt (25.12.2026, 14:40, Chat, vorläufig).
+- Dazu (25.12.2026, 18:40, Planung, vorläufig): Das macht ein Chat vor dem 06.01.2027, kein Lauf. Tag 2, 3 und 5 sind freigegeben: Ohne Rückmeldung des Betreibers ändert ein Lauf sie nur in Station 3 (Auftrag, Abschnitt 6), und die ist für Staffel 1 erledigt (PR #306).
+- Ergebnis (01.01.2027, Chat, vorläufig): „Wie Horn“ und „breit wie die Dorfstraße“ wie vorgeschlagen. Dazu, was beim Nachlesen auffiel: derselbe Vorsprung in Staffel 2, Tag 2 (`riss`), „mit zwei Fingern“ (Tag 2, `schmiede_warten_abend`) und „bis der Gang plötzlich aufhörte“ statt „Boden“ (Tag 2, `spalt_takt`). Einzelheiten: `docs/Abenteuer-Staffel-1.md`, Abschnitt „Schuppe und Felsvorsprung“.

@@ -631,7 +631,7 @@
         { "text": "Tief im Berg brüllte der Drache. Kunibert zählte mit, so wie gestern. Bis zwölf. Dann wurde es still.", "klang": "bruellen" },
         { "text": "„Jetzt“, flüsterte er und schlüpfte hinein. Die Wände waren warm wie ein Kachelofen und glatt gerieben. Er zählte die Stille weiter und seine Schritte dazu. Zehn Schritte geradeaus. Dann bog der Gang nach links.", "stimmen": ["kunibert"] },
         { "wenn": "kreide", "text": "An die Ecke malte er ein weißes Kreuz. Sicher ist sicher." },
-        "Hinter der Ecke wurde es hell und heiß. Kunibert tastete sich an der Wand entlang, bis der Boden plötzlich aufhörte.",
+        "Hinter der Ecke wurde es hell und heiß. Kunibert tastete sich an der Wand entlang, bis der Gang plötzlich aufhörte.",
         "Er stand auf einem Felsvorsprung, hoch oben in einer riesigen Höhle. Sie war so groß, dass das ganze Gasthaus hineingepasst hätte, mit Dach und Schornstein, und der Stall noch dazu.",
         "Tief unter ihm lag der Drache, zusammengerollt wie eine Katze am Ofen, die Augen zu. Nur dass diese Katze so groß war wie eine Scheune. Sein Rücken hob und senkte sich, und bei jedem Atemzug rasselte es, als zöge jemand eine schwere Kette über Stein.",
         "Und dicht vor seiner Brust lag ein Stein und glühte. Er war nicht größer als ein Laib Brot. Aber er leuchtete so rot, dass die ganze Höhle davon hell war.",
@@ -1338,7 +1338,7 @@
     "schmiede_amboss": {
       "text": [
         "Der Schmied hielt das Eisen mit der Zange hoch und besah es von allen Seiten. Dann tauchte er es in den Wassertrog. Es zischte, und eine Wolke Dampf stieg auf. Erst dann sah er Kunibert.",
-        { "text": "Kunibert legte die graue Schuppe auf den Amboss. Der Schmied ließ den Hammer sinken und pfiff leise. „Eine Drachenschuppe. So eine hatte ich noch nie in der Zange.“ Er wog sie in der Hand und hielt sie gegen das Licht der Esse. „Leicht wie Horn“, brummte er.", "stimmen": ["schmied", "schmied"] },
+        { "text": "Kunibert legte die graue Schuppe auf den Amboss. Der Schmied ließ den Hammer sinken und pfiff leise. „Eine Drachenschuppe. So eine hatte ich noch nie in der Zange.“ Er wog sie in der Hand und hielt sie gegen das Licht der Esse. „Wie Horn“, brummte er.", "stimmen": ["schmied", "schmied"] },
         { "wenn": "mut", "text": "Er sah Kunibert an. „Dann stimmt es also, was der Kutscher überall erzählt. Dass du sie einfach aufgehoben hast.“", "stimmen": ["schmied"] },
         { "text": "Er klopfte mit dem Hammer auf die Schuppe. Ein Stückchen sprang vom Rand ab. „Spröde wie eine Eierschale“, sagte er enttäuscht.", "stimmen": ["schmied"] },
         "Dann schob er sie in die Glut, und Kunibert durfte den Blasebalg treten. Erst geschah nichts. Dann begann die Schuppe zu schimmern, rot wie Kupfer. Der Schmied holte sie heraus und schlug wieder zu. Diesmal gab es nicht einmal einen Kratzer. Der Hammer sprang zurück, als hätte er auf den Amboss selbst geschlagen.",
@@ -1426,7 +1426,7 @@
     "schmiede_warten_abend": {
       "text": [
         "Die Schuppe lag am Rand der Esse. Erst schimmerte sie noch. Dann wurde sie matt. Dann war sie grau, und keiner hatte hingesehen.",
-        { "text": "Als es dunkel wurde, wischte sich der Schmied die Hände an der Schürze ab. Er hob die Schuppe mit zwei Fingern auf und gab sie Kunibert zurück. „Komm ein andermal wieder, Ritter“, sagte er. „Die Esse ist morgen auch noch heiß.“", "stimmen": ["schmied", "schmied"] },
+        { "text": "Als es dunkel wurde, wischte sich der Schmied die Hände an der Schürze ab. Er hob die Schuppe auf und gab sie Kunibert zurück. „Komm ein andermal wieder, Ritter“, sagte er. „Die Esse ist morgen auch noch heiß.“", "stimmen": ["schmied", "schmied"] },
         "Kunibert steckte die kalte Schuppe ein. Seine Beine brannten vom Treten, und er roch nach Pferd."
       ],
       "weiter": "heim"

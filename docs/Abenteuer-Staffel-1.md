@@ -282,9 +282,22 @@ Danach haben zweimal ein Lektor (Claude Fable) und ein Leser nur für die Logik 
 - **Wo er ist:** Hinaus geht es an der Biegung rechts herum, nicht links; zwischen dem Loch zu den Kiefern und dem Spalt ist keine Biegung; der Bach springt unter den Kiefern aus dem Fels, nicht dahinter (alles Tag 7).
 - **Die Laterne:** Im Finstern klappt er sie erst auf, dann läuft er. Bevor er ins Freie kommt, klappt er sie zu, denn der Drache geht jedem Licht nach (Tag 6 und 7).
 
-Bewusst gelassen: Was das kleine Kind in der Faust und was die Leute auf dem Schoß haben (Tag 7), erfährt nur, wer die Laterne drückt. Wohin die warme Schuppe an Tag 6 kommt und wo der Helm beim Kriechen bleibt, sagt niemand. Zwei Widersprüche an Tag 1 bis 5 stehen in der Arbeitsliste (N1225-1440-a).
+Bewusst gelassen: Was das kleine Kind in der Faust und was die Leute auf dem Schoß haben (Tag 7), erfährt nur, wer die Laterne drückt. Wohin die warme Schuppe an Tag 6 kommt und wo der Helm beim Kriechen bleibt, sagt niemand. Zwei Widersprüche an Tag 1 bis 5 sind seit 01.01.2027 behoben (nächster Abschnitt).
 
 Wahlen, Wissen und Weichen sind gleich geblieben, neu zu sprechen sind 28 Absätze (8 an Tag 6, 20 an Tag 7). Kopien der alten Fassungen: `abenteuer/freigaben/` (`…vor-zitate-2026-12-25.json`).
+
+## Schuppe und Felsvorsprung (01.01.2027, Claude im Chat, vorläufig, N1225-1440-a, PR #416)
+
+Zwei Dinge waren an verschiedenen Tagen verschieden groß oder schwer. Behoben vor dem Vertonen (ab 06.01.2027), geändert sind nur diese Wörter:
+
+- **Wie schwer die Schuppe ist:** An Tag 1 ist sie „schwer wie ein Pflasterstein“ (`bruecke_schwert`). An Tag 2 sagte der Schmied „Leicht wie Horn“; jetzt „Wie Horn“ (`schmiede_amboss`), er hält sie dabei gegen das Licht. Und er hebt sie nicht mehr „mit zwei Fingern“ auf (`schmiede_warten_abend`).
+- **Wie groß der Felsvorsprung in der Höhle ist:** An Tag 6 und 7 landet dort der Drache, und Kunibert liegt daneben. Darum ist er an Tag 3 (`dohlen_rampe`) und Tag 5 (`pw_dohlen`) jetzt „breit wie die Dorfstraße“ statt „breit wie ein Tisch“. Derselbe Vorsprung kommt in Staffel 2, Tag 2 (`riss`) vor und ist dort gleich geändert. An Tag 2 hört jetzt „der Gang“ plötzlich auf, nicht „der Boden“ (`spalt_takt`): Bis zum Rand sind es danach noch ein paar Schritte.
+
+Bewusst gelassen: An Tag 7 (`drin_spalt`) liegt Kunibert ganz hinten an der Wand, und der nächste Satz zeigt den Drachen tief unten. Das erzählt der Erzähler; Kunibert muss es nicht sehen.
+
+Offen (nicht geändert, gehört nicht zu den zwei Punkten): An Tag 2 (`spalt_takt`) sagt die Laterne „still liegen bleiben und zusehen“, aber Kunibert steht da noch. Vorschlag des Lesers: „Die Laterne abdecken, sich still hinlegen und zusehen.“
+
+Geschrieben hat Claude Opus, gelesen ein unabhängiger Leser (Claude Opus). Neu zu sprechen sind fünf Absätze in Staffel 1 und einer in Staffel 2. Kopien der alten Fassungen: `abenteuer/freigaben/` (`…vor-widerspruechen-2027-01-01.json`).
 
 ## Vorrang
 
