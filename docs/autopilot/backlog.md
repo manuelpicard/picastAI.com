@@ -127,6 +127,7 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
 - Dazu (14.12.2026, 18:25, Planung, vorläufig): Wichtig für N1214-1631-a: Tag 6 und 7 werden für mehr Wahlen neu gehört. „Planen & Bericht“ baut keinen Code, solange die Werkstatt nicht daran hängt (Auftrag, Abschnitt 7); machen kann es ein Chat. Bis dahin gilt der Hinweis in N1214-1631-a.
 - Angelegt (09.12.2026, 18:30, Planung, vorläufig): „Recherche“ ruht; machen kann es ein Chat oder „Planen & Bericht“ als Werkzeug der Werkstatt. Bis dahin gilt der Hinweis in N1129-1150-b.
 - Dazu (11.12.2026, 19:20, Planung, vorläufig): Rolle „Planen & Bericht“, weil „Recherche“ ruht und es sonst niemand macht. Reihenfolge für diese Rolle: erst Teil 4 von N1205-1300-a (hält Station 4 auf), dann dieser Punkt. Kommt die Hörprobe von Tag 7 vorher, gilt der Hinweis in N1129-1150-b (Text im Fenster des Takts nicht als gehört werten, wenn der Weg während des Klangs drückt).
+- Dazu (01.01.2027, 18:20, Planung, vorläufig): Nachgesehen auf main `654e518`: noch offen. Die nächste Stelle ist Staffel 4, Tag 3; was dort bis dahin gilt, steht in N1222-0950-b. Die Werkstatt steht deswegen nicht, darum baut „Planen & Bericht“ es nicht (Auftrag, Abschnitt 7). Machen kann es ein Chat.
 
 ### N1213-0638-a · Staffel 1: Befunde der Spielprobe, Entscheidung des Betreibers (Kinder)
 - Rolle: Bauen · Prio: 2 · Status: blockiert (wartet auf das Wort des Betreibers: Die Tage sind freigegeben, ohne seine Rückmeldung ändert kein Lauf sie) · Bezug: Station 3, PR #306; `docs/Abenteuer-Staffel-1.md`, Abschnitt „Spielprobe der Staffel“
@@ -186,6 +187,10 @@ Angelegt am 17.11.2026, 20:15, von Claude (Chat). Gepflegt von den Läufen des W
   - **Tag 4, `fl_wasser_kennt`:** „Dort hat Kunibert es nur gesehen“ streichen; vom Pass aus hat er den Berg auch zischen gehört.
   - **Murmeltiere** pfeifen, wenn etwas am Himmel ist. Das wissen jetzt alle; der Pfiff darf an Tag 3 wieder warnen.
   - **Neue Klänge:** `pfiff` (zweimal an diesem Tag, derselbe Klang) und `schlucht_pferde` (nur mit `pferd`). Beide sind noch nicht aufgenommen.
+- Dazu (01.01.2027, 18:20, Planung, vorläufig): **Wegweiser und der Takt an Tag 3.**
+  - **Erledigt** sind die Hinweise für die Hörprobe von Tag 1 (25., 28., 29. und 30.12.2026, mit PR #414) und für den Entwurf von Tag 2 (30.12.2026 und 01.01.2027, mit PR #418). **Noch gültig:** die Klänge (23.12.2026); aus der Liste vom 30.12.2026, 18:30 die Tage 3, 5, 6 und 7; aus der Liste vom 01.01.2027, 08:46 „Alle Tage“, Tag 5 und die Klänge; die ganze Liste vom 01.01.2027, 16:35.
+  - **Tag 3, Entwurf:** Das Fenster im Takt (`mittag`) ist am Gerät erst der Klang `sausen`, dann sein Text („Dann hören die Flügel auf. Er klappt sie zu, und es saust …“). Wer schon während des Klangs drückt, ist im Takt und hört diesen Text nie. `ta_takt_kennt` („Einmal zugeklappt …“) und `ta_takt_neu` („Wer die Flügel zuklappt und stürzt …“) bauen aber darauf. Darum muss `ta_takt` selbst erzählen, dass der Drache die Flügel zuklappt. Das geht ohne neues Gerüst.
+  - **Tag 3, Hörprobe:** `vorlesen.mjs --nur-gehoert` zeigt den Text des Fensters auf dem Weg `im_takt` trotzdem (N1209-1807-a). Hörer auf diesem Weg bekommen die Ausgabe ohne die Zeile „(Fenster) …“, und der Bericht sagt das. So hat es die Hörprobe von Staffel 3, Tag 4 gemacht (PR #404).
 
 ### N1222-0950-c · Staffel 5 (Epilog, drei Tage): Gerüst (Station 4) und Folgen, eine nach der anderen (Kinder)
 - Rolle: Bauen · Prio: 1 · Status: offen · Nach N1222-0950-b · Bezug: Auftrag, Abschnitt 6 (Station 4); `docs/Kunibert-Bogen.md`
