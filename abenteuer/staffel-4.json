@@ -36,9 +36,9 @@
     "pferd": "Ein Pferd schnaubt und scharrt mit dem Huf.",
     "kutsche": "Hufe und Räder holpern über Pflastersteine.",
     "bach": "Ein Bach rauscht über Steine, hell und gleichmäßig.",
-    "fluegel": "Große Flügel schlagen langsam und schwer, hoch oben, viele Male. Nie plötzlich laut.",
+    "fluegel_kreis": "Große Flügel schlagen langsam und schwer, hoch oben, viele Male. Nie plötzlich laut.",
     "sausen": "Etwas Großes saust aus der Höhe herunter: ein langer Ton, der tiefer und tiefer wird. Schwillt langsam an.",
-    "regen": "Regen trommelt gleichmäßig auf ein umgedrehtes Boot.",
+    "regen_boot": "Regen trommelt gleichmäßig auf ein umgedrehtes Boot.",
     "bergatem": "Ein langes, weiches Zischen wie ein Ausatmen. Dann ist es still, drei ruhige Atemzüge lang.",
     "glocken": "Viele Glocken läuten durcheinander, große und winzige, ein Stück weit weg. Eine klingt ein wenig falsch.",
     "gloeckchen": "Eine winzige Glocke klingelt, ganz fein, nur einmal.",
@@ -100,5 +100,11 @@
     "k_beschlagen2": "Beim zweiten Versuch war Kuniberts Laterne vom Dampf beschlagen.",
     "sieg": "Der Stein liegt in der Glut der Feuerberge und der Drache auch. Er will dort nicht mehr weg."
   },
-  "rueckblick": {}
+  "rueckblick": {
+    "001-der-heisseste-tag": [
+      "Beim letzten Mal freuten sich alle im heißen Dorf über eine Wolke, aber die hatte Flügel.",
+      "Der Drache war wieder da und suchte den Stein, darum wollte Kunibert den Stein weit fortbringen, in die Feuerberge.",
+      "Am Abend schlief der Stein unter Kuniberts Bett, aber jeden Mittag wurde er wach und knisterte laut, und das konnte der Drache hören."
+    ]
+  }
 }
