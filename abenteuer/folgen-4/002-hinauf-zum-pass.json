@@ -315,7 +315,7 @@
         "Kunibert wusste, was das hieß. Über dem Tal stand der rote Punkt still und horchte.",
         {"wenn": {"nicht": "nass"}, "text": "Mittags hatte es geknistert, aber weit weg, oben in den Bergen. Jetzt merkte der Drache: Der Stein war fort."},
         {"wenn": "nass", "text": "Den ganzen Tag hatte es unter ihm kein einziges Mal geknistert. Jetzt merkte der Drache: Der Stein war fort."},
-        "Er flog keinen Kreis mehr. Er flog die Straße herauf und suchte und wurde größer. Der Stein lag kalt und still im Kasten. Aber auf dem Rucksack glänzte der Kupferkessel in der Abendsonne wie eine zweite Sonne."
+        "Da flog er keinen Kreis mehr. Er kam die Straße herauf, suchte und wurde größer. Der Stein lag kalt und still im Kasten. Aber auf dem Rucksack glänzte der Kupferkessel in der Abendsonne wie eine zweite Sonne."
       ],
       "frage": "Wohin mit dem Kessel, bevor der Drache ihn sieht?",
       "nachfrage": "Der rote Punkt wird größer. Wohin mit dem Kessel?",
@@ -353,7 +353,7 @@
     },
     "ab_sucht": {
       "text": [
-        "Der Drache suchte bis dahin, wo der Schnee anfing. Grau. Grau. Weiß. Grau. Nichts glänzte, und nur für graue Steine war es ihm zu kalt. Da flog er um die Berge herum, nach Süden, wo es warm war.",
+        "Der Drache suchte bis dahin, wo der Schnee anfing. Grau. Grau. Weiß. Grau. Nichts glänzte, und wegen grauer Steine wollte er nicht frieren. Da flog er um die Berge herum, nach Süden, wo es warm war.",
         "Über dem Tal war der Himmel leer. Klapp, klapp, klapp, gingen unten die Läden auf. Hören konnte man es nicht. Aber Kunibert wusste ja, wie es klang."
       ],
       "weiche": [
