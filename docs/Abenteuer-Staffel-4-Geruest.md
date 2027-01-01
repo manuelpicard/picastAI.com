@@ -107,6 +107,16 @@ Wer an der ersten Wahl abwartet, sitzt hinter dem Laden, bis die Sonne sinkt.
 
 Für alle am Abend, im Haus der alten Frau: die Regel mit dem Mittag, der Fleck aus Ruß und ihr Topf. Sie sagt: „Wer so etwas hat, der muss darauf aufpassen, Tag und Nacht.“ Am Tag des Siegs gilt der Satz dem Drachen. Sie legt Kunibert den Stein in die Hände. „Hinter ihr blubbert der Topf langsamer. Und langsamer. Dann blubbert er nicht mehr.“ Sie legt ein Scheit nach. Das hat sie lange nicht tun müssen. Niemand erklärt es.
 
+**Nachtrag 01.01.2027 (Station 2, PR #414, vorläufig):** Die Folge sagt einiges genauer als die Notizen oben. Es gilt die Folge. Wahlen, Ziele, Wörter und Weichen sind gleich geblieben.
+
+- **Warum der Stein fort muss:** „Wo der Stein ist, da ist auch der Drache.“ Gäbe man ihm den Stein, bliebe er hier und spuckte Feuer. In den Feuerbergen „brennt es sowieso“. An Leute dort denkt Kunibert an Tag 1 nicht; das trifft ihn erst im Dorf mit den Glocken (Tag 5). Der Stein gehörte zuerst der alten Frau (Staffel 3), darum nie „sein Stein“.
+- **Warum gerade heute:** Im Frühling hat der Stein geschlafen; da saß der Drache auf dem Dach und lauschte umsonst (das Loch im Moos aus Staffel 3). Seit drei Tagen weckt ihn die Hitze, jeden Mittag, auch im Rucksack, auch im Schrank. Dann knistert er laut. Gestern hat es der Drache gehört. Der Sonnenstreifen am Fenster ist nicht mehr der Grund.
+- **Warum der Drache ihn nicht holt:** Unter dem Moos ist das Dach aus Stein, die Mauern sind dick, „und für die Tür ist er zu dick“. Abends fliegt er fort, weil es kühl wird, und schläft auf den sonnenwarmen Felsen hinter dem Wald.
+- **Topf und Stein:** Außen ist der Stein kalt. „Wie warm er innen ist, weiß nur der Topf.“ Das bleibt ein kleines Wunder. Im Sommer kocht der Topf ohne Feuer, im Winter und Frühling brannte eins. Als der Stein fort ist, macht sie „wieder Feuer unter dem Topf, wie alle anderen“.
+- **Nach Süden** knistert er nur ganz leise, das hört kein Drache. Mittags knistert er laut.
+- **Mit `nass`** denkt Kunibert am Abend selbst: „Also Moos. Viel nasses Moos.“
+- **Der Topf mit der Glut** steht nachts draußen im Hof, nicht am Brunnen (der steht auf dem Dorfplatz).
+
 **Glut schläft draußen.** Wer den kleinen Topf hat, hört es vom Schmied: „Und nachts stellst du sie vor die Tür. Glut schläft draußen. Nie da, wo du schläfst.“ In der ersten Nacht steht der Topf im Hof, auf dem Stein neben dem Brunnen.
 
 **Das Lied (für alle, am Abend):** Der Kutscher sagt: Für einen weiten Weg braucht man ein Lied. Er kennt drei und pfeift sie an: eins geht wie ein Pferd im Trab (Schwert), eins steigt wie eine Treppe (Schild), eins hört auf wie eine Frage (Laterne). Diese Wahl gewinnt nichts und kostet nichts. Kunibert pfeift sein Lied auf der Treppe, weil er denkt, es hört keiner. Es kommt an Tag 2 und Tag 5 wieder. Und am letzten Abend der Staffel summt es jemand in der Küche (Abschnitt „Das Lied“).
