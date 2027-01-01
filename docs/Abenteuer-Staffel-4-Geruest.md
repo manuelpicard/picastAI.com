@@ -137,6 +137,16 @@ Danach hilft, was er mitgebracht hat: Mit `pferd` zeigt ihm der Kutscher, wie di
 
 Kleine Wahlen, zusätzlich: (a) Beim Winken im Dorf: aufstehen, den Hut schwenken oder sich nach dem Fenster im Dach umsehen. (b) Schnee im Sommer: einen Schneeball werfen, eine Handvoll in den Helm legen oder nach Spuren sehen (es war ein Hase).
 
+**Nachtrag 01.01.2027 (Station 1, PR #418, vorläufig):** Der Entwurf sagt einiges anders als die Notizen oben. Große Wahlen, Wörter und Ziele sind gleich geblieben; gerechnet ist die Staffel danach noch einmal (Siegchance unverändert).
+
+- **Die kleinen Wahlen sind andere:** wie Kunibert den Hund vom Müller zu Hause lässt (am Morgen), wer da pfeift (ein Murmeltier, am Nachmittag) und wohin mit dem Kessel, bevor der Drache ihn sieht (am Abend, nach der großen Frage).
+- **Warum der Drache es merkt:** Er kreist den ganzen Tag über dem Tal. Ohne `nass` knistert der Stein mittags laut, aber weit weg in den Bergen, bis ihn das kalte Wasser im Trog still macht. Mit `nass` knistert er gar nicht. Am Abend merkt der Drache, dass der Stein fort ist, und sucht die Straße herauf bis an den Schnee. Dort glänzt nichts, und kalt ist es auch. Da fliegt er außen um die Berge herum nach Süden.
+- **Der Pfiff:** Pfeift ein Murmeltier, dann ist etwas am Himmel. Das erklärt der Kutscher am Nachmittag, und am Abend warnt es alle.
+- **Der Kessel** glänzt in der Sonne wie eine zweite Sonne. Heute muss Kunibert ihn verstecken, an Tag 3 stellt er ihn mit Absicht hin. In ihm wohnt die Dohle; darum kocht der Kutscher die Suppe im Hafertopf. Drei Knoten hat die Wirtin gemacht. Warum, versteht Kunibert am Abend: „Ach so.“
+- **Wie der Stein in den Berg kam,** fragt hier der Kutscher, und sie sagt es ihm. Seitdem weiß es einer mehr. Danach fragt in dieser Staffel keiner mehr danach.
+- **Die Linien** (mit `bezahlt`) kommen vor dem Pfiff, das Echo (mit `pferd`) danach.
+- **Den Berg** hört Kunibert vom Felsen aus auch zischen. An Tag 4 (`fl_wasser_kennt`) passt „Dort hat Kunibert es nur gesehen“ darum nicht mehr.
+
 ### Tag 3: In der Schlucht
 
 Abschied am Pass. Der Kutscher will sich nach einem Weg außen herum umhören. Die alte Frau sagt ihren Rätselsatz und dreht sich nicht mehr um. Dann ist Kunibert allein, bis auf die Dohle.
@@ -562,4 +572,4 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, ob die Welt so stimmt (das Ende im Schlund, der Weg innen durch den Berg, das Lied, der Wortlaut am letzten Abend, Stimmen für Fährfrau und Alte).
-- **Folgen-Werkstatt:** Tag 1 Hörprobe, dann Tag 2 als Entwurf, sobald in Staffel 3 keine Station mehr frei ist.
+- **Folgen-Werkstatt:** Tag 2 Hörprobe (Entwurf seit 01.01.2027, PR #418), dann Tag 3 als Entwurf.
