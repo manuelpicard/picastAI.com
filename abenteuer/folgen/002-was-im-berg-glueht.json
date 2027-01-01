@@ -650,7 +650,7 @@
           "ziel": "spalt_zurueck"
         },
         "laterne": {
-          "sagt": "Die Laterne abdecken, still liegen bleiben und zusehen.",
+          "sagt": "Die Laterne abdecken, sich still hinlegen und zusehen.",
           "ziel": "spalt_zusehen"
         }
       },

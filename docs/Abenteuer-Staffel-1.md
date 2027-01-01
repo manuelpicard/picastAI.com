@@ -295,7 +295,7 @@ Zwei Dinge waren an verschiedenen Tagen verschieden groß oder schwer. Behoben v
 
 Bewusst gelassen: An Tag 7 (`drin_spalt`) liegt Kunibert ganz hinten an der Wand, und der nächste Satz zeigt den Drachen tief unten. Das erzählt der Erzähler; Kunibert muss es nicht sehen.
 
-Offen (nicht geändert, gehört nicht zu den zwei Punkten): An Tag 2 (`spalt_takt`) sagt die Laterne „still liegen bleiben und zusehen“, aber Kunibert steht da noch. Vorschlag des Lesers: „Die Laterne abdecken, sich still hinlegen und zusehen.“
+Nachtrag (01.01.2027, PR #417): An Tag 2 (`spalt_takt`) heißt die Ansage der Laterne jetzt „Die Laterne abdecken, sich still hinlegen und zusehen“. Vorher sagte sie „still liegen bleiben“, aber Kunibert steht da noch. Dazu ist eine Ansage neu zu sprechen; Kopie: `…vor-laternensatz-2027-01-01.json`.
 
 Geschrieben hat Claude Opus, gelesen ein unabhängiger Leser (Claude Opus). Neu zu sprechen sind fünf Absätze in Staffel 1 und einer in Staffel 2. Kopien der alten Fassungen: `abenteuer/freigaben/` (`…vor-widerspruechen-2027-01-01.json`).
 
