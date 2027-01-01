@@ -60,7 +60,7 @@ Welche Wahl an welchem Tag was bringt, steht im Gerüst. Keine Taste ist die bes
 
 Spalte „Stand“: `offen` (noch nicht geschrieben), `Entwurf` (Station 1, mit Lektorat), `überarbeitet` (Station 2: Hörprobe und Überarbeitung; damit ist der Tag freigegeben, Wort des Betreibers vom 07.12.2026, 12:54).
 
-**Werkstatt:** offen (seit 23.12.2026; das Gerüst ist gegengelesen, danach überarbeitet und durchgerechnet; Tag 6 und 7 sind ein zweites Mal gegengelesen, die zwölf Befunde eingearbeitet; Tag 1 ist freigegeben, Tag 2 ist Entwurf)
+**Werkstatt:** offen (seit 23.12.2026; das Gerüst ist gegengelesen, danach überarbeitet und durchgerechnet; Tag 6 und 7 sind ein zweites Mal gegengelesen, die zwölf Befunde eingearbeitet; Tag 1 ist freigegeben, Tag 2 ist Entwurf, seine Hörprobe läuft seit 01.01.2027, 23:30)
 
 **Spielprobe:** offen (kommt, wenn alle sieben Tage überarbeitet sind)
 
