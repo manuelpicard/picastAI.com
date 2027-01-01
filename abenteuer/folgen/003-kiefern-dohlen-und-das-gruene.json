@@ -1721,7 +1721,7 @@
       "text": [
         "Kunibert rutschte auf dem Bauch am Riss entlang, eine Handbreit nach der anderen. An jeder Stelle sah er ein anderes Stück der Höhle. Hier die Spitze eines Schwanzes. Dort eine Kralle, so lang wie sein Schwert. Dann lange nur schwarzen Fels.",
         "Die zwei frechen Dohlen hüpften neben ihm her, die ganze Länge des Risses, wie zwei Aufpasser. Eine zupfte an seinem Helmbusch. Kunibert ließ sie zupfen. Er hatte Wichtigeres zu sehen.",
-        "Ganz am Ende des Risses sah er die Wand der Höhle. Sie fiel steil ab, so tief, dass ihm schwindelig wurde. Hoch oben in dieser Wand sprang ein Felsvorsprung heraus, breit wie ein Tisch. Dahinter lag ein schwarzes Loch.",
+        "Ganz am Ende des Risses sah er die Wand der Höhle. Sie fiel steil ab, so tief, dass ihm schwindelig wurde. Hoch oben in dieser Wand sprang ein Felsvorsprung heraus, breit wie die Dorfstraße. Dahinter lag ein schwarzes Loch.",
         { "wenn": "abstieg", "text": "Dort oben hatte Kunibert gestern auf dem Bauch gelegen. Und links neben dem Vorsprung lagen die losen Steine, bis fast hinunter zum Stein: die Rampe. Gestern hatte er sie nur einen Augenblick gesehen. Dann war das gelbe Auge aufgegangen. Heute sah er sie sich in Ruhe an." },
         { "wenn": {"alle": ["gang", {"nicht": "abstieg"}]}, "text": "Ein Gang, dachte Kunibert. Und er wusste, welcher. Zehn Schritte geradeaus, dann links: Dort oben kam er heraus." },
         { "wenn": {"nicht": "gang"}, "text": "Ein Gang, dachte Kunibert. Und er ahnte, wo der anfing: am Spalt, hinten am Berg." },
