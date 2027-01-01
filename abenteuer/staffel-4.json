@@ -3,7 +3,8 @@
   "titel": "Die Reise zu den Feuerbergen",
   "tagesansage": "Es ist Sommer.",
   "folgen": [
-    "001-der-heisseste-tag"
+    "001-der-heisseste-tag",
+    "002-hinauf-zum-pass"
   ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
@@ -39,6 +40,8 @@
     "fluegel_kreis": "Große Flügel schlagen langsam und schwer, hoch oben, viele Male. Nie plötzlich laut.",
     "sausen": "Etwas Großes saust aus der Höhe herunter: ein langer Ton, der tiefer und tiefer wird. Schwillt langsam an.",
     "regen_boot": "Regen trommelt gleichmäßig auf ein umgedrehtes Boot.",
+    "pfiff": "Ein Murmeltier pfeift, ein einziges Mal, kurz und hell, ein Stück weit weg. Nicht schrill.",
+    "schlucht_pferde": "Ein Pferd wiehert, und eine Schlucht wiehert zurück, erst von links, dann von rechts, dann von überall, immer leiser.",
     "bergatem": "Ein langes, weiches Zischen wie ein Ausatmen. Dann ist es still, drei ruhige Atemzüge lang.",
     "glocken": "Viele Glocken läuten durcheinander, große und winzige, ein Stück weit weg. Eine klingt ein wenig falsch.",
     "gloeckchen": "Eine winzige Glocke klingelt, ganz fein, nur einmal.",

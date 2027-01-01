@@ -1,0 +1,383 @@
+{
+  "id": "002-hinauf-zum-pass",
+  "titel": "Hinauf zum Pass",
+  "freigabe": "entwurf",
+  "start": "morgen",
+  "knoten": {
+    "morgen": {
+      "text": [
+        {"text": "Wer ganz früh im Dachzimmer liegt und die Augen noch zu hat, der hört das Dorf aufstehen. Knarr, macht die Treppe. Das ist die Wirtin. Peng, peng, macht der Hammer vom Schmied. In der Küche klappern die Schüsseln. Und ganz zuletzt kräht der Hahn und tut so, als hätte er alle geweckt.", "klang": "morgenlied"},
+        "Unter dem schiefen Balken lag Ritter Kunibert und hörte zu. Morgen früh würde er nichts davon hören. Denn heute brachte er den schwarzen Stein fort, den der Drache unbedingt haben will, bis in die Feuerberge.",
+        {"text": "Vor dem Gasthaus stand der Wagen vom Kutscher mit seinem Pferd, dem Braunen. Die Wirtin hatte den Rucksack gepackt, mit Brot und Käse und Zwiebeln, einem Seil und der kleinen Schaufel vom Herd. Obenauf band sie ihren Kupferkessel, blank wie die Sonne. „Damit du warm isst“, sagte sie und machte einen Knoten. Und noch einen. Und einen dritten. „Der Kessel kommt wieder mit heim.“ Vom Ritter sagte sie nichts.", "stimmen": ["wirtin", "wirtin"]},
+        {"text": "Auf der Wagenbank saß schon die alte Frau aus dem Wald, ein Bündel auf den Knien. „Bis zum Pass“, sagte sie. „Weiter gehe ich nicht. Weiter war ich schon.“ „Was ist in dem Bündel?“, fragte der Kutscher. „Meins“, sagte sie. „Wer mich fragt, bekommt eine Antwort. Wer mich nicht fragt, bekommt manchmal eine Geschichte.“", "stimmen": ["alte_frau", "alte_frau", "kutscher", "alte_frau", "alte_frau"]},
+        "In Kuniberts Schatten lag der Hund vom Müller, wie gestern den ganzen Tag. Aber heute ging der Schatten sehr weit weg."
+      ],
+      "frage": "Der Hund will mit. Wie sagt Kunibert ihm, dass das nicht geht?",
+      "nachfrage": "Na? Wie sagt Kunibert es dem Hund?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Es ihm laut und deutlich sagen.", "ziel": "hu_schwert"},
+        "schild": {"sagt": "Ihm etwas dalassen, das nach Kunibert riecht.", "ziel": "hu_schild"},
+        "laterne": {"sagt": "Ihm einen anderen Schatten suchen.", "ziel": "hu_laterne"}
+      },
+      "warten": {"ziel": "hu_warten"}
+    },
+    "hu_schwert": {
+      "text": [
+        {"text": "„Du bleibst hier“, sagte Kunibert. Das verstand der Hund. Er sprang auf den Wagen, setzte sich neben den Rucksack und blieb. Am Ende musste der Müller ihn forttragen. Der Hund sah Kunibert lange an. Er hatte doch alles richtig gemacht!", "stimmen": ["kunibert"]}
+      ],
+      "weiter": "abfahrt"
+    },
+    "hu_schild": {
+      "text": [
+        "Kunibert hatte noch einen Socken, dem schon lange der zweite fehlte. Den bekam der Hund. Ein Schatten war das nicht. Aber es war viel mehr Kunibert darin. Zufrieden legte der Hund sich darauf, und der Müller hielt sich die Nase zu."
+      ],
+      "weiter": "abfahrt"
+    },
+    "hu_laterne": {
+      "text": [
+        "Kunibert zeigte ihm den Schatten vom Müller. Der staubte. Er zeigte ihm den vom Wagen. Der fuhr gleich weg. Dann kam die Wirtin vorbei, und ihr Schatten roch nach Wurst. Da ging der Hund mit und sah sich nicht einmal um."
+      ],
+      "weiter": "abfahrt"
+    },
+    "hu_warten": {
+      "text": [
+        "Kunibert wartete, ob der Hund es von selbst merkte. Er merkte es nicht. Da sah ihn die alte Frau von der Bank herunter an. Der Hund ging rückwärts, bis er an den Müller stieß. Dem setzte er sich auf den Fuß."
+      ],
+      "weiter": "abfahrt"
+    },
+    "abfahrt": {
+      "text": [
+        {"text": "Da hörte das Peng, peng auf. Mit ganz kleinen Augen brachte der Schmied einen Kasten. „Eisen außen, Lehm innen“, sagte er. „Da kommt kein Licht heraus. Nur warm darf er nicht werden. Sonst schrumpft das Leder am Deckel, und es leuchtet aus jeder Ritze.“", "stimmen": ["schmied", "schmied"]},
+        {"text": "„Und wenn der Stein mittags wach wird?“, fragte Kunibert. „Das hört man trotzdem“, sagte der Schmied. „Eisen kann nicht alles.“ Kunibert legte den Stein hinein, und der Deckel seufzte.", "stimmen": ["kunibert", "schmied", "schmied"]}
+      ],
+      "weiche": [
+        {"wenn": "wiedergut", "ziel": "m_koehler"},
+        {"ziel": "strasse"}
+      ]
+    },
+    "m_koehler": {
+      "text": [
+        "Neben dem Rad stand der Köhler, als hätte er dort geschlafen."
+      ],
+      "weiche": [
+        {"wenn": "glut", "ziel": "m_kohle"},
+        {"ziel": "m_topf"}
+      ]
+    },
+    "m_kohle": {
+      "text": [
+        {"text": "Er hob den Deckel von Kuniberts kleinem Topf und sah nach der Glut. „Vom Schmied“, brummte er. „Der kann das also auch.“ Dann legte er einen Beutel gute Kohle dazu. „Halt sie trocken. Nass ist sie aus.“", "stimmen": ["koehler", "koehler", "koehler"]}
+      ],
+      "weiter": "strasse"
+    },
+    "m_topf": {
+      "text": [
+        {"text": "Er gab Kunibert einen kleinen Topf mit Glut unter der Asche. „Auf dem Pass wärmst du dir die Finger daran“, brummte er. „Bei den Feuerbergen ist sie auch zu etwas gut. Nass ist sie aus. Und nachts bleibt sie vor der Tür.“", "stimmen": ["koehler", "koehler"]}
+      ],
+      "merkt": "glut",
+      "weiter": "strasse"
+    },
+    "strasse": {
+      "text": [
+        "Dann fuhren sie los, und alles machte Musik. Klong, machte der Kessel.",
+        {"wenn": "zange", "text": "Pling, machte hinten Kuniberts lange Zange vom Schmied."},
+        {"wenn": "sohlen", "text": "Klapp, klapp, machten hinten Kuniberts Holzsohlen vom Schmied."},
+        {"wenn": {"nicht": "wiedergut"}, "text": "Links redete der Kutscher ohne Pause, und rechts schwieg die alte Frau ohne Pause."},
+        {"wenn": "lied_trab", "text": "Auf der steinernen Brücke pfiff Kunibert sein Lied, und der Braune lief im Takt dazu. Der Kutscher pfiff mit, falsch und fröhlich. In der Tür vom Gasthaus stand die Wirtin, bis der Wagen um die Ecke war.", "klang": "lied_trab"},
+        {"wenn": {"alle": ["lied_treppe", {"nicht": "lied_trab"}]}, "text": "Auf der steinernen Brücke pfiff Kunibert sein Lied, Stufe für Stufe hinauf. Der Kutscher pfiff mit, falsch und fröhlich, und stolperte auf jeder Stufe. In der Tür vom Gasthaus stand die Wirtin, bis der Wagen um die Ecke war.", "klang": "lied_treppe"},
+        {"wenn": {"alle": ["lied_frage", {"nicht": {"eins": ["lied_trab", "lied_treppe"]}}]}, "text": "Auf der steinernen Brücke pfiff Kunibert sein Lied, das aufhört wie eine Frage. Der Kutscher pfiff eine Antwort dazu, falsch und fröhlich. In der Tür vom Gasthaus stand die Wirtin, bis der Wagen um die Ecke war.", "klang": "lied_frage"},
+        {"wenn": {"nicht": {"eins": ["lied_trab", "lied_treppe", "lied_frage"]}}, "text": "Auf der steinernen Brücke pfiff der Kutscher alle seine drei Lieder auf einmal, falsch und fröhlich. In der Tür vom Gasthaus stand die Wirtin, bis der Wagen um die Ecke war."},
+        "Hinter ihnen wurde das Tal klein und leise. Erst war der Hahn weg. Dann war die Mühle weg. Zuletzt bellte nur noch der Hund, ganz winzig, wie ein Hund in einer Schachtel. Dann machte jemand die Schachtel zu.",
+        {"text": "Klong, klong, machte der Kessel. Klong. Dann lange nichts. Klong. Dann gar nichts mehr. Vor dem steilsten Stück war der Braune stehen geblieben. „So wird das nichts“, sagte der Kutscher.", "stimmen": ["kutscher"]}
+      ],
+      "frage": "Wie hilft Kunibert am steilen Stück?",
+      "nachfrage": "Na? Wie hilft Kunibert dem Braunen?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Abspringen, sich hinten gegen den Wagen stemmen und schieben.", "ziel": "st_schieben"},
+        "schild": {"sagt": "Dem Braunen Wasser bringen und neben ihm hergehen.", "ziel": "st_braune"},
+        "laterne": {"sagt": "Nachsehen, was auf dem Wagen so schwer ist.", "ziel": "st_buendel"}
+      },
+      "warten": {"ziel": "st_abwarten"}
+    },
+    "st_schieben": {
+      "text": [
+        {"text": "Kunibert schob, bis er so rot war wie der Kessel. Klong. Klong. Klong, klong, klong! Oben rollte der Wagen von selbst los, und Kunibert lag lang auf der Straße. „Der Braune sagt Danke!“, rief der Kutscher. Der Braune sagte gar nichts. Er grinste nur, mit langen gelben Zähnen.", "stimmen": ["kutscher"]}
+      ],
+      "weiter": "rast"
+    },
+    "st_braune": {
+      "text": [
+        "Kunibert holte in seinem Helm Wasser aus der Quelle am Weg. Der Braune trank ihn leer, und dann nieste er hinein. Nebeneinander gingen sie hinauf, und keiner zog den anderen. Oben setzte Kunibert den Helm wieder auf. Innen war er noch nass. Es war nicht alles Wasser."
+      ],
+      "weiter": "rast"
+    },
+    "st_buendel": {
+      "text": [
+        {"text": "Kunibert hob alles einmal hoch. Der Rucksack war schwer. Der Kasten war noch schwerer. Nur das Bündel der alten Frau war leicht. Darin war nur ihre Kelle. „Ohne die gehe ich nirgends hin“, sagte sie. Dann ging sie zu Fuß und war früher oben als der Wagen.", "stimmen": ["alte_frau"]}
+      ],
+      "weiter": "rast"
+    },
+    "st_abwarten": {
+      "text": [
+        "Kunibert wartete auf der Bank, ob es von selbst weiterging. Da schob der Kutscher, und die alte Frau ging voraus. Nur Kunibert saß noch auf dem Wagen. Dafür sah er ihn als Erster, den Pass. Er war wie eine Kerbe im Himmel, und darin lag etwas Weißes."
+      ],
+      "weiter": "rast"
+    },
+    "rast": {
+      "text": [
+        "Mittags hielten sie an einem Trog mit kaltem Wasser. Die Sonne stand ganz oben, und in Kuniberts Schatten hätte kein Hund mehr gepasst.",
+        {"wenn": {"nicht": "nass"}, "text": "Da knisterte es laut im Rucksack. Mittags wird der Stein wach, jeden Tag, ganz von selbst. Weit hinten über dem Tal blieb ein roter Punkt in der Luft stehen. Der Drache hat gute Ohren. Schnell! Kunibert drückte den Kasten ins Wasser, bis über den Deckel. Da war es still, und der rote Punkt kreiste weiter."},
+        {"wenn": "nass", "text": "Um diese Zeit wird der Stein sonst wach, jeden Mittag, ganz von selbst. Kunibert hielt das Ohr an den Rucksack. Nichts. Er hatte nasses Moos um den Kasten gepackt, dick wie ein Federbett, und darin verschlief der Stein den Mittag. Weit hinten über dem Tal zog der Drache seine Runden, ein kleiner roter Punkt, und merkte nichts."},
+        {"text": "„Wie kommt so ein Stein eigentlich in unseren Berg?“, fragte der Kutscher. Kunibert sah schnell weg. „Zu Fuß“, sagte die alte Frau. „Ich habe ihn aus den Feuerbergen geholt und hineingelegt.“ Da war der Kutscher still, zum ersten Mal an diesem Tag. „Warum hast du das nie gesagt?“ „Mich hat keiner gefragt.“", "stimmen": ["kutscher", "alte_frau", "alte_frau", "kutscher", "alte_frau"]}
+      ],
+      "weiter": "hoehe"
+    },
+    "hoehe": {
+      "text": [
+        {"text": "Hinter dem letzten Baum hatte Kunibert auf einmal Watte in den Ohren. „Das macht die Höhe!“, rief der Kutscher. „Du musst gähnen!“ Kunibert gähnte. Plopp, waren die Ohren offen. Gähnen steckt an. Der Kutscher gähnte. Plopp. Der Braune gähnte, mit allen Zähnen. Plopp. Nur die alte Frau nicht. „Meine sind noch offen“, sagte sie. „Vom letzten Mal.“", "stimmen": ["kutscher", "kutscher", "alte_frau", "alte_frau"]},
+        "Kunibert horchte. Kein Hahn. Keine Mühle. So klang es also, wenn gar nichts klingt.",
+        {"text": "Da pfiff jemand, einmal, kurz und hell.", "klang": "pfiff"},
+        "Der Kutscher hatte den Mund voll Käse. Die alte Frau hatte den Mund zu, wie immer. Und im Kessel saß die Dohle wie in einem Nest und tat, als hätte man sie eingeladen. Tschack, sagte sie. Gepfiffen war das nicht."
+      ],
+      "frage": "Da pfeift einer, und keiner ist da. Wie findet Kunibert ihn?",
+      "nachfrage": "Na? Wie findet Kunibert den, der da pfeift?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Über die Wiese laufen, immer dem Pfeifen nach.", "ziel": "pf_schwert"},
+        "schild": {"sagt": "Ein Stück Käse ins Gras legen und ein paar Schritte zurückgehen.", "ziel": "pf_schild"},
+        "laterne": {"sagt": "Stehen bleiben und jeden Stein einzeln ansehen.", "ziel": "pf_laterne"}
+      },
+      "warten": {"ziel": "pf_warten"}
+    },
+    "pf_schwert": {
+      "text": [
+        "Kunibert lief los. Da war ein Loch, und hinter ihm pfiff es. Da war noch ein Loch, und drüben pfiff es. Nach sieben Löchern hatte er keine Luft mehr. Und am ersten Loch saß einer und sah ihm zu, dick und braun, die Arme vor dem Bauch."
+      ],
+      "weiter": "murmel"
+    },
+    "pf_schild": {
+      "text": [
+        "Kunibert legte den Käse ins Gras und ging hinter seinen Schild. Erst kam aus einem Loch eine Nase. Dann kamen zwei Backen. Dann kam lange nur Bauch. Dick und braun stand da einer und aß den Käse aus beiden Händen, wie jemand, der gleich wieder arbeiten muss."
+      ],
+      "weiter": "murmel"
+    },
+    "pf_laterne": {
+      "text": [
+        "Kunibert sah sich die Steine an, einen nach dem anderen. Grau. Grau. Grau. Braun. Grau. Er ging noch einmal einen zurück. Der braune Stein hatte einen Schnurrbart. Er war dick, er stand auf zwei Beinen, und jetzt kratzte er sich am Bauch."
+      ],
+      "weiter": "murmel"
+    },
+    "pf_warten": {
+      "text": [
+        "Kunibert setzte sich ins Gras und wartete, ob noch etwas kam. Da sah neben seinem Stiefel ein Kopf aus einem Loch. Dann noch einer. Am Ende saßen fünf um ihn herum, dick und braun, und warteten mit. Worauf, das wussten sie auch nicht."
+      ],
+      "weiter": "murmel"
+    },
+    "murmel": {
+      "text": [
+        {"text": "„Murmeltiere!“, rief der Kutscher. „Einer passt immer auf. Sieht er etwas am Himmel, dann pfeift er, und alle sind weg. Und wenn jemand laut ist, sieht man gar keins!“ Das war ziemlich laut. Man sah gar keins mehr.", "stimmen": ["kutscher", "kutscher"]}
+      ],
+      "weiter": "passhoehe"
+    },
+    "passhoehe": {
+      "text": [
+        {"wenn": {"nicht": "glut"}, "text": "Gegen Abend waren sie oben. Hier lag Schnee, mitten im Sommer, und die roten Strümpfe der alten Frau hatten endlich einen Sinn."},
+        {"wenn": "glut", "text": "Gegen Abend waren sie oben. Hier lag Schnee, mitten im Sommer."},
+        "An einer kleinen Hütte hörte die Straße auf. Dahinter ging es steil hinunter in eine Schlucht. Davor lag das Tal wie auf einem Teller, und darüber kreiste der rote Punkt. Am Rand lag ein Krümel. Den hätte Kunibert beinahe weggewischt. Es war das Gasthaus.",
+        {"wenn": "glut", "text": "Am kleinen Topf mit der Glut wärmte Kunibert sich alle zehn Finger. Dann legte er Kohle nach und stellte ihn hinter die Hütte. Glut schläft draußen. Der Topf hat ja keinen Schornstein."},
+        {"text": "Der Kutscher kochte Suppe im Eimer vom Braunen. Sie schmeckte nach Hafer. „Hast du Angst?“, fragte er beim Essen. „Hast du genug Socken? Weißt du, wie man in einer Schlucht schläft?“ Kunibert sagte dreimal Mhm. Bei der Wirtin gab es nur Suppe und keine Fragen.", "stimmen": ["kutscher", "kutscher"]},
+        {"text": "Die alte Frau saß auf der Bank und sah nach Süden. Ganz hinten war dort der Himmel rot. „Die Feuerberge“, sagte sie. Darum war es dort schon gestern Nacht so hell gewesen. Dann war sie so still, dass sich ein Murmeltier neben ihre roten Strümpfe setzte.", "stimmen": ["alte_frau"]}
+      ],
+      "frage": "Noch ist es hell. Was tut Kunibert an diesem Abend?",
+      "nachfrage": "Na? Was tut Kunibert, bevor es dunkel wird?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Auf den Felsen über der Hütte steigen und sich ansehen, wohin er geht.", "ziel": "pa_felsen"},
+        "schild": {"sagt": "Dem Kutscher helfen, den Braunen für die kalte Nacht zuzudecken.", "ziel": "pa_decke"},
+        "laterne": {"sagt": "Zurück ins Tal sehen und den roten Punkt nicht aus den Augen lassen.", "ziel": "pa_punkt"}
+      },
+      "warten": {"ziel": "pa_feuer", "gut": true}
+    },
+    "pa_felsen": {
+      "text": [
+        "Auf den Felsen ging es hinauf wie auf einer breiten Treppe. Oben hörte man nur noch einen schnaufen, und das war Kunibert. Dann war er fertig mit Schnaufen. Aber es schnaufte weiter.",
+        {"text": "Weit im Süden standen drei schwarze Berge, klein wie Zähne. Einer davon zischte, lang und leise, und dabei wurde er oben hell. Dann wurde er dunkel, und drei ruhige Atemzüge lang war es still. Dann zischte er wieder.", "klang": "bergatem"},
+        {"text": "Der Berg atmete! Unten erzählte Kunibert es dem Kutscher. „Ein Berg, der schnauft?“, sagte der. „Dann bin ich hier oben ja nicht der Einzige.“", "stimmen": ["kutscher", "kutscher"]}
+      ],
+      "merkt": "atem",
+      "weiche": [
+        {"wenn": {"alle": ["bezahlt", "linien"]}, "ziel": "ab_linie_kennt"},
+        {"wenn": "bezahlt", "ziel": "ab_linie"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "pa_decke": {
+      "text": [
+        "Der Braune bekam zwei Decken. Der Kutscher bekam keine."
+      ],
+      "weiche": [
+        {"wenn": "pferd", "ziel": "pa_decke_kennt"},
+        {"ziel": "pa_decke_neu"}
+      ]
+    },
+    "pa_decke_neu": {
+      "text": [
+        "Kunibert deckte den Braunen zu, von hinten nach vorn, bis nur noch die Ohren heraussahen. Die waren eiskalt. Kunibert nahm sie in beide Hände und rieb sie warm, erst das linke, dann das rechte. Da legte der Braune ihm den Kopf auf die Schulter. So ein Pferdekopf ist schwer. Kunibert blieb trotzdem stehen.",
+        {"text": "Den ganzen Tag hatte der Kutscher gepfiffen. Jetzt hörte er auf. „Na so etwas“, sagte er. „Das macht er sonst nur bei mir.“", "stimmen": ["kutscher", "kutscher"]}
+      ],
+      "merkt": "pferd",
+      "weiche": [
+        {"wenn": {"alle": ["bezahlt", "linien"]}, "ziel": "ab_linie_kennt"},
+        {"wenn": "bezahlt", "ziel": "ab_linie"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "pa_decke_kennt": {
+      "text": [
+        {"text": "Der Braune hielt still, wie immer bei Kunibert. „Gestern früh kam der Drache über die Brücke“, sagte der Kutscher, „so tief, dass ich dachte, jetzt ist der Hut weg. Aber er hat nur den Deckel von meiner Milchkanne angesehen, weil der so geglänzt hat!“", "stimmen": ["kutscher", "kutscher"]},
+        {"wenn": "gier", "text": "„Solange er etwas haben will, sieht er sonst nichts“, sagte Kunibert. So war es auf der Lichtung auch gewesen.", "stimmen": ["kunibert"]},
+        {"wenn": {"nicht": "gier"}, "text": "„Solange der etwas haben will, sieht er sonst nichts“, sagte der Kutscher. „Dich nicht und mich nicht. Aber wehe, er hat es!“", "stimmen": ["kutscher", "kutscher"]}
+      ],
+      "weiter": "pa_deckel"
+    },
+    "pa_deckel": {
+      "text": [
+        {"text": "„Und wo ist der Deckel jetzt?“, fragte Kunibert. Der Kutscher klopfte sich auf den Hut. Klong, machte der Hut.", "stimmen": ["kunibert"]}
+      ],
+      "merkt": "gier",
+      "weiche": [
+        {"wenn": {"alle": ["bezahlt", "linien"]}, "ziel": "ab_linie_kennt"},
+        {"wenn": "bezahlt", "ziel": "ab_linie"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "pa_punkt": {
+      "text": [
+        "Von hier oben sah man, was man von unten nie sieht, nämlich den ganzen Kreis. Linksherum, immer linksherum, wie eine Mühle. Und jedes Mal, wenn der rote Punkt der tiefen Sonne entgegenflog, wurde er langsamer, als müsste er sich vorwärtstasten."
+      ],
+      "weiche": [
+        {"wenn": "kreis", "ziel": "pa_punkt_kennt"},
+        {"ziel": "pa_punkt_neu"}
+      ]
+    },
+    "pa_punkt_neu": {
+      "text": [
+        "Kunibert blinzelte in die Sonne, und schon sah er nur noch bunte Flecken. Da wusste er es. Genau da ist der Drache blind! Er zählte mit, vier Runden lang, und es stimmte jedes Mal. Zwei ruhige Atemzüge lang flog der Drache und sah nichts."
+      ],
+      "merkt": "kreis",
+      "weiche": [
+        {"wenn": {"alle": ["bezahlt", "linien"]}, "ziel": "ab_linie_kennt"},
+        {"wenn": "bezahlt", "ziel": "ab_linie"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "pa_punkt_kennt": {
+      "text": [
+        "Da ist er blind, zwei ruhige Atemzüge lang. Das wusste Kunibert vom Köhler. Aber etwas war heute anders. Die erste Runde ging um den Wald. Die zweite ging um den Wald und das Dorf. Und die dritte ging schon um das ganze Tal. Wer solche Runden fliegt, der sucht etwas."
+      ],
+      "weiche": [
+        {"wenn": {"alle": ["bezahlt", "linien"]}, "ziel": "ab_linie_kennt"},
+        {"wenn": "bezahlt", "ziel": "ab_linie"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "pa_feuer": {
+      "text": [
+        "Kunibert wartete, was der Abend brachte. Er setzte sich zu der alten Frau auf die Bank und fragte nichts. Sie sagte auch nichts. Erst kam noch ein Murmeltier aus dem Loch. Dann kam noch eins. Und dann kam die Geschichte.",
+        {"text": "„Damals hatte ich zwei Beine wie du“, sagte sie, „und auch so viel Verstand. Also wenig.“ Sie nahm den Stein aus dem Kasten und fuhr mit dem Fingernagel über die roten Linien. „Die dicken führen dahin, wo es heiß ist“, sagte sie. „Die sind für die, die es eilig haben. Die dünnste führt dahin, wo ich war.“", "stimmen": ["alte_frau", "alte_frau", "alte_frau", "alte_frau"]},
+        "Dann ging der Deckel zu, und die Geschichte war aus. Es war eine kurze. Kunibert merkte sich jedes Wort, und die Murmeltiere vielleicht auch."
+      ],
+      "merkt": "linien",
+      "weiche": [
+        {"wenn": "bezahlt", "ziel": "ab_linie_kennt"},
+        {"ziel": "abschied"}
+      ]
+    },
+    "ab_linie_kennt": {
+      "text": [
+        {"text": "„Welche, Ritter?“, fragte die alte Frau. „Die dünnste“, sagte Kunibert. Sie nickte. Mehr wollte sie nicht wissen.", "stimmen": ["alte_frau", "kunibert"]}
+      ],
+      "weiter": "abschied"
+    },
+    "ab_linie": {
+      "text": [
+        {"text": "„Du hast bezahlt“, sagte die alte Frau und rückte auf ihrer Bank ein Stück. „Also sollst du wissen, was du trägst.“ Im offenen Kasten fuhr ihr Daumen über die roten Linien. „Die dicken führen dahin, wo es heiß ist. Die dünnste führt dahin, wo ich war.“", "stimmen": ["alte_frau", "alte_frau", "alte_frau"]}
+      ],
+      "merkt": "linien",
+      "weiter": "abschied"
+    },
+    "abschied": {
+      "text": [
+        {"text": "Da pfiff es, einmal, kurz und hell. Auf der ganzen Wiese war kein Murmeltier mehr.", "klang": "pfiff"},
+        "Kunibert wusste, was das hieß. Über dem Tal stand der rote Punkt still in der Luft und horchte. Den ganzen Tag hatte es unter ihm kein einziges Mal geknistert. Da merkte es der Drache: Der Stein war fort.",
+        "Er flog keinen Kreis mehr. Er flog geradeaus, hierher, und wurde größer. Der Stein lag kalt und still in seinem Kasten. Aber auf dem Rucksack glänzte der Kupferkessel in der Abendsonne wie eine zweite Sonne."
+      ],
+      "frage": "Wohin mit dem Kessel, bevor der Drache ihn sieht?",
+      "nachfrage": "Der rote Punkt wird größer. Wohin mit dem Kessel?",
+      "ohne_wahl": "schild",
+      "wahl": {
+        "schwert": {"sagt": "Sich einfach draufsetzen.", "ziel": "ke_sitzen"},
+        "schild": {"sagt": "Ihn fest in den Umhang wickeln.", "ziel": "ke_wickeln"},
+        "laterne": {"sagt": "Im Schnee ein Versteck für ihn suchen.", "ziel": "ke_schnee"}
+      },
+      "warten": {"ziel": "ke_warten"}
+    },
+    "ke_sitzen": {
+      "text": [
+        "Kunibert setzte sich auf den Kessel und zog den Umhang bis zum Boden. Jetzt war er ein Felsen mit einem Helm, und der glänzte auch! Also setzte er sich auf beides. Tschack, machte der Felsen."
+      ],
+      "weiter": "ab_sucht"
+    },
+    "ke_wickeln": {
+      "text": [
+        "Kunibert wickelte den Kessel in seinen Umhang, einmal und noch einmal, bis nur noch die Dohle heraussah. Ihm selbst pfiff der Wind durch das Hemd. Die Dohle hatte es schön warm."
+      ],
+      "weiter": "ab_sucht"
+    },
+    "ke_schnee": {
+      "text": [
+        "Mit der kleinen Schaufel vergrub Kunibert den Kessel im Schnee und strich alles wieder glatt. Das Versteck war so gut, dass er es nachher selbst nicht fand. Aber die Dohle wusste noch, wo ihr Nest war."
+      ],
+      "weiter": "ab_sucht"
+    },
+    "ke_warten": {
+      "text": [
+        "Kunibert wartete, wer schneller war, der Drache oder die Sonne. Er hielt sich die Hand vor die Augen, aber nicht ganz. Die Sonne war schneller. Sie ging unter, und der Kessel ging aus wie eine Lampe."
+      ],
+      "weiter": "ab_sucht"
+    },
+    "ab_sucht": {
+      "text": [
+        "Der Drache kam bis dahin, wo der Schnee anfing. Dort suchte er. Grau. Grau. Weiß. Grau. Nichts glänzte, und nur für graue Steine war es ihm hier zu kalt. Da flog er außen um die Berge herum, nach Süden, wo es warm war.",
+        "Unten im Tal gingen jetzt die Läden auf, klapp, klapp, klapp. Hören konnte man es nicht. Aber Kunibert wusste ja, wie es klang."
+      ],
+      "weiche": [
+        {"wenn": "pferd", "ziel": "ab_echo"},
+        {"ziel": "nacht"}
+      ]
+    },
+    "ab_echo": {
+      "text": [
+        {"text": "„Komm mit“, sagte der Kutscher. „Das zeige ich nicht jedem.“ An der Mauer hinter der Hütte rief er in die Schlucht hinunter: „Brauner!“ Brauner, rief es von links. Brauner, von rechts. Brauner, Brauner, von überall. „Wer da ruft, den findet keiner“, sagte er.", "stimmen": ["kutscher", "kutscher", "kutscher", "kutscher"]},
+        {"text": "Da wieherte der Braune. Und auf einmal war die ganze Schlucht voller Pferde.", "klang": "schlucht_pferde"}
+      ],
+      "merkt": "echo",
+      "weiter": "nacht"
+    },
+    "nacht": {
+      "text": [
+        {"wenn": {"eins": ["lied_trab", "lied_treppe", "lied_frage"]}, "text": "Nachts in der Hütte schnarchte der Kutscher, dass die Löffel klapperten. Dazwischen pfiff er Kuniberts Lied, und im Schlaf kein bisschen falsch."},
+        {"wenn": {"nicht": {"eins": ["lied_trab", "lied_treppe", "lied_frage"]}}, "text": "Nachts in der Hütte schnarchte der Kutscher, dass die Löffel klapperten. Dazwischen pfiff er seine drei Lieder, schön nacheinander und kein bisschen falsch."},
+        {"wenn": {"nicht": {"alle": ["pferd", "bezahlt"]}}, "text": "Klack, machte die Kelle der alten Frau, ein einziges Mal. Da war Ruhe."},
+        "Nur Kunibert lag wach. Der Balken über ihm war gerade. Schnurgerade! Er schob sich die Stiefel unter die Beine, bis er selbst schief lag.",
+        "Eins fehlte noch. Zu Hause klapperten jetzt die Schüsseln. Kunibert tippte an den Kessel neben seiner Bank. Kling. Tschack, machte es darin, sehr verschlafen.",
+        {"text": "Drei Knoten hatte die Wirtin gemacht. „Der Kessel kommt wieder mit heim“, hatte sie gesagt. Kunibert sah ihn sich an. Rund war er und blank, und Beine hatte er keine. Allein kam der nie nach Hause. Da musste schon einer mitgehen.", "stimmen": ["wirtin"]},
+        {"text": "„Ach so“, sagte Kunibert.", "stimmen": ["kunibert"]},
+        {"text": "Und unter dem geraden Balken schlief Ritter Kunibert ein, schön schief.", "klang": "abendlied"}
+      ],
+      "ende": true
+    }
+  }
+}
