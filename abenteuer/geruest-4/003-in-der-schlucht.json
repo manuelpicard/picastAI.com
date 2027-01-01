@@ -60,7 +60,7 @@
     "frage": "Wann zieht Kunibert am Seil? Drück eine Taste, wenn es so weit ist.",
     "vorher": {
      "text": "Der Drache kreist. Die großen Flügel schlagen, langsam und schwer, einmal und noch einmal und noch einmal.",
-     "klang": "fluegel"
+     "klang": "fluegel_kreis"
     },
     "fenster": {
      "text": "Dann hören die Flügel auf. Er klappt sie zu, und es saust. Es saust von ganz oben herunter, lang und immer tiefer.",
