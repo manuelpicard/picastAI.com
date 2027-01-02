@@ -72,8 +72,9 @@
     },
     "sl_bach": {
       "text": [
-        {"text": "Kunibert sprang. Der erste Stein war trocken. Der zweite war glatt. Der dritte war nur Schaum. Platsch, saß er im Bach. „Au“, sagte er. Au, sagte es links. Au, sagte es rechts. Au, au, au, sagte es oben.", "stimmen": ["kunibert"]},
-        {"wenn": "glut", "text": "Nur den Topf mit Glut und Kohle hielt er hoch in die Luft."}
+        "Kunibert sprang. Der erste Stein war trocken. Der zweite war glatt. Der dritte war nur Schaum. Platsch, saß er im Bach.",
+        {"wenn": "glut", "text": "Nur den Topf mit Glut und Kohle hielt er hoch in die Luft."},
+        {"text": "„Au“, sagte Kunibert. Au, sagte es links. Au, sagte es rechts. Au, au, au, sagte es oben.", "stimmen": ["kunibert"]}
       ],
       "weiche": [
         {"wenn": "echo", "ziel": "sl_bach_kennt"},

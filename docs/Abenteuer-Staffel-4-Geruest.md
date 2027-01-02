@@ -173,6 +173,15 @@ Auf jedem Weg hat der Kessel danach eine Beule. Kunibert kocht zum ersten Mal se
 
 Kleine Wahlen: (a) Der Abschied: dem Braunen etwas ins Ohr sagen, dem Kutscher das letzte Stück Kuchen geben oder dem Wagen nachsehen, bis er weg ist. (b) Was kommt in die Suppe: die ganze Zwiebel, ein Kraut vom Bach oder erst einmal ein Löffel zum Probieren?
 
+**Nachtrag 02.01.2027 (Station 1, PR #421, vorläufig):** Der Entwurf sagt einiges anders als die Notizen oben. Die große Wahl, der Takt, Wörter und Ziele sind gleich geblieben; gerechnet ist die Staffel danach noch einmal (Siegchance unverändert).
+
+- **Die kleinen Wahlen sind andere:** wie Kunibert dem Kutscher beim Abschied hilft, wie er seinen Käse vor der Dohle schützt, was er mit der Beule tut und wie er die beleidigte Dohle ans Feuer holt. Mit dem Takt sind es sechs Entscheidungen auf jedem Weg.
+- **Das Rätsel ist eine Antwort ohne Frage.** Kunibert fragt: „Wen kann ich nicht festhalten?“ Die alte Frau sagt: „Das war die Antwort. Die Frage kommt noch.“ Er probiert den Satz den ganzen Tag aus, am Moos, im Echo, am Käse, an der Suppe und an der Dohle. Ganz passt er nie. **Das ist ein Versprechen für Tag 6 und 7:** Dort muss die Frage wirklich fallen, kurz vor den drei tiefen Tönen, sinngemäß: Und wenn er wieder herauskommt? Wie soll ich ihn da festhalten?
+- **Der Mittag:** Kunibert will auf die Sonne achten und den Stein in den Bach legen. Unten in der Schlucht sieht er keine Sonne. Sein Bauch knurrt zur richtigen Zeit, aber darauf hört er nicht. Den Stein hat er in der Hand, weil die Schlucht sich teilt und er hören will, wo Süden ist. Er steckt ihn sofort zwischen die Steine im Bach, nicht unter den Helm. Der Drache hat das Leuchten trotzdem gesehen.
+- **Der Takt wird vorher geübt:** Die Dohle holt den Käse auf jedem Weg mit denselben Zeichen (Flapp, flapp, flapp. Dann nicht mehr flapp. Es saust kurz.). Die Regel dazu sagt keiner.
+- **Warum der Drache jedes Mal fortfliegt:** Er merkt, dass es nur Kupfer ist. Abends schläft er irgendwo im Warmen, darum darf Kunibert ein Feuer machen.
+- **Die Beule vertreibt die Dohle,** und am Abend passt sie ihr genau. Statt „Aber sie ist von ihm“ schmeckt die Suppe auf einmal, als die Dohle wieder da ist.
+
 ### Tag 4: Am großen Fluss
 
 Die Schlucht hört auf. Der Fluss ist breit wie zehn Dorfplätze, und dahinter stehen klein drei schwarze Berge. Die Fährfrau fragt neun Dinge hintereinander und wartet auf keine Antwort. „Hier hat es keiner eilig. Außer dem Eisvogel!“ (Hinweis für die kluge Stelle.)
@@ -578,4 +587,4 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, ob die Welt so stimmt (das Ende im Schlund, der Weg innen durch den Berg, das Lied, der Wortlaut am letzten Abend, Stimmen für Fährfrau und Alte).
-- **Folgen-Werkstatt:** Tag 3 als Entwurf (Tag 1 und 2 sind freigegeben, PR #414 und #420).
+- **Folgen-Werkstatt:** Tag 3 Hörprobe (Entwurf seit 02.01.2027, PR #421), dann Tag 4 als Entwurf. Tag 1 und 2 sind freigegeben (PR #414 und #420).
