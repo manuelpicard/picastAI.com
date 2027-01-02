@@ -73,7 +73,7 @@
     "sl_bach": {
       "text": [
         {"text": "Kunibert sprang. Der erste Stein war trocken. Der zweite war glatt. Der dritte war nur Schaum. Platsch, saß er im Bach. „Au“, sagte er. Au, sagte es links. Au, sagte es rechts. Au, au, au, sagte es oben.", "stimmen": ["kunibert"]},
-        {"wenn": "glut", "text": "Nur die Glut und ihre Kohle hielt er hoch in die Luft."}
+        {"wenn": "glut", "text": "Nur den Topf mit Glut und Kohle hielt er hoch in die Luft."}
       ],
       "weiche": [
         {"wenn": "echo", "ziel": "sl_bach_kennt"},
@@ -98,7 +98,7 @@
       "text": [
         {"text": "Überall hing Moos, voll wie ein Schwamm. Da brach ein Stück Pfad ab! Kunibert griff mit beiden Händen ins Moos, und das hielt ihn fest. „Du kannst ihn nicht festhalten“, hatte die alte Frau gesagt. Das Moos konnte es.", "stimmen": ["alte_frau"]},
         "Aber wer einen Schwamm drückt, der wird nass. Das Wasser lief über den ganzen Rucksack.",
-        {"wenn": "glut", "text": "Nur die Glut und ihre Kohle blieben trocken, vorn unter dem Umhang."}
+        {"wenn": "glut", "text": "Nur der Topf mit Glut und Kohle blieb trocken, vorn unter dem Umhang."}
       ],
       "weiche": [
         {"wenn": "nass", "ziel": "sl_pfad_kennt"},
@@ -130,7 +130,7 @@
     "sl_hoehle_neu": {
       "text": [
         "Zuerst ging Kunibert der dicksten nach. Die Wand wurde warm. Dann wurde sie heiß, und aus einem Loch stank es nach faulen Eiern. Die dicken Linien gehen dahin, wo es heiß ist. Also nahm er die dünnste.",
-        "Die ging an einem flachen Stein vorbei, und darauf war ein schwarzer Fleck aus Ruß, rund wie ein Topf. So einen Fleck gab es auch bei der alten Frau, auf dem Regal. Hier hatte sie ihren Topf abgestellt, vor langer Zeit. Die dünnste Linie war ihr Weg. Das merkte sich Kunibert."
+        "Die ging an einem flachen Stein vorbei, und darauf war ein schwarzer Fleck aus Ruß, rund wie ein Topf. So einen Fleck gab es auch bei der alten Frau, auf dem Regal. Also hatte ihr Topf hier gestanden, vor langer Zeit. Die dünnste Linie war ihr Weg. Das merkte sich Kunibert."
       ],
       "merkt": "linien",
       "weiter": "gabel"
@@ -191,14 +191,14 @@
     "mittag": {
       "text": [
         {"text": "„Du kannst ihn nicht festhalten“, sagte Kunibert. Beim Käse passte das. Aber was muss ein Käse schon selber tun?", "stimmen": ["kunibert"]},
-        "Vor ihm teilte sich die Schlucht. Links oder rechts? Das wusste der Stein.",
+        "Dann teilte sich die Schlucht. Links oder rechts? Das wusste der Stein.",
         {"wenn": "nass", "text": "Aber in nassem Moos sagt er nichts."},
         "Kunibert nahm ihn kurz heraus und drehte ihn. Nach links blieb er still. Nach rechts knisterte er leise. Da war Süden.",
         "Auf einmal stand die Sonne genau über ihm. Mittag! Der Bauch hatte es gewusst. Der Stein auch.",
         {"wenn": "nass", "text": "Im Moos hätte er das verschlafen."},
         "Jetzt knisterte er laut und leuchtete rot. Schnell! Kunibert steckte ihn zwischen die Steine im Bach. Da wurde er still und schwarz. Hatte das einer gesehen?",
         {"text": "Hoch oben pfiff ein Murmeltier, kurz und hell.", "klang": "pfiff"},
-        "Über den blauen Faden glitt ein Schatten. Der Drache! Der drehte bestimmt jeden Stein um. Also sollte er vorher etwas anderes finden. Etwas Rundes, Blankes, Rotes. Den Kessel! Den durfte er gestern nicht sehen.",
+        "Über den blauen Faden glitt ein Schatten. Der Drache! Der drehte bestimmt jeden Stein um. Also sollte er vorher etwas anderes finden. Etwas Rundes, Blankes, Rotes. Den Kessel! Den durfte er gestern noch nicht sehen.",
         "Aber da waren noch die drei Knoten. Der erste ging auf. Der Schatten wurde größer. Der zweite ging auf. Der Schatten wurde noch größer. Der dritte ging nicht auf. Kunibert nahm die Zähne. Offen!",
         "Die Dohle musste heraus, mitten beim Essen. Kunibert band das Seil an den Henkel und stellte den Kessel in die Sonne. Mit dem anderen Ende kroch er hinter einen Felsen, den blanken Helm unter dem Umhang.",
         "Der Drache wollte keinen Ritter, er wollte den Kessel. Aber der musste wieder mit heim! Nicht zu früh ziehen, sonst kam der Drache hinterher. Nicht zu spät, sonst war der Kessel weg wie der Käse."
@@ -244,7 +244,7 @@
     "ta_takt": {
       "text": [
         "Kunibert zog. Der Drache hatte die Flügel zugeklappt und fiel, die Krallen voran. Aber wo er hinfiel, stand kein Kessel mehr. Der stieß schon an Kuniberts Felsen, im Schatten. Kling. Der Drache sauste geradeaus weiter, durch den Bach und durch drei Büsche. Weit hinten platschte es, sehr lange.",
-        "Nass und wütend flog er wieder auf. Am Schwanz hing ihm ein halber Busch. Kling hatte es gemacht. Steine machen nicht Kling. Also nur Kupfer! Da flog er davon, ganz gerade, als hätte er das alles so gewollt."
+        "Nass und wütend flog er wieder auf. Am Schwanz hing ihm ein halber Busch. Kling?, dachte er. Steine machen nicht Kling. Also nur Kupfer! Da flog er davon, ganz gerade, als hätte er das alles so gewollt."
       ],
       "weiche": [
         {"wenn": "sturz", "ziel": "ta_takt_kennt"},
@@ -279,7 +279,7 @@
         {"text": "Nur der Kessel hatte eine Beule, groß wie eine Faust. Kling, machte er trotzdem noch. „Der Kessel kommt wieder mit heim“, hatte die Wirtin gesagt. Von Beulen hatte sie nichts gesagt.", "stimmen": ["wirtin"]},
         "Die Dohle ging einmal außen herum. Sie ging einmal innen herum. Dann flog sie davon, hoch hinauf. In so etwas wohnte sie nicht."
       ],
-      "frage": "So gefällt der Dohle der Kessel nicht. Was tut Kunibert mit der Beule?",
+      "frage": "So will die Dohle den Kessel nicht. Was tut Kunibert mit der Beule?",
       "nachfrage": "Die Beule ist noch da, und die Dohle ist fort. Was tut Kunibert?",
       "ohne_wahl": "schild",
       "wahl": {
@@ -316,13 +316,13 @@
     "suppe": {
       "text": [
         "Die Dohle kam nicht. Da band Kunibert den leeren Kessel wieder an, mit einem Knoten. Und noch einem. Und einem dritten.",
-        "Am Abend wurde aus dem Faden wieder ein Himmel. Vor einem Felsdach machte Kunibert ein kleines Feuer. Die Sonne war fort. Da schlief der Drache schon, irgendwo im Warmen.",
+        "Am Abend wurde aus dem Faden wieder ein Himmel. Die Sonne war fort. Da schlief der Drache schon, irgendwo im Warmen. Vor einem Felsdach machte Kunibert ein kleines Feuer.",
         {"wenn": {"alle": ["zange", {"nicht": "glut"}]}, "text": "An der langen Zange hingen Kuniberts Socken."},
         {"wenn": {"alle": ["sohlen", {"nicht": "glut"}]}, "text": "Auf den Holzsohlen saß er warm."},
         {"text": "Und wer kochte? „Das muss er schon selber tun“, sagte Kunibert. Da passte die andere Hälfte von der Antwort!", "stimmen": ["kunibert"]},
         "Wie eine Suppe aufhört, wusste er genau. Da sieht man den Boden vom Teller. Aber wie fängt sie an? Mit Wasser, dachte er. Dann kam Brot hinein und eine Zwiebel. Einen Löffel hatte er nicht, nur die kleine Schaufel vom Herd. Und irgendwann war es Suppe.",
         "Sie schmeckte nach Rauch und nach Zwiebel, und etwas fehlte. Salz, dachte Kunibert. Aber das war es nicht.",
-        "Zu Hause fragte die Wirtin nie etwas. Aber sie war da. Hier fragte ihn auch keiner. Nur war hier auch keiner.",
+        "Zu Hause fragte die Wirtin nie etwas. Aber sie war da. Hier fragte ihn auch keiner. Es war ja keiner da.",
         "Oben auf dem Felsen saß etwas Kleines, Schwarzes und sah in die andere Richtung."
       ],
       "frage": "Die Dohle ist beleidigt. Wie holt Kunibert sie ans Feuer?",
@@ -364,7 +364,7 @@
         "Der Dohle standen die Federn nach allen Seiten. Wo war sie nur gewesen? Kunibert legte ihr ein Stück Zwiebel hin und fragte nicht. Fressen mochte sie die Zwiebel nicht. Hergeben auch nicht.",
         "Auf einmal schmeckte die Suppe. Dabei hatte keiner Salz hineingetan.",
         "Mit dem Abwaschwasser goss Kunibert das Feuer aus. Der Kessel war unten schwarz vom Ruß. So einen wollte kein Drache mehr haben. Nur die Dohle. Sie kroch hinein, rückte hin und her, und siehe da, die Beule passte ihr genau.",
-        "Festhalten konnte man die Dohle nicht. Dageblieben war sie ganz von selber. Da passte die ganze Antwort! Nur hatte die alte Frau Er gesagt, und die Dohle war eine Sie. Die Frage kam also noch.",
+        "Festhalten konnte man die Dohle nicht. Dageblieben war sie ganz von selber. Da passte die ganze Antwort! Nur kam darin ein Er vor, und die Dohle war eine Sie. Die Frage kam also noch.",
         {"wenn": "glut", "text": "Die Glut bekam ihr Stück Kohle, weit weg hinter einem Stein. Glut schläft draußen."},
         {"wenn": "echo", "text": "„Gute Nacht“, sagte Kunibert in die Schlucht. Gute Nacht, sagte es von links, von rechts und von ganz weit hinten.", "stimmen": ["kunibert"]},
         "Das Felsdach war schief, sogar sehr schief, aber auf der falschen Seite. Da legte Kunibert den Kopf dahin, wo eben noch die Füße waren. Jetzt stimmte es.",
