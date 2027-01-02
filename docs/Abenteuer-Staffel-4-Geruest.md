@@ -137,15 +137,21 @@ Danach hilft, was er mitgebracht hat: Mit `pferd` zeigt ihm der Kutscher, wie di
 
 Kleine Wahlen, zusätzlich: (a) Beim Winken im Dorf: aufstehen, den Hut schwenken oder sich nach dem Fenster im Dach umsehen. (b) Schnee im Sommer: einen Schneeball werfen, eine Handvoll in den Helm legen oder nach Spuren sehen (es war ein Hase).
 
-**Nachtrag 01.01.2027 (Station 1, PR #418, vorläufig):** Der Entwurf sagt einiges anders als die Notizen oben. Große Wahlen, Wörter und Ziele sind gleich geblieben; gerechnet ist die Staffel danach noch einmal (Siegchance unverändert).
+**Nachtrag 01. und 02.01.2027 (Station 1, PR #418, und Station 2, PR #420, vorläufig):** Die Folge sagt einiges anders als die Notizen oben. Es gilt die Folge. Große Wahlen, Ziele, Wörter und Weichen sind gleich geblieben.
 
-- **Die kleinen Wahlen sind andere:** wie Kunibert den Hund vom Müller zu Hause lässt (am Morgen), wer da pfeift (ein Murmeltier, am Nachmittag) und wohin mit dem Kessel, bevor der Drache ihn sieht (am Abend, nach der großen Frage).
-- **Warum der Drache es merkt:** Er kreist den ganzen Tag über dem Tal. Ohne `nass` knistert der Stein mittags laut, aber weit weg in den Bergen, bis ihn das kalte Wasser im Trog still macht. Mit `nass` knistert er gar nicht. Am Abend merkt der Drache, dass der Stein fort ist, und sucht die Straße herauf bis an den Schnee. Dort glänzt nichts, und kalt ist es auch. Da fliegt er außen um die Berge herum nach Süden.
-- **Der Pfiff:** Pfeift ein Murmeltier, dann ist etwas am Himmel. Das erklärt der Kutscher am Nachmittag, und am Abend warnt es alle.
-- **Der Kessel** glänzt in der Sonne wie eine zweite Sonne. Heute muss Kunibert ihn verstecken, an Tag 3 stellt er ihn mit Absicht hin. In ihm wohnt die Dohle; darum kocht der Kutscher die Suppe im Hafertopf. Drei Knoten hat die Wirtin gemacht. Warum, versteht Kunibert am Abend: „Ach so.“
-- **Wie der Stein in den Berg kam,** fragt hier der Kutscher, und sie sagt es ihm. Seitdem weiß es einer mehr. Danach fragt in dieser Staffel keiner mehr danach.
-- **Die Linien** (mit `bezahlt`) kommen vor dem Pfiff, das Echo (mit `pferd`) danach.
+- **Die kleinen Wahlen sind andere:** wie Kunibert den Hund vom Müller zu Hause lässt (am Morgen), das steile Stück, wer da pfeift (ein Murmeltier, am Nachmittag) und wohin mit dem Kessel, bevor der Drache ihn sieht (am Abend, nach der großen Frage).
+- **Der Mittag hat eine Frist:** Mittags wird der Stein wach. Oben steht ein Trog mit eiskaltem Wasser, bis dahin müssen sie es schaffen. Das sagt der Kutscher schon am Morgen. Mit `nass` muss das Moos dort hinein, denn länger bleibt es nicht nass.
+- **Warum der Drache sucht:** Am Morgen schläft er noch. Mittags hört er den Stein knistern (ohne `nass`) oder er horcht umsonst (mit `nass`). Woher es kam, weiß er nicht. Also fängt er beim Wald an, „wo der Stein gestern Mittag gelegen hatte“, und jede Runde wird größer. Am Abend hat er unten alles abgesucht, und die Berge kommen dran. Am Schnee glänzt nichts, nichts knistert, und kalt ist es auch. Da fliegt er um die Berge herum nach Süden, dorthin, wohin auch Kunibert will. Das sagt Kunibert selbst.
+- **Was ihm egal ist:** Er sieht auch ein Pferd. Er sucht einen Stein.
+- **Kaltes Wasser:** „Im Kalten schlief der Stein wieder ein.“ Das hört jeder ohne `nass` schon heute.
+- **Der Kasten** versteckt das Leuchten, das Knistern nicht. Heiß werden darf er nicht von außen: „Nur stell den Kasten nie ans Feuer!“ Sonst schrumpft das Leder, und es leuchtet aus der Ritze.
+- **Der Pfiff:** „Kommt etwas Großes, dann pfeift er, und alle sind weg.“ Das erklärt der Kutscher am Nachmittag, und am Abend warnt es alle.
+- **Kein Feuer auf dem Pass:** „Ein Feuer hätte der Drache gesehen.“ Darum gibt es kalte Suppe von der Wirtin. In die Hütte können sie nicht, die Tür quietscht.
+- **Der Kessel** glänzt in der Abendsonne „rund und rot. So hatte früher der Stein geglüht.“ Heute muss Kunibert ihn verstecken, an Tag 3 stellt er ihn mit Absicht hin. Auch der Helm glänzt. Im Kessel sitzt die Dohle. Drei Knoten hat die Wirtin gemacht. Warum, versteht Kunibert am Abend: „Ach so.“
+- **Wie der Stein in den Berg kam,** fragt hier der Kutscher, und die alte Frau sagt es ihm. Danach fragt in dieser Staffel keiner mehr danach.
+- **Die Linien** (mit `bezahlt`) kommen vor dem Pfiff, das Echo (mit `pferd`) danach. In beiden Fassungen und beim Abwarten sagt die alte Frau, dass die Linien Wege sind und dass die dünnste dahin führt, wo sie war.
 - **Den Berg** hört Kunibert vom Felsen aus auch zischen. An Tag 4 (`fl_wasser_kennt`) passt „Dort hat Kunibert es nur gesehen“ darum nicht mehr.
+- **Die Glut** wärmt am Abend die Finger, bekommt Kohle und dick Asche und „schläft draußen“. Die zweiten Socken kommen nicht vor.
 
 ### Tag 3: In der Schlucht
 
@@ -572,4 +578,4 @@ Claude Opus hat den ersten Stand von Claude Fable geprüft und umgebaut:
 ## Nächste Schritte
 
 - **Betreiber, im Chat:** sagen, ob die Welt so stimmt (das Ende im Schlund, der Weg innen durch den Berg, das Lied, der Wortlaut am letzten Abend, Stimmen für Fährfrau und Alte).
-- **Folgen-Werkstatt:** Tag 2 Hörprobe (Entwurf seit 01.01.2027, PR #418), dann Tag 3 als Entwurf.
+- **Folgen-Werkstatt:** Tag 3 als Entwurf (Tag 1 und 2 sind freigegeben, PR #414 und #420).
