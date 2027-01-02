@@ -4,7 +4,8 @@
   "tagesansage": "Es ist Sommer.",
   "folgen": [
     "001-der-heisseste-tag",
-    "002-hinauf-zum-pass"
+    "002-hinauf-zum-pass",
+    "003-in-der-schlucht"
   ],
   "figuren": {
     "kunibert": "Ritter Kunibert: jung, höflich, ein wenig verschmitzt; nie prahlerisch",
@@ -42,6 +43,8 @@
     "regen_boot": "Regen trommelt gleichmäßig auf ein umgedrehtes Boot.",
     "pfiff": "Ein Murmeltier pfeift, ein einziges Mal, kurz und hell, ein Stück weit weg. Nicht schrill.",
     "schlucht_pferde": "Ein Pferd wiehert, und eine Schlucht wiehert zurück, erst von links, dann von rechts, dann von überall, immer leiser.",
+    "flattern": "Kleine Flügel flattern, flapp, flapp, flapp, dicht über einem.",
+    "kessel_faellt": "Ein Kupferkessel fällt weit weg eine Schlucht hinunter, kling, klang, von Wand zu Wand, immer tiefer, und zuletzt ins Wasser. Hell wie eine Glocke, nie scheppernd laut.",
     "bergatem": "Ein langes, weiches Zischen wie ein Ausatmen. Dann ist es still, drei ruhige Atemzüge lang.",
     "glocken": "Viele Glocken läuten durcheinander, große und winzige, ein Stück weit weg. Eine klingt ein wenig falsch.",
     "gloeckchen": "Eine winzige Glocke klingelt, ganz fein, nur einmal.",
